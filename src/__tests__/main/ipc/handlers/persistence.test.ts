@@ -1,0 +1,2419 @@
+/**
+ * Tests for the persistence IPC handlers
+ *
+ * These tests verify the settings, sessions, groups, and CLI activity
+ * IPC handlers for application data persistence.
+ */
+
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { ipcMain, app, BrowserWindow } from 'electron';
+import * as fs from 'fs/promises';
+import * as path from 'path';
+import {
+	registerPersistenceHandlers,
+	SESSION_LIFECYCLE_SYNC_CHANNEL,
+	PersistenceHandlerDependencies,
+	MaestroSettings,
+	SessionsData,
+	GroupsData,
+} from '../../../../main/ipc/handlers/persistence';
+import type Store from 'electron-store';
+import type { StoredSession } from '../../../../main/stores/types';
+import type { WebServer } from '../../../../main/web-server';
+import { broadcastBridgeEvent } from '../../../../main/web-server/handlers/bridgeHandlers';
+
+// Mock electron's ipcMain and app
+vi.mock('electron', () => ({
+	ipcMain: {
+		handle: vi.fn(),
+		removeHandler: vi.fn(),
+	},
+	app: {
+		getPath: vi.fn().mockReturnValue('/mock/user/data'),
+		on: vi.fn(),
+	},
+	// settings:set notifies peer windows so a renderer never gets its own write
+	// echoed back as an external change (see notifyPeerWindows).
+	BrowserWindow: {
+		getAllWindows: vi.fn(() => []),
+	},
+}));
+
+// Mock fs/promises
+vi.mock('fs/promises', () => ({
+	readFile: vi.fn(),
+	writeFile: vi.fn(),
+	mkdir: vi.fn(),
+	access: vi.fn(),
+}));
+
+// Mock the logger
+vi.mock('../../../../main/utils/logger', () => ({
+	logger: {
+		info: vi.fn(),
+		warn: vi.fn(),
+		error: vi.fn(),
+		debug: vi.fn(),
+	},
+}));
+
+// The lifecycle push fans out to web-desktop clients through the bridge; mock it
+// so the tests can assert what peers were told without a live WebSocket server.
+vi.mock('../../../../main/web-server/handlers/bridgeHandlers', () => ({
+	broadcastBridgeEvent: vi.fn(),
+	isBridgeInvokeEvent: (event: { type?: unknown } | null | undefined) => event?.type === 'bridge',
+}));
+
+const { backupSessionsBeforeWipeMock } = vi.hoisted(() => ({
+	backupSessionsBeforeWipeMock: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock('../../../../main/stores/sessions-backup', () => ({
+	backupSessionsBeforeWipe: backupSessionsBeforeWipeMock,
+}));
+
+// Mock the themes module
+vi.mock('../../../../main/themes', () => ({
+	getThemeById: vi.fn().mockReturnValue({
+		id: 'dark',
+		name: 'Dark',
+		colors: {},
+	}),
+}));
+
+describe('persistence IPC handlers', () => {
+	let handlers: Map<string, Function>;
+	let mockSettingsStore: {
+		get: ReturnType<typeof vi.fn>;
+		set: ReturnType<typeof vi.fn>;
+		store: Record<string, any>;
+	};
+	let mockSessionsStore: {
+		get: ReturnType<typeof vi.fn>;
+		set: ReturnType<typeof vi.fn>;
+		path: string;
+	};
+	let mockGroupsStore: {
+		get: ReturnType<typeof vi.fn>;
+		set: ReturnType<typeof vi.fn>;
+	};
+	let mockWebServer: {
+		getWebClientCount: ReturnType<typeof vi.fn>;
+		broadcastThemeChange: ReturnType<typeof vi.fn>;
+		broadcastBionifyReadingModeChange: ReturnType<typeof vi.fn>;
+		broadcastCustomCommands: ReturnType<typeof vi.fn>;
+		broadcastSettingsChanged: ReturnType<typeof vi.fn>;
+		broadcastSessionStateChange: ReturnType<typeof vi.fn>;
+		broadcastSessionAdded: ReturnType<typeof vi.fn>;
+		broadcastSessionRemoved: ReturnType<typeof vi.fn>;
+	};
+	let getWebServerFn: () => WebServer | null;
+	let mockFlushSessionWrites: ReturnType<typeof vi.fn>;
+
+	beforeEach(() => {
+		// Clear mocks
+		vi.clearAllMocks();
+
+		// Create mock stores
+		mockSettingsStore = {
+			get: vi.fn(),
+			set: vi.fn(),
+			store: { activeThemeId: 'dark', fontSize: 14 },
+		};
+
+		mockSessionsStore = {
+			get: vi.fn().mockReturnValue([]),
+			set: vi.fn(),
+			path: '/mock/maestro-sessions.json',
+		};
+
+		mockGroupsStore = {
+			get: vi.fn().mockReturnValue([]),
+			set: vi.fn(),
+		};
+
+		mockWebServer = {
+			getWebClientCount: vi.fn().mockReturnValue(0),
+			broadcastThemeChange: vi.fn(),
+			broadcastBionifyReadingModeChange: vi.fn(),
+			broadcastCustomCommands: vi.fn(),
+			broadcastSettingsChanged: vi.fn(),
+			broadcastSessionStateChange: vi.fn(),
+			broadcastSessionAdded: vi.fn(),
+			broadcastSessionRemoved: vi.fn(),
+		};
+
+		getWebServerFn = () => mockWebServer as unknown as WebServer;
+		mockFlushSessionWrites = vi.fn().mockResolvedValue(undefined);
+
+		// Capture all registered handlers
+		handlers = new Map();
+		vi.mocked(ipcMain.handle).mockImplementation((channel, handler) => {
+			handlers.set(channel, handler);
+		});
+
+		// Register handlers
+		const deps: PersistenceHandlerDependencies = {
+			settingsStore: mockSettingsStore as unknown as Store<MaestroSettings>,
+			sessionsStore: mockSessionsStore as unknown as Store<SessionsData>,
+			groupsStore: mockGroupsStore as unknown as Store<GroupsData>,
+			getWebServer: getWebServerFn,
+			flushSessionWrites: mockFlushSessionWrites,
+		};
+		registerPersistenceHandlers(deps);
+	});
+
+	afterEach(() => {
+		handlers.clear();
+	});
+
+	describe('registration', () => {
+		it('should register all persistence handlers', () => {
+			const expectedChannels = [
+				'settings:get',
+				'settings:set',
+				'settings:addTotalActiveTimeMs',
+				'settings:getAll',
+				'sessions:getAll',
+				'sessions:getBootstrap',
+				'sessions:getDeferredContent',
+				'images:resolve',
+				'sessions:getActiveSessionId',
+				'sessions:setActiveSessionId',
+				'sessions:setAll',
+				'sessions:setMany',
+				'groups:getAll',
+				'groups:setAll',
+				'cli:getActivity',
+			];
+
+			for (const channel of expectedChannels) {
+				expect(handlers.has(channel)).toBe(true);
+			}
+			expect(handlers.size).toBe(expectedChannels.length);
+		});
+	});
+
+	describe('sessions:getActiveSessionId', () => {
+		it('should return empty string when no active session is set', async () => {
+			mockSessionsStore.get.mockReturnValue('');
+			const handler = handlers.get('sessions:getActiveSessionId');
+			const result = await handler!({} as any);
+			expect(mockSessionsStore.get).toHaveBeenCalledWith('activeSessionId', '');
+			expect(result).toBe('');
+		});
+	});
+
+	describe('sessions:setActiveSessionId', () => {
+		// The write is debounced (see registerPersistenceHandlers) to avoid a full
+		// sessions-store re-serialize on every session/tab switch.
+		beforeEach(() => vi.useFakeTimers());
+		afterEach(() => vi.useRealTimers());
+
+		it('debounces the disk write, then flushes after the interval', async () => {
+			const setHandler = handlers.get('sessions:setActiveSessionId');
+			await setHandler!({} as any, 'test-session-123');
+
+			// Not written synchronously.
+			expect(mockSessionsStore.set).not.toHaveBeenCalled();
+
+			// Flushes once the debounce elapses.
+			vi.advanceTimersByTime(400);
+			expect(mockSessionsStore.set).toHaveBeenCalledTimes(1);
+			expect(mockSessionsStore.set).toHaveBeenCalledWith('activeSessionId', 'test-session-123');
+		});
+
+		it('coalesces a burst of rapid switches into a single write (last wins)', async () => {
+			const setHandler = handlers.get('sessions:setActiveSessionId');
+			await setHandler!({} as any, 'a');
+			await setHandler!({} as any, 'b');
+			await setHandler!({} as any, 'c');
+
+			vi.advanceTimersByTime(400);
+			expect(mockSessionsStore.set).toHaveBeenCalledTimes(1);
+			expect(mockSessionsStore.set).toHaveBeenCalledWith('activeSessionId', 'c');
+		});
+
+		it('reads back the pending id before it is flushed (read-through)', async () => {
+			const setHandler = handlers.get('sessions:setActiveSessionId');
+			const getHandler = handlers.get('sessions:getActiveSessionId');
+			await setHandler!({} as any, 'pending-id');
+
+			// Store not yet written, but the getter returns the pending value.
+			expect(mockSessionsStore.set).not.toHaveBeenCalled();
+			expect(await getHandler!({} as any)).toBe('pending-id');
+			expect(mockSessionsStore.get).not.toHaveBeenCalledWith('activeSessionId', '');
+		});
+
+		it('flushes synchronously on before-quit', async () => {
+			const setHandler = handlers.get('sessions:setActiveSessionId');
+			await setHandler!({} as any, 'quit-id');
+			expect(mockSessionsStore.set).not.toHaveBeenCalled();
+
+			// Invoke the registered before-quit listener.
+			const onCalls = vi.mocked(app.on).mock.calls as unknown as Array<[string, () => void]>;
+			const beforeQuit = onCalls.find(([event]) => event === 'before-quit')?.[1];
+			expect(beforeQuit).toBeDefined();
+			beforeQuit!();
+
+			expect(mockSessionsStore.set).toHaveBeenCalledWith('activeSessionId', 'quit-id');
+		});
+
+		describe('session.activated plugin event', () => {
+			let emitPluginEvent: ReturnType<typeof vi.fn>;
+			let setHandler: (event: unknown, id: string) => Promise<unknown>;
+
+			beforeEach(() => {
+				handlers.clear();
+				emitPluginEvent = vi.fn();
+				const deps: PersistenceHandlerDependencies = {
+					settingsStore: mockSettingsStore as unknown as Store<MaestroSettings>,
+					sessionsStore: mockSessionsStore as unknown as Store<SessionsData>,
+					groupsStore: mockGroupsStore as unknown as Store<GroupsData>,
+					getWebServer: getWebServerFn,
+					emitPluginEvent,
+				};
+				registerPersistenceHandlers(deps);
+				setHandler = handlers.get('sessions:setActiveSessionId') as typeof setHandler;
+			});
+
+			it('emits a metadata-only session.activated after its own short debounce', async () => {
+				await setHandler({}, 'sess-1');
+				expect(emitPluginEvent).not.toHaveBeenCalled();
+
+				vi.advanceTimersByTime(100);
+				expect(emitPluginEvent).toHaveBeenCalledTimes(1);
+				const event = emitPluginEvent.mock.calls[0][0];
+				expect(event.topic).toBe('session.activated');
+				expect(event.payload).toEqual({ sessionId: 'sess-1' });
+				expect(typeof event.at).toBe('string');
+			});
+
+			it('coalesces a burst of switches into one event for the session landed on', async () => {
+				await setHandler({}, 'a');
+				await setHandler({}, 'b');
+				await setHandler({}, 'c');
+
+				vi.advanceTimersByTime(100);
+				expect(emitPluginEvent).toHaveBeenCalledTimes(1);
+				expect(emitPluginEvent.mock.calls[0][0].payload).toEqual({ sessionId: 'c' });
+			});
+
+			it('does not re-emit when the same session is re-focused', async () => {
+				await setHandler({}, 'same');
+				vi.advanceTimersByTime(100);
+				await setHandler({}, 'same');
+				vi.advanceTimersByTime(100);
+
+				expect(emitPluginEvent).toHaveBeenCalledTimes(1);
+			});
+
+			it('ignores an empty session id', async () => {
+				await setHandler({}, '');
+				vi.advanceTimersByTime(100);
+
+				expect(emitPluginEvent).not.toHaveBeenCalled();
+			});
+
+			// Regression: the plugin focus verbs (index.ts) emit session.activated
+			// directly, bypassing flushSessionActivated's dedupe. If the plugin path
+			// does not record its id via noteSessionActivated, the two paths desync:
+			// after the user is on A and a plugin focuses B, returning to A would be
+			// wrongly suppressed and subscribers stay stuck on B.
+			it('keeps the plugin path in sync so returning to a prior session still emits', async () => {
+				handlers.clear();
+				const localEmit = vi.fn();
+				const { noteSessionActivated } = registerPersistenceHandlers({
+					settingsStore: mockSettingsStore as unknown as Store<MaestroSettings>,
+					sessionsStore: mockSessionsStore as unknown as Store<SessionsData>,
+					groupsStore: mockGroupsStore as unknown as Store<GroupsData>,
+					getWebServer: getWebServerFn,
+					emitPluginEvent: localEmit,
+				});
+				const localSetHandler = handlers.get('sessions:setActiveSessionId') as (
+					event: unknown,
+					id: string
+				) => Promise<unknown>;
+
+				// User navigates to A: the flush path emits A (lastEmitted = A).
+				await localSetHandler({}, 'A');
+				vi.advanceTimersByTime(100);
+				expect(localEmit).toHaveBeenCalledTimes(1);
+				expect(localEmit.mock.calls[0][0].payload).toEqual({ sessionId: 'A' });
+
+				// Agent Flow calls sessions.focus(B): index.ts emits B directly, then
+				// records it through the shared dedupe. Simulate that record here.
+				noteSessionActivated('B');
+
+				// User returns to A: A differs from the last-emitted id (now B), so it
+				// must still be emitted rather than suppressed as a repeat.
+				await localSetHandler({}, 'A');
+				vi.advanceTimersByTime(100);
+				expect(localEmit).toHaveBeenCalledTimes(2);
+				expect(localEmit.mock.calls[1][0].payload).toEqual({ sessionId: 'A' });
+			});
+
+			// Regression (race): a direct plugin focus must supersede an already-queued
+			// debounced flush for a DIFFERENT session, or that stale timer fires after
+			// the plugin's emit and re-announces the wrong session.
+			it('cancels a pending debounced flush when the plugin directly focuses another session', async () => {
+				handlers.clear();
+				const localEmit = vi.fn();
+				const { noteSessionActivated } = registerPersistenceHandlers({
+					settingsStore: mockSettingsStore as unknown as Store<MaestroSettings>,
+					sessionsStore: mockSessionsStore as unknown as Store<SessionsData>,
+					groupsStore: mockGroupsStore as unknown as Store<GroupsData>,
+					getWebServer: getWebServerFn,
+					emitPluginEvent: localEmit,
+				});
+				const localSetHandler = handlers.get('sessions:setActiveSessionId') as (
+					event: unknown,
+					id: string
+				) => Promise<unknown>;
+
+				// User navigates to A: its 100ms flush is now armed but has NOT fired.
+				await localSetHandler({}, 'A');
+				expect(localEmit).not.toHaveBeenCalled();
+
+				// Agent Flow directly focuses B mid-window (index.ts emits B on the bus
+				// and records it here). This must cancel the pending A flush.
+				noteSessionActivated('B');
+
+				// Let the original A timer elapse: it must be dead, so A is never emitted
+				// after B. Subscribers stay on B (the real active session).
+				vi.advanceTimersByTime(100);
+				expect(localEmit).not.toHaveBeenCalled();
+
+				// And a later genuine navigation back to A still emits (B was the last
+				// recorded id, so A is not a duplicate).
+				await localSetHandler({}, 'A');
+				vi.advanceTimersByTime(100);
+				expect(localEmit).toHaveBeenCalledTimes(1);
+				expect(localEmit.mock.calls[0][0].payload).toEqual({ sessionId: 'A' });
+			});
+		});
+	});
+
+	describe('settings:get', () => {
+		it('should retrieve setting by key', async () => {
+			mockSettingsStore.get.mockReturnValue('dark');
+
+			const handler = handlers.get('settings:get');
+			const result = await handler!({} as any, 'activeThemeId');
+
+			expect(mockSettingsStore.get).toHaveBeenCalledWith('activeThemeId');
+			expect(result).toBe('dark');
+		});
+
+		it('should return undefined for missing key', async () => {
+			mockSettingsStore.get.mockReturnValue(undefined);
+
+			const handler = handlers.get('settings:get');
+			const result = await handler!({} as any, 'nonExistentKey');
+
+			expect(mockSettingsStore.get).toHaveBeenCalledWith('nonExistentKey');
+			expect(result).toBeUndefined();
+		});
+
+		it('should retrieve nested key values', async () => {
+			mockSettingsStore.get.mockReturnValue({ ctrl: true, key: 'k' });
+
+			const handler = handlers.get('settings:get');
+			const result = await handler!({} as any, 'shortcuts.openCommandPalette');
+
+			expect(mockSettingsStore.get).toHaveBeenCalledWith('shortcuts.openCommandPalette');
+			expect(result).toEqual({ ctrl: true, key: 'k' });
+		});
+	});
+
+	describe('settings:set', () => {
+		it('should store setting value', async () => {
+			const handler = handlers.get('settings:set');
+			const result = await handler!({} as any, 'fontSize', 16);
+
+			expect(mockSettingsStore.set).toHaveBeenCalledWith('fontSize', 16);
+			expect(result).toBe(true);
+		});
+
+		it('should persist string value', async () => {
+			const handler = handlers.get('settings:set');
+			const result = await handler!({} as any, 'fontFamily', 'Monaco');
+
+			expect(mockSettingsStore.set).toHaveBeenCalledWith('fontFamily', 'Monaco');
+			expect(result).toBe(true);
+		});
+
+		it('refuses a key that is not a string (electron-store reads an object as a batch)', async () => {
+			const handler = handlers.get('settings:set');
+			const bridgeEvent = { type: 'bridge', senderFrame: null } as any;
+
+			await expect(
+				handler!(bridgeEvent, { encoreFeatures: { webLogin: false } }, undefined)
+			).rejects.toThrow(/key string/);
+			expect(mockSettingsStore.set).not.toHaveBeenCalled();
+		});
+
+		// Switching Web Login is account administration, and the desktop is the
+		// administrator: a signed-in browser must not be able to turn the gate off.
+		describe('desktop-only Encore flags from a web client', () => {
+			const bridgeEvent = { type: 'bridge', senderFrame: null } as any;
+
+			beforeEach(() => {
+				mockSettingsStore.get.mockImplementation((key: string) =>
+					key === 'encoreFeatures' ? { webLogin: true, directorNotes: false } : undefined
+				);
+			});
+
+			it('keeps webLogin at its stored value in a whole-object write', async () => {
+				const handler = handlers.get('settings:set');
+				const result = await handler!(bridgeEvent, 'encoreFeatures', {
+					webLogin: false,
+					directorNotes: true,
+				});
+
+				expect(result).toBe(true);
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('encoreFeatures', {
+					webLogin: true,
+					directorNotes: true,
+				});
+			});
+
+			it('refuses a dotted write to webLogin', async () => {
+				const handler = handlers.get('settings:set');
+
+				await expect(handler!(bridgeEvent, 'encoreFeatures.webLogin', false)).rejects.toThrow(
+					/only be changed from the Maestro desktop/
+				);
+				expect(mockSettingsStore.set).not.toHaveBeenCalled();
+			});
+
+			it('lets the desktop window switch webLogin', async () => {
+				const handler = handlers.get('settings:set');
+				await handler!({} as any, 'encoreFeatures', { webLogin: false });
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('encoreFeatures', { webLogin: false });
+			});
+		});
+
+		// usageStats holds lifetime high-water marks. The merge lives here, not
+		// in the renderer, because the caller's own copy cannot be trusted: a
+		// renderer mid-hydration still holds zeros, and a second window holds a
+		// stale snapshot. Either one used to be able to overwrite a real peak.
+		describe('usageStats peaks', () => {
+			const stored = {
+				maxAgents: 89,
+				maxDefinedAgents: 89,
+				maxSimultaneousAutoRuns: 8,
+				maxSimultaneousQueries: 8,
+				maxQueueDepth: 16,
+			};
+
+			it('refuses a write that would lower a stored peak', async () => {
+				mockSettingsStore.get.mockReturnValue(stored);
+
+				const handler = handlers.get('settings:set');
+				const result = await handler!({} as any, 'usageStats', {
+					maxAgents: 12,
+					maxDefinedAgents: 12,
+					maxSimultaneousAutoRuns: 1,
+					maxSimultaneousQueries: 2,
+					maxQueueDepth: 0,
+				});
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('usageStats', stored);
+				expect(result).toBe(true);
+			});
+
+			it('raises only the counters that were beaten', async () => {
+				mockSettingsStore.get.mockReturnValue(stored);
+
+				const handler = handlers.get('settings:set');
+				await handler!({} as any, 'usageStats', { ...stored, maxQueueDepth: 21 });
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('usageStats', {
+					...stored,
+					maxQueueDepth: 21,
+				});
+			});
+
+			// The exact shape of the incident: an unhydrated renderer sends its
+			// zeroed defaults maxed against a live snapshot.
+			it('survives a write from a caller whose baseline is zeroed', async () => {
+				mockSettingsStore.get.mockReturnValue(stored);
+
+				const handler = handlers.get('settings:set');
+				await handler!({} as any, 'usageStats', {
+					maxAgents: 88,
+					maxDefinedAgents: 88,
+					maxSimultaneousAutoRuns: 1,
+					maxSimultaneousQueries: 3,
+					maxQueueDepth: 2,
+				});
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('usageStats', stored);
+			});
+
+			it('accepts the first write when nothing is stored yet', async () => {
+				mockSettingsStore.get.mockReturnValue(undefined);
+
+				const handler = handlers.get('settings:set');
+				await handler!({} as any, 'usageStats', { maxAgents: 4 });
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('usageStats', {
+					maxAgents: 4,
+					maxDefinedAgents: 0,
+					maxSimultaneousAutoRuns: 0,
+					maxSimultaneousQueries: 0,
+					maxQueueDepth: 0,
+				});
+			});
+
+			it('leaves every other key untouched by the merge', async () => {
+				mockSettingsStore.get.mockReturnValue({ maxAgents: 99 });
+
+				const handler = handlers.get('settings:set');
+				await handler!({} as any, 'onboardingStats', { wizardStartCount: 5 });
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('onboardingStats', {
+					wizardStartCount: 5,
+				});
+			});
+		});
+
+		// Hands-on time. A browser tab on a build from before
+		// settings:addTotalActiveTimeMs writes its own stale total through here.
+		describe('totalActiveTimeMs total', () => {
+			it.each([
+				['a stale lower total', 1000],
+				['a value that is not a number', Number.NaN],
+			])('keeps the stored total against %s', async (_name, incoming) => {
+				mockSettingsStore.get.mockReturnValue(889_629_000);
+
+				await handlers.get('settings:set')!({} as any, 'totalActiveTimeMs', incoming);
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('totalActiveTimeMs', 889_629_000);
+			});
+
+			it('accepts a higher total', async () => {
+				mockSettingsStore.get.mockReturnValue(1000);
+
+				await handlers.get('settings:set')!({} as any, 'totalActiveTimeMs', 31_000);
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('totalActiveTimeMs', 31_000);
+			});
+		});
+
+		// autoRunStats is lifetime Conductor time, runs and badges. A Cue credit
+		// applied to a zeroed renderer copy once replaced 1,352 hours with 10.
+		describe('autoRunStats totals', () => {
+			const stored = {
+				cumulativeTimeMs: 4_869_514_889,
+				cueTimeMs: 1_655_880_000,
+				longestRunMs: 82_370_665,
+				longestRunTimestamp: 1_783_641_600_000,
+				totalRuns: 326,
+				currentBadgeLevel: 6,
+				lastBadgeUnlockLevel: 6,
+				lastAcknowledgedBadgeLevel: 6,
+				badgeHistory: [{ level: 2, unlockedAt: 1_764_668_373_382 }],
+			};
+
+			it('refuses a write from a caller whose baseline was zeroed', async () => {
+				mockSettingsStore.get.mockReturnValue(stored);
+
+				const handler = handlers.get('settings:set');
+				await handler!({} as any, 'autoRunStats', {
+					cumulativeTimeMs: 60_000,
+					cueTimeMs: 60_000,
+					longestRunMs: 0,
+					longestRunTimestamp: 0,
+					totalRuns: 0,
+					currentBadgeLevel: 0,
+					lastBadgeUnlockLevel: 0,
+					lastAcknowledgedBadgeLevel: 0,
+					badgeHistory: [],
+				});
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('autoRunStats', stored);
+			});
+
+			it('takes a genuine increase', async () => {
+				mockSettingsStore.get.mockReturnValue(stored);
+
+				const handler = handlers.get('settings:set');
+				await handler!({} as any, 'autoRunStats', {
+					...stored,
+					cumulativeTimeMs: stored.cumulativeTimeMs + 60_000,
+				});
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('autoRunStats', {
+					...stored,
+					cumulativeTimeMs: stored.cumulativeTimeMs + 60_000,
+				});
+			});
+		});
+
+		// keyboardMasteryStats is the lifetime list of fired shortcuts. A first
+		// press in an unhydrated renderer once replaced 113 shortcuts with one.
+		describe('keyboardMasteryStats progress', () => {
+			const stored = {
+				usedShortcuts: ['help', 'viewGitDiff', 'renameTab'],
+				currentLevel: 3,
+				lastLevelUpTimestamp: 1_783_036_126_393,
+				lastAcknowledgedLevel: 3,
+			};
+
+			it('refuses a write from a caller whose copy was empty', async () => {
+				mockSettingsStore.get.mockReturnValue(stored);
+
+				const handler = handlers.get('settings:set');
+				await handler!({} as any, 'keyboardMasteryStats', {
+					usedShortcuts: ['renameTab'],
+					currentLevel: 0,
+					lastLevelUpTimestamp: 0,
+					lastAcknowledgedLevel: 0,
+				});
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('keyboardMasteryStats', stored);
+			});
+
+			it('takes a newly fired shortcut', async () => {
+				mockSettingsStore.get.mockReturnValue(stored);
+
+				const handler = handlers.get('settings:set');
+				await handler!({} as any, 'keyboardMasteryStats', {
+					...stored,
+					usedShortcuts: [...stored.usedShortcuts, 'newTab'],
+				});
+
+				expect(mockSettingsStore.set).toHaveBeenCalledWith('keyboardMasteryStats', {
+					...stored,
+					usedShortcuts: [...stored.usedShortcuts, 'newTab'],
+				});
+			});
+		});
+
+		it('should handle nested keys', async () => {
+			const handler = handlers.get('settings:set');
+			const result = await handler!({} as any, 'shortcuts.newTab', { ctrl: true, key: 't' });
+
+			expect(mockSettingsStore.set).toHaveBeenCalledWith('shortcuts.newTab', {
+				ctrl: true,
+				key: 't',
+			});
+			expect(result).toBe(true);
+		});
+
+		it('should notify other windows but never the window that wrote', async () => {
+			const { BrowserWindow } = await import('electron');
+			const makeWindow = (id: number) => ({
+				isDestroyed: () => false,
+				webContents: { id, send: vi.fn(), isDestroyed: () => false },
+			});
+			const writer = makeWindow(1);
+			const peer = makeWindow(2);
+			(BrowserWindow.getAllWindows as unknown as ReturnType<typeof vi.fn>).mockReturnValue([
+				writer,
+				peer,
+			]);
+
+			const handler = handlers.get('settings:set');
+			await handler!({ sender: { id: 1 } } as any, 'fontSize', 16);
+
+			// Echoing the write back to its own window makes that renderer reload
+			// settings asynchronously on top of whatever is being typed.
+			expect(writer.webContents.send).not.toHaveBeenCalled();
+			expect(peer.webContents.send).toHaveBeenCalledWith('settings:externalChange');
+		});
+
+		it('should broadcast theme changes to connected web clients', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(3);
+			const { getThemeById } = await import('../../../../main/themes');
+
+			const handler = handlers.get('settings:set');
+			await handler!({} as any, 'activeThemeId', 'light');
+
+			expect(mockSettingsStore.set).toHaveBeenCalledWith('activeThemeId', 'light');
+			expect(getThemeById).toHaveBeenCalledWith('light');
+			expect(mockWebServer.broadcastThemeChange).toHaveBeenCalled();
+		});
+
+		it('should not broadcast theme changes when no web clients connected', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(0);
+
+			const handler = handlers.get('settings:set');
+			await handler!({} as any, 'activeThemeId', 'light');
+
+			expect(mockWebServer.broadcastThemeChange).not.toHaveBeenCalled();
+		});
+
+		it('should cascade every settings change to peer windows (settings are global)', async () => {
+			const { BrowserWindow } = await import('electron');
+			const peer = {
+				isDestroyed: () => false,
+				webContents: { id: 2, send: vi.fn(), isDestroyed: () => false },
+			};
+			(BrowserWindow.getAllWindows as unknown as ReturnType<typeof vi.fn>).mockReturnValue([peer]);
+
+			const handler = handlers.get('settings:set');
+
+			// A UI-driven theme switch must reach every other window, not just the sender.
+			await handler!({ sender: { id: 1 } } as any, 'activeThemeId', 'light');
+			expect(peer.webContents.send).toHaveBeenCalledWith('settings:externalChange');
+
+			// Not theme-specific: any setting cascades so all windows stay in unison.
+			peer.webContents.send.mockClear();
+			await handler!({ sender: { id: 1 } } as any, 'fontSize', 16);
+			expect(peer.webContents.send).toHaveBeenCalledWith('settings:externalChange');
+		});
+
+		it('should not cascade when the settings write fails', async () => {
+			mockSettingsStore.set.mockImplementationOnce(() => {
+				const err = new Error('disk full') as NodeJS.ErrnoException;
+				err.code = 'ENOSPC';
+				throw err;
+			});
+
+			const { BrowserWindow } = await import('electron');
+			const peer = {
+				isDestroyed: () => false,
+				webContents: { id: 2, send: vi.fn(), isDestroyed: () => false },
+			};
+			(BrowserWindow.getAllWindows as unknown as ReturnType<typeof vi.fn>).mockReturnValue([peer]);
+
+			const handler = handlers.get('settings:set');
+			const result = await handler!({ sender: { id: 1 } } as any, 'activeThemeId', 'light');
+
+			expect(result).toBe(false);
+			expect(peer.webContents.send).not.toHaveBeenCalled();
+		});
+
+		it('should broadcast bionify reading mode changes to connected web clients', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+
+			const handler = handlers.get('settings:set');
+			await handler!({} as any, 'bionifyReadingMode', true);
+
+			expect(mockSettingsStore.set).toHaveBeenCalledWith('bionifyReadingMode', true);
+			expect(mockWebServer.broadcastBionifyReadingModeChange).toHaveBeenCalledWith(true);
+		});
+
+		it('should not broadcast bionify reading mode changes when no web clients connected', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(0);
+
+			const handler = handlers.get('settings:set');
+			await handler!({} as any, 'bionifyReadingMode', true);
+
+			expect(mockWebServer.broadcastBionifyReadingModeChange).not.toHaveBeenCalled();
+		});
+
+		it('should broadcast custom commands changes to connected web clients', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			const customCommands = [{ name: 'test', prompt: 'test prompt' }];
+
+			const handler = handlers.get('settings:set');
+			await handler!({} as any, 'customAICommands', customCommands);
+
+			expect(mockWebServer.broadcastCustomCommands).toHaveBeenCalledWith(customCommands);
+		});
+
+		it('should not broadcast custom commands when no web clients connected', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(0);
+
+			const handler = handlers.get('settings:set');
+			await handler!({} as any, 'customAICommands', []);
+
+			expect(mockWebServer.broadcastCustomCommands).not.toHaveBeenCalled();
+		});
+
+		it('should broadcast generic web settings (e.g. maxOutputLines) to connected web clients', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(1);
+			mockSettingsStore.get.mockImplementation((key: string, def: unknown) => {
+				if (key === 'maxOutputLines') return 25;
+				return def;
+			});
+
+			const handler = handlers.get('settings:set');
+			await handler!({} as any, 'maxOutputLines', 25);
+
+			expect(mockSettingsStore.set).toHaveBeenCalledWith('maxOutputLines', 25);
+			expect(mockWebServer.broadcastSettingsChanged).toHaveBeenCalledTimes(1);
+			expect(mockWebServer.broadcastSettingsChanged).toHaveBeenCalledWith(
+				expect.objectContaining({ maxOutputLines: 25 })
+			);
+		});
+
+		it('should not broadcast generic web settings when no web clients are connected', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(0);
+
+			const handler = handlers.get('settings:set');
+			await handler!({} as any, 'maxOutputLines', 25);
+
+			expect(mockWebServer.broadcastSettingsChanged).not.toHaveBeenCalled();
+		});
+
+		it('should not broadcast for keys outside the web-relevant set', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(1);
+
+			const handler = handlers.get('settings:set');
+			await handler!({} as any, 'someUnrelatedSetting', 'value');
+
+			expect(mockWebServer.broadcastSettingsChanged).not.toHaveBeenCalled();
+		});
+
+		it('should handle null webServer gracefully', async () => {
+			// Re-register handlers with null webServer
+			handlers.clear();
+			const deps: PersistenceHandlerDependencies = {
+				settingsStore: mockSettingsStore as unknown as Store<MaestroSettings>,
+				sessionsStore: mockSessionsStore as unknown as Store<SessionsData>,
+				groupsStore: mockGroupsStore as unknown as Store<GroupsData>,
+				getWebServer: () => null,
+				flushSessionWrites: mockFlushSessionWrites,
+			};
+			registerPersistenceHandlers(deps);
+
+			const handler = handlers.get('settings:set');
+			const result = await handler!({} as any, 'activeThemeId', 'dark');
+
+			expect(result).toBe(true);
+			expect(mockSettingsStore.set).toHaveBeenCalledWith('activeThemeId', 'dark');
+		});
+
+		it('should return false on ENOSPC write error', async () => {
+			const error = new Error('ENOSPC: no space left on device') as NodeJS.ErrnoException;
+			error.code = 'ENOSPC';
+			mockSettingsStore.set.mockImplementation(() => {
+				throw error;
+			});
+
+			const handler = handlers.get('settings:set');
+			const result = await handler!({} as any, 'fontSize', 16);
+
+			expect(result).toBe(false);
+		});
+	});
+
+	// Every client (desktop window, web-desktop) runs its own hands-on tracker.
+	// Summing here, against the value on disk, is what stops one client's stale
+	// total from erasing another's time (#2346).
+	describe('settings:addTotalActiveTimeMs', () => {
+		it('adds the delta to the value on disk and returns the new total', async () => {
+			mockSettingsStore.get.mockReturnValue(120000);
+
+			const handler = handlers.get('settings:addTotalActiveTimeMs');
+			const result = await handler!({} as any, 30000);
+
+			expect(mockSettingsStore.get).toHaveBeenCalledWith('totalActiveTimeMs');
+			expect(mockSettingsStore.set).toHaveBeenCalledWith('totalActiveTimeMs', 150000);
+			expect(result).toBe(150000);
+		});
+
+		it('starts from zero when nothing is stored yet', async () => {
+			mockSettingsStore.get.mockReturnValue(undefined);
+
+			const handler = handlers.get('settings:addTotalActiveTimeMs');
+			const result = await handler!({} as any, 1000);
+
+			expect(mockSettingsStore.set).toHaveBeenCalledWith('totalActiveTimeMs', 1000);
+			expect(result).toBe(1000);
+		});
+
+		it.each([0, -5000, Number.NaN, '30000'])(
+			'ignores a delta of %s and returns the stored total',
+			async (delta) => {
+				mockSettingsStore.get.mockReturnValue(120000);
+
+				const handler = handlers.get('settings:addTotalActiveTimeMs');
+				const result = await handler!({} as any, delta);
+
+				expect(mockSettingsStore.set).not.toHaveBeenCalled();
+				expect(result).toBe(120000);
+			}
+		);
+
+		it('does not make other windows reload their settings', async () => {
+			const { BrowserWindow } = await import('electron');
+			const peer = {
+				isDestroyed: () => false,
+				webContents: { id: 2, send: vi.fn(), isDestroyed: () => false },
+			};
+			(BrowserWindow.getAllWindows as unknown as ReturnType<typeof vi.fn>).mockReturnValue([peer]);
+			mockSettingsStore.get.mockReturnValue(0);
+
+			// A web-desktop call arrives with no sender at all.
+			const handler = handlers.get('settings:addTotalActiveTimeMs');
+			await handler!({} as any, 30000);
+
+			expect(peer.webContents.send).not.toHaveBeenCalled();
+		});
+
+		it('keeps time a full disk refused and adds it to the next write', async () => {
+			mockSettingsStore.get.mockReturnValue(120000);
+			mockSettingsStore.set.mockImplementationOnce(() => {
+				throw Object.assign(new Error('disk full'), { code: 'ENOSPC' });
+			});
+
+			const handler = handlers.get('settings:addTotalActiveTimeMs');
+			// The tracker has already cleared this interval, so main must keep it.
+			expect(await handler!({} as any, 30000)).toBe(150000);
+
+			expect(await handler!({} as any, 10000)).toBe(160000);
+			expect(mockSettingsStore.set).toHaveBeenLastCalledWith('totalActiveTimeMs', 160000);
+		});
+
+		it('rethrows an unexpected write error so it reaches Sentry', async () => {
+			mockSettingsStore.get.mockReturnValue(120000);
+			mockSettingsStore.set.mockImplementationOnce(() => {
+				throw new Error('store corrupted');
+			});
+
+			const handler = handlers.get('settings:addTotalActiveTimeMs');
+			await expect(handler!({} as any, 30000)).rejects.toThrow('store corrupted');
+		});
+	});
+
+	describe('settings:getAll', () => {
+		it('should return all settings', async () => {
+			const handler = handlers.get('settings:getAll');
+			const result = await handler!({} as any);
+
+			expect(result).toEqual({ activeThemeId: 'dark', fontSize: 14 });
+		});
+
+		it('should return empty object when no settings exist', async () => {
+			mockSettingsStore.store = {};
+
+			const handler = handlers.get('settings:getAll');
+			const result = await handler!({} as any);
+
+			expect(result).toEqual({});
+		});
+	});
+
+	describe('sessions:getAll', () => {
+		it('should load sessions from store', async () => {
+			const mockSessions = [
+				{ id: 'session-1', name: 'Session 1', cwd: '/test' },
+				{ id: 'session-2', name: 'Session 2', cwd: '/test2' },
+			];
+			mockSessionsStore.get.mockReturnValue(mockSessions);
+
+			const handler = handlers.get('sessions:getAll');
+			const result = await handler!({} as any);
+
+			expect(mockSessionsStore.get).toHaveBeenCalledWith('sessions', []);
+			expect(result).toEqual(mockSessions);
+		});
+
+		it('should return empty array for missing sessions', async () => {
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:getAll');
+			const result = await handler!({} as any);
+
+			expect(result).toEqual([]);
+		});
+
+		it('drops slotless closed tabs on the first load only (#2008)', async () => {
+			const session = () => ({
+				id: 'session-1',
+				toolType: 'claude-code',
+				aiTabs: [
+					{ id: 'open', logs: [] },
+					{ id: 'closed', logs: [] },
+					{ id: 'consult', hidden: true, logs: [] },
+				],
+				filePreviewTabs: [{ id: 'tiled' }, { id: 'stale-file' }],
+				unifiedTabOrder: [
+					{ type: 'ai', id: 'open' },
+					{ type: 'group', id: 'g1' },
+				],
+				tabGroups: [
+					{ id: 'g1', layout: { kind: 'leaf', id: 'l1', tab: { type: 'file', id: 'tiled' } } },
+				],
+			});
+			mockSessionsStore.get.mockReturnValue([session()]);
+
+			const first = (await handlers.get('sessions:getAll')!({} as any)) as any[];
+
+			expect(first[0].aiTabs.map((tab: { id: string }) => tab.id)).toEqual(['open', 'consult']);
+			expect(first[0].filePreviewTabs).toEqual([{ id: 'tiled' }]);
+			expect(mockSessionsStore.set).toHaveBeenCalledWith('sessions', first);
+
+			mockSessionsStore.set.mockClear();
+			mockSessionsStore.get.mockReturnValue([session()]);
+			const later = (await handlers.get('sessions:getAll')!({} as any)) as any[];
+			expect(later[0].aiTabs).toHaveLength(3);
+			expect(mockSessionsStore.set).not.toHaveBeenCalled();
+		});
+
+		it('leaves a legacy record with no tab order alone', async () => {
+			const legacy = { id: 'session-1', toolType: 'claude-code', aiTabs: [{ id: 'a', logs: [] }] };
+			mockSessionsStore.get.mockReturnValue([legacy]);
+			const result = (await handlers.get('sessions:getAll')!({} as any)) as any[];
+			expect(result[0].aiTabs).toEqual(legacy.aiTabs);
+		});
+
+		it('should compact oversized tool output before returning legacy sessions', async () => {
+			const oversizedOutput = 'x'.repeat(50_000);
+			const sessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					aiLogs: [
+						{
+							id: 'legacy-tool',
+							metadata: { toolState: { status: 'completed', output: oversizedOutput } },
+						},
+					],
+					aiTabs: [
+						{
+							id: 'tab-1',
+							logs: [
+								{
+									id: 'tool-1',
+									metadata: { toolState: { status: 'completed', output: oversizedOutput } },
+								},
+							],
+						},
+					],
+					snoozedTabs: [
+						{
+							type: 'group',
+							members: [
+								{
+									type: 'ai',
+									tab: {
+										id: 'snoozed-tab',
+										logs: [
+											{
+												id: 'snoozed-tool',
+												metadata: {
+													toolState: {
+														status: 'completed',
+														output: oversizedOutput,
+													},
+												},
+											},
+										],
+									},
+								},
+							],
+						},
+					],
+				},
+			];
+			mockSessionsStore.get.mockReturnValue(sessions);
+
+			const handler = handlers.get('sessions:getAll');
+			const result = (await handler!({} as any)) as typeof sessions;
+			const output = result[0].aiTabs[0].logs[0].metadata.toolState.output;
+			const legacyOutput = result[0].aiLogs[0].metadata.toolState.output;
+			const snoozedOutput =
+				result[0].snoozedTabs[0].members[0].tab.logs[0].metadata.toolState.output;
+
+			expect(output.length).toBeLessThan(5_000);
+			expect(output).toContain('[tool output truncated');
+			expect(legacyOutput).toBe(output);
+			expect(snoozedOutput).toBe(output);
+			expect(mockSessionsStore.set).toHaveBeenCalledWith('sessions', result);
+		});
+	});
+
+	describe('browser session bootstrap', () => {
+		const stored = {
+			id: 's1',
+			name: 'Agent',
+			cwd: '/test',
+			projectRoot: '/test',
+			state: 'idle',
+			inputMode: 'ai',
+			toolType: 'claude-code',
+			createdAt: 100,
+			aiLogs: [{ id: 'legacy-ai', text: 'legacy message' }],
+			shellLogs: [{ id: 'old-shell', text: 'old shell output' }],
+			agentCommands: [{ command: '/old', description: 'Old' }],
+			aiCommandHistory: ['old prompt'],
+			aiTabs: [
+				{ id: 't1', logs: [{ id: 'old-log', text: 'old message' }] },
+				{ id: 't2', logs: [{ id: 'other-log', text: 'other message' }] },
+			],
+			snoozedTabs: [
+				{
+					type: 'group',
+					members: [{ type: 'ai', tab: { id: 'parked', logs: [{ id: 'parked-log' }] } }],
+				},
+			],
+		};
+
+		it('sends metadata first and reads one conversation on demand', async () => {
+			mockSessionsStore.get.mockReturnValue([stored]);
+			const [thin] = await handlers.get('sessions:getBootstrap')!({} as any);
+			expect(thin.aiTabs.map((tab: { logs: unknown[] }) => tab.logs)).toEqual([[], []]);
+			expect(thin.snoozedTabs[0].members[0].tab.logs).toEqual([]);
+			expect(thin.agentCommands).toBeUndefined();
+			expect(thin.aiCommandHistory).toBeUndefined();
+			expect(thin.aiLogs).toEqual([]);
+			expect(thin.shellLogs).toEqual([]);
+			expect(thin.deferredContent).toEqual({
+				tabIds: ['t1', 't2', 'parked'],
+				commands: true,
+			});
+			expect(stored.aiTabs[0].logs).toEqual([{ id: 'old-log', text: 'old message' }]);
+			expect(
+				await handlers.get('sessions:getDeferredContent')!({} as any, 's1', 't1', true)
+			).toEqual({
+				logs: stored.aiTabs[0].logs,
+				shellLogs: stored.shellLogs,
+				agentCommands: stored.agentCommands,
+				aiCommandHistory: stored.aiCommandHistory,
+			});
+		});
+
+		it.each(['sessions:setAll', 'sessions:setMany'])(
+			'%s preserves unloaded data while saving browser edits',
+			async (channel) => {
+				mockSessionsStore.get.mockReturnValue([stored, { ...stored, id: 's2' }]);
+				const [thin] = await handlers.get('sessions:getBootstrap')!({} as any);
+				const changed = {
+					...thin,
+					name: 'Renamed',
+					aiTabs: [
+						{ ...thin.aiTabs[0], logs: [{ id: 'new-log', text: 'new message' }] },
+						thin.aiTabs[1],
+					],
+					aiCommandHistory: ['new prompt'],
+					shellLogs: [{ id: 'new-shell', text: 'new shell output' }],
+				};
+				await handlers.get(channel)!({} as any, [changed], []);
+				const saved = mockSessionsStore.set.mock.calls.at(-1)![1] as (typeof stored)[];
+				expect(saved.map((agent) => agent.id)).toEqual(['s1', 's2']);
+				expect(saved[0].name).toBe('Renamed');
+				expect(saved[0].aiTabs[0].logs.map((log) => log.id)).toEqual(['old-log', 'new-log']);
+				expect(saved[0].aiTabs[1].logs).toEqual(stored.aiTabs[1].logs);
+				expect(saved[0].snoozedTabs[0].members[0].tab.logs).toEqual([{ id: 'parked-log' }]);
+				expect(saved[0].agentCommands).toEqual(stored.agentCommands);
+				expect(saved[0].aiCommandHistory).toEqual(['old prompt', 'new prompt']);
+				expect(saved[0].aiLogs).toEqual(stored.aiLogs);
+				expect(saved[0].shellLogs.map((log) => log.id)).toEqual(['old-shell', 'new-shell']);
+				expect((saved[0] as StoredSession).deferredContent).toBeUndefined();
+			}
+		);
+
+		it.each(['sessions:setAll', 'sessions:setMany'])(
+			'%s saves a rename after another client closes an unloaded tab',
+			async (channel) => {
+				const afterClose = { ...stored, aiTabs: [stored.aiTabs[0]], snoozedTabs: [] };
+				mockSessionsStore.get.mockReturnValueOnce([stored]).mockReturnValue([afterClose]);
+				const [thin] = await handlers.get('sessions:getBootstrap')!({} as any);
+				await handlers.get(channel)!({} as any, [
+					{
+						...thin,
+						name: 'Renamed',
+						activeTabId: 't2',
+						unifiedTabOrder: [
+							{ type: 'ai', id: 't1' },
+							{ type: 'ai', id: 't2' },
+						],
+					},
+				]);
+				const [saved] = mockSessionsStore.set.mock.calls.at(-1)![1];
+				expect(saved.name).toBe('Renamed');
+				expect(saved.aiTabs.map((tab: { id: string }) => tab.id)).toEqual(['t1']);
+				expect(saved.aiTabs[0].logs).toEqual(stored.aiTabs[0].logs);
+				expect(saved.snoozedTabs).toEqual([]);
+				expect(saved.activeTabId).toBe('t1');
+				expect(saved.unifiedTabOrder).toEqual([{ type: 'ai', id: 't1' }]);
+			}
+		);
+
+		it.each(['sessions:setAll', 'sessions:setMany'])(
+			'%s ignores an obsolete deferred agent while saving another agent',
+			async (channel) => {
+				mockSessionsStore.get.mockReturnValueOnce([stored]);
+				const [obsolete] = await handlers.get('sessions:getBootstrap')!({} as any);
+				mockSessionsStore.get.mockReturnValue([{ ...stored, id: 'survivor' }]);
+				await handlers.get(channel)!({} as any, [
+					obsolete,
+					{ ...stored, id: 'survivor', name: 'Renamed' },
+				]);
+				const saved = mockSessionsStore.set.mock.calls.at(-1)![1];
+				expect(saved.map((session: StoredSession) => [session.id, session.name])).toEqual([
+					['survivor', 'Renamed'],
+				]);
+			}
+		);
+
+		it('does not resurrect a tab that the browser deliberately closed', async () => {
+			mockSessionsStore.get.mockReturnValue([stored]);
+			const [thin] = await handlers.get('sessions:getBootstrap')!({} as any);
+			await handlers.get('sessions:setMany')!({} as any, [{ ...thin, aiTabs: [thin.aiTabs[0]] }]);
+			const saved = mockSessionsStore.set.mock.calls.at(-1)![1];
+			expect(saved[0].aiTabs.map((tab: { id: string }) => tab.id)).toEqual(['t1']);
+		});
+	});
+
+	describe('sessions:setAll', () => {
+		it('should write sessions to store', async () => {
+			const sessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+			];
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:setAll');
+			const result = await handler!({} as any, sessions);
+
+			expect(mockSessionsStore.set).toHaveBeenCalledWith('sessions', sessions);
+			expect(mockFlushSessionWrites).toHaveBeenCalledOnce();
+			expect(result).toBe(true);
+		});
+
+		it('should compact oversized tool output before writing sessions', async () => {
+			const oversizedOutput = 'x'.repeat(50_000);
+			const sessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+					aiTabs: [
+						{
+							id: 'tab-1',
+							logs: [{ metadata: { toolState: { output: oversizedOutput } } }],
+						},
+					],
+				},
+			];
+			mockSessionsStore.get.mockReturnValue([]);
+
+			await handlers.get('sessions:setAll')!({} as any, sessions);
+
+			const persisted = mockSessionsStore.set.mock.calls[0][1];
+			const output = persisted[0].aiTabs[0].logs[0].metadata.toolState.output;
+			expect(output.length).toBeLessThan(5_000);
+			expect(output).toContain('[tool output truncated');
+		});
+
+		it('should detect new sessions and broadcast to web clients', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			const previousSessions: any[] = [];
+			mockSessionsStore.get.mockReturnValue(previousSessions);
+
+			const newSessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+			];
+
+			const handler = handlers.get('sessions:setAll');
+			await handler!({} as any, newSessions);
+
+			expect(mockWebServer.broadcastSessionAdded).toHaveBeenCalledWith({
+				id: 'session-1',
+				name: 'Session 1',
+				toolType: 'claude-code',
+				state: 'idle',
+				inputMode: 'ai',
+				cwd: '/test',
+				groupId: null,
+				groupName: null,
+				groupEmoji: null,
+				parentSessionId: null,
+				worktreeBranch: null,
+				autoRunFolderPath: null,
+			});
+		});
+
+		it('should preserve stored sessions omitted from a bootstrap snapshot', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			const previousSessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+			];
+			mockSessionsStore.get.mockReturnValue(previousSessions);
+
+			const handler = handlers.get('sessions:setAll');
+			await handler!({} as any, []);
+
+			expect(mockSessionsStore.set).toHaveBeenCalledWith('sessions', previousSessions);
+			expect(mockWebServer.broadcastSessionRemoved).not.toHaveBeenCalled();
+		});
+
+		it('should detect state changes and broadcast to web clients', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			const previousSessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+			];
+			mockSessionsStore.get.mockReturnValue(previousSessions);
+
+			const updatedSessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'busy',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+			];
+
+			const handler = handlers.get('sessions:setAll');
+			await handler!({} as any, updatedSessions);
+
+			expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalledWith('session-1', 'busy', {
+				name: 'Session 1',
+				toolType: 'claude-code',
+				inputMode: 'ai',
+				cwd: '/test',
+				cliActivity: undefined,
+			});
+		});
+
+		it('should detect name changes and broadcast to web clients', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			const previousSessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+			];
+			mockSessionsStore.get.mockReturnValue(previousSessions);
+
+			const updatedSessions = [
+				{
+					id: 'session-1',
+					name: 'Renamed Session',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+			];
+
+			const handler = handlers.get('sessions:setAll');
+			await handler!({} as any, updatedSessions);
+
+			expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalled();
+		});
+
+		it('should detect inputMode changes and broadcast to web clients', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			const previousSessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+			];
+			mockSessionsStore.get.mockReturnValue(previousSessions);
+
+			const updatedSessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'terminal',
+					toolType: 'claude-code',
+				},
+			];
+
+			const handler = handlers.get('sessions:setAll');
+			await handler!({} as any, updatedSessions);
+
+			expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalled();
+		});
+
+		it('should detect cliActivity changes and broadcast to web clients', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			const previousSessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+					cliActivity: null,
+				},
+			];
+			mockSessionsStore.get.mockReturnValue(previousSessions);
+
+			const updatedSessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+					cliActivity: { active: true },
+				},
+			];
+
+			const handler = handlers.get('sessions:setAll');
+			await handler!({} as any, updatedSessions);
+
+			expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalled();
+		});
+
+		// Characterization tests for cliActivity diff semantics. PR-A commit 2 will
+		// swap the JSON.stringify comparison for a shallow field compare; these
+		// tests pin down the exact (prev, curr) pairs that must continue to
+		// broadcast (or stay silent) so the swap is verifiable.
+		describe('cliActivity diff (lock-in for shallow-compare swap)', () => {
+			const baseSession = {
+				id: 'session-1',
+				name: 'Session 1',
+				cwd: '/test',
+				state: 'idle' as const,
+				inputMode: 'ai' as const,
+				toolType: 'claude-code',
+			};
+			const playbookA = { playbookId: 'pb-a', playbookName: 'Build', startedAt: 1000 };
+			const playbookB = { playbookId: 'pb-b', playbookName: 'Test', startedAt: 2000 };
+
+			beforeEach(() => {
+				mockWebServer.getWebClientCount.mockReturnValue(2);
+			});
+
+			it('does not broadcast when both prev and curr have no cliActivity', async () => {
+				mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+				const handler = handlers.get('sessions:setAll');
+				await handler!({} as any, [{ ...baseSession }]);
+				expect(mockWebServer.broadcastSessionStateChange).not.toHaveBeenCalled();
+			});
+
+			it('broadcasts when cliActivity goes from undefined to playbook', async () => {
+				mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+				const handler = handlers.get('sessions:setAll');
+				await handler!({} as any, [{ ...baseSession, cliActivity: playbookA }]);
+				expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalledTimes(1);
+			});
+
+			it('broadcasts when cliActivity goes from playbook to undefined', async () => {
+				mockSessionsStore.get.mockReturnValue([{ ...baseSession, cliActivity: playbookA }]);
+				const handler = handlers.get('sessions:setAll');
+				await handler!({} as any, [{ ...baseSession }]);
+				expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalledTimes(1);
+			});
+
+			it('broadcasts when playbookId changes', async () => {
+				mockSessionsStore.get.mockReturnValue([{ ...baseSession, cliActivity: playbookA }]);
+				const handler = handlers.get('sessions:setAll');
+				await handler!({} as any, [
+					{ ...baseSession, cliActivity: { ...playbookA, playbookId: 'pb-c' } },
+				]);
+				expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalledTimes(1);
+			});
+
+			it('broadcasts when playbookName changes', async () => {
+				mockSessionsStore.get.mockReturnValue([{ ...baseSession, cliActivity: playbookA }]);
+				const handler = handlers.get('sessions:setAll');
+				await handler!({} as any, [
+					{ ...baseSession, cliActivity: { ...playbookA, playbookName: 'NewName' } },
+				]);
+				expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalledTimes(1);
+			});
+
+			it('broadcasts when startedAt changes', async () => {
+				mockSessionsStore.get.mockReturnValue([{ ...baseSession, cliActivity: playbookA }]);
+				const handler = handlers.get('sessions:setAll');
+				await handler!({} as any, [
+					{ ...baseSession, cliActivity: { ...playbookA, startedAt: 9999 } },
+				]);
+				expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalledTimes(1);
+			});
+
+			it('does not broadcast when cliActivity reference changes but fields match', async () => {
+				mockSessionsStore.get.mockReturnValue([{ ...baseSession, cliActivity: playbookA }]);
+				const handler = handlers.get('sessions:setAll');
+				// New object, same field values - should be treated as unchanged.
+				await handler!({} as any, [{ ...baseSession, cliActivity: { ...playbookA } }]);
+				expect(mockWebServer.broadcastSessionStateChange).not.toHaveBeenCalled();
+			});
+
+			it('broadcasts when entire playbook is swapped', async () => {
+				mockSessionsStore.get.mockReturnValue([{ ...baseSession, cliActivity: playbookA }]);
+				const handler = handlers.get('sessions:setAll');
+				await handler!({} as any, [{ ...baseSession, cliActivity: playbookB }]);
+				expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalledTimes(1);
+			});
+		});
+
+		it('should not broadcast when no web clients connected', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(0);
+			const sessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+			];
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:setAll');
+			await handler!({} as any, sessions);
+
+			expect(mockWebServer.broadcastSessionAdded).not.toHaveBeenCalled();
+		});
+
+		it('should not broadcast when session unchanged', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			const sessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+			];
+			mockSessionsStore.get.mockReturnValue(sessions);
+
+			const handler = handlers.get('sessions:setAll');
+			await handler!({} as any, sessions);
+
+			expect(mockWebServer.broadcastSessionStateChange).not.toHaveBeenCalled();
+			expect(mockWebServer.broadcastSessionAdded).not.toHaveBeenCalled();
+			expect(mockWebServer.broadcastSessionRemoved).not.toHaveBeenCalled();
+		});
+
+		it('should handle multiple sessions with mixed changes', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			const previousSessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+				{
+					id: 'session-2',
+					name: 'Session 2',
+					cwd: '/test2',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				},
+			];
+			mockSessionsStore.get.mockReturnValue(previousSessions);
+
+			const newSessions = [
+				{
+					id: 'session-1',
+					name: 'Session 1',
+					cwd: '/test',
+					state: 'busy',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				}, // state changed
+				{
+					id: 'session-3',
+					name: 'Session 3',
+					cwd: '/test3',
+					state: 'idle',
+					inputMode: 'ai',
+					toolType: 'claude-code',
+				}, // new
+			];
+
+			const handler = handlers.get('sessions:setAll');
+			await handler!({} as any, newSessions);
+
+			expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalledWith(
+				'session-1',
+				'busy',
+				expect.any(Object)
+			);
+			expect(mockWebServer.broadcastSessionRemoved).not.toHaveBeenCalled();
+			expect(mockWebServer.broadcastSessionAdded).toHaveBeenCalledWith(
+				expect.objectContaining({ id: 'session-3' })
+			);
+			expect(mockSessionsStore.set).toHaveBeenCalledWith('sessions', [
+				newSessions[0],
+				newSessions[1],
+				previousSessions[1],
+			]);
+		});
+
+		it('should return false on ENOSPC write error', async () => {
+			const error = new Error('ENOSPC: no space left on device') as NodeJS.ErrnoException;
+			error.code = 'ENOSPC';
+			mockSessionsStore.set.mockImplementation(() => {
+				throw error;
+			});
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:setAll');
+			const result = await handler!({} as any, [{ id: 's1', name: 'S1', state: 'idle' }]);
+
+			expect(result).toBe(false);
+		});
+
+		it('should return false on JSON serialization error', async () => {
+			mockSessionsStore.set.mockImplementation(() => {
+				throw new TypeError('Converting circular structure to JSON');
+			});
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:setAll');
+			const result = await handler!({} as any, [{ id: 's1', name: 'S1', state: 'idle' }]);
+
+			expect(result).toBe(false);
+		});
+	});
+
+	describe('sessions:setMany', () => {
+		const baseSession = {
+			id: 's1',
+			name: 'Session 1',
+			cwd: '/test',
+			projectRoot: '/test',
+			state: 'idle' as const,
+			inputMode: 'ai' as const,
+			toolType: 'claude-code',
+		};
+
+		it('writes the merged sessions array to the store', async () => {
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [{ ...baseSession, name: 'Updated' }], []);
+
+			expect(mockSessionsStore.set).toHaveBeenCalledWith(
+				'sessions',
+				expect.arrayContaining([expect.objectContaining({ id: 's1', name: 'Updated' })])
+			);
+		});
+
+		it('compacts oversized tool output before writing merged sessions', async () => {
+			const oversizedOutput = 'x'.repeat(50_000);
+			mockSessionsStore.get.mockReturnValue([]);
+
+			await handlers.get('sessions:setMany')!(
+				{} as any,
+				[
+					{
+						...baseSession,
+						aiTabs: [
+							{
+								id: 'tab-1',
+								logs: [{ metadata: { toolState: { output: oversizedOutput } } }],
+							},
+						],
+					},
+				],
+				[]
+			);
+
+			const persisted = mockSessionsStore.set.mock.calls[0][1];
+			const output = persisted[0].aiTabs[0].logs[0].metadata.toolState.output;
+			expect(output.length).toBeLessThan(5_000);
+			expect(output).toContain('[tool output truncated');
+		});
+
+		it('returns true on success', async () => {
+			mockSessionsStore.get.mockReturnValue([]);
+			const handler = handlers.get('sessions:setMany');
+			const result = await handler!({} as any, [], []);
+			expect(result).toBe(true);
+		});
+
+		it('is a no-op when given empty updates and empty removeIds', async () => {
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [], []);
+
+			// merged should equal previous (no add, no remove)
+			expect(mockSessionsStore.set).toHaveBeenCalledWith('sessions', [
+				expect.objectContaining({ id: 's1' }),
+			]);
+		});
+
+		it('replaces an existing session by id', async () => {
+			mockSessionsStore.get.mockReturnValue([
+				{ ...baseSession, name: 'Old' },
+				{ ...baseSession, id: 's2', name: 'Other' },
+			]);
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [{ ...baseSession, name: 'New' }], []);
+
+			const merged = mockSessionsStore.set.mock.calls[0][1];
+			expect(merged).toHaveLength(2);
+			expect(merged.find((s: any) => s.id === 's1').name).toBe('New');
+			expect(merged.find((s: any) => s.id === 's2').name).toBe('Other');
+		});
+
+		it('appends a new session to the end', async () => {
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [{ ...baseSession, id: 's2', name: 'Two' }], []);
+
+			const merged = mockSessionsStore.set.mock.calls[0][1];
+			expect(merged.map((s: any) => s.id)).toEqual(['s1', 's2']);
+		});
+
+		it('removes sessions whose id is in removeIds', async () => {
+			mockSessionsStore.get.mockReturnValue([
+				{ ...baseSession, id: 's1' },
+				{ ...baseSession, id: 's2' },
+			]);
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [], ['s1']);
+
+			const merged = mockSessionsStore.set.mock.calls[0][1];
+			expect(merged.map((s: any) => s.id)).toEqual(['s2']);
+		});
+
+		it('backs up before explicit removals empty the registry', async () => {
+			const stored = [{ ...baseSession }];
+			mockSessionsStore.get.mockReturnValue(stored);
+
+			await handlers.get('sessions:setMany')!({} as any, [], ['s1']);
+
+			expect(backupSessionsBeforeWipeMock).toHaveBeenCalledWith(
+				stored,
+				[],
+				'/mock/maestro-sessions.json'
+			);
+			expect(mockSessionsStore.set).toHaveBeenCalledWith('sessions', []);
+		});
+
+		it('serializes additions behind a final-agent backup', async () => {
+			let stored = [{ ...baseSession }];
+			mockSessionsStore.get.mockImplementation((key: string, fallback: unknown) =>
+				key === 'sessions' ? stored : fallback
+			);
+			mockSessionsStore.set.mockImplementation((key: string, value: StoredSession[]) => {
+				if (key === 'sessions') stored = value;
+			});
+			let releaseBackup: (() => void) | undefined;
+			backupSessionsBeforeWipeMock.mockImplementationOnce(
+				() =>
+					new Promise<void>((resolve) => {
+						releaseBackup = resolve;
+					})
+			);
+
+			const removal = handlers.get('sessions:setMany')!({} as any, [], ['s1']);
+			await vi.waitFor(() => expect(backupSessionsBeforeWipeMock).toHaveBeenCalled());
+
+			const addition = handlers.get('sessions:setAll')!({} as any, [
+				{ ...baseSession, id: 'created-concurrently' },
+			]);
+			await Promise.resolve();
+			expect(mockSessionsStore.set).not.toHaveBeenCalled();
+
+			releaseBackup?.();
+			await Promise.all([removal, addition]);
+
+			expect(stored.map((session) => session.id)).toEqual(['created-concurrently']);
+		});
+
+		it('handles mixed updates and removes in one call', async () => {
+			mockSessionsStore.get.mockReturnValue([
+				{ ...baseSession, id: 's1' },
+				{ ...baseSession, id: 's2' },
+				{ ...baseSession, id: 's3' },
+			]);
+			const handler = handlers.get('sessions:setMany');
+			await handler!(
+				{} as any,
+				[
+					{ ...baseSession, id: 's2', name: 'Updated' },
+					{ ...baseSession, id: 's4', name: 'New' },
+				],
+				['s1']
+			);
+
+			const merged = mockSessionsStore.set.mock.calls[0][1];
+			// s1 removed, s2 updated, s3 untouched, s4 appended
+			expect(merged.map((s: any) => s.id)).toEqual(['s2', 's3', 's4']);
+			expect(merged.find((s: any) => s.id === 's2').name).toBe('Updated');
+		});
+
+		it('preserves existing order when updating', async () => {
+			mockSessionsStore.get.mockReturnValue([
+				{ ...baseSession, id: 'a' },
+				{ ...baseSession, id: 'b' },
+				{ ...baseSession, id: 'c' },
+			]);
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [{ ...baseSession, id: 'b', name: 'B-updated' }], []);
+
+			const merged = mockSessionsStore.set.mock.calls[0][1];
+			expect(merged.map((s: any) => s.id)).toEqual(['a', 'b', 'c']);
+		});
+
+		it('lets remove win when an id appears in both updates and removeIds', async () => {
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [{ ...baseSession, name: 'Should be ignored' }], ['s1']);
+
+			const merged = mockSessionsStore.set.mock.calls[0][1];
+			expect(merged).toEqual([]);
+		});
+
+		it('treats updates with unseen ids as adds (broadcastSessionAdded)', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [{ ...baseSession, id: 'new1' }], []);
+
+			expect(mockWebServer.broadcastSessionAdded).toHaveBeenCalledWith(
+				expect.objectContaining({ id: 'new1' })
+			);
+			expect(mockWebServer.broadcastSessionStateChange).not.toHaveBeenCalled();
+		});
+
+		it('broadcasts state changes for updated sessions when web clients connected', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession, state: 'idle' }]);
+
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [{ ...baseSession, state: 'busy' }], []);
+
+			expect(mockWebServer.broadcastSessionStateChange).toHaveBeenCalledWith(
+				's1',
+				'busy',
+				expect.any(Object)
+			);
+		});
+
+		it('broadcasts removals for ids that existed', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [], ['s1']);
+
+			expect(mockWebServer.broadcastSessionRemoved).toHaveBeenCalledWith('s1');
+		});
+
+		it('does not broadcast removals for ids that did not exist', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession, id: 's1' }]);
+
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [], ['nonexistent']);
+
+			expect(mockWebServer.broadcastSessionRemoved).not.toHaveBeenCalled();
+		});
+
+		it('does not broadcast when no web clients are connected', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(0);
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [{ ...baseSession, state: 'busy' }], ['nonexistent']);
+
+			expect(mockWebServer.broadcastSessionStateChange).not.toHaveBeenCalled();
+			expect(mockWebServer.broadcastSessionAdded).not.toHaveBeenCalled();
+			expect(mockWebServer.broadcastSessionRemoved).not.toHaveBeenCalled();
+		});
+
+		it('does not broadcast state-change for an unchanged session', async () => {
+			mockWebServer.getWebClientCount.mockReturnValue(2);
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+
+			const handler = handlers.get('sessions:setMany');
+			// New object with identical primitives - should be silent.
+			await handler!({} as any, [{ ...baseSession }], []);
+
+			expect(mockWebServer.broadcastSessionStateChange).not.toHaveBeenCalled();
+		});
+
+		it('returns false on ENOSPC write error (recoverable)', async () => {
+			const error = new Error('ENOSPC: no space left on device') as NodeJS.ErrnoException;
+			error.code = 'ENOSPC';
+			mockSessionsStore.set.mockImplementation(() => {
+				throw error;
+			});
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:setMany');
+			const result = await handler!({} as any, [{ ...baseSession }], []);
+
+			expect(result).toBe(false);
+		});
+
+		it('returns false on ENFILE write error (recoverable)', async () => {
+			const error = new Error('ENFILE: too many open files') as NodeJS.ErrnoException;
+			error.code = 'ENFILE';
+			mockSessionsStore.set.mockImplementation(() => {
+				throw error;
+			});
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:setMany');
+			const result = await handler!({} as any, [{ ...baseSession }], []);
+
+			expect(result).toBe(false);
+		});
+
+		it('returns false when a deferred write reports a recoverable disk error', async () => {
+			const error = new Error('ENOSPC: no space left on device') as NodeJS.ErrnoException;
+			error.code = 'ENOSPC';
+			mockFlushSessionWrites.mockRejectedValueOnce(error);
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:setMany');
+			const result = await handler!({} as any, [{ ...baseSession }], []);
+
+			expect(result).toBe(false);
+			expect(mockSessionsStore.set).toHaveBeenCalledOnce();
+			expect(mockFlushSessionWrites).toHaveBeenCalledOnce();
+		});
+
+		it('does not acknowledge an unexpected deferred write failure', async () => {
+			const error = new Error('EIO: input/output error') as NodeJS.ErrnoException;
+			error.code = 'EIO';
+			mockFlushSessionWrites.mockRejectedValueOnce(error);
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:setMany');
+
+			await expect(handler!({} as any, [{ ...baseSession }], [])).rejects.toBe(error);
+			expect(mockSessionsStore.set).toHaveBeenCalledOnce();
+			expect(mockFlushSessionWrites).toHaveBeenCalledOnce();
+		});
+
+		it('rethrows unexpected errors so withIpcErrorLogging can surface them to Sentry', async () => {
+			mockSessionsStore.set.mockImplementation(() => {
+				throw new TypeError('Converting circular structure to JSON');
+			});
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:setMany');
+
+			await expect(handler!({} as any, [{ ...baseSession }], [])).rejects.toThrow(
+				'Converting circular structure to JSON'
+			);
+		});
+	});
+
+	// One store, several renderers: each desktop window and every web-desktop
+	// browser tab keeps its own session tree and flushes it back here. These
+	// tests cover the delta that tells the others what entered and left, plus the
+	// guard that stops a stale peer flush from resurrecting a closed agent
+	// (issues #1398 / #1492).
+	describe('cross-client agent lifecycle sync', () => {
+		const baseSession = {
+			id: 's1',
+			name: 'Session 1',
+			cwd: '/test',
+			projectRoot: '/test',
+			state: 'idle' as const,
+			inputMode: 'ai' as const,
+			toolType: 'claude-code',
+		};
+
+		/** The payload of the last `sessions:lifecycleSync` bridge push, if any. */
+		const lastBridgePayload = () => {
+			const calls = vi
+				.mocked(broadcastBridgeEvent)
+				.mock.calls.filter(([channel]) => channel === SESSION_LIFECYCLE_SYNC_CHANNEL);
+			if (calls.length === 0) return null;
+			return (calls[calls.length - 1][1] as [{ added: any[]; removedIds: string[] }])[0];
+		};
+
+		it('tells peers about an agent another client just created', async () => {
+			mockSessionsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [{ ...baseSession, id: 'from-web' }], []);
+
+			expect(lastBridgePayload()).toEqual({
+				added: [expect.objectContaining({ id: 'from-web' })],
+				removedIds: [],
+			});
+		});
+
+		it('sends full new agents to desktop windows and thin agents to browsers', async () => {
+			const peer = {
+				isDestroyed: () => false,
+				webContents: { id: 7, isDestroyed: () => false, send: vi.fn() },
+			};
+			vi.mocked(BrowserWindow.getAllWindows).mockReturnValue([peer] as any);
+			mockSessionsStore.get.mockReturnValue([]);
+			await handlers.get('sessions:setMany')!({} as any, [
+				{ ...baseSession, aiTabs: [{ id: 't1', logs: [{ id: 'l1', text: 'saved' }] }] },
+			]);
+			expect(peer.webContents.send).toHaveBeenCalledWith(
+				SESSION_LIFECYCLE_SYNC_CHANNEL,
+				expect.objectContaining({
+					added: [
+						expect.objectContaining({
+							aiTabs: [{ id: 't1', logs: [{ id: 'l1', text: 'saved' }] }],
+						}),
+					],
+				})
+			);
+			expect(lastBridgePayload()?.added[0].aiTabs[0].logs).toEqual([]);
+			expect(lastBridgePayload()?.added[0].deferredContent.tabIds).toEqual(['t1']);
+		});
+
+		it('tells peers about an agent another client just closed', async () => {
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [], ['s1']);
+
+			expect(lastBridgePayload()).toEqual({ added: [], removedIds: ['s1'] });
+		});
+
+		it('says nothing when a flush only updates agents everyone already has', async () => {
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession, state: 'idle' }]);
+
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [{ ...baseSession, state: 'busy' }], []);
+
+			expect(lastBridgePayload()).toBeNull();
+		});
+
+		it('reaches every window except the one that wrote', async () => {
+			const makeWindow = (id: number) => ({
+				isDestroyed: () => false,
+				webContents: { id, isDestroyed: () => false, send: vi.fn() },
+			});
+			const sender = makeWindow(1);
+			const peer = makeWindow(2);
+			vi.mocked(BrowserWindow.getAllWindows).mockReturnValue([sender, peer] as any);
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+
+			const handler = handlers.get('sessions:setMany');
+			await handler!({ sender: sender.webContents } as any, [], ['s1']);
+
+			expect(sender.webContents.send).not.toHaveBeenCalled();
+			expect(peer.webContents.send).toHaveBeenCalledWith(SESSION_LIFECYCLE_SYNC_CHANNEL, {
+				added: [],
+				removedIds: ['s1'],
+			});
+		});
+
+		it('survives a bridge call that carries no sender', async () => {
+			const peer = {
+				isDestroyed: () => false,
+				webContents: { id: 7, isDestroyed: () => false, send: vi.fn() },
+			};
+			vi.mocked(BrowserWindow.getAllWindows).mockReturnValue([peer] as any);
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+
+			const handler = handlers.get('sessions:setMany');
+			// The web bridge dispatches with a synthetic event that has no `sender`.
+			await handler!({ senderFrame: null } as any, [], ['s1']);
+
+			expect(peer.webContents.send).toHaveBeenCalledWith(
+				SESSION_LIFECYCLE_SYNC_CHANNEL,
+				expect.objectContaining({ removedIds: ['s1'] })
+			);
+		});
+
+		it('refuses to re-add an agent a peer closed moments ago', async () => {
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+			const handler = handlers.get('sessions:setMany');
+			await handler!({} as any, [], ['s1']);
+
+			// The peer's flush was already in flight, still carrying the agent.
+			mockSessionsStore.get.mockReturnValue([]);
+			await handler!({} as any, [{ ...baseSession }], []);
+
+			const merged = mockSessionsStore.set.mock.calls.at(-1)![1];
+			expect(merged).toEqual([]);
+		});
+
+		it('keeps refusing a resurrection long after the close', async () => {
+			// The client that missed the close can be away for hours - a suspended
+			// mobile browser, a laptop lid - so the guard is bounded by how many
+			// closes it remembers, never by how long ago they were.
+			vi.useFakeTimers();
+			try {
+				mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+				const handler = handlers.get('sessions:setMany');
+				await handler!({} as any, [], ['s1']);
+
+				vi.advanceTimersByTime(6 * 60 * 60 * 1000);
+
+				mockSessionsStore.get.mockReturnValue([]);
+				await handler!({} as any, [{ ...baseSession }], []);
+
+				const merged = mockSessionsStore.set.mock.calls.at(-1)![1];
+				expect(merged).toEqual([]);
+			} finally {
+				vi.useRealTimers();
+			}
+		});
+
+		it('blocks a resurrection arriving through the bootstrap setAll path too', async () => {
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession }]);
+			await handlers.get('sessions:setMany')!({} as any, [], ['s1']);
+
+			mockSessionsStore.get.mockReturnValue([]);
+			await handlers.get('sessions:setAll')!({} as any, [{ ...baseSession }]);
+
+			const merged = mockSessionsStore.set.mock.calls.at(-1)![1];
+			expect(merged).toEqual([]);
+		});
+
+		it('still accepts updates for an agent that is legitimately live', async () => {
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession, id: 'other' }]);
+			await handlers.get('sessions:setMany')!({} as any, [], ['s1']);
+
+			// 's1' was never stored, so nothing was tombstoned and a later write
+			// naming it is an ordinary add, not a resurrection.
+			mockSessionsStore.get.mockReturnValue([{ ...baseSession, id: 'other' }]);
+			await handlers.get('sessions:setMany')!({} as any, [{ ...baseSession }], []);
+
+			const merged = mockSessionsStore.set.mock.calls.at(-1)![1];
+			expect(merged.map((sess: any) => sess.id)).toEqual(['other', 's1']);
+		});
+
+		it("preserves agents omitted from one client's opening snapshot", async () => {
+			// A client that loaded before a peer created an agent has no idea it
+			// exists; treating its absence as a close would delete a live agent.
+			mockSessionsStore.get.mockReturnValue([
+				{ ...baseSession, id: 's1' },
+				{ ...baseSession, id: 'created-elsewhere' },
+			]);
+
+			await handlers.get('sessions:setAll')!({} as any, [{ ...baseSession, id: 's1' }]);
+
+			const persisted = mockSessionsStore.set.mock.calls.at(-1)![1];
+			expect(persisted.map((session: any) => session.id)).toEqual(['s1', 'created-elsewhere']);
+			expect(lastBridgePayload()).toBeNull();
+		});
+
+		it('reports agents a bootstrap snapshot introduces', async () => {
+			mockSessionsStore.get.mockReturnValue([]);
+
+			await handlers.get('sessions:setAll')!({} as any, [{ ...baseSession, id: 'fresh' }]);
+
+			expect(lastBridgePayload()).toEqual({
+				added: [expect.objectContaining({ id: 'fresh' })],
+				removedIds: [],
+			});
+		});
+	});
+
+	// The desktop owns the AI tab inventory. A web-desktop client mirrors it, so
+	// its copy is never newer than the store - and after a long mobile suspend it
+	// can be hours older (issue #1985).
+	describe('web-desktop writes keep the stored AI tab inventory', () => {
+		const bridgeEvent = { type: 'bridge', senderFrame: null } as any;
+		const storedAgent = {
+			id: 's1',
+			name: 'Agent',
+			cwd: '/test',
+			projectRoot: '/test',
+			state: 'idle' as const,
+			inputMode: 'ai' as const,
+			toolType: 'claude-code',
+			aiTabs: [
+				{ id: 'old', name: 'Renamed on desktop', logs: [] },
+				{ id: 'opened-while-away', name: 'New tab', logs: [] },
+			],
+		};
+		const staleBrowserCopy = {
+			...storedAgent,
+			name: 'Agent renamed in browser',
+			aiTabs: [{ id: 'old', name: null, logs: [] }],
+		};
+		const tabsOf = (session: any) =>
+			session.aiTabs.map((tab: { id: string; name: string | null }) => [tab.id, tab.name]);
+
+		it.each(['sessions:setMany', 'sessions:setAll'])(
+			'%s from a resumed browser cannot close or rename desktop tabs',
+			async (channel) => {
+				mockSessionsStore.get.mockReturnValue([storedAgent]);
+				await handlers.get(channel)!(bridgeEvent, [staleBrowserCopy], []);
+
+				const [saved] = mockSessionsStore.set.mock.calls.at(-1)![1];
+				expect(tabsOf(saved)).toEqual([
+					['old', 'Renamed on desktop'],
+					['opened-while-away', 'New tab'],
+				]);
+				// The rest of the browser's write still lands.
+				expect(saved.name).toBe('Agent renamed in browser');
+			}
+		);
+
+		it('keeps the browser tabs of an agent the store does not hold yet', async () => {
+			mockSessionsStore.get.mockReturnValue([]);
+			await handlers.get('sessions:setMany')!(bridgeEvent, [staleBrowserCopy], []);
+
+			const [saved] = mockSessionsStore.set.mock.calls.at(-1)![1];
+			expect(tabsOf(saved)).toEqual([['old', null]]);
+		});
+
+		it('still lets a desktop window rewrite its own tabs', async () => {
+			mockSessionsStore.get.mockReturnValue([storedAgent]);
+			await handlers.get('sessions:setMany')!({} as any, [staleBrowserCopy], []);
+
+			const [saved] = mockSessionsStore.set.mock.calls.at(-1)![1];
+			expect(tabsOf(saved)).toEqual([['old', null]]);
+		});
+	});
+
+	describe('groups:getAll', () => {
+		it('should load groups from store', async () => {
+			const mockGroups = [
+				{ id: 'group-1', name: 'Group 1' },
+				{ id: 'group-2', name: 'Group 2' },
+			];
+			mockGroupsStore.get.mockReturnValue(mockGroups);
+
+			const handler = handlers.get('groups:getAll');
+			const result = await handler!({} as any);
+
+			expect(mockGroupsStore.get).toHaveBeenCalledWith('groups', []);
+			expect(result).toEqual(mockGroups);
+		});
+
+		it('should return empty array for missing groups', async () => {
+			mockGroupsStore.get.mockReturnValue([]);
+
+			const handler = handlers.get('groups:getAll');
+			const result = await handler!({} as any);
+
+			expect(result).toEqual([]);
+		});
+	});
+
+	describe('groups:setAll', () => {
+		it('should write groups to store', async () => {
+			const groups = [
+				{ id: 'group-1', name: 'Group 1' },
+				{ id: 'group-2', name: 'Group 2' },
+			];
+
+			const handler = handlers.get('groups:setAll');
+			const result = await handler!({} as any, groups);
+
+			expect(mockGroupsStore.set).toHaveBeenCalledWith('groups', groups);
+			expect(result).toBe(true);
+		});
+
+		it('should handle empty groups array', async () => {
+			const handler = handlers.get('groups:setAll');
+			const result = await handler!({} as any, []);
+
+			expect(mockGroupsStore.set).toHaveBeenCalledWith('groups', []);
+			expect(result).toBe(true);
+		});
+
+		it('should return false on ENOSPC write error', async () => {
+			const error = new Error('ENOSPC: no space left on device') as NodeJS.ErrnoException;
+			error.code = 'ENOSPC';
+			mockGroupsStore.set.mockImplementation(() => {
+				throw error;
+			});
+
+			const handler = handlers.get('groups:setAll');
+			const result = await handler!({} as any, [{ id: 'g1', name: 'G1' }]);
+
+			expect(result).toBe(false);
+		});
+	});
+
+	describe('cli:getActivity', () => {
+		it('should return activities from CLI activity file', async () => {
+			const mockActivities = [
+				{ sessionId: 'session-1', action: 'started', timestamp: Date.now() },
+				{ sessionId: 'session-2', action: 'completed', timestamp: Date.now() },
+			];
+
+			vi.mocked(fs.readFile).mockResolvedValue(JSON.stringify({ activities: mockActivities }));
+
+			const handler = handlers.get('cli:getActivity');
+			const result = await handler!({} as any);
+
+			expect(app.getPath).toHaveBeenCalledWith('userData');
+			expect(fs.readFile).toHaveBeenCalledWith(
+				path.join('/mock/user/data', 'cli-activity.json'),
+				'utf-8'
+			);
+			expect(result).toEqual(mockActivities);
+		});
+
+		it('should return empty array when file does not exist', async () => {
+			const error = new Error('ENOENT: no such file or directory');
+			(error as any).code = 'ENOENT';
+			vi.mocked(fs.readFile).mockRejectedValue(error);
+
+			const handler = handlers.get('cli:getActivity');
+			const result = await handler!({} as any);
+
+			expect(result).toEqual([]);
+		});
+
+		it('should return empty array for corrupted JSON', async () => {
+			vi.mocked(fs.readFile).mockResolvedValue('not valid json');
+
+			const handler = handlers.get('cli:getActivity');
+			const result = await handler!({} as any);
+
+			expect(result).toEqual([]);
+		});
+
+		it('should return empty array when activities property is missing', async () => {
+			vi.mocked(fs.readFile).mockResolvedValue(JSON.stringify({}));
+
+			const handler = handlers.get('cli:getActivity');
+			const result = await handler!({} as any);
+
+			expect(result).toEqual([]);
+		});
+
+		it('should return empty array for empty activities', async () => {
+			vi.mocked(fs.readFile).mockResolvedValue(JSON.stringify({ activities: [] }));
+
+			const handler = handlers.get('cli:getActivity');
+			const result = await handler!({} as any);
+
+			expect(result).toEqual([]);
+		});
+	});
+});

@@ -1,0 +1,1247 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act, waitFor } from '@testing-library/react';
+import { useAgentExecution } from '../../../renderer/hooks';
+import type { Session, AITab, UsageStats, QueuedItem } from '../../../renderer/types';
+import { createMockAITab } from '../../helpers/mockTab';
+import { createMockSession as baseCreateMockSession } from '../../helpers/mockSession';
+import { useSettingsStore } from '../../../renderer/stores/settingsStore';
+import { observeEffortRejection } from '../../../renderer/services/effortRejection';
+import { resetEffortRejections } from '../../../shared/effortRejection';
+
+const createMockTab = (overrides: Partial<AITab> = {}): AITab =>
+	createMockAITab({
+		createdAt: 1700000000000,
+		saveToHistory: true,
+		...overrides,
+	});
+
+// Thin wrapper: pre-populates an AI tab so agent execution has a tab
+// target for spawned processes.
+const createMockSession = (overrides: Partial<Session> = {}): Session => {
+	const baseTab = createMockTab();
+	return baseCreateMockSession({
+		isGitRepo: true,
+		aiTabs: [baseTab],
+		activeTabId: baseTab.id,
+		...overrides,
+	});
+};
+
+const baseUsage: UsageStats = {
+	inputTokens: 1,
+	outputTokens: 2,
+	cacheReadInputTokens: 0,
+	cacheCreationInputTokens: 0,
+	totalCostUsd: 0.01,
+	contextWindow: 200000,
+};
+
+describe('useAgentExecution', () => {
+	const originalMaestro = { ...window.maestro };
+	const mockProcess = {
+		...window.maestro.process,
+		spawn: vi.fn(),
+		onData: vi.fn(),
+		onSessionId: vi.fn(),
+		onUsage: vi.fn(),
+		onExit: vi.fn(),
+		onToolExecution: vi.fn(),
+		onThinkingChunk: vi.fn(),
+	};
+
+	let onDataHandler: ((sid: string, data: string) => void) | undefined;
+	let onSessionIdHandler: ((sid: string, sessionId: string) => void) | undefined;
+	let onUsageHandler: ((sid: string, usage: UsageStats) => void) | undefined;
+	let onExitHandler: ((sid: string) => void) | undefined;
+	let onToolExecutionHandler: ((sid: string, toolEvent: unknown) => void) | undefined;
+	let onThinkingChunkHandler: ((sid: string, content: string) => void) | undefined;
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+
+		onDataHandler = undefined;
+		onSessionIdHandler = undefined;
+		onUsageHandler = undefined;
+		onExitHandler = undefined;
+		onToolExecutionHandler = undefined;
+		onThinkingChunkHandler = undefined;
+
+		mockProcess.spawn.mockResolvedValue(undefined);
+		mockProcess.onData.mockImplementation((handler: (sid: string, data: string) => void) => {
+			onDataHandler = handler;
+			return () => {};
+		});
+		mockProcess.onSessionId.mockImplementation(
+			(handler: (sid: string, sessionId: string) => void) => {
+				onSessionIdHandler = handler;
+				return () => {};
+			}
+		);
+		mockProcess.onUsage.mockImplementation((handler: (sid: string, usage: UsageStats) => void) => {
+			onUsageHandler = handler;
+			return () => {};
+		});
+		mockProcess.onExit.mockImplementation((handler: (sid: string) => void) => {
+			onExitHandler = handler;
+			return () => {};
+		});
+		mockProcess.onToolExecution.mockImplementation(
+			(handler: (sid: string, toolEvent: unknown) => void) => {
+				onToolExecutionHandler = handler;
+				return () => {};
+			}
+		);
+		mockProcess.onThinkingChunk.mockImplementation(
+			(handler: (sid: string, content: string) => void) => {
+				onThinkingChunkHandler = handler;
+				return () => {};
+			}
+		);
+
+		window.maestro = {
+			...window.maestro,
+			agents: {
+				...window.maestro.agents,
+				get: vi.fn().mockResolvedValue({
+					id: 'claude-code',
+					command: 'claude-code',
+					args: ['--print'],
+				}),
+			},
+			process: mockProcess,
+			prompts: {
+				...window.maestro.prompts,
+				get: vi.fn().mockResolvedValue({
+					success: true,
+					content: 'Maestro System Context: {{AGENT_NAME}}',
+				}),
+			},
+		};
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+		Object.assign(window.maestro, originalMaestro);
+	});
+
+	it('spawns a batch agent and returns aggregated results', async () => {
+		// The tab is idle: a batch (Auto Run) spawn runs under its own `-batch-`
+		// process id and never marks a tab busy, so on exit there is no parallel
+		// thread to preserve and the session settles idle. The case where a tab IS
+		// still running is covered in useAgentExecution.exitQueueState.test.tsx.
+		const session = createMockSession({
+			state: 'busy',
+			aiTabs: [createMockTab({ state: 'idle' })],
+		});
+		const sessionsRef = { current: [session] };
+		const setSessions = vi.fn();
+		const processQueuedItemRef = { current: null };
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSessionId: session.id,
+				sessionsRef,
+				setSessions,
+				processQueuedItemRef,
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		const spawnPromise = result.current.spawnAgentForSession(session.id, 'Test prompt');
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+
+		const spawnConfig = mockProcess.spawn.mock.calls[0][0];
+		const targetSessionId = spawnConfig.sessionId as string;
+
+		act(() => {
+			onDataHandler?.(targetSessionId, 'Hello ');
+			onDataHandler?.(targetSessionId, 'world');
+			onSessionIdHandler?.(targetSessionId, 'agent-session-123');
+			onUsageHandler?.(targetSessionId, baseUsage);
+			onUsageHandler?.(targetSessionId, {
+				...baseUsage,
+				inputTokens: 2,
+				outputTokens: 3,
+				totalCostUsd: 0.02,
+			});
+			onExitHandler?.(targetSessionId, 0);
+		});
+
+		const resultData = await spawnPromise;
+
+		expect(resultData).toEqual({
+			success: true,
+			response: 'Hello world',
+			agentSessionId: 'agent-session-123',
+			contextUsage: 0,
+			usageStats: {
+				...baseUsage,
+				inputTokens: 3,
+				outputTokens: 5,
+				totalCostUsd: 0.03,
+				reasoningTokens: undefined,
+			},
+		});
+
+		expect(setSessions).toHaveBeenCalledOnce();
+		const updateFn = setSessions.mock.calls[0][0];
+		const [updatedSession] = updateFn([session]);
+
+		expect(updatedSession.state).toBe('idle');
+		expect(updatedSession.aiTabs[0].state).toBe('idle');
+	});
+
+	it('forwards the Auto Run turn overrides to the spawn, and the agent config otherwise', async () => {
+		// The document's MAESTRO:MODEL hint arrives here as modelOverride /
+		// effortOverride. This is the last hop before the process, so a dropped
+		// value means the same playbook runs at a different setting in the app
+		// than it does under maestro-cli.
+		const session = createMockSession({
+			state: 'busy',
+			customModel: 'sonnet',
+			customEffort: 'medium',
+			aiTabs: [createMockTab({ state: 'busy' })],
+		});
+		const sessionsRef = { current: [session] };
+		const processQueuedItemRef = { current: null };
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSession: session,
+				sessionsRef,
+				setSessions: vi.fn(),
+				processQueuedItemRef,
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		result.current.spawnAgentForSession(session.id, 'Overridden task', undefined, {
+			isAutoRun: true,
+			modelOverride: 'opus',
+			effortOverride: 'max',
+		});
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+		expect(mockProcess.spawn.mock.calls[0][0].sessionCustomModel).toBe('opus');
+		expect(mockProcess.spawn.mock.calls[0][0].sessionCustomEffort).toBe('max');
+
+		// Without overrides the agent's own configuration stands - including
+		// effort, which used to be dropped on this path only.
+		result.current.spawnAgentForSession(session.id, 'Plain task', undefined, {
+			isAutoRun: true,
+		});
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(2);
+		});
+		expect(mockProcess.spawn.mock.calls[1][0].sessionCustomModel).toBe('sonnet');
+		expect(mockProcess.spawn.mock.calls[1][0].sessionCustomEffort).toBe('medium');
+	});
+
+	it('pins a background synopsis to the cheapest model rather than the tab model', async () => {
+		const session = createMockSession();
+		const sessionsRef = { current: [session] };
+		const processQueuedItemRef = { current: null };
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSession: session,
+				sessionsRef,
+				setSessions: vi.fn(),
+				processQueuedItemRef,
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		result.current.spawnBackgroundSynopsis(
+			session.id,
+			session.cwd,
+			'resume-123',
+			'Summarize session',
+			'claude-code',
+			{ customModel: 'opus' }
+		);
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+
+		// A synopsis summarizes work that already happened, so it never inherits
+		// the expensive model the turn itself ran on.
+		expect(mockProcess.spawn.mock.calls[0][0].sessionCustomModel).toBe('haiku');
+		expect(mockProcess.spawn.mock.calls[0][0].sessionCustomEffort).toBe('low');
+	});
+
+	it('keeps the tab model when the cheap tier would shrink the context window', async () => {
+		// A synopsis RESUMES the transcript, so the cheap model has to hold the
+		// whole conversation. Downgrading a 1M-context agent onto a 200k model
+		// makes every synopsis of a long session fail with "Prompt is too long".
+		const session = createMockSession();
+		const sessionsRef = { current: [session] };
+		const processQueuedItemRef = { current: null };
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSessionId: session.id,
+				sessionsRef,
+				setSessions: vi.fn(),
+				processQueuedItemRef,
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		result.current.spawnBackgroundSynopsis(
+			session.id,
+			session.cwd,
+			'resume-123',
+			'Summarize session',
+			'claude-code',
+			{ customModel: 'opus[1m]' }
+		);
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+
+		expect(mockProcess.spawn.mock.calls[0][0].sessionCustomModel).toBe('opus[1m]');
+		// Effort still drops - reading a transcript back costs nothing extra.
+		expect(mockProcess.spawn.mock.calls[0][0].sessionCustomEffort).toBe('low');
+	});
+
+	it('reports a synopsis that printed a provider error as failed', async () => {
+		const session = createMockSession();
+		const sessionsRef = { current: [session] };
+		const processQueuedItemRef = { current: null };
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSessionId: session.id,
+				sessionsRef,
+				setSessions: vi.fn(),
+				processQueuedItemRef,
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		const spawnPromise = result.current.spawnBackgroundSynopsis(
+			session.id,
+			session.cwd,
+			'resume-123',
+			'Summarize session',
+			'claude-code'
+		);
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+
+		const targetSessionId = mockProcess.spawn.mock.calls[0][0].sessionId as string;
+
+		act(() => {
+			onDataHandler?.(targetSessionId, 'Prompt is too long');
+			onExitHandler?.(targetSessionId, 0);
+		});
+
+		const resultData = await spawnPromise;
+
+		// Exit code 0 with an error body: the failure is only visible in the text.
+		expect(resultData.success).toBe(false);
+		expect(resultData.error).toBe('Prompt is too long');
+	});
+
+	it('reports a non-zero synopsis exit as failed even with prose on stdout', async () => {
+		const session = createMockSession();
+		const sessionsRef = { current: [session] };
+		const processQueuedItemRef = { current: null };
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSessionId: session.id,
+				sessionsRef,
+				setSessions: vi.fn(),
+				processQueuedItemRef,
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		const spawnPromise = result.current.spawnBackgroundSynopsis(
+			session.id,
+			session.cwd,
+			'resume-123',
+			'Summarize session',
+			'claude-code'
+		);
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+
+		const targetSessionId = mockProcess.spawn.mock.calls[0][0].sessionId as string;
+
+		act(() => {
+			onDataHandler?.(targetSessionId, 'Partial summary');
+			onExitHandler?.(targetSessionId, 1);
+		});
+
+		const resultData = await spawnPromise;
+
+		expect(resultData.success).toBe(false);
+	});
+
+	it('includes appendSystemPrompt in batch spawns', async () => {
+		const session = createMockSession({
+			state: 'busy',
+			aiTabs: [createMockTab({ state: 'busy' })],
+		});
+		const sessionsRef = { current: [session] };
+		const setSessions = vi.fn();
+		const processQueuedItemRef = { current: null };
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSessionId: session.id,
+				sessionsRef,
+				setSessions,
+				processQueuedItemRef,
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		const spawnPromise = result.current.spawnAgentForSession(session.id, 'Batch task');
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+
+		const spawnConfig = mockProcess.spawn.mock.calls[0][0];
+		expect(spawnConfig.appendSystemPrompt).toBeDefined();
+		expect(typeof spawnConfig.appendSystemPrompt).toBe('string');
+		expect(window.maestro.prompts.get).toHaveBeenCalledWith('maestro-system-prompt');
+
+		// Clean up
+		const targetSessionId = spawnConfig.sessionId as string;
+		act(() => {
+			onExitHandler?.(targetSessionId);
+		});
+		await spawnPromise;
+	});
+
+	it('spawns Auto Run batches with full-access permissionMode', async () => {
+		// Auto Run runs unattended in --print mode and must have the same
+		// permission level as an interactive "Full Access" tab. Without an
+		// explicit permissionMode: 'full', agents whose bypass is gated on full
+		// access (e.g. Claude Code) fall back to the default permission model,
+		// can't get non-interactive tool approvals, and deadlock the run.
+		const session = createMockSession({
+			state: 'busy',
+			aiTabs: [createMockTab({ state: 'busy' })],
+		});
+		const sessionsRef = { current: [session] };
+		const setSessions = vi.fn();
+		const processQueuedItemRef = { current: null };
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSessionId: session.id,
+				sessionsRef,
+				setSessions,
+				processQueuedItemRef,
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		const spawnPromise = result.current.spawnAgentForSession(session.id, 'Batch task');
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+
+		const spawnConfig = mockProcess.spawn.mock.calls[0][0];
+		expect(spawnConfig.permissionMode).toBe('full');
+		expect(spawnConfig.readOnlyMode).toBe(false);
+
+		// Clean up
+		const targetSessionId = spawnConfig.sessionId as string;
+		act(() => {
+			onExitHandler?.(targetSessionId);
+		});
+		await spawnPromise;
+	});
+
+	describe('per-run model/effort overrides', () => {
+		// The Auto Run spawn path has no active tab, so a run-scoped override
+		// simply has to win over the session's configured model/effort. Nothing
+		// is written back to the session: the override dies with the run.
+		const renderExecution = (session: Session) => {
+			const sessionsRef = { current: [session] };
+			return renderHook(() =>
+				useAgentExecution({
+					activeSessionId: session.id,
+					sessionsRef,
+					setSessions: vi.fn(),
+					processQueuedItemRef: { current: null },
+					setFlashNotification: vi.fn(),
+					setSuccessFlashNotification: vi.fn(),
+				})
+			);
+		};
+
+		it('lets modelOverride/effortOverride win over the session values', async () => {
+			const session = createMockSession({
+				state: 'busy',
+				customModel: 'session-model',
+				customEffort: 'low',
+				aiTabs: [createMockTab({ state: 'busy' })],
+			});
+
+			const { result } = renderExecution(session);
+
+			const spawnPromise = result.current.spawnAgentForSession(
+				session.id,
+				'Batch task',
+				undefined,
+				{
+					isAutoRun: true,
+					modelOverride: 'run-model',
+					effortOverride: 'high',
+				}
+			);
+
+			await waitFor(() => {
+				expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+			});
+
+			const spawnConfig = mockProcess.spawn.mock.calls[0][0];
+			expect(spawnConfig.sessionCustomModel).toBe('run-model');
+			expect(spawnConfig.sessionCustomEffort).toBe('high');
+
+			act(() => {
+				onExitHandler?.(spawnConfig.sessionId as string);
+			});
+			await spawnPromise;
+
+			// The override is spawn-scoped only, never persisted back.
+			expect(session.customModel).toBe('session-model');
+			expect(session.customEffort).toBe('low');
+		});
+
+		it('keeps the session values when no overrides are supplied', async () => {
+			const session = createMockSession({
+				state: 'busy',
+				customModel: 'session-model',
+				customEffort: 'low',
+				aiTabs: [createMockTab({ state: 'busy' })],
+			});
+
+			const { result } = renderExecution(session);
+
+			const spawnPromise = result.current.spawnAgentForSession(
+				session.id,
+				'Batch task',
+				undefined,
+				{
+					isAutoRun: true,
+				}
+			);
+
+			await waitFor(() => {
+				expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+			});
+
+			const spawnConfig = mockProcess.spawn.mock.calls[0][0];
+			expect(spawnConfig.sessionCustomModel).toBe('session-model');
+			expect(spawnConfig.sessionCustomEffort).toBe('low');
+
+			act(() => {
+				onExitHandler?.(spawnConfig.sessionId as string);
+			});
+			await spawnPromise;
+		});
+
+		it('falls back per-field when only one override is set', async () => {
+			const session = createMockSession({
+				state: 'busy',
+				customModel: 'session-model',
+				customEffort: 'low',
+				aiTabs: [createMockTab({ state: 'busy' })],
+			});
+
+			const { result } = renderExecution(session);
+
+			const spawnPromise = result.current.spawnAgentForSession(
+				session.id,
+				'Batch task',
+				undefined,
+				{
+					isAutoRun: true,
+					modelOverride: 'run-model',
+				}
+			);
+
+			await waitFor(() => {
+				expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+			});
+
+			const spawnConfig = mockProcess.spawn.mock.calls[0][0];
+			expect(spawnConfig.sessionCustomModel).toBe('run-model');
+			expect(spawnConfig.sessionCustomEffort).toBe('low');
+
+			act(() => {
+				onExitHandler?.(spawnConfig.sessionId as string);
+			});
+			await spawnPromise;
+		});
+	});
+
+	it('queues the next item and logs queued messages', async () => {
+		const queuedItem: QueuedItem = {
+			id: 'queued-1',
+			timestamp: 1700000000100,
+			tabId: 'tab-1',
+			type: 'message',
+			text: 'Queued message',
+		};
+		const session = createMockSession({
+			executionQueue: [queuedItem],
+		});
+		const sessionsRef = { current: [session] };
+		const setSessions = vi.fn();
+		const processQueuedItemRef = { current: vi.fn().mockResolvedValue(undefined) };
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSessionId: session.id,
+				sessionsRef,
+				setSessions,
+				processQueuedItemRef,
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		const spawnPromise = result.current.spawnAgentForSession(
+			session.id,
+			'Next prompt',
+			'/worktree'
+		);
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+
+		const spawnConfig = mockProcess.spawn.mock.calls[0][0];
+		const targetSessionId = spawnConfig.sessionId as string;
+
+		vi.useFakeTimers();
+		act(() => {
+			onExitHandler?.(targetSessionId);
+		});
+
+		await spawnPromise;
+		vi.runAllTimers();
+
+		const updateFn = setSessions.mock.calls[0][0];
+		const [updatedSession] = updateFn([session]);
+
+		expect(updatedSession.state).toBe('busy');
+		expect(updatedSession.executionQueue).toHaveLength(0);
+		expect(updatedSession.aiTabs[0].logs[0].text).toBe('Queued message');
+		expect(processQueuedItemRef.current).toHaveBeenCalledWith(session.id, queuedItem);
+	});
+
+	it('spawns a background synopsis session with resume ID', async () => {
+		const session = createMockSession();
+		const sessionsRef = { current: [session] };
+		const setSessions = vi.fn();
+		const processQueuedItemRef = { current: null };
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSessionId: session.id,
+				sessionsRef,
+				setSessions,
+				processQueuedItemRef,
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		const spawnPromise = result.current.spawnBackgroundSynopsis(
+			session.id,
+			session.cwd,
+			'resume-123',
+			'Summarize session',
+			'claude-code'
+		);
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+		await waitFor(() => {
+			expect(mockProcess.onData).toHaveBeenCalledTimes(1);
+		});
+
+		const spawnConfig = mockProcess.spawn.mock.calls[0][0];
+		const targetSessionId = spawnConfig.sessionId as string;
+
+		act(() => {
+			onDataHandler?.(targetSessionId, 'Summary');
+			onSessionIdHandler?.(targetSessionId, 'agent-session-999');
+			onUsageHandler?.(targetSessionId, baseUsage);
+			onUsageHandler?.(targetSessionId, {
+				...baseUsage,
+				inputTokens: 4,
+				outputTokens: 1,
+				totalCostUsd: 0.04,
+			});
+			onExitHandler?.(targetSessionId);
+		});
+
+		const resultData = await spawnPromise;
+
+		expect(spawnConfig.agentSessionId).toBe('resume-123');
+		expect(resultData).toEqual({
+			success: true,
+			response: 'Summary',
+			agentSessionId: 'agent-session-999',
+			contextUsage: 0,
+			usageStats: {
+				...baseUsage,
+				inputTokens: 5,
+				outputTokens: 3,
+				totalCostUsd: 0.05,
+				reasoningTokens: undefined,
+			},
+		});
+	});
+
+	it('auto-dismisses flash notifications', () => {
+		vi.useFakeTimers();
+		const session = createMockSession();
+		const sessionsRef = { current: [session] };
+		const setFlashNotification = vi.fn();
+		const setSuccessFlashNotification = vi.fn();
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSessionId: session.id,
+				sessionsRef,
+				setSessions: vi.fn(),
+				processQueuedItemRef: { current: null },
+				setFlashNotification,
+				setSuccessFlashNotification,
+			})
+		);
+
+		act(() => {
+			result.current.showFlashNotification('Saved');
+			result.current.showSuccessFlash('Done');
+		});
+
+		expect(setFlashNotification).toHaveBeenCalledWith('Saved');
+		expect(setSuccessFlashNotification).toHaveBeenCalledWith('Done');
+
+		act(() => {
+			vi.advanceTimersByTime(2000);
+		});
+
+		expect(setFlashNotification).toHaveBeenCalledWith(null);
+		expect(setSuccessFlashNotification).toHaveBeenCalledWith(null);
+	});
+
+	it('cancels pending synopsis sessions when cancelPendingSynopsis is called', async () => {
+		const mockKill = vi.fn().mockResolvedValue(true);
+		window.maestro.process.kill = mockKill;
+
+		const session = createMockSession();
+		const sessionsRef = { current: [session] };
+		const setSessions = vi.fn();
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSessionId: session.id,
+				sessionsRef,
+				setSessions,
+				processQueuedItemRef: { current: null },
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		// Spawn a synopsis session (don't wait for it to complete)
+		const spawnPromise = result.current.spawnBackgroundSynopsis(
+			session.id,
+			session.cwd,
+			'resume-123',
+			'Summarize session',
+			'claude-code'
+		);
+
+		await waitFor(() => {
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+
+		// Cancel the pending synopsis
+		await act(async () => {
+			await result.current.cancelPendingSynopsis(session.id);
+		});
+
+		// Should have called kill on the synopsis session
+		expect(mockKill).toHaveBeenCalledTimes(1);
+		expect(mockKill.mock.calls[0][0]).toMatch(new RegExp(`^${session.id}-synopsis-\\d+$`));
+
+		// Clean up: trigger exit so the promise resolves
+		const spawnConfig = mockProcess.spawn.mock.calls[0][0];
+		const targetSessionId = spawnConfig.sessionId as string;
+		act(() => {
+			onExitHandler?.(targetSessionId);
+		});
+
+		await spawnPromise;
+	});
+
+	it('does nothing when cancelPendingSynopsis is called with no pending synopses', async () => {
+		const mockKill = vi.fn().mockResolvedValue(true);
+		window.maestro.process.kill = mockKill;
+
+		const session = createMockSession();
+		const sessionsRef = { current: [session] };
+
+		const { result } = renderHook(() =>
+			useAgentExecution({
+				activeSessionId: session.id,
+				sessionsRef,
+				setSessions: vi.fn(),
+				processQueuedItemRef: { current: null },
+				setFlashNotification: vi.fn(),
+				setSuccessFlashNotification: vi.fn(),
+			})
+		);
+
+		// Cancel with no pending synopses
+		await act(async () => {
+			await result.current.cancelPendingSynopsis(session.id);
+		});
+
+		// Should not have called kill
+		expect(mockKill).not.toHaveBeenCalled();
+	});
+
+	// ========================================================================
+	// Auto Run batch watchdog (inactivity + absolute max-duration)
+	// ========================================================================
+	//
+	// Regression for the multi-document Auto Run hang: a stuck-but-chatty agent
+	// keeps emitting output (resetting the silence timer) but never finishes, so
+	// the silence-based inactivity watchdog never fires and the per-document loop
+	// (which only advances once processTask resolves) hangs forever. The
+	// absolute max-duration cap resolves the task regardless of output so the
+	// batch loop can terminate the document and move on.
+	describe('batch watchdog', () => {
+		function renderForWatchdog(session: Session) {
+			return renderHook(() =>
+				useAgentExecution({
+					activeSessionId: session.id,
+					sessionsRef: { current: [session] },
+					setSessions: vi.fn(),
+					processQueuedItemRef: { current: null },
+					setFlashNotification: vi.fn(),
+					setSuccessFlashNotification: vi.fn(),
+				})
+			);
+		}
+
+		it('force-kills a chatty-but-stuck task once the absolute max-duration cap is exceeded, even while output keeps arriving', async () => {
+			vi.useFakeTimers();
+			const mockKill = vi.fn().mockResolvedValue(true);
+			window.maestro.process.kill = mockKill;
+			// Inactivity is generous; cap is short. Output keeps flowing so the
+			// silence watchdog can NEVER fire, only the absolute cap can.
+			useSettingsStore.setState({
+				autoRunInactivityTimeoutMin: 10,
+				autoRunMaxTaskDurationMin: 1,
+			} as any);
+
+			const session = createMockSession({ state: 'busy' });
+			const { result } = renderForWatchdog(session);
+
+			const spawnPromise = result.current.spawnAgentForSession(
+				session.id,
+				'Batch task',
+				undefined,
+				{
+					isAutoRun: true,
+				}
+			);
+
+			// Flush the async spawn setup so the process spawns and the watchdog
+			// interval is registered under fake timers.
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(0);
+			});
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+			const targetSessionId = mockProcess.spawn.mock.calls[0][0].sessionId as string;
+
+			// Emit output at 30s, keeps the silence timer well under the 10-min
+			// inactivity threshold for the rest of the run.
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(30 * 1000);
+				onDataHandler?.(targetSessionId, 'still working...');
+			});
+			expect(mockKill).not.toHaveBeenCalled();
+
+			// Cross the 1-minute absolute cap.
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(45 * 1000);
+			});
+
+			const res = await spawnPromise;
+			expect(mockKill).toHaveBeenCalledWith(targetSessionId);
+			expect(res.success).toBe(false);
+			expect(res.errorKind).toBe('watchdog-timeout');
+		});
+
+		it('still force-kills on silence via the inactivity watchdog when no max-duration cap is set', async () => {
+			vi.useFakeTimers();
+			const mockKill = vi.fn().mockResolvedValue(true);
+			window.maestro.process.kill = mockKill;
+			useSettingsStore.setState({
+				autoRunInactivityTimeoutMin: 1,
+				autoRunMaxTaskDurationMin: 0, // unlimited (absolute cap disabled)
+			} as any);
+
+			const session = createMockSession({ state: 'busy' });
+			const { result } = renderForWatchdog(session);
+
+			const spawnPromise = result.current.spawnAgentForSession(
+				session.id,
+				'Batch task',
+				undefined,
+				{
+					isAutoRun: true,
+				}
+			);
+
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(0);
+			});
+			const targetSessionId = mockProcess.spawn.mock.calls[0][0].sessionId as string;
+
+			// No output at all → silence crosses the 1-minute inactivity threshold.
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(75 * 1000);
+			});
+
+			const res = await spawnPromise;
+			expect(mockKill).toHaveBeenCalledWith(targetSessionId);
+			expect(res.errorKind).toBe('watchdog-stalled');
+		});
+
+		// #1962: stream-json providers (Claude Code) emit `data` only for the final
+		// result, so mid-turn tool calls, thinking and usage must count as activity
+		// or the silence watchdog becomes a wall-clock limit on busy tasks.
+		it('treats tool executions, thinking chunks and usage as activity for the inactivity watchdog', async () => {
+			vi.useFakeTimers();
+			const mockKill = vi.fn().mockResolvedValue(true);
+			window.maestro.process.kill = mockKill;
+			useSettingsStore.setState({
+				autoRunInactivityTimeoutMin: 1,
+				autoRunMaxTaskDurationMin: 0,
+			} as any);
+
+			const session = createMockSession({ state: 'busy' });
+			const { result } = renderForWatchdog(session);
+
+			const spawnPromise = result.current.spawnAgentForSession(
+				session.id,
+				'Batch task',
+				undefined,
+				{
+					isAutoRun: true,
+				}
+			);
+
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(0);
+			});
+			const targetSessionId = mockProcess.spawn.mock.calls[0][0].sessionId as string;
+
+			// No `data` at all, but a non-data event every 45s for 4.5 minutes,
+			// far past the 1-minute silence threshold measured from the start.
+			const pulses = [
+				() =>
+					onToolExecutionHandler?.(targetSessionId, { toolName: 'Bash', timestamp: Date.now() }),
+				() => onThinkingChunkHandler?.(targetSessionId, 'thinking...'),
+				() => onUsageHandler?.(targetSessionId, baseUsage),
+			];
+			for (let i = 0; i < 6; i++) {
+				await act(async () => {
+					await vi.advanceTimersByTimeAsync(45 * 1000);
+					pulses[i % pulses.length]();
+				});
+			}
+			expect(mockKill).not.toHaveBeenCalled();
+
+			// Events stop: silence now crosses the threshold and the watchdog fires.
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(75 * 1000);
+			});
+
+			const res = await spawnPromise;
+			expect(mockKill).toHaveBeenCalledWith(targetSessionId);
+			expect(res.errorKind).toBe('watchdog-stalled');
+		});
+
+		it('never starts a watchdog when both inactivity and max-duration are unlimited (0)', async () => {
+			vi.useFakeTimers();
+			const mockKill = vi.fn().mockResolvedValue(true);
+			window.maestro.process.kill = mockKill;
+			useSettingsStore.setState({
+				autoRunInactivityTimeoutMin: 0,
+				autoRunMaxTaskDurationMin: 0,
+			} as any);
+
+			const session = createMockSession({ state: 'busy' });
+			const { result } = renderForWatchdog(session);
+
+			const spawnPromise = result.current.spawnAgentForSession(
+				session.id,
+				'Batch task',
+				undefined,
+				{
+					isAutoRun: true,
+				}
+			);
+
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(0);
+			});
+			const targetSessionId = mockProcess.spawn.mock.calls[0][0].sessionId as string;
+
+			// Advance well past any plausible cap; nothing should kill the task.
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(13 * 60 * 60 * 1000);
+			});
+			expect(mockKill).not.toHaveBeenCalled();
+
+			// Clean up: exit so the promise resolves.
+			act(() => {
+				onExitHandler?.(targetSessionId);
+			});
+			await spawnPromise;
+		});
+	});
+
+	describe('effort refused by the provider', () => {
+		// What the agent-error listener sees when the API answers the effort a
+		// turn asked for with a 400. The turn never ran. `observeEffortRejection`
+		// is the call that listener makes for every agent error.
+		const refusal = (value: string) => ({
+			agentId: 'claude-code',
+			message: `{"type":"error","error":{"message":"Unsupported value: '${value}' is not supported with the 'some-model' model. Supported values are: 'medium', 'high'.","type":"invalid_request_error","param":"reasoning.effort","code":"unsupported_value"},"status":400}`,
+		});
+
+		afterEach(() => {
+			resetEffortRejections();
+		});
+
+		const renderExecution = (session: Session) =>
+			renderHook(() =>
+				useAgentExecution({
+					activeSession: session,
+					sessionsRef: { current: [session] },
+					setSessions: vi.fn(),
+					processQueuedItemRef: { current: null },
+					setFlashNotification: vi.fn(),
+					setSuccessFlashNotification: vi.fn(),
+				})
+			);
+
+		it('re-runs an Auto Run task at the agent own effort instead of failing it', async () => {
+			const session = createMockSession({ customEffort: 'medium' });
+			const { result } = renderExecution(session);
+
+			const spawnPromise = result.current.spawnAgentForSession(
+				session.id,
+				'Do the task',
+				undefined,
+				{
+					isAutoRun: true,
+					modelOverride: 'opus',
+					effortOverride: 'max',
+				}
+			);
+			await waitFor(() => {
+				expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+			});
+			const firstId = mockProcess.spawn.mock.calls[0][0].sessionId as string;
+			expect(mockProcess.spawn.mock.calls[0][0].sessionCustomEffort).toBe('max');
+
+			observeEffortRejection(firstId, refusal('max'));
+			await act(async () => {
+				(onExitHandler as (sid: string, code: number) => void)(firstId, 1);
+			});
+
+			await waitFor(() => {
+				expect(mockProcess.spawn).toHaveBeenCalledTimes(2);
+			});
+			const retry = mockProcess.spawn.mock.calls[1][0];
+			// The override is gone, so the session's own effort is what is sent.
+			expect(retry.sessionCustomEffort).toBe('medium');
+			// Everything else about the task is unchanged.
+			expect(retry.sessionCustomModel).toBe('opus');
+			expect(retry.prompt).toBe('Do the task');
+			expect(retry.querySource).toBe('auto');
+
+			onDataHandler?.(retry.sessionId, 'done');
+			await act(async () => {
+				(onExitHandler as (sid: string, code: number) => void)(retry.sessionId, 0);
+			});
+
+			const outcome = await spawnPromise;
+			expect(outcome.success).toBe(true);
+			expect(outcome.response).toBe('done');
+		});
+
+		it('does not retry a task that sent no effort override', async () => {
+			// The session's own configured effort was refused. That is the user's
+			// setting to change, and there is nothing of Maestro's left to drop.
+			const session = createMockSession({ customEffort: 'max' });
+			const { result } = renderExecution(session);
+
+			const spawnPromise = result.current.spawnAgentForSession(
+				session.id,
+				'Do the task',
+				undefined,
+				{
+					isAutoRun: true,
+				}
+			);
+			await waitFor(() => {
+				expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+			});
+			const firstId = mockProcess.spawn.mock.calls[0][0].sessionId as string;
+
+			observeEffortRejection(firstId, refusal('max'));
+			await act(async () => {
+				(onExitHandler as (sid: string, code: number) => void)(firstId, 1);
+			});
+
+			const outcome = await spawnPromise;
+			expect(outcome.success).toBe(false);
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+
+		it('does not retry an armed task that failed for another reason', async () => {
+			const session = createMockSession();
+			const { result } = renderExecution(session);
+
+			const spawnPromise = result.current.spawnAgentForSession(
+				session.id,
+				'Do the task',
+				undefined,
+				{
+					isAutoRun: true,
+					effortOverride: 'max',
+				}
+			);
+			await waitFor(() => {
+				expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+			});
+			const firstId = mockProcess.spawn.mock.calls[0][0].sessionId as string;
+
+			observeEffortRejection(firstId, { agentId: 'claude-code', message: 'Not logged in' });
+			await act(async () => {
+				(onExitHandler as (sid: string, code: number) => void)(firstId, 1);
+			});
+
+			const outcome = await spawnPromise;
+			expect(outcome.success).toBe(false);
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+
+		it('re-runs a synopsis once the cheap effort is refused', async () => {
+			const session = createMockSession();
+			const { result } = renderExecution(session);
+
+			const spawnPromise = result.current.spawnBackgroundSynopsis(
+				session.id,
+				session.cwd,
+				'resume-123',
+				'Summarize session',
+				'claude-code',
+				{ customModel: 'opus', customEffort: 'high' }
+			);
+			await waitFor(() => {
+				expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+			});
+			const first = mockProcess.spawn.mock.calls[0][0];
+			expect(first.sessionCustomEffort).toBe('low');
+
+			observeEffortRejection(first.sessionId, refusal('low'));
+			await act(async () => {
+				(onExitHandler as (sid: string, code: number) => void)(first.sessionId, 1);
+			});
+
+			await waitFor(() => {
+				expect(mockProcess.spawn).toHaveBeenCalledTimes(2);
+			});
+			const retry = mockProcess.spawn.mock.calls[1][0];
+			// The ladder no longer hands out `low`, so the tab's own effort stands.
+			expect(retry.sessionCustomEffort).toBe('high');
+			// The cheap MODEL is still wanted; only the effort was refused.
+			expect(retry.sessionCustomModel).toBe('haiku');
+			expect(retry.agentSessionId).toBe('resume-123');
+
+			onDataHandler?.(retry.sessionId, 'A summary');
+			await act(async () => {
+				(onExitHandler as (sid: string, code: number) => void)(retry.sessionId, 0);
+			});
+
+			const outcome = await spawnPromise;
+			expect(outcome.success).toBe(true);
+			expect(outcome.response).toBe('A summary');
+		});
+
+		it('does not loop when the refusal is not one the ladder can act on', async () => {
+			// A refusal of some OTHER value leaves `low` in the ladder, so a retry
+			// would send the same effort again. It must fail once, not spin.
+			const session = createMockSession();
+			const { result } = renderExecution(session);
+
+			const spawnPromise = result.current.spawnBackgroundSynopsis(
+				session.id,
+				session.cwd,
+				'resume-123',
+				'Summarize session',
+				'claude-code'
+			);
+			await waitFor(() => {
+				expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+			});
+			const first = mockProcess.spawn.mock.calls[0][0];
+
+			observeEffortRejection(first.sessionId, refusal('ultra'));
+			await act(async () => {
+				(onExitHandler as (sid: string, code: number) => void)(first.sessionId, 1);
+			});
+
+			const outcome = await spawnPromise;
+			expect(outcome.success).toBe(false);
+			expect(mockProcess.spawn).toHaveBeenCalledTimes(1);
+		});
+	});
+});

@@ -1,0 +1,229 @@
+/**
+ * @file worktreeSession.test.ts
+ * @description Tests for the shared buildWorktreeSession utility
+ */
+
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import {
+	buildWorktreeSession,
+	recordWorktreeAgentsCreated,
+} from '../../../renderer/utils/worktreeSession';
+import type { Session } from '../../../renderer/types';
+
+// Mock generateId for deterministic IDs
+let idCounter = 0;
+vi.mock('../../../renderer/utils/ids', () => ({
+	generateId: () => `test-id-${++idCounter}`,
+}));
+
+const createMockParentSession = (overrides: Partial<Session> = {}): Session =>
+	({
+		id: 'parent-1',
+		name: 'Parent Agent',
+		groupId: 'group-1',
+		toolType: 'claude-code',
+		state: 'idle',
+		cwd: '/projects/main',
+		fullPath: '/projects/main',
+		projectRoot: '/projects/main',
+		inputMode: 'ai',
+		customPath: '/usr/local/bin/claude',
+		customArgs: ['--verbose'],
+		customEnvVars: { KEY: 'val' },
+		customEnvVarsDisabled: { PARKED: 'later' },
+		customModel: 'opus',
+		customContextWindow: 200000,
+		contextWindowSource: 'user-edited' as const,
+		nudgeMessage: 'Keep going',
+		newSessionMessage: 'Init context',
+		autoRunFolderPath: '/autorun/docs',
+		sessionSshRemoteConfig: undefined,
+		...overrides,
+	}) as Session;
+
+describe('buildWorktreeSession', () => {
+	beforeEach(() => {
+		idCounter = 0;
+	});
+
+	it('should create a new-model session with correct fields', () => {
+		const parent = createMockParentSession();
+		const session = buildWorktreeSession({
+			parentSession: parent,
+			path: '/worktrees/feature-x',
+			branch: 'feature-x',
+			name: 'feature-x',
+			gitBranches: ['main', 'feature-x'],
+			defaultSaveToHistory: true,
+			defaultShowThinking: 'off',
+		});
+
+		expect(session.id).toBe('test-id-1');
+		expect(session.parentSessionId).toBe('parent-1');
+		expect(session.worktreeBranch).toBe('feature-x');
+		expect(session.cwd).toBe('/worktrees/feature-x');
+		expect(session.fullPath).toBe('/worktrees/feature-x');
+		expect(session.projectRoot).toBe('/worktrees/feature-x');
+		expect(session.groupId).toBe('group-1');
+		expect(session.toolType).toBe('claude-code');
+		expect(session.state).toBe('idle');
+		expect(session.isGitRepo).toBe(true);
+		expect(session.gitBranches).toEqual(['main', 'feature-x']);
+		expect(session.inputMode).toBe('ai');
+		// Inherits from parent
+		expect(session.customPath).toBe('/usr/local/bin/claude');
+		expect(session.customArgs).toEqual(['--verbose']);
+		expect(session.customEnvVars).toEqual({ KEY: 'val' });
+		// Parked vars come along too, or the worktree agent silently loses the
+		// switched-off entries the user is keeping for later.
+		expect(session.customEnvVarsDisabled).toEqual({ PARKED: 'later' });
+		expect(session.customModel).toBe('opus');
+		expect(session.customContextWindow).toBe(200000);
+		// Provenance travels with the value (finding AD1): inheriting the number
+		// alone would demote the parent's deliberate budget to unknown provenance
+		// here, so a provider report would override it in the worktree while still
+		// being outranked in the parent.
+		expect(session.contextWindowSource).toBe('user-edited');
+		expect(session.nudgeMessage).toBe('Keep going');
+		expect(session.newSessionMessage).toBe('Init context');
+		expect(session.autoRunFolderPath).toBe('/autorun/docs');
+	});
+
+	it('should create a legacy session when worktreeParentPath is provided', () => {
+		const parent = createMockParentSession({ inputMode: 'terminal' });
+		const session = buildWorktreeSession({
+			parentSession: parent,
+			path: '/worktrees/legacy',
+			branch: 'legacy-branch',
+			name: 'legacy',
+			defaultSaveToHistory: false,
+			defaultShowThinking: 'on',
+			worktreeParentPath: '/projects',
+		});
+
+		expect(session.parentSessionId).toBeUndefined();
+		expect(session.worktreeBranch).toBeUndefined();
+		expect(session.worktreeParentPath).toBe('/projects');
+		expect(session.inputMode).toBe('terminal'); // inherited directly
+		expect(session.customContextWindow).toBeUndefined();
+		expect(session.contextWindowSource).toBeUndefined();
+		expect(session.nudgeMessage).toBeUndefined();
+		expect(session.newSessionMessage).toBeUndefined();
+		expect(session.autoRunFolderPath).toBeUndefined();
+	});
+
+	it('should derive inputMode from toolType for new model', () => {
+		const terminalParent = createMockParentSession({ toolType: 'terminal' });
+		const session = buildWorktreeSession({
+			parentSession: terminalParent,
+			path: '/worktrees/term',
+			name: 'term',
+			defaultSaveToHistory: true,
+			defaultShowThinking: 'off',
+		});
+
+		expect(session.inputMode).toBe('terminal');
+	});
+
+	it('should handle null branch', () => {
+		const parent = createMockParentSession();
+		const session = buildWorktreeSession({
+			parentSession: parent,
+			path: '/worktrees/no-branch',
+			branch: null,
+			name: 'no-branch',
+			defaultSaveToHistory: true,
+			defaultShowThinking: 'off',
+		});
+
+		expect(session.worktreeBranch).toBeUndefined();
+	});
+
+	it('should inherit SSH config from parent', () => {
+		const sshConfig = { remoteId: 'remote-1', enabled: true, hostAlias: 'dev-server' };
+		const parent = createMockParentSession({
+			sessionSshRemoteConfig: sshConfig as any,
+		});
+		const session = buildWorktreeSession({
+			parentSession: parent,
+			path: '/worktrees/ssh',
+			branch: 'ssh-branch',
+			name: 'ssh',
+			defaultSaveToHistory: true,
+			defaultShowThinking: 'off',
+		});
+
+		expect(session.sessionSshRemoteConfig).toEqual(sshConfig);
+	});
+
+	it('should create initial AI tab with correct settings', () => {
+		const parent = createMockParentSession();
+		const session = buildWorktreeSession({
+			parentSession: parent,
+			path: '/worktrees/tabs',
+			name: 'tabs',
+			defaultSaveToHistory: false,
+			defaultShowThinking: 'sticky',
+		});
+
+		expect(session.aiTabs).toHaveLength(1);
+		const tab = session.aiTabs[0];
+		expect(tab.saveToHistory).toBe(false);
+		expect(tab.showThinking).toBe('sticky');
+		expect(tab.state).toBe('idle');
+		expect(tab.logs).toEqual([]);
+	});
+
+	it('should not auto-create terminal tabs', () => {
+		const parent = createMockParentSession();
+		const session = buildWorktreeSession({
+			parentSession: parent,
+			path: '/worktrees/no-term',
+			name: 'no-term',
+			defaultSaveToHistory: true,
+			defaultShowThinking: 'off',
+		});
+
+		expect(session.terminalTabs).toEqual([]);
+		expect(session.activeTerminalTabId).toBeNull();
+		expect(session.unifiedTabOrder).toHaveLength(1);
+		expect(session.unifiedTabOrder[0].type).toBe('ai');
+	});
+});
+
+describe('recordWorktreeAgentsCreated', () => {
+	beforeEach(() => {
+		vi.mocked(window.maestro.stats.recordSessionCreated).mockClear();
+	});
+
+	it('records one worktree lifecycle row per added agent', () => {
+		recordWorktreeAgentsCreated([
+			{
+				id: 'wt-1',
+				toolType: 'codex',
+				cwd: '/repo/wt-1',
+				createdAt: 1234,
+				sessionSshRemoteConfig: { enabled: true, remoteId: 'r1' },
+			} as Session,
+			{ id: 'wt-2', toolType: 'claude-code', cwd: '/repo/wt-2', createdAt: 5678 } as Session,
+		]);
+
+		expect(window.maestro.stats.recordSessionCreated).toHaveBeenCalledTimes(2);
+		expect(window.maestro.stats.recordSessionCreated).toHaveBeenCalledWith({
+			sessionId: 'wt-1',
+			agentType: 'codex',
+			projectPath: '/repo/wt-1',
+			createdAt: 1234,
+			isRemote: true,
+			isWorktree: true,
+		});
+		expect(window.maestro.stats.recordSessionCreated).toHaveBeenCalledWith(
+			expect.objectContaining({ sessionId: 'wt-2', isRemote: false, isWorktree: true })
+		);
+	});
+
+	it('records nothing for an empty list', () => {
+		recordWorktreeAgentsCreated([]);
+		expect(window.maestro.stats.recordSessionCreated).not.toHaveBeenCalled();
+	});
+});

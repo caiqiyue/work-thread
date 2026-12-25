@@ -1,0 +1,2846 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+import {
+	useDebouncedPersistence,
+	DEFAULT_DEBOUNCE_DELAY,
+} from '../../../../renderer/hooks/utils/useDebouncedPersistence';
+import type {
+	Session,
+	AITab,
+	LogEntry,
+	FilePreviewTab,
+	UnifiedTabRef,
+	TerminalTab,
+	BrowserTab,
+} from '../../../../renderer/types';
+import { useSessionStore } from '../../../../renderer/stores/sessionStore';
+import { resetStore } from '../../../helpers/resetStores';
+
+// The renderer sentry module only exports these two helpers, so a full mock is
+// safe and avoids pulling @sentry/electron/renderer into jsdom. Lets us assert
+// what does / doesn't reach Sentry on a failed flush (MAESTRO-QF).
+const { captureExceptionMock } = vi.hoisted(() => ({ captureExceptionMock: vi.fn() }));
+vi.mock('../../../../renderer/utils/sentry', () => ({
+	captureException: captureExceptionMock,
+	captureMessage: vi.fn(),
+}));
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/** Create a minimal LogEntry */
+const makeLog = (id: string): LogEntry => ({
+	id,
+	timestamp: Date.now(),
+	source: 'ai',
+	text: `log-${id}`,
+});
+
+/** Create a minimal FilePreviewTab for testing */
+const makeFilePreviewTab = (overrides: Partial<FilePreviewTab> = {}): FilePreviewTab => ({
+	id: overrides.id ?? `file-tab-${Math.random().toString(36).slice(2, 8)}`,
+	path: overrides.path ?? '/test/file.ts',
+	name: overrides.name ?? 'file',
+	extension: overrides.extension ?? '.ts',
+	content: overrides.content ?? 'console.log("test");',
+	scrollTop: overrides.scrollTop ?? 0,
+	searchQuery: overrides.searchQuery ?? '',
+	editMode: overrides.editMode ?? false,
+	editContent: overrides.editContent ?? undefined,
+	createdAt: overrides.createdAt ?? Date.now(),
+	lastModified: overrides.lastModified ?? Date.now(),
+	sshRemoteId: overrides.sshRemoteId,
+	isLoading: overrides.isLoading,
+});
+
+/** Create a minimal AITab with sensible defaults */
+const makeTab = (overrides: Partial<AITab> = {}): AITab => ({
+	id: overrides.id ?? `tab-${Math.random().toString(36).slice(2, 8)}`,
+	agentSessionId: null,
+	name: null,
+	starred: false,
+	logs: [],
+	inputValue: '',
+	stagedImages: [],
+	createdAt: Date.now(),
+	state: 'idle',
+	...overrides,
+});
+
+/** Create a minimal BrowserTab with sensible defaults */
+const makeBrowserTab = (overrides: Partial<BrowserTab> = {}): BrowserTab => ({
+	id: overrides.id ?? `browser-${Math.random().toString(36).slice(2, 8)}`,
+	url: overrides.url ?? 'https://example.com/docs',
+	title: overrides.title ?? 'Example Docs',
+	createdAt: overrides.createdAt ?? Date.now(),
+	partition: overrides.partition,
+	canGoBack: overrides.canGoBack ?? false,
+	canGoForward: overrides.canGoForward ?? false,
+	isLoading: overrides.isLoading ?? false,
+	favicon: overrides.favicon ?? null,
+	webContentsId: overrides.webContentsId,
+});
+
+/** Create a minimal Session with sensible defaults */
+const makeSession = (overrides: Partial<Session> = {}): Session => {
+	const defaultTab = makeTab({ id: 'default-tab' });
+	return {
+		id: overrides.id ?? `session-${Math.random().toString(36).slice(2, 8)}`,
+		name: 'Test Session',
+		toolType: 'claude-code',
+		state: 'idle',
+		cwd: '/test',
+		fullPath: '/test',
+		projectRoot: '/test',
+		aiLogs: [],
+		shellLogs: [],
+		workLog: [],
+		contextUsage: 0,
+		inputMode: 'ai',
+		aiPid: 0,
+		terminalPid: 0,
+		port: 0,
+		isLive: false,
+		changedFiles: [],
+		isGitRepo: false,
+		fileTree: [],
+		fileExplorerExpanded: [],
+		fileExplorerScrollPos: 0,
+		executionQueue: [],
+		activeTimeMs: 0,
+		aiTabs: [defaultTab],
+		activeTabId: defaultTab.id,
+		closedTabHistory: [],
+		...overrides,
+	} as Session;
+};
+
+/** Create a ref that renderHook can use for initialLoadComplete */
+const makeInitialLoadRef = (value: boolean) => ({ current: value });
+
+function seedSessions(sessions: Session[]) {
+	useSessionStore.setState({ sessions });
+}
+
+function renderPersistence(initialLoadRef: { current: boolean }, delay?: number) {
+	return renderHook(() =>
+		delay === undefined
+			? useDebouncedPersistence(initialLoadRef)
+			: useDebouncedPersistence(initialLoadRef, delay)
+	);
+}
+
+// ---------------------------------------------------------------------------
+// Test suite
+// ---------------------------------------------------------------------------
+
+describe('useDebouncedPersistence', () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+		vi.clearAllMocks();
+		resetStore(useSessionStore);
+		// The hook refuses to write a tree that was never read from disk. Every
+		// test here is about what happens AFTER a successful read, so model one.
+		useSessionStore.setState({ sessionsReadOk: true });
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	// -----------------------------------------------------------------------
+	// Regression: never write a session tree that was never read
+	// -----------------------------------------------------------------------
+	//
+	// sessions:getAll answers [] both for a new install and for a registry it
+	// could not read, and the restoration hook sets the tree to [] on failure.
+	// initialLoadComplete is set in a finally, so it is true either way, and
+	// flushNow with a snapshot skips it altogether. persistInternal is the one
+	// gate every flush path shares, so the refusal lives there.
+	describe('sessionsReadOk gate', () => {
+		it('does not persist on the debounce timer when the read never came back', () => {
+			useSessionStore.setState({ sessionsReadOk: false });
+			const initialLoadRef = makeInitialLoadRef(true);
+			renderPersistence(initialLoadRef);
+
+			act(() => {
+				seedSessions([makeSession()]);
+			});
+			act(() => {
+				vi.advanceTimersByTime(5000);
+			});
+
+			expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+			expect(window.maestro.sessions.setMany).not.toHaveBeenCalled();
+		});
+
+		it('does not persist on flushNow with a snapshot when the read never came back', () => {
+			useSessionStore.setState({ sessionsReadOk: false });
+			const initialLoadRef = makeInitialLoadRef(true);
+			const hook = renderPersistence(initialLoadRef);
+
+			// The snapshot form is the path that bypasses initialLoadComplete.
+			act(() => {
+				hook.result.current.flushNow([makeSession()]);
+			});
+
+			expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+		});
+
+		it('does not persist on unmount when the read never came back', () => {
+			useSessionStore.setState({ sessionsReadOk: false });
+			const initialLoadRef = makeInitialLoadRef(true);
+			const hook = renderPersistence(initialLoadRef);
+
+			act(() => {
+				seedSessions([makeSession()]);
+			});
+			hook.unmount();
+
+			expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+		});
+
+		it('persists an empty tree that WAS read (a new install)', () => {
+			useSessionStore.setState({ sessionsReadOk: true });
+			const initialLoadRef = makeInitialLoadRef(true);
+			const hook = renderPersistence(initialLoadRef);
+
+			// The gate is "did the read succeed", never "was it non-empty" -
+			// otherwise a fresh user could never save their first agent.
+			act(() => {
+				hook.result.current.flushNow([]);
+			});
+
+			expect(window.maestro.sessions.setAll).toHaveBeenCalledWith([]);
+		});
+	});
+
+	// -----------------------------------------------------------------------
+	// DEFAULT_DEBOUNCE_DELAY export
+	// -----------------------------------------------------------------------
+	describe('DEFAULT_DEBOUNCE_DELAY', () => {
+		it('should be 2000ms', () => {
+			expect(DEFAULT_DEBOUNCE_DELAY).toBe(2000);
+		});
+	});
+
+	// -----------------------------------------------------------------------
+	// prepareSessionForPersistence (tested indirectly through hook flush)
+	// -----------------------------------------------------------------------
+	describe('prepareSessionForPersistence (via hook flush)', () => {
+		describe('wizard tab filtering', () => {
+			it('should filter out tabs with active wizard state', () => {
+				const regularTab = makeTab({ id: 'regular' });
+				const wizardTab = makeTab({
+					id: 'wizard',
+					wizardState: {
+						isActive: true,
+						mode: 'new',
+						confidence: 0,
+						conversationHistory: [],
+						previousUIState: {
+							readOnlyMode: false,
+							saveToHistory: false,
+							showThinking: 'off',
+						},
+					},
+				});
+				const session = makeSession({
+					aiTabs: [regularTab, wizardTab],
+					activeTabId: 'regular',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				// Force flush
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const calls = vi.mocked(window.maestro.sessions.setAll).mock.calls;
+				expect(calls.length).toBe(1);
+				const persisted = calls[0][0] as Session[];
+				expect(persisted[0].aiTabs).toHaveLength(1);
+				expect(persisted[0].aiTabs[0].id).toBe('regular');
+			});
+
+			it('should keep tabs with inactive wizard state (wizardState.isActive = false)', () => {
+				const tab = makeTab({
+					id: 'completed-wizard',
+					wizardState: {
+						isActive: false,
+						mode: null,
+						confidence: 100,
+						conversationHistory: [],
+						previousUIState: {
+							readOnlyMode: false,
+							saveToHistory: false,
+							showThinking: 'off',
+						},
+					},
+				});
+				const session = makeSession({
+					aiTabs: [tab],
+					activeTabId: 'completed-wizard',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].aiTabs).toHaveLength(1);
+				expect(persisted[0].aiTabs[0].id).toBe('completed-wizard');
+			});
+
+			it('should keep tabs with no wizard state', () => {
+				const tab = makeTab({ id: 'plain' });
+				const session = makeSession({
+					aiTabs: [tab],
+					activeTabId: 'plain',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].aiTabs).toHaveLength(1);
+				expect(persisted[0].aiTabs[0].id).toBe('plain');
+			});
+
+			it('should create a fresh empty tab when all tabs are active wizard tabs', () => {
+				const wizardTab1 = makeTab({
+					id: 'w1',
+					wizardState: {
+						isActive: true,
+						mode: 'new',
+						confidence: 0,
+						conversationHistory: [],
+						previousUIState: {
+							readOnlyMode: false,
+							saveToHistory: false,
+							showThinking: 'off',
+						},
+					},
+				});
+				const wizardTab2 = makeTab({
+					id: 'w2',
+					wizardState: {
+						isActive: true,
+						mode: 'iterate',
+						confidence: 50,
+						conversationHistory: [],
+						previousUIState: {
+							readOnlyMode: false,
+							saveToHistory: false,
+							showThinking: 'off',
+						},
+					},
+				});
+				const session = makeSession({
+					aiTabs: [wizardTab1, wizardTab2],
+					activeTabId: 'w1',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].aiTabs).toHaveLength(1);
+				// Fresh tab keeps the first tab's ID for consistency
+				expect(persisted[0].aiTabs[0].id).toBe('w1');
+				expect(persisted[0].aiTabs[0].agentSessionId).toBeNull();
+				expect(persisted[0].aiTabs[0].logs).toEqual([]);
+				expect(persisted[0].aiTabs[0].state).toBe('idle');
+				expect(persisted[0].aiTabs[0].inputValue).toBe('');
+				expect(persisted[0].aiTabs[0].starred).toBe(false);
+			});
+		});
+
+		describe('browser tab persistence', () => {
+			it('preserves browser tab order, active selection, URL, title, and safe partition', () => {
+				const browserTab = makeBrowserTab({
+					id: 'browser-1',
+					url: 'localhost:5173/docs',
+					title: 'Local Docs',
+					partition: 'persist:maestro-browser-session-session-browser',
+					canGoBack: true,
+					canGoForward: true,
+					isLoading: true,
+					webContentsId: 77,
+				});
+				const session = makeSession({
+					id: 'session-browser',
+					browserTabs: [browserTab],
+					activeBrowserTabId: 'browser-1',
+					unifiedTabOrder: [
+						{ type: 'ai', id: 'default-tab' },
+						{ type: 'browser', id: 'browser-1' },
+					],
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi
+					.mocked(window.maestro.sessions.setAll)
+					.mock.calls.at(-1)?.[0] as Session[];
+				expect(persisted[0].browserTabs).toHaveLength(1);
+				expect(persisted[0].browserTabs[0]).toMatchObject({
+					id: 'browser-1',
+					url: 'http://localhost:5173/docs',
+					title: 'Local Docs',
+					partition: 'persist:maestro-browser-session-session-browser',
+					canGoBack: false,
+					canGoForward: false,
+					isLoading: false,
+					favicon: null,
+				});
+				expect(persisted[0].browserTabs[0].webContentsId).toBeUndefined();
+				expect(persisted[0].activeBrowserTabId).toBe('browser-1');
+				expect(persisted[0].unifiedTabOrder).toEqual([
+					{ type: 'ai', id: 'default-tab' },
+					{ type: 'browser', id: 'browser-1' },
+				]);
+			});
+
+			it('drops ephemeral (incognito) tabs from persistence and nulls a stale active id', () => {
+				const keeper = makeBrowserTab({
+					id: 'browser-keep',
+					partition: 'persist:maestro-browser-session-session-eph',
+				});
+				// Ephemeral is recognized by flag OR partition prefix; cover both.
+				const flagged: BrowserTab = {
+					...makeBrowserTab({ id: 'browser-flagged' }),
+					ephemeral: true,
+				};
+				const prefixOnly = makeBrowserTab({
+					id: 'browser-prefix',
+					partition: 'maestro-ephemeral-session-eph-a1b2c3d4',
+				});
+				const session = makeSession({
+					id: 'session-eph',
+					browserTabs: [keeper, flagged, prefixOnly],
+					activeBrowserTabId: 'browser-flagged',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi
+					.mocked(window.maestro.sessions.setAll)
+					.mock.calls.at(-1)?.[0] as Session[];
+				// Only the normal tab reaches disk; both incognito markers are dropped.
+				expect(persisted[0].browserTabs.map((tab) => tab.id)).toEqual(['browser-keep']);
+				// The active pointer referenced a dropped incognito tab: nulled, so a
+				// restart cannot resurrect a tab whose in-memory partition is gone.
+				expect(persisted[0].activeBrowserTabId).toBeNull();
+			});
+
+			it('repairs unsafe persisted browser partitions and stale active browser ids', () => {
+				const browserTab = makeBrowserTab({
+					id: 'browser-1',
+					url: 'javascript:alert(1)',
+					title: '',
+					partition: 'persist:evil',
+					webContentsId: 12,
+				});
+				const session = makeSession({
+					id: 'session-safe',
+					browserTabs: [browserTab],
+					activeBrowserTabId: 'missing-browser',
+					unifiedTabOrder: [
+						{ type: 'ai', id: 'default-tab' },
+						{ type: 'browser', id: 'browser-1' },
+					],
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi
+					.mocked(window.maestro.sessions.setAll)
+					.mock.calls.at(-1)?.[0] as Session[];
+				expect(persisted[0].browserTabs[0]).toMatchObject({
+					url: 'about:blank',
+					title: 'New Tab',
+					partition: 'persist:maestro-browser-session-session-safe',
+				});
+				expect(persisted[0].activeBrowserTabId).toBeNull();
+			});
+
+			it('persists legacy browser tabs with safe defaults while preserving valid active selection', () => {
+				const browserTab = makeBrowserTab({
+					id: 'browser-legacy',
+					url: '',
+					title: '',
+					partition: undefined,
+					favicon: undefined,
+				});
+				const session = makeSession({
+					id: 'session legacy/browser',
+					browserTabs: [browserTab],
+					activeBrowserTabId: 'browser-legacy',
+					unifiedTabOrder: [
+						{ type: 'ai', id: 'default-tab' },
+						{ type: 'browser', id: 'browser-legacy' },
+					],
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi
+					.mocked(window.maestro.sessions.setAll)
+					.mock.calls.at(-1)?.[0] as Session[];
+				expect(persisted[0].browserTabs[0]).toMatchObject({
+					url: 'about:blank',
+					title: 'New Tab',
+					partition: 'persist:maestro-browser-session-session-legacy-browser',
+					favicon: null,
+				});
+				expect(persisted[0].activeBrowserTabId).toBe('browser-legacy');
+			});
+		});
+
+		describe('log truncation', () => {
+			it('should compact oversized tool output before persistence', () => {
+				const oversizedOutput = 'x'.repeat(50_000);
+				const tab = makeTab({
+					id: 'tool-output',
+					logs: [
+						{
+							...makeLog('tool'),
+							metadata: {
+								toolState: { status: 'completed', output: oversizedOutput },
+							},
+						},
+					],
+				});
+				const session = makeSession({ aiTabs: [tab], activeTabId: tab.id });
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				const output = persisted[0].aiTabs[0].logs[0].metadata?.toolState?.output as string;
+				expect(output.length).toBeLessThan(5_000);
+				expect(output).toContain('[tool output truncated');
+			});
+
+			it('should persist a connection hold until ownership reconciliation succeeds', () => {
+				const session = makeSession({
+					executionQueue: [
+						{
+							id: 'held-message',
+							timestamp: 1,
+							tabId: 'default-tab',
+							type: 'message',
+							text: 'send after reconnect',
+							waitingForConnection: true,
+						},
+					],
+				});
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => result.current.flushNow(useSessionStore.getState().sessions));
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].executionQueue[0].waitingForConnection).toBe(true);
+			});
+
+			it('should truncate tab logs to 100 entries (MAX_PERSISTED_LOGS_PER_TAB)', () => {
+				const logs = Array.from({ length: 200 }, (_, i) => makeLog(`log-${i}`));
+				const tab = makeTab({ id: 'big-logs', logs });
+				const session = makeSession({
+					aiTabs: [tab],
+					activeTabId: 'big-logs',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].aiTabs[0].logs).toHaveLength(100);
+			});
+
+			it('should keep the last 100 entries (tail of the log array)', () => {
+				const logs = Array.from({ length: 150 }, (_, i) => makeLog(`log-${i}`));
+				const tab = makeTab({ id: 't', logs });
+				const session = makeSession({
+					aiTabs: [tab],
+					activeTabId: 't',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				// The last entry should be log-149
+				expect(persisted[0].aiTabs[0].logs[99].id).toBe('log-149');
+				// The first entry should be log-50 (150 - 100 = 50)
+				expect(persisted[0].aiTabs[0].logs[0].id).toBe('log-50');
+			});
+
+			it('should drop tool and thinking rows before prompts and replies (#2266)', () => {
+				const prompt: LogEntry = { ...makeLog('prompt'), source: 'user' };
+				const reply: LogEntry = { ...makeLog('reply'), source: 'stdout' };
+				const activity = Array.from(
+					{ length: 120 },
+					(_, i): LogEntry => ({ ...makeLog(`act-${i}`), source: i % 2 ? 'tool' : 'thinking' })
+				);
+				const tab = makeTab({ id: 't', logs: [prompt, reply, ...activity] });
+				seedSessions([makeSession({ aiTabs: [tab], activeTabId: 't' })]);
+				const { result } = renderPersistence(makeInitialLoadRef(true));
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				const stored = persisted[0].aiTabs[0].logs;
+				expect(stored).toHaveLength(100);
+				expect(stored[0].id).toBe('prompt');
+				expect(stored[1].id).toBe('reply');
+				expect(stored[2].id).toBe('act-22');
+				expect(stored[99].id).toBe('act-119');
+			});
+
+			it('should not truncate logs with 100 or fewer entries', () => {
+				const logs = Array.from({ length: 100 }, (_, i) => makeLog(`log-${i}`));
+				const tab = makeTab({ id: 't', logs });
+				const session = makeSession({
+					aiTabs: [tab],
+					activeTabId: 't',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].aiTabs[0].logs).toHaveLength(100);
+				expect(persisted[0].aiTabs[0].logs[0].id).toBe('log-0');
+			});
+
+			it('should not truncate logs with fewer than 100 entries', () => {
+				const logs = Array.from({ length: 50 }, (_, i) => makeLog(`log-${i}`));
+				const tab = makeTab({ id: 't', logs });
+				const session = makeSession({
+					aiTabs: [tab],
+					activeTabId: 't',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].aiTabs[0].logs).toHaveLength(50);
+			});
+		});
+
+		describe('tab runtime state reset', () => {
+			it('should reset tab state to idle', () => {
+				const tab = makeTab({ id: 't', state: 'busy' });
+				const session = makeSession({
+					aiTabs: [tab],
+					activeTabId: 't',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].aiTabs[0].state).toBe('idle');
+			});
+
+			it('should clear tab thinkingStartTime', () => {
+				const tab = makeTab({ id: 't', thinkingStartTime: 123456 });
+				const session = makeSession({
+					aiTabs: [tab],
+					activeTabId: 't',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].aiTabs[0].thinkingStartTime).toBeUndefined();
+			});
+
+			it('should clear tab agentError', () => {
+				const tab = makeTab({
+					id: 't',
+					agentError: {
+						type: 'overloaded',
+						message: 'API overloaded',
+						timestamp: Date.now(),
+						recovery: { type: 'retry' },
+					},
+				});
+				const session = makeSession({
+					aiTabs: [tab],
+					activeTabId: 't',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].aiTabs[0].agentError).toBeUndefined();
+			});
+
+			it('should clear tab wizardState entirely from persisted data', () => {
+				// Even inactive wizard state should be cleared from persisted tabs
+				const tab = makeTab({
+					id: 't',
+					wizardState: {
+						isActive: false,
+						mode: null,
+						confidence: 100,
+						conversationHistory: [],
+						previousUIState: {
+							readOnlyMode: false,
+							saveToHistory: false,
+							showThinking: 'off',
+						},
+					},
+				});
+				const session = makeSession({
+					aiTabs: [tab],
+					activeTabId: 't',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].aiTabs[0].wizardState).toBeUndefined();
+			});
+		});
+
+		describe('session runtime fields removal', () => {
+			it('should remove closedTabHistory', () => {
+				const closedTab = makeTab({ id: 'closed' });
+				const session = makeSession({
+					closedTabHistory: [{ tab: closedTab, index: 0, closedAt: Date.now() }],
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].closedTabHistory).toBeUndefined();
+			});
+
+			it('should keep a closed tab only while the queue still points at it', () => {
+				const queuedTab = makeTab({
+					id: 'closed-queued',
+					agentSessionId: 'provider-1',
+					state: 'busy',
+					logs: [makeLog('1')],
+				});
+				const session = makeSession({
+					orphanedThinkingTabs: [queuedTab, makeTab({ id: 'closed-done' })],
+					executionQueue: [
+						{ id: 'q1', timestamp: 1, tabId: 'closed-queued', type: 'message', paused: true },
+					],
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].orphanedThinkingTabs).toHaveLength(1);
+				expect(persisted[0].orphanedThinkingTabs?.[0]).toMatchObject({
+					id: 'closed-queued',
+					agentSessionId: 'provider-1',
+					state: 'idle',
+					logs: [{ id: '1' }],
+				});
+			});
+
+			it('should remove session-level agentError', () => {
+				const session = makeSession({
+					agentError: {
+						type: 'overloaded',
+						message: 'API overloaded',
+						timestamp: Date.now(),
+						recovery: { type: 'retry' },
+					},
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].agentError).toBeUndefined();
+			});
+
+			it('should remove agentErrorPaused', () => {
+				const session = makeSession({
+					agentErrorPaused: true,
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].agentErrorPaused).toBeUndefined();
+			});
+
+			it('should remove agentErrorTabId', () => {
+				const session = makeSession({
+					agentErrorTabId: 'some-tab-id',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].agentErrorTabId).toBeUndefined();
+			});
+
+			it('should remove sshConnectionFailed', () => {
+				const session = makeSession({
+					sshConnectionFailed: true,
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].sshConnectionFailed).toBeUndefined();
+			});
+
+			it('should remove filePreviewHistory', () => {
+				const session = makeSession({
+					filePreviewHistory: [
+						{ name: 'test.ts', content: 'console.log("hello")', path: '/test/test.ts' },
+					],
+					filePreviewHistoryIndex: 0,
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].filePreviewHistory).toBeUndefined();
+				expect(persisted[0].filePreviewHistoryIndex).toBeUndefined();
+			});
+
+			it('should clear fileTree to empty array', () => {
+				const session = makeSession({
+					fileTree: [
+						{ name: 'src', type: 'folder', children: [{ name: 'index.ts', type: 'file' }] },
+						{ name: 'README.md', type: 'file' },
+					],
+					fileTreeStats: { fileCount: 2, folderCount: 1, totalSize: 1024 },
+					fileTreeLoading: false,
+					fileTreeLastScanTime: Date.now(),
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].fileTree).toEqual([]);
+				expect(persisted[0].fileTreeStats).toBeUndefined();
+				expect(persisted[0].fileTreeLoading).toBeUndefined();
+				expect(persisted[0].fileTreeLastScanTime).toBeUndefined();
+			});
+
+			it('should remove fileTreeError and fileTreeRetryAt', () => {
+				// Regression: persisting fileTreeError resurfaced a stale error
+				// on next app launch, and the `hasLoadedOnce` gate in
+				// useFileTreeManagement blocked auto-retry, so the panel
+				// displayed an out-of-date error from a prior code path even
+				// after the underlying bug was fixed.
+				const session = makeSession({
+					fileTreeError: 'Cannot access directory: /remote/path\nCommand failed: ssh …',
+					fileTreeRetryAt: Date.now() + 20000,
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].fileTreeError).toBeUndefined();
+				expect(persisted[0].fileTreeRetryAt).toBeUndefined();
+			});
+		});
+
+		describe('limit-pause persistence (Auto-Resume On Limit)', () => {
+			// A limit pause is the one error state we deliberately KEEP so auto-resume
+			// can re-find the paused session after an app restart. Every other error
+			// stays stripped (covered by the tests above).
+			const makeLimitError = () => ({
+				type: 'rate_limited' as const,
+				message: 'Rate limited',
+				recoverable: true,
+				agentId: 'claude-code',
+				timestamp: 1000,
+				resumeAttemptCount: 1,
+				limitResetAt: 5000,
+				limitPausedAt: 1000,
+			});
+
+			it('persists session-level limit-pause state and keeps state error', () => {
+				const error = makeLimitError();
+				const tab = makeTab({ id: 'paused', agentError: error as any });
+				const session = makeSession({
+					state: 'error',
+					agentError: error as any,
+					agentErrorPaused: true,
+					agentErrorTabId: 'paused',
+					aiTabs: [tab],
+					activeTabId: 'paused',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].state).toBe('error');
+				expect(persisted[0].agentErrorPaused).toBe(true);
+				expect(persisted[0].agentErrorTabId).toBe('paused');
+				// Give-up/backoff fields survive the round-trip.
+				expect(persisted[0].agentError).toEqual(error);
+			});
+
+			it('keeps the paused tab agentError so the coordinator can re-attach', () => {
+				const error = makeLimitError();
+				const tab = makeTab({ id: 'paused', agentError: error as any });
+				const session = makeSession({
+					state: 'error',
+					agentError: error as any,
+					agentErrorPaused: true,
+					agentErrorTabId: 'paused',
+					aiTabs: [tab],
+					activeTabId: 'paused',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].aiTabs[0].agentError).toEqual(error);
+			});
+
+			it('drops a limit error on a non-paused tab so stale error UI cannot revive', () => {
+				const error = makeLimitError();
+				// The session is paused on 'paused', but a DIFFERENT tab also carries a
+				// stale limit error. Only the paused tab's error should round-trip.
+				const pausedTab = makeTab({ id: 'paused', agentError: error as any });
+				const otherTab = makeTab({ id: 'other', agentError: error as any });
+				const session = makeSession({
+					state: 'error',
+					agentError: error as any,
+					agentErrorPaused: true,
+					agentErrorTabId: 'paused',
+					aiTabs: [pausedTab, otherTab],
+					activeTabId: 'paused',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				const persistedPaused = persisted[0].aiTabs.find((t) => t.id === 'paused');
+				const persistedOther = persisted[0].aiTabs.find((t) => t.id === 'other');
+				expect(persistedPaused?.agentError).toEqual(error);
+				expect(persistedOther?.agentError).toBeUndefined();
+			});
+
+			it('still strips a non-limit error pause (auth/crash must not survive restart)', () => {
+				const session = makeSession({
+					state: 'error',
+					agentError: {
+						type: 'auth_expired',
+						message: 'Auth expired',
+						recoverable: true,
+						agentId: 'claude-code',
+						timestamp: 1000,
+					} as any,
+					agentErrorPaused: true,
+					agentErrorTabId: 'default-tab',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].state).toBe('idle');
+				expect(persisted[0].agentError).toBeUndefined();
+				expect(persisted[0].agentErrorPaused).toBeUndefined();
+				expect(persisted[0].agentErrorTabId).toBeUndefined();
+			});
+		});
+
+		describe('session runtime state reset', () => {
+			it('should reset session state to idle', () => {
+				const session = makeSession({ state: 'busy' });
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].state).toBe('idle');
+			});
+
+			it('should clear busySource', () => {
+				const session = makeSession({ busySource: 'ai' });
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].busySource).toBeUndefined();
+			});
+
+			it('should clear thinkingStartTime', () => {
+				const session = makeSession({ thinkingStartTime: Date.now() });
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].thinkingStartTime).toBeUndefined();
+			});
+
+			it('should clear currentCycleTokens', () => {
+				const session = makeSession({ currentCycleTokens: 5000 });
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].currentCycleTokens).toBeUndefined();
+			});
+
+			it('should clear currentCycleBytes', () => {
+				const session = makeSession({ currentCycleBytes: 128000 });
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].currentCycleBytes).toBeUndefined();
+			});
+
+			it('should clear statusMessage', () => {
+				const session = makeSession({ statusMessage: 'Agent is thinking...' });
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].statusMessage).toBeUndefined();
+			});
+		});
+
+		describe('SSH runtime state clearing', () => {
+			it('should clear sshRemote', () => {
+				const session = makeSession({
+					sshRemote: { id: 'remote-1', name: 'My Server', host: 'server.example.com' },
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].sshRemote).toBeUndefined();
+			});
+
+			it('should clear sshRemoteId', () => {
+				const session = makeSession({ sshRemoteId: 'remote-1' });
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].sshRemoteId).toBeUndefined();
+			});
+
+			it('should clear remoteCwd', () => {
+				const session = makeSession({ remoteCwd: '/remote/home/user/project' });
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].remoteCwd).toBeUndefined();
+			});
+		});
+
+		describe('activeTabId fix-up', () => {
+			it('should fix activeTabId when it pointed to a filtered wizard tab', () => {
+				const regularTab = makeTab({ id: 'regular' });
+				const wizardTab = makeTab({
+					id: 'active-wizard',
+					wizardState: {
+						isActive: true,
+						mode: 'new',
+						confidence: 0,
+						conversationHistory: [],
+						previousUIState: {
+							readOnlyMode: false,
+							saveToHistory: false,
+							showThinking: 'off',
+						},
+					},
+				});
+				const session = makeSession({
+					aiTabs: [regularTab, wizardTab],
+					activeTabId: 'active-wizard', // points to wizard tab that will be filtered
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				// activeTabId should now point to the first remaining tab
+				expect(persisted[0].activeTabId).toBe('regular');
+			});
+
+			it('should keep activeTabId when it points to a valid non-wizard tab', () => {
+				const tab1 = makeTab({ id: 'tab-1' });
+				const tab2 = makeTab({ id: 'tab-2' });
+				const session = makeSession({
+					aiTabs: [tab1, tab2],
+					activeTabId: 'tab-2',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].activeTabId).toBe('tab-2');
+			});
+
+			it('should set activeTabId to fresh tab id when all tabs were wizard tabs', () => {
+				const wizardTab = makeTab({
+					id: 'wizard-only',
+					wizardState: {
+						isActive: true,
+						mode: 'new',
+						confidence: 0,
+						conversationHistory: [],
+						previousUIState: {
+							readOnlyMode: false,
+							saveToHistory: false,
+							showThinking: 'off',
+						},
+					},
+				});
+				const session = makeSession({
+					aiTabs: [wizardTab],
+					activeTabId: 'wizard-only',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				// The fresh tab reuses the first tab's ID
+				expect(persisted[0].activeTabId).toBe('wizard-only');
+				expect(persisted[0].aiTabs[0].id).toBe('wizard-only');
+			});
+		});
+
+		describe('session with no aiTabs', () => {
+			it('should still strip runtime-only fields when aiTabs is empty', () => {
+				const session = makeSession({
+					aiTabs: [],
+					activeTabId: '',
+					state: 'busy',
+					busySource: 'ai',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				// aiTabs stays empty, but runtime state is reset so a stuck
+				// busy state can't survive a restart with no process backing it.
+				expect(persisted[0].aiTabs).toEqual([]);
+				expect(persisted[0].state).toBe('idle');
+				expect(persisted[0].busySource).toBeUndefined();
+			});
+		});
+
+		describe('preserves non-runtime fields', () => {
+			it('should preserve session name, cwd, and other persistent fields', () => {
+				const session = makeSession({
+					id: 'my-session',
+					name: 'Important Session',
+					cwd: '/projects/test',
+					fullPath: '/projects/test',
+					projectRoot: '/projects/test',
+					autoRunFolderPath: '/path/to/docs',
+					bookmarked: true,
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].id).toBe('my-session');
+				expect(persisted[0].name).toBe('Important Session');
+				expect(persisted[0].cwd).toBe('/projects/test');
+				expect(persisted[0].autoRunFolderPath).toBe('/path/to/docs');
+				expect(persisted[0].bookmarked).toBe(true);
+			});
+
+			it('should preserve tab fields like inputValue, starred, agentSessionId', () => {
+				const tab = makeTab({
+					id: 'important-tab',
+					agentSessionId: 'session-uuid-123',
+					name: 'My Conversation',
+					starred: true,
+					inputValue: 'draft message',
+					stagedImages: ['base64img'],
+				});
+				const session = makeSession({
+					aiTabs: [tab],
+					activeTabId: 'important-tab',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				const persistedTab = persisted[0].aiTabs[0];
+				expect(persistedTab.agentSessionId).toBe('session-uuid-123');
+				expect(persistedTab.name).toBe('My Conversation');
+				expect(persistedTab.starred).toBe(true);
+				expect(persistedTab.inputValue).toBe('draft message');
+				expect(persistedTab.stagedImages).toEqual(['base64img']);
+			});
+		});
+
+		describe('multiple sessions', () => {
+			it('should prepare all sessions for persistence', () => {
+				const session1 = makeSession({
+					id: 's1',
+					state: 'busy',
+					busySource: 'ai',
+					thinkingStartTime: 1000,
+				});
+				const session2 = makeSession({
+					id: 's2',
+					state: 'connecting',
+					statusMessage: 'Connecting...',
+					sshRemote: { id: 'r1', name: 'Server', host: 'host' },
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session1, session2]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted).toHaveLength(2);
+
+				// Session 1 should be reset
+				expect(persisted[0].state).toBe('idle');
+				expect(persisted[0].busySource).toBeUndefined();
+				expect(persisted[0].thinkingStartTime).toBeUndefined();
+
+				// Session 2 should be reset
+				expect(persisted[1].state).toBe('idle');
+				expect(persisted[1].statusMessage).toBeUndefined();
+				expect(persisted[1].sshRemote).toBeUndefined();
+			});
+		});
+	});
+
+	// -----------------------------------------------------------------------
+	// Hook behavior
+	// -----------------------------------------------------------------------
+	describe('hook behavior', () => {
+		describe('initialLoadComplete gate', () => {
+			it('should not persist before initialLoadComplete is true', () => {
+				const session = makeSession();
+				const initialLoadRef = makeInitialLoadRef(false);
+
+				const hook = renderPersistence(initialLoadRef);
+				act(() => {
+					seedSessions([session]);
+				});
+
+				// Advance well past the debounce delay
+				act(() => {
+					vi.advanceTimersByTime(5000);
+				});
+
+				expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+			});
+
+			it('should use the loaded tree as the first incremental baseline', () => {
+				const session = makeSession();
+				const secondSession = makeSession({ id: 'second-session' });
+				const initialLoadRef = makeInitialLoadRef(false);
+
+				renderPersistence(initialLoadRef);
+
+				// Session change while load incomplete must not persist
+				act(() => {
+					seedSessions([session, secondSession]);
+				});
+				act(() => {
+					vi.advanceTimersByTime(3000);
+				});
+				expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+
+				// Mark initial load complete, then mutate sessions to schedule persist
+				initialLoadRef.current = true;
+				const updatedSession = { ...session, name: 'Updated' };
+				act(() => {
+					seedSessions([updatedSession]);
+				});
+
+				act(() => {
+					vi.advanceTimersByTime(2000);
+				});
+
+				expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+				expect(window.maestro.sessions.setMany).toHaveBeenCalledWith(
+					[expect.objectContaining({ id: session.id, name: 'Updated' })],
+					['second-session']
+				);
+			});
+
+			it('should persist untouched startup repairs on the first flush', () => {
+				const first = makeSession({ id: 'first', name: 'Stored First' });
+				const second = makeSession({ id: 'second', name: 'Stored Second' });
+				const initialLoadRef = makeInitialLoadRef(false);
+
+				renderPersistence(initialLoadRef);
+				act(() => {
+					seedSessions([first, second]);
+				});
+
+				const repairedFirst = { ...first, name: 'Repaired First' };
+				const repairedSecond = { ...second, name: 'Repaired Second' };
+				act(() => {
+					seedSessions([repairedFirst, repairedSecond]);
+				});
+
+				initialLoadRef.current = true;
+				const updatedFirst = { ...repairedFirst, state: 'busy' as const };
+				act(() => {
+					seedSessions([updatedFirst, repairedSecond]);
+				});
+				act(() => {
+					vi.advanceTimersByTime(2000);
+				});
+
+				expect(window.maestro.sessions.setMany).toHaveBeenCalledWith(
+					[
+						expect.objectContaining({ id: 'first', name: 'Repaired First' }),
+						expect.objectContaining({ id: 'second', name: 'Repaired Second' }),
+					],
+					[]
+				);
+			});
+
+			it('should preserve a deletion when the loaded tree predates the subscription', () => {
+				const first = makeSession({ id: 'first' });
+				const second = makeSession({ id: 'second' });
+				seedSessions([first, second]);
+
+				renderPersistence(makeInitialLoadRef(true));
+				act(() => {
+					seedSessions([first]);
+				});
+				act(() => {
+					vi.advanceTimersByTime(2000);
+				});
+
+				expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+				expect(window.maestro.sessions.setMany).toHaveBeenCalledWith(
+					[expect.objectContaining({ id: 'first' })],
+					['second']
+				);
+			});
+
+			it('should tombstone an agent removed right after a restore that marks the read ok last', () => {
+				// useSessionRestoration writes the loaded tree first and only then
+				// flips sessionsReadOk. A worktree child the startup scan removes
+				// before the first flush must still reach disk as a removal: setAll
+				// keeps omitted ids, so it would come back on every launch.
+				useSessionStore.setState({ sessionsReadOk: false });
+				const parent = makeSession({ id: 'parent' });
+				const child = makeSession({ id: 'stale-child' });
+				const initialLoadRef = makeInitialLoadRef(false);
+
+				renderPersistence(initialLoadRef);
+				act(() => {
+					seedSessions([parent, child]);
+				});
+				act(() => {
+					useSessionStore.setState({ sessionsReadOk: true });
+				});
+				initialLoadRef.current = true;
+
+				act(() => {
+					seedSessions([parent]);
+				});
+				act(() => {
+					vi.advanceTimersByTime(2000);
+				});
+
+				expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+				expect(window.maestro.sessions.setMany).toHaveBeenCalledWith(
+					[expect.objectContaining({ id: 'parent' })],
+					['stale-child']
+				);
+			});
+		});
+
+		describe('debounce behavior', () => {
+			it('should not call setAll immediately when sessions change', () => {
+				const session = makeSession();
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				const hook = renderPersistence(initialLoadRef);
+				act(() => {
+					seedSessions([session]);
+				});
+
+				// Don't advance timers - it should not have been called yet
+				expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+			});
+
+			it('should call setAll after debounce delay', () => {
+				const session = makeSession();
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				const hook = renderPersistence(initialLoadRef);
+				act(() => {
+					seedSessions([session]);
+				});
+
+				act(() => {
+					vi.advanceTimersByTime(2000);
+				});
+
+				expect(window.maestro.sessions.setAll).toHaveBeenCalledTimes(1);
+			});
+
+			it('should reset debounce timer on rapid session changes', () => {
+				const session1 = makeSession({ id: 's1', name: 'First' });
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				renderPersistence(initialLoadRef);
+				act(() => {
+					seedSessions([session1]);
+				});
+
+				// Advance 1500ms (not enough for debounce)
+				act(() => {
+					vi.advanceTimersByTime(1500);
+				});
+				expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+
+				// Trigger a new session change which resets the timer
+				const session2 = makeSession({ id: 's1', name: 'Second' });
+				act(() => {
+					seedSessions([session2]);
+				});
+
+				// Advance another 1500ms (total 3000ms from start, but only 1500ms from last change)
+				act(() => {
+					vi.advanceTimersByTime(1500);
+				});
+				expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+
+				// Advance the remaining 500ms
+				act(() => {
+					vi.advanceTimersByTime(500);
+				});
+				expect(window.maestro.sessions.setAll).toHaveBeenCalledTimes(1);
+			});
+
+			it('should respect custom delay parameter', () => {
+				const session = makeSession();
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				const hook = renderPersistence(initialLoadRef, 500);
+				act(() => {
+					seedSessions([session]);
+				});
+
+				act(() => {
+					vi.advanceTimersByTime(499);
+				});
+				expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+
+				act(() => {
+					vi.advanceTimersByTime(1);
+				});
+				expect(window.maestro.sessions.setAll).toHaveBeenCalledTimes(1);
+			});
+		});
+
+		describe('flushNow()', () => {
+			it('should persist immediately when called with pending changes', () => {
+				const session = makeSession();
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				const { result } = renderPersistence(initialLoadRef);
+				act(() => {
+					seedSessions([session]);
+				});
+
+				act(() => {
+					result.current.flushNow();
+				});
+
+				expect(window.maestro.sessions.setAll).toHaveBeenCalledTimes(1);
+			});
+
+			it('should cancel pending debounce timer when flushing', () => {
+				const sessions = [makeSession()];
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				const { result } = renderPersistence(initialLoadRef);
+				act(() => {
+					seedSessions(sessions);
+				});
+
+				vi.clearAllMocks();
+
+				// Flush immediately - should clear the pending debounce timer
+				act(() => {
+					result.current.flushNow();
+				});
+
+				expect(window.maestro.sessions.setAll).toHaveBeenCalledTimes(1);
+				vi.clearAllMocks();
+
+				// Advance past the original debounce delay - the timer was cleared
+				// by flushNow, so no additional call should occur
+				act(() => {
+					vi.advanceTimersByTime(3000);
+				});
+
+				expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+			});
+
+			it('should persist a snapshot passed to flushNow even when nothing is pending', async () => {
+				const sessions = [makeSession({ id: 's1' })];
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				seedSessions(sessions);
+				const { result } = renderPersistence(initialLoadRef);
+
+				// Seed the baseline with the initial setAll flush. Await the async
+				// persist so flushingRef settles before the next flush; clear mocks
+				// so the assertion only sees the snapshot-driven flush.
+				await act(async () => {
+					result.current.flushNow(sessions);
+					await Promise.resolve();
+				});
+				vi.clearAllMocks();
+
+				// Simulate a synchronous mutation the hook hasn't observed via
+				// store subscribe yet. Passing it to flushNow must persist it via
+				// setMany even though isPending is false.
+				const mutated = [makeSession({ id: 's1', name: 'Renamed Via Snapshot' })];
+				act(() => {
+					result.current.flushNow(mutated);
+				});
+
+				expect(window.maestro.sessions.setMany).toHaveBeenCalledTimes(1);
+				const persisted = vi.mocked(window.maestro.sessions.setMany).mock.calls[0][0] as Session[];
+				expect(persisted).toHaveLength(1);
+				expect(persisted[0].name).toBe('Renamed Via Snapshot');
+			});
+
+			it('should not let a stale sessions ref clobber the snapshot on flush', async () => {
+				// Regression: a startup command set synchronously in an event
+				// handler was lost because flushNow read the pre-render (stale)
+				// sessions ref. The snapshot argument must win.
+				const original = [makeSession({ id: 's1', name: 'Original' })];
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				seedSessions(original);
+				const { result } = renderPersistence(initialLoadRef);
+
+				await act(async () => {
+					result.current.flushNow(original);
+					await Promise.resolve();
+				});
+				vi.clearAllMocks();
+
+				const fresh = [makeSession({ id: 's1', name: 'Fresh Snapshot' })];
+				act(() => {
+					result.current.flushNow(fresh);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setMany).mock.calls[0][0] as Session[];
+				expect(persisted[0].name).toBe('Fresh Snapshot');
+			});
+		});
+
+		describe('isPending state', () => {
+			it('should be false initially (before initialLoadComplete)', () => {
+				const session = makeSession();
+				const initialLoadRef = makeInitialLoadRef(false);
+
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				expect(result.current.isPending).toBe(false);
+			});
+
+			it('should become true when sessions change after initial load', () => {
+				const session = makeSession();
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				const { result } = renderPersistence(initialLoadRef);
+				act(() => {
+					seedSessions([session]);
+				});
+
+				expect(result.current.isPending).toBe(true);
+			});
+
+			it('should become false after debounce timer fires', async () => {
+				const sessions = [makeSession()];
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				const { result } = renderPersistence(initialLoadRef);
+				act(() => {
+					seedSessions(sessions);
+				});
+
+				expect(result.current.isPending).toBe(true);
+
+				// Async because persistInternal awaits the IPC; isPending is
+				// only flipped after the awaited promise resolves.
+				await act(async () => {
+					await vi.advanceTimersByTimeAsync(2000);
+				});
+
+				expect(result.current.isPending).toBe(false);
+			});
+
+			it('should become false after flushNow', async () => {
+				const sessions = [makeSession()];
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				const { result } = renderPersistence(initialLoadRef);
+				act(() => {
+					seedSessions(sessions);
+				});
+
+				expect(result.current.isPending).toBe(true);
+
+				await act(async () => {
+					result.current.flushNow();
+					// Flush microtasks so the awaited persistInternal resolves
+					// and isPending is updated.
+					await vi.advanceTimersByTimeAsync(0);
+				});
+
+				expect(result.current.isPending).toBe(false);
+			});
+		});
+
+		describe('flush on unmount', () => {
+			it('should persist on unmount when initialLoadComplete is true', () => {
+				const session = makeSession();
+				const initialLoadRef = makeInitialLoadRef(true);
+
+				seedSessions([session]);
+				const { unmount } = renderPersistence(initialLoadRef);
+
+				unmount();
+
+				// Should have called setAll on unmount
+				expect(window.maestro.sessions.setAll).toHaveBeenCalled();
+			});
+
+			it('should not persist on unmount when initialLoadComplete is false', () => {
+				const session = makeSession();
+				const initialLoadRef = makeInitialLoadRef(false);
+
+				seedSessions([session]);
+				const { unmount } = renderPersistence(initialLoadRef);
+
+				unmount();
+
+				expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+			});
+		});
+	});
+
+	// -----------------------------------------------------------------------
+	// File Preview Tab Persistence
+	// -----------------------------------------------------------------------
+	describe('file preview tab persistence', () => {
+		describe('preserves file tab state', () => {
+			it('should preserve file preview tabs with all their state', () => {
+				const fileTab = makeFilePreviewTab({
+					id: 'file-1',
+					path: '/test/document.md',
+					name: 'document',
+					extension: '.md',
+					content: '# Hello World',
+					scrollTop: 350,
+					searchQuery: 'world',
+					editMode: false,
+					editContent: undefined,
+				});
+				const session = makeSession({
+					filePreviewTabs: [fileTab],
+					activeFileTabId: 'file-1',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].filePreviewTabs).toHaveLength(1);
+				const persistedTab = persisted[0].filePreviewTabs![0];
+				expect(persistedTab.id).toBe('file-1');
+				expect(persistedTab.path).toBe('/test/document.md');
+				expect(persistedTab.scrollTop).toBe(350);
+				expect(persistedTab.searchQuery).toBe('world');
+				expect(persistedTab.content).toBe('# Hello World');
+			});
+
+			it('should preserve scroll position across persistence cycles', () => {
+				const fileTab = makeFilePreviewTab({
+					id: 'scrolled-file',
+					scrollTop: 1200, // User scrolled to line 1200 pixels
+				});
+				const session = makeSession({
+					filePreviewTabs: [fileTab],
+					activeFileTabId: 'scrolled-file',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].filePreviewTabs![0].scrollTop).toBe(1200);
+			});
+
+			it('should preserve search query in file tabs', () => {
+				const fileTab = makeFilePreviewTab({
+					id: 'searched-file',
+					searchQuery: 'function calculateTotal',
+				});
+				const session = makeSession({
+					filePreviewTabs: [fileTab],
+					activeFileTabId: 'searched-file',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].filePreviewTabs![0].searchQuery).toBe('function calculateTotal');
+			});
+
+			it('should preserve edit mode and unsaved content', () => {
+				const fileTab = makeFilePreviewTab({
+					id: 'editing-file',
+					content: 'original content',
+					editMode: true,
+					editContent: 'modified content with changes',
+				});
+				const session = makeSession({
+					filePreviewTabs: [fileTab],
+					activeFileTabId: 'editing-file',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				const persistedTab = persisted[0].filePreviewTabs![0];
+				expect(persistedTab.editMode).toBe(true);
+				expect(persistedTab.editContent).toBe('modified content with changes');
+				expect(persistedTab.content).toBe('original content');
+			});
+
+			it('should preserve activeFileTabId', () => {
+				const fileTab1 = makeFilePreviewTab({ id: 'file-1' });
+				const fileTab2 = makeFilePreviewTab({ id: 'file-2' });
+				const session = makeSession({
+					filePreviewTabs: [fileTab1, fileTab2],
+					activeFileTabId: 'file-2',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].activeFileTabId).toBe('file-2');
+			});
+		});
+
+		describe('preserves multiple file tabs', () => {
+			it('should persist all file tabs in a session', () => {
+				const fileTabs = [
+					makeFilePreviewTab({ id: 'f1', path: '/a.ts', scrollTop: 100 }),
+					makeFilePreviewTab({ id: 'f2', path: '/b.ts', scrollTop: 200 }),
+					makeFilePreviewTab({ id: 'f3', path: '/c.ts', scrollTop: 300 }),
+				];
+				const session = makeSession({
+					filePreviewTabs: fileTabs,
+					activeFileTabId: 'f2',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].filePreviewTabs).toHaveLength(3);
+				expect(persisted[0].filePreviewTabs![0].scrollTop).toBe(100);
+				expect(persisted[0].filePreviewTabs![1].scrollTop).toBe(200);
+				expect(persisted[0].filePreviewTabs![2].scrollTop).toBe(300);
+			});
+
+			it('should preserve file tabs across multiple sessions', () => {
+				const session1 = makeSession({
+					id: 's1',
+					filePreviewTabs: [makeFilePreviewTab({ id: 'f1', scrollTop: 500 })],
+					activeFileTabId: 'f1',
+				});
+				const session2 = makeSession({
+					id: 's2',
+					filePreviewTabs: [makeFilePreviewTab({ id: 'f2', scrollTop: 1000 })],
+					activeFileTabId: 'f2',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session1, session2]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].filePreviewTabs![0].scrollTop).toBe(500);
+				expect(persisted[1].filePreviewTabs![0].scrollTop).toBe(1000);
+			});
+		});
+
+		describe('preserves unified tab order', () => {
+			it('should preserve unifiedTabOrder with mixed AI and file tabs', () => {
+				const aiTab = makeTab({ id: 'ai-1' });
+				const fileTab = makeFilePreviewTab({ id: 'file-1' });
+				const unifiedOrder: UnifiedTabRef[] = [
+					{ type: 'ai', id: 'ai-1' },
+					{ type: 'file', id: 'file-1' },
+				];
+				const session = makeSession({
+					aiTabs: [aiTab],
+					activeTabId: 'ai-1',
+					filePreviewTabs: [fileTab],
+					activeFileTabId: null,
+					unifiedTabOrder: unifiedOrder,
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].unifiedTabOrder).toEqual([
+					{ type: 'ai', id: 'ai-1' },
+					{ type: 'file', id: 'file-1' },
+				]);
+			});
+		});
+
+		describe('handles edge cases', () => {
+			it('should handle empty filePreviewTabs array', () => {
+				const session = makeSession({
+					filePreviewTabs: [],
+					activeFileTabId: null,
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].filePreviewTabs).toEqual([]);
+				expect(persisted[0].activeFileTabId).toBeNull();
+			});
+
+			it('should handle undefined filePreviewTabs', () => {
+				const session = makeSession();
+				// Remove filePreviewTabs to simulate legacy session without file tabs
+				delete (session as Partial<Session>).filePreviewTabs;
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				// Should pass through without error
+				expect(persisted).toHaveLength(1);
+			});
+
+			it('should preserve SSH remote file metadata', () => {
+				const fileTab = makeFilePreviewTab({
+					id: 'ssh-file',
+					path: '/remote/server/app.ts',
+					sshRemoteId: 'my-remote-server',
+					isLoading: false,
+				});
+				const session = makeSession({
+					filePreviewTabs: [fileTab],
+					activeFileTabId: 'ssh-file',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].filePreviewTabs![0].sshRemoteId).toBe('my-remote-server');
+			});
+
+			it('should preserve large scroll positions (>10000 pixels)', () => {
+				const fileTab = makeFilePreviewTab({
+					id: 'long-file',
+					scrollTop: 150000, // Very long file
+				});
+				const session = makeSession({
+					filePreviewTabs: [fileTab],
+					activeFileTabId: 'long-file',
+				});
+
+				const initialLoadRef = makeInitialLoadRef(true);
+				seedSessions([session]);
+				const { result } = renderPersistence(initialLoadRef);
+
+				act(() => {
+					result.current.flushNow(useSessionStore.getState().sessions);
+				});
+
+				const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+				expect(persisted[0].filePreviewTabs![0].scrollTop).toBe(150000);
+			});
+		});
+	});
+	// -----------------------------------------------------------------------
+	// Terminal tab persistence
+	// -----------------------------------------------------------------------
+	describe('terminal tab persistence', () => {
+		const makeTerminalTab = (overrides: Partial<TerminalTab> = {}): TerminalTab => ({
+			id: overrides.id ?? `term-${Math.random().toString(36).slice(2, 8)}`,
+			name: overrides.name ?? null,
+			shellType: overrides.shellType ?? 'zsh',
+			pid: overrides.pid ?? 0,
+			cwd: overrides.cwd ?? '/home/user',
+			createdAt: overrides.createdAt ?? Date.now(),
+			state: overrides.state ?? 'idle',
+			exitCode: overrides.exitCode,
+			scrollTop: overrides.scrollTop,
+			searchQuery: overrides.searchQuery,
+		});
+
+		it('should reset terminal tab runtime state (pid, state, exitCode) on persist', () => {
+			const session = makeSession({
+				terminalTabs: [
+					makeTerminalTab({
+						id: 'term-1',
+						name: 'My Terminal',
+						pid: 12345,
+						state: 'busy',
+						exitCode: 1,
+					}),
+				],
+				activeTerminalTabId: 'term-1',
+			});
+
+			const initialLoadRef = makeInitialLoadRef(true);
+			seedSessions([session]);
+			const { result } = renderPersistence(initialLoadRef);
+
+			act(() => {
+				result.current.flushNow(useSessionStore.getState().sessions);
+			});
+
+			const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+			const persistedTab = persisted[0].terminalTabs![0];
+			expect(persistedTab.pid).toBe(0);
+			expect(persistedTab.state).toBe('idle');
+			expect(persistedTab.exitCode).toBeUndefined();
+		});
+
+		it('should preserve terminal tab metadata (name, shellType, cwd, createdAt)', () => {
+			const createdAt = 1700000000000;
+			const session = makeSession({
+				terminalTabs: [
+					makeTerminalTab({
+						id: 'term-1',
+						name: 'My Terminal',
+						shellType: 'bash',
+						pid: 999,
+						cwd: '/projects/myapp',
+						createdAt,
+						state: 'idle',
+					}),
+				],
+				activeTerminalTabId: 'term-1',
+			});
+
+			const initialLoadRef = makeInitialLoadRef(true);
+			seedSessions([session]);
+			const { result } = renderPersistence(initialLoadRef);
+
+			act(() => {
+				result.current.flushNow(useSessionStore.getState().sessions);
+			});
+
+			const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+			const persistedTab = persisted[0].terminalTabs![0];
+			expect(persistedTab.id).toBe('term-1');
+			expect(persistedTab.name).toBe('My Terminal');
+			expect(persistedTab.shellType).toBe('bash');
+			expect(persistedTab.cwd).toBe('/projects/myapp');
+			expect(persistedTab.createdAt).toBe(createdAt);
+		});
+
+		it('should preserve terminal tab scrollTop and searchQuery', () => {
+			const session = makeSession({
+				terminalTabs: [
+					makeTerminalTab({
+						id: 'term-1',
+						scrollTop: 5000,
+						searchQuery: 'error',
+					}),
+				],
+			});
+
+			const initialLoadRef = makeInitialLoadRef(true);
+			seedSessions([session]);
+			const { result } = renderPersistence(initialLoadRef);
+
+			act(() => {
+				result.current.flushNow(useSessionStore.getState().sessions);
+			});
+
+			const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+			const persistedTab = persisted[0].terminalTabs![0];
+			expect(persistedTab.scrollTop).toBe(5000);
+			expect(persistedTab.searchQuery).toBe('error');
+		});
+
+		it('should handle empty terminalTabs array', () => {
+			const session = makeSession({
+				terminalTabs: [],
+			});
+
+			const initialLoadRef = makeInitialLoadRef(true);
+			seedSessions([session]);
+			const { result } = renderPersistence(initialLoadRef);
+
+			act(() => {
+				result.current.flushNow(useSessionStore.getState().sessions);
+			});
+
+			const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+			expect(persisted[0].terminalTabs).toEqual([]);
+		});
+
+		it('should handle undefined terminalTabs gracefully', () => {
+			const session = makeSession();
+			delete (session as Partial<Session>).terminalTabs;
+
+			const initialLoadRef = makeInitialLoadRef(true);
+			seedSessions([session]);
+			const { result } = renderPersistence(initialLoadRef);
+
+			act(() => {
+				result.current.flushNow(useSessionStore.getState().sessions);
+			});
+
+			const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+			expect(persisted[0].terminalTabs).toEqual([]);
+		});
+
+		it('should preserve valid activeTerminalTabId on persist', () => {
+			const session = makeSession({
+				terminalTabs: [makeTerminalTab({ id: 'term-1' }), makeTerminalTab({ id: 'term-2' })],
+				activeTerminalTabId: 'term-2',
+			});
+
+			const initialLoadRef = makeInitialLoadRef(true);
+			seedSessions([session]);
+			const { result } = renderPersistence(initialLoadRef);
+
+			act(() => {
+				result.current.flushNow(useSessionStore.getState().sessions);
+			});
+
+			const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+			expect(persisted[0].activeTerminalTabId).toBe('term-2');
+		});
+
+		it('should normalize stale activeTerminalTabId to first tab on persist', () => {
+			const session = makeSession({
+				terminalTabs: [makeTerminalTab({ id: 'term-1' }), makeTerminalTab({ id: 'term-2' })],
+				activeTerminalTabId: 'term-stale-999',
+			});
+
+			const initialLoadRef = makeInitialLoadRef(true);
+			seedSessions([session]);
+			const { result } = renderPersistence(initialLoadRef);
+
+			act(() => {
+				result.current.flushNow(useSessionStore.getState().sessions);
+			});
+
+			const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+			expect(persisted[0].activeTerminalTabId).toBe('term-1');
+		});
+
+		it('should set activeTerminalTabId to null when terminalTabs is empty', () => {
+			const session = makeSession({
+				terminalTabs: [],
+				activeTerminalTabId: 'term-orphan',
+			});
+
+			const initialLoadRef = makeInitialLoadRef(true);
+			seedSessions([session]);
+			const { result } = renderPersistence(initialLoadRef);
+
+			act(() => {
+				result.current.flushNow(useSessionStore.getState().sessions);
+			});
+
+			const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+			expect(persisted[0].activeTerminalTabId).toBeNull();
+		});
+
+		it('should reset runtime state for multiple terminal tabs while preserving metadata', () => {
+			const session = makeSession({
+				terminalTabs: [
+					makeTerminalTab({ id: 'term-1', pid: 100, state: 'busy', name: 'Tab 1' }),
+					makeTerminalTab({ id: 'term-2', pid: 200, state: 'exited', exitCode: 1, name: 'Tab 2' }),
+				],
+				activeTerminalTabId: 'term-1',
+			});
+
+			const initialLoadRef = makeInitialLoadRef(true);
+			seedSessions([session]);
+			const { result } = renderPersistence(initialLoadRef);
+
+			act(() => {
+				result.current.flushNow(useSessionStore.getState().sessions);
+			});
+
+			const persisted = vi.mocked(window.maestro.sessions.setAll).mock.calls[0][0] as Session[];
+			const tab1 = persisted[0].terminalTabs![0];
+			const tab2 = persisted[0].terminalTabs![1];
+
+			expect(tab1.pid).toBe(0);
+			expect(tab1.state).toBe('idle');
+			expect(tab1.name).toBe('Tab 1'); // Metadata preserved
+
+			expect(tab2.pid).toBe(0);
+			expect(tab2.state).toBe('idle');
+			expect(tab2.exitCode).toBeUndefined();
+			expect(tab2.name).toBe('Tab 2'); // Metadata preserved
+		});
+	});
+
+	// -----------------------------------------------------------------------
+	// PR-A 1.1: dirty-only flushes via setMany after first flush
+	//
+	// First flush after load uses setAll to seed main process and capture a
+	// diff baseline. Subsequent flushes diff sessions by reference and ship
+	// only the changed subset (and tombstone ids) via setMany.
+	// -----------------------------------------------------------------------
+	describe('dirty-only flushes (PR-A 1.1)', () => {
+		it('first flush after load uses setAll to seed the baseline', () => {
+			const s1 = makeSession({ id: 's1', name: 'One' });
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			const hook = renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions([s1]);
+			});
+			act(() => {
+				vi.advanceTimersByTime(2000);
+			});
+
+			expect(window.maestro.sessions.setAll).toHaveBeenCalledTimes(1);
+			expect(window.maestro.sessions.setMany).not.toHaveBeenCalled();
+		});
+
+		it('second flush with one mutated session ships only that session via setMany', async () => {
+			const s1 = makeSession({ id: 's1', name: 'One' });
+			const s2 = makeSession({ id: 's2', name: 'Two' });
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions([s1, s2]);
+			});
+			// First flush - establishes baseline via setAll. Async because
+			// persistInternal awaits the IPC; the baseline is only captured
+			// after the mock's resolved promise flushes through microtasks.
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+			expect(window.maestro.sessions.setAll).toHaveBeenCalledTimes(1);
+
+			// Mutate s1 only - Zustand pattern produces a new session object
+			const s1Updated = { ...s1, name: 'One Updated' };
+			act(() => {
+				seedSessions([s1Updated, s2]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+
+			expect(window.maestro.sessions.setMany).toHaveBeenCalledTimes(1);
+			const [updates, removeIds] = vi.mocked(window.maestro.sessions.setMany).mock.calls[0] as [
+				Session[],
+				string[],
+			];
+			expect(updates).toHaveLength(1);
+			expect(updates[0].id).toBe('s1');
+			expect(updates[0].name).toBe('One Updated');
+			expect(removeIds).toEqual([]);
+		});
+
+		it('second flush with no changes is a no-op (no IPC call)', async () => {
+			const s1 = makeSession({ id: 's1', name: 'One' });
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions([s1]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+			vi.mocked(window.maestro.sessions.setAll).mockClear();
+			vi.mocked(window.maestro.sessions.setMany).mockClear();
+
+			// Same sessions reference - store subscribe sees no change, so no IPC.
+			act(() => {
+				seedSessions([s1]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+
+			expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+			expect(window.maestro.sessions.setMany).not.toHaveBeenCalled();
+		});
+
+		it('second flush with one removed session ships empty updates + tombstone id', async () => {
+			const s1 = makeSession({ id: 's1' });
+			const s2 = makeSession({ id: 's2' });
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions([s1, s2]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+			vi.mocked(window.maestro.sessions.setMany).mockClear();
+
+			act(() => {
+				seedSessions([s1]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+
+			expect(window.maestro.sessions.setMany).toHaveBeenCalledTimes(1);
+			const [updates, removeIds] = vi.mocked(window.maestro.sessions.setMany).mock.calls[0] as [
+				Session[],
+				string[],
+			];
+			expect(updates).toEqual([]);
+			expect(removeIds).toEqual(['s2']);
+		});
+
+		it('second flush with one new session ships it as an update (no tombstones)', async () => {
+			const s1 = makeSession({ id: 's1' });
+			const s2 = makeSession({ id: 's2' });
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions([s1]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+			vi.mocked(window.maestro.sessions.setMany).mockClear();
+
+			act(() => {
+				seedSessions([s1, s2]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+
+			const [updates, removeIds] = vi.mocked(window.maestro.sessions.setMany).mock.calls[0] as [
+				Session[],
+				string[],
+			];
+			expect(updates).toHaveLength(1);
+			expect(updates[0].id).toBe('s2');
+			expect(removeIds).toEqual([]);
+		});
+
+		it('second flush handles mixed update + add + remove in one call', async () => {
+			const s1 = makeSession({ id: 's1', name: 'Keep' });
+			const s2 = makeSession({ id: 's2', name: 'Mutate' });
+			const s3 = makeSession({ id: 's3', name: 'Drop' });
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions([s1, s2, s3]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+			vi.mocked(window.maestro.sessions.setMany).mockClear();
+
+			const s2Updated = { ...s2, name: 'Mutated' };
+			const s4 = makeSession({ id: 's4', name: 'New' });
+			act(() => {
+				seedSessions([s1, s2Updated, s4]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+
+			const [updates, removeIds] = vi.mocked(window.maestro.sessions.setMany).mock.calls[0] as [
+				Session[],
+				string[],
+			];
+			expect(updates.map((s) => s.id).sort()).toEqual(['s2', 's4']);
+			expect(removeIds).toEqual(['s3']);
+		});
+
+		it('rapid mutations within one debounce window collapse into one setMany', async () => {
+			const s1 = makeSession({ id: 's1', name: 'A' });
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions([s1]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+			vi.mocked(window.maestro.sessions.setMany).mockClear();
+
+			// Three rapid mutations within the debounce window
+			act(() => {
+				seedSessions([{ ...s1, name: 'B' }]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(500);
+			});
+			act(() => {
+				seedSessions([{ ...s1, name: 'C' }]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(500);
+			});
+			act(() => {
+				seedSessions([{ ...s1, name: 'D' }]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+
+			expect(window.maestro.sessions.setMany).toHaveBeenCalledTimes(1);
+			const [updates] = vi.mocked(window.maestro.sessions.setMany).mock.calls[0] as [
+				Session[],
+				string[],
+			];
+			expect(updates[0].name).toBe('D'); // Final value wins
+		});
+
+		it('flushNow() after first flush uses setMany for dirty changes', async () => {
+			const s1 = makeSession({ id: 's1', name: 'A' });
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			const { result } = renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions([s1]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+			vi.mocked(window.maestro.sessions.setMany).mockClear();
+
+			act(() => {
+				seedSessions([{ ...s1, name: 'B' }]);
+			});
+			await act(async () => {
+				result.current.flushNow();
+				await vi.advanceTimersByTimeAsync(0);
+			});
+
+			expect(window.maestro.sessions.setMany).toHaveBeenCalledTimes(1);
+		});
+
+		it('unmount after first flush uses setMany when dirty', async () => {
+			const s1 = makeSession({ id: 's1', name: 'A' });
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			const { unmount } = renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions([s1]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+			vi.mocked(window.maestro.sessions.setAll).mockClear();
+			vi.mocked(window.maestro.sessions.setMany).mockClear();
+
+			act(() => {
+				seedSessions([{ ...s1, name: 'B' }]);
+			});
+			unmount();
+
+			expect(window.maestro.sessions.setMany).toHaveBeenCalledTimes(1);
+			expect(window.maestro.sessions.setAll).not.toHaveBeenCalled();
+		});
+
+		// Retry contract: when the IPC reports a recoverable failure, the
+		// baseline must NOT advance and isPending must NOT clear - otherwise
+		// beforeunload (which gates on isPending) would have no chance to
+		// retry, and the next debounce flush would diff against a baseline
+		// that doesn't reflect what's actually on disk.
+		it('keeps isPending true and does not advance baseline when setMany returns false', async () => {
+			const s1 = makeSession({ id: 's1', name: 'One' });
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			const { result } = renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions([s1]);
+			});
+			// First flush succeeds (mock returns undefined, treated as truthy).
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+			vi.mocked(window.maestro.sessions.setMany).mockClear();
+			expect(result.current.isPending).toBe(false);
+
+			// Next flush hits a recoverable disk error.
+			vi.mocked(window.maestro.sessions.setMany).mockResolvedValueOnce(false);
+			act(() => {
+				seedSessions([{ ...s1, name: 'Two' }]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+
+			// setMany was called and returned false. isPending stays true so
+			// the next mutation OR beforeunload will retry.
+			expect(window.maestro.sessions.setMany).toHaveBeenCalledTimes(1);
+			expect(result.current.isPending).toBe(true);
+
+			// Recovery: next flush should re-ship the same dirty session
+			// because the baseline didn't advance on the previous failure.
+			vi.mocked(window.maestro.sessions.setMany).mockClear();
+			// Same name but new array/object refs so subscribe fires again.
+			act(() => {
+				seedSessions([{ ...s1, name: 'Two' }]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+			// The same session is dirty again because previouslyPersistedRef
+			// was preserved at the pre-failure baseline.
+			const [updates] = vi.mocked(window.maestro.sessions.setMany).mock.calls[0] as [
+				Session[],
+				string[],
+			];
+			expect(updates).toHaveLength(1);
+			expect(updates[0].id).toBe('s1');
+			expect(updates[0].name).toBe('Two');
+		});
+
+		it('keeps isPending true when persistInternal rejects (unexpected exception)', async () => {
+			const s1 = makeSession({ id: 's1', name: 'One' });
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			const { result } = renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions([s1]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+			vi.mocked(window.maestro.sessions.setMany).mockClear();
+
+			vi.mocked(window.maestro.sessions.setMany).mockRejectedValueOnce(
+				new Error('IPC channel closed')
+			);
+			act(() => {
+				seedSessions([{ ...s1, name: 'Two' }]);
+			});
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(2000);
+			});
+
+			expect(result.current.isPending).toBe(true);
+		});
+
+		it('reference-equal session array on setState is treated as unchanged', () => {
+			const s1 = makeSession({ id: 's1' });
+			const initial = [s1];
+			const initialLoadRef = makeInitialLoadRef(true);
+
+			renderPersistence(initialLoadRef);
+			act(() => {
+				seedSessions(initial);
+			});
+			act(() => {
+				vi.advanceTimersByTime(2000);
+			});
+			vi.mocked(window.maestro.sessions.setMany).mockClear();
+
+			// Same array reference - subscribe early-returns on === sessions
+			act(() => {
+				seedSessions(initial);
+			});
+			act(() => {
+				vi.advanceTimersByTime(2000);
+			});
+
+			expect(window.maestro.sessions.setMany).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('failed-flush Sentry reporting (MAESTRO-QF)', () => {
+		it('does not report a recoverable disk error to Sentry', async () => {
+			// `setAll` returning false is the main process deliberately signalling a
+			// recoverable disk error (e.g. transient ENOSPC). persistInternal throws
+			// only to preserve `isPending` for retry - it's an expected user-env
+			// condition, not a Maestro bug, so it must stay out of Sentry.
+			vi.mocked(window.maestro.sessions.setAll).mockResolvedValueOnce(false);
+			const session = makeSession({ id: 'session-qf' });
+			const initialLoadRef = makeInitialLoadRef(true);
+			seedSessions([session]);
+			const { result } = renderPersistence(initialLoadRef);
+
+			await act(async () => {
+				result.current.flushNow([session]);
+				await vi.runAllTimersAsync();
+			});
+
+			expect(window.maestro.sessions.setAll).toHaveBeenCalled();
+			expect(captureExceptionMock).not.toHaveBeenCalled();
+		});
+
+		it('reports a genuine flush failure to Sentry', async () => {
+			vi.mocked(window.maestro.sessions.setAll).mockRejectedValueOnce(new Error('boom'));
+			const session = makeSession({ id: 'session-qf-2' });
+			const initialLoadRef = makeInitialLoadRef(true);
+			seedSessions([session]);
+			const { result } = renderPersistence(initialLoadRef);
+
+			await act(async () => {
+				result.current.flushNow([session]);
+				await vi.runAllTimersAsync();
+			});
+
+			expect(captureExceptionMock).toHaveBeenCalledTimes(1);
+			const reported = captureExceptionMock.mock.calls[0][0] as Error;
+			expect(reported).toBeInstanceOf(Error);
+			expect(reported.message).toBe('boom');
+		});
+	});
+});

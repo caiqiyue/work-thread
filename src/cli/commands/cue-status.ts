@@ -1,0 +1,55 @@
+// Cue status command - report whether the Cue engine is running, blocked by a
+// lease, or failed to start (its database would not open)
+
+import { withMaestroClient } from '../services/maestro-client';
+import { isCueStartFailureReason } from '../../shared/cue/lease-reason';
+
+interface CueStatusOptions {
+	json?: boolean;
+}
+
+interface CueStatusResponse {
+	type: string;
+	enabled: boolean;
+	leaseBlockedReason: string | null;
+}
+
+export async function cueStatus(options: CueStatusOptions): Promise<void> {
+	try {
+		const result = await withMaestroClient(async (client) => {
+			return client.sendCommand<CueStatusResponse>(
+				{
+					type: 'get_cue_status',
+				},
+				'cue_status'
+			);
+		});
+
+		const enabled = Boolean(result.enabled);
+		const leaseBlockedReason = result.leaseBlockedReason ?? null;
+
+		if (options.json) {
+			console.log(JSON.stringify({ enabled, leaseBlockedReason }, null, 2));
+		} else if (enabled) {
+			console.log('Cue engine: running');
+		} else if (leaseBlockedReason && isCueStartFailureReason(leaseBlockedReason)) {
+			console.log(`Cue engine: failed to start. ${leaseBlockedReason}.`);
+		} else if (leaseBlockedReason) {
+			console.log(`Cue engine: blocked (${leaseBlockedReason})`);
+		} else {
+			console.log('Cue engine: stopped');
+		}
+	} catch (error) {
+		if (options.json) {
+			console.log(
+				JSON.stringify({
+					type: 'error',
+					error: error instanceof Error ? error.message : String(error),
+				})
+			);
+		} else {
+			console.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
+		}
+		process.exit(1);
+	}
+}
