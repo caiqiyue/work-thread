@@ -1,6 +1,6 @@
 # CLAUDE-PATTERNS.md
 
-Core implementation patterns for the Maestro codebase. For the main guide, see [[CLAUDE.md]].
+Core implementation patterns for the Cldex codebase. For the main guide, see [[CLAUDE.md]].
 
 ## 1. Process Management
 
@@ -37,7 +37,7 @@ State lives in the Zustand `settingsStore` (`src/renderer/stores/settingsStore.t
 // 2. Setter action that persists
 setMySetting: (value) => {
 	set({ mySetting: value });
-	window.maestro.settings.set('mySetting', value);
+	window.cldex.settings.set('mySetting', value);
 },
 // 3. Hydrate in loadAllSettings() (or the slice's hydrate*Settings) from the batch read
 if (allSettings['mySetting'] !== undefined) patch.mySetting = allSettings['mySetting'];
@@ -73,7 +73,7 @@ function MyModal({ onClose }: { onClose: () => void }) {
 
 Do not call `registerLayer()` by hand: `BaseLayer` also requires `blocksLowerLayers`, `capturesFocus` and `focusTrap` (`src/renderer/types/layer.ts`), and the hook owns registration, unregistration and escape-handler updates.
 
-**Max size:** The Maestro Cue modal (`90vw x 90vh`) is the maximum modal footprint - no modal, including "expanded"/"fullscreen" states, should exceed it (never `w-screen h-screen`). See [UI-PATTERNS.md → Modal Sizing](docs/agent-guides/UI-PATTERNS.md#modal-sizing-max-footprint).
+**Max size:** The Cldex Cue modal (`90vw x 90vh`) is the maximum modal footprint - no modal, including "expanded"/"fullscreen" states, should exceed it (never `w-screen h-screen`). See [UI-PATTERNS.md → Modal Sizing](docs/agent-guides/UI-PATTERNS.md#modal-sizing-max-footprint).
 
 ## 5. Theme Colors
 
@@ -182,14 +182,14 @@ session.autoRunSelectedFile?: string;  // Currently selected document
 session.autoRunMode?: 'edit' | 'preview';
 
 // API for Auto Run operations (src/main/preload/autorun.ts); sshRemoteId is optional on each
-window.maestro.autorun.listDocs(folderPath, sshRemoteId);
-window.maestro.autorun.readDoc(folderPath, filename, sshRemoteId);
-window.maestro.autorun.writeDoc(folderPath, filename, content, sshRemoteId);
+window.cldex.autorun.listDocs(folderPath, sshRemoteId);
+window.cldex.autorun.readDoc(folderPath, filename, sshRemoteId);
+window.cldex.autorun.writeDoc(folderPath, filename, content, sshRemoteId);
 ```
 
 **Worktree Support:** Auto Run can operate in a git worktree, allowing users to continue interactive editing in the main repo while Auto Run processes tasks in the background. When `batchRunState.worktreeActive` is true, read-only mode is disabled and a git branch icon appears in the UI. See `useBatchProcessor.ts` for worktree setup logic.
 
-**Playbook Assets:** Playbooks can include non-markdown assets (config files, YAML, Dockerfiles, scripts) in an `assets/` subfolder. When installing playbooks from the marketplace or importing from ZIP files, Maestro copies the entire folder structure including assets. See the [Maestro-Playbooks repository](https://github.com/RunMaestro/Maestro-Playbooks) for the convention documentation.
+**Playbook Assets:** Playbooks can include non-markdown assets (config files, YAML, Dockerfiles, scripts) in an `assets/` subfolder. When installing playbooks from the marketplace or importing from ZIP files, Cldex copies the entire folder structure including assets. See the [Cldex-Playbooks repository](https://github.com/caiqiyue/work-thread-Playbooks) for the convention documentation.
 
 ```
 playbook-folder/
@@ -262,7 +262,7 @@ const sshId = session.sshRemoteId || session.sessionSshRemoteConfig?.remoteId;
 
 This applies to any operation that needs to run on the remote:
 
-- `window.maestro.fs.readDir(path, sshId)`
+- `window.cldex.fs.readDir(path, sshId)`
 - `gitService.isRepo(path, sshId)`
 - Directory existence checks for `cd` command tracking
 
@@ -304,7 +304,7 @@ element.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 
 ## 12. Encore Features (Feature Gating)
 
-Optional features are gated behind Encore Features and are completely invisible when off (no shortcuts, menus, or command palette entries). Each one is a tile in the Settings **Plugins** tab (`EncoreTab`, which IS the Extensions marketplace). Defaults are per feature: `directorNotes`, `usageStats`, `symphony` and `maestroCue` ship ON, the rest OFF.
+Optional features are gated behind Encore Features and are completely invisible when off (no shortcuts, menus, or command palette entries). Each one is a tile in the Settings **Plugins** tab (`EncoreTab`, which IS the Extensions marketplace). Defaults are per feature: `directorNotes`, `usageStats`, `symphony` and `cldexCue` ship ON, the rest OFF.
 
 **One copy of the defaults.** `ENCORE_FEATURE_DEFAULTS` in `src/shared/encoreFeatureDefaults.ts` is spread into both `settingsStore.ts` and `src/main/stores/defaults.ts`; main reads the raw store for its own gates (Cue engine boot, stats recording), so a renderer-only default used to show a feature as on while main treated it as off. `SettingsModal` and `EncoreTab` are self-sourced from `useSettings()`; nothing is threaded through as props.
 
@@ -313,7 +313,7 @@ Optional features are gated behind Encore Features and are completely invisible 
 When adding a new Encore Feature, gate **all** access points:
 
 1. **Flag** - Add the key to `ENCORE_FEATURE_DEFAULTS` (`src/shared/encoreFeatureDefaults.ts`), to `EncoreFeatureFlags` in `src/renderer/types/index.ts`, and to the `FirstPartyEncoreFlag` union in `src/shared/plugins/first-party.ts` (`extensionModel.ts` compile-time-asserts the union stays assignable to `keyof EncoreFeatureFlags`)
-2. **Tile** - Add a full `FirstPartyPluginDefinition` to `FIRST_PARTY_PLUGIN_DEFINITIONS` in `first-party.ts`: `id` (`com.maestro.*`), `name`, `description`, `category`, `permissions`, `settingsNamespace`, `encoreFlag`, `releaseDate` (required; the marketplace sorts by it), `backgroundServices`, and a `usage` block when the one-liner cannot carry it (`overview`, `access` naming a `shortcutId` rather than literal key text, `steps`, `notes`, `agentCommands`, `docsSlug`; `UsageGuide.tsx` renders whichever sections exist)
+2. **Tile** - Add a full `FirstPartyPluginDefinition` to `FIRST_PARTY_PLUGIN_DEFINITIONS` in `first-party.ts`: `id` (`com.cldex.*`), `name`, `description`, `category`, `permissions`, `settingsNamespace`, `encoreFlag`, `releaseDate` (required; the marketplace sorts by it), `backgroundServices`, and a `usage` block when the one-liner cannot carry it (`overview`, `access` naming a `shortcutId` rather than literal key text, `steps`, `notes`, `agentCommands`, `docsSlug`; `UsageGuide.tsx` renders whichever sections exist)
 3. **Per-feature settings** - Add an entry to the `settingsBodies` map in `tabs/EncoreTab/EncoreTab.tsx`, keyed by the flag; `ExtensionDetails` renders it in the tile's Settings sub-tab. Features with no inline config are simply absent from the map
 4. **Modals** - Gate the render in `src/renderer/components/AppStandaloneModals.tsx` and the callback props in `App.tsx` on `encoreFeatures.yourFeature` (`encoreFeatures.x ? () => setXOpen(true) : undefined`)
 5. **Keyboard shortcuts** - Guard with `ctx.encoreFeatures?.yourFeature` in `useMainKeyboardHandler.ts`
@@ -326,13 +326,13 @@ When adding a new Encore Feature, gate **all** access points:
 
 **Director's Notes** (`encoreFeatures.directorNotes`): modal in `AppStandaloneModals.tsx` under `{encoreFeatures.directorNotes && directorNotesOpen && (…)}`, `onOpenDirectorNotes` passed from `App.tsx` as `encoreFeatures.directorNotes ? () => setDirectorNotesOpen(true) : undefined`, `ctx.encoreFeatures?.directorNotes` guard in `useMainKeyboardHandler.ts`, hamburger item gated in `HamburgerMenuContent.tsx`, settings body `DirectorNotesSection` in the `settingsBodies` map.
 
-**Maestro Cue** (`encoreFeatures.maestroCue`): Cue modal, hooks (`useCue`, `useCueAutoDiscovery`) and engine lifecycle gated on the flag; hamburger setter is `setCueModalOpen`; `onOpenMaestroCue` conditionally renders in `QuickActionsModal.tsx`; Cue status indicator (Zap icon) in the Left Bar gated on the flag; settings body `CueSettingsSection`.
+**Cldex Cue** (`encoreFeatures.cldexCue`): Cue modal, hooks (`useCue`, `useCueAutoDiscovery`) and engine lifecycle gated on the flag; hamburger setter is `setCueModalOpen`; `onOpenCldexCue` conditionally renders in `QuickActionsModal.tsx`; Cue status indicator (Zap icon) in the Left Bar gated on the flag; settings body `CueSettingsSection`.
 
 See [CONTRIBUTING.md → Encore Features](CONTRIBUTING.md#encore-features-feature-gating) for the full contributor guide.
 
 ## 13. Browser Tab Keyboard Interception
 
-When a `<webview>` has focus, keyboard events are trapped in its guest Chromium process - the renderer's `window` keydown handler never sees them. Maestro uses a three-layer approach to ensure app shortcuts (tab cycling, Cmd+L, etc.) still work:
+When a `<webview>` has focus, keyboard events are trapped in its guest Chromium process - the renderer's `window` keydown handler never sees them. Cldex uses a three-layer approach to ensure app shortcuts (tab cycling, Cmd+L, etc.) still work:
 
 1. **Main process `before-input-event`** - intercepts shortcuts before the guest page sees them, sends via `browser-tab:shortcutKey` IPC
 2. **Renderer IPC listener** - blurs the webview and re-dispatches as a native `KeyboardEvent` on `window`

@@ -1,6 +1,6 @@
 /**
  * @file plugin.test.ts
- * @description Tests for the `maestro plugin` authoring CLI commands. Exercises
+ * @description Tests for the `cldex plugin` authoring CLI commands. Exercises
  * the real filesystem against throwaway temp dirs (no fs mock) so the
  * sign/validate round-trip uses the same hashing the host verifier does.
  */
@@ -23,7 +23,7 @@ let tmpDirs: string[] = [];
 
 /** Make a fresh temp dir tracked for teardown. */
 function makeTmpDir(): string {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-plugin-'));
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-plugin-'));
 	tmpDirs.push(dir);
 	return dir;
 }
@@ -83,13 +83,13 @@ describe('plugin init', () => {
 		expect(manifest?.name).toBe('Demo Plugin');
 		expect(manifest?.tier).toBe(1);
 		expect(manifest?.entry).toBe('entry.js');
-		expect(manifest?.maestro.minHostApi).toMatch(/^\d+\.\d+\.\d+$/);
+		expect(manifest?.cldex.minHostApi).toMatch(/^\d+\.\d+\.\d+$/);
 
 		// Code-tier scaffold ships the entrypoint + SDK references.
 		expect(fs.existsSync(path.join(dir, 'entry.js'))).toBe(true);
 		const entry = fs.readFileSync(path.join(dir, 'entry.js'), 'utf-8');
-		expect(entry).toContain('@maestro/plugin-sdk');
-		expect(entry).toContain('function activate(maestro)');
+		expect(entry).toContain('@cldex/plugin-sdk');
+		expect(entry).toContain('function activate(cldex)');
 		expect(entry).toContain('module.exports = { activate, deactivate }');
 		// The sandbox runs entry.js via `new vm.Script` (CommonJS, no module loader),
 		// so the scaffold must not use ESM `export` syntax or it fails to parse.
@@ -97,7 +97,7 @@ describe('plugin init', () => {
 		const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf-8')) as {
 			devDependencies?: Record<string, string>;
 		};
-		expect(pkg.devDependencies?.['@maestro/plugin-sdk']).toBe('^0.2.0');
+		expect(pkg.devDependencies?.['@cldex/plugin-sdk']).toBe('^0.2.0');
 		expect(fs.existsSync(path.join(dir, 'tsconfig.json'))).toBe(true);
 
 		expect(lastJson().success).toBe(true);

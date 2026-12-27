@@ -41,7 +41,7 @@ export interface CoworkingApi {
 
 	// ---- Registry sync (renderer → main) ----
 	//
-	// The renderer pushes terminal state for *every* Maestro session, not just the
+	// The renderer pushes terminal state for *every* Cldex session, not just the
 	// focused one. There is no setActiveSession - scoping happens via the MCP
 	// subprocess's bridge handshake (see coworking-bridge.ts) so an agent only
 	// ever sees its own session's terminals.

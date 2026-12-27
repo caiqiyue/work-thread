@@ -25,10 +25,10 @@ import { getConfigDirectory } from './storage';
 
 /**
  * A FILE, so it cannot collide with the directory older builds created at
- * `maestro-agent-store.lock`. A leftover directory from a crashed older build is
+ * `cldex-agent-store.lock`. A leftover directory from a crashed older build is
  * simply never consulted.
  */
-const LOCK_FILE_NAME = 'maestro-agent-store.lock.json';
+const LOCK_FILE_NAME = 'cldex-agent-store.lock.json';
 const DEFAULT_TIMEOUT_MS = 5000;
 /** A lock held longer than this is treated as abandoned even if its holder is alive. */
 const STALE_LOCK_MS = 30_000;

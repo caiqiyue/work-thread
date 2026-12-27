@@ -68,9 +68,9 @@ describe('CoworkingSetup', () => {
 	beforeEach(() => {
 		mockNotifyToast.mockClear();
 		mockGetInstallStatus = vi.fn().mockResolvedValue([]);
-		// The global setup's window.maestro mock has no coworking namespace, so
+		// The global setup's window.cldex mock has no coworking namespace, so
 		// attach one per test (the component treats a missing bridge as "no agents").
-		(window.maestro as unknown as Record<string, unknown>).coworking = {
+		(window.cldex as unknown as Record<string, unknown>).coworking = {
 			getInstallStatus: mockGetInstallStatus,
 			install: vi.fn().mockResolvedValue(undefined),
 			uninstall: vi.fn().mockResolvedValue(undefined),
@@ -87,7 +87,7 @@ describe('CoworkingSetup', () => {
 	});
 
 	afterEach(() => {
-		delete (window.maestro as unknown as Record<string, unknown>).coworking;
+		delete (window.cldex as unknown as Record<string, unknown>).coworking;
 	});
 
 	it('fetches install status on mount and renders a row per agent with name and config path', async () => {

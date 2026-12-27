@@ -37,8 +37,8 @@ vi.mock('../../../cli/services/pianola-store', () => ({
 	getPianolaPlan: vi.fn(),
 	upsertPianolaPlan: vi.fn(),
 }));
-vi.mock('../../../cli/services/maestro-client', () => ({
-	MaestroClient: class {
+vi.mock('../../../cli/services/cldex-client', () => ({
+	CldexClient: class {
 		connect = connectMock;
 		sendCommand = sendCommandMock;
 		disconnect = disconnectMock;

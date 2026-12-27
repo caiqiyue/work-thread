@@ -122,8 +122,8 @@ beforeEach(() => {
 	mockOnFileChanged.mockReturnValue(vi.fn()); // returns unsubscribe fn
 	mockUnwatchFolder.mockResolvedValue(undefined);
 
-	// Setup window.maestro
-	(window as any).maestro = {
+	// Setup window.cldex
+	(window as any).cldex = {
 		autorun: {
 			listDocs: mockListDocs,
 			readDoc: mockReadDoc,

@@ -54,7 +54,7 @@ export const EXPERIENCE_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 
 	// --- Accessibility & Performance ---
 	preventSleepEnabled: {
-		description: 'Prevent the system from sleeping while Maestro is running.',
+		description: 'Prevent the system from sleeping while Cldex is running.',
 		type: 'boolean',
 		default: false,
 		category: 'accessibility',

@@ -22,7 +22,7 @@ import type { Session, TabGroup, Theme, UnifiedTabRef } from '../../types';
 /**
  * Drop-zone overlay for tab tiling (Phase 3). Mounted over the main panel's
  * content area, it stays inert (`pointer-events-none`) until a tab drag carrying
- * the Maestro tiling payload enters. While such a drag is over the panel it:
+ * the Cldex tiling payload enters. While such a drag is over the panel it:
  *
  *   - hit-tests the pointer against each visible pane (tagged `data-pane-leaf-id`
  *     by TiledLayout) or, when no group is active, against the whole panel as one

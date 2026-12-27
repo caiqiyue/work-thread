@@ -13,7 +13,7 @@ subscriptions:
     event: time.heartbeat
     agent_id: other-mac
     interval_minutes: 60
-    prompt_file: .maestro/prompts/theirs.md
+    prompt_file: .cldex/prompts/theirs.md
 settings:
   max_concurrent: 2
 `;
@@ -23,11 +23,11 @@ const MIXED_FILE = `subscriptions:
     event: time.heartbeat
     agent_id: other-mac
     interval_minutes: 60
-    prompt_file: .maestro/prompts/theirs.md
+    prompt_file: .cldex/prompts/theirs.md
   - name: Mine
     event: app.startup
     agent_id: local
-    prompt_file: .maestro/prompts/mine.md
+    prompt_file: .cldex/prompts/mine.md
 settings:
   max_concurrent: 2
 `;
@@ -37,7 +37,7 @@ const THEIRS = {
 	event: 'time.heartbeat',
 	agent_id: 'other-mac',
 	interval_minutes: 60,
-	prompt_file: '.maestro/prompts/theirs.md',
+	prompt_file: '.cldex/prompts/theirs.md',
 };
 
 function parse(text: string) {
@@ -113,7 +113,7 @@ describe('planForeignAwareDelete', () => {
 		const doc = parse(plan.content);
 		expect(doc.subscriptions).toEqual([THEIRS]);
 		expect(doc.settings).toEqual({ max_concurrent: 2 });
-		expect([...plan.keepPromptFiles]).toEqual(['.maestro/prompts/theirs.md']);
+		expect([...plan.keepPromptFiles]).toEqual(['.cldex/prompts/theirs.md']);
 		expect(plan.foreignCount).toBe(1);
 	});
 });

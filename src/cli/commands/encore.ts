@@ -1,4 +1,4 @@
-// Encore Features commands - list and toggle Maestro's Encore Features in the
+// Encore Features commands - list and toggle Cldex's Encore Features in the
 // running desktop app. Toggling routes through the set_setting
 // WS message (key: encoreFeatures), so changes apply live and persist. Mirrors
 // the Settings -> Encore Features toggles.
@@ -15,8 +15,8 @@ import { sendSimpleCommand, reportResult, failCommand } from '../services/sessio
 const FEATURES: Record<string, string> = {
 	directorNotes: "Director's Notes",
 	usageStats: 'Usage Dashboard',
-	symphony: 'Maestro Symphony',
-	maestroCue: 'Maestro Cue',
+	symphony: 'Cldex Symphony',
+	cldexCue: 'Cldex Cue',
 	pianola: 'Pianola (Manager Agent)',
 	promptLinks: 'Prompt Links',
 };
@@ -30,9 +30,9 @@ const ALIASES: Record<string, string> = {
 	usage: 'usageStats',
 	stats: 'usageStats',
 	dashboard: 'usageStats',
-	'maestro-symphony': 'symphony',
-	cue: 'maestroCue',
-	maestrocue: 'maestroCue',
+	'cldex-symphony': 'symphony',
+	cue: 'cldexCue',
+	cldexcue: 'cldexCue',
 	'auto-pilot': 'pianola',
 	autopilot: 'pianola',
 	pilot: 'pianola',

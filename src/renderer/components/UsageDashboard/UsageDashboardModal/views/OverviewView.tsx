@@ -52,7 +52,7 @@ export function OverviewView({
 	// slice at all. With it on, a range that starts before Cue statistics do has
 	// no Cue figure for its first days, and the surfaces that put Cue into a
 	// ratio say so.
-	const cueEnabled = useSettingsStore((s) => s.encoreFeatures.maestroCue);
+	const cueEnabled = useSettingsStore((s) => s.encoreFeatures.cldexCue);
 	const cueStatsNote = cueEnabled
 		? cueStatsStartNote(data.window?.startYmd, cueSourceTotals?.statsSince)
 		: null;

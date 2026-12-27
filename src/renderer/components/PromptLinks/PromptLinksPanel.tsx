@@ -1,5 +1,5 @@
 /**
- * Prompt Links: create, inspect, and revoke `maestro://run/<token>` links.
+ * Prompt Links: create, inspect, and revoke `cldex://run/<token>` links.
  *
  * A split pane: the links down the left (`PromptLinkList`), and on the right
  * either the selected link (`PromptLinkDetail`), the create form
@@ -9,7 +9,7 @@
  *
  * One component, two homes: the Prompt Links window and the Prompt Links tile
  * in Settings > Encore Features. Both call the `promptLinks:*` IPC channels,
- * which the same main-process service behind `maestro-cli prompt-link` answers.
+ * which the same main-process service behind `cldex-cli prompt-link` answers.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -126,7 +126,7 @@ export function PromptLinksPanel({
 
 	const refresh = useCallback(async (): Promise<PromptLinkPublic[]> => {
 		try {
-			const list = await window.maestro.promptLinks.list();
+			const list = await window.cldex.promptLinks.list();
 			setLinks(list);
 			setLoadError(null);
 			return list;
@@ -167,7 +167,7 @@ export function PromptLinksPanel({
 		async (link: PromptLinkPublic) => {
 			setBusyId(link.id);
 			try {
-				await window.maestro.promptLinks.revoke(link.id);
+				await window.cldex.promptLinks.revoke(link.id);
 				await refresh();
 				notifyToast({
 					color: 'green',

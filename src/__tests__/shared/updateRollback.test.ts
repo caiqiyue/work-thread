@@ -1,7 +1,7 @@
 /**
  * @file updateRollback.test.ts
  * @description Tests for the pure rollback helpers shared by the main process,
- * the Check for Updates modal, and `maestro-cli rollback`.
+ * the Check for Updates modal, and `cldex-cli rollback`.
  */
 
 import { describe, it, expect } from 'vitest';

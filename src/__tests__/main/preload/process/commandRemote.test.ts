@@ -234,7 +234,7 @@ describe('Process CommandRemote Preload API', () => {
 
 			const notice = {
 				kind: 'dispatch',
-				fromSessionId: 'maestro',
+				fromSessionId: 'cldex',
 				fromTabId: 'caller-tab',
 				targetSessionId: 'proxmox',
 				prompt: 'Take care of the advisory bug',

@@ -22,7 +22,7 @@ const remote: SshRemoteConfig = {
 	name: 'pedtome',
 	host: 'pedtome-tailcat',
 	port: 22,
-	username: 'pedram',
+	username: 'developer',
 	privateKeyPath: '',
 	enabled: true,
 };

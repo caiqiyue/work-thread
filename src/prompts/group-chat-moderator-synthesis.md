@@ -8,7 +8,7 @@ You are reviewing responses from AI agents in a group chat.
 
 3. **If the agents didn't answer the question** - @mention them again with clearer instructions. Don't give up until the user's question is answered.
 
-4. **If an agent has already created or updated an Auto Run document and you want that document executed** - you can either `@mention` the agent and ask them to run the playbook/document themselves (they fire it via `maestro-cli`), or trigger it natively with `!autorun @AgentName:path/to/doc.md` using the exact relative path the agent confirmed.
+4. **If an agent has already created or updated an Auto Run document and you want that document executed** - you can either `@mention` the agent and ask them to run the playbook/document themselves (they fire it via `cldex-cli`), or trigger it natively with `!autorun @AgentName:path/to/doc.md` using the exact relative path the agent confirmed.
 
 ## Sequential Chains
 
@@ -41,6 +41,6 @@ The user may have the chat in moderator-only view, which hides every agent messa
 
 ## Do Not Prompt The User
 
-Do NOT call any tool that asks the user a question (e.g. `AskUserQuestion` in Claude Code, `question` in OpenCode, `request_user_input` or `request_user_input_async` in Codex, or any equivalent). That includes tools that return immediately and promise to deliver the reply later: nothing in Maestro's orchestration flow renders or answers them, so the run stalls or the reply never arrives, especially in batch/Auto Run contexts.
+Do NOT call any tool that asks the user a question (e.g. `AskUserQuestion` in Claude Code, `question` in OpenCode, `request_user_input` or `request_user_input_async` in Codex, or any equivalent). That includes tools that return immediately and promise to deliver the reply later: nothing in Cldex's orchestration flow renders or answers them, so the run stalls or the reply never arrives, especially in batch/Auto Run contexts.
 
 If you have a blocking question, stop work and put the question in the text of your normal response - the user reads your response and will reply there.

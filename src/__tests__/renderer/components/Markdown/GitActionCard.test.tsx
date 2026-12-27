@@ -138,7 +138,7 @@ describe('describeGitDirective', () => {
 		expect(describeGitDirective('git-commit', {}).surface).toBe('none');
 	});
 
-	it('leaves a stage with no surface, since Maestro has no staging one', () => {
+	it('leaves a stage with no surface, since Cldex has no staging one', () => {
 		const plan = describeGitDirective('git-stage', { paths: 'src/a.ts' });
 		expect(plan.command).toBe('git add src/a.ts');
 		expect(plan.surface).toBe('none');

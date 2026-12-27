@@ -3,7 +3,7 @@
  *
  * Replaces the 2,088-line useSettings hook with a centralized Zustand store.
  * All settings are loaded once from electron-store via loadAllSettings() and
- * persisted back on each mutation via window.maestro.settings.set().
+ * persisted back on each mutation via window.cldex.settings.set().
  *
  * Key advantages:
  * - Selector-based subscriptions: components only re-render when their slice changes
@@ -25,7 +25,7 @@ import type {
 	CustomAICommand,
 	AchievementTimeSource,
 	AutoRunStats,
-	MaestroUsageStats,
+	CldexUsageStats,
 	OnboardingStats,
 	LeaderboardRegistration,
 	ContextManagementSettings,
@@ -134,7 +134,7 @@ let settingsStorePromptsLoaded = false;
 export async function loadSettingsStorePrompts(force = false): Promise<void> {
 	if (settingsStorePromptsLoaded && !force) return;
 
-	const result = await window.maestro.prompts.get('commit-command');
+	const result = await window.cldex.prompts.get('commit-command');
 	if (!result.success) {
 		throw new Error(`Failed to load commit-command prompt: ${result.error}`);
 	}
@@ -148,7 +148,7 @@ export async function loadSettingsStorePrompts(force = false): Promise<void> {
 	if (commitCmd && commitCmd.prompt !== cachedCommitCommandPrompt) {
 		if (commitCmd.prompt && !force) {
 			// User has a non-empty custom prompt from AI Commands (old way) - migrate it
-			const saveResult = await window.maestro.prompts.save('commit-command', commitCmd.prompt);
+			const saveResult = await window.cldex.prompts.save('commit-command', commitCmd.prompt);
 			if (saveResult.success) {
 				cachedCommitCommandPrompt = commitCmd.prompt;
 			}
@@ -214,7 +214,7 @@ const DEFAULT_AUTO_RUN_STATS: AutoRunStats = {
 	badgeHistory: [],
 };
 
-const DEFAULT_USAGE_STATS: MaestroUsageStats = { ...ZERO_USAGE_PEAKS };
+const DEFAULT_USAGE_STATS: CldexUsageStats = { ...ZERO_USAGE_PEAKS };
 
 const DEFAULT_KEYBOARD_MASTERY_STATS: KeyboardMasteryStats = {
 	usedShortcuts: [],
@@ -424,7 +424,7 @@ export interface SettingsStoreState
 	 */
 	delegationMilestone: number;
 	autoRunStats: AutoRunStats;
-	usageStats: MaestroUsageStats;
+	usageStats: CldexUsageStats;
 	ungroupedCollapsed: boolean;
 	groupChatsExpanded: boolean;
 	groupChatSortAlphabetical: boolean;
@@ -621,8 +621,8 @@ export interface SettingsStoreActions
 	unlockDelegationMilestone: (milestone: number) => void;
 
 	// Usage stats
-	setUsageStats: (value: MaestroUsageStats) => void;
-	updateUsageStats: (currentValues: Partial<MaestroUsageStats>) => void;
+	setUsageStats: (value: CldexUsageStats) => void;
+	updateUsageStats: (currentValues: Partial<CldexUsageStats>) => void;
 
 	// Auto-run stats
 	setAutoRunStats: (value: AutoRunStats) => void;
@@ -875,104 +875,104 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 		setConductorProfile: (value) => {
 			const trimmed = value.slice(0, 5000);
 			set({ conductorProfile: trimmed });
-			window.maestro.settings.set('conductorProfile', trimmed);
+			window.cldex.settings.set('conductorProfile', trimmed);
 		},
 
 		setGlobalShowHotkey: (value) => {
 			set({ globalShowHotkey: value });
-			window.maestro.settings.set('globalShowHotkey', value);
+			window.cldex.settings.set('globalShowHotkey', value);
 		},
 
 		setDefaultShell: (value) => {
 			set({ defaultShell: value });
-			window.maestro.settings.set('defaultShell', value);
+			window.cldex.settings.set('defaultShell', value);
 		},
 
 		setCustomShellPath: (value) => {
 			set({ customShellPath: value });
-			window.maestro.settings.set('customShellPath', value);
+			window.cldex.settings.set('customShellPath', value);
 		},
 
 		setShellArgs: (value) => {
 			set({ shellArgs: value });
-			window.maestro.settings.set('shellArgs', value);
+			window.cldex.settings.set('shellArgs', value);
 		},
 
 		setShellEnvVars: (value) => {
 			set({ shellEnvVars: value });
-			window.maestro.settings.set('shellEnvVars', value);
+			window.cldex.settings.set('shellEnvVars', value);
 		},
 
 		setShellEnvVarsDisabled: (value) => {
 			set({ shellEnvVarsDisabled: value });
-			window.maestro.settings.set('shellEnvVarsDisabled', value);
+			window.cldex.settings.set('shellEnvVarsDisabled', value);
 		},
 
 		setGhPath: (value) => {
 			set({ ghPath: value });
-			window.maestro.settings.set('ghPath', value);
+			window.cldex.settings.set('ghPath', value);
 		},
 
 		setMediaPlaybackRate: (value) => {
 			const rate = normalizePlaybackRate(value);
 			set({ mediaPlaybackRate: rate });
-			window.maestro.settings.set('mediaPlaybackRate', rate);
+			window.cldex.settings.set('mediaPlaybackRate', rate);
 		},
 
 		setEnterToSendAI: (value) => {
 			set({ enterToSendAI: value });
-			window.maestro.settings.set('enterToSendAI', value);
+			window.cldex.settings.set('enterToSendAI', value);
 		},
 
 		setEnterToSendAIExpanded: (value) => {
 			set({ enterToSendAIExpanded: value });
-			window.maestro.settings.set('enterToSendAIExpanded', value);
+			window.cldex.settings.set('enterToSendAIExpanded', value);
 		},
 
 		setForcedParallelExecution: (value) => {
 			set({ forcedParallelExecution: value });
-			window.maestro.settings.set('forcedParallelExecution', value);
+			window.cldex.settings.set('forcedParallelExecution', value);
 		},
 
 		setForcedParallelAcknowledged: (value) => {
 			set({ forcedParallelAcknowledged: value });
-			window.maestro.settings.set('forcedParallelAcknowledged', value);
+			window.cldex.settings.set('forcedParallelAcknowledged', value);
 		},
 
 		setForcedParallelAlways: (value) => {
 			set({ forcedParallelAlways: value });
-			window.maestro.settings.set('forcedParallelAlways', value);
+			window.cldex.settings.set('forcedParallelAlways', value);
 		},
 
 		setCrossAgentMentionsWritable: (value) => {
 			set({ crossAgentMentionsWritable: value });
-			window.maestro.settings.set('crossAgentMentionsWritable', value);
+			window.cldex.settings.set('crossAgentMentionsWritable', value);
 		},
 
 		setCrossAgentHandoffsWritable: (value) => {
 			set({ crossAgentHandoffsWritable: value });
-			window.maestro.settings.set('crossAgentHandoffsWritable', value);
+			window.cldex.settings.set('crossAgentHandoffsWritable', value);
 		},
 
 		setDefaultSaveToHistory: (value) => {
 			set({ defaultSaveToHistory: value });
-			window.maestro.settings.set('defaultSaveToHistory', value);
+			window.cldex.settings.set('defaultSaveToHistory', value);
 		},
 
 		setSynopsisDebounceSeconds: (value) => {
 			const clamped = Math.max(0, Math.round(value));
 			set({ synopsisDebounceSeconds: clamped });
-			window.maestro.settings.set('synopsisDebounceSeconds', clamped);
+			window.cldex.settings.set('synopsisDebounceSeconds', clamped);
 		},
 
 		setDefaultShowThinking: (value) => {
 			set({ defaultShowThinking: value });
-			window.maestro.settings.set('defaultShowThinking', value);
+			window.cldex.settings.set('defaultShowThinking', value);
 		},
 
 		setShowToolCalls: (value) => {
 			set({ showToolCalls: value });
-			window.maestro.settings.set('showToolCalls', value);
+			window.cldex.settings.set('showToolCalls', value);
 		},
 
 		setLeftSidebarWidth: (value) => {
@@ -1018,7 +1018,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 
 		setConcertoStageFloating: (value) => {
 			set({ concertoStageFloating: value });
-			window.maestro.settings.set('concertoStageFloating', value);
+			window.cldex.settings.set('concertoStageFloating', value);
 		},
 
 		setConcertoStagePosition: (value) => {
@@ -1041,21 +1041,21 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 
 		setMarkdownEditMode: (value) => {
 			set({ markdownEditMode: value });
-			window.maestro.settings.set('markdownEditMode', value);
+			window.cldex.settings.set('markdownEditMode', value);
 		},
 
 		setChatRawTextMode: (value) => {
 			set({ chatRawTextMode: value });
-			window.maestro.settings.set('chatRawTextMode', value);
+			window.cldex.settings.set('chatRawTextMode', value);
 		},
 		setGroupChatAutoScroll: (value) => {
 			set({ groupChatAutoScroll: value });
-			window.maestro.settings.set('groupChatAutoScroll', value);
+			window.cldex.settings.set('groupChatAutoScroll', value);
 		},
 
 		setBionifyReadingMode: (value) => {
 			set({ bionifyReadingMode: value });
-			window.maestro.settings.set('bionifyReadingMode', value);
+			window.cldex.settings.set('bionifyReadingMode', value);
 		},
 
 		setBionifyIntensity: (value) => {
@@ -1064,32 +1064,32 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 				? Math.max(0.6, Math.min(1.5, numericValue))
 				: 1;
 			set({ bionifyIntensity: clamped });
-			window.maestro.settings.set('bionifyIntensity', clamped);
+			window.cldex.settings.set('bionifyIntensity', clamped);
 		},
 
 		setBionifyAlgorithm: (value) => {
 			set({ bionifyAlgorithm: value });
-			window.maestro.settings.set('bionifyAlgorithm', value);
+			window.cldex.settings.set('bionifyAlgorithm', value);
 		},
 
 		setTerminalWidth: (value) => {
 			set({ terminalWidth: value });
-			window.maestro.settings.set('terminalWidth', value);
+			window.cldex.settings.set('terminalWidth', value);
 		},
 
 		setMaxOutputLines: (value) => {
 			set({ maxOutputLines: value });
-			window.maestro.settings.set('maxOutputLines', value);
+			window.cldex.settings.set('maxOutputLines', value);
 		},
 
 		setCheckForUpdatesOnStartup: (value) => {
 			set({ checkForUpdatesOnStartup: value });
-			window.maestro.settings.set('checkForUpdatesOnStartup', value);
+			window.cldex.settings.set('checkForUpdatesOnStartup', value);
 		},
 
 		setAutoResumeOnLimit: (value) => {
 			set({ autoResumeOnLimit: value });
-			window.maestro.settings.set('autoResumeOnLimit', value);
+			window.cldex.settings.set('autoResumeOnLimit', value);
 		},
 
 		setAutoResumeCheckIntervalHours: (value) => {
@@ -1097,7 +1097,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			// that would destabilize the coordinator cadence.
 			const normalized = Number.isFinite(value) ? Math.max(1, Math.floor(value)) : 2;
 			set({ autoResumeCheckIntervalHours: normalized });
-			window.maestro.settings.set('autoResumeCheckIntervalHours', normalized);
+			window.cldex.settings.set('autoResumeCheckIntervalHours', normalized);
 		},
 
 		setAutoResumeGiveUpDays: (value) => {
@@ -1105,73 +1105,73 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			// give-up behavior.
 			const normalized = Number.isFinite(value) ? Math.max(1, Math.floor(value)) : 7;
 			set({ autoResumeGiveUpDays: normalized });
-			window.maestro.settings.set('autoResumeGiveUpDays', normalized);
+			window.cldex.settings.set('autoResumeGiveUpDays', normalized);
 		},
 
 		setAutoInstallUpdates: (value) => {
 			set({ autoInstallUpdates: value });
-			window.maestro.settings.set('autoInstallUpdates', value);
+			window.cldex.settings.set('autoInstallUpdates', value);
 		},
 
 		setAutoInstallUpdatesMaxWaitHours: (value) => {
 			const normalized = normalizeAutoUpdateMaxWaitHours(value);
 			set({ autoInstallUpdatesMaxWaitHours: normalized });
-			window.maestro.settings.set('autoInstallUpdatesMaxWaitHours', normalized);
+			window.cldex.settings.set('autoInstallUpdatesMaxWaitHours', normalized);
 		},
 
 		setEnableBetaUpdates: (value) => {
 			set({ enableBetaUpdates: value });
-			window.maestro.settings.set('enableBetaUpdates', value);
+			window.cldex.settings.set('enableBetaUpdates', value);
 		},
 
 		setCrashReportingEnabled: (value) => {
 			set({ crashReportingEnabled: value });
-			window.maestro.settings.set('crashReportingEnabled', value);
+			window.cldex.settings.set('crashReportingEnabled', value);
 		},
 
 		setLogViewerSelectedLevels: (value) => {
 			set({ logViewerSelectedLevels: value });
-			window.maestro.settings.set('logViewerSelectedLevels', value);
+			window.cldex.settings.set('logViewerSelectedLevels', value);
 		},
 
 		setCustomAICommands: (value) => {
 			set({ customAICommands: value });
-			window.maestro.settings.set('customAICommands', value);
+			window.cldex.settings.set('customAICommands', value);
 		},
 
 		setUngroupedCollapsed: (value) => {
 			set({ ungroupedCollapsed: value });
-			window.maestro.settings.set('ungroupedCollapsed', value);
+			window.cldex.settings.set('ungroupedCollapsed', value);
 		},
 
 		setGroupChatsExpanded: (value) => {
 			set({ groupChatsExpanded: value });
-			window.maestro.settings.set('groupChatsExpanded', value);
+			window.cldex.settings.set('groupChatsExpanded', value);
 		},
 
 		setGroupChatSortAlphabetical: (value) => {
 			set({ groupChatSortAlphabetical: value });
-			window.maestro.settings.set('groupChatSortAlphabetical', value);
+			window.cldex.settings.set('groupChatSortAlphabetical', value);
 		},
 
 		setStarredSessionsCollapsed: (value) => {
 			set({ starredSessionsCollapsed: value });
-			window.maestro.settings.set('starredSessionsCollapsed', value);
+			window.cldex.settings.set('starredSessionsCollapsed', value);
 		},
 
 		setTourCompleted: (value) => {
 			set({ tourCompleted: value });
-			window.maestro.settings.set('tourCompleted', value);
+			window.cldex.settings.set('tourCompleted', value);
 		},
 
 		setFirstAutoRunCompleted: (value) => {
 			set({ firstAutoRunCompleted: value });
-			window.maestro.settings.set('firstAutoRunCompleted', value);
+			window.cldex.settings.set('firstAutoRunCompleted', value);
 		},
 
 		setLeaderboardRegistration: (value) => {
 			set({ leaderboardRegistration: value });
-			window.maestro.settings.set('leaderboardRegistration', value);
+			window.cldex.settings.set('leaderboardRegistration', value);
 		},
 
 		setPersistentWebLink: async (value) => {
@@ -1183,7 +1183,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 					// persistCurrentToken writes both webAuthToken and persistentWebLink
 					// on the main side - the factory ignores webAuthToken unless
 					// persistentWebLink is also true, so partial writes are safe
-					const result = await window.maestro.live.persistCurrentToken();
+					const result = await window.cldex.live.persistCurrentToken();
 					if (requestSeq !== persistentWebLinkRequestSeq) {
 						// Stale: another call was made while this IPC was in-flight.
 						// The IPC handler already wrote the token and flag in main -
@@ -1193,7 +1193,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 						// second call - the handler is idempotent.
 						if (!get().persistentWebLink) {
 							try {
-								await window.maestro.live.clearPersistentToken();
+								await window.cldex.live.clearPersistentToken();
 							} catch (clearError) {
 								logger.error(
 									'[Settings] Failed to clear stale persistent web link:',
@@ -1219,7 +1219,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			} else {
 				try {
 					// Atomically clear both keys on the main side
-					const result = await window.maestro.live.clearPersistentToken();
+					const result = await window.cldex.live.clearPersistentToken();
 					if (requestSeq !== persistentWebLinkRequestSeq) {
 						// Stale: user re-enabled while this clear was in-flight.
 						// The enable path will handle persisting - nothing to undo here.
@@ -1247,12 +1247,12 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 
 		setWebInterfaceAutoStart: (value) => {
 			set({ webInterfaceAutoStart: value });
-			window.maestro.settings.set('webInterfaceAutoStart', value);
+			window.cldex.settings.set('webInterfaceAutoStart', value);
 		},
 
 		setWebInterfaceUseCustomPort: (value) => {
 			set({ webInterfaceUseCustomPort: value });
-			window.maestro.settings.set('webInterfaceUseCustomPort', value);
+			window.cldex.settings.set('webInterfaceUseCustomPort', value);
 		},
 
 		setWebInterfaceCustomPort: (value) => {
@@ -1260,49 +1260,49 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			set({ webInterfaceCustomPort: value });
 			// Only persist valid port values
 			if (value >= 1024 && value <= 65535) {
-				window.maestro.settings.set('webInterfaceCustomPort', value);
+				window.cldex.settings.set('webInterfaceCustomPort', value);
 			}
 		},
 
 		setShowStarredInUnreadFilter: (value) => {
 			set({ showStarredInUnreadFilter: value });
-			window.maestro.settings.set('showStarredInUnreadFilter', value);
+			window.cldex.settings.set('showStarredInUnreadFilter', value);
 		},
 
 		setShowFilePreviewsInUnreadFilter: (value) => {
 			set({ showFilePreviewsInUnreadFilter: value });
-			window.maestro.settings.set('showFilePreviewsInUnreadFilter', value);
+			window.cldex.settings.set('showFilePreviewsInUnreadFilter', value);
 		},
 
 		setShowTerminalTabsInUnreadFilter: (value) => {
 			set({ showTerminalTabsInUnreadFilter: value });
-			window.maestro.settings.set('showTerminalTabsInUnreadFilter', value);
+			window.cldex.settings.set('showTerminalTabsInUnreadFilter', value);
 		},
 
 		setShowBrowserTabsInUnreadFilter: (value) => {
 			set({ showBrowserTabsInUnreadFilter: value });
-			window.maestro.settings.set('showBrowserTabsInUnreadFilter', value);
+			window.cldex.settings.set('showBrowserTabsInUnreadFilter', value);
 		},
 
 		setUseCmd0AsLastTab: (value) => {
 			set({ useCmd0AsLastTab: value });
-			window.maestro.settings.set('useCmd0AsLastTab', value);
+			window.cldex.settings.set('useCmd0AsLastTab', value);
 		},
 
 		setDocumentGraphShowExternalLinks: (value) => {
 			set({ documentGraphShowExternalLinks: value });
-			window.maestro.settings.set('documentGraphShowExternalLinks', value);
+			window.cldex.settings.set('documentGraphShowExternalLinks', value);
 		},
 
 		setDocumentGraphConfirmClose: (value) => {
 			set({ documentGraphConfirmClose: value });
-			window.maestro.settings.set('documentGraphConfirmClose', value);
+			window.cldex.settings.set('documentGraphConfirmClose', value);
 		},
 
 		setDocumentGraphMaxNodes: (value) => {
 			const clamped = Math.max(50, Math.min(1000, value));
 			set({ documentGraphMaxNodes: clamped });
-			window.maestro.settings.set('documentGraphMaxNodes', clamped);
+			window.cldex.settings.set('documentGraphMaxNodes', clamped);
 		},
 
 		setDocumentGraphPreviewCharLimit: (value) => {
@@ -1310,123 +1310,123 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			// which draws each node as a filename pill.
 			const clamped = Math.max(0, Math.min(500, value));
 			set({ documentGraphPreviewCharLimit: clamped });
-			window.maestro.settings.set('documentGraphPreviewCharLimit', clamped);
+			window.cldex.settings.set('documentGraphPreviewCharLimit', clamped);
 		},
 
 		setDocumentGraphLayoutType: (value) => {
 			const layoutType = isMindMapLayoutType(value) ? value : 'hierarchical';
 			set({ documentGraphLayoutType: layoutType });
-			window.maestro.settings.set('documentGraphLayoutType', layoutType);
+			window.cldex.settings.set('documentGraphLayoutType', layoutType);
 		},
 
 		setStatsCollectionEnabled: (value) => {
 			set({ statsCollectionEnabled: value });
-			window.maestro.settings.set('statsCollectionEnabled', value);
+			window.cldex.settings.set('statsCollectionEnabled', value);
 		},
 
 		setDefaultStatsTimeRange: (value) => {
 			set({ defaultStatsTimeRange: value });
-			window.maestro.settings.set('defaultStatsTimeRange', value);
+			window.cldex.settings.set('defaultStatsTimeRange', value);
 		},
 
 		setDisableGpuAcceleration: (value) => {
 			set({ disableGpuAcceleration: value });
-			window.maestro.settings.set('disableGpuAcceleration', value);
+			window.cldex.settings.set('disableGpuAcceleration', value);
 		},
 
 		setDisableConfetti: (value) => {
 			set({ disableConfetti: value });
-			window.maestro.settings.set('disableConfetti', value);
+			window.cldex.settings.set('disableConfetti', value);
 		},
 
 		setSuppressWindowsWarning: (value) => {
 			set({ suppressWindowsWarning: value });
-			window.maestro.settings.set('suppressWindowsWarning', value);
+			window.cldex.settings.set('suppressWindowsWarning', value);
 		},
 
 		setUserMessageAlignment: (value) => {
 			set({ userMessageAlignment: value });
-			window.maestro.settings.set('userMessageAlignment', value);
+			window.cldex.settings.set('userMessageAlignment', value);
 		},
 
 		setUtilityAgentId: (value) => {
 			set({ utilityAgentId: value });
-			window.maestro.settings.set('utilityAgentId', value);
+			window.cldex.settings.set('utilityAgentId', value);
 		},
 
 		setUtilityModelId: (value) => {
 			set({ utilityModelId: value });
-			window.maestro.settings.set('utilityModelId', value);
+			window.cldex.settings.set('utilityModelId', value);
 		},
 
 		setEncoreFeatures: (value) => {
 			set({ encoreFeatures: value });
-			window.maestro.settings.set('encoreFeatures', value);
+			window.cldex.settings.set('encoreFeatures', value);
 		},
 
 		setSymphonyRegistryUrls: (value) => {
 			set({ symphonyRegistryUrls: value });
-			window.maestro.settings.set('symphonyRegistryUrls', value);
+			window.cldex.settings.set('symphonyRegistryUrls', value);
 		},
 
 		setCoworkingBrowserInteraction: (value) => {
 			set({ coworkingBrowserInteraction: value });
-			window.maestro.settings.set('coworkingBrowserInteraction', value);
+			window.cldex.settings.set('coworkingBrowserInteraction', value);
 		},
 
 		setCoworkingBrowserInteractionConfirm: (value) => {
 			set({ coworkingBrowserInteractionConfirm: value });
-			window.maestro.settings.set('coworkingBrowserInteractionConfirm', value);
+			window.cldex.settings.set('coworkingBrowserInteractionConfirm', value);
 		},
 
 		setCoworkingBackgroundBrowsers: (value) => {
 			set({ coworkingBackgroundBrowsers: value });
-			window.maestro.settings.set('coworkingBackgroundBrowsers', value);
+			window.cldex.settings.set('coworkingBackgroundBrowsers', value);
 		},
 		setCoworkingBackgroundBrowsersLimit: (value) => {
 			const clamped = Math.min(10, Math.max(1, Math.floor(value) || 1));
 			set({ coworkingBackgroundBrowsersLimit: clamped });
-			window.maestro.settings.set('coworkingBackgroundBrowsersLimit', clamped);
+			window.cldex.settings.set('coworkingBackgroundBrowsersLimit', clamped);
 		},
 
 		setDirectorNotesSettings: (value) => {
 			set({ directorNotesSettings: value });
-			window.maestro.settings.set('directorNotesSettings', value);
+			window.cldex.settings.set('directorNotesSettings', value);
 		},
 
 		setCueHistoryRetentionDays: (value) => {
 			set({ cueHistoryRetentionDays: value });
-			window.maestro.settings.set('cueHistoryRetentionDays', value);
+			window.cldex.settings.set('cueHistoryRetentionDays', value);
 		},
 
 		setGroupCueEntries: (value) => {
 			set({ groupCueEntries: value });
-			window.maestro.settings.set('groupCueEntries', value);
+			window.cldex.settings.set('groupCueEntries', value);
 		},
 
 		setUseNativeTitleBar: (value) => {
 			set({ useNativeTitleBar: value });
-			window.maestro.settings.set('useNativeTitleBar', value);
+			window.cldex.settings.set('useNativeTitleBar', value);
 		},
 
 		setAutoHideMenuBar: (value) => {
 			set({ autoHideMenuBar: value });
-			window.maestro.settings.set('autoHideMenuBar', value);
+			window.cldex.settings.set('autoHideMenuBar', value);
 		},
 
 		setFileEditWordWrap: (value) => {
 			set({ fileEditWordWrap: value });
-			window.maestro.settings.set('fileEditWordWrap', value);
+			window.cldex.settings.set('fileEditWordWrap', value);
 		},
 
 		setFileEditShowLineNumbers: (value) => {
 			set({ fileEditShowLineNumbers: value });
-			window.maestro.settings.set('fileEditShowLineNumbers', value);
+			window.cldex.settings.set('fileEditShowLineNumbers', value);
 		},
 
 		setFileEditVimMode: (value) => {
 			set({ fileEditVimMode: value });
-			window.maestro.settings.set('fileEditVimMode', value);
+			window.cldex.settings.set('fileEditVimMode', value);
 		},
 
 		setFilePreviewToolbarButtonVisibility: (button, value) => {
@@ -1435,38 +1435,38 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 				[button]: value,
 			};
 			set({ filePreviewToolbarVisibility: next });
-			window.maestro.settings.set('filePreviewToolbarVisibility', next);
+			window.cldex.settings.set('filePreviewToolbarVisibility', next);
 		},
 
 		setModeratorStandingInstructions: (value) => {
 			const trimmed = value.slice(0, 2000);
 			set({ moderatorStandingInstructions: trimmed });
-			window.maestro.settings.set('moderatorStandingInstructions', trimmed);
+			window.cldex.settings.set('moderatorStandingInstructions', trimmed);
 		},
 
 		setAutoRunDisabled: (value) => {
 			set({ autoRunDisabled: value });
-			window.maestro.settings.set('autoRunDisabled', value);
+			window.cldex.settings.set('autoRunDisabled', value);
 		},
 
 		setDotfilesToggleHidden: (value) => {
 			set({ dotfilesToggleHidden: value });
-			window.maestro.settings.set('dotfilesToggleHidden', value);
+			window.cldex.settings.set('dotfilesToggleHidden', value);
 		},
 
 		setSpeckitEnabled: (value) => {
 			set({ speckitEnabled: value });
-			window.maestro.settings.set('speckitEnabled', value);
+			window.cldex.settings.set('speckitEnabled', value);
 		},
 
 		setOpenspecEnabled: (value) => {
 			set({ openspecEnabled: value });
-			window.maestro.settings.set('openspecEnabled', value);
+			window.cldex.settings.set('openspecEnabled', value);
 		},
 
 		setBmadEnabled: (value) => {
 			set({ bmadEnabled: value });
-			window.maestro.settings.set('bmadEnabled', value);
+			window.cldex.settings.set('bmadEnabled', value);
 		},
 
 		setAutoRunInactivityTimeoutMin: (value) => {
@@ -1474,34 +1474,34 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			const rounded = Math.round(value);
 			const clamped = rounded <= 0 ? 0 : Math.max(1, Math.min(1440, rounded));
 			set({ autoRunInactivityTimeoutMin: clamped });
-			window.maestro.settings.set('autoRunInactivityTimeoutMin', clamped);
+			window.cldex.settings.set('autoRunInactivityTimeoutMin', clamped);
 		},
 
 		setAutoRunMaxTaskDurationMin: (value) => {
 			// 0 is a sentinel for "unlimited" (no absolute cap). Any positive value is clamped to a sane range.
 			const clamped = clampAutoRunMaxTaskDurationMin(value);
 			set({ autoRunMaxTaskDurationMin: clamped });
-			window.maestro.settings.set('autoRunMaxTaskDurationMin', clamped);
+			window.cldex.settings.set('autoRunMaxTaskDurationMin', clamped);
 		},
 
 		setLastSelectedPromptId: (value) => {
 			set({ lastSelectedPromptId: value });
-			window.maestro.settings.set('lastSelectedPromptId', value);
+			window.cldex.settings.set('lastSelectedPromptId', value);
 		},
 
 		setProfilingStartChoice: (value) => {
 			set({ profilingStartChoice: value });
-			window.maestro.settings.set('profilingStartChoice', value);
+			window.cldex.settings.set('profilingStartChoice', value);
 		},
 
 		setSpellCheck: (value) => {
 			set({ spellCheck: value });
-			window.maestro.settings.set('spellCheck', value);
+			window.cldex.settings.set('spellCheck', value);
 		},
 
 		setConfirmQuitWhileBusy: (value) => {
 			set({ confirmQuitWhileBusy: value });
-			window.maestro.settings.set('confirmQuitWhileBusy', value);
+			window.cldex.settings.set('confirmQuitWhileBusy', value);
 		},
 
 		// ============================================================================
@@ -1510,20 +1510,20 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 
 		setLogLevel: async (value) => {
 			set({ logLevel: value });
-			await window.maestro.logger.setLogLevel(value);
+			await window.cldex.logger.setLogLevel(value);
 		},
 
 		setMaxLogBuffer: async (value) => {
 			set({ maxLogBuffer: value });
-			await window.maestro.logger.setMaxLogBuffer(value);
+			await window.cldex.logger.setMaxLogBuffer(value);
 		},
 
 		setPreventSleepEnabled: async (value) => {
 			const prev = get().preventSleepEnabled;
 			set({ preventSleepEnabled: value });
 			try {
-				await window.maestro.settings.set('preventSleepEnabled', value);
-				await window.maestro.power.setEnabled(value);
+				await window.cldex.settings.set('preventSleepEnabled', value);
+				await window.cldex.power.setEnabled(value);
 			} catch (error) {
 				// Rollback on failure so UI stays in sync with actual power state
 				set({ preventSleepEnabled: prev });
@@ -1535,8 +1535,8 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			const prev = get().preventDisplaySleepEnabled;
 			set({ preventDisplaySleepEnabled: value });
 			try {
-				await window.maestro.settings.set('preventDisplaySleepEnabled', value);
-				await window.maestro.power.setKeepDisplayAwake(value);
+				await window.cldex.settings.set('preventDisplaySleepEnabled', value);
+				await window.cldex.power.setKeepDisplayAwake(value);
 			} catch (error) {
 				// Rollback on failure so UI stays in sync with actual power state
 				set({ preventDisplaySleepEnabled: prev });
@@ -1550,14 +1550,14 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 
 		setTotalActiveTimeMs: (value) => {
 			set({ totalActiveTimeMs: value });
-			window.maestro.settings.set('totalActiveTimeMs', value);
+			window.cldex.settings.set('totalActiveTimeMs', value);
 		},
 
 		addTotalActiveTimeMs: (delta) => {
 			// Shown at once, then corrected to the total on disk, which also holds
 			// the time other clients added (main sums it; see the IPC handler).
 			set({ totalActiveTimeMs: get().totalActiveTimeMs + delta });
-			void window.maestro.settings.addTotalActiveTimeMs(delta).then((total) => {
+			void window.cldex.settings.addTotalActiveTimeMs(delta).then((total) => {
 				if (typeof total === 'number') set({ totalActiveTimeMs: total });
 			});
 		},
@@ -1576,7 +1576,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			const prev = get().delegationMilestone;
 			if (normalized <= prev) return;
 			set({ delegationMilestone: normalized });
-			window.maestro.settings.set('delegationMilestone', normalized);
+			window.cldex.settings.set('delegationMilestone', normalized);
 		},
 
 		// ============================================================================
@@ -1587,7 +1587,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			const prev = get().usageStats;
 			const updated = mergeUsagePeaks(prev, value);
 			set({ usageStats: updated });
-			window.maestro.settings.set('usageStats', updated);
+			window.cldex.settings.set('usageStats', updated);
 		},
 
 		updateUsageStats: (currentValues) => {
@@ -1607,10 +1607,10 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			// updateUsageStats fires from useAutoRunAchievements on every `sessions` ref flip
 			// (i.e., every ~200ms streaming flush). Calling `set` with a fresh object identity
 			// each time triggers every consumer of useSettingsStore() to re-render, which
-			// cascades through MaestroConsoleInner → GitStatusProvider → entire workspace tree.
+			// cascades through CldexConsoleInner → GitStatusProvider → entire workspace tree.
 			if (usagePeaksEqual(updated, prev)) return;
 
-			window.maestro.settings.set('usageStats', updated);
+			window.cldex.settings.set('usageStats', updated);
 			set({ usageStats: updated });
 		},
 
@@ -1620,7 +1620,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 
 		setAutoRunStats: (value) => {
 			set({ autoRunStats: value });
-			window.maestro.settings.set('autoRunStats', value);
+			window.cldex.settings.set('autoRunStats', value);
 		},
 
 		recordAutoRunComplete: (elapsedTimeMs) => {
@@ -1662,7 +1662,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			};
 
 			set({ autoRunStats: updated });
-			window.maestro.settings.set('autoRunStats', updated);
+			window.cldex.settings.set('autoRunStats', updated);
 
 			return { newBadgeLevel, isNewRecord };
 		},
@@ -1704,7 +1704,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			};
 
 			set({ autoRunStats: updated });
-			window.maestro.settings.set('autoRunStats', updated);
+			window.cldex.settings.set('autoRunStats', updated);
 
 			// Note: isNewRecord is always false during progress - we don't know total run time yet
 			return { newBadgeLevel, isNewRecord: false };
@@ -1717,7 +1717,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 				lastAcknowledgedBadgeLevel: Math.max(level, prev.lastAcknowledgedBadgeLevel ?? 0),
 			};
 			set({ autoRunStats: updated });
-			window.maestro.settings.set('autoRunStats', updated);
+			window.cldex.settings.set('autoRunStats', updated);
 		},
 
 		getUnacknowledgedBadgeLevel: () => {
@@ -1736,7 +1736,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 
 		setOnboardingStats: (value) => {
 			set({ onboardingStats: value });
-			window.maestro.settings.set('onboardingStats', value);
+			window.cldex.settings.set('onboardingStats', value);
 		},
 
 		recordWizardStart: () => {
@@ -1746,7 +1746,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 				wizardStartCount: prev.wizardStartCount + 1,
 			};
 			set({ onboardingStats: updated });
-			window.maestro.settings.set('onboardingStats', updated);
+			window.cldex.settings.set('onboardingStats', updated);
 		},
 
 		recordWizardComplete: (durationMs, conversationExchanges, phasesGenerated, tasksGenerated) => {
@@ -1781,7 +1781,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 					newTotalPhases > 0 ? Math.round((newTotalTasks / newTotalPhases) * 10) / 10 : 0,
 			};
 			set({ onboardingStats: updated });
-			window.maestro.settings.set('onboardingStats', updated);
+			window.cldex.settings.set('onboardingStats', updated);
 		},
 
 		recordWizardAbandon: () => {
@@ -1791,7 +1791,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 				wizardAbandonCount: prev.wizardAbandonCount + 1,
 			};
 			set({ onboardingStats: updated });
-			window.maestro.settings.set('onboardingStats', updated);
+			window.cldex.settings.set('onboardingStats', updated);
 		},
 
 		recordWizardResume: () => {
@@ -1801,7 +1801,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 				wizardResumeCount: prev.wizardResumeCount + 1,
 			};
 			set({ onboardingStats: updated });
-			window.maestro.settings.set('onboardingStats', updated);
+			window.cldex.settings.set('onboardingStats', updated);
 		},
 
 		recordTourStart: () => {
@@ -1811,7 +1811,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 				tourStartCount: prev.tourStartCount + 1,
 			};
 			set({ onboardingStats: updated });
-			window.maestro.settings.set('onboardingStats', updated);
+			window.cldex.settings.set('onboardingStats', updated);
 		},
 
 		recordTourComplete: (stepsViewed) => {
@@ -1828,7 +1828,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 					totalTours > 0 ? Math.round((newTotalStepsViewed / totalTours) * 10) / 10 : stepsViewed,
 			};
 			set({ onboardingStats: updated });
-			window.maestro.settings.set('onboardingStats', updated);
+			window.cldex.settings.set('onboardingStats', updated);
 		},
 
 		recordTourSkip: (stepsViewed) => {
@@ -1845,7 +1845,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 					totalTours > 0 ? Math.round((newTotalStepsViewed / totalTours) * 10) / 10 : stepsViewed,
 			};
 			set({ onboardingStats: updated });
-			window.maestro.settings.set('onboardingStats', updated);
+			window.cldex.settings.set('onboardingStats', updated);
 		},
 
 		getOnboardingAnalytics: () => {
@@ -1873,14 +1873,14 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 
 		setContextManagementSettings: (value) => {
 			set({ contextManagementSettings: value });
-			window.maestro.settings.set('contextManagementSettings', value);
+			window.cldex.settings.set('contextManagementSettings', value);
 		},
 
 		updateContextManagementSettings: (partial) => {
 			const prev = get().contextManagementSettings;
 			const updated = { ...prev, ...partial };
 			set({ contextManagementSettings: updated });
-			window.maestro.settings.set('contextManagementSettings', updated);
+			window.cldex.settings.set('contextManagementSettings', updated);
 		},
 
 		// ============================================================================
@@ -1889,7 +1889,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 
 		setKeyboardMasteryStats: (value) => {
 			set({ keyboardMasteryStats: value });
-			window.maestro.settings.set('keyboardMasteryStats', value);
+			window.cldex.settings.set('keyboardMasteryStats', value);
 		},
 
 		recordShortcutUsage: (shortcutId) => {
@@ -1931,7 +1931,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			};
 
 			set({ keyboardMasteryStats: updated });
-			window.maestro.settings.set('keyboardMasteryStats', updated);
+			window.cldex.settings.set('keyboardMasteryStats', updated);
 
 			return { newLevel };
 		},
@@ -1943,7 +1943,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 				lastAcknowledgedLevel: Math.max(level, prev.lastAcknowledgedLevel),
 			};
 			set({ keyboardMasteryStats: updated });
-			window.maestro.settings.set('keyboardMasteryStats', updated);
+			window.cldex.settings.set('keyboardMasteryStats', updated);
 		},
 
 		getUnacknowledgedKeyboardMasteryLevel: () => {
@@ -1981,11 +1981,11 @@ export async function loadAllSettings(): Promise<void> {
 
 	try {
 		// Batch load all settings in a single IPC call
-		const allSettings = (await window.maestro.settings.getAll()) as Record<string, unknown>;
+		const allSettings = (await window.cldex.settings.getAll()) as Record<string, unknown>;
 
 		// Logger settings need separate calls (different IPC channel)
-		const savedLogLevel = await window.maestro.logger.getLogLevel();
-		const savedMaxLogBuffer = await window.maestro.logger.getMaxLogBuffer();
+		const savedLogLevel = await window.cldex.logger.getLogLevel();
+		const savedMaxLogBuffer = await window.cldex.logger.getMaxLogBuffer();
 
 		// Build a single patch to apply to the store
 		const patch: Partial<SettingsStoreState> = {};
@@ -2288,7 +2288,7 @@ export async function loadAllSettings(): Promise<void> {
 			// a missing or non-numeric stored key to 0 instead of NaN.
 			patch.usageStats = mergeUsagePeaks(
 				useSettingsStore.getState().usageStats,
-				allSettings['usageStats'] as Partial<MaestroUsageStats>
+				allSettings['usageStats'] as Partial<CldexUsageStats>
 			);
 		}
 
@@ -2404,7 +2404,7 @@ export async function loadAllSettings(): Promise<void> {
 		//
 		// RESTORE ONLY ONTO AN EMPTY PLAYER. `loadAllSettings` is not a
 		// startup-only call - it re-runs on system resume, whenever an external
-		// settings edit is detected (maestro-cli, a peer window), and after a
+		// settings edit is detected (cldex-cli, a peer window), and after a
 		// remote set-setting. Re-applying the snapshot there took a player the
 		// user was listening to and set `dismissed` AND `dormant`, which hides the
 		// widget and suppresses the Left Bar pill that is the only thing it parks
@@ -2683,7 +2683,7 @@ export async function loadAllSettings(): Promise<void> {
 			// would have it silently reset to 0 on the next restart. Writing the key
 			// makes the sanitize branch above own it from here on.
 			patch.autoRunMaxTaskDurationMin = 0;
-			window.maestro.settings.set('autoRunMaxTaskDurationMin', 0);
+			window.cldex.settings.set('autoRunMaxTaskDurationMin', 0);
 		}
 
 		if (allSettings['speckitEnabled'] !== undefined)
@@ -2757,10 +2757,10 @@ export async function loadAllSettings(): Promise<void> {
 async function backfillCueTimeIfNeeded(alreadyApplied: boolean): Promise<void> {
 	if (alreadyApplied) return;
 	try {
-		const historicalCreditMs = await window.maestro.cueStats.getHistoricalConductorCredit();
+		const historicalCreditMs = await window.cldex.cueStats.getHistoricalConductorCredit();
 		// Mark applied regardless of the amount: a user with no retained Cue
 		// history should not re-query the database on every launch.
-		window.maestro.settings.set('cueTimeBackfillApplied', true);
+		window.cldex.settings.set('cueTimeBackfillApplied', true);
 		if (!Number.isFinite(historicalCreditMs) || historicalCreditMs <= 0) return;
 
 		const prev = useSettingsStore.getState().autoRunStats;
@@ -2775,7 +2775,7 @@ async function backfillCueTimeIfNeeded(alreadyApplied: boolean): Promise<void> {
 
 		const updated: AutoRunStats = { ...prev, cueTimeMs };
 		useSettingsStore.setState({ autoRunStats: updated });
-		window.maestro.settings.set('autoRunStats', updated);
+		window.cldex.settings.set('autoRunStats', updated);
 		logger.info(
 			`[Settings] Backfilled Cue Conductor time from cue.db: ${Math.round(cueTimeMs / 60000)} minutes`
 		);

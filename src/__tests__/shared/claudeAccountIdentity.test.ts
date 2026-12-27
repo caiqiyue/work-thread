@@ -20,16 +20,16 @@ describe('parseClaudeAccountIdentity', () => {
 			userID: 'abc123',
 			oauthAccount: {
 				accountUuid: '2acf84ae-d765-4a12-ae90-296b9f903018',
-				emailAddress: 'pedram@smashlabs.com',
-				organizationName: "pedram@smashlabs.com's Organization",
+				emailAddress: 'developer@smashlabs.com',
+				organizationName: "developer@smashlabs.com's Organization",
 				organizationUuid: '69e417ec-08ca-417c-a435-0ae061aee8b3',
 			},
 		});
 
 		expect(identity).toEqual({
-			email: 'pedram@smashlabs.com',
+			email: 'developer@smashlabs.com',
 			accountUuid: '2acf84ae-d765-4a12-ae90-296b9f903018',
-			organizationName: "pedram@smashlabs.com's Organization",
+			organizationName: "developer@smashlabs.com's Organization",
 			organizationUuid: '69e417ec-08ca-417c-a435-0ae061aee8b3',
 		});
 	});
@@ -78,14 +78,14 @@ describe('groupAccountKeysByIdentity', () => {
 		// The real case that started this: ~/.claude-gmail was re-logged into
 		// the smashlabs account, so both dirs draw on one quota.
 		const shared = groupAccountKeysByIdentity({
-			'/Users/pedram/.claude-gmail': { accountUuid: 'smash-uuid', email: 'p@smashlabs.com' },
-			'/Users/pedram/.claude-smash': { accountUuid: 'smash-uuid', email: 'p@smashlabs.com' },
-			'/Users/pedram/.claude-banaco': { accountUuid: 'banaco-uuid', email: 'p@banaco.com' },
+			'/Users/developer/.claude-gmail': { accountUuid: 'smash-uuid', email: 'p@smashlabs.com' },
+			'/Users/developer/.claude-smash': { accountUuid: 'smash-uuid', email: 'p@smashlabs.com' },
+			'/Users/developer/.claude-banaco': { accountUuid: 'banaco-uuid', email: 'p@banaco.com' },
 		});
 
 		expect(shared).toEqual({
-			'/Users/pedram/.claude-gmail': ['/Users/pedram/.claude-smash'],
-			'/Users/pedram/.claude-smash': ['/Users/pedram/.claude-gmail'],
+			'/Users/developer/.claude-gmail': ['/Users/developer/.claude-smash'],
+			'/Users/developer/.claude-smash': ['/Users/developer/.claude-gmail'],
 		});
 	});
 

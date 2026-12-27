@@ -17,8 +17,8 @@ export function useUsageDashboardExport(timeRange: StatsTimeRange) {
 			const { extension, filterName } = SAVE_DIALOG[format];
 			setIsExporting(true);
 			try {
-				const filePath = await window.maestro.dialog.saveFile({
-					defaultPath: `maestro-usage-${timeRange}-${fileTimestampSlug()}.${extension}`,
+				const filePath = await window.cldex.dialog.saveFile({
+					defaultPath: `cldex-usage-${timeRange}-${fileTimestampSlug()}.${extension}`,
 					filters: [{ name: filterName, extensions: [extension] }],
 					title: 'Export Usage Data',
 				});
@@ -27,7 +27,7 @@ export function useUsageDashboardExport(timeRange: StatsTimeRange) {
 					return;
 				}
 
-				const result = await window.maestro.stats.exportUsage(timeRange, format, filePath);
+				const result = await window.cldex.stats.exportUsage(timeRange, format, filePath);
 				const rows = Object.values(result.rowCounts).reduce((sum, count) => sum + count, 0);
 				notifyToast({
 					color: 'green',

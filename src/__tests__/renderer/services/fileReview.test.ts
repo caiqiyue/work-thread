@@ -1,7 +1,7 @@
 /**
  * Tests for src/renderer/services/fileReview.ts: a File Preview review is
  * delivered through the same queue / composer paths as a Git Diff review,
- * outdated comments stay behind, and every `maestro-cli file-review` verb
+ * outdated comments stay behind, and every `cldex-cli file-review` verb
  * reads and writes the store the File Preview draws.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -61,8 +61,8 @@ beforeEach(() => {
 	useFileReviewStore.setState({ commentsByKey: {}, draftsByKey: {}, discardsByKey: {} });
 	readFile.mockClear();
 	readFile.mockImplementation(async () => DOC);
-	// The shared setup mocks window.maestro.fs; point its readFile at this file.
-	vi.mocked(window.maestro.fs.readFile).mockImplementation(readFile);
+	// The shared setup mocks window.cldex.fs; point its readFile at this file.
+	vi.mocked(window.cldex.fs.readFile).mockImplementation(readFile);
 	seed();
 });
 
@@ -119,7 +119,7 @@ describe('deliverFileReview', () => {
 	});
 });
 
-describe('runRemoteFileReviewCommand (maestro-cli file-review)', () => {
+describe('runRemoteFileReviewCommand (cldex-cli file-review)', () => {
 	it('adds a comment quoted from the file on disk, under the key the File Preview reads', async () => {
 		const result = await runRemoteFileReviewCommand({
 			action: 'add',

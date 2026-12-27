@@ -27,7 +27,7 @@ import type { Theme } from '../../types';
 import { MODAL_PRIORITIES } from '../../constants/modalPriorities';
 import { Modal } from '../ui/Modal';
 import { openUrl } from '../../utils/openUrl';
-import { buildMaestroUrl } from '../../utils/buildMaestroUrl';
+import { buildCldexUrl } from '../../utils/buildCldexUrl';
 import { ShortcutKeys } from '../ui/ShortcutKeys';
 
 interface AutoRunnerHelpModalProps {
@@ -35,7 +35,7 @@ interface AutoRunnerHelpModalProps {
 	onClose: () => void;
 	/**
 	 * Visual stacking z-index. Defaults to 50 for the standalone Auto Run panel.
-	 * When opened on top of another modal (e.g. the Maestro Auto Run config
+	 * When opened on top of another modal (e.g. the Cldex Auto Run config
 	 * modal at z-9999), pass a higher value so the guide renders above it.
 	 */
 	zIndex?: number;
@@ -381,8 +381,8 @@ export function AutoRunnerHelpModal({ theme, onClose, zIndex = 50 }: AutoRunnerH
 							</div>
 						</div>
 						<p>
-							Maestro <strong style={{ color: theme.colors.textMain }}>auto-selects</strong> the
-							mode from the running agent's context window -
+							Cldex <strong style={{ color: theme.colors.textMain }}>auto-selects</strong> the mode
+							from the running agent's context window -
 							<strong style={{ color: theme.colors.textMain }}>Document</strong> at 1M tokens or
 							more (e.g. Claude's 1M window),{' '}
 							<strong style={{ color: theme.colors.textMain }}>Task</strong> below that - and you
@@ -464,7 +464,7 @@ export function AutoRunnerHelpModal({ theme, onClose, zIndex = 50 }: AutoRunnerH
 								borderColor: theme.colors.border,
 							}}
 						>
-							{'<!-- maestro:progress 45 | refactored auth, tests still pending -->'}
+							{'<!-- cldex:progress 45 | refactored auth, tests still pending -->'}
 						</div>
 						<p>
 							The <code>| rationale</code> note is optional but shows up in the progress UI. A
@@ -487,7 +487,7 @@ export function AutoRunnerHelpModal({ theme, onClose, zIndex = 50 }: AutoRunnerH
 										borderColor: theme.colors.border,
 									}}
 								>
-									{'<!-- maestro:goal-complete -->'}
+									{'<!-- cldex:goal-complete -->'}
 								</div>
 							</li>
 							<li>
@@ -500,7 +500,7 @@ export function AutoRunnerHelpModal({ theme, onClose, zIndex = 50 }: AutoRunnerH
 										borderColor: theme.colors.border,
 									}}
 								>
-									{'<!-- maestro:deadlock: brief reason you cannot proceed -->'}
+									{'<!-- cldex:deadlock: brief reason you cannot proceed -->'}
 								</div>
 							</li>
 							<li>
@@ -793,7 +793,7 @@ export function AutoRunnerHelpModal({ theme, onClose, zIndex = 50 }: AutoRunnerH
 								borderColor: theme.colors.border,
 							}}
 						>
-							{'<!-- MAESTRO:HITL reason="Add STRIPE_SECRET_KEY to .env" artifact=".env" -->'}
+							{'<!-- CLDEX:HITL reason="Add STRIPE_SECRET_KEY to .env" artifact=".env" -->'}
 						</div>
 						<p>
 							The engine pauses at the marker, shows the <code>reason</code> (and optional{' '}
@@ -830,7 +830,7 @@ export function AutoRunnerHelpModal({ theme, onClose, zIndex = 50 }: AutoRunnerH
 								borderColor: theme.colors.border,
 							}}
 						>
-							{'<!-- maestro:halt: brief reason here -->'}
+							{'<!-- cldex:halt: brief reason here -->'}
 						</div>
 						<p>
 							When the engine sees this marker after a task, it stops immediately - no further tasks
@@ -898,11 +898,17 @@ export function AutoRunnerHelpModal({ theme, onClose, zIndex = 50 }: AutoRunnerH
 				>
 					<Globe className="w-3.5 h-3.5" style={{ color: theme.colors.accent }} />
 					<button
-						onClick={() => openUrl(buildMaestroUrl('https://docs.runmaestro.ai/autorun-playbooks'))}
+						onClick={() =>
+							openUrl(
+								buildCldexUrl(
+									'https://github.com/caiqiyue/work-thread/blob/main/docs/autorun-playbooks.md'
+								)
+							)
+						}
 						className="text-xs hover:opacity-80 transition-colors"
 						style={{ color: theme.colors.accent }}
 					>
-						Read more at docs.runmaestro.ai/autorun-playbooks
+						Read the cldex documentation
 					</button>
 				</div>
 			</div>

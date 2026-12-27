@@ -1,7 +1,7 @@
 /**
  * Command mode ("bang commands") for the AI chat.
  *
- * When a composer message starts with `!`, Maestro runs the rest as a shell
+ * When a composer message starts with `!`, Cldex runs the rest as a shell
  * command instead of sending it to the agent. The command executes in the
  * agent's working directory (on the agent's SSH remote, when it has one) and
  * its output streams into the transcript as a live card.
@@ -95,7 +95,7 @@ export async function cancelShellCommand(logId: string): Promise<boolean> {
 	const run = activeRuns.get(logId);
 	if (!run) return false;
 	run.markCancelled();
-	return window.maestro.process.cancelCommand(run.runSessionId);
+	return window.cldex.process.cancelCommand(run.runSessionId);
 }
 
 /** True while the given output entry's command is still running. */
@@ -117,7 +117,7 @@ export interface RunShellCommandOptions {
 	request?: string;
 	/**
 	 * Id for the transcript card. Pass one when the caller has to name the run
-	 * afterwards (`maestro-cli` reads it back by this id); minted here otherwise.
+	 * afterwards (`cldex-cli` reads it back by this id); minted here otherwise.
 	 */
 	logId?: string;
 	/**
@@ -223,8 +223,8 @@ export async function runShellCommand(options: RunShellCommandOptions): Promise<
 		scheduleFlush();
 	};
 
-	const unsubscribeData = window.maestro.process.onData(appendOutput);
-	const unsubscribeStderr = window.maestro.process.onStderr(appendOutput);
+	const unsubscribeData = window.cldex.process.onData(appendOutput);
+	const unsubscribeStderr = window.cldex.process.onStderr(appendOutput);
 
 	let settle: (() => void) | null = null;
 	const finished = new Promise<void>((resolve) => {
@@ -259,14 +259,14 @@ export async function runShellCommand(options: RunShellCommandOptions): Promise<
 		settle?.();
 	};
 
-	const unsubscribeExit = window.maestro.process.onCommandExit((sid, code) => {
+	const unsubscribeExit = window.cldex.process.onCommandExit((sid, code) => {
 		if (sid !== runSessionId) return;
 		finish(code);
 	});
 
 	let result: { exitCode: number };
 	try {
-		result = await window.maestro.process.runCommand({
+		result = await window.cldex.process.runCommand({
 			sessionId: runSessionId,
 			command,
 			cwd,

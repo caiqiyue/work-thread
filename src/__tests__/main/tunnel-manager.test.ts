@@ -714,7 +714,7 @@ describe('TunnelManager', () => {
 		).toString('base64');
 
 		it('runs a token tunnel with the token in TUNNEL_TOKEN, never on the command line', async () => {
-			void tunnelManager.start(3000, { hostname: 'maestro.example.com', tunnel: TOKEN });
+			void tunnelManager.start(3000, { hostname: 'cldex.example.com', tunnel: TOKEN });
 			await new Promise((resolve) => setImmediate(resolve));
 
 			const [, args, options] = mocks.mockSpawn.mock.calls[0];
@@ -733,7 +733,7 @@ describe('TunnelManager', () => {
 		});
 
 		it('runs a locally managed tunnel by name', async () => {
-			void tunnelManager.start(3000, { hostname: 'maestro.example.com', tunnel: 'maestro' });
+			void tunnelManager.start(3000, { hostname: 'cldex.example.com', tunnel: 'cldex' });
 			await new Promise((resolve) => setImmediate(resolve));
 
 			const [, args, options] = mocks.mockSpawn.mock.calls[0];
@@ -746,7 +746,7 @@ describe('TunnelManager', () => {
 				'run',
 				'--url',
 				'http://127.0.0.1:3000',
-				'maestro',
+				'cldex',
 			]);
 			expect(options.env).not.toHaveProperty('TUNNEL_TOKEN');
 		});
@@ -756,7 +756,7 @@ describe('TunnelManager', () => {
 			tunnelManager.onEstablished(listener);
 
 			const startPromise = tunnelManager.start(3000, {
-				hostname: 'maestro.example.com',
+				hostname: 'cldex.example.com',
 				tunnel: TOKEN,
 			});
 			await new Promise((resolve) => setImmediate(resolve));
@@ -769,12 +769,12 @@ describe('TunnelManager', () => {
 
 			await expect(startPromise).resolves.toEqual({
 				success: true,
-				url: 'https://maestro.example.com',
+				url: 'https://cldex.example.com',
 			});
-			expect(listener).toHaveBeenCalledWith('https://maestro.example.com');
+			expect(listener).toHaveBeenCalledWith('https://cldex.example.com');
 			expect(tunnelManager.getStatus()).toEqual({
 				isRunning: true,
-				url: 'https://maestro.example.com',
+				url: 'https://cldex.example.com',
 				error: null,
 				health: expect.objectContaining({ state: 'unknown', restarts: 0 }),
 			});
@@ -782,13 +782,13 @@ describe('TunnelManager', () => {
 			// The probe knows it is a named tunnel: a restart cannot fix its DNS route.
 			await vi.advanceTimersByTimeAsync(20000);
 			expect(mocks.mockProbeTunnelHealth).toHaveBeenCalledWith(
-				expect.objectContaining({ url: 'https://maestro.example.com', named: true })
+				expect.objectContaining({ url: 'https://cldex.example.com', named: true })
 			);
 		});
 
 		it('ignores a trycloudflare.com address in a named tunnel log', async () => {
 			const startPromise = tunnelManager.start(3000, {
-				hostname: 'maestro.example.com',
+				hostname: 'cldex.example.com',
 				tunnel: TOKEN,
 			});
 			await new Promise((resolve) => setImmediate(resolve));
@@ -800,12 +800,12 @@ describe('TunnelManager', () => {
 
 		it('fails at once and stops retrying when Cloudflare refuses the tunnel', async () => {
 			const startPromise = tunnelManager.start(3000, {
-				hostname: 'maestro.example.com',
+				hostname: 'cldex.example.com',
 				tunnel: TOKEN,
 			});
 			await new Promise((resolve) => setImmediate(resolve));
 			// A token that parses but names no live tunnel: cloudflared retries
-			// forever on its own, so Maestro must end it.
+			// forever on its own, so Cldex must end it.
 			mockProcess.stderr.emit(
 				'data',
 				Buffer.from(
@@ -826,7 +826,7 @@ describe('TunnelManager', () => {
 
 		it('reports a malformed token without retrying', async () => {
 			const startPromise = tunnelManager.start(3000, {
-				hostname: 'maestro.example.com',
+				hostname: 'cldex.example.com',
 				tunnel: TOKEN,
 			});
 			await new Promise((resolve) => setImmediate(resolve));
@@ -843,8 +843,8 @@ describe('TunnelManager', () => {
 
 		it('a supervised restart keeps running the named tunnel', async () => {
 			const startPromise = tunnelManager.start(3000, {
-				hostname: 'maestro.example.com',
-				tunnel: 'maestro',
+				hostname: 'cldex.example.com',
+				tunnel: 'cldex',
 			});
 			await new Promise((resolve) => setImmediate(resolve));
 			mockProcess.stderr.emit(
@@ -859,11 +859,11 @@ describe('TunnelManager', () => {
 			await vi.advanceTimersByTimeAsync(1000);
 
 			expect(mocks.mockSpawn).toHaveBeenCalledTimes(2);
-			expect(mocks.mockSpawn.mock.calls[1][1]).toContain('maestro');
+			expect(mocks.mockSpawn.mock.calls[1][1]).toContain('cldex');
 		});
 
 		it('stop() forgets the named tunnel, so the next plain start is a quick tunnel', async () => {
-			void tunnelManager.start(3000, { hostname: 'maestro.example.com', tunnel: 'maestro' });
+			void tunnelManager.start(3000, { hostname: 'cldex.example.com', tunnel: 'cldex' });
 			await new Promise((resolve) => setImmediate(resolve));
 			const stopPromise = tunnelManager.stop();
 			mockProcess.emit('exit', 0);

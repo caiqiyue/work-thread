@@ -61,7 +61,7 @@ export function useDirectorNotesAgentState({
 	// Only a string counts as a path. This is handed straight to blur props, and
 	// an input that forwards its own onBlur passes the FocusEvent here: stored as
 	// customPath it poisoned the setting, and the IPC write (then every Director's
-	// Notes run) threw "An object could not be cloned" (MAESTRO-11C).
+	// Notes run) threw "An object could not be cloned" (CLDEX-11C).
 	const persistCustomConfig = (pathValue?: string) => {
 		setDirectorNotesSettings({
 			...directorNotesSettings,

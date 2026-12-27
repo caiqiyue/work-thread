@@ -17,7 +17,7 @@ import { aiTabFocusFields } from '../../utils/tabHelpers';
 
 export function usePluginFocusRequestListener(): void {
 	useEffect(() => {
-		const api = window.maestro?.sessions;
+		const api = window.cldex?.sessions;
 		if (!api?.onFocusRequest) return;
 		const unsubscribe = api.onFocusRequest(({ sessionId, tabId }) => {
 			if (!sessionId) return;

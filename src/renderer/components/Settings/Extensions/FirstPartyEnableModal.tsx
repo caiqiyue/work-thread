@@ -21,7 +21,7 @@ import { PermissionList } from './PermissionList';
 
 interface FirstPartyEnableModalProps {
 	theme: Theme;
-	/** Display name of the feature being enabled (e.g. "Maestro Cue"). */
+	/** Display name of the feature being enabled (e.g. "Cldex Cue"). */
 	name: string;
 	/** The feature's declared capabilities, minted on confirm. */
 	permissions: readonly PermissionRequest[];
@@ -72,7 +72,7 @@ export function FirstPartyEnableModal({
 			}
 		>
 			<p className="text-xs mb-3" style={{ color: theme.colors.textDim }}>
-				{name} is a built-in Maestro feature. Enabling it grants the following capabilities to
+				{name} is a built-in Cldex feature. Enabling it grants the following capabilities to
 				first-party code:
 			</p>
 			{permissions.length > 0 ? (

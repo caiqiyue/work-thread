@@ -97,7 +97,7 @@ vi.mock('../../../renderer/stores/notificationStore', async (importOriginal) => 
 	notifyToast: mockNotifyToast,
 }));
 
-// Mock maestro stats API
+// Mock cldex stats API
 const mockGetAggregation = vi.fn();
 const mockExportUsage = vi.fn();
 const mockOnStatsUpdate = vi.fn(() => vi.fn()); // Returns unsubscribe function
@@ -111,7 +111,7 @@ const mockWriteFile = vi.fn();
 const mockGetShortcutUsageByDay = vi.fn(() => Promise.resolve([]));
 const mockGetShortcutUsageTotal = vi.fn(() => Promise.resolve(0));
 
-const mockMaestro = {
+const mockCldex = {
 	stats: {
 		getAggregation: mockGetAggregation,
 		getDelegationTotals: vi.fn().mockResolvedValue({
@@ -137,7 +137,7 @@ const mockMaestro = {
 		writeFile: mockWriteFile,
 	},
 	// Usage snapshot samplers fired by the dashboard's quota-on-open effect.
-	// Without these the effect throws on `window.maestro.agents` and leaks an
+	// Without these the effect throws on `window.cldex.agents` and leaks an
 	// unhandled rejection.
 	agents: {
 		refreshClaudeUsageSnapshots: vi.fn().mockResolvedValue({ refreshed: 0 }),
@@ -153,9 +153,9 @@ const mockMaestro = {
 	},
 };
 
-// Set up window.maestro mock
-Object.defineProperty(window, 'maestro', {
-	value: mockMaestro,
+// Set up window.cldex mock
+Object.defineProperty(window, 'cldex', {
+	value: mockCldex,
 	writable: true,
 });
 
@@ -246,7 +246,7 @@ describe('UsageDashboardModal', () => {
 		// Pin the Encore flags this file was written against. Cue ships on by
 		// default, which adds a Cue tab and a cueStats fetch these tests do not mock.
 		useSettingsStore.setState((s) => ({
-			encoreFeatures: { ...s.encoreFeatures, usageStats: true, maestroCue: false },
+			encoreFeatures: { ...s.encoreFeatures, usageStats: true, cldexCue: false },
 		}));
 		mockGetAggregation.mockResolvedValue(createSampleData());
 		mockExportUsage.mockResolvedValue({
@@ -450,7 +450,7 @@ describe('UsageDashboardModal', () => {
 
 			await waitFor(() => {
 				expect(screen.getByText('No usage data yet')).toBeInTheDocument();
-				expect(screen.getByText('Start using Maestro to see your stats!')).toBeInTheDocument();
+				expect(screen.getByText('Start using Cldex to see your stats!')).toBeInTheDocument();
 			});
 		});
 

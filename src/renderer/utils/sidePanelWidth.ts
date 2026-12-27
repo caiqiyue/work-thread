@@ -32,7 +32,7 @@ export type SidePanelWidthKey = 'leftSidebarWidth' | 'rightPanelWidth';
  * rule reads this variable instead, which is what lets the same drag resize a
  * column and a drawer. `useResizablePanel` writes it live during a drag.
  */
-export const SIDE_PANEL_WIDTH_CSS_VAR = '--maestro-side-panel-width';
+export const SIDE_PANEL_WIDTH_CSS_VAR = '--cldex-side-panel-width';
 
 /** localStorage key holding a web-desktop client's own width for a panel. */
 export function webSidePanelWidthStorageKey(key: SidePanelWidthKey): string {

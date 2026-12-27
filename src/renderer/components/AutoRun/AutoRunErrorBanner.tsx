@@ -15,7 +15,7 @@ export interface AutoRunErrorBannerProps {
 	/**
 	 * When set, the actions render disabled with this string as their tooltip
 	 * instead of being hidden. Used when the paused run belongs to another
-	 * Maestro window: the pause is real and worth showing, but neither button
+	 * Cldex window: the pause is real and worth showing, but neither button
 	 * can reach the loop from here. Hiding them instead would make an error
 	 * pause look like it had no recovery path at all.
 	 */

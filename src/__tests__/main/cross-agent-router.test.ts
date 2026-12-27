@@ -87,7 +87,7 @@ describe('buildCrossAgentPrompt', () => {
 				userPrompt: 'Thoughts?',
 			})
 		);
-		expect(prompt).toMatch(/^You are being consulted by another agent in Maestro\./);
+		expect(prompt).toMatch(/^You are being consulted by another agent in Cldex\./);
 		expect(prompt).toContain('**User:** Hi');
 		expect(prompt).toContain('**Assistant:** Yo');
 		expect(prompt).toContain(
@@ -111,7 +111,7 @@ describe('buildCrossAgentPrompt', () => {
 			})
 		);
 
-		expect(prompt).toMatch(/^You are receiving a hand-off in Maestro\./);
+		expect(prompt).toMatch(/^You are receiving a hand-off in Cldex\./);
 		expect(prompt).toContain('the agent "Last 30 Days"');
 		expect(prompt).not.toContain('You are being consulted');
 		expect(prompt).not.toContain('Question from the user');
@@ -172,7 +172,7 @@ describe('buildCrossAgentPrompt', () => {
 	});
 
 	it('does not announce a transcript when none was forwarded', () => {
-		// `maestro-cli ask` sends a self-contained question with no transcript.
+		// `cldex-cli ask` sends a self-contained question with no transcript.
 		// Telling the target to read "the conversation transcript so far" sends it
 		// hunting for context that is not in the prompt.
 		const prompt = buildCrossAgentPrompt(request({ transcript: [], userPrompt: 'Just this' }));
@@ -251,7 +251,7 @@ class FakeProcessManager extends EventEmitter {
 
 const targetSession = (): CrossAgentTargetSession => ({
 	id: 'tgt',
-	name: 'Maestro Marketing',
+	name: 'Cldex Marketing',
 	toolType: 'claude-code',
 	cwd: '/proj',
 });
@@ -318,7 +318,7 @@ describe('startCrossAgentRequest dispatch lifecycle', () => {
 		vi.clearAllMocks();
 	});
 
-	it('spawns the consult read-only and caps maestro-p idle wait to the idle budget', async () => {
+	it('spawns the consult read-only and caps cldex-p idle wait to the idle budget', async () => {
 		const { dispatch } = harness();
 		await dispatch();
 
@@ -469,7 +469,7 @@ describe('startCrossAgentRequest dispatch lifecycle', () => {
 		expect(config.acceptWorkspaceTrust).toBe(true);
 	});
 
-	it('names the untrusted folder when maestro-p exits 7, not "no visible output"', async () => {
+	it('names the untrusted folder when cldex-p exits 7, not "no visible output"', async () => {
 		const { chunks, dispatch, emitExit } = harness();
 		await dispatch();
 

@@ -4,7 +4,7 @@
  * Serves agent-authored Concerto HTML documents (Movement panels and Cadenza
  * cards) over HTTP so the web-desktop browser bundle can render them.
  *
- * The Electron app reaches the same documents through the `maestro-concerto://`
+ * The Electron app reaches the same documents through the `cldex-concerto://`
  * protocol handler registered in `src/main/index.ts`. A browser has no such
  * handler, so without this route every HTML Movement renders as a blank iframe
  * in web-desktop (see issue #1442).

@@ -88,7 +88,7 @@ import type { RegisteredRepository, SymphonyIssue } from '../../../shared/sympho
 const mockRegisterActive = vi.fn().mockResolvedValue(undefined);
 const mockRecordSessionCreated = vi.fn();
 
-const mockMaestro = {
+const mockCldex = {
 	agents: {
 		get: vi.fn().mockResolvedValue({ id: 'claude-code', name: 'Claude Code', command: 'claude' }),
 	},
@@ -100,7 +100,7 @@ const mockMaestro = {
 	},
 };
 
-(window as any).maestro = mockMaestro;
+(window as any).cldex = mockCldex;
 
 // ============================================================================
 // Test data factories
@@ -177,7 +177,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 
 	// Re-establish default mock return values cleared by clearAllMocks
-	mockMaestro.agents.get.mockResolvedValue({
+	mockCldex.agents.get.mockResolvedValue({
 		id: 'claude-code',
 		name: 'Claude Code',
 		command: 'claude',
@@ -245,11 +245,11 @@ describe('useSymphonyContribution', () => {
 				await result.current.handleStartContribution(data);
 			});
 
-			expect(mockMaestro.agents.get).toHaveBeenCalledWith('claude-code');
+			expect(mockCldex.agents.get).toHaveBeenCalledWith('claude-code');
 		});
 
 		it('shows error toast and returns early when agent is not found', async () => {
-			mockMaestro.agents.get.mockResolvedValueOnce(null);
+			mockCldex.agents.get.mockResolvedValueOnce(null);
 			const consoleError = vi.spyOn(logger, 'error').mockImplementation(() => {});
 
 			const deps = createDeps();
@@ -272,7 +272,7 @@ describe('useSymphonyContribution', () => {
 		});
 
 		it('does not create session when agent is not found', async () => {
-			mockMaestro.agents.get.mockResolvedValueOnce(null);
+			mockCldex.agents.get.mockResolvedValueOnce(null);
 			vi.spyOn(logger, 'error').mockImplementation(() => {});
 
 			const deps = createDeps();
@@ -775,7 +775,7 @@ describe('useSymphonyContribution', () => {
 	// IPC: registerActive
 	// ========================================================================
 	describe('registerActive IPC call', () => {
-		it('calls window.maestro.symphony.registerActive with correct payload', async () => {
+		it('calls window.cldex.symphony.registerActive with correct payload', async () => {
 			const deps = createDeps();
 			const { result } = renderHook(() => useSymphonyContribution(deps));
 			const repo = createRepo({ slug: 'owner/repo', name: 'My Repo' });
@@ -894,7 +894,7 @@ describe('useSymphonyContribution', () => {
 	// IPC: stats
 	// ========================================================================
 	describe('stats recording', () => {
-		it('calls window.maestro.stats.recordSessionCreated with correct payload', async () => {
+		it('calls window.cldex.stats.recordSessionCreated with correct payload', async () => {
 			const deps = createDeps();
 			const { result } = renderHook(() => useSymphonyContribution(deps));
 			const data = createContributionData({ agentType: 'codex', localPath: '/tmp/repo' });

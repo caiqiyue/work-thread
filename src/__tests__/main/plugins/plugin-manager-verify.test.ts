@@ -7,7 +7,7 @@
  * is scoped to runnable code-tier records (tier-0/data-only is never gated), and
  * is absent by default (the enable toggle + consent govern).
  *
- * Real temp dir + real fs; the plugin data dir is redirected via MAESTRO_USER_DATA
+ * Real temp dir + real fs; the plugin data dir is redirected via CLDEX_USER_DATA
  * (honored by plugin-store-main ahead of Electron's app.getPath); electron is
  * mocked so importing the module never touches the (absent) runtime.
  */
@@ -46,7 +46,7 @@ function writePlugin(id: string, tier: 0 | 1, contributes?: Record<string, unkno
 		name: id,
 		version: '1.0.0',
 		tier,
-		maestro: { minHostApi: '1.0.0' },
+		cldex: { minHostApi: '1.0.0' },
 		...(tier >= 1 ? { entry: 'main.js' } : {}),
 		...(contributes ? { contributes } : {}),
 	};
@@ -62,7 +62,7 @@ function writePanelPlugin(id: string): void {
 		name: id,
 		version: '1.0.0',
 		tier: 1,
-		maestro: { minHostApi: '1.0.0' },
+		cldex: { minHostApi: '1.0.0' },
 		entry: 'main.js',
 		permissions: [{ capability: 'ui:panel', reason: 'Render a sandboxed panel.' }],
 		contributes: {
@@ -140,14 +140,14 @@ let workDir: string;
 let prevUserData: string | undefined;
 
 beforeEach(() => {
-	prevUserData = process.env.MAESTRO_USER_DATA;
+	prevUserData = process.env.CLDEX_USER_DATA;
 	workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-verify-'));
-	process.env.MAESTRO_USER_DATA = path.join(workDir, 'userData');
+	process.env.CLDEX_USER_DATA = path.join(workDir, 'userData');
 });
 
 afterEach(() => {
-	if (prevUserData === undefined) delete process.env.MAESTRO_USER_DATA;
-	else process.env.MAESTRO_USER_DATA = prevUserData;
+	if (prevUserData === undefined) delete process.env.CLDEX_USER_DATA;
+	else process.env.CLDEX_USER_DATA = prevUserData;
 	fs.rmSync(workDir, { recursive: true, force: true });
 });
 
@@ -266,7 +266,7 @@ describe('PluginManager refresh-time verifyRecord gate', () => {
 			name: 'Packed Archive',
 			version: '1.0.0',
 			tier: 1,
-			maestro: { minHostApi: '1.7.0' },
+			cldex: { minHostApi: '1.7.0' },
 			entry: 'main.js',
 			permissions: [{ capability: 'notifications:toast' }],
 		};

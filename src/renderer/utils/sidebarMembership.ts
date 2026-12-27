@@ -1,7 +1,7 @@
 /**
  * Which agents the Left Bar is drawing.
  *
- * "Visible" here is Pedram's definition: drawn ANYWHERE in the scrollable list,
+ * "Visible" here is the default definition: drawn ANYWHERE in the scrollable list,
  * scroll position irrelevant. Expand/collapse, archive state, the text filter,
  * and the unread filter decide membership.
  *

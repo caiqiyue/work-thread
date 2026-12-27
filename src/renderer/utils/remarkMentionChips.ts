@@ -9,9 +9,9 @@
  * hands off to `RenderedMentionChip`.
  *
  * Reuse of existing routing (no new callbacks needed):
- *   - `@file`  -> `maestro-file://<path>` + `data-maestro-file`, so the existing
+ *   - `@file`  -> `cldex-file://<path>` + `data-cldex-file`, so the existing
  *     MarkdownLink file-open path opens a preview tab on click.
- *   - `@agent` -> resolved to a live agent + `maestro://` jump inside the chip.
+ *   - `@agent` -> resolved to a live agent + `cldex://` jump inside the chip.
  *
  * A bare `@word` only chips as an agent when it names a live agent/group (the
  * roster is read from the session store at transform time); path-like bodies
@@ -54,10 +54,10 @@ export function remarkMentionChips() {
 				if (seg.kind === 'file') {
 					replacements.push({
 						type: 'link',
-						url: `maestro-file://${seg.path}`,
+						url: `cldex-file://${seg.path}`,
 						data: {
 							hProperties: {
-								'data-maestro-file': seg.path,
+								'data-cldex-file': seg.path,
 								'data-mention-kind': 'file',
 								'data-mention-ext': seg.extension,
 							},

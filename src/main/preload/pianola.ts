@@ -1,7 +1,7 @@
 /**
  * Preload API for Pianola (autonomous manager agent).
  *
- * Provides the window.maestro.pianola namespace for managing auto-answer rules
+ * Provides the window.cldex.pianola namespace for managing auto-answer rules
  * and reading the decision audit log. All channels are gated in the main
  * process on the `pianola` Encore flag; when it is off they reject with
  * 'PianolaDisabled', which callers treat as "feature off".

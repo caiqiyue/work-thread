@@ -13,7 +13,7 @@ import { CodexFileCitation } from '../../../../renderer/components/Markdown/comp
 import { createMarkdownLink } from '../../../../renderer/components/Markdown/components/MarkdownLink';
 import { mockTheme } from '../../../helpers/mockTheme';
 
-const PATH = '/Users/pedram/Projects/Maestro/src/renderer/components/Markdown/Markdown.tsx';
+const PATH = '/Users/developer/Projects/Cldex/src/renderer/components/Markdown/Markdown.tsx';
 
 function renderCitation(overrides: Partial<ComponentProps<typeof CodexFileCitation>> = {}) {
 	const onFileClick = vi.fn();
@@ -43,7 +43,7 @@ describe('CodexFileCitation', () => {
 		expect(link).toHaveTextContent('Markdown.tsx');
 		// The directory is sixty characters of noise mid-sentence, but it is also
 		// the only thing that identifies the file - so it moves to the title.
-		expect(link.textContent).not.toContain('/Users/pedram');
+		expect(link.textContent).not.toContain('/Users/developer');
 		expect(link.getAttribute('title')).toContain(PATH);
 	});
 

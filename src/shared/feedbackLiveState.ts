@@ -1,7 +1,7 @@
 /**
  * Live app state for the Feedback chat's self-diagnosis.
  *
- * The interview agent can run `maestro-cli` and read the log, but the state a
+ * The interview agent can run `cldex-cli` and read the log, but the state a
  * bug report usually hinges on (an Auto Run parked on an error, a usage-limit
  * pause waiting on the resume coordinator, an Agent Resilience retry counting
  * down) lives only in the renderer's in-memory stores. Main reads it straight
@@ -20,7 +20,7 @@ import type { AutoRunDebugSnapshot } from './debugPackage';
 import { formatDurationCompact } from './duration';
 
 /** Global the renderer installs and main evaluates. */
-export const FEEDBACK_LIVE_STATE_GLOBAL = '__maestroFeedbackLiveState';
+export const FEEDBACK_LIVE_STATE_GLOBAL = '__cldexFeedbackLiveState';
 
 export interface FeedbackLiveAgentError {
 	type: string;
@@ -169,7 +169,7 @@ function describeSettings(settings: FeedbackRendererLiveState['settings']): stri
 /** The prompt section: everything, names and redacted messages included. */
 export function formatLiveDiagnosisForPrompt(diagnosis: FeedbackLiveDiagnosis): string {
 	if (!diagnosis.rendererAvailable && diagnosis.recentProblems.length === 0) {
-		return 'Not available (the app window did not answer). Use `maestro-cli` and the log instead.';
+		return 'Not available (the app window did not answer). Use `cldex-cli` and the log instead.';
 	}
 	const lines: string[] = [];
 	if (diagnosis.rendererAvailable) {

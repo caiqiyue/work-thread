@@ -2,7 +2,7 @@
  * @file idle-watchdog.ts
  * @description A silence budget for a supervised agent process.
  *
- * Every place Maestro spawns an agent on the user's behalf and waits for it to
+ * Every place Cldex spawns an agent on the user's behalf and waits for it to
  * finish needs the same answer to "is it still working, or is it wedged?", and
  * a plain `setTimeout` armed at spawn cannot tell those apart: it measures TOTAL
  * wall clock, so an agent emitting output every second and one that died a

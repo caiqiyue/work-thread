@@ -181,7 +181,7 @@ vi.mock('../../../renderer/stores/onboardingSeriesStore', () => ({
 }));
 
 // ============================================================================
-// Mock window.maestro
+// Mock window.cldex
 // ============================================================================
 
 const mockCheckGhCli = vi.fn();
@@ -197,7 +197,7 @@ const mockGetInitializationResult = vi.fn();
 const mockClearInitializationResult = vi.fn();
 
 beforeAll(() => {
-	(window as any).maestro = {
+	(window as any).cldex = {
 		git: { checkGhCli: mockCheckGhCli },
 		power: { getStatus: mockGetStatus },
 		settings: { get: mockSettingsGet, set: mockSettingsSet },
@@ -357,10 +357,7 @@ describe('useAppInitialization', () => {
 			});
 
 			// Should update to 95%
-			expect((window as any).__updateSplash).toHaveBeenCalledWith(
-				95,
-				'Maestro takes the podium...'
-			);
+			expect((window as any).__updateSplash).toHaveBeenCalledWith(95, 'Cldex takes the podium...');
 
 			// Advance past the 150ms delay
 			await act(async () => {
@@ -1154,11 +1151,11 @@ describe('useAppInitialization', () => {
 
 		it('should sync idle notification settings', async () => {
 			mockSettingsState.idleNotificationEnabled = true;
-			mockSettingsState.idleNotificationCommand = 'say Maestro is idle';
+			mockSettingsState.idleNotificationCommand = 'say Cldex is idle';
 			renderHook(() => useAppInitialization());
 			await act(flushPromises);
 
-			expect(mockSetIdleNotification).toHaveBeenCalledWith(true, 'say Maestro is idle');
+			expect(mockSetIdleNotification).toHaveBeenCalledWith(true, 'say Cldex is idle');
 		});
 	});
 

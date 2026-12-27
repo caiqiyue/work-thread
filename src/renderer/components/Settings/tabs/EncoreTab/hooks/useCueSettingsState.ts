@@ -15,12 +15,12 @@ import {
 
 interface UseCueSettingsStateOptions {
 	isOpen: boolean;
-	maestroCueEnabled: boolean;
+	cldexCueEnabled: boolean;
 }
 
 export function useCueSettingsState({
 	isOpen,
-	maestroCueEnabled,
+	cldexCueEnabled,
 }: UseCueSettingsStateOptions): CueSettingsState {
 	const [cueSettings, setCueSettings] = useState<CueSettings>({ ...DEFAULT_CUE_SETTINGS });
 	const [cueSettingsLoaded, setCueSettingsLoaded] = useState(false);
@@ -33,7 +33,7 @@ export function useCueSettingsState({
 	const pendingCueSettingsRef = useRef<CueSettings | null>(null);
 
 	useEffect(() => {
-		if (!isOpen || !maestroCueEnabled) return;
+		if (!isOpen || !cldexCueEnabled) return;
 		let cancelled = false;
 		cueService
 			.getSettings()
@@ -50,7 +50,7 @@ export function useCueSettingsState({
 		return () => {
 			cancelled = true;
 		};
-	}, [isOpen, maestroCueEnabled]);
+	}, [isOpen, cldexCueEnabled]);
 
 	const persistCueSettings = useCallback((next: CueSettings) => {
 		setCueSettingsSaveState('saving');
@@ -94,9 +94,9 @@ export function useCueSettingsState({
 	}, [cancelDebouncedPersistCueSettings, persistCueSettings]);
 
 	useEffect(() => {
-		if (isOpen && maestroCueEnabled) return;
+		if (isOpen && cldexCueEnabled) return;
 		flushPendingCueSettings();
-	}, [flushPendingCueSettings, isOpen, maestroCueEnabled]);
+	}, [flushPendingCueSettings, isOpen, cldexCueEnabled]);
 
 	useEffect(() => {
 		return () => {

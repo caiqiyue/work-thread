@@ -23,8 +23,8 @@ describe('YAML reconciliation when native notifications are lost', () => {
 	beforeEach(() => {
 		fs.mkdirSync('.build', { recursive: true });
 		root = fs.mkdtempSync(path.resolve('.build/cue-reconcile-test-'));
-		fs.mkdirSync(path.join(root, '.maestro'));
-		config = path.join(root, '.maestro/cue.yaml');
+		fs.mkdirSync(path.join(root, '.cldex'));
+		config = path.join(root, '.cldex/cue.yaml');
 		fs.writeFileSync(config, 'subscriptions: []\n');
 		vi.useFakeTimers();
 	});

@@ -1,6 +1,6 @@
 /**
  * @file openUiSurface.test.ts
- * @description `maestro-cli open feedback` must behave like the Feedback
+ * @description `cldex-cli open feedback` must behave like the Feedback
  * button: open the modal fresh, or restore a parked draft instead of replacing
  * it (which would throw the running conversation away).
  */
@@ -48,9 +48,9 @@ describe('openUiSurface - updates', () => {
 });
 
 describe('openUiSurface - usage dashboard tabs', () => {
-	const setCue = (maestroCue: boolean) =>
+	const setCue = (cldexCue: boolean) =>
 		useSettingsStore.setState((s) => ({
-			encoreFeatures: { ...s.encoreFeatures, usageStats: true, maestroCue },
+			encoreFeatures: { ...s.encoreFeatures, usageStats: true, cldexCue },
 		}));
 	let refresh: ReturnType<typeof useClaudeUsageStore.getState>['refresh'];
 
@@ -67,7 +67,7 @@ describe('openUiSurface - usage dashboard tabs', () => {
 	it('refuses a tab the dashboard does not offer instead of showing Overview', () => {
 		const result = openUiSurface('usage-dashboard', 'cue');
 		expect(result.ok).toBe(false);
-		expect(result.error).toContain('Maestro Cue');
+		expect(result.error).toContain('Cldex Cue');
 		expect(openUiSurface('usage-dashboard', 'anthropic-usage').ok).toBe(false);
 		expect(selectModalOpen('usageDashboard')(useModalStore.getState())).toBe(false);
 	});

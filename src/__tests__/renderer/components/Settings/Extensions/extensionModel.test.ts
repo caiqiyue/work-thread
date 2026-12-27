@@ -29,7 +29,7 @@ function flags(overrides: Partial<EncoreFeatureFlags> = {}): EncoreFeatureFlags 
 		directorNotes: false,
 		usageStats: false,
 		symphony: false,
-		maestroCue: false,
+		cldexCue: false,
 		pianola: false,
 		plugins: false,
 		...overrides,
@@ -49,7 +49,7 @@ function pluginRecord(id: string): PluginRecord {
 			name: 'Demo Plugin',
 			version: '1.0.0',
 			tier: 1,
-			maestro: { minHostApi: '1.0.0' },
+			cldex: { minHostApi: '1.0.0' },
 			entry: 'main.js',
 			category: 'automation',
 		},
@@ -100,7 +100,7 @@ describe('extensionModel first-party projection (all Encore features)', () => {
 		expect(BUILTIN_FEATURES.map((def) => def.flag)).toEqual([
 			'usageStats',
 			'symphony',
-			'maestroCue',
+			'cldexCue',
 			'directorNotes',
 			'pianola',
 			'coworking',
@@ -141,7 +141,7 @@ describe('extensionModel first-party projection (all Encore features)', () => {
 			state: 'not-installed',
 			name: 'Groups+',
 			category: 'ui',
-			pluginId: 'com.maestro.groups-plus',
+			pluginId: 'com.cldex.groups-plus',
 			settingsNamespace: 'groupsPlus',
 		});
 		expect(builtinExtension(groupsPlus!, flags({ groupsPlus: true })).state).toBe('enabled');
@@ -151,19 +151,19 @@ describe('extensionModel first-party projection (all Encore features)', () => {
 		const byFlag = (flag: keyof EncoreFeatureFlags) =>
 			builtinExtension(BUILTIN_FEATURES.find((d) => d.flag === flag)!, flags());
 		expect(byFlag('directorNotes')).toMatchObject({
-			pluginId: 'com.maestro.director-notes',
+			pluginId: 'com.cldex.director-notes',
 			category: 'insights',
 		});
 		expect(byFlag('usageStats')).toMatchObject({
-			pluginId: 'com.maestro.usage-stats',
+			pluginId: 'com.cldex.usage-stats',
 			category: 'insights',
 		});
 		expect(byFlag('symphony')).toMatchObject({
-			pluginId: 'com.maestro.symphony',
+			pluginId: 'com.cldex.symphony',
 			category: 'agents',
 		});
-		expect(byFlag('maestroCue')).toMatchObject({
-			pluginId: 'com.maestro.cue',
+		expect(byFlag('cldexCue')).toMatchObject({
+			pluginId: 'com.cldex.cue',
 			category: 'automation',
 		});
 	});
@@ -191,7 +191,7 @@ describe('extensionModel plugin beta projection', () => {
 	it('badges a graduated built-in Encore and an opt-in one Beta', () => {
 		// The badge is derived from the shipped default, so a flag that flips to
 		// true in ENCORE_FEATURE_DEFAULTS graduates without a second edit here.
-		const cueDef = BUILTIN_FEATURES.find((def) => def.flag === 'maestroCue');
+		const cueDef = BUILTIN_FEATURES.find((def) => def.flag === 'cldexCue');
 		expect(cueDef).toBeDefined();
 		const cue = builtinExtension(cueDef!, flags());
 		expect(cue.encore).toBe(true);

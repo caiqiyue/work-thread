@@ -10,7 +10,7 @@ import { Copy, ExternalLink, Globe } from 'lucide-react';
 import type { Theme } from '../types';
 import { useContextMenuPosition } from '../hooks/ui/useContextMenuPosition';
 import { safeClipboardWrite } from '../utils/clipboard';
-import { openInMaestroBrowser, openInSystemBrowser } from '../utils/openUrl';
+import { openInCldexBrowser, openInSystemBrowser } from '../utils/openUrl';
 import { isWebUrl, stripUrlRoutingHint } from '../../shared/urlRoutingHint';
 import { elevatedSurfaceStyle } from '../utils/elevatedSurface';
 
@@ -53,7 +53,7 @@ export function LinkContextMenu({ menu, theme, onDismiss }: LinkContextMenuProps
 	}, []);
 
 	const handleCopy = useCallback(() => {
-		// A routing hint (`maestro+https://`) is an instruction to Maestro, not
+		// A routing hint (`cldex+https://`) is an instruction to Cldex, not
 		// part of the address: copy what a browser can load.
 		safeClipboardWrite(stripUrlRoutingHint(menu.url));
 		onDismiss();
@@ -61,8 +61,8 @@ export function LinkContextMenu({ menu, theme, onDismiss }: LinkContextMenuProps
 
 	const isOpenable = isWebUrl(menu.url) || /^mailto:/.test(menu.url);
 
-	const handleOpenMaestro = useCallback(() => {
-		if (isOpenable) openInMaestroBrowser(menu.url);
+	const handleOpenCldex = useCallback(() => {
+		if (isOpenable) openInCldexBrowser(menu.url);
 		onDismiss();
 	}, [menu.url, isOpenable, onDismiss]);
 
@@ -98,12 +98,12 @@ export function LinkContextMenu({ menu, theme, onDismiss }: LinkContextMenuProps
 				Copy Link
 			</button>
 			<button
-				onClick={handleOpenMaestro}
+				onClick={handleOpenCldex}
 				className="w-full text-left px-3 py-1.5 text-xs hover:bg-white/5 transition-colors flex items-center gap-2"
 				style={{ color: theme.colors.textMain }}
 			>
 				<Globe className="w-3.5 h-3.5" />
-				Open in Maestro Browser
+				Open in Cldex Browser
 			</button>
 			<button
 				onClick={handleOpenSystem}

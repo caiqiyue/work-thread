@@ -38,7 +38,7 @@ interface BuildFeatureCommandsArgs {
 	onOpenPlaybookExchange?: () => void;
 	onOpenSymphony?: () => void;
 	onOpenDirectorNotes?: () => void;
-	onOpenMaestroCue?: () => void;
+	onOpenCldexCue?: () => void;
 	onOpenPianola?: () => void;
 	onConfigureCue?: (session: Session) => void;
 	onOpenLastDocumentGraph?: () => void;
@@ -101,7 +101,7 @@ export function buildFeatureCommands({
 	onOpenPlaybookExchange,
 	onOpenSymphony,
 	onOpenDirectorNotes,
-	onOpenMaestroCue,
+	onOpenCldexCue,
 	onOpenPianola,
 	onConfigureCue,
 	onOpenLastDocumentGraph,
@@ -353,7 +353,7 @@ export function buildFeatureCommands({
 	if (onOpenSymphony) {
 		commands.push({
 			id: 'openSymphony',
-			label: 'Maestro Symphony',
+			label: 'Cldex Symphony',
 			shortcut: shortcuts.openSymphony,
 			subtext: 'Contribute to open source projects',
 			action: () => {
@@ -376,14 +376,14 @@ export function buildFeatureCommands({
 		});
 	}
 
-	if (onOpenMaestroCue) {
+	if (onOpenCldexCue) {
 		commands.push({
-			id: 'maestro-cue',
-			label: 'Maestro Cue',
+			id: 'cldex-cue',
+			label: 'Cldex Cue',
 			shortcut: shortcuts.openCue,
 			subtext: 'Event-driven automation dashboard',
 			action: () => {
-				onOpenMaestroCue();
+				onOpenCldexCue();
 				setQuickActionOpen(false);
 			},
 		});
@@ -416,7 +416,7 @@ export function buildFeatureCommands({
 	if (onConfigureCue && activeSession) {
 		commands.push({
 			id: 'configure-cue',
-			label: `Configure Maestro Cue: ${activeSession.name}`,
+			label: `Configure Cldex Cue: ${activeSession.name}`,
 			subtext: 'Open YAML editor for event-driven automation',
 			action: () => {
 				onConfigureCue(activeSession);

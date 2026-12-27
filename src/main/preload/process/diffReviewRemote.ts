@@ -5,7 +5,7 @@ import type {
 } from '../../../shared/diffReviewCommands';
 
 /**
- * Remote Git Diff review verbs (`maestro-cli diff-review`), answered by the
+ * Remote Git Diff review verbs (`cldex-cli diff-review`), answered by the
  * renderer that holds the pending review comments.
  */
 export function createDiffReviewRemoteApi() {

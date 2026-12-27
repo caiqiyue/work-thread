@@ -121,7 +121,7 @@ function plural(n: number, word: string): string {
 export const WizardStats = memo(function WizardStats({ timeRange, theme }: WizardStatsProps) {
 	const { data, loading, error, refresh } = useDashboardResource(
 		`wizard-runs:${timeRange}`,
-		() => window.maestro.stats.getWizardRuns(timeRange),
+		() => window.cldex.stats.getWizardRuns(timeRange),
 		'fetchWizardStats',
 		{ tables: ['wizard_runs'] }
 	);

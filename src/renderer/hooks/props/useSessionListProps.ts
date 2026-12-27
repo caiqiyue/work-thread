@@ -51,8 +51,8 @@ export interface UseSessionListPropsDeps {
 	handleDeleteWorktreeSession: (session: Session) => void;
 	handleToggleWorktreeExpanded: (sessionId: string) => void;
 	handleConfigureCue: (session: Session) => void;
-	/** Whether the Maestro Cue Encore Feature is enabled. Gates the "Configure Maestro Cue" context-menu action. */
-	maestroCueEnabled: boolean;
+	/** Whether the Cldex Cue Encore Feature is enabled. Gates the "Configure Cldex Cue" context-menu action. */
+	cldexCueEnabled: boolean;
 	openWizardModal: () => void;
 	handleOpenFeedbackModal: () => void;
 	handleStartTour: () => void;
@@ -108,7 +108,7 @@ export function useSessionListProps(deps: UseSessionListPropsDeps) {
 			onQuickCreateWorktree: deps.handleQuickCreateWorktree,
 			onOpenWorktreeConfig: deps.handleOpenWorktreeConfigSession,
 			onDeleteWorktree: deps.handleDeleteWorktreeSession,
-			onConfigureCue: deps.maestroCueEnabled ? deps.handleConfigureCue : undefined,
+			onConfigureCue: deps.cldexCueEnabled ? deps.handleConfigureCue : undefined,
 			openWizard: deps.openWizardModal,
 			openFeedback: deps.handleOpenFeedbackModal,
 			startTour: deps.handleStartTour,
@@ -151,7 +151,7 @@ export function useSessionListProps(deps: UseSessionListPropsDeps) {
 			deps.handleOpenWorktreeConfigSession,
 			deps.handleDeleteWorktreeSession,
 			deps.handleConfigureCue,
-			deps.maestroCueEnabled,
+			deps.cldexCueEnabled,
 			deps.handleToggleWorktreeExpanded,
 			deps.openWizardModal,
 			deps.handleOpenFeedbackModal,

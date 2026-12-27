@@ -1,24 +1,24 @@
-// Agent Flow - tier-2 Maestro plugin sandbox entry.
+// Agent Flow - tier-2 Cldex plugin sandbox entry.
 //
 // Plain CommonJS run through `new vm.Script` inside a utilityProcess: no
 // imports, no `require`, no Node built-ins. The only host access is the frozen
-// `maestro` SDK (passed to `activate` and also available as a global). Standard
+// `cldex` SDK (passed to `activate` and also available as a global). Standard
 // JS intrinsics (JSON, Date, Map, Math, setTimeout) are available.
 //
 // Behavior: subscribe to the metadata-only host event stream, maintain a
 // per-session execution-graph model (one lane per session, tool-call nodes per
 // lane), and push coalesced snapshots to the `flow` panel via
-// `maestro.ui.panelPost`. Everything observed here is metadata only - tool
+// `cldex.ui.panelPost`. Everything observed here is metadata only - tool
 // names, timing, and lifecycle phase - never arguments, results, or output.
 //
 // The overlay path: the `overlay` command (bound to a keybinding in plugin.json)
 // summons or dismisses the full-window panel, `session.activated` tracks which
 // agent the user is looking at so the panel can highlight it, and the panel
-// posts a `jump` message back to move Maestro to a clicked node's session.
+// posts a `jump` message back to move Cldex to a clicked node's session.
 
 'use strict';
 
-/** @typedef {import('@maestro/plugin-sdk').MaestroSdk} MaestroSdk */
+/** @typedef {import('@cldex/plugin-sdk').CldexSdk} CldexSdk */
 
 // ---- constants -------------------------------------------------------------
 
@@ -58,7 +58,7 @@ var snapshotTimer = 0;
 // overlay can highlight that node; the "focus current agent only" filter itself
 // is Phase 2.
 var focusedSessionId = '';
-/** @type {MaestroSdk | null} */
+/** @type {CldexSdk | null} */
 var sdk = null;
 
 function getLane(sessionId) {
@@ -557,20 +557,20 @@ function seedFromSessions() {
 	}
 }
 
-function activate(maestro) {
-	sdk = maestro;
+function activate(cldex) {
+	sdk = cldex;
 	console.log('[agent-flow] starting up');
 
 	// Register in-realm handlers, then ask the host to deliver these topics.
 	for (var i = 0; i < TOPICS.length; i++) {
 		(function (topic) {
-			maestro.events.on(topic, function (payload, meta) {
+			cldex.events.on(topic, function (payload, meta) {
 				onEvent(topic, payload, meta);
 			});
 		})(TOPICS[i]);
 	}
 	try {
-		var sub = maestro.events.subscribe(TOPICS);
+		var sub = cldex.events.subscribe(TOPICS);
 		if (sub && typeof sub.then === 'function') sub.then(undefined, function () {});
 	} catch (e) {
 		/* subscription denial is tolerated; handlers simply never fire */
@@ -580,9 +580,9 @@ function activate(maestro) {
 	// (and what the command palette entry runs): it summons or dismisses the
 	// full-window overlay. Toggling lives here rather than in the host so "press
 	// again to dismiss" stays the plugin's own semantics.
-	maestro.commands.register('overlay', function () {
+	cldex.commands.register('overlay', function () {
 		swallow(function () {
-			return maestro.ui.togglePanel('flow');
+			return cldex.ui.togglePanel('flow');
 		});
 	});
 
@@ -590,11 +590,11 @@ function activate(maestro) {
 	// card: { sessionId, tabId? }. Not a contributed command - it is meaningless
 	// without args, so it stays out of the command palette. sessionId is validated
 	// here so a malformed panel message is a no-op instead of a host rejection.
-	maestro.commands.register('jump', function (args) {
+	cldex.commands.register('jump', function (args) {
 		if (!args || typeof args.sessionId !== 'string' || !args.sessionId) return;
 		var tabId = typeof args.tabId === 'string' && args.tabId ? args.tabId : undefined;
 		swallow(function () {
-			var p = maestro.sessions.focus(args.sessionId, tabId);
+			var p = cldex.sessions.focus(args.sessionId, tabId);
 			// Dismiss the overlay once a jump lands: the graph is a launcher, so
 			// clicking a node should return the user to the workspace rather than
 			// leave the full-window overlay covering the agent they just navigated
@@ -602,7 +602,7 @@ function activate(maestro) {
 			// the graph up.
 			if (p && typeof p.then === 'function') {
 				return p.then(function (ok) {
-					if (ok !== false) maestro.ui.closePanel('flow');
+					if (ok !== false) cldex.ui.closePanel('flow');
 					return ok;
 				});
 			}
@@ -611,7 +611,7 @@ function activate(maestro) {
 	});
 
 	// The contributed "clear" command resets the whole graph.
-	maestro.commands.register('clear', function () {
+	cldex.commands.register('clear', function () {
 		resetModel();
 		scheduleSnapshot();
 	});
@@ -620,7 +620,7 @@ function activate(maestro) {
 	// pull the current snapshot: panelPost only reaches a mounted panel, and the
 	// plugin otherwise pushes only on a model mutation, so a panel opened after
 	// activity has ended would sit empty until the next event without this.
-	maestro.commands.register('sync', function () {
+	cldex.commands.register('sync', function () {
 		pushSnapshot();
 	});
 

@@ -15,7 +15,7 @@ export const ENCORE_FEATURE_DEFAULTS = {
 	directorNotes: true,
 	usageStats: true,
 	symphony: true,
-	maestroCue: true,
+	cldexCue: true,
 	pianola: false,
 	plugins: false,
 	coworking: false,
@@ -40,7 +40,7 @@ export type EncoreFeatureDefaults = {
  * back to its default rather than to `undefined` -> false, which is exactly how
  * the main-process gates used to silently disable a feature the UI reported as
  * on: four processes read these flags (renderer store, settings metadata, main
- * gates, CLI `maestro-cli encore`) and the last two treated a missing key as
+ * gates, CLI `cldex-cli encore`) and the last two treated a missing key as
  * off, so on a fresh install - where nothing is persisted yet - the renderer
  * showed Cue ON while the boot gate read OFF and never started the engine.
  *

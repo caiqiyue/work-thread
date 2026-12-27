@@ -193,19 +193,19 @@ describe('ProcessMonitor', () => {
 		onClose = vi.fn();
 		onNavigateToSession = vi.fn();
 
-		// Add getActiveProcesses mock to existing window.maestro.process
-		(window.maestro.process as Record<string, unknown>).getActiveProcesses = vi
+		// Add getActiveProcesses mock to existing window.cldex.process
+		(window.cldex.process as Record<string, unknown>).getActiveProcesses = vi
 			.fn()
 			.mockResolvedValue([]);
 
 		// Reset existing kill mock
-		vi.mocked(window.maestro.process.kill).mockReset().mockResolvedValue(undefined);
+		vi.mocked(window.cldex.process.kill).mockReset().mockResolvedValue(undefined);
 
 		// Add cue.stopRun mock
-		if (!(window as any).maestro.cue) {
-			(window as any).maestro.cue = {};
+		if (!(window as any).cldex.cue) {
+			(window as any).cldex.cue = {};
 		}
-		(window as any).maestro.cue.stopRun = vi.fn().mockResolvedValue(true);
+		(window as any).cldex.cue.stopRun = vi.fn().mockResolvedValue(true);
 
 		// Mock scrollIntoView
 		Element.prototype.scrollIntoView = vi.fn();
@@ -248,8 +248,8 @@ describe('ProcessMonitor', () => {
 
 	// Helper to get mock functions
 	const getActiveProcessesMock = () =>
-		window.maestro.process.getActiveProcesses as ReturnType<typeof vi.fn>;
-	const killMock = () => vi.mocked(window.maestro.process.kill);
+		window.cldex.process.getActiveProcesses as ReturnType<typeof vi.fn>;
+	const killMock = () => vi.mocked(window.cldex.process.kill);
 
 	describe('formatRuntime helper', () => {
 		// Test formatRuntime indirectly through process display
@@ -474,7 +474,7 @@ describe('ProcessMonitor', () => {
 				expect.stringContaining('Ungrouped Agents'),
 				'Other Agent',
 			]);
-			expect(window.localStorage.getItem('maestro.processMonitor.groupBy')).toBe('group');
+			expect(window.localStorage.getItem('cldex.processMonitor.groupBy')).toBe('group');
 
 			fireEvent.click(screen.getByText('Test Group'));
 			expect(screen.queryByText('Test Session')).not.toBeInTheDocument();
@@ -892,7 +892,7 @@ describe('ProcessMonitor', () => {
 			fireEvent.click(screen.getByText('Kill Process'));
 
 			await waitFor(() => {
-				expect((window as any).maestro.cue.stopRun).toHaveBeenCalledWith('run-to-kill');
+				expect((window as any).cldex.cue.stopRun).toHaveBeenCalledWith('run-to-kill');
 				expect(killMock()).not.toHaveBeenCalled();
 			});
 		});
@@ -930,7 +930,7 @@ describe('ProcessMonitor', () => {
 
 			await waitFor(() => {
 				expect(killMock()).toHaveBeenCalledWith('session-1-ai-tab-1');
-				expect((window as any).maestro.cue.stopRun).not.toHaveBeenCalled();
+				expect((window as any).cldex.cue.stopRun).not.toHaveBeenCalled();
 			});
 		});
 	});

@@ -65,14 +65,14 @@ export function useThoughtStreamCaptureListener(): void {
 			}
 		};
 
-		const unsubscribe = window.maestro.process.onThinkingChunk?.(
+		const unsubscribe = window.cldex.process.onThinkingChunk?.(
 			(sessionId: string, content: string) => {
 				// Window scoping: ignore agents this window doesn't own (broadcast events).
 				if (!ownedGate.current?.(sessionId)) return;
 				// Auto Run spawns its agent with a `{sessionId}-batch-{timestamp}`
 				// streaming id (see spawnAgentForSession), NOT the `{sessionId}-ai-{tabId}`
 				// shape interactive tabs use. parseSessionId resolves BOTH (and synopsis/
-				// legacy/regular) down to the base maestro session id, which is exactly
+				// legacy/regular) down to the base cldex session id, which is exactly
 				// the key the thought stream captures under. Using REGEX_AI_TAB alone
 				// silently dropped every Auto Run thinking chunk.
 				const parsed = parseSessionId(sessionId);

@@ -281,7 +281,7 @@ describe('Notification IPC Handlers', () => {
 			clickCall![1]();
 
 			expect(parseDeepLink).toHaveBeenCalledWith(
-				`maestro://session/${encodeURIComponent('id/with/slashes')}/tab/${encodeURIComponent('tab?special')}`
+				`cldex://session/${encodeURIComponent('id/with/slashes')}/tab/${encodeURIComponent('tab?special')}`
 			);
 		});
 
@@ -563,8 +563,8 @@ describe('Notification IPC Handlers', () => {
 			expect(parseNotificationCommand('/usr/local/bin/my-custom-tool')).toBe(
 				'/usr/local/bin/my-custom-tool'
 			);
-			expect(parseNotificationCommand('/Users/pedram/go/bin/fabric')).toBe(
-				'/Users/pedram/go/bin/fabric'
+			expect(parseNotificationCommand('/Users/developer/go/bin/fabric')).toBe(
+				'/Users/developer/go/bin/fabric'
 			);
 			expect(parseNotificationCommand('/opt/homebrew/bin/anything')).toBe(
 				'/opt/homebrew/bin/anything'
@@ -591,7 +591,7 @@ describe('Notification IPC Handlers', () => {
 
 		it('should allow complex command chains with redirects and pipes', () => {
 			const complexCommand =
-				'/Users/pedram/go/bin/fabric --pattern ped_summarize_conversational --model gpt-5-mini --raw 2>/dev/null | /Users/pedram/.local/bin/11s --voice NFQv27BRKPFgprCm0xgr';
+				'/Users/developer/go/bin/fabric --pattern ped_summarize_conversational --model gpt-5-mini --raw 2>/dev/null | /Users/developer/.local/bin/11s --voice NFQv27BRKPFgprCm0xgr';
 			expect(parseNotificationCommand(complexCommand)).toBe(complexCommand);
 		});
 
@@ -626,32 +626,32 @@ describe('Notification IPC Handlers', () => {
 			expect(env.PATH).toBe(process.env.PATH);
 		});
 
-		it('adds no MAESTRO_NOTIFY_* vars when no context is provided', () => {
+		it('adds no CLDEX_NOTIFY_* vars when no context is provided', () => {
 			const env = buildNotificationEnv();
-			expect(env.MAESTRO_NOTIFY_AGENT).toBeUndefined();
-			expect(env.MAESTRO_NOTIFY_TAB).toBeUndefined();
-			expect(env.MAESTRO_NOTIFY_GROUP).toBeUndefined();
-			expect(env.MAESTRO_NOTIFY_TASK).toBeUndefined();
+			expect(env.CLDEX_NOTIFY_AGENT).toBeUndefined();
+			expect(env.CLDEX_NOTIFY_TAB).toBeUndefined();
+			expect(env.CLDEX_NOTIFY_GROUP).toBeUndefined();
+			expect(env.CLDEX_NOTIFY_TASK).toBeUndefined();
 		});
 
-		it('maps provided context onto MAESTRO_NOTIFY_* vars', () => {
+		it('maps provided context onto CLDEX_NOTIFY_* vars', () => {
 			const env = buildNotificationEnv({
 				agent: 'refactor-auth',
 				tab: 'main',
 				group: 'Backend',
 				task: 'Fix the login bug',
 			});
-			expect(env.MAESTRO_NOTIFY_AGENT).toBe('refactor-auth');
-			expect(env.MAESTRO_NOTIFY_TAB).toBe('main');
-			expect(env.MAESTRO_NOTIFY_GROUP).toBe('Backend');
-			expect(env.MAESTRO_NOTIFY_TASK).toBe('Fix the login bug');
+			expect(env.CLDEX_NOTIFY_AGENT).toBe('refactor-auth');
+			expect(env.CLDEX_NOTIFY_TAB).toBe('main');
+			expect(env.CLDEX_NOTIFY_GROUP).toBe('Backend');
+			expect(env.CLDEX_NOTIFY_TASK).toBe('Fix the login bug');
 		});
 
 		it('omits empty-string fields so commands can test for presence', () => {
 			const env = buildNotificationEnv({ agent: 'solo', tab: '', group: undefined });
-			expect(env.MAESTRO_NOTIFY_AGENT).toBe('solo');
-			expect(env.MAESTRO_NOTIFY_TAB).toBeUndefined();
-			expect(env.MAESTRO_NOTIFY_GROUP).toBeUndefined();
+			expect(env.CLDEX_NOTIFY_AGENT).toBe('solo');
+			expect(env.CLDEX_NOTIFY_TAB).toBeUndefined();
+			expect(env.CLDEX_NOTIFY_GROUP).toBeUndefined();
 		});
 	});
 

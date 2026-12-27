@@ -23,7 +23,7 @@ vi.mock('../../../main/stats/usage-dashboard-reads', () => ({
 	getUsageDashboardCueStats: (...args: unknown[]) => mockGetCueStats(...args),
 	isUsageDashboardCueEnabled: (store: { get: (key: string) => unknown }) => {
 		const ef = (store.get('encoreFeatures') ?? {}) as Record<string, unknown>;
-		return ef.usageStats !== false && ef.maestroCue !== false;
+		return ef.usageStats !== false && ef.cldexCue !== false;
 	},
 	readAgentDirectory: () => ({ agents, groups }),
 }));
@@ -534,15 +534,15 @@ describe('exportUsageData', () => {
 		);
 	});
 
-	it('says Cue is left out when Maestro Cue is off', async () => {
+	it('says Cue is left out when Cldex Cue is off', async () => {
 		const result = await exportUsageData({
 			range: 'all',
 			format: 'json',
 			filePath: '/tmp/usage.json',
-			settingsStore: settings({ encoreFeatures: { maestroCue: false } }),
+			settingsStore: settings({ encoreFeatures: { cldexCue: false } }),
 			appVersion: '9.9.9',
 		});
-		expect(result.notes).toEqual(['Cue runs are not included because Maestro Cue is off.']);
+		expect(result.notes).toEqual(['Cue runs are not included because Cldex Cue is off.']);
 		expect(mockGetRecentCueEvents).not.toHaveBeenCalled();
 		expect(JSON.parse(writes[0].content).cueEvents).toBeNull();
 	});

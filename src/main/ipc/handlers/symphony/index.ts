@@ -11,7 +11,7 @@ export type { SymphonyHandlerDependencies } from './shared';
 /**
  * Register all Symphony IPC handlers.
  *
- * Handlers for fetching Symphony registry, GitHub issues with runmaestro.ai
+ * Handlers for fetching Symphony registry, GitHub issues with cldex.invalid
  * label, managing contributions, and coordinating contribution runs, split
  * by domain across this directory:
  * - discovery.ts: getRegistry, getIssues, getIssueCounts (registry/issue browsing)

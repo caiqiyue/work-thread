@@ -134,7 +134,7 @@ export function useStarredItems(deps: UseStarredItemsDeps): UseStarredItemsRetur
 	const loadStarredNamedSessions = useCallback(async () => {
 		if (!showStarredSessionsSection) return;
 		try {
-			const all = await window.maestro.agentSessions.getAllNamedSessions();
+			const all = await window.cldex.agentSessions.getAllNamedSessions();
 			setStarredNamedSessions(
 				all
 					.filter((s) => s.starred === true)

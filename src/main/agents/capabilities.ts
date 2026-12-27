@@ -1,7 +1,7 @@
 /**
  * Agent Capabilities System
  *
- * Defines what features each AI agent supports. This enables Maestro to:
+ * Defines what features each AI agent supports. This enables Cldex to:
  * - Show/hide UI features based on agent capabilities
  * - Use correct APIs and formats for each agent
  * - Handle agent differences in a consistent way
@@ -107,7 +107,7 @@ export const AGENT_CAPABILITIES: Record<string, AgentCapabilities> = {
 	 * https://github.com/openai/codex
 	 *
 	 * Verified capabilities based on CLI testing (v0.111.0+) and documentation review.
-	 * See .maestro/playbooks/Codex-Support.md for investigation details.
+	 * See .cldex/playbooks/Codex-Support.md for investigation details.
 	 */
 	codex: {
 		supportsResume: true, // exec resume <id> (v0.30.0+) - Verified
@@ -221,7 +221,7 @@ export const AGENT_CAPABILITIES: Record<string, AgentCapabilities> = {
 		usesCombinedContextWindow: false, // Gemini reports input and output separately
 		supportsAppendSystemPrompt: false,
 		supportsProjectMemory: false,
-		supportsPromptViaStdin: true, // `--input-format stream-json` reads the prompt from stdin (MAESTRO-NM)
+		supportsPromptViaStdin: true, // `--input-format stream-json` reads the prompt from stdin (CLDEX-NM)
 		supportsAdditionalDirectories: false, // No documented flag for extra workspace roots
 		tokenSpeedMeasurement: 'none', // step_update usage: per-step vs running total unverified against a live run
 	},
@@ -268,7 +268,7 @@ export const AGENT_CAPABILITIES: Record<string, AgentCapabilities> = {
 	/**
 	 * Hermes - plain-text batch integration based on documented CLI behavior.
 	 * Structured output and session features remain gated because Hermes does not
-	 * expose a stable protocol Maestro can consume.
+	 * expose a stable protocol Cldex can consume.
 	 */
 	hermes: {
 		supportsResume: false,
@@ -369,7 +369,7 @@ export const AGENT_CAPABILITIES: Record<string, AgentCapabilities> = {
 		usesJsonLineOutput: true,
 		usesCombinedContextWindow: false,
 		// omp exposes only the inline `--append-system-prompt` flag, not the
-		// `--append-system-prompt-file` variant that Maestro's Windows-local
+		// `--append-system-prompt-file` variant that Cldex's Windows-local
 		// delivery path emits when this is true. Enabling it would break omp on
 		// Windows (unknown flag), and the flag name is not overridable per agent.
 		supportsAppendSystemPrompt: false,
@@ -383,7 +383,7 @@ export const AGENT_CAPABILITIES: Record<string, AgentCapabilities> = {
 	 * https://github.com/opencode-ai/opencode
 	 *
 	 * Verified capabilities based on CLI testing and documentation review.
-	 * See .maestro/playbooks/OpenCode-Support.md for investigation details.
+	 * See .cldex/playbooks/OpenCode-Support.md for investigation details.
 	 */
 	opencode: {
 		supportsResume: true, // --session flag (sessionID in output) - Verified
@@ -462,10 +462,10 @@ export const AGENT_CAPABILITIES: Record<string, AgentCapabilities> = {
 	 */
 	'copilot-cli': {
 		supportsResume: true, // --continue, --resume[=sessionId]
-		supportsReadOnlyMode: true, // Maestro enforces read-only via Copilot's CLI tool permission rules
+		supportsReadOnlyMode: true, // Cldex enforces read-only via Copilot's CLI tool permission rules
 		supportsJsonOutput: true, // --output-format json (JSONL)
 		supportsSessionId: true, // result event includes sessionId
-		supportsImageInput: true, // Copilot supports @file/@image mentions; Maestro maps uploads to temp-file mentions
+		supportsImageInput: true, // Copilot supports @file/@image mentions; Cldex maps uploads to temp-file mentions
 		supportsImageInputOnResume: true, // Prompt-based @image mentions work for resumed sessions as well
 		supportsSlashCommands: true, // Interactive mode supports slash commands
 		supportsSessionStorage: true, // ~/.copilot/session-state/<session-id>/
@@ -478,7 +478,7 @@ export const AGENT_CAPABILITIES: Record<string, AgentCapabilities> = {
 		supportsModelSelection: true, // --model <model>
 		supportsStreamJsonInput: false, // Not verified
 		supportsPromptViaStdin: true, // Unverified - keeps the pre-existing Windows behavior
-		supportsThinkingDisplay: true, // assistant.reasoning events are rendered through Maestro's thinking-chunk pipeline
+		supportsThinkingDisplay: true, // assistant.reasoning events are rendered through Cldex's thinking-chunk pipeline
 		supportsContextMerge: true, // Can receive merged context via prompts
 		supportsContextExport: true, // Session storage supports context export
 		supportsWizard: true, // Wizard structured output works with Copilot JSON final_answer events

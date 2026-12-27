@@ -1,6 +1,6 @@
 /**
  * Wire shape for the `reorder_tab` message - the CLI half of dragging a tab
- * along the strip (`maestro-cli tab move`).
+ * along the strip (`cldex-cli tab move`).
  *
  * The tab is named by ID and the renderer finds where it is: the list the CLI
  * can read comes from the saved state, which lags the strip by seconds, so a

@@ -76,9 +76,9 @@ describe('detectWizardError', () => {
 
 	describe('provider CLI that could not be started', () => {
 		it('classifies a local exit 127 from stderr as agent_not_installed', () => {
-			const maestro = (window as unknown as { maestro?: { platform?: string } }).maestro;
-			const originalPlatform = maestro?.platform;
-			if (maestro) maestro.platform = 'linux';
+			const cldex = (window as unknown as { cldex?: { platform?: string } }).cldex;
+			const originalPlatform = cldex?.platform;
+			if (cldex) cldex.platform = 'linux';
 
 			try {
 				const error = detectWizardError('zsh: command not found: codex', 'codex', {
@@ -91,14 +91,14 @@ describe('detectWizardError', () => {
 				expect(error?.message).toMatch(/^Codex CLI not installed\./);
 				expect(error?.recoveryHint).toContain('npm install -g @openai/codex');
 			} finally {
-				if (maestro) maestro.platform = originalPlatform;
+				if (cldex) cldex.platform = originalPlatform;
 			}
 		});
 
 		it('names the platform install command in the message', () => {
-			const maestro = (window as unknown as { maestro?: { platform?: string } }).maestro;
-			const originalPlatform = maestro?.platform;
-			if (maestro) maestro.platform = 'win32';
+			const cldex = (window as unknown as { cldex?: { platform?: string } }).cldex;
+			const originalPlatform = cldex?.platform;
+			if (cldex) cldex.platform = 'win32';
 
 			try {
 				const error = detectWizardError('zsh: command not found: claude', 'claude-code', {
@@ -111,7 +111,7 @@ describe('detectWizardError', () => {
 				expect(error?.message).toContain('powershell -NoProfile');
 				expect(error?.recoveryHint).toContain('powershell -NoProfile');
 			} finally {
-				if (maestro) maestro.platform = originalPlatform;
+				if (cldex) cldex.platform = originalPlatform;
 			}
 		});
 
@@ -180,9 +180,9 @@ describe('detectWizardError', () => {
 		});
 
 		it('restores Node.js before suggesting a reinstall for a missing runtime', () => {
-			const maestro = (window as unknown as { maestro?: { platform?: string } }).maestro;
-			const originalPlatform = maestro?.platform;
-			if (maestro) maestro.platform = 'linux';
+			const cldex = (window as unknown as { cldex?: { platform?: string } }).cldex;
+			const originalPlatform = cldex?.platform;
+			if (cldex) cldex.platform = 'linux';
 
 			try {
 				const error = detectWizardError('env: node: No such file or directory', 'codex', {
@@ -195,7 +195,7 @@ describe('detectWizardError', () => {
 				expect(error?.recoveryHint).toContain('Restore Node.js to PATH');
 				expect(error?.recoveryHint).not.toContain('npm install');
 			} finally {
-				if (maestro) maestro.platform = originalPlatform;
+				if (cldex) cldex.platform = originalPlatform;
 			}
 		});
 	});

@@ -199,7 +199,7 @@ export function registerCadenzaMovementCallbacks(
 			return unavailable('Concerto is disabled');
 		const mainWindow = getMainWindow();
 		if (!mainWindow || !isWebContentsAvailable(mainWindow)) {
-			return unavailable('Maestro renderer is unavailable');
+			return unavailable('Cldex renderer is unavailable');
 		}
 		const expectedRevision = getConcertoHtmlDocumentRevision('movement', id);
 		if (expectedRevision === null) {

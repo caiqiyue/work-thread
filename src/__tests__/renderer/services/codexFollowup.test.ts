@@ -44,7 +44,7 @@ describe('requestCodexFollowup', () => {
 		// Hard-coded rather than read from the constant: this string is the
 		// contract, so a rename has to break a test rather than silently leave
 		// every chip inert.
-		expect(CODEX_FOLLOWUP_EVENT).toBe('maestro:codexFollowup');
+		expect(CODEX_FOLLOWUP_EVENT).toBe('cldex:codexFollowup');
 	});
 
 	it('reaches a listener registered on window with the full request', () => {

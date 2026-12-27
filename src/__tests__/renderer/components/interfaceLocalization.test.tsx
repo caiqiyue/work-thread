@@ -45,7 +45,7 @@ describe('Interface language consistency', () => {
 		expect(
 			translateText('Enter remote path on example-dev (e.g., /home/user/project)', 'zh-CN')
 		).toContain('example-dev');
-		expect(translateText('MAESTRO_SESSION_RESUMED', 'zh-CN')).toBe('MAESTRO_SESSION_RESUMED');
+		expect(translateText('CLDEX_SESSION_RESUMED', 'zh-CN')).toBe('CLDEX_SESSION_RESUMED');
 		expect(translateText('/home/English Project', 'zh-CN')).toBe('/home/English Project');
 	});
 });

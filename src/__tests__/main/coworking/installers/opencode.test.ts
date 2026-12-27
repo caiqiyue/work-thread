@@ -7,7 +7,7 @@ import { opencodeInstaller } from '../../../../main/coworking/installers/opencod
 const SPEC = {
 	command: '/abs/path/coworking-mcp-server.js',
 	args: ['/abs/path/coworking-mcp-server.js'],
-	env: { MAESTRO_COWORKING_SOCKET: '/tmp/maestro-coworking.sock' },
+	env: { CLDEX_COWORKING_SOCKET: '/tmp/cldex-coworking.sock' },
 };
 
 describe('opencodeInstaller', () => {
@@ -17,7 +17,7 @@ describe('opencodeInstaller', () => {
 	let originalXdg: string | undefined;
 
 	beforeEach(() => {
-		tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-coworking-opencode-'));
+		tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-coworking-opencode-'));
 		originalHome = process.env.HOME;
 		originalUserProfile = process.env.USERPROFILE;
 		originalXdg = process.env.XDG_CONFIG_HOME;
@@ -41,7 +41,7 @@ describe('opencodeInstaller', () => {
 	it('writes type:"local" with command-as-array and environment object', async () => {
 		await opencodeInstaller.install(SPEC);
 		const cfg = JSON.parse(fs.readFileSync(cfgPath(), 'utf8'));
-		const entry = cfg.mcp['maestro-coworking'];
+		const entry = cfg.mcp['cldex-coworking'];
 		expect(entry.type).toBe('local');
 		expect(entry.command).toEqual([SPEC.command, ...SPEC.args]);
 		expect(entry.environment).toEqual(SPEC.env);
@@ -72,7 +72,7 @@ describe('opencodeInstaller', () => {
 		const after = JSON.parse(fs.readFileSync(cfgPath(), 'utf8'));
 		expect(after.theme).toBe('tokyo-night');
 		expect(after.mcp.other.type).toBe('local');
-		expect(after.mcp['maestro-coworking']).toBeUndefined();
+		expect(after.mcp['cldex-coworking']).toBeUndefined();
 	});
 
 	it('honors XDG_CONFIG_HOME when set', async () => {

@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const dmgDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'build', 'dmg');
 const source = path.join(dmgDir, 'background.svg');
 const output = path.join(dmgDir, 'background.tiff');
-const tempDir = mkdtempSync(path.join(tmpdir(), 'maestro-dmg-'));
+const tempDir = mkdtempSync(path.join(tmpdir(), 'cldex-dmg-'));
 
 try {
 	const layers = [1, 2].map((zoom) => {

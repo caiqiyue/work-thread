@@ -65,11 +65,11 @@ describe('ModelEffortModal', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		(window.maestro.agents.getModels as ReturnType<typeof vi.fn>).mockResolvedValue(MODELS);
-		(window.maestro.agents.getConfigOptions as ReturnType<typeof vi.fn>).mockImplementation(
+		(window.cldex.agents.getModels as ReturnType<typeof vi.fn>).mockResolvedValue(MODELS);
+		(window.cldex.agents.getConfigOptions as ReturnType<typeof vi.fn>).mockImplementation(
 			async (_agentId: string, key: string) => (key === 'effort' ? EFFORTS : [])
 		);
-		(window.maestro.agents.getConfig as ReturnType<typeof vi.fn>).mockResolvedValue({});
+		(window.cldex.agents.getConfig as ReturnType<typeof vi.fn>).mockResolvedValue({});
 
 		setTabModel = vi.fn();
 		setTabEffort = vi.fn();
@@ -166,7 +166,7 @@ describe('ModelEffortModal', () => {
 	it('spells out what the (default) row resolves to', async () => {
 		// '(default)' alone says nothing about what will actually run; the caption
 		// is the only place the agent-level model is named.
-		(window.maestro.agents.getConfig as ReturnType<typeof vi.fn>).mockResolvedValue({
+		(window.cldex.agents.getConfig as ReturnType<typeof vi.fn>).mockResolvedValue({
 			model: 'claude-sonnet-4.5',
 		});
 		renderModal();
@@ -189,12 +189,12 @@ describe('ModelEffortModal', () => {
 
 	it('says so when the agent exposes neither knob, but not before the lookups settle', async () => {
 		let releaseModels: (models: string[]) => void = () => {};
-		(window.maestro.agents.getModels as ReturnType<typeof vi.fn>).mockReturnValue(
+		(window.cldex.agents.getModels as ReturnType<typeof vi.fn>).mockReturnValue(
 			new Promise<string[]>((resolve) => {
 				releaseModels = resolve;
 			})
 		);
-		(window.maestro.agents.getConfigOptions as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+		(window.cldex.agents.getConfigOptions as ReturnType<typeof vi.fn>).mockResolvedValue([]);
 		renderModal();
 
 		// An empty list mid-flight must not be reported as "no options" - that
@@ -210,7 +210,7 @@ describe('ModelEffortModal', () => {
 
 	it('re-applies the current value when Enter lands before the lists load', async () => {
 		let releaseModels: (models: string[]) => void = () => {};
-		(window.maestro.agents.getModels as ReturnType<typeof vi.fn>).mockReturnValue(
+		(window.cldex.agents.getModels as ReturnType<typeof vi.fn>).mockReturnValue(
 			new Promise<string[]>((resolve) => {
 				releaseModels = resolve;
 			})
@@ -255,7 +255,7 @@ describe('ModelEffortModal', () => {
 	});
 
 	it('walks every match when the same letter is repeated', async () => {
-		(window.maestro.agents.getModels as ReturnType<typeof vi.fn>).mockResolvedValue([
+		(window.cldex.agents.getModels as ReturnType<typeof vi.fn>).mockResolvedValue([
 			'opus',
 			'opus[1m]',
 		]);
@@ -381,7 +381,7 @@ describe('ModelEffortModal', () => {
 		expect(onClose).not.toHaveBeenCalled();
 	});
 	/**
-	 * Focus restoration. Maestro is keyboard-first, so a switcher that leaves the
+	 * Focus restoration. Cldex is keyboard-first, so a switcher that leaves the
 	 * caret on `document.body` costs the user the very thing they opened it
 	 * mid-draft for: the next Ctrl+Enter goes nowhere and the composer has to be
 	 * clicked back into. Both entry points are pinned because they lose the
@@ -467,14 +467,14 @@ describe('ModelEffortModal', () => {
 		it('re-reads the list past the cache on Cmd+R and shows the new model without committing', async () => {
 			renderModal();
 			await screen.findByText('claude-sonnet-4.5');
-			(window.maestro.agents.getModels as ReturnType<typeof vi.fn>).mockResolvedValue([
+			(window.cldex.agents.getModels as ReturnType<typeof vi.fn>).mockResolvedValue([
 				NEW_MODEL,
 				...MODELS,
 			]);
 
 			fireEvent.keyDown(keyTarget(), { key: 'r', metaKey: true });
 
-			expect(window.maestro.agents.getModels).toHaveBeenLastCalledWith('claude-code', true);
+			expect(window.cldex.agents.getModels).toHaveBeenLastCalledWith('claude-code', true);
 			await screen.findByText(NEW_MODEL);
 			expect(useCenterFlashStore.getState().active).toMatchObject({
 				message: 'Models refreshed',
@@ -487,11 +487,11 @@ describe('ModelEffortModal', () => {
 		it('leaves a bare R to type-to-jump', async () => {
 			renderModal();
 			await screen.findByText('claude-sonnet-4.5');
-			vi.mocked(window.maestro.agents.getModels).mockClear();
+			vi.mocked(window.cldex.agents.getModels).mockClear();
 
 			fireEvent.keyDown(keyTarget(), { key: 'r' });
 
-			expect(window.maestro.agents.getModels).not.toHaveBeenCalled();
+			expect(window.cldex.agents.getModels).not.toHaveBeenCalled();
 		});
 
 		it('refreshes from the icon beside MODEL', async () => {
@@ -500,13 +500,13 @@ describe('ModelEffortModal', () => {
 
 			fireEvent.click(screen.getByTestId('model-effort-refresh'));
 
-			expect(window.maestro.agents.getModels).toHaveBeenLastCalledWith('claude-code', true);
+			expect(window.cldex.agents.getModels).toHaveBeenLastCalledWith('claude-code', true);
 		});
 
 		it('says so when the refresh fails and keeps the old list', async () => {
 			renderModal();
 			await screen.findByText('claude-sonnet-4.5');
-			(window.maestro.agents.getModels as ReturnType<typeof vi.fn>).mockRejectedValue(
+			(window.cldex.agents.getModels as ReturnType<typeof vi.fn>).mockRejectedValue(
 				new Error('opencode models exited 1')
 			);
 
@@ -525,7 +525,7 @@ describe('ModelEffortModal', () => {
 		it('adopts a list refreshed somewhere else while it is open', async () => {
 			renderModal();
 			await screen.findByText('claude-sonnet-4.5');
-			const onModelsRefreshed = window.maestro.agents.onModelsRefreshed as ReturnType<typeof vi.fn>;
+			const onModelsRefreshed = window.cldex.agents.onModelsRefreshed as ReturnType<typeof vi.fn>;
 			const listener = onModelsRefreshed.mock.calls.at(-1)?.[0] as (
 				payload: ModelsRefreshedPayload
 			) => void;
@@ -552,11 +552,11 @@ describe('ModelEffortModal', () => {
 			daybreakDefault: true,
 			defaultModel: 'gpt-6-sol',
 		};
-		const agents = () => window.maestro.agents as unknown as Record<string, unknown>;
+		const agents = () => window.cldex.agents as unknown as Record<string, unknown>;
 
 		beforeEach(() => {
 			agents().getCodexModelAccess = vi.fn().mockResolvedValue(ACCESS);
-			(window.maestro.agents.getModels as ReturnType<typeof vi.fn>).mockResolvedValue([
+			(window.cldex.agents.getModels as ReturnType<typeof vi.fn>).mockResolvedValue([
 				'gpt-6-sol',
 				'gpt-6.3-astra',
 			]);

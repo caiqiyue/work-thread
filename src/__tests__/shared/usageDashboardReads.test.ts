@@ -1,5 +1,5 @@
 /**
- * Tests for the pure builders behind the `maestro-cli stats-*` Usage Dashboard
+ * Tests for the pure builders behind the `cldex-cli stats-*` Usage Dashboard
  * reads.
  */
 

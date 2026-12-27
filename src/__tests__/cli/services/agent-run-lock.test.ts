@@ -1,7 +1,7 @@
 /**
  * @file agent-run-lock.test.ts
  * @description Behavioral tests for withStoreLock (F0 store write-safety). Uses a
- * real temp MAESTRO_USER_DATA dir + real fs so the lock file, stale-lock
+ * real temp CLDEX_USER_DATA dir + real fs so the lock file, stale-lock
  * reclaim, owner-instance release guard, and timeout are exercised for real
  * (mocking fs would defeat the very mechanism under test).
  */
@@ -12,8 +12,8 @@ import * as os from 'os';
 import * as path from 'path';
 import { withStoreLock } from '../../../cli/services/agent-run-lock';
 
-const LOCK_FILE_NAME = 'maestro-agent-store.lock.json';
-const LEGACY_LOCK_DIR_NAME = 'maestro-agent-store.lock';
+const LOCK_FILE_NAME = 'cldex-agent-store.lock.json';
+const LEGACY_LOCK_DIR_NAME = 'cldex-agent-store.lock';
 const STALE_LOCK_MS = 30_000;
 
 /** A pid no process can hold (above every platform's pid ceiling). */
@@ -28,15 +28,15 @@ function writeHolder(holder: { pid: number; instanceId: string; acquiredAt: numb
 }
 
 beforeEach(() => {
-	prevEnv = process.env.MAESTRO_USER_DATA;
+	prevEnv = process.env.CLDEX_USER_DATA;
 	tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-run-lock-'));
-	process.env.MAESTRO_USER_DATA = tmpDir;
+	process.env.CLDEX_USER_DATA = tmpDir;
 	lockPath = path.join(tmpDir, LOCK_FILE_NAME);
 });
 
 afterEach(() => {
-	if (prevEnv === undefined) delete process.env.MAESTRO_USER_DATA;
-	else process.env.MAESTRO_USER_DATA = prevEnv;
+	if (prevEnv === undefined) delete process.env.CLDEX_USER_DATA;
+	else process.env.CLDEX_USER_DATA = prevEnv;
 	fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 

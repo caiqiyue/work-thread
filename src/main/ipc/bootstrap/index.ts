@@ -55,7 +55,7 @@ import {
 	registerWakatimeHandlers,
 	registerFeishuHandlers,
 	registerFeedbackHandlers,
-	registerMaestroCliHandlers,
+	registerCldexCliHandlers,
 	registerPromptsHandlers,
 	registerMemoryHandlers,
 	registerTerminalScrollbackHandlers,
@@ -115,7 +115,7 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 	// `webLogin:*` channel. See src/main/ipc/handlers/webLogin.ts.
 	registerWebLoginHandlers();
 
-	// Prompt Links (`maestro://run/<token>`) - desktop-only, the bridge refuses
+	// Prompt Links (`cldex://run/<token>`) - desktop-only, the bridge refuses
 	// every `promptLinks:*` channel. See src/main/ipc/handlers/promptLinks.ts.
 	registerPromptLinkHandlers();
 
@@ -192,7 +192,7 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 		getCueEngine: deps.getCueEngine,
 	});
 
-	// Cue Backup - snapshot / restore .maestro/cue.yaml + prompts (Cue modal Backup tab)
+	// Cue Backup - snapshot / restore .cldex/cue.yaml + prompts (Cue modal Backup tab)
 	registerCueBackupHandlers({
 		sessionsStore: deps.sessionsStore,
 	});
@@ -275,7 +275,7 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 	initializeOutputParsers();
 
 	// Initialize session storages and register generic agent sessions handlers
-	// This provides the new window.maestro.agentSessions.* API
+	// This provides the new window.cldex.agentSessions.* API
 	// Pass the shared claudeSessionOriginsStore so session names/stars are consistent
 	initializeSessionStorages({ claudeSessionOriginsStore: deps.claudeSessionOriginsStore });
 	registerAgentSessionsHandlers({
@@ -322,7 +322,7 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 	// Register Context Timeline capture handlers (per-agent turn history backfill).
 	// The renderer calls these on every panel open and timeline clear, so leaving
 	// them out makes `contextTimeline:*` reject with "No handler registered"
-	// (MAESTRO-YV) and the panel silently starts empty after a reload.
+	// (CLDEX-YV) and the panel silently starts empty after a reload.
 	registerContextTimelineHandlers();
 
 	// Register Pianola handlers (autonomous manager: rules, decisions, and the
@@ -360,7 +360,7 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 	registerBrowserSessionHandlers();
 
 	// Register Coworking handlers + start the IPC bridge socket and refresh the bundled
-	// MCP-server script. The bridge runs whenever Maestro is up; per-agent activation
+	// MCP-server script. The bridge runs whenever Cldex is up; per-agent activation
 	// is opt-in via Settings -> Encore Features -> Coworking Setup. Bridge startup is
 	// non-fatal - feature degrades to "not available" until next launch.
 	registerCoworkingHandlers({ getMainWindow: deps.getMainWindow });
@@ -375,11 +375,11 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 					),
 			});
 		} catch (err) {
-			// EADDRINUSE means another Maestro process already owns the bridge
+			// EADDRINUSE means another Cldex process already owns the bridge
 			// socket/pipe for this userData slug. Bridge startup is deliberately
 			// non-fatal (the feature degrades to "not available" until the next
 			// launch), so a second instance losing the race is an expected
-			// outcome rather than a defect worth reporting (MAESTRO-WH).
+			// outcome rather than a defect worth reporting (CLDEX-WH).
 			const code = (err as NodeJS.ErrnoException | null)?.code;
 			if (code !== 'EADDRINUSE') {
 				void captureException(err instanceof Error ? err : new Error(String(err)), {
@@ -565,8 +565,8 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 	registerWakatimeHandlers(deps.wakatimeManager);
 	registerFeishuHandlers();
 
-	// Register Maestro CLI handlers (status check + install/update)
-	registerMaestroCliHandlers(deps.maestroCliManager);
+	// Register Cldex CLI handlers (status check + install/update)
+	registerCldexCliHandlers(deps.cldexCliManager);
 
 	// Register feedback handlers (gh auth + feedback submission)
 	registerFeedbackHandlers({

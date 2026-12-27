@@ -30,7 +30,7 @@ describe('useAgentErrorRecovery', () => {
 
 		expect(authAction.id).toBe('authenticate');
 		expect(authAction.label).toBe('Re-authenticate');
-		// The login runs inside Maestro now, so the description names the command
+		// The login runs inside Cldex now, so the description names the command
 		// rather than telling the user to go find a terminal.
 		expect(authAction.description).toBe('Run "claude /login" here');
 		expect(authAction.primary).toBe(true);
@@ -52,15 +52,14 @@ describe('useAgentErrorRecovery', () => {
 			message: 'Codex CLI not installed. Install it with: npm install -g @openai/codex',
 			agentId: 'codex',
 		};
-		const originalPlatform = (window as unknown as { maestro: { platform?: string } }).maestro
-			.platform;
+		const originalPlatform = (window as unknown as { cldex: { platform?: string } }).cldex.platform;
 
 		afterEach(() => {
-			(window as unknown as { maestro: { platform?: string } }).maestro.platform = originalPlatform;
+			(window as unknown as { cldex: { platform?: string } }).cldex.platform = originalPlatform;
 		});
 
 		it('offers the install for this platform first, then a retry', () => {
-			(window as unknown as { maestro: { platform?: string } }).maestro.platform = 'darwin';
+			(window as unknown as { cldex: { platform?: string } }).cldex.platform = 'darwin';
 			const onInstall = vi.fn();
 			const onRetry = vi.fn();
 
@@ -87,7 +86,7 @@ describe('useAgentErrorRecovery', () => {
 		});
 
 		it('falls back to retry alone when there is no install for the platform', () => {
-			(window as unknown as { maestro: { platform?: string } }).maestro.platform = 'browser';
+			(window as unknown as { cldex: { platform?: string } }).cldex.platform = 'browser';
 			const { result } = renderHook(() =>
 				useAgentErrorRecovery({
 					error: notInstalled,
@@ -103,7 +102,7 @@ describe('useAgentErrorRecovery', () => {
 		});
 
 		it('never offers a restart, which would fail the same way', () => {
-			(window as unknown as { maestro: { platform?: string } }).maestro.platform = 'darwin';
+			(window as unknown as { cldex: { platform?: string } }).cldex.platform = 'darwin';
 			const { result } = renderHook(() =>
 				useAgentErrorRecovery({
 					error: notInstalled,
@@ -116,7 +115,7 @@ describe('useAgentErrorRecovery', () => {
 		});
 
 		it('never offers in-app install for an SSH remote agent', () => {
-			(window as unknown as { maestro: { platform?: string } }).maestro.platform = 'darwin';
+			(window as unknown as { cldex: { platform?: string } }).cldex.platform = 'darwin';
 			const { result } = renderHook(() =>
 				useAgentErrorRecovery({
 					error: notInstalled,
@@ -131,7 +130,7 @@ describe('useAgentErrorRecovery', () => {
 		});
 
 		it('withholds Install and keeps Try Again as primary when Node.js runtime is missing', () => {
-			(window as unknown as { maestro: { platform?: string } }).maestro.platform = 'darwin';
+			(window as unknown as { cldex: { platform?: string } }).cldex.platform = 'darwin';
 			const onInstall = vi.fn();
 			const onRetry = vi.fn();
 
@@ -161,7 +160,7 @@ describe('useAgentErrorRecovery', () => {
 		});
 
 		it('names other missing runtimes such as Bun when withholding Install', () => {
-			(window as unknown as { maestro: { platform?: string } }).maestro.platform = 'darwin';
+			(window as unknown as { cldex: { platform?: string } }).cldex.platform = 'darwin';
 
 			const { result } = renderHook(() =>
 				useAgentErrorRecovery({

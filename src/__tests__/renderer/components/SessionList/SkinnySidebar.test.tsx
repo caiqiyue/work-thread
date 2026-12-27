@@ -310,7 +310,7 @@ describe('SkinnySidebar', () => {
 
 		it('labels each agent with two letters instead of a dot', () => {
 			const sessions = [
-				makeSession({ name: 'Maestro RC' }),
+				makeSession({ name: 'Cldex RC' }),
 				makeSession({ name: 'Greg Fitzgerald' }),
 			];
 			const { container } = render(
@@ -318,13 +318,13 @@ describe('SkinnySidebar', () => {
 			);
 
 			const badges = container.querySelectorAll('[data-testid="skinny-initials-badge"]');
-			expect(Array.from(badges, (b) => b.textContent)).toEqual(['MR', 'GF']);
+			expect(Array.from(badges, (b) => b.textContent)).toEqual(['CR', 'GF']);
 			// Scoped to the status dot: the hover tooltip has w-3 icons of its own.
 			expect(container.querySelector('.rounded-full.w-3.h-3')).toBeNull();
 		});
 
 		it('gives agents that would collide different labels', () => {
-			const sessions = [makeSession({ name: 'Maestro' }), makeSession({ name: 'Marketing' })];
+			const sessions = [makeSession({ name: 'Cldex' }), makeSession({ name: 'Climate' })];
 			const { container } = render(
 				<SkinnySidebar {...createProps({ sortedSessions: sessions, showInitials: true })} />
 			);
@@ -333,15 +333,15 @@ describe('SkinnySidebar', () => {
 				container.querySelectorAll('[data-testid="skinny-initials-badge"]'),
 				(b) => b.textContent
 			);
-			expect(labels[0]).toBe('Ma');
-			expect(labels[1]).not.toBe('Ma');
+			expect(labels[0]).toBe('Cl');
+			expect(labels[1]).not.toBe('Cl');
 			expect(labels[1]).toHaveLength(2);
 		});
 
 		// The unread filter hides rows; it must not rename the ones left over.
 		it('keeps a label stable when the unread filter hides its rival', () => {
-			const first = makeSession({ id: 'first', name: 'Maestro' });
-			const second = makeSession({ id: 'second', name: 'Marketing' });
+			const first = makeSession({ id: 'first', name: 'Cldex' });
+			const second = makeSession({ id: 'second', name: 'Climate' });
 			const props = createProps({
 				sortedSessions: [first, second],
 				activeSessionId: 'second',

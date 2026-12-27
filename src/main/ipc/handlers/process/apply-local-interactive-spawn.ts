@@ -1,7 +1,7 @@
 import * as path from 'path';
 import type { AgentConfig } from '../../../agents/definitions';
 import { applyClaudeSpawnDecision } from '../../../agents/resolveClaudeSpawnMode';
-import { isMaestroPBinaryPath } from '../../../agents/claude-usage-startup';
+import { isCldexPBinaryPath } from '../../../agents/claude-usage-startup';
 import { logger } from '../../../utils/logger';
 import type { ClaudeSpawnContext } from './resolve-claude-spawn-context';
 import type { SpawnProcessConfig } from './spawn-types';
@@ -21,12 +21,12 @@ export interface LocalInteractiveSpawnResult {
 	commandToSpawn: string;
 	argsToSpawn: string[];
 	customEnvVarsToPass: Record<string, string> | undefined;
-	/** The real claude binary maestro-p drives; set only when this turn runs through maestro-p. */
+	/** The real claude binary cldex-p drives; set only when this turn runs through cldex-p. */
 	claudeBinPath?: string;
 }
 
 /**
- * Local interactive (maestro-p): realize command/args/env via the shared
+ * Local interactive (cldex-p): realize command/args/env via the shared
  * helper used by Cue, group chat, and tab naming.
  */
 export function applyLocalInteractiveSpawnDecision(
@@ -36,7 +36,7 @@ export function applyLocalInteractiveSpawnDecision(
 	const {
 		claudeResolvedMode,
 		claudeResolvedReason,
-		resolvedMaestroPBinPath,
+		resolvedCldexPBinPath,
 		resolvedConfigDirKey,
 		claudeDecisionRealBinPath,
 		claudeResolvedRemote,
@@ -46,15 +46,15 @@ export function applyLocalInteractiveSpawnDecision(
 	if (
 		config.sessionSshRemoteConfig?.enabled ||
 		claudeResolvedMode !== 'interactive' ||
-		!resolvedMaestroPBinPath
+		!resolvedCldexPBinPath
 	) {
 		return { commandToSpawn, argsToSpawn, customEnvVarsToPass };
 	}
 
 	const detectedClaudePath =
-		agent?.path && !isMaestroPBinaryPath(agent.path) ? agent.path : undefined;
+		agent?.path && !isCldexPBinaryPath(agent.path) ? agent.path : undefined;
 	const decisionClaudePath =
-		claudeDecisionRealBinPath && !isMaestroPBinaryPath(claudeDecisionRealBinPath)
+		claudeDecisionRealBinPath && !isCldexPBinaryPath(claudeDecisionRealBinPath)
 			? claudeDecisionRealBinPath
 			: undefined;
 	// Prefer the detector's absolute path when the spawn payload only has
@@ -70,7 +70,7 @@ export function applyLocalInteractiveSpawnDecision(
 		decision: {
 			mode: claudeResolvedMode,
 			reason: claudeResolvedReason,
-			maestroPBinPath: resolvedMaestroPBinPath,
+			cldexPBinPath: resolvedCldexPBinPath,
 			claudeRealBinPath: claudeCommandForInteractive,
 			configDirKey: resolvedConfigDirKey,
 			remote: claudeResolvedRemote,
@@ -79,13 +79,13 @@ export function applyLocalInteractiveSpawnDecision(
 		command: claudeCommandForInteractive,
 		args: argsToSpawn,
 		customEnvVars: customEnvVarsToPass,
-		maxWaitSeconds: config.maestroPMaxWaitSeconds,
+		maxWaitSeconds: config.cldexPMaxWaitSeconds,
 		acceptWorkspaceTrust,
 	});
 
-	logger.debug('Spawning Claude Code in interactive mode (maestro-p)', LOG_CONTEXT, {
+	logger.debug('Spawning Claude Code in interactive mode (cldex-p)', LOG_CONTEXT, {
 		sessionId: config.sessionId,
-		maestroPBin: resolvedMaestroPBinPath,
+		cldexPBin: resolvedCldexPBinPath,
 		claudeRealBin: claudeCommandForInteractive,
 		configDirKey: resolvedConfigDirKey,
 	});

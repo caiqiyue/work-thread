@@ -1,7 +1,7 @@
 /**
  * LeaderboardRegistrationModal.tsx
  *
- * Modal for registering to the runmaestro.ai leaderboard.
+ * Modal for registering to the cldex leaderboard.
  * Users provide display name, email (required), and optional social handles.
  * On submission, stats are sent to the API and email confirmation is required.
  */
@@ -45,11 +45,11 @@ import {
 } from '../constants/keyboardMastery';
 import { DEFAULT_SHORTCUTS, TAB_SHORTCUTS, FIXED_SHORTCUTS } from '../constants/shortcuts';
 import { generateId } from '../utils/ids';
-import { buildMaestroUrl } from '../utils/buildMaestroUrl';
+import { buildCldexUrl } from '../utils/buildCldexUrl';
 import { openUrl } from '../utils/openUrl';
 import { logger } from '../utils/logger';
 import { ResizeHandles } from './ui/ResizeHandles';
-import { DiscordIcon } from './ui/MaestroLinks';
+import { DiscordIcon } from './ui/CldexLinks';
 
 // Social media icons as SVG components
 const GithubIcon = ({ className, style }: { className?: string; style?: React.CSSProperties }) => (
@@ -202,7 +202,7 @@ export function LeaderboardRegistrationModal({
 	const badgeLevel = currentBadge?.level || 0;
 	const badgeName = currentBadge?.name || 'No Badge Yet';
 
-	// Calculate keyboard mastery info (aligned with RunMaestro.ai server schema)
+	// Calculate keyboard mastery info (aligned with cldex server schema)
 	// Server expects 1-5, we store 0-4, so add 1 for display friendliness
 	const keyboardMasteryLevel = keyboardMasteryStats.currentLevel + 1;
 	const keyboardMasteryTitle =
@@ -274,7 +274,7 @@ export function LeaderboardRegistrationModal({
 	const pollForAuthToken = useCallback(
 		async (token: string) => {
 			try {
-				const result = await window.maestro.leaderboard.pollAuthStatus(token);
+				const result = await window.cldex.leaderboard.pollAuthStatus(token);
 
 				if (result.status === 'confirmed' && result.authToken) {
 					stopPolling();
@@ -385,7 +385,7 @@ export function LeaderboardRegistrationModal({
 			//
 			// We send local cumulative as both cumulativeTimeMs (for API requirements)
 			// and clientTotalTimeMs (for discrepancy detection).
-			const result = await window.maestro.leaderboard.submit({
+			const result = await window.cldex.leaderboard.submit({
 				email: email.trim(),
 				displayName: displayName.trim(),
 				githubUsername: githubUsername.trim() || undefined,
@@ -403,7 +403,7 @@ export function LeaderboardRegistrationModal({
 				theme: theme.id,
 				clientToken: submitClientToken,
 				authToken: submitAuthToken,
-				// Keyboard mastery data (aligned with RunMaestro.ai server schema)
+				// Keyboard mastery data (aligned with cldex server schema)
 				keyboardMasteryLevel,
 				keyboardMasteryTitle,
 				keyboardCoveragePercent,
@@ -450,7 +450,7 @@ export function LeaderboardRegistrationModal({
 					setSubmitState('submitting');
 					setErrorMessage('');
 					try {
-						const pollResult = await window.maestro.leaderboard.pollAuthStatus(submitClientToken);
+						const pollResult = await window.cldex.leaderboard.pollAuthStatus(submitClientToken);
 						if (
 							pollResult.status === 'confirmed' &&
 							pollResult.authToken &&
@@ -488,7 +488,7 @@ export function LeaderboardRegistrationModal({
 							}
 
 							// Retry submission with recovered token
-							const retryResult = await window.maestro.leaderboard.submit({
+							const retryResult = await window.cldex.leaderboard.submit({
 								email: email.trim(),
 								displayName: displayName.trim(),
 								githubUsername: githubUsername.trim() || undefined,
@@ -506,7 +506,7 @@ export function LeaderboardRegistrationModal({
 								theme: theme.id,
 								clientToken: submitClientToken,
 								authToken: pollResult.authToken,
-								// Keyboard mastery data (aligned with RunMaestro.ai server schema)
+								// Keyboard mastery data (aligned with cldex server schema)
 								keyboardMasteryLevel,
 								keyboardMasteryTitle,
 								keyboardCoveragePercent,
@@ -599,7 +599,7 @@ export function LeaderboardRegistrationModal({
 			}
 
 			// Manual token submission
-			const result = await window.maestro.leaderboard.submit({
+			const result = await window.cldex.leaderboard.submit({
 				email: email.trim(),
 				displayName: displayName.trim(),
 				githubUsername: githubUsername.trim() || undefined,
@@ -617,7 +617,7 @@ export function LeaderboardRegistrationModal({
 				theme: theme.id,
 				clientToken,
 				authToken: manualToken.trim(),
-				// Keyboard mastery data (aligned with RunMaestro.ai server schema)
+				// Keyboard mastery data (aligned with cldex server schema)
 				keyboardMasteryLevel,
 				keyboardMasteryTitle,
 				keyboardCoveragePercent,
@@ -674,7 +674,7 @@ export function LeaderboardRegistrationModal({
 		setErrorMessage('');
 
 		try {
-			const result = await window.maestro.leaderboard.resendConfirmation({
+			const result = await window.cldex.leaderboard.resendConfirmation({
 				email: email.trim(),
 				clientToken,
 			});
@@ -718,7 +718,7 @@ export function LeaderboardRegistrationModal({
 			// flushed yet does not read as drift.
 			await flushLeaderboardOutbox();
 
-			const result = await window.maestro.leaderboard.sync({
+			const result = await window.cldex.leaderboard.sync({
 				email: email.trim(),
 				authToken: existingRegistration.authToken,
 			});
@@ -812,7 +812,7 @@ export function LeaderboardRegistrationModal({
 		try {
 			await flushLeaderboardOutbox();
 
-			const fresh = await window.maestro.leaderboard.sync({
+			const fresh = await window.cldex.leaderboard.sync({
 				email: email.trim(),
 				authToken: existingRegistration.authToken,
 			});
@@ -855,7 +855,7 @@ export function LeaderboardRegistrationModal({
 			setRecoveryAttempted(true);
 			setIsRecovering(true);
 			// Try a single poll to recover the auth token
-			window.maestro.leaderboard
+			window.cldex.leaderboard
 				.pollAuthStatus(existingRegistration.clientToken)
 				.then((result) => {
 					setIsRecovering(false);
@@ -968,13 +968,13 @@ export function LeaderboardRegistrationModal({
 				<div className="p-5 space-y-4 overflow-y-auto flex-1 min-h-0 select-text">
 					{/* Info text */}
 					<p className="text-sm" style={{ color: theme.colors.textDim }}>
-						Join the global Maestro leaderboard at{' '}
+						Join the global Cldex leaderboard at{' '}
 						<button
-							onClick={() => openUrl(buildMaestroUrl('https://runmaestro.ai'))}
+							onClick={() => openUrl(buildCldexUrl('https://github.com/caiqiyue/work-thread'))}
 							className="inline-flex items-center gap-1 hover:underline"
 							style={{ color: theme.colors.accent }}
 						>
-							runmaestro.ai
+							cldex
 							<ExternalLink className="w-3 h-3" />
 						</button>
 						. Your cumulative AutoRun time and achievements will be displayed.
@@ -1025,7 +1025,7 @@ export function LeaderboardRegistrationModal({
 								type="text"
 								value={displayName}
 								onChange={(e) => setDisplayName(e.target.value)}
-								placeholder="ConductorPedram"
+								placeholder="ConductorDeveloper"
 								className="w-full px-3 py-2 text-sm rounded border outline-none focus:ring-1"
 								style={{
 									backgroundColor: theme.colors.bgActivity,
@@ -1049,7 +1049,7 @@ export function LeaderboardRegistrationModal({
 								type="email"
 								value={email}
 								onChange={(e) => setEmail(e.target.value)}
-								placeholder="conductor@maestro.ai"
+								placeholder="conductor@cldex.ai"
 								className="w-full px-3 py-2 text-sm rounded border outline-none focus:ring-1"
 								style={{
 									backgroundColor: theme.colors.bgActivity,
@@ -1398,7 +1398,7 @@ export function LeaderboardRegistrationModal({
 						>
 							<p className="text-xs mb-3" style={{ color: theme.colors.textMain }}>
 								Are you sure you want to remove yourself from the leaderboard? This will request
-								removal of your entry from runmaestro.ai.
+								removal of your entry from cldex.
 							</p>
 							<div className="flex gap-2 justify-end">
 								<button

@@ -94,10 +94,10 @@ describe('PromptLinksPanel', () => {
 		promptLinks.list.mockResolvedValue([ACTIVE, SPENT]);
 		promptLinks.create.mockResolvedValue({
 			link: { ...ACTIVE, id: 'l-new' },
-			url: 'maestro://run/NEWTOKEN',
+			url: 'cldex://run/NEWTOKEN',
 		});
 		promptLinks.revoke.mockResolvedValue({ ...ACTIVE, revokedAt: Date.now() });
-		(window as unknown as { maestro: unknown }).maestro = { promptLinks };
+		(window as unknown as { cldex: unknown }).cldex = { promptLinks };
 		setAgents();
 	});
 
@@ -152,12 +152,12 @@ describe('PromptLinksPanel', () => {
 			open: 'background',
 		});
 		expect((screen.getByTestId('prompt-link-created-url') as HTMLInputElement).value).toBe(
-			'maestro://run/NEWTOKEN'
+			'cldex://run/NEWTOKEN'
 		);
 		expect(screen.getByTestId('prompt-link-created')).toHaveTextContent('cannot be shown again');
 
 		fireEvent.click(screen.getByTestId('prompt-link-copy'));
-		await waitFor(() => expect(clipboardWrite).toHaveBeenCalledWith('maestro://run/NEWTOKEN'));
+		await waitFor(() => expect(clipboardWrite).toHaveBeenCalledWith('cldex://run/NEWTOKEN'));
 		expect(await screen.findByText('Copied')).toBeInTheDocument();
 	});
 
@@ -290,7 +290,7 @@ describe('Prompt Links tile body', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		promptLinks.list.mockResolvedValue([]);
-		(window as unknown as { maestro: unknown }).maestro = { promptLinks };
+		(window as unknown as { cldex: unknown }).cldex = { promptLinks };
 		setAgents();
 	});
 

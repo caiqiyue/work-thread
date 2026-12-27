@@ -137,7 +137,7 @@ class MockResizeObserver {
 // Replace global ResizeObserver with mock
 (global as any).ResizeObserver = MockResizeObserver;
 
-// Mock the maestro API
+// Mock the cldex API
 const mockStats = {
 	getAggregation: vi.fn(),
 	getDelegationTotals: vi.fn(),
@@ -164,14 +164,14 @@ beforeEach(() => {
 	// Pin the Encore flags this file was written against. Cue ships on by
 	// default, which adds a Cue tab and a cueStats fetch these tests do not mock.
 	useSettingsStore.setState((s) => ({
-		encoreFeatures: { ...s.encoreFeatures, usageStats: true, maestroCue: false },
+		encoreFeatures: { ...s.encoreFeatures, usageStats: true, cldexCue: false },
 	}));
-	(window as any).maestro = {
+	(window as any).cldex = {
 		stats: mockStats,
 		dialog: mockDialog,
 		fs: mockFs,
 		// Usage snapshot samplers fired by the dashboard's quota-on-open effect.
-		// Without these the effect throws on `window.maestro.agents` and leaks an
+		// Without these the effect throws on `window.cldex.agents` and leaks an
 		// unhandled rejection.
 		agents: {
 			refreshClaudeUsageSnapshots: vi.fn().mockResolvedValue({ refreshed: 0 }),

@@ -1,7 +1,7 @@
 /**
  * Tests for src/renderer/utils/snoozeTranscriptMirror.ts
  *
- * A snooze can outlive the provider's retention of its transcript, so Maestro
+ * A snooze can outlive the provider's retention of its transcript, so Cldex
  * keeps its own copy for the duration. The property that matters here is
  * SYMMETRY: whatever is mirrored when the snooze starts has to be released when
  * it ends. A copy taken on the way in that nothing releases on the way out is a
@@ -19,9 +19,9 @@ import { createMockAITab } from '../../helpers/mockTab';
 import type { Session, SnoozedTabEntry } from '../../../renderer/types';
 
 const snapshot = () =>
-	window.maestro.agentSessions.snapshotStarredTranscript as ReturnType<typeof vi.fn>;
+	window.cldex.agentSessions.snapshotStarredTranscript as ReturnType<typeof vi.fn>;
 const release = () =>
-	window.maestro.agentSessions.releaseSnoozedTranscript as ReturnType<typeof vi.fn>;
+	window.cldex.agentSessions.releaseSnoozedTranscript as ReturnType<typeof vi.fn>;
 
 function session(): Session {
 	return createMockSession({ projectRoot: '/repo', toolType: 'claude-code' });

@@ -15,7 +15,7 @@ const createMockConfig = (overrides: Partial<SshRemoteConfig> = {}): SshRemoteCo
 });
 
 describe('useSshRemotes', () => {
-	const originalMaestro = { ...window.maestro };
+	const originalCldex = { ...window.cldex };
 
 	const mockSshRemote = {
 		getConfigs: vi.fn(),
@@ -40,14 +40,14 @@ describe('useSshRemotes', () => {
 			result: { success: true, remoteInfo: { hostname: 'test-host' } },
 		});
 
-		window.maestro = {
-			...originalMaestro,
-			sshRemote: mockSshRemote as typeof window.maestro.sshRemote,
+		window.cldex = {
+			...originalCldex,
+			sshRemote: mockSshRemote as typeof window.cldex.sshRemote,
 		};
 	});
 
 	afterEach(() => {
-		window.maestro = originalMaestro;
+		window.cldex = originalCldex;
 	});
 
 	describe('initial loading', () => {

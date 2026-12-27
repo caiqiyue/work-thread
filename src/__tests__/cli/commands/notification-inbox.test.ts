@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { notificationInbox } from '../../../cli/commands/notification-inbox';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
-vi.mock('../../../cli/services/maestro-client', () => ({ withMaestroClient: vi.fn() }));
+import { withCldexClient } from '../../../cli/services/cldex-client';
+vi.mock('../../../cli/services/cldex-client', () => ({ withCldexClient: vi.fn() }));
 
 describe('notification inbox CLI', () => {
 	const sendCommand = vi.fn();
@@ -10,7 +10,7 @@ describe('notification inbox CLI', () => {
 		vi.spyOn(console, 'log').mockImplementation(() => {});
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
-		vi.mocked(withMaestroClient).mockImplementation((action) => action({ sendCommand } as never));
+		vi.mocked(withCldexClient).mockImplementation((action) => action({ sendCommand } as never));
 	});
 	afterEach(() => vi.restoreAllMocks());
 	it('requests the desktop history and prints its verified snapshot as JSON', async () => {

@@ -194,22 +194,22 @@ describe('group-chat-storage', () => {
 
 		it('round-trips Claude token-source fields in moderatorConfig', async () => {
 			const chat = await createGroupChat('Token Source Test', 'claude-code', {
-				enableMaestroP: true,
-				maestroPMode: 'interactive',
-				maestroPPath: '/x',
+				enableCldexP: true,
+				cldexPMode: 'interactive',
+				cldexPPath: '/x',
 			});
 
 			// Present on the returned object
-			expect(chat.moderatorConfig?.enableMaestroP).toBe(true);
-			expect(chat.moderatorConfig?.maestroPMode).toBe('interactive');
-			expect(chat.moderatorConfig?.maestroPPath).toBe('/x');
+			expect(chat.moderatorConfig?.enableCldexP).toBe(true);
+			expect(chat.moderatorConfig?.cldexPMode).toBe('interactive');
+			expect(chat.moderatorConfig?.cldexPPath).toBe('/x');
 
 			// Survives a reload from disk (no field stripping in the storage layer)
 			const loaded = await loadGroupChat(chat.id);
 			expect(loaded).not.toBeNull();
-			expect(loaded!.moderatorConfig?.enableMaestroP).toBe(true);
-			expect(loaded!.moderatorConfig?.maestroPMode).toBe('interactive');
-			expect(loaded!.moderatorConfig?.maestroPPath).toBe('/x');
+			expect(loaded!.moderatorConfig?.enableCldexP).toBe(true);
+			expect(loaded!.moderatorConfig?.cldexPMode).toBe('interactive');
+			expect(loaded!.moderatorConfig?.cldexPPath).toBe('/x');
 
 			// Clean up
 			await deleteGroupChat(chat.id);
@@ -242,7 +242,7 @@ describe('group-chat-storage', () => {
 			await deleteGroupChat(created.id);
 		});
 
-		// MAESTRO-170/171: metadata without the paths crashed every reader.
+		// CLDEX-170/171: metadata without the paths crashed every reader.
 		it('derives the paths when metadata lacks them', async () => {
 			const created = await createGroupChat('No Paths', 'claude-code');
 			const { logPath: _logPath, imagesDir: _imagesDir, ...rest } = created;

@@ -1,7 +1,7 @@
 /**
  * Preload API for settings and persistence
  *
- * Provides the window.maestro.settings, sessions, and groups namespaces for:
+ * Provides the window.cldex.settings, sessions, and groups namespaces for:
  * - Application settings persistence
  * - Session list persistence
  * - Group list persistence
@@ -29,7 +29,7 @@ export function createSettingsApi() {
 		/** Add to the hands-on time counter on disk; resolves to the new total. */
 		addTotalActiveTimeMs: (deltaMs: number): Promise<number> =>
 			ipcRenderer.invoke('settings:addTotalActiveTimeMs', deltaMs),
-		/** Listen for external settings file changes (e.g., from maestro-cli) */
+		/** Listen for external settings file changes (e.g., from cldex-cli) */
 		onExternalChange: (handler: () => void) => {
 			const wrappedHandler = () => handler();
 			ipcRenderer.on('settings:externalChange', wrappedHandler);

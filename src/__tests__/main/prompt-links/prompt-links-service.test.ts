@@ -24,8 +24,8 @@ vi.mock('../../../main/utils/safe-send', () => ({
 }));
 
 vi.mock('../../../main/utils/new-ai-tab-request', () => ({
-	NEW_AI_TAB_TIMEOUT_ERROR: 'Maestro desktop did not answer in time',
-	NEW_AI_TAB_NO_WINDOW_ERROR: 'Maestro desktop window is not available',
+	NEW_AI_TAB_TIMEOUT_ERROR: 'Cldex desktop did not answer in time',
+	NEW_AI_TAB_NO_WINDOW_ERROR: 'Cldex desktop window is not available',
 	requestNewAITabWithPrompt: requestNewTab,
 }));
 
@@ -41,7 +41,7 @@ import {
 	PromptLinkStore,
 	setPromptLinkStoreForTests,
 } from '../../../main/prompt-links/prompt-link-store';
-import { parseMaestroDeepLink } from '../../../shared/deep-link-urls';
+import { parseCldexDeepLink } from '../../../shared/deep-link-urls';
 
 let dir: string;
 const win = {
@@ -53,7 +53,7 @@ const win = {
 const getMainWindow = () => win as unknown as Electron.BrowserWindow;
 
 function tokenOf(url: string): string {
-	return parseMaestroDeepLink(url)?.token ?? '';
+	return parseCldexDeepLink(url)?.token ?? '';
 }
 
 function lastToast(): Record<string, unknown> {
@@ -128,7 +128,7 @@ describe('firePromptLink', () => {
 		expect(requestNewTab).toHaveBeenCalledTimes(1);
 	});
 
-	it('brings Maestro forward for a foreground link', async () => {
+	it('brings Cldex forward for a foreground link', async () => {
 		const { url } = await createPromptLink({
 			agentId: 'agent-1',
 			prompt: 'p',
@@ -179,7 +179,7 @@ describe('firePromptLink', () => {
 		const { url } = await createPromptLink({ agentId: 'agent-1', prompt: 'p' });
 		requestNewTab.mockResolvedValue({
 			success: false,
-			error: 'Maestro desktop did not answer in time',
+			error: 'Cldex desktop did not answer in time',
 		});
 		const result = await firePromptLink(tokenOf(url), getMainWindow);
 		expect(result).toMatchObject({ ok: true, uncertain: true });

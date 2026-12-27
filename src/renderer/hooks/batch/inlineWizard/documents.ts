@@ -14,7 +14,7 @@ export async function hasExistingDocuments(autoRunFolderPath: string | null): Pr
 	if (!autoRunFolderPath) return false;
 
 	try {
-		const result = await window.maestro.autorun.listDocs(autoRunFolderPath);
+		const result = await window.cldex.autorun.listDocs(autoRunFolderPath);
 		return result.success && result.files && result.files.length > 0;
 	} catch {
 		return false;
@@ -25,7 +25,7 @@ export async function listExistingDocuments(
 	autoRunFolderPath: string
 ): Promise<ExistingDocument[]> {
 	try {
-		const result = await window.maestro.autorun.listDocs(autoRunFolderPath);
+		const result = await window.cldex.autorun.listDocs(autoRunFolderPath);
 		if (result.success && result.files) {
 			return result.files.map((name: string) => ({
 				name,
@@ -52,7 +52,7 @@ export async function loadDocumentContents(
 
 	for (const doc of docs) {
 		try {
-			const result = await window.maestro.autorun.readDoc(autoRunFolderPath, doc.name);
+			const result = await window.cldex.autorun.readDoc(autoRunFolderPath, doc.name);
 			if (result.success && result.content !== null && result.content !== undefined) {
 				docsWithContent.push({
 					...doc,
@@ -83,7 +83,7 @@ export async function fetchHistoryFilePath(
 	if (!sessionId || sessionSshRemoteConfig?.enabled) return undefined;
 
 	try {
-		const fetchedPath = await window.maestro.history.getFilePath(sessionId);
+		const fetchedPath = await window.cldex.history.getFilePath(sessionId);
 		return fetchedPath ?? undefined;
 	} catch {
 		logger.debug('Could not fetch history file path', '[InlineWizard]', { sessionId });

@@ -12,7 +12,7 @@ Not documented in detail below but present in `constants/`: `cueYamlDefaults.ts`
 
 ## Services Overview
 
-The services directory provides a clean API layer between React components and the Electron main process via IPC. Services wrap `window.maestro.*` calls exposed by the preload bridge.
+The services directory provides a clean API layer between React components and the Electron main process via IPC. Services wrap `window.cldex.*` calls exposed by the preload bridge.
 
 ### Architecture
 
@@ -23,7 +23,7 @@ React Components
  renderer/services/  <--- createIpcMethod() pattern
       |
       v
- window.maestro.*   (preload bridge)
+ window.cldex.*   (preload bridge)
       |
       v
  main process IPC handlers
@@ -54,7 +54,7 @@ Two overloaded option interfaces enforce mutual exclusivity:
 - `invalidate(key)` / `invalidatePrefix(prefix)` / `clear()` - Cache invalidation
 - Exported as singleton `ipcCache`
 
-**Adoption**: Only `git.ts` and `process.ts` use `createIpcMethod`. The wizard services, contextGroomer, contextSummarizer, speckit, and openspec all make direct `window.maestro.*` calls with their own try/catch patterns.
+**Adoption**: Only `git.ts` and `process.ts` use `createIpcMethod`. The wizard services, contextGroomer, contextSummarizer, speckit, and openspec all make direct `window.cldex.*` calls with their own try/catch patterns.
 
 ---
 
@@ -78,7 +78,7 @@ Exported as `gitService` object (not a class).
 
 ### process.ts (~120 lines)
 
-Process management service. Wraps `window.maestro.process.*` calls.
+Process management service. Wraps `window.cldex.process.*` calls.
 
 Methods using `createIpcMethod` with `rethrow: true`:
 
@@ -208,7 +208,7 @@ Turns a plain-English request into one shell command line, shows it, and runs it
 
 **State** lives in `stores/aiCommandStore.ts`, keyed per AI tab (`${sessionId}:${tabId}`), never on the session model: nothing here survives a restart, and a proposal the user never answered must not come back days later attached to a stale working directory. Each attempt carries a `requestId`, because the model round trip cannot be cancelled once dispatched - a reply that lands after a dismissal (or after a second request replaced the first) is dropped rather than resurrecting a card the user closed.
 
-**The model call** is `aiCommand:suggest` in the main process (`ipc/handlers/aiCommand.ts`), which builds the prompt with `shared/aiCommand.ts` and runs it through `groomContext` with `readOnlyMode` AND `disableTools`. Both flags matter: with tools available, a task-shaped request ("clean up the build output") makes the model try to DO the work instead of naming the command. The prompt itself is `src/prompts/ai-command.md`, editable in Settings -> Maestro Prompts like any other core prompt.
+**The model call** is `aiCommand:suggest` in the main process (`ipc/handlers/aiCommand.ts`), which builds the prompt with `shared/aiCommand.ts` and runs it through `groomContext` with `readOnlyMode` AND `disableTools`. Both flags matter: with tools available, a task-shaped request ("clean up the build output") makes the model try to DO the work instead of naming the command. The prompt itself is `src/prompts/ai-command.md`, editable in Settings -> Cldex Prompts like any other core prompt.
 
 **The handler never executes anything.** The accepted command goes back through the ordinary command-mode path, so a suggested command and a typed one run in the same directory, on the same SSH remote, through the same code.
 
@@ -254,11 +254,11 @@ Module-level functions, not a hook: the queue drain runs outside React. The send
 
 **Only agents are targets - a group is not.** `resolveMentionedTargetSessionIds()` (`hooks/input/useAgentMentionCompletion.ts`) skips group suggestions outright, and `buildKnownMentionNameSet()` leaves group names out of the chip set for the same reason. A group is picker shorthand: accepting the row inserts `memberMentionValue` (every member's own `@name`), so the sent text names agents and nothing else. Resolving a group here TOO is how an agent that merely shared a name with a group had its message fanned out to the whole group - suggestions are built groups-first, so the group won that name every time. It also matters for `suppressLocal`: a message leading with a token that resolves to nothing must not suppress the local send, or it is addressed to nobody at all. A group name that survives into the sent text stays plain text, like any other unrecognized `@word`.
 
-**Stop cancels consults - it is an agent-level action, not a tab one.** A mention fans one turn out across several processes: the agent's own tab plus one ephemeral `cross-agent-*` process per target, none of which carry the agent's process id. `useInterruptHandler` therefore calls `window.maestro.crossAgent.cancel(sessionId)` before it signals anything else (non-critical - a failure there must not block the interrupt). Cancellation is addressed by SOURCE AGENT, never by request id: the renderer only learns a request id once `crossAgent.send` resolves, so a Stop pressed inside that window would miss a consult main is already spawning. Main holds the authoritative registry (`cancelCrossAgentRequestsForSource` in `main/cross-agent/cross-agent-router.ts`), which is registered BEFORE the target's binary is resolved and re-checked around the spawn, so a Stop landing in either race still lands. A cancelled consult settles exactly like a timeout - process killed, partial flushed - but stamped `canceled` rather than `error`, because the user stopping a consult is not the target failing to answer. `crossAgentTerminationNote()` is the one place that wording is chosen, so the bubble and the history entry cannot disagree.
+**Stop cancels consults - it is an agent-level action, not a tab one.** A mention fans one turn out across several processes: the agent's own tab plus one ephemeral `cross-agent-*` process per target, none of which carry the agent's process id. `useInterruptHandler` therefore calls `window.cldex.crossAgent.cancel(sessionId)` before it signals anything else (non-critical - a failure there must not block the interrupt). Cancellation is addressed by SOURCE AGENT, never by request id: the renderer only learns a request id once `crossAgent.send` resolves, so a Stop pressed inside that window would miss a consult main is already spawning. Main holds the authoritative registry (`cancelCrossAgentRequestsForSource` in `main/cross-agent/cross-agent-router.ts`), which is registered BEFORE the target's binary is resolved and re-checked around the spawn, so a Stop landing in either race still lands. A cancelled consult settles exactly like a timeout - process killed, partial flushed - but stamped `canceled` rather than `error`, because the user stopping a consult is not the target failing to answer. `crossAgentTerminationNote()` is the one place that wording is chosen, so the bubble and the history entry cannot disagree.
 
 ### crossAgentAsk.ts - an agent asking another agent
 
-The CLI's face of the same consult (`maestro-cli ask`). One export:
+The CLI's face of the same consult (`cldex-cli ask`). One export:
 
 - `runCrossAgentAsk({ targetSessionId, question, fromSessionId?, withContext? })` - consult the target and resolve with its answer.
 
@@ -272,7 +272,7 @@ Three rules it encodes:
 - **Fresh context by default.** No transcript is forwarded unless the caller passes `--with-context`; `buildCrossAgentPrompt` swaps to a header that does not announce a transcript that is not there, or the target goes hunting for context that was never sent.
 - **It resolves on every outcome, including a missing target.** The caller is a CLI process reporting to an agent, and a rejection there reads as a broken command rather than "that agent could not answer". A partial answer is kept alongside the failure reason for the same reason: a consult that said something before it died still said something.
 
-`onComplete` fires exactly once, which is why `completedRequests` in `useCrossAgentDispatch` remembers the COMPLETION rather than just the request id. `crossAgent.send` resolves on a round trip to main, and "target agent not found" is emitted before it does - with a bare id set the late `.then()` returned having never delivered, and `maestro-cli ask` sat there until its own timeout for a consult that failed instantly.
+`onComplete` fires exactly once, which is why `completedRequests` in `useCrossAgentDispatch` remembers the COMPLETION rather than just the request id. `crossAgent.send` resolves on a round trip to main, and "target agent not found" is emitted before it does - with a bare id set the late `.then()` returned having never delivered, and `cldex-cli ask` sat there until its own timeout for a consult that failed instantly.
 
 The wire path is `cross_agent_ask` (WS) -> `handleCrossAgentAsk` -> the `consultAgent` callback -> `remote:crossAgentAsk` -> here. The main-side wait is the CALLER's timeout, not the dispatch path's 3s delivery receipt: here we are waiting for an answer, not for the renderer to accept a prompt.
 
@@ -283,7 +283,7 @@ Everything that asks an agent a question without a user typing it - the CLI's `d
 - `buildQueuedMessageItem({ session, tab, text, images?, planMentions?, designPickPageText? })` - the `QueuedItem` a message becomes, exactly as the composer builds it. Pass `designPickPageText` (from `expandDesignPicks().pageText`) when `text` has Design Mode chips expanded into it: it is stamped on the item and kept out of `@mention` planning.
 - `enqueuePromptForTab({ sessionId, tabId, text, images?, planMentions? })` - resolve both from the store and append to the tail of `session.executionQueue`. Returns the item, or `null` when the agent is gone or has no AI tab.
 
-**Queue it, do not spawn it.** The queue solves the timing problem for free: `useQueueProcessing` drains an idle agent on its next render and a busy one when its turn finishes, so no caller re-implements "is the agent free?", and nothing has to reach for the spawn config. It also re-resolves the target at DRAIN time through `resolveQueuedItemTarget`, which is what makes this safe to call in the same tick as the store write that created the tab. The alternative - dispatching the `maestro:remoteCommand` event - reads a render-time `sessionsRef`, so a prompt fired before React re-rendered finds a stale session and is dropped.
+**Queue it, do not spawn it.** The queue solves the timing problem for free: `useQueueProcessing` drains an idle agent on its next render and a busy one when its turn finishes, so no caller re-implements "is the agent free?", and nothing has to reach for the spawn config. It also re-resolves the target at DRAIN time through `resolveQueuedItemTarget`, which is what makes this safe to call in the same tick as the store write that created the tab. The alternative - dispatching the `cldex:remoteCommand` event - reads a render-time `sessionsRef`, so a prompt fired before React re-rendered finds a stale session and is dropped.
 
 Three fields are easy to omit and each has a visible cost. `tabName` is the label a queued item falls back to once its tab is closed. `readOnlyMode` is what lets the item bypass the parallel-execution guard. `turnSettings` (from `captureQueuedTurnSettings`) freezes the model and effort at queue time, so a queue that drains after the user switches models still runs - and is labeled - with what was selected when it was queued. The `@mention` flags are STAMPED here and fired by `agentStore.processQueuedItem` at drain time, per the contract above; this module plans, it never consults. `planMentions: false` skips the planning for text that is not the user's own words (a Design Mode pick carries the page's text and HTML): the drain fires only an item that carries the flag, so such an item can never consult another agent.
 
@@ -291,7 +291,7 @@ Module-level functions, not a hook: the callers are a 15s sweep timer and an IPC
 
 ### draftMessages.ts - the unsent drafts across agents
 
-The Draft Messages review (Cmd+K -> "Send All Draft Messages") and `maestro-cli drafts` both call this module.
+The Draft Messages review (Cmd+K -> "Send All Draft Messages") and `cldex-cli drafts` both call this module.
 
 - `collectDraftMessages(sessions, sessionId?)` - every sendable draft, agent order then tab order, as `DraftMessageSummary` (`src/shared/draftCommands.ts`).
 - `sendDraftMessages(tabIds, sessionId?)` / `deleteDraftMessages(tabIds, sessionId?)` - act on the named tabs, read from the live store at call time; tabs with no sendable draft come back in `missing`.
@@ -315,7 +315,7 @@ Everything goes through `queuedPrompt.ts` rather than a spawn, for the tick-safe
 
 ### snoozeActions.ts - the four single-snooze operations, with their side effects
 
-Parking a tab is never just the store write, and each verb drags a fixed sequence behind it that is invisible when it goes wrong until months later. Three callers share this: the Snooze dialog (`AppUtilityModals`), the Snoozed Tabs list, and `maestro-cli snooze`.
+Parking a tab is never just the store write, and each verb drags a fixed sequence behind it that is invisible when it goes wrong until months later. Three callers share this: the Snooze dialog (`AppUtilityModals`), the Snoozed Tabs list, and `cldex-cli snooze`.
 
 - `snoozeTabWithMirror(tabId, wakeAt, content?, { sessionId?, showUnreadOnly?, announce? })` - park a tab or tiled group.
 - `wakeSnoozeNow(sessionId, snoozeId)` - bring one back ahead of its time.
@@ -329,7 +329,7 @@ Parking a tab is never just the store write, and each verb drags a fixed sequenc
 
 **`sessionId` is optional and defaults to the active agent**, which is what every click path means - the user is parking the tab in front of them. A scripted snooze names its own agent, because "active" is whatever the human happens to be looking at. That is why `tabStore.snoozeTab` grew the parameter and why it now writes by id rather than through `updateActiveSession`.
 
-**`announce` suppresses the NOTICE, never the work.** `--background` on `maestro-cli snooze` lands here. The parked tab leaving the strip is the verb itself rather than placement, so there is no quieter form of it to ask for; what the flag buys is not flashing "Snoozed until ..." at a human who is looking at a different agent.
+**`announce` suppresses the NOTICE, never the work.** `--background` on `cldex-cli snooze` lands here. The parked tab leaving the strip is the verb itself rather than placement, so there is no quieter form of it to ask for; what the flag buys is not flashing "Snoozed until ..." at a human who is looking at a different agent.
 
 `runRemoteSnoozeCommand` is deliberately synchronous and answers rather than throws for every outcome, including an id that names nothing: the caller is a CLI process reporting to a human, where a thrown error reads as a broken command instead of "no such snooze". It also snapshots the entry before a wake or dismiss, since the entry is gone by the time the reply is built.
 
@@ -353,7 +353,7 @@ Fire it AFTER the content is in the store, or the transcript scrolls to a bottom
 
 One confirmation, one delete, behind every surface that offers to remove the file you are looking at: the File Preview toolbar's trash button and the command palette's `File: Delete` entry.
 
-**Key export:** `requestFileDeletion({ path, sshRemoteId?, sessionId? })` - opens the shared `confirm` modal (destructive, titled "Delete File") and, only on confirm, runs `window.maestro.fs.delete` - the same IPC the Files panel context menu uses, so SSH remotes are honored. `sessionId` defaults to the active session, which is what both surfaces are scoped to.
+**Key export:** `requestFileDeletion({ path, sshRemoteId?, sessionId? })` - opens the shared `confirm` modal (destructive, titled "Delete File") and, only on confirm, runs `window.cldex.fs.delete` - the same IPC the Files panel context menu uses, so SSH remotes are honored. `sessionId` defaults to the active session, which is what both surfaces are scoped to.
 
 After a successful delete it force-closes every file preview tab in that session pointing at the path, then calls `requestFileTreeRefresh(sessionId)` (`src/renderer/utils/fileTreeRefresh.ts`) so the Files panel drops the entry without waiting for its next auto-refresh. The close deliberately skips the unsaved-changes prompt `handleCloseFileTab` puts up: the file is gone, so keeping the tab would leave the user editing a buffer that can no longer be saved back. A failed delete leaves the tab alone and reports through a red toast.
 
@@ -370,7 +370,7 @@ One picker, one landing, one "nothing to edit" message, behind both surfaces tha
 Four rules the two surfaces must not disagree on:
 
 - **Everything is read from the stores at call time**, never from a render snapshot. The pencil on a queued row reads live props, so a stale snapshot is the one way this can claim nothing is queued while a card sits on screen.
-- **Only `type === 'command'` items are skipped** (they carry no editable prompt text). Nothing else is filtered out: the queue the user sees is not filtered by tab membership, so a filter here could only reject an item Maestro is actively displaying.
+- **Only `type === 'command'` items are skipped** (they carry no editable prompt text). Nothing else is filtered out: the queue the user sees is not filtered by tab membership, so a filter here could only reject an item Cldex is actively displaying.
 - **A missing tab RANKS, it does not filter.** Items whose tab still exists are preferred, but falling back to the full list keeps a closed tab from turning into "nothing is queued".
 - **Say WHICH empty it is.** `Nothing queued to edit` and `Only commands are queued` are different states, and the second one renders on a screen that is visibly showing queued cards.
 
@@ -409,7 +409,7 @@ One thing the service cannot do for you: a caller rendered UNDER a full-window m
 
 ### unreadFilters.ts - the two "show unread only" filters
 
-Maestro has two independent unread filters: `uiStore.showUnreadAgentsOnly` narrows the Left Bar to agents with unread activity, `uiStore.showUnreadOnly` narrows the tab bar to unread/draft tabs. Each is useful alone, but sweeping a busy fleet means turning both on.
+Cldex has two independent unread filters: `uiStore.showUnreadAgentsOnly` narrows the Left Bar to agents with unread activity, `uiStore.showUnreadOnly` narrows the tab bar to unread/draft tabs. Each is useful alone, but sweeping a busy fleet means turning both on.
 
 **Key exports:**
 
@@ -441,11 +441,11 @@ Manages merging multiple conversation contexts across agents.
 
 1. Collect and format source contexts
 2. Calculate original token count
-3. Call `window.maestro.context.groomContext()` with grooming prompt
+3. Call `window.cldex.context.groomContext()` with grooming prompt
 4. Parse groomed output via `parseGroomedOutput` (from contextExtractor utils)
 5. Report token savings
 
-**Cancelling:** `cancelGrooming()` calls `window.maestro.context.cancelGrooming()`, the same call `cancelSummarization()` makes. The grooming turn runs in the main process, so that is the only place a cancel can reach it: main kills the process and the waiting `groomContext()` call rejects. It is sent only while this service has a call out (`isGroomingActive()`), because the main-side cancel stops every grooming turn in the app.
+**Cancelling:** `cancelGrooming()` calls `window.cldex.context.cancelGrooming()`, the same call `cancelSummarization()` makes. The grooming turn runs in the main process, so that is the only place a cancel can reach it: main kills the process and the waiting `groomContext()` call rejects. It is sent only while this service has a call out (`isGroomingActive()`), because the main-side cancel stops every grooming turn in the app.
 
 Shared utilities imported from `renderer/utils/contextExtractor`:
 
@@ -454,7 +454,7 @@ Shared utilities imported from `renderer/utils/contextExtractor`:
 - `estimateTokenCount` - Estimates tokens from a ContextSource
 - `calculateTotalTokens` - Sums token counts across sources
 
-Does NOT use `createIpcMethod`; uses direct `window.maestro.context.*` calls.
+Does NOT use `createIpcMethod`; uses direct `window.cldex.context.*` calls.
 
 ---
 
@@ -474,7 +474,7 @@ Manages compacting a single conversation context to reduce context window usage.
 
 - `summarizeContext(request, sourceLogs, onProgress)` - Main entry. Chunks large contexts automatically.
 - `canSummarize(contextUsage, logs?)` - Triple-fallback eligibility check (context %, token estimate, log count)
-- `cancelSummarization()` - Calls `window.maestro.context.cancelGrooming()`
+- `cancelSummarization()` - Calls `window.cldex.context.cancelGrooming()`
 - `formatCompactedTabName(originalName)` - Generates "Name Compacted YYYY-MM-DD"
 
 **Chunked summarization:**
@@ -531,7 +531,7 @@ Manages AI conversations during inline wizard mode. Each message spawns a new ag
 **Process management:**
 
 - 20-minute inactivity timeout (resets on any output)
-- Registers `onData`, `onExit`, `onThinkingChunk`, `onToolExecution` listeners directly on `window.maestro.process`
+- Registers `onData`, `onExit`, `onThinkingChunk`, `onToolExecution` listeners directly on `window.cldex.process`
 - Does NOT use `processService` wrapper
 
 ---
@@ -549,7 +549,7 @@ Generates Auto Run documents from wizard conversation results. The largest servi
   4. Routes both chokidar file-change events and a periodic disk poll through a shared `createPlaybookDocumentEmitter` so each doc surfaces to the UI exactly once (the poll backstops the macOS fsevents cold-start window where add events go missing)
   5. Falls back to parsing document markers from output if neither watcher nor poll caught the file
   6. Creates a playbook configuration for generated documents
-- `createPlaybookDocumentEmitter(options)` - Factory returning a `PlaybookDocumentEmitter` that owns the dedup set across watcher + poll inputs. Exposes `tryEmitFile`, `pollAndEmit`, `getEmittedDocuments`, `hasEmitted`. Built as a factory (not a class) so tests can mock `window.maestro.fs` / `window.maestro.autorun` without subclassing.
+- `createPlaybookDocumentEmitter(options)` - Factory returning a `PlaybookDocumentEmitter` that owns the dedup set across watcher + poll inputs. Exposes `tryEmitFile`, `pollAndEmit`, `getEmittedDocuments`, `hasEmitted`. Built as a factory (not a class) so tests can mock `window.cldex.fs` / `window.cldex.autorun` without subclassing.
 - `generateDocumentPrompt(config, subfolder?)` - Builds prompt from mode-specific templates
 - `parseGeneratedDocuments(output)` - Extracts `---BEGIN DOCUMENT---` / `---END DOCUMENT---` blocks with FILENAME, UPDATE, and CONTENT fields
 - `splitIntoPhases(content)` - Fallback splitter when agent produces single large document
@@ -566,7 +566,7 @@ Generates Auto Run documents from wizard conversation results. The largest servi
 
 ### speckit.ts (~57 lines)
 
-SpecKit slash command service. Wraps `window.maestro.speckit.*`:
+SpecKit slash command service. Wraps `window.cldex.speckit.*`:
 
 - `getSpeckitCommands()` - Get all spec-kit commands
 - `getSpeckitMetadata()` - Get version and refresh date
@@ -578,7 +578,7 @@ Uses manual try/catch (does not use `createIpcMethod`).
 
 ### openspec.ts (~57 lines)
 
-OpenSpec slash command service. Wraps `window.maestro.openspec.*`:
+OpenSpec slash command service. Wraps `window.cldex.openspec.*`:
 
 - `getOpenSpecCommands()` - Get all OpenSpec commands
 - `getOpenSpecMetadata()` - Get version and refresh date
@@ -766,9 +766,9 @@ Gamification system tracking cumulative AutoRun time with conductor-themed achie
 | 5     | Principal Guest Conductor | 1 week        |
 | 6     | Chief Conductor           | 30 days       |
 | 7     | Music Director            | 3 months      |
-| 8     | Maestro Emeritus          | 6 months      |
-| 9     | World Maestro             | 1 year        |
-| 10    | Grand Maestro             | 5 years       |
+| 8     | Cldex Emeritus            | 6 months      |
+| 9     | World Cldex               | 1 year        |
+| 10    | Grand Cldex               | 5 years       |
 | 11    | Titan of the Baton        | 10 years      |
 
 Each badge includes name, description, a historical example conductor with Wikipedia link, and flavor text.
@@ -791,13 +791,13 @@ Keyboard shortcut mastery progression system.
 
 **5 levels:**
 
-| Level     | Name             | Threshold |
-| --------- | ---------------- | --------- |
-| beginner  | Beginner         | 0%        |
-| student   | Student          | 25%       |
-| performer | Performer        | 50%       |
-| virtuoso  | Virtuoso         | 75%       |
-| maestro   | Keyboard Maestro | 100%      |
+| Level     | Name           | Threshold |
+| --------- | -------------- | --------- |
+| beginner  | Beginner       | 0%        |
+| student   | Student        | 25%       |
+| performer | Performer      | 50%       |
+| virtuoso  | Virtuoso       | 75%       |
+| cldex     | Keyboard Cldex | 100%      |
 
 **Helper functions:**
 
@@ -822,13 +822,13 @@ Defines `CuePattern` interface and the `CUE_PATTERNS` array - preset Cue YAML te
 
 **Services using `createIpcMethod`:** `git.ts` (7 calls), `process.ts` (5 calls)
 
-**Services with direct `window.maestro.*` calls:**
+**Services with direct `window.cldex.*` calls:**
 
-- `contextGroomer.ts` - 2 calls to `window.maestro.context.*`
-- `contextSummarizer.ts` - 4 calls to `window.maestro.context.*`
-- `inlineWizardConversation.ts` - 8 calls to `window.maestro.process.*` and `window.maestro.agents.*`
-- `inlineWizardDocumentGeneration.ts` - 15+ calls across `window.maestro.process.*`, `window.maestro.autorun.*`, `window.maestro.agents.*`, `window.maestro.fs.*`
-- `speckit.ts` - 3 calls to `window.maestro.speckit.*`
-- `openspec.ts` - 3 calls to `window.maestro.openspec.*`
+- `contextGroomer.ts` - 2 calls to `window.cldex.context.*`
+- `contextSummarizer.ts` - 4 calls to `window.cldex.context.*`
+- `inlineWizardConversation.ts` - 8 calls to `window.cldex.process.*` and `window.cldex.agents.*`
+- `inlineWizardDocumentGeneration.ts` - 15+ calls across `window.cldex.process.*`, `window.cldex.autorun.*`, `window.cldex.agents.*`, `window.cldex.fs.*`
+- `speckit.ts` - 3 calls to `window.cldex.speckit.*`
+- `openspec.ts` - 3 calls to `window.cldex.openspec.*`
 
 The wizard services and context services bypass both `createIpcMethod` and `processService`, calling the preload bridge directly. They manage their own error handling, event listeners, timeouts, and cleanup.

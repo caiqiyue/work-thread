@@ -9,7 +9,7 @@ export interface HistoryStats {
 	sessionCount: number;
 	autoCount: number;
 	userCount: number;
-	/** Total CUE entries; only rendered when provided and > 0 (gated by the Maestro Cue encore feature) */
+	/** Total CUE entries; only rendered when provided and > 0 (gated by the Cldex Cue encore feature) */
 	cueCount?: number;
 	/** Total AGENT entries (messages proxied in from another agent); only rendered when provided and > 0 */
 	agentEntryCount?: number;

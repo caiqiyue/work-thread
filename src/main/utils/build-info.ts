@@ -1,5 +1,5 @@
 // Resolve the git commit hash the running app was built from, for the main
-// process (and, through the CLI WebSocket bridge, `maestro-cli version`).
+// process (and, through the CLI WebSocket bridge, `cldex-cli version`).
 //
 // The renderer gets its hash from a compile-time `__COMMIT_HASH__` define
 // (vite.config.mts). Main is plain-tsc compiled with no bundler define, so it

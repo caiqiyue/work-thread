@@ -151,7 +151,7 @@ export function requestTabAutoName(options: RequestTabAutoNameOptions): void {
 		const liveTab = findTab(sessionId, tabId);
 		if (!liveTab) return;
 		if (!canApply(liveTab)) {
-			window.maestro.logger.log('info', 'Tab naming skipped (tab already named)', 'TabNaming', {
+			window.cldex.logger.log('info', 'Tab naming skipped (tab already named)', 'TabNaming', {
 				tabId,
 				sessionId,
 				label,
@@ -163,7 +163,7 @@ export function requestTabAutoName(options: RequestTabAutoNameOptions): void {
 		}
 		const name = `${prefix}${generatedName}`;
 		updateAiTab(sessionId, tabId, (t) => ({ ...t, name, isGeneratingName: false }));
-		window.maestro.logger.log('info', `Tab named (${how}): "${name}"`, 'TabNaming', {
+		window.cldex.logger.log('info', `Tab named (${how}): "${name}"`, 'TabNaming', {
 			tabId,
 			sessionId,
 			label,
@@ -178,7 +178,7 @@ export function requestTabAutoName(options: RequestTabAutoNameOptions): void {
 	}
 
 	setGeneratingName(sessionId, tabId, true);
-	window.maestro.logger.log('info', 'Tab naming started', 'TabNaming', {
+	window.cldex.logger.log('info', 'Tab naming started', 'TabNaming', {
 		tabId,
 		sessionId,
 		label,
@@ -186,7 +186,7 @@ export function requestTabAutoName(options: RequestTabAutoNameOptions): void {
 		promptLength: prompt.length,
 	});
 
-	window.maestro.tabNaming
+	window.cldex.tabNaming
 		.generateTabName({
 			userMessage: prompt,
 			agentType: session.toolType,
@@ -202,7 +202,7 @@ export function requestTabAutoName(options: RequestTabAutoNameOptions): void {
 		.then((generatedName) => {
 			if (!generatedName) {
 				setGeneratingName(sessionId, tabId, false);
-				window.maestro.logger.log('warn', 'Tab naming returned null', 'TabNaming', {
+				window.cldex.logger.log('warn', 'Tab naming returned null', 'TabNaming', {
 					tabId,
 					sessionId,
 					label,
@@ -213,7 +213,7 @@ export function requestTabAutoName(options: RequestTabAutoNameOptions): void {
 		})
 		.catch((error) => {
 			setGeneratingName(sessionId, tabId, false);
-			window.maestro.logger.log('error', 'Tab naming failed', 'TabNaming', {
+			window.cldex.logger.log('error', 'Tab naming failed', 'TabNaming', {
 				tabId,
 				sessionId,
 				label,
@@ -225,7 +225,7 @@ export function requestTabAutoName(options: RequestTabAutoNameOptions): void {
 /**
  * Name an AI tab from a message that is about to run in it, whatever produced
  * that message: the composer, a queue drain, or a remote dispatch
- * (`maestro-cli dispatch`, `send --live`, `dispatch --new-tab`, a web client).
+ * (`cldex-cli dispatch`, `send --live`, `dispatch --new-tab`, a web client).
  *
  * Naming used to be wired into the composer alone, so a tab whose messages
  * only ever arrived from outside it kept `name === null` forever - there is

@@ -10,9 +10,9 @@
  * It lives in `shared/` for the same reason `sshOptions.ts` does. A remote that
  * tests green and then connects with a different option set is the exact bug the
  * shared resolver was written to end, and a CLI that assembled its own probe
- * would reintroduce it one level up: `maestro-cli test-ssh-remote` would be
+ * would reintroduce it one level up: `cldex-cli test-ssh-remote` would be
  * reporting on a command nobody ever runs. `SshRemoteManager` and the CLI verb
- * both call these, so a change to how Maestro dials a host reaches both at once.
+ * both call these, so a change to how Cldex dials a host reaches both at once.
  *
  * `pathUtils` is the only import beyond `sshOptions`, so this module stays safe
  * for the esbuild CLI bundle, which cannot link native modules.

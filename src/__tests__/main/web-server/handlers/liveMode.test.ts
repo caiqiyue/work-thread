@@ -1,6 +1,6 @@
 /**
  * @file liveMode.test.ts
- * @description Tests for the live_* WebSocket handlers behind `maestro-cli live`.
+ * @description Tests for the live_* WebSocket handlers behind `cldex-cli live`.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -237,9 +237,9 @@ describe('live_* WebSocket handlers', () => {
 
 	describe('live_tunnel_config', () => {
 		const SUMMARY = {
-			hostname: 'maestro.example.com',
+			hostname: 'cldex.example.com',
 			kind: 'name' as const,
-			name: 'maestro',
+			name: 'cldex',
 			service: 'http://127.0.0.1:8080',
 		};
 
@@ -266,11 +266,11 @@ describe('live_* WebSocket handlers', () => {
 			await handleLiveTunnelConfigSet(ctx, CLI, {
 				type: 'live_tunnel_config_set',
 				requestId: 'r1',
-				config: { hostname: 'maestro.example.com', tunnel: 'maestro' },
+				config: { hostname: 'cldex.example.com', tunnel: 'cldex' },
 			} as never);
 
 			expect(setNamedTunnel).toHaveBeenCalledWith(
-				{ hostname: 'maestro.example.com', tunnel: 'maestro' },
+				{ hostname: 'cldex.example.com', tunnel: 'cldex' },
 				{},
 				undefined,
 				deps.machineLocalStore
@@ -299,7 +299,7 @@ describe('live_* WebSocket handlers', () => {
 
 	describe('live_stable_link', () => {
 		const SUMMARY = {
-			url: 'https://runmaestro.ai/r/slug#tok',
+			url: 'https://cldex.invalid/r/slug#tok',
 			slug: 'slug',
 			blocker: null,
 			lastPublish: null,

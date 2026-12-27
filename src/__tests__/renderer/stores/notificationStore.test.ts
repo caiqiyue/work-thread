@@ -62,9 +62,9 @@ beforeEach(() => {
 		},
 	});
 
-	// Mock window.maestro
+	// Mock window.cldex
 	(globalThis as any).window = {
-		maestro: {
+		cldex: {
 			logger: { toast: mockLoggerToast },
 			notification: { speak: mockSpeak, show: mockShow },
 		},
@@ -236,10 +236,10 @@ describe('notificationStore', () => {
 
 	describe('setIdleNotification', () => {
 		it('enables idle notification with command', () => {
-			useNotificationStore.getState().setIdleNotification(true, 'say Maestro is idle');
+			useNotificationStore.getState().setIdleNotification(true, 'say Cldex is idle');
 			const { config } = useNotificationStore.getState();
 			expect(config.idleNotificationEnabled).toBe(true);
-			expect(config.idleNotificationCommand).toBe('say Maestro is idle');
+			expect(config.idleNotificationCommand).toBe('say Cldex is idle');
 		});
 
 		it('disables idle notification', () => {
@@ -421,7 +421,7 @@ describe('notificationStore', () => {
 		});
 
 		describe('logging', () => {
-			it('logs toast via window.maestro.logger.toast', () => {
+			it('logs toast via window.cldex.logger.toast', () => {
 				notifyToast({
 					type: 'success',
 					title: 'Done',
@@ -486,7 +486,7 @@ describe('notificationStore', () => {
 		});
 
 		describe('audio feedback', () => {
-			it('calls speak when enabled with command, content, and Maestro context vars', () => {
+			it('calls speak when enabled with command, content, and Cldex context vars', () => {
 				useNotificationStore.getState().setAudioFeedback(true, 'say');
 				notifyToast({
 					type: 'success',
@@ -497,7 +497,7 @@ describe('notificationStore', () => {
 					group: 'Backend',
 				});
 				// The agent/tab/group/task context rides along so custom commands can
-				// reference it via MAESTRO_NOTIFY_* env vars.
+				// reference it via CLDEX_NOTIFY_* env vars.
 				expect(mockSpeak).toHaveBeenCalledWith('Hello world', 'say', {
 					agent: 'refactor-auth',
 					tab: 'main',
@@ -919,23 +919,23 @@ describe('notificationStore', () => {
 	// ==========================================================================
 
 	describe('error resilience', () => {
-		it('notifyToast works when window.maestro is undefined', () => {
+		it('notifyToast works when window.cldex is undefined', () => {
 			(globalThis as any).window = {};
 			const id = notifyToast({ type: 'info', title: 'Test', message: 'msg' });
 			expect(id).toBeDefined();
 			expect(useNotificationStore.getState().toasts).toHaveLength(1);
 		});
 
-		it('notifyToast works when window.maestro.logger is undefined', () => {
-			(globalThis as any).window = { maestro: {} };
+		it('notifyToast works when window.cldex.logger is undefined', () => {
+			(globalThis as any).window = { cldex: {} };
 			const id = notifyToast({ type: 'info', title: 'Test', message: 'msg' });
 			expect(id).toBeDefined();
 			expect(useNotificationStore.getState().toasts).toHaveLength(1);
 		});
 
-		it('notifyToast works when window.maestro.notification is undefined', () => {
+		it('notifyToast works when window.cldex.notification is undefined', () => {
 			(globalThis as any).window = {
-				maestro: { logger: { toast: mockLoggerToast } },
+				cldex: { logger: { toast: mockLoggerToast } },
 			};
 			useNotificationStore.getState().setAudioFeedback(true, 'say');
 			const id = notifyToast({ type: 'info', title: 'Test', message: 'Speak me' });

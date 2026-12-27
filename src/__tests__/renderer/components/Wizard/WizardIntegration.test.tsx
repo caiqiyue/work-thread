@@ -21,7 +21,7 @@ import {
 	type WizardStep,
 	type SerializableWizardState,
 } from '../../../../renderer/components/Wizard/WizardContext';
-import { MaestroWizard } from '../../../../renderer/components/Wizard/MaestroWizard';
+import { CldexWizard } from '../../../../renderer/components/Wizard/CldexWizard';
 import { WizardResumeModal } from '../../../../renderer/components/Wizard/WizardResumeModal';
 import { LayerStackProvider } from '../../../../renderer/contexts/LayerStackContext';
 import type { AgentConfig } from '../../../../renderer/types';
@@ -208,7 +208,7 @@ vi.mock('../../../../renderer/components/Wizard/services/phaseGenerator', () => 
 		}),
 		saveDocuments: vi.fn().mockResolvedValue({
 			success: true,
-			paths: ['/test/path/.maestro/playbooks/Phase-01-Initial-Setup.md'],
+			paths: ['/test/path/.cldex/playbooks/Phase-01-Initial-Setup.md'],
 		}),
 		isGenerationInProgress: vi.fn().mockReturnValue(false),
 		abort: vi.fn(),
@@ -239,12 +239,12 @@ const mockAgents: AgentConfig[] = [
 	},
 ];
 
-// Mock window.maestro API
-const mockMaestro = {
+// Mock window.cldex API
+const mockCldex = {
 	agents: {
 		detect: vi.fn(),
 		get: vi.fn(),
-		getMaestroPDetectedPath: vi.fn().mockResolvedValue(null),
+		getCldexPDetectedPath: vi.fn().mockResolvedValue(null),
 		// The conversation screen's planner model picker reads these.
 		getModels: vi.fn().mockResolvedValue([]),
 		getConfigOptions: vi.fn().mockResolvedValue([]),
@@ -294,16 +294,16 @@ const renderWithProviders = (ui: React.ReactElement) => {
 
 describe('Wizard Integration Tests', () => {
 	beforeEach(() => {
-		// Setup window.maestro mock
-		(window as any).maestro = mockMaestro;
+		// Setup window.cldex mock
+		(window as any).cldex = mockCldex;
 
 		// Setup default mock responses
-		mockMaestro.agents.detect.mockResolvedValue(mockAgents);
-		mockMaestro.agents.get.mockResolvedValue(mockAgents[0]);
-		mockMaestro.git.isRepo.mockResolvedValue(true);
-		mockMaestro.settings.get.mockResolvedValue(undefined);
-		mockMaestro.settings.set.mockResolvedValue(undefined);
-		mockMaestro.dialog.selectFolder.mockResolvedValue('/test/project/path');
+		mockCldex.agents.detect.mockResolvedValue(mockAgents);
+		mockCldex.agents.get.mockResolvedValue(mockAgents[0]);
+		mockCldex.git.isRepo.mockResolvedValue(true);
+		mockCldex.settings.get.mockResolvedValue(undefined);
+		mockCldex.settings.set.mockResolvedValue(undefined);
+		mockCldex.dialog.selectFolder.mockResolvedValue('/test/project/path');
 
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
@@ -324,13 +324,13 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
 
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 				expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
 			});
 		});
@@ -356,7 +356,7 @@ describe('Wizard Integration Tests', () => {
 						<button data-testid="manual-continue" onClick={handleContinue}>
 							Continue
 						</button>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 						<div data-testid="current-step">{state.currentStep}</div>
 					</>
 				);
@@ -365,7 +365,7 @@ describe('Wizard Integration Tests', () => {
 			renderWithProviders(<TestWrapper />);
 
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Trigger manual continue
@@ -415,7 +415,7 @@ describe('Wizard Integration Tests', () => {
 						<button onClick={() => goToStep('phase-review')} data-testid="go-step-4">
 							Step 4
 						</button>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -464,7 +464,7 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen, goToStep, setSelectedAgent]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
@@ -507,7 +507,7 @@ describe('Wizard Integration Tests', () => {
 							Close
 						</button>
 						<div data-testid="wizard-open">{state.isOpen ? 'open' : 'closed'}</div>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -518,7 +518,7 @@ describe('Wizard Integration Tests', () => {
 			fireEvent.click(screen.getByTestId('open-wizard'));
 
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Click close button in wizard modal
@@ -546,7 +546,7 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen, goToStep, setSelectedAgent]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
@@ -581,7 +581,7 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen, goToStep, setSelectedAgent]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
@@ -631,7 +631,7 @@ describe('Wizard Integration Tests', () => {
 							Open at Step 2
 						</button>
 						<div data-testid="wizard-open">{state.isOpen ? 'open' : 'closed'}</div>
-						{state.isOpen && <MaestroWizard theme={mockTheme} onWizardAbandon={onWizardAbandon} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} onWizardAbandon={onWizardAbandon} />}
 					</>
 				);
 			}
@@ -662,7 +662,7 @@ describe('Wizard Integration Tests', () => {
 			});
 
 			// Verify state was saved
-			expect(mockMaestro.settings.set).toHaveBeenCalledWith(
+			expect(mockCldex.settings.set).toHaveBeenCalledWith(
 				'wizardResumeState',
 				expect.objectContaining({
 					currentStep: 'directory-selection',
@@ -692,7 +692,7 @@ describe('Wizard Integration Tests', () => {
 						<button onClick={() => nextStep()} data-testid="next-step">
 							Next
 						</button>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 						<div data-testid="current-step">{state.currentStep}</div>
 					</>
 				);
@@ -701,7 +701,7 @@ describe('Wizard Integration Tests', () => {
 			renderWithProviders(<TestWrapper />);
 
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Navigate to step 2
@@ -713,7 +713,7 @@ describe('Wizard Integration Tests', () => {
 
 			// State should be auto-saved when past step 1
 			await waitFor(() => {
-				expect(mockMaestro.settings.set).toHaveBeenCalledWith(
+				expect(mockCldex.settings.set).toHaveBeenCalledWith(
 					'wizardResumeState',
 					expect.objectContaining({
 						currentStep: 'directory-selection',
@@ -740,8 +740,8 @@ describe('Wizard Integration Tests', () => {
 				wantsTour: true,
 			};
 
-			mockMaestro.git.isRepo.mockResolvedValue(true);
-			mockMaestro.agents.detect.mockResolvedValue(mockAgents);
+			mockCldex.git.isRepo.mockResolvedValue(true);
+			mockCldex.agents.detect.mockResolvedValue(mockAgents);
 
 			const onResume = vi.fn();
 			const onStartFresh = vi.fn();
@@ -788,8 +788,8 @@ describe('Wizard Integration Tests', () => {
 				wantsTour: true,
 			};
 
-			mockMaestro.git.isRepo.mockResolvedValue(true);
-			mockMaestro.agents.detect.mockResolvedValue(mockAgents);
+			mockCldex.git.isRepo.mockResolvedValue(true);
+			mockCldex.agents.detect.mockResolvedValue(mockAgents);
 
 			const onResume = vi.fn();
 			const onStartFresh = vi.fn();
@@ -836,8 +836,8 @@ describe('Wizard Integration Tests', () => {
 				wantsTour: true,
 			};
 
-			mockMaestro.git.isRepo.mockResolvedValue(true);
-			mockMaestro.agents.detect.mockResolvedValue(mockAgents);
+			mockCldex.git.isRepo.mockResolvedValue(true);
+			mockCldex.agents.detect.mockResolvedValue(mockAgents);
 
 			const onResume = vi.fn();
 			const onStartFresh = vi.fn();
@@ -875,8 +875,8 @@ describe('Wizard Integration Tests', () => {
 			};
 
 			// Simulate directory not existing
-			mockMaestro.git.isRepo.mockRejectedValue(new Error('Directory not found'));
-			mockMaestro.agents.detect.mockResolvedValue(mockAgents);
+			mockCldex.git.isRepo.mockRejectedValue(new Error('Directory not found'));
+			mockCldex.agents.detect.mockResolvedValue(mockAgents);
 
 			const onResume = vi.fn();
 			const onStartFresh = vi.fn();
@@ -918,8 +918,8 @@ describe('Wizard Integration Tests', () => {
 			};
 
 			// Only return agents that don't include the saved agent
-			mockMaestro.agents.detect.mockResolvedValue([mockAgents[0]]);
-			mockMaestro.git.isRepo.mockResolvedValue(true);
+			mockCldex.agents.detect.mockResolvedValue([mockAgents[0]]);
+			mockCldex.git.isRepo.mockResolvedValue(true);
 
 			const onResume = vi.fn();
 			const onStartFresh = vi.fn();
@@ -960,14 +960,14 @@ describe('Wizard Integration Tests', () => {
 				}, [openWizard, state.isOpen]);
 
 				return state.isOpen ? (
-					<MaestroWizard theme={mockTheme} onWizardStart={onWizardStart} />
+					<CldexWizard theme={mockTheme} onWizardStart={onWizardStart} />
 				) : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
 
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Analytics callback should be called for fresh start
@@ -990,7 +990,7 @@ describe('Wizard Integration Tests', () => {
 				}, [openWizard, state.isOpen, goToStep, setSelectedAgent]);
 
 				return state.isOpen ? (
-					<MaestroWizard theme={mockTheme} onWizardResume={onWizardResume} />
+					<CldexWizard theme={mockTheme} onWizardResume={onWizardResume} />
 				) : null;
 			}
 
@@ -1019,7 +1019,7 @@ describe('Wizard Integration Tests', () => {
 				}, [openWizard, state.isOpen, goToStep, setSelectedAgent]);
 
 				return state.isOpen ? (
-					<MaestroWizard theme={mockTheme} onWizardAbandon={onWizardAbandon} />
+					<CldexWizard theme={mockTheme} onWizardAbandon={onWizardAbandon} />
 				) : null;
 			}
 
@@ -1063,7 +1063,7 @@ describe('Wizard Integration Tests', () => {
 				return (
 					<>
 						<div data-testid="current-step">{state.currentStep}</div>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -1101,7 +1101,7 @@ describe('Wizard Integration Tests', () => {
 							Back
 						</button>
 						<div data-testid="current-step">{state.currentStep}</div>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -1152,7 +1152,7 @@ describe('Wizard Integration Tests', () => {
 						<button onClick={() => nextStep()} data-testid="next">
 							Next
 						</button>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -1160,7 +1160,7 @@ describe('Wizard Integration Tests', () => {
 			renderWithProviders(<TestWrapper />);
 
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Content should have wizard-content class
@@ -1178,7 +1178,7 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
@@ -1212,7 +1212,7 @@ describe('Wizard Integration Tests', () => {
 							Next
 						</button>
 						<div data-testid="current-step">{state.currentStep}</div>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -1241,7 +1241,7 @@ describe('Wizard Integration Tests', () => {
 				return (
 					<>
 						<div data-testid="can-proceed">{canProceed ? 'yes' : 'no'}</div>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -1295,7 +1295,7 @@ describe('Wizard Integration Tests', () => {
 				]);
 
 				return state.isOpen ? (
-					<MaestroWizard theme={mockTheme} onLaunchSession={onLaunchSession} />
+					<CldexWizard theme={mockTheme} onLaunchSession={onLaunchSession} />
 				) : null;
 			}
 
@@ -1343,7 +1343,7 @@ describe('Wizard Integration Tests', () => {
 				return (
 					<>
 						<div data-testid="wants-tour">{state.wantsTour ? 'yes' : 'no'}</div>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -1392,7 +1392,7 @@ describe('Wizard Integration Tests', () => {
 						<div data-testid="step">{state.currentStep}</div>
 						<div data-testid="agent">{state.selectedAgent || 'none'}</div>
 						<div data-testid="is-open">{state.isOpen ? 'yes' : 'no'}</div>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -1421,7 +1421,7 @@ describe('Wizard Integration Tests', () => {
 
 	describe('Error Boundaries', () => {
 		it('should not crash when agents.detect fails', async () => {
-			mockMaestro.agents.detect.mockRejectedValue(new Error('Detection failed'));
+			mockCldex.agents.detect.mockRejectedValue(new Error('Detection failed'));
 
 			function TestWrapper() {
 				const { openWizard, state } = useWizard();
@@ -1432,7 +1432,7 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			// Should not throw
@@ -1442,7 +1442,7 @@ describe('Wizard Integration Tests', () => {
 
 			// Wizard should still open
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 		});
 	});
@@ -1466,7 +1466,7 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen, setSelectedAgent, setSessionSshRemoteConfig, goToStep]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
@@ -1486,13 +1486,13 @@ describe('Wizard Integration Tests', () => {
 
 			// Verify git.isRepo was called with sshRemoteId
 			await waitFor(() => {
-				expect(mockMaestro.git.isRepo).toHaveBeenCalledWith('/home/user/project', 'my-ssh-remote');
+				expect(mockCldex.git.isRepo).toHaveBeenCalledWith('/home/user/project', 'my-ssh-remote');
 			});
 		});
 
 		it('should show SSH remote hint and hide browse button for remote sessions', async () => {
 			// Mock SSH remote config lookup
-			mockMaestro.sshRemote.getConfigs.mockResolvedValue({
+			mockCldex.sshRemote.getConfigs.mockResolvedValue({
 				success: true,
 				configs: [{ id: 'my-ssh-remote', name: 'Test Server', host: 'test.example.com' }],
 			});
@@ -1513,7 +1513,7 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen, setSelectedAgent, setSessionSshRemoteConfig, goToStep]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
@@ -1539,13 +1539,13 @@ describe('Wizard Integration Tests', () => {
 
 		it('should show directory not found error when remote path does not exist', async () => {
 			// Mock SSH remote config lookup
-			mockMaestro.sshRemote.getConfigs.mockResolvedValue({
+			mockCldex.sshRemote.getConfigs.mockResolvedValue({
 				success: true,
 				configs: [{ id: 'my-ssh-remote', name: 'Test Server', host: 'test.example.com' }],
 			});
 
 			// Mock fs.readDir to throw an error (directory doesn't exist)
-			mockMaestro.fs.readDir.mockRejectedValue(new Error('No such file or directory'));
+			mockCldex.fs.readDir.mockRejectedValue(new Error('No such file or directory'));
 
 			function TestWrapper() {
 				const { openWizard, state, setSelectedAgent, setSessionSshRemoteConfig, goToStep } =
@@ -1563,7 +1563,7 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen, setSelectedAgent, setSessionSshRemoteConfig, goToStep]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
@@ -1592,7 +1592,7 @@ describe('Wizard Integration Tests', () => {
 			expect(screen.queryByText('Regular Directory')).not.toBeInTheDocument();
 
 			// Reset mock for subsequent tests
-			mockMaestro.fs.readDir.mockResolvedValue([]);
+			mockCldex.fs.readDir.mockResolvedValue([]);
 		});
 
 		it('should pass sshRemoteId to autorun.listDocs when checking for existing docs', async () => {
@@ -1612,7 +1612,7 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen, setSelectedAgent, setSessionSshRemoteConfig, goToStep]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
@@ -1632,8 +1632,8 @@ describe('Wizard Integration Tests', () => {
 
 			// Verify autorun.listDocs was called with sshRemoteId
 			await waitFor(() => {
-				expect(mockMaestro.autorun.listDocs).toHaveBeenCalledWith(
-					'/home/user/project/.maestro/playbooks',
+				expect(mockCldex.autorun.listDocs).toHaveBeenCalledWith(
+					'/home/user/project/.cldex/playbooks',
 					'my-ssh-remote'
 				);
 			});
@@ -1641,8 +1641,8 @@ describe('Wizard Integration Tests', () => {
 
 		it('should pass sshRemoteId to agents.detect when SSH remote is configured', async () => {
 			// Reset the mock to track calls
-			mockMaestro.agents.detect.mockClear();
-			mockMaestro.agents.detect.mockResolvedValue(mockAgents);
+			mockCldex.agents.detect.mockClear();
+			mockCldex.agents.detect.mockResolvedValue(mockAgents);
 
 			function TestWrapper() {
 				const { openWizard, state, setSessionSshRemoteConfig } = useWizard();
@@ -1658,30 +1658,30 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen, setSessionSshRemoteConfig]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
 
 			// Wait for wizard to be open at agent selection screen
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Wait for agent detection to complete
 			await waitFor(() => {
 				// Agent detection should be called with the SSH remote ID
-				expect(mockMaestro.agents.detect).toHaveBeenCalledWith('my-ssh-remote');
+				expect(mockCldex.agents.detect).toHaveBeenCalledWith('my-ssh-remote');
 			});
 		});
 
 		it('should re-detect agents when SSH remote is selected from dropdown', async () => {
 			// Reset the mock to track calls
-			mockMaestro.agents.detect.mockClear();
-			mockMaestro.agents.detect.mockResolvedValue(mockAgents);
+			mockCldex.agents.detect.mockClear();
+			mockCldex.agents.detect.mockResolvedValue(mockAgents);
 
 			// Mock SSH remotes available for selection
-			mockMaestro.sshRemote.getConfigs.mockResolvedValue({
+			mockCldex.sshRemote.getConfigs.mockResolvedValue({
 				success: true,
 				configs: [
 					{ id: 'remote-1', name: 'Remote Server 1', host: 'server1.example.com' },
@@ -1698,19 +1698,19 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
 
 			// Wait for wizard to be open at agent selection screen
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Initial detection should be called without SSH remote ID
 			await waitFor(() => {
-				expect(mockMaestro.agents.detect).toHaveBeenCalledWith(undefined);
+				expect(mockCldex.agents.detect).toHaveBeenCalledWith(undefined);
 			});
 
 			// Wait for SSH remotes dropdown to appear
@@ -1724,14 +1724,14 @@ describe('Wizard Integration Tests', () => {
 
 			// Detection should be called again with the SSH remote ID
 			await waitFor(() => {
-				expect(mockMaestro.agents.detect).toHaveBeenCalledWith('remote-1');
+				expect(mockCldex.agents.detect).toHaveBeenCalledWith('remote-1');
 			});
 		});
 
 		it('should detect agents without sshRemoteId when SSH remote is not configured', async () => {
 			// Reset the mock to track calls
-			mockMaestro.agents.detect.mockClear();
-			mockMaestro.agents.detect.mockResolvedValue(mockAgents);
+			mockCldex.agents.detect.mockClear();
+			mockCldex.agents.detect.mockResolvedValue(mockAgents);
 
 			function TestWrapper() {
 				const { openWizard, state } = useWizard();
@@ -1743,29 +1743,29 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
 
 			// Wait for wizard to be open at agent selection screen
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Wait for agent detection to complete
 			await waitFor(() => {
 				// Agent detection should be called without SSH remote ID (undefined)
-				expect(mockMaestro.agents.detect).toHaveBeenCalledWith(undefined);
+				expect(mockCldex.agents.detect).toHaveBeenCalledWith(undefined);
 			});
 		});
 
 		it('should show connection error message when SSH remote is unreachable', async () => {
 			// Reset the mock to track calls
-			mockMaestro.agents.detect.mockClear();
+			mockCldex.agents.detect.mockClear();
 
 			// Mock SSH remotes available for selection
-			mockMaestro.sshRemote.getConfigs.mockResolvedValue({
+			mockCldex.sshRemote.getConfigs.mockResolvedValue({
 				success: true,
 				configs: [
 					{ id: 'unreachable-remote', name: 'Unreachable Server', host: 'unreachable.example.com' },
@@ -1773,7 +1773,7 @@ describe('Wizard Integration Tests', () => {
 			});
 
 			// Mock agents.detect to return agents with connection errors
-			mockMaestro.agents.detect.mockImplementation((sshRemoteId?: string) => {
+			mockCldex.agents.detect.mockImplementation((sshRemoteId?: string) => {
 				if (sshRemoteId === 'unreachable-remote') {
 					// Return all agents as unavailable with error
 					return Promise.resolve([
@@ -1805,14 +1805,14 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
 
 			// Wait for wizard to be open at agent selection screen
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Wait for SSH remotes dropdown to appear
@@ -1839,10 +1839,10 @@ describe('Wizard Integration Tests', () => {
 			vi.useRealTimers();
 
 			// Reset the mock to track calls
-			mockMaestro.agents.detect.mockClear();
+			mockCldex.agents.detect.mockClear();
 
 			// Mock SSH remotes available for selection
-			mockMaestro.sshRemote.getConfigs.mockResolvedValue({
+			mockCldex.sshRemote.getConfigs.mockResolvedValue({
 				success: true,
 				configs: [
 					{ id: 'unreachable-remote', name: 'Unreachable Server', host: 'unreachable.example.com' },
@@ -1850,7 +1850,7 @@ describe('Wizard Integration Tests', () => {
 			});
 
 			// Mock agents.detect to return errors for remote, success for local
-			mockMaestro.agents.detect.mockImplementation((sshRemoteId?: string) => {
+			mockCldex.agents.detect.mockImplementation((sshRemoteId?: string) => {
 				if (sshRemoteId === 'unreachable-remote') {
 					return Promise.resolve([
 						{
@@ -1890,7 +1890,7 @@ describe('Wizard Integration Tests', () => {
 						>
 							Switch to Local
 						</button>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -1899,7 +1899,7 @@ describe('Wizard Integration Tests', () => {
 
 			// Wait for wizard to be open at agent selection screen
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Wait for SSH remotes dropdown to appear
@@ -1923,7 +1923,7 @@ describe('Wizard Integration Tests', () => {
 			});
 
 			// Get the call count before switching back
-			const callCountBeforeSwitch = mockMaestro.agents.detect.mock.calls.length;
+			const callCountBeforeSwitch = mockCldex.agents.detect.mock.calls.length;
 
 			// Use the programmatic button to switch back to local (bypasses JSDOM select limitations)
 			await act(async () => {
@@ -1938,16 +1938,14 @@ describe('Wizard Integration Tests', () => {
 			// Verify detect was called again (for local this time)
 			await waitFor(
 				() => {
-					expect(mockMaestro.agents.detect.mock.calls.length).toBeGreaterThan(
-						callCountBeforeSwitch
-					);
+					expect(mockCldex.agents.detect.mock.calls.length).toBeGreaterThan(callCountBeforeSwitch);
 				},
 				{ timeout: 3000 }
 			);
 
 			// Verify the last call was with undefined (local)
 			const lastCall =
-				mockMaestro.agents.detect.mock.calls[mockMaestro.agents.detect.mock.calls.length - 1];
+				mockCldex.agents.detect.mock.calls[mockCldex.agents.detect.mock.calls.length - 1];
 			expect(lastCall[0]).toBeUndefined();
 
 			// The mock is set up to return successful agents for local execution (sshRemoteId === undefined)
@@ -1967,11 +1965,11 @@ describe('Wizard Integration Tests', () => {
 
 		it('should persist SSH remote selection when navigating between wizard steps', async () => {
 			// Reset the mock to track calls
-			mockMaestro.agents.detect.mockClear();
-			mockMaestro.agents.detect.mockResolvedValue(mockAgents);
+			mockCldex.agents.detect.mockClear();
+			mockCldex.agents.detect.mockResolvedValue(mockAgents);
 
 			// Mock SSH remotes available for selection
-			mockMaestro.sshRemote.getConfigs.mockResolvedValue({
+			mockCldex.sshRemote.getConfigs.mockResolvedValue({
 				success: true,
 				configs: [{ id: 'test-remote', name: 'Test Server', host: 'test.example.com' }],
 			});
@@ -2008,7 +2006,7 @@ describe('Wizard Integration Tests', () => {
 						<button onClick={() => previousStep()} data-testid="prev-step">
 							Previous Step
 						</button>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -2017,7 +2015,7 @@ describe('Wizard Integration Tests', () => {
 
 			// Wait for wizard to be open at agent selection screen
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Wait for SSH remotes dropdown to appear
@@ -2073,7 +2071,7 @@ describe('Wizard Integration Tests', () => {
 
 		it('should NOT re-detect agents when selecting different provider tiles', async () => {
 			// Reset the mock to track calls
-			mockMaestro.agents.detect.mockClear();
+			mockCldex.agents.detect.mockClear();
 
 			// Mock multiple available agents
 			const multipleAgents = [
@@ -2099,10 +2097,10 @@ describe('Wizard Integration Tests', () => {
 					capabilities: {},
 				},
 			];
-			mockMaestro.agents.detect.mockResolvedValue(multipleAgents);
+			mockCldex.agents.detect.mockResolvedValue(multipleAgents);
 
 			// No SSH remotes for this test
-			mockMaestro.sshRemote.getConfigs.mockResolvedValue({
+			mockCldex.sshRemote.getConfigs.mockResolvedValue({
 				success: true,
 				configs: [],
 			});
@@ -2116,19 +2114,19 @@ describe('Wizard Integration Tests', () => {
 					}
 				}, [openWizard, state.isOpen]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
 
 			// Wait for wizard to be open at agent selection screen
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Wait for initial agent detection to complete
 			await waitFor(() => {
-				expect(mockMaestro.agents.detect).toHaveBeenCalledTimes(1);
+				expect(mockCldex.agents.detect).toHaveBeenCalledTimes(1);
 			});
 
 			// Wait for agent tiles to be visible
@@ -2138,7 +2136,7 @@ describe('Wizard Integration Tests', () => {
 			});
 
 			// Record the call count after initial detection
-			const initialCallCount = mockMaestro.agents.detect.mock.calls.length;
+			const initialCallCount = mockCldex.agents.detect.mock.calls.length;
 
 			// Click on a different agent tile (Codex)
 			const codexTile = screen.getByRole('button', { name: /codex/i });
@@ -2158,7 +2156,7 @@ describe('Wizard Integration Tests', () => {
 			});
 
 			// Detection should NOT have been called again
-			expect(mockMaestro.agents.detect.mock.calls.length).toBe(initialCallCount);
+			expect(mockCldex.agents.detect.mock.calls.length).toBe(initialCallCount);
 		});
 	});
 });

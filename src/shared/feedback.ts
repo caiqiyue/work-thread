@@ -2,7 +2,7 @@
  * Shared contract for in-app feedback (GitHub issues filed via `gh`).
  *
  * Three callers speak it: the desktop Feedback modal (over IPC), the preload
- * bridge, and `maestro-cli feedback` (over the WS bridge). The limits live here
+ * bridge, and `cldex-cli feedback` (over the WS bridge). The limits live here
  * so the CLI refuses exactly what the modal refuses, instead of letting the
  * main process reject a payload the caller already spent an upload on.
  */
@@ -131,7 +131,7 @@ export interface FeedbackSubmissionPayload {
 	attachments?: FeedbackAttachmentPayload[];
 }
 
-/** What the conversational modal and `maestro-cli feedback submit` file. */
+/** What the conversational modal and `cldex-cli feedback submit` file. */
 export interface FeedbackConversationSubmitPayload {
 	category: FeedbackCategory;
 	summary: string;

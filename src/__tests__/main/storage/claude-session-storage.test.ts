@@ -101,7 +101,7 @@ vi.mock('../../../main/utils/sentry', () => ({
 // Listing routes through the shared session-info parse cache, which resolves
 // its directory off `app.getPath` at construction time.
 vi.mock('electron', () => ({
-	app: { getPath: vi.fn().mockReturnValue('/tmp/maestro-test-userdata') },
+	app: { getPath: vi.fn().mockReturnValue('/tmp/cldex-test-userdata') },
 }));
 
 describe('ClaudeSessionStorage', () => {
@@ -706,7 +706,7 @@ describe('ClaudeSessionStorage', () => {
 		});
 	});
 
-	// MAESTRO-YH: transcripts under ~/.claude/projects belong to the Claude CLI.
+	// CLDEX-YH: transcripts under ~/.claude/projects belong to the Claude CLI.
 	// A tree we can't read (restrictive umask, another user's home) paged one
 	// Sentry event per file per listing. Environmental, so it must stay local.
 	describe('unreadable transcripts are not reported to Sentry', () => {

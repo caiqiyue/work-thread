@@ -1,7 +1,7 @@
 /**
  * @file useAppRemoteEventListeners.configPatch.test.ts
- * @description Covers the `maestro:remoteUpdateSessionConfig` branch, which
- * applies `maestro-cli update-agent` patches to a session. Scoped to the
+ * @description Covers the `cldex:remoteUpdateSessionConfig` branch, which
+ * applies `cldex-cli update-agent` patches to a session. Scoped to the
  * context-window provenance rules from finding AD1: the allowlist has to carry
  * `contextWindowSource`, and clearing the window has to clear its provenance.
  */
@@ -54,7 +54,7 @@ async function applyPatch(
 
 	await act(async () => {
 		window.dispatchEvent(
-			new CustomEvent('maestro:remoteUpdateSessionConfig', {
+			new CustomEvent('cldex:remoteUpdateSessionConfig', {
 				detail: { sessionId: session.id, configPatch, responseChannel: RESPONSE_CHANNEL },
 			})
 		);
@@ -69,11 +69,11 @@ async function applyPatch(
 }
 
 beforeEach(() => {
-	vi.mocked(window.maestro.sessions.setMany).mockResolvedValue(undefined as never);
+	vi.mocked(window.cldex.sessions.setMany).mockResolvedValue(undefined as never);
 	// Not part of the shared preload mock in setup.ts, so stub it here rather
 	// than widening the global surface for one branch.
 	(
-		window.maestro.process as unknown as Record<string, unknown>
+		window.cldex.process as unknown as Record<string, unknown>
 	).sendRemoteUpdateSessionConfigResponse = vi.fn();
 });
 

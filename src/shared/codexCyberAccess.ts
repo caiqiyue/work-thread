@@ -2,7 +2,7 @@
  * Codex "Cyber access program" (Daybreak) support.
  *
  * Codex accepts `--cyber-access-program <standard|daybreak_blue|daybreak_red>`
- * on `codex`, `codex exec` and `codex exec resume`, per turn. Maestro stores the
+ * on `codex`, `codex exec` and `codex exec resume`, per turn. Cldex stores the
  * choice as a typed agent field (`Session.cyberAccessProgram`) instead of a
  * string in Custom Arguments, so it can be shown, validated against the model,
  * and set from the CLI. Unset omits the flag, so Codex follows the agent's own
@@ -117,7 +117,7 @@ const CUSTOM_ARGS_FLAG_PATTERN = /(^|\s)--cyber-access-program(?:=|\s+)(\S+)/;
  * Pull a `--cyber-access-program <value>` out of a Custom Arguments string.
  * Agents set up before the typed field enabled Daybreak this way; the settings
  * modal moves the value into the field so it is visible and validated.
- * `program` is set only for a value Maestro offers; the flag is removed from
+ * `program` is set only for a value Cldex offers; the flag is removed from
  * `rest` either way, since the typed field now owns it.
  */
 export function extractCodexCyberAccessFromArgs(customArgs: string): {
@@ -154,7 +154,7 @@ export interface CodexModelAccess {
 }
 
 /**
- * Everything Maestro reads from one CODEX_HOME to judge an agent's Cyber
+ * Everything Cldex reads from one CODEX_HOME to judge an agent's Cyber
  * Access setting. `models` is `null` when there is no usable cache.
  */
 export interface CodexAccountAccess {

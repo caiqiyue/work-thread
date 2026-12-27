@@ -215,11 +215,11 @@ describe('emojiUtils', () => {
 			});
 
 			it('should sort a digit-prefixed name by its digit, not the following letter', () => {
-				// Regression: "0DIN Weekly" must sort ahead of "Cyber Stocks"/"Maestro"
+				// Regression: "0DIN Weekly" must sort ahead of "Cyber Stocks"/"Cldex"
 				// instead of landing under "D" from a stripped leading "0".
-				const names = ['Cyber Stocks', '0DIN Weekly', 'Maestro', 'BJJ Sensei'];
+				const names = ['Cyber Stocks', '0DIN Weekly', 'Cldex', 'BJJ Sensei'];
 				const sorted = [...names].sort(compareNamesIgnoringEmojis);
-				expect(sorted).toEqual(['0DIN Weekly', 'BJJ Sensei', 'Cyber Stocks', 'Maestro']);
+				expect(sorted).toEqual(['0DIN Weekly', 'BJJ Sensei', 'Cldex', 'Cyber Stocks']);
 			});
 		});
 
@@ -246,10 +246,10 @@ describe('emojiUtils', () => {
 
 	describe('agentNameMatchKey', () => {
 		it.each([
-			['🎼 Maestro', 'maestro'],
-			['MAESTRO', 'maestro'],
-			['  Maes tro 🧑‍💼 ', 'maestro'],
-			['Maestro Cue', 'maestrocue'],
+			['🎼 Cldex', 'cldex'],
+			['CLDEX', 'cldex'],
+			['  Cld ex 🧑‍💼 ', 'cldex'],
+			['Cldex Cue', 'cldexcue'],
 			['0DIN Loki', '0dinloki'],
 		])('%s -> %s', (name, key) => {
 			expect(agentNameMatchKey(name)).toBe(key);

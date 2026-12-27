@@ -13,7 +13,7 @@
  * never has a listening port at all.
  *
  * Security posture:
- *  - Binds to 127.0.0.1 unless `MAESTRO_CUE_WEBHOOK_HOST` says otherwise. To
+ *  - Binds to 127.0.0.1 unless `CLDEX_CUE_WEBHOOK_HOST` says otherwise. To
  *    take deliveries from the internet, front the loopback port with a tunnel
  *    (ngrok, cloudflared) or reverse proxy rather than exposing it directly.
  *  - Every registration must carry a secret. Requests are authenticated with
@@ -29,7 +29,7 @@ import { normalizeWebhookPath } from '../../shared/cue';
 import type { MainLogLevel } from '../../shared/logger-types';
 import { captureException } from '../utils/sentry';
 
-/** Default port for the Cue webhook listener. Override with `MAESTRO_CUE_WEBHOOK_PORT`. */
+/** Default port for the Cue webhook listener. Override with `CLDEX_CUE_WEBHOOK_PORT`. */
 export const DEFAULT_CUE_WEBHOOK_PORT = 17997;
 
 /** Reject bodies larger than this outright - a webhook payload that big is a
@@ -57,7 +57,7 @@ const REDACTED_HEADERS = new Set([
 	'authorization',
 	'proxy-authorization',
 	'cookie',
-	'x-maestro-cue-secret',
+	'x-cldex-cue-secret',
 ]);
 
 /** A single accepted webhook delivery, as handed to a trigger source. */
@@ -110,7 +110,7 @@ let bindFailed = false;
  * port the socket actually landed on.
  */
 export function getCueWebhookPort(): number {
-	const raw = process.env.MAESTRO_CUE_WEBHOOK_PORT;
+	const raw = process.env.CLDEX_CUE_WEBHOOK_PORT;
 	if (!raw) return DEFAULT_CUE_WEBHOOK_PORT;
 	const parsed = Number(raw);
 	if (!Number.isInteger(parsed) || parsed < 0 || parsed > 65535) {
@@ -121,7 +121,7 @@ export function getCueWebhookPort(): number {
 
 /** Resolved bind host. Loopback unless the user explicitly widens it. */
 export function getCueWebhookHost(): string {
-	const raw = process.env.MAESTRO_CUE_WEBHOOK_HOST?.trim();
+	const raw = process.env.CLDEX_CUE_WEBHOOK_HOST?.trim();
 	return raw ? raw : '127.0.0.1';
 }
 
@@ -149,7 +149,7 @@ function secureEquals(a: string, b: string): boolean {
  * HMAC mode (registration has `signatureHeader`) compares an HMAC-SHA256 of
  * the raw body, accepting both the bare hex digest and the `sha256=<hex>`
  * prefix GitHub and GitLab send. Otherwise the secret must be presented
- * directly via `X-Maestro-Cue-Secret` or `Authorization: Bearer`.
+ * directly via `X-Cldex-Cue-Secret` or `Authorization: Bearer`.
  *
  * The HMAC is taken over the received *bytes*, not a decoded string. Senders
  * sign the wire bytes, and round-tripping a non-UTF-8 body through
@@ -172,7 +172,7 @@ function authenticates(
 		return secureEquals(stripped, digest);
 	}
 
-	const direct = headers['x-maestro-cue-secret'];
+	const direct = headers['x-cldex-cue-secret'];
 	if (typeof direct === 'string' && secureEquals(direct, reg.secret)) return true;
 
 	const auth = headers.authorization;
@@ -201,7 +201,7 @@ function sanitizeHeaders(
 
 /** Vendor event name, best-effort across the common webhook providers. */
 function resolveVendorEvent(headers: http.IncomingHttpHeaders): string {
-	const candidates = ['x-maestro-event', 'x-github-event', 'x-gitlab-event', 'x-event-key'];
+	const candidates = ['x-cldex-event', 'x-github-event', 'x-gitlab-event', 'x-event-key'];
 	for (const key of candidates) {
 		const value = headers[key];
 		if (typeof value === 'string' && value.length > 0) return value;
@@ -211,7 +211,7 @@ function resolveVendorEvent(headers: http.IncomingHttpHeaders): string {
 
 /** Vendor delivery id, falling back to a locally generated one. */
 function resolveDeliveryId(headers: http.IncomingHttpHeaders): string {
-	const candidates = ['x-github-delivery', 'x-request-id', 'x-maestro-delivery'];
+	const candidates = ['x-github-delivery', 'x-request-id', 'x-cldex-delivery'];
 	for (const key of candidates) {
 		const value = headers[key];
 		if (typeof value === 'string' && value.length > 0) return value;
@@ -407,7 +407,7 @@ function ensureServerStarted(onLog: (level: MainLogLevel, message: string) => vo
 		boundPort = null;
 		const detail =
 			err.code === 'EADDRINUSE'
-				? `port ${port} is already in use - set MAESTRO_CUE_WEBHOOK_PORT to a free port and restart Maestro`
+				? `port ${port} is already in use - set CLDEX_CUE_WEBHOOK_PORT to a free port and restart Cldex`
 				: err.message;
 		onLog('error', `[CUE] webhook listener failed to start: ${detail}`);
 	});

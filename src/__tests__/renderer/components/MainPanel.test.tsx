@@ -655,7 +655,7 @@ describe('MainPanel', () => {
 		resetMockGitStatus();
 
 		// Mock git.info for backward compatibility (some tests may still reference it)
-		vi.mocked(window.maestro.git as unknown as { info: ReturnType<typeof vi.fn> }).info = vi
+		vi.mocked(window.cldex.git as unknown as { info: ReturnType<typeof vi.fn> }).info = vi
 			.fn()
 			.mockResolvedValue({
 				branch: 'main',
@@ -784,7 +784,7 @@ describe('MainPanel', () => {
 			// (session-1) lives in the primary, so this window must fall back to the
 			// clean empty state instead of rendering a stale view of that agent.
 			setWindowUrl('/?windowId=win-2');
-			vi.mocked(window.maestro.windows.getState).mockResolvedValue(
+			vi.mocked(window.cldex.windows.getState).mockResolvedValue(
 				makeWindowState({ id: 'win-2', sessionIds: [], activeSessionId: null })
 			);
 
@@ -803,10 +803,10 @@ describe('MainPanel', () => {
 			// Primary window (no ?windowId) owns every agent no secondary has claimed,
 			// so it surfaces session-1 exactly as the single-window app does today.
 			setWindowUrl('/');
-			vi.mocked(window.maestro.windows.getState).mockResolvedValue(
+			vi.mocked(window.cldex.windows.getState).mockResolvedValue(
 				makeWindowState({ id: 'primary-1', sessionIds: [], activeSessionId: null })
 			);
-			vi.mocked(window.maestro.windows.list).mockResolvedValue([]);
+			vi.mocked(window.cldex.windows.list).mockResolvedValue([]);
 
 			seedSessionStore(defaultSession);
 			render(
@@ -886,7 +886,7 @@ describe('MainPanel', () => {
 		it('should show Agent Sessions button in header', () => {
 			renderMainPanel();
 
-			const agentSessionsBtn = screen.getByLabelText(/Agent Sessions/);
+			const agentSessionsBtn = screen.getByLabelText(/Session list/);
 			expect(agentSessionsBtn).toBeInTheDocument();
 		});
 
@@ -898,7 +898,7 @@ describe('MainPanel', () => {
 				setActiveAgentSessionId: setActiveAgentSessionId,
 			});
 
-			fireEvent.click(screen.getByLabelText(/Agent Sessions/));
+			fireEvent.click(screen.getByLabelText(/Session list/));
 
 			expect(setActiveAgentSessionId).toHaveBeenCalledWith(null);
 			expect(setAgentSessionsOpen).toHaveBeenCalledWith(true);
@@ -929,7 +929,7 @@ describe('MainPanel', () => {
 			renderMainPanel();
 
 			// Agent Sessions button should not be present
-			expect(screen.queryByLabelText(/Agent Sessions/)).not.toBeInTheDocument();
+			expect(screen.queryByLabelText(/Session list/)).not.toBeInTheDocument();
 		});
 
 		it('should not render AgentSessionsBrowser when agentSessionsOpen is true but agent does not support session storage', () => {
@@ -2011,7 +2011,7 @@ describe('MainPanel', () => {
 				success: true,
 				configs: [{ id: 'ssh-remote-123', name: 'my-ssh-remote' }],
 			});
-			vi.mocked(window.maestro.sshRemote.getConfigs).mockImplementation(mockGetConfigs);
+			vi.mocked(window.cldex.sshRemote.getConfigs).mockImplementation(mockGetConfigs);
 
 			renderMainPanel({ activeSession: session, setGitLogOpen: setGitLogOpen });
 
@@ -4001,13 +4001,13 @@ describe('MainPanel', () => {
 			});
 
 			// Mock getModels: OpenCode returns a slow promise, Claude returns immediately
-			vi.mocked(window.maestro.agents.getModels).mockImplementation((agentId: string) => {
+			vi.mocked(window.cldex.agents.getModels).mockImplementation((agentId: string) => {
 				if (agentId === 'opencode') return openCodeModelsPromise;
 				if (agentId === 'claude-code') return Promise.resolve(claudeModels);
 				return Promise.resolve([]);
 			});
-			vi.mocked(window.maestro.agents.getConfigOptions).mockResolvedValue([]);
-			vi.mocked(window.maestro.agents.getConfig).mockResolvedValue({});
+			vi.mocked(window.cldex.agents.getConfigOptions).mockResolvedValue([]);
+			vi.mocked(window.cldex.agents.getConfig).mockResolvedValue({});
 
 			// Render with OpenCode session - triggers getModels('opencode') which is pending
 			const { rerender } = renderMainPanel({ activeSession: openCodeSession });
@@ -4024,7 +4024,7 @@ describe('MainPanel', () => {
 
 			// Wait for Claude models to be applied
 			await waitFor(() => {
-				expect(vi.mocked(window.maestro.agents.getModels)).toHaveBeenCalledWith('claude-code');
+				expect(vi.mocked(window.cldex.agents.getModels)).toHaveBeenCalledWith('claude-code');
 			});
 
 			// Now resolve the stale OpenCode models (arriving late)
@@ -4033,8 +4033,8 @@ describe('MainPanel', () => {
 			});
 
 			// Both IPC calls should have fired
-			expect(vi.mocked(window.maestro.agents.getModels)).toHaveBeenCalledWith('opencode');
-			expect(vi.mocked(window.maestro.agents.getModels)).toHaveBeenCalledWith('claude-code');
+			expect(vi.mocked(window.cldex.agents.getModels)).toHaveBeenCalledWith('opencode');
+			expect(vi.mocked(window.cldex.agents.getModels)).toHaveBeenCalledWith('claude-code');
 
 			// The stale OpenCode models should NOT appear - Claude models should persist.
 			// Verify via the data attribute exposed by the InputArea mock.

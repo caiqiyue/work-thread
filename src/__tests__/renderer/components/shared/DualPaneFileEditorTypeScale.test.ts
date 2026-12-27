@@ -56,14 +56,14 @@ describe('DualPaneFileEditor type scale', () => {
 		// Editing a prompt or a memory file IS file editing, so it follows that
 		// surface like every other editor. The fallback covers the first paint,
 		// before the renderer publishes the variable.
-		expect(CSS).toContain('var(--maestro-font-file-editor,');
-		expect(CSS).toMatch(/var\(--maestro-font-file-editor,[^)]*monospace\)/);
+		expect(CSS).toContain('var(--cldex-font-file-editor,');
+		expect(CSS).toMatch(/var\(--cldex-font-file-editor,[^)]*monospace\)/);
 	});
 
 	it('no longer hard-codes a monospace family', () => {
 		const families = CSS.match(/font-family:\s*[^;]+;/g) ?? [];
 		for (const family of families) {
-			expect(family).toContain('var(--maestro-font');
+			expect(family).toContain('var(--cldex-font');
 		}
 	});
 });

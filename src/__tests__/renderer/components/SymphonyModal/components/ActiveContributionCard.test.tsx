@@ -58,7 +58,7 @@ describe('ActiveContributionCard', () => {
 		);
 		expect(getByText('#42')).toBeTruthy();
 		expect(getByText('Improve error handling')).toBeTruthy();
-		expect(getByText('maestro/example')).toBeTruthy();
+		expect(getByText('cldex/example')).toBeTruthy();
 	});
 
 	it('renders status icon and label from getStatusInfo', () => {

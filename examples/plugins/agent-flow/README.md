@@ -1,6 +1,6 @@
 # Agent Flow
 
-A tier-2 Maestro plugin that visualizes what your agents are doing, live, as a
+A tier-2 Cldex plugin that visualizes what your agents are doing, live, as a
 full-window mission-control overlay summoned with `Alt+Shift+F`. It listens to
 the host's metadata-only event stream (tool calls, agent status changes,
 completions, errors, and usage updates) and builds one lane per session. Each
@@ -29,20 +29,20 @@ output - those never cross the plugin event boundary.
   the `flow` panel at most once per 250 ms, guarding the host's 64 KB panel-post
   cap.
 - Summons and dismisses the overlay itself: the `overlay` command (bound to
-  `Alt+Shift+F`) calls `maestro.ui.togglePanel('flow')`, and a `jump` message
-  posted back by the panel calls `maestro.sessions.focus(sessionId)` to move
-  Maestro to that agent's AI tab.
+  `Alt+Shift+F`) calls `cldex.ui.togglePanel('flow')`, and a `jump` message
+  posted back by the panel calls `cldex.sessions.focus(sessionId)` to move
+  Cldex to that agent's AI tab.
 
 ## Panel UI
 
 The `flow` panel (`panel.html`) is a single self-contained HTML file (vanilla
 JS + inline SVG/CSS, no external references) rendered as a full-window overlay
 (`{ "placement": "modal", "size": "full" }`). It renders each snapshot it
-receives as a `maestro:panelData` window message:
+receives as a `cldex:panelData` window message:
 
 - **Shared canvas** - every agent is ONE node, laid out on a single grid rather
   than getting a lane row of its own, so a whole fleet is legible at a glance.
-  The node's ring follows Maestro's status language: green ready/idle, yellow
+  The node's ring follows Cldex's status language: green ready/idle, yellow
   working, pulsing orange connecting, red error, blue waiting for input. A halo
   pulses around the node while it is working or connecting, and the core shows
   the count of tools currently in flight.
@@ -55,7 +55,7 @@ receives as a `maestro:panelData` window message:
   shown without a bar rather than implying a capacity that was never sent.
 - **Click to jump** - clicking a node, or a FINISHED tool card, posts
   `{ commandId: 'jump', args: { sessionId } }` back to the sandbox, which calls
-  `maestro.sessions.focus(...)`; Maestro switches to that agent and lands on its
+  `cldex.sessions.focus(...)`; Cldex switches to that agent and lands on its
   AI tab. The agent the user is currently looking at
   (`snapshot.focusedSessionId`) wears a dashed accent ring.
 - **Pan / zoom** - drag the canvas background to pan, wheel to zoom around the
@@ -71,14 +71,14 @@ receives as a `maestro:panelData` window message:
 On top of the graph, the panel answers the "what is my long-running agent
 actually doing right now" question with an activity summary and per-agent health
 badges. This addresses
-[issue #1231](https://github.com/RunMaestro/Maestro/issues/1231) ("Provide more
+[issue #1231](https://github.com/caiqiyue/work-thread/issues/1231) ("Provide more
 insight to long running thinking tasks"): how many background tool calls and
 agents are running, whether a thread is working / waiting / stuck, and whether a
 run has broken on an error.
 
 - **Activity summary strip** - a bar under the header reads `snapshot.summary`
   and shows fleet-wide counts: "N working, N tools running, N waiting, N error".
-  Each segment is hidden when its count is 0 and colored with Maestro's status
+  Each segment is hidden when its count is 0 and colored with Cldex's status
   language (yellow for working and running tools, blue for waiting on input, red
   for errors). This is the count of background shell commands and agents running.
 - **Per-node health badges** - each node carries a coarse status badge
@@ -109,9 +109,9 @@ once the plugin is installed and add `panel.png` here.)_
 
 ## Requirements
 
-- A Maestro host implementing host API `1.16.0` or newer (for the
-  `maestro.ui.panelPost` host-to-panel channel, the `ui.togglePanel` summon
-  verb, the panel `size` field, `maestro.sessions.focus`, and the
+- A Cldex host implementing host API `1.16.0` or newer (for the
+  `cldex.ui.panelPost` host-to-panel channel, the `ui.togglePanel` summon
+  verb, the panel `size` field, `cldex.sessions.focus`, and the
   `session.activated` event).
 - The `plugins` Encore flag enabled.
 
@@ -119,8 +119,8 @@ once the plugin is installed and add `panel.png` here.)_
 
 Enable the `plugins` Encore flag first (Settings), then either:
 
-- **CLI:** `maestro plugin install ./examples/plugins/agent-flow`
-  (validate first with `maestro plugin validate ./examples/plugins/agent-flow`).
+- **CLI:** `cldex plugin install ./examples/plugins/agent-flow`
+  (validate first with `cldex plugin validate ./examples/plugins/agent-flow`).
 - **Settings:** open the Extensions view and install from a local folder,
   pointing at `examples/plugins/agent-flow`.
 
@@ -161,8 +161,8 @@ Each item below was confirmed by reading the final host and plugin code
   `MAX_PANEL_POST_BYTES` (64 KB).
 - **PASS - the guest preload is a dumb one-way relay.** `src/main/preload/plugin-panel.ts`
   exposes nothing on `window` (no `contextBridge`, no `ipcRenderer`), forwards
-  only the `maestro:invokeCommand` shape out (source-window gated) and re-posts
-  only the `maestro:panelData` shape in. No value is evaluated and there is no
+  only the `cldex:invokeCommand` shape out (source-window gated) and re-posts
+  only the `cldex:panelData` shape in. No value is evaluated and there is no
   reply channel.
 - **PASS - the panel has no external references.** `panel.html` is one
   self-contained file: a single `<script>` and `<style>` block, no `fetch`, no
@@ -187,10 +187,10 @@ Two landed at **host API `1.14.0`**:
 - **`tool.executed` plugin event topic** (`src/shared/plugins/events.ts`) -
   metadata-only tool-call lifecycle events (name + timing, never arguments or
   results).
-- **`maestro.ui.panelPost(panelId, data)` host-to-panel push**
+- **`cldex.ui.panelPost(panelId, data)` host-to-panel push**
   (`src/shared/plugins/rpc-protocol.ts`, cap `MAX_PANEL_POST_BYTES`) - own
   panels only, JSON only, 64 KB cap, one-way, delivered to the panel page as a
-  `maestro:panelData` window message.
+  `cldex:panelData` window message.
 
 Four more landed at **host API `1.16.0`** to turn the docked panel into a
 summonable full-window overlay:
@@ -198,9 +198,9 @@ summonable full-window overlay:
 - **`session.activated` event topic** (`src/shared/plugins/events.ts`) - ids
   only (`{ sessionId, tabId? }`), debounced, so the overlay can highlight the
   agent the user is looking at.
-- **`maestro.sessions.focus(sessionId, tabId?)`** - gated by the new narrow
+- **`cldex.sessions.focus(sessionId, tabId?)`** - gated by the new narrow
   `sessions:focus` capability; jumps to a session and lands on its AI tab.
-- **`maestro.ui.openPanel / closePanel / togglePanel(panelId)`** - own panels
+- **`cldex.ui.openPanel / closePanel / togglePanel(panelId)`** - own panels
   only, under the existing `ui:panel` capability, so a plugin can summon its own
   surface from a keybinding.
 - **Panel `size: 'default' | 'full'`** (`src/shared/plugins/contributions.ts`) -
@@ -215,9 +215,9 @@ the issue #1231 activity/health overlay.
 ### How to try it
 
 1. Enable the `plugins` Encore feature in Settings.
-2. Install this folder: `maestro plugin install ./examples/plugins/agent-flow`
+2. Install this folder: `cldex plugin install ./examples/plugins/agent-flow`
    (or install from a local folder in the Settings Extensions view). Validate
-   first with `maestro plugin validate ./examples/plugins/agent-flow`.
+   first with `cldex plugin validate ./examples/plugins/agent-flow`.
 3. Enable the plugin and grant its requested capabilities (`events:subscribe`,
    `ui:panel`, `sessions:read`, `sessions:focus`).
 4. Press `Alt+Shift+F` and run any agent. Each agent appears as a node, tool

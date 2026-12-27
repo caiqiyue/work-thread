@@ -14,7 +14,7 @@
 
 /** A command callable from the command palette AND from plugins. */
 export interface RegisteredCommand {
-	/** Stable, globally-unique command id (e.g. 'maestro.commandPalette.open').
+	/** Stable, globally-unique command id (e.g. 'cldex.commandPalette.open').
 	 *  Ids are part of the plugin-facing contract - keep them stable. */
 	id: string;
 	/** Human-readable label shown in the command palette. */

@@ -32,32 +32,32 @@ describe('feedbackDraftStore', () => {
 			activeDraft: null,
 			saveError: null,
 		});
-		window.maestro.feedback.drafts.list.mockResolvedValue({ drafts: [] });
-		window.maestro.feedback.drafts.save.mockImplementation((draft: FeedbackDraft) =>
+		window.cldex.feedback.drafts.list.mockResolvedValue({ drafts: [] });
+		window.cldex.feedback.drafts.save.mockImplementation((draft: FeedbackDraft) =>
 			Promise.resolve({ draft })
 		);
-		window.maestro.feedback.drafts.delete.mockResolvedValue({});
+		window.cldex.feedback.drafts.delete.mockResolvedValue({});
 	});
 
 	it('loadDrafts populates the drafts list from the IPC bridge', async () => {
 		const draft = makeDraft();
-		window.maestro.feedback.drafts.list.mockResolvedValue({ drafts: [draft] });
+		window.cldex.feedback.drafts.list.mockResolvedValue({ drafts: [draft] });
 
 		await useFeedbackDraftStore.getState().loadDrafts();
 
-		expect(window.maestro.feedback.drafts.list).toHaveBeenCalled();
+		expect(window.cldex.feedback.drafts.list).toHaveBeenCalled();
 		expect(useFeedbackDraftStore.getState().drafts).toEqual([draft]);
 	});
 
 	it('saveDraft persists, refreshes the list, and tracks the active id', async () => {
 		const draft = makeDraft({ id: 'saved-1' });
-		window.maestro.feedback.drafts.save.mockResolvedValue({ draft });
-		window.maestro.feedback.drafts.list.mockResolvedValue({ drafts: [draft] });
+		window.cldex.feedback.drafts.save.mockResolvedValue({ draft });
+		window.cldex.feedback.drafts.list.mockResolvedValue({ drafts: [draft] });
 
 		const id = await useFeedbackDraftStore.getState().saveDraft(draft);
 
-		expect(window.maestro.feedback.drafts.save).toHaveBeenCalledWith(draft);
-		expect(window.maestro.feedback.drafts.list).toHaveBeenCalled();
+		expect(window.cldex.feedback.drafts.save).toHaveBeenCalledWith(draft);
+		expect(window.cldex.feedback.drafts.list).toHaveBeenCalled();
 		expect(id).toBe('saved-1');
 		expect(useFeedbackDraftStore.getState().activeDraftId).toBe('saved-1');
 		expect(useFeedbackDraftStore.getState().drafts).toEqual([draft]);
@@ -65,12 +65,12 @@ describe('feedbackDraftStore', () => {
 
 	it('deleteDraft removes via IPC, refreshes, and clears a matching active id', async () => {
 		useFeedbackDraftStore.setState({ activeDraftId: 'd1' });
-		window.maestro.feedback.drafts.list.mockResolvedValue({ drafts: [] });
+		window.cldex.feedback.drafts.list.mockResolvedValue({ drafts: [] });
 
 		await useFeedbackDraftStore.getState().deleteDraft('d1');
 
-		expect(window.maestro.feedback.drafts.delete).toHaveBeenCalledWith('d1');
-		expect(window.maestro.feedback.drafts.list).toHaveBeenCalled();
+		expect(window.cldex.feedback.drafts.delete).toHaveBeenCalledWith('d1');
+		expect(window.cldex.feedback.drafts.list).toHaveBeenCalled();
 		expect(useFeedbackDraftStore.getState().drafts).toEqual([]);
 		expect(useFeedbackDraftStore.getState().activeDraftId).toBeNull();
 	});
@@ -101,12 +101,12 @@ describe('feedbackDraftStore', () => {
 	it('saveActiveDraft writes out whatever the open editor holds', async () => {
 		const snapshot = makeDraft({ id: '', inputDraft: 'half-written report' });
 		useFeedbackDraftStore.setState({ activeDraft: snapshot });
-		window.maestro.feedback.drafts.save.mockResolvedValue({ draft: makeDraft({ id: 'quit-1' }) });
+		window.cldex.feedback.drafts.save.mockResolvedValue({ draft: makeDraft({ id: 'quit-1' }) });
 
 		const id = await useFeedbackDraftStore.getState().saveActiveDraft();
 
 		expect(id).toBe('quit-1');
-		expect(window.maestro.feedback.drafts.save).toHaveBeenCalledWith(
+		expect(window.cldex.feedback.drafts.save).toHaveBeenCalledWith(
 			expect.objectContaining({ inputDraft: 'half-written report' })
 		);
 	});
@@ -117,11 +117,11 @@ describe('feedbackDraftStore', () => {
 		const id = await useFeedbackDraftStore.getState().saveActiveDraft();
 
 		expect(id).toBeNull();
-		expect(window.maestro.feedback.drafts.save).not.toHaveBeenCalled();
+		expect(window.cldex.feedback.drafts.save).not.toHaveBeenCalled();
 	});
 
 	it('saveDraft surfaces a failure as null and records a saveError', async () => {
-		window.maestro.feedback.drafts.save.mockRejectedValue(new Error('disk full'));
+		window.cldex.feedback.drafts.save.mockRejectedValue(new Error('disk full'));
 
 		const id = await useFeedbackDraftStore.getState().saveDraft(makeDraft());
 
@@ -132,7 +132,7 @@ describe('feedbackDraftStore', () => {
 	it('saveDraft patches the live snapshot id so later saves upsert instead of duplicating', async () => {
 		const snapshot = makeDraft({ id: '' });
 		useFeedbackDraftStore.setState({ activeDraft: snapshot, saveError: 'stale error' });
-		window.maestro.feedback.drafts.save.mockResolvedValue({ draft: makeDraft({ id: 'minted-1' }) });
+		window.cldex.feedback.drafts.save.mockResolvedValue({ draft: makeDraft({ id: 'minted-1' }) });
 
 		const id = await useFeedbackDraftStore.getState().saveDraft(snapshot);
 
@@ -148,7 +148,7 @@ describe('feedbackDraftStore', () => {
 		// call, while an existing id upserts the matching row in place.
 		const persisted: FeedbackDraft[] = [];
 		let mintCounter = 0;
-		window.maestro.feedback.drafts.save.mockImplementation(async (incoming: FeedbackDraft) => {
+		window.cldex.feedback.drafts.save.mockImplementation(async (incoming: FeedbackDraft) => {
 			const id = incoming.id || `minted-${++mintCounter}`;
 			const existing = persisted.findIndex((d) => d.id === id);
 			const saved = { ...incoming, id };
@@ -156,7 +156,7 @@ describe('feedbackDraftStore', () => {
 			else persisted.push(saved);
 			return { draft: saved };
 		});
-		window.maestro.feedback.drafts.list.mockImplementation(async () => ({
+		window.cldex.feedback.drafts.list.mockImplementation(async () => ({
 			drafts: [...persisted],
 		}));
 

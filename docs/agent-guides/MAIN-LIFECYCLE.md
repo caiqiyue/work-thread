@@ -2,7 +2,7 @@
 
 # Main Process Lifecycle
 
-This guide documents the Electron main process lifecycle in Maestro: startup sequence, window management, store initialization, auto-updater, power management, WakaTime integration, history manager, IPC handler registration, and shutdown sequence.
+This guide documents the Electron main process lifecycle in Cldex: startup sequence, window management, store initialization, auto-updater, power management, WakaTime integration, history manager, IPC handler registration, and shutdown sequence.
 
 ## Startup Sequence
 
@@ -27,7 +27,7 @@ if (DEMO_MODE) {
 
 // Development mode: use isolated directory (unless USE_PROD_DATA=1)
 if (isDevelopment && !DEMO_MODE && !process.env.USE_PROD_DATA) {
-	app.setPath('userData', path.join(app.getPath('userData'), '..', 'maestro-dev'));
+	app.setPath('userData', path.join(app.getPath('userData'), '..', 'cldex-dev'));
 }
 ```
 
@@ -96,16 +96,16 @@ if (crashReportingEnabled && !isDevelopment && buildProvenance.sentryDsn) {
 ```
 
 **The DSN is not in source, and must not be put back.** It is injected at package
-time from the `MAESTRO_SENTRY_DSN` repository secret and written to
+time from the `CLDEX_SENTRY_DSN` repository secret and written to
 `dist/build-provenance.json` by `scripts/write-build-provenance.mjs`. A build from
 source has no DSN, so Sentry is never initialized and the build reports nowhere.
 
 This exists because the DSN used to be a literal here, so every fork inherited it.
-Four separate forks were found reporting into `smash-labs/maestro` at the same time
+Four separate forks were found reporting into `smash-labs/cldex` at the same time
 and one produced 655 events in three hours from a retry loop in code that does not
 exist upstream, firing error-volume alerts on somebody else's bug. It also meant fork
 users' stack traces and installation IDs went to a project they never chose.
-Filtering by release was rejected: two of the four forks reuse real Maestro version
+Filtering by release was rejected: two of the four forks reuse real Cldex version
 numbers. Full rationale in `src/shared/buildProvenance.ts`.
 
 The renderer mirrors the gate with the Vite-injected `__CRASH_REPORTING_BUILD__`
@@ -114,11 +114,11 @@ process over Classic IPC, so an un-provisioned build already has nowhere to send
 them; the flag makes that explicit rather than relying on the IPC channel's absence.
 
 To report to your own Sentry project (a fork, or local debugging), set
-`MAESTRO_SENTRY_DSN` before `npm run build`. Those builds are tagged
+`CLDEX_SENTRY_DSN` before `npm run build`. Those builds are tagged
 `build: unofficial`.
 
 Renderer source maps: the release workflow builds the renderer with
-`MAESTRO_RENDERER_SOURCEMAPS=1` (hidden maps, no `sourceMappingURL` in the bundle),
+`CLDEX_RENDERER_SOURCEMAPS=1` (hidden maps, no `sourceMappingURL` in the bundle),
 runs `sentry-cli sourcemaps inject` + `upload` against `dist/renderer` when the
 `SENTRY_AUTH_TOKEN` secret is present (release = the tag version, url prefix
 `app://app/`), then deletes every `.map` before packaging. The token needs the
@@ -166,13 +166,13 @@ Intercepts `before-quit` to check for busy agents and run cleanup.
 
 #### 12. Local main-process diagnostics on macOS
 
-Launch a build with `MAESTRO_MAIN_RUNTIME_DIAGNOSTICS=1` to write local runtime
+Launch a build with `CLDEX_MAIN_RUNTIME_DIAGNOSTICS=1` to write local runtime
 samples after acquiring the profile's single-instance lock. This opt-in works
 independently of file logging and Sentry. Under the resolved `userData`
 directory, `main-runtime-diagnostics/current.json` holds the latest 20 samples
 at a 15-second cadence. Each sample contains UTC time, uptime, main V8 heap
 usage and limit, process RSS, and aggregate work counts. The snapshot header
-contains the Maestro and Electron versions and the main-process PID.
+contains the Cldex and Electron versions and the main-process PID.
 
 On the next opted-in launch, the last complete snapshot is moved to
 `main-runtime-diagnostics/previous.json`. Use the PID and timestamps to match
@@ -243,7 +243,7 @@ Wires up process output streaming, group chat routing, power management, usage t
 #### 8. Application Menu
 
 - **macOS**: Custom menu to prevent native tab-switching shortcuts from intercepting keyboard events
-- **Windows/Linux**: Menu hidden entirely (Maestro uses its own UI)
+- **Windows/Linux**: Menu hidden entirely (Cldex uses its own UI)
 
 #### 9. Window Creation
 
@@ -332,12 +332,12 @@ interface BootstrapSettings {
 }
 ```
 
-#### `MaestroSettings`
+#### `CldexSettings`
 
 Main settings store with many configuration options:
 
 ```typescript
-interface MaestroSettings {
+interface CldexSettings {
 	activeThemeId: string;
 	shortcuts: Record<string, any>;
 	fontSize: number;
@@ -391,7 +391,7 @@ src/main/stores/
 
 ### External Settings Changes vs Our Own Writes
 
-`src/main/app-lifecycle/settings-watcher.ts` runs `fs.watch()` over `maestro-settings.json` and `maestro-agent-configs.json` so edits from outside the app (maestro-cli, a text editor, a sync daemon) reach the renderer as a `settings:externalChange` IPC event, which triggers `loadAllSettings()`.
+`src/main/app-lifecycle/settings-watcher.ts` runs `fs.watch()` over `cldex-settings.json` and `cldex-agent-configs.json` so edits from outside the app (cldex-cli, a text editor, a sync daemon) reach the renderer as a `settings:externalChange` IPC event, which triggers `loadAllSettings()`.
 
 The app's own writes fire that same watcher, and echoing them back is actively harmful: `loadAllSettings()` is several IPC round trips long, so reapplying the on-disk snapshot lands on top of whatever the user typed meanwhile. Text settings save on every keystroke (the Conductor Profile textarea is the worst case), so the reload dropped characters and snapped the caret to the end of the field.
 
@@ -420,7 +420,7 @@ autoUpdater.allowPrerelease = false; // Stable channel only
 1. `initAutoUpdater(window)` is called from window manager (production only)
 2. Event handlers are registered for `update-available`, `update-not-available`, `download-progress`, `update-downloaded`, `error`
 3. Status changes are sent to renderer via `updates:status` IPC event
-4. Renderer triggers actions via the `window.maestro.updates` API (see `src/main/preload/system.ts:createUpdatesApi`). The exposed IPC channels are:
+4. Renderer triggers actions via the `window.cldex.updates` API (see `src/main/preload/system.ts:createUpdatesApi`). The exposed IPC channels are:
    - `updates:check` - Trigger a manual GitHub-API version check (registered in `src/main/ipc/handlers/system.ts`)
    - `updates:download` - Start downloading the available update
    - `updates:install` - Install and restart
@@ -498,8 +498,8 @@ Defined in `src/main/wakatime-manager.ts`.
 - Sends heartbeats with:
   - Project name (derived from session working directory)
   - Language (mapped from file extension via `EXTENSION_LANGUAGE_MAP`)
-  - Editor: `Maestro`
-  - Plugin: `maestro-wakatime`
+  - Editor: `Cldex`
+  - Plugin: `cldex-wakatime`
 
 ### Settings
 
@@ -549,7 +549,7 @@ Each file contains a `HistoryFileData` object with version info and an array of 
 On first run after upgrade, the manager:
 
 1. Checks for `history-migrated.json` marker
-2. If not migrated, reads legacy `maestro-history.json`
+2. If not migrated, reads legacy `cldex-history.json`
 3. Splits entries by session ID into per-session files
 4. Writes migration marker
 
@@ -587,7 +587,7 @@ passes `undefined`, which CLEARS the entry, so a phone's earlier turn is never
 credited to a later one typed at the keyboard, and closing an agent drops every
 entry it owned (`forgetAgentActors`, called from `sessions:setMany`).
 
-The spawn also stamps `MAESTRO_QUERY_USER` into the agent's environment
+The spawn also stamps `CLDEX_QUERY_USER` into the agent's environment
 (`QUERY_USER_ENV_VAR`), at the same injection point as the caller-identity vars
 and for the same reason: it has to reach both the local and the SSH env merges.
 Terminal tabs are excluded - a shell the user drives is not an agent turn.
@@ -778,7 +778,7 @@ Use this checklist any time Electron jumps majors (it last did so for the 28 →
 
 - [ ] `npm run package:mac && npm run package:win && npm run package:linux` produce installers; the resulting `.dmg`, `.exe`, `.AppImage` each launch and reach the main window
 - [ ] macOS: notarization passes (or is skipped per `notarize: false` in `package.json`)
-- [ ] Windows: the "Verify Windows signatures" release step passes (Azure Artifact Signing, publisher "Pedram Amini") and SmartScreen does not block the installer
+- [ ] Windows: the "Verify Windows signatures" release step passes (Azure Artifact Signing, publisher "cldex contributors") and SmartScreen does not block the installer
 
 **Post-merge observation window (24-48h)**
 

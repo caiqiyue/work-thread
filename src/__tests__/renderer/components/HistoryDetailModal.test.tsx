@@ -124,20 +124,20 @@ describe('HistoryDetailModal', () => {
 			);
 
 			// The timestamp should be formatted (month, day, time)
-			expect(screen.getByText(/Jun/i)).toBeInTheDocument();
+			expect(screen.getByText(/Jun|6月/i)).toBeInTheDocument();
 		});
 
 		it('should render the sender pill for a turn a browser sent', () => {
 			render(
 				<HistoryDetailModal
 					theme={mockTheme}
-					entry={createMockEntry({ userName: 'pedram', userDisplayName: 'Pedram A' })}
+					entry={createMockEntry({ userName: 'developer', userDisplayName: 'Developer A' })}
 					onClose={mockOnClose}
 				/>
 			);
 
-			expect(screen.getByTitle('Sent by pedram')).toBeInTheDocument();
-			expect(screen.getByText('Pedram A')).toBeInTheDocument();
+			expect(screen.getByTitle('Sent by developer')).toBeInTheDocument();
+			expect(screen.getByText('Developer A')).toBeInTheDocument();
 		});
 
 		it('should draw no sender pill for a turn typed at the desktop', () => {

@@ -18,11 +18,11 @@ vi.mock('canvas-confetti', () => ({
 	default: (...args: unknown[]) => mockConfetti(...args),
 }));
 
-// Mock AnimatedMaestro component
-vi.mock('../../../renderer/components/MaestroSilhouette', () => ({
-	AnimatedMaestro: ({ variant, size }: { variant: string; size: number }) => (
-		<div data-testid="animated-maestro" data-variant={variant} data-size={size}>
-			Maestro
+// Mock AnimatedCldex component
+vi.mock('../../../renderer/components/CldexSilhouette', () => ({
+	AnimatedCldex: ({ variant, size }: { variant: string; size: number }) => (
+		<div data-testid="animated-cldex" data-variant={variant} data-size={size}>
+			Cldex
 		</div>
 	),
 }));
@@ -61,11 +61,11 @@ vi.mock('../../../renderer/constants/conductorBadges', () => ({
 	},
 }));
 
-// Mock window.maestro.shell.openExternal
+// Mock window.cldex.shell.openExternal
 const mockOpenExternal = vi.fn();
-Object.defineProperty(window, 'maestro', {
+Object.defineProperty(window, 'cldex', {
 	value: {
-		...window.maestro,
+		...window.cldex,
 		shell: {
 			openExternal: mockOpenExternal,
 		},
@@ -249,7 +249,7 @@ describe('StandingOvationOverlay', () => {
 				/>
 			);
 
-			expect(screen.getByText('Example Maestro')).toBeInTheDocument();
+			expect(screen.getByText('Example Cldex')).toBeInTheDocument();
 			expect(screen.getByText(badge.exampleConductor.name)).toBeInTheDocument();
 			expect(screen.getByText(badge.exampleConductor.era)).toBeInTheDocument();
 			expect(screen.getByText(badge.exampleConductor.achievement)).toBeInTheDocument();
@@ -327,7 +327,7 @@ describe('StandingOvationOverlay', () => {
 	});
 
 	describe('Theme Mode Handling', () => {
-		it('uses light maestro variant in dark mode', () => {
+		it('uses light cldex variant in dark mode', () => {
 			render(
 				<StandingOvationOverlay
 					theme={createTheme('dark')}
@@ -338,11 +338,11 @@ describe('StandingOvationOverlay', () => {
 				/>
 			);
 
-			const maestro = screen.getByTestId('animated-maestro');
-			expect(maestro).toHaveAttribute('data-variant', 'light');
+			const cldex = screen.getByTestId('animated-cldex');
+			expect(cldex).toHaveAttribute('data-variant', 'light');
 		});
 
-		it('uses dark maestro variant in light mode', () => {
+		it('uses dark cldex variant in light mode', () => {
 			render(
 				<StandingOvationOverlay
 					theme={createTheme('light')}
@@ -353,11 +353,11 @@ describe('StandingOvationOverlay', () => {
 				/>
 			);
 
-			const maestro = screen.getByTestId('animated-maestro');
-			expect(maestro).toHaveAttribute('data-variant', 'dark');
+			const cldex = screen.getByTestId('animated-cldex');
+			expect(cldex).toHaveAttribute('data-variant', 'dark');
 		});
 
-		it('renders maestro with correct size', () => {
+		it('renders cldex with correct size', () => {
 			render(
 				<StandingOvationOverlay
 					theme={createTheme()}
@@ -368,8 +368,8 @@ describe('StandingOvationOverlay', () => {
 				/>
 			);
 
-			const maestro = screen.getByTestId('animated-maestro');
-			expect(maestro).toHaveAttribute('data-size', '96');
+			const cldex = screen.getByTestId('animated-cldex');
+			expect(cldex).toHaveAttribute('data-size', '96');
 		});
 	});
 
@@ -753,7 +753,7 @@ describe('StandingOvationOverlay', () => {
 			expect(mockOpenExternal).toHaveBeenCalledWith(badge.exampleConductor.wikipediaUrl);
 		});
 
-		it('opens the swag shop from the Swag shop button', () => {
+		it('opens the project repository from the project repository button', () => {
 			render(
 				<StandingOvationOverlay
 					theme={createTheme()}
@@ -764,15 +764,15 @@ describe('StandingOvationOverlay', () => {
 				/>
 			);
 
-			fireEvent.click(screen.getByLabelText('Swag shop'));
+			fireEvent.click(screen.getByLabelText('cldex GitHub repository'));
 
 			expect(mockOpenExternal).toHaveBeenCalledWith(
-				expect.stringContaining('https://runmaestro.ai/swag/')
+				expect.stringContaining('https://github.com/caiqiyue/work-thread')
 			);
 			expect(mockOnClose).not.toHaveBeenCalled();
 		});
 
-		it('explains the Swag shop button in a hover tooltip', () => {
+		it('explains the project repository button in a hover tooltip', () => {
 			render(
 				<StandingOvationOverlay
 					theme={createTheme()}
@@ -783,9 +783,11 @@ describe('StandingOvationOverlay', () => {
 				/>
 			);
 
-			expect(screen.queryByText('Swag shop: Maestro gear, sold at cost')).not.toBeInTheDocument();
-			fireEvent.mouseEnter(screen.getByLabelText('Swag shop').parentElement!);
-			expect(screen.getByText('Swag shop: Maestro gear, sold at cost')).toBeInTheDocument();
+			expect(
+				screen.queryByText('Source code and development documentation')
+			).not.toBeInTheDocument();
+			fireEvent.mouseEnter(screen.getByLabelText('cldex GitHub repository').parentElement!);
+			expect(screen.getByText('Source code and development documentation')).toBeInTheDocument();
 		});
 	});
 
@@ -1141,7 +1143,7 @@ describe('StandingOvationOverlay', () => {
 
 		it('handles unicode in badge name', () => {
 			const badge = createBadge();
-			badge.name = 'Maestro 🎼 Level';
+			badge.name = 'Cldex 🎼 Level';
 
 			render(
 				<StandingOvationOverlay
@@ -1153,7 +1155,7 @@ describe('StandingOvationOverlay', () => {
 				/>
 			);
 
-			expect(screen.getByText('Maestro 🎼 Level')).toBeInTheDocument();
+			expect(screen.getByText('Cldex 🎼 Level')).toBeInTheDocument();
 		});
 
 		it('handles vibe theme mode', () => {
@@ -1167,9 +1169,9 @@ describe('StandingOvationOverlay', () => {
 				/>
 			);
 
-			// Vibe is not dark, so should use dark maestro variant
-			const maestro = screen.getByTestId('animated-maestro');
-			expect(maestro).toHaveAttribute('data-variant', 'dark');
+			// Vibe is not dark, so should use dark cldex variant
+			const cldex = screen.getByTestId('animated-cldex');
+			expect(cldex).toHaveAttribute('data-variant', 'dark');
 		});
 	});
 

@@ -66,7 +66,7 @@ function applyUpdate(setSessions: Mock, sessions: Session[]): Session[] {
 
 function dispatchPatch(sessionId: string, configPatch: Record<string, unknown>) {
 	window.dispatchEvent(
-		new CustomEvent('maestro:remoteUpdateSessionConfig', {
+		new CustomEvent('cldex:remoteUpdateSessionConfig', {
 			detail: { sessionId, configPatch, responseChannel: 'ch' },
 		})
 	);
@@ -77,7 +77,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	(window as any).maestro = {
+	(window as any).cldex = {
 		process: {
 			sendRemoteUpdateSessionConfigResponse: ack,
 			kill: vi.fn().mockResolvedValue(undefined),
@@ -86,7 +86,7 @@ beforeEach(() => {
 	};
 });
 
-describe('maestro:remoteUpdateSessionConfig', () => {
+describe('cldex:remoteUpdateSessionConfig', () => {
 	it('writes the bookmark flag so the CLI can pin an agent in the Left Bar', async () => {
 		const sessions = [createMockSession({ id: 'session-1', bookmarked: false })];
 		const { setSessions } = setup(sessions);
@@ -159,7 +159,7 @@ describe('maestro:remoteUpdateSessionConfig', () => {
 	});
 });
 
-describe('maestro:remoteUpdateSessionConfig cyberAccessProgram (Codex Daybreak)', () => {
+describe('cldex:remoteUpdateSessionConfig cyberAccessProgram (Codex Daybreak)', () => {
 	it('writes a valid program on a Codex agent', async () => {
 		const sessions = [createMockSession({ id: 'session-1', toolType: 'codex' })];
 		const { setSessions } = setup(sessions);
@@ -212,7 +212,7 @@ describe('maestro:remoteUpdateSessionConfig cyberAccessProgram (Codex Daybreak)'
 	});
 });
 
-describe('maestro:remoteUpdateSessionConfig with a tabId', () => {
+describe('cldex:remoteUpdateSessionConfig with a tabId', () => {
 	/** An agent whose second tab is the one under test. */
 	function twoTabSession() {
 		const session = createMockSession({ id: 'session-1' });
@@ -373,7 +373,7 @@ describe('maestro:remoteUpdateSessionConfig with a tabId', () => {
 	});
 });
 
-describe('maestro:remoteUpdateSessionConfig fileTreeRoot (maestro-cli files-root)', () => {
+describe('cldex:remoteUpdateSessionConfig fileTreeRoot (cldex-cli files-root)', () => {
 	const withDirs = (overrides: Partial<Session> = {}) =>
 		createMockSession({
 			id: 'session-1',

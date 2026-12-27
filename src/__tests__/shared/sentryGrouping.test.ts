@@ -68,7 +68,7 @@ describe('v8OomFingerprint', () => {
 		expect(v8OomFingerprint(event)).toEqual(['v8-oom', 'renderer']);
 	});
 
-	it('groups a startup minidump shaped like MAESTRO-174, whatever the OOM location', () => {
+	it('groups a startup minidump shaped like CLDEX-174, whatever the OOM location', () => {
 		// The shape @sentry/electron hands beforeSend for a minidump found at the next
 		// launch: the SDK's native tags plus the Crashpad annotations, no stack yet.
 		const event = (location: string) => ({

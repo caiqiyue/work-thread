@@ -10,7 +10,7 @@
  * `setCuePipelinesEnabled()` in `src/main/cue/cue-pipeline-suspend.ts`.
  *
  * Pure and renderer-safe: the Pipeline List groups its rows with it and
- * `maestro-cli cue suspend|resume|pipelines` selects with it, so "the pipelines
+ * `cldex-cli cue suspend|resume|pipelines` selects with it, so "the pipelines
  * of agent X" means the same set in both places.
  */
 

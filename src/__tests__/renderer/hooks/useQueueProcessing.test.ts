@@ -237,7 +237,7 @@ function createSession(overrides: Partial<Session> = {}): Session {
 		activeFileTabId: null,
 		unifiedTabOrder: [{ type: 'ai' as const, id: tab.id }],
 		unifiedClosedTabHistory: [],
-		autoRunFolderPath: '/test/project/.maestro-autorun',
+		autoRunFolderPath: '/test/project/.cldex-autorun',
 		terminalTabs: [],
 		activeTerminalTabId: null,
 		...overrides,
@@ -1548,7 +1548,7 @@ describe('Agent Resilience deps provider', () => {
 		const custom = [{ command: '/ship', description: 'Ship', prompt: 'ship it' }] as never;
 		const customAICommandsRef = { current: custom };
 		renderHook(() =>
-			useQueueProcessing(createDeps({ conductorProfile: 'pedram', customAICommandsRef }))
+			useQueueProcessing(createDeps({ conductorProfile: 'developer', customAICommandsRef }))
 		);
 
 		expect(mockRegisterDispatchDepsProvider).toHaveBeenCalledTimes(1);
@@ -1558,7 +1558,7 @@ describe('Agent Resilience deps provider', () => {
 			bmadCommands: unknown[];
 		};
 		const deps = provider();
-		expect(deps.conductorProfile).toBe('pedram');
+		expect(deps.conductorProfile).toBe('developer');
 		expect(deps.customAICommands).toBe(custom);
 		expect(deps.bmadCommands).toEqual([]);
 

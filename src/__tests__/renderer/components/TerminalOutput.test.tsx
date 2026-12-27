@@ -3335,7 +3335,7 @@ describe('TerminalOutput', () => {
 		});
 
 		it('shows the AI command body as raw source in markdown edit mode', () => {
-			const url = 'https://github.com/RunMaestro/Maestro/pull/738';
+			const url = 'https://github.com/caiqiyue/work-thread/pull/738';
 			const logs: LogEntry[] = [
 				createLogEntry({
 					text: `Review the open PR comments and respond.\n${url}`,
@@ -3366,7 +3366,7 @@ describe('TerminalOutput', () => {
 			expect(link).toHaveAttribute('href', url);
 
 			fireEvent.click(link);
-			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(url);
+			expect(window.cldex.shell.openExternal).toHaveBeenCalledWith(url);
 		});
 	});
 
@@ -4224,7 +4224,7 @@ describe('TerminalOutput', () => {
 			// "Adaptive Mode: switched ..." system entry just before the streamed
 			// response. `collapsedLogs` merges the consecutive non-user entries into
 			// one block; basing the merged entry only on `[0]` inherited the banner's
-			// missing renderStyle and mislabeled the maestro-p turn as "API".
+			// missing renderStyle and mislabeled the cldex-p turn as "API".
 			const logs: LogEntry[] = [
 				createLogEntry({ id: 'user-1', text: 'prompt', source: 'user' }),
 				createLogEntry({
@@ -4272,7 +4272,7 @@ describe('TerminalOutput', () => {
 			];
 
 			const session = createDefaultSession({
-				enableMaestroP: true,
+				enableCldexP: true,
 				tabs: [
 					{ id: 'tab-1', agentSessionId: 'claude-123', logs, isUnread: false, showThinking: 'on' },
 				],
@@ -4287,7 +4287,7 @@ describe('TerminalOutput', () => {
 			expect(screen.queryByText('claude -p')).not.toBeInTheDocument();
 		});
 
-		it('omits the "Dynamic" prefix when the session pins maestro-p mode (forced TUI / API)', () => {
+		it('omits the "Dynamic" prefix when the session pins cldex-p mode (forced TUI / API)', () => {
 			const logs: LogEntry[] = [
 				createLogEntry({ id: 'user-1', text: 'first prompt', source: 'user' }),
 				createLogEntry({
@@ -4305,11 +4305,11 @@ describe('TerminalOutput', () => {
 				}),
 			];
 
-			// Forced TUI: enableMaestroP on + maestroPMode 'interactive' is NOT
+			// Forced TUI: enableCldexP on + cldexPMode 'interactive' is NOT
 			// adaptive - only Dynamic mode auto-switches, so the prefix must drop.
 			const session = createDefaultSession({
-				enableMaestroP: true,
-				maestroPMode: 'interactive',
+				enableCldexP: true,
+				cldexPMode: 'interactive',
 				tabs: [
 					{ id: 'tab-1', agentSessionId: 'claude-123', logs, isUnread: false, showThinking: 'on' },
 				],
@@ -4956,7 +4956,7 @@ describe('collapseAiResponseLogs', () => {
 				id: 'mm',
 				source: 'ai',
 				text: 'MM here',
-				metadata: { crossAgent: crossAgent('Maestro Marketing') },
+				metadata: { crossAgent: crossAgent('Cldex Marketing') },
 			}),
 		]);
 		// Four separate bubbles, in order, none merged.
@@ -4970,7 +4970,7 @@ describe('collapseAiResponseLogs', () => {
 			'Learned Hand'
 		);
 		expect(out.find((l) => l.id === 'mm')!.metadata?.crossAgent?.fromAgentName).toBe(
-			'Maestro Marketing'
+			'Cldex Marketing'
 		);
 	});
 

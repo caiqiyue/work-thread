@@ -10,7 +10,7 @@
 - NEW: src/main/plugins/run-ui-command.ts
 - NEW: src/renderer/stores/**tests**/pluginCommandRegistry.test.ts
 - EDITED: plugin-host-handlers.ts, preload/plugins.ts, global.d.ts, QuickActionsModal.tsx, index.ts, entry.js (additive), plugins.spec.ts (additive)
-- App.tsx mount needed: import usePluginCommandBridge + call usePluginCommandBridge() after \_\_maestroDebug block (~line 793 original)
+- App.tsx mount needed: import usePluginCommandBridge + call usePluginCommandBridge() after \_\_cldexDebug block (~line 793 original)
 
 ### KeybindSmith
 
@@ -36,7 +36,7 @@ import { usePluginKeybindings } from './hooks/usePluginKeybindings';
 
 ### Added hook calls
 
-1. `usePluginCommandBridge();` - after the root `__maestroDebug` command helper block.
+1. `usePluginCommandBridge();` - after the root `__cldexDebug` command helper block.
 2. `usePluginKeybindings();` - immediately after `useMainKeyboardHandler()`.
 
 ## Verification run in `.worktrees/autonomous-manager-agent`

@@ -35,7 +35,7 @@ vi.mock('../../../../main/history-manager', () => ({
 	getHistoryManager: vi.fn(),
 }));
 
-// Mock the stores module - resolves Maestro session names for perAgent rollups.
+// Mock the stores module - resolves Cldex session names for perAgent rollups.
 const mockGetSessionsStore = vi.fn().mockReturnValue({
 	get: vi.fn().mockReturnValue([]),
 });
@@ -106,7 +106,7 @@ describe('director-notes:getRichOverviewStats', () => {
 			mockHistoryManager as unknown as HistoryManager
 		);
 
-		// Default: no Maestro session names - perAgent falls back to the id.
+		// Default: no Cldex session names - perAgent falls back to the id.
 		mockGetSessionsStore.mockReturnValue({
 			get: vi.fn().mockReturnValue([]),
 		});
@@ -137,7 +137,7 @@ describe('director-notes:getRichOverviewStats', () => {
 	// aborts registerDirectorNotesHandlers mid-way and leaves every handler after
 	// it - plus the ~40 register*Handlers calls that follow in setupIpcHandlers -
 	// unregistered. A back-merge kept both branches' copies of the rich-stats
-	// handler and shipped exactly that (MAESTRO-YA). The `handlers` Map above
+	// handler and shipped exactly that (CLDEX-YA). The `handlers` Map above
 	// cannot catch it (the duplicate just overwrites the entry), so assert on the
 	// raw call list.
 	it('registers every channel exactly once', () => {
@@ -329,7 +329,7 @@ describe('director-notes:getRichOverviewStats', () => {
 		expect(result.perAgent[1].entryCount).toBe(1);
 	});
 
-	it('falls back to the session id when no Maestro name is available', async () => {
+	it('falls back to the session id when no Cldex name is available', async () => {
 		const now = Date.now();
 		mockHistoryManager.listSessionsWithHistory.mockResolvedValue(['unnamed-session']);
 		mockHistoryManager.getEntries.mockResolvedValue([

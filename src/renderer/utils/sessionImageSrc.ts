@@ -2,11 +2,11 @@
  * Resolve the `<img src>` for an image attached to a conversation.
  *
  * A transcript image is one of two things: an inline `data:` URL (fresh paste,
- * not yet persisted) or a `maestro-image://store/<sha>.<ext>` reference to the
+ * not yet persisted) or a `cldex-image://store/<sha>.<ext>` reference to the
  * session image store. The same renderer runs in two hosts that reach a stored
  * reference different ways:
  *
- *   - Electron desktop: the `maestro-image://` protocol handler registered in
+ *   - Electron desktop: the `cldex-image://` protocol handler registered in
  *     the main process serves it straight to the `<img>`.
  *   - web-desktop browser bundle: a browser has no handler for the custom
  *     scheme and renders a broken-image glyph, so the reference is rewritten
@@ -27,7 +27,7 @@ export function displayImageSrc(src: string): string {
 	if (!basename) return src;
 	// Read via cast - the same global is declared with a stricter shape in the
 	// web-desktop shim, and re-augmenting it from the renderer would collide.
-	const apiBase = (window as { __MAESTRO_CONFIG__?: { apiBase?: unknown } }).__MAESTRO_CONFIG__
+	const apiBase = (window as { __CLDEX_CONFIG__?: { apiBase?: unknown } }).__CLDEX_CONFIG__
 		?.apiBase;
 	// A page served without apiBase has nowhere to fetch from; leave the
 	// reference alone rather than invent a token-less path.

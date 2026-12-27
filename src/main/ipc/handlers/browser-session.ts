@@ -5,7 +5,7 @@
  * (cookies, storage, cache) of embedded browser tabs.
  *
  * Usage:
- * - window.maestro.browserSession.clearSessionData(partition)
+ * - window.cldex.browserSession.clearSessionData(partition)
  */
 
 import { ipcMain, session } from 'electron';

@@ -1,7 +1,7 @@
 /**
  * Preload API for system operations
  *
- * Provides the window.maestro.dialog, fonts, shells, shell, tunnel, sync, devtools, power, updates, app namespaces
+ * Provides the window.cldex.dialog, fonts, shells, shell, tunnel, sync, devtools, power, updates, app namespaces
  */
 
 import { ipcRenderer } from 'electron';
@@ -82,7 +82,7 @@ export function createTunnelApi() {
 		/** Save the user's own tunnel, or clear it with null. Restarts a running tunnel. */
 		setNamedTunnel: (input: { hostname: string; tunnel: string } | null) =>
 			ipcRenderer.invoke('tunnel:setNamedTunnel', input),
-		/** The stable link through runmaestro.ai (no write key), or null while it is off. */
+		/** The stable link through cldex.invalid (no write key), or null while it is off. */
 		getStableLink: () => ipcRenderer.invoke('tunnel:getStableLink'),
 		/** Turn the stable link on, off, or replace it with a new one. */
 		setStableLink: (action: 'on' | 'off' | 'rotate') =>
@@ -231,7 +231,7 @@ export function createAppApi() {
 			return () => ipcRenderer.removeListener('app:systemResume', handler);
 		},
 		/**
-		 * Listen for deep link navigation events (maestro:// URLs)
+		 * Listen for deep link navigation events (cldex:// URLs)
 		 * Fired when the app is activated via a deep link from OS notification clicks,
 		 * external apps, or CLI commands.
 		 */
@@ -289,7 +289,7 @@ export function createAppApi() {
 		},
 		/**
 		 * Listen for native application menu items that open a UI surface by id
-		 * (see shared/uiSurfaces.ts), such as Maestro > About Maestro.
+		 * (see shared/uiSurfaces.ts), such as Cldex > About Cldex.
 		 */
 		onMenuOpenSurface: (callback: (surfaceId: string) => void): (() => void) => {
 			const handler = (_: unknown, surfaceId: string) => callback(surfaceId);

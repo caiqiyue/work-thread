@@ -75,7 +75,7 @@ describe('chat preset with a Windows image path (#2067)', () => {
 
 	beforeEach(() => {
 		readFile.mockClear();
-		(window as any).maestro.fs = { ...(window as any).maestro.fs, readFile };
+		(window as any).cldex.fs = { ...(window as any).cldex.fs, readFile };
 	});
 
 	it.each([

@@ -2,13 +2,13 @@
 
 # Web & Mobile Interface
 
-Architecture, hooks, and patterns for reaching Maestro from a browser (desktop, tablet, or phone) over the local network.
+Architecture, hooks, and patterns for reaching Cldex from a browser (desktop, tablet, or phone) over the local network.
 
 ---
 
 ## Overview
 
-There is **one browser interface**: the **web-desktop bundle**. It is the same `src/renderer` React tree that Electron loads, recompiled for the browser. It talks to the Electron main process over a WebSocket bridge that mimics Electron IPC, so `window.maestro.*` calls work unchanged in the browser. Phones and tablets get the desktop UI with touch/mobile affordances layered on top (see [Touch, Keyboard & Voice](#touch-keyboard--voice-hooks)).
+There is **one browser interface**: the **web-desktop bundle**. It is the same `src/renderer` React tree that Electron loads, recompiled for the browser. It talks to the Electron main process over a WebSocket bridge that mimics Electron IPC, so `window.cldex.*` calls work unchanged in the browser. Phones and tablets get the desktop UI with touch/mobile affordances layered on top (see [Touch, Keyboard & Voice](#touch-keyboard--voice-hooks)).
 
 ```text
 Desktop App (Electron)
@@ -19,7 +19,7 @@ Desktop App (Electron)
 │       ├── WebSocket:   /$TOKEN/ws                    (IPC bridge)
 │       └── PWA:         /$TOKEN/manifest.json, /$TOKEN/sw.js, /$TOKEN/icons/
 └── Browser client = the web-desktop bundle
-    └── src/renderer compiled for the browser; window.maestro.* -> bridge.invoke over WS
+    └── src/renderer compiled for the browser; window.cldex.* -> bridge.invoke over WS
 ```
 
 The server stack is Fastify with plugins: `@fastify/cors`, `@fastify/websocket`, `@fastify/rate-limit`, `@fastify/static`. See `src/main/web-server/WebServer.ts`.
@@ -36,9 +36,9 @@ The server stack is Fastify with plugins: `@fastify/cors`, `@fastify/websocket`,
 
 ```text
 src/web-desktop/
-├── index.html          # HTML template + inline boot-error surface (__maestroShowBootError)
+├── index.html          # HTML template + inline boot-error surface (__cldexShowBootError)
 ├── bootstrap.ts        # Entry point (see below)
-├── electron-shim.ts    # Aliased for `electron`: contextBridge -> window.maestro,
+├── electron-shim.ts    # Aliased for `electron`: contextBridge -> window.cldex,
 │                       #   ipcRenderer.invoke -> bridge.invoke over WS
 └── sentry-shim.ts      # Aliased for `@sentry/electron` and `@sentry/electron/renderer`
 ```
@@ -51,21 +51,21 @@ Built by `vite.config.web-desktop.mts` into `dist/web-desktop/`. Scripts: `npm r
 
 1. Polyfills the few Node/Electron globals the renderer probes at import time (`process.env`, `process.versions.electron`, `process.platform`, `global`).
 2. Sets `document.documentElement.dataset.runtime = 'web-desktop'` before first paint, so CSS can gate phone-only rules with `html[data-runtime='web-desktop']`. The native Electron app never sets this, so those rules stay inert there.
-3. Imports the real preload (`src/main/preload/index`), which calls `contextBridge.exposeInMainWorld` - under the shim that populates `window.maestro`.
+3. Imports the real preload (`src/main/preload/index`), which calls `contextBridge.exposeInMainWorld` - under the shim that populates `window.cldex`.
 4. Mounts the real renderer (`src/renderer/main`).
 5. Registers the PWA service worker via `registerServiceWorker()` from `src/web/utils/serviceWorker.ts`.
 
-On failure it renders through the shared `index.html` error surface (`__maestroShowBootError`), which includes a same-network hint.
+On failure it renders through the shared `index.html` error surface (`__cldexShowBootError`), which includes a same-network hint.
 
 ### The IPC Bridge
 
 The web-desktop build aliases `electron` to `src/web-desktop/electron-shim.ts` in the Vite config. The renderer's preload factories run unchanged under the alias:
 
-- `contextBridge.exposeInMainWorld('maestro', ...)` writes to `window.maestro` in the browser.
+- `contextBridge.exposeInMainWorld('cldex', ...)` writes to `window.cldex` in the browser.
 - `ipcRenderer.invoke(channel, ...args)` becomes a `bridge.invoke` WebSocket frame to `/$TOKEN/ws`, resolved by the main process and returned over the same socket.
 - Main -> renderer push events reach browser clients through `safeSend` (`src/main/utils/safe-send.ts`), which fans each event out to the desktop `webContents` AND to the bridge via `broadcastBridgeEvent`. (One deliberate exception is documented in [Deferred: web-server/callbacks/\*.ts](#deferred-web-servercallbacksts).)
 - Every broadcast frame carries a `seq`, and `BroadcastService` keeps the most recent ones. The `connected` frame carries the counter at connect time (`bridgeSeq`), which is where a fresh client's `lastSeq` starts. When the socket drops (mobile browsers suspend it on every app switch and screen lock), the shim reconnects with `?since=<lastSeq>&epoch=<serverRun>`; the server replays the missed frames right after `connected` and the page carries on in place. Only when the gap cannot be replayed (the server restarted, or the gap outran the buffer) does the shim fall back to `window.location.reload()`.
-- Local audio/video: `fs:readFile` returns a `maestro-media://` stream URL that only the Electron protocol handler can serve. `resolveMediaStreamSrc()` (`src/renderer/utils/mediaStreamSrc.ts`) maps it in web-desktop onto `/<token>/media/stream/<mediaToken>/<hex>`, which `MediaRoutes` (`src/main/web-server/routes/mediaRoutes.ts`) hands to the SAME range-aware handler, so a browser plays and scrubs the file instead of showing "Cannot Play This File". Same shape as `resolveConcertoHtmlSrc()` for Concerto iframes.
+- Local audio/video: `fs:readFile` returns a `cldex-media://` stream URL that only the Electron protocol handler can serve. `resolveMediaStreamSrc()` (`src/renderer/utils/mediaStreamSrc.ts`) maps it in web-desktop onto `/<token>/media/stream/<mediaToken>/<hex>`, which `MediaRoutes` (`src/main/web-server/routes/mediaRoutes.ts`) hands to the SAME range-aware handler, so a browser plays and scrubs the file instead of showing "Cannot Play This File". Same shape as `resolveConcertoHtmlSrc()` for Concerto iframes.
 - Clipboard: never call `navigator.clipboard` directly from renderer code. It is undefined over plain HTTP (a plain LAN address), which is how web-desktop is usually reached, so the bare call throws before it copies. Route every copy through `safeClipboardWrite()` in `src/renderer/utils/clipboard.ts`, which owns the browser-vs-host decision and the insecure-context fallback.
 
 This is why the renderer's own Zustand stores, IPC service wrappers, and components all work in the browser with no web-specific fork.
@@ -103,7 +103,7 @@ These rules keep the clients in sync:
   queued messages are still last-writer-wins.
 - **Which agent a client is looking at is per-client.** Write and read it through
   `src/renderer/utils/activeSessionPersistence.ts`, never
-  `window.maestro.sessions.getActiveSessionId()` directly. A browser tab reloads
+  `window.cldex.sessions.getActiveSessionId()` directly. A browser tab reloads
   on every refocus, and reading the shared pointer landed the user on whatever
   the DESKTOP had focused instead of the agent they were working in. The read is
   a ladder: `sessionStorage` (this TAB's own choice - two web-desktop tabs share
@@ -130,7 +130,7 @@ These rules keep the clients in sync:
   the queue on a non-owning client instead of dequeuing without dispatching.
 - **A tab the browser creates is minted by the DESKTOP, and the browser draws it
   from the answer.** `createNewAITab` (`src/renderer/hooks/tabs/internal/useAITabHandlers.ts`)
-  calls `window.maestro.web.requestNewTab` rather than `createTab`, because the
+  calls `window.cldex.web.requestNewTab` rather than `createTab`, because the
   desktop owns the tab inventory: an id invented in the browser is drawn now and
   then added a SECOND time under the desktop's id by the next inventory
   broadcast. But the broadcast is not the client's cue either - it rides a 500ms
@@ -158,10 +158,10 @@ These rules keep the clients in sync:
 
 ### Server-Injected Config
 
-The main process injects configuration into `window.__MAESTRO_CONFIG__` inline in `index.html`, before any module runs:
+The main process injects configuration into `window.__CLDEX_CONFIG__` inline in `index.html`, before any module runs:
 
 ```typescript
-interface MaestroConfig {
+interface CldexConfig {
 	securityToken: string; // UUID - required in all API/WS/asset URLs
 	sessionId: string | null; // Viewing a specific session, or null for the default view
 	tabId: string | null; // Specific tab within a session
@@ -185,14 +185,14 @@ The security token is a UUID that must be present in all API, WebSocket, and ass
 An OPTIONAL second factor over the path token. With the flag off nothing below is consulted and the interface is reached exactly as before.
 
 - **Factor 1 is the path token.** It makes the URL unguessable, and it is also the thing a user pastes into a group chat by accident.
-- **Factor 2 is the session cookie.** `maestro_web_session`, issued by `POST /<token>/auth/login`, `Path=/<token>`, `HttpOnly`, `SameSite=Strict`, and `Secure` only when `x-forwarded-proto: https` says a tunnel terminated TLS (the LAN server is plain HTTP, where a `Secure` cookie is silently dropped). Wire shapes: `src/shared/webLogin.ts`. Accounts and sessions: `src/main/web-server/auth/web-user-store.ts` (`web-users.json`, deliberately not a settings key - `settings:getAll` is reachable over the bridge).
-- **`maestro-cli` is admitted by a secret, never by its address.** The CLI reads a per-boot `cliSecret` from `cli-server.json` and sends it as `CLI_SECRET_HEADER` on its WebSocket upgrade (`auth/cli-secret.ts`). Do NOT reintroduce a `127.0.0.1` exemption: the Cloudflare tunnel (`cloudflared tunnel --url http://localhost:<port>`) and any local reverse proxy deliver every REMOTE request over a loopback connection, so an address check would wave the whole internet through the moment Remote Control was on - the exact path a login exists to protect. A browser cannot set a header on an upgrade and a remote caller cannot read the file. `resolveWebRequestAuth()` / `isWebRequestAuthorized()` in `auth/web-login-policy.ts` are the only two questions any enforcement point asks.
+- **Factor 2 is the session cookie.** `cldex_web_session`, issued by `POST /<token>/auth/login`, `Path=/<token>`, `HttpOnly`, `SameSite=Strict`, and `Secure` only when `x-forwarded-proto: https` says a tunnel terminated TLS (the LAN server is plain HTTP, where a `Secure` cookie is silently dropped). Wire shapes: `src/shared/webLogin.ts`. Accounts and sessions: `src/main/web-server/auth/web-user-store.ts` (`web-users.json`, deliberately not a settings key - `settings:getAll` is reachable over the bridge).
+- **`cldex-cli` is admitted by a secret, never by its address.** The CLI reads a per-boot `cliSecret` from `cli-server.json` and sends it as `CLI_SECRET_HEADER` on its WebSocket upgrade (`auth/cli-secret.ts`). Do NOT reintroduce a `127.0.0.1` exemption: the Cloudflare tunnel (`cloudflared tunnel --url http://localhost:<port>`) and any local reverse proxy deliver every REMOTE request over a loopback connection, so an address check would wave the whole internet through the moment Remote Control was on - the exact path a login exists to protect. A browser cannot set a header on an upgrade and a remote caller cannot read the file. `resolveWebRequestAuth()` / `isWebRequestAuthorized()` in `auth/web-login-policy.ts` are the only two questions any enforcement point asks.
 - **Enforcement is one global `preHandler`** (`auth/web-login-hook.ts`, registered in `WebServer.setupMiddleware`), deny-by-default under `/<token>/` so a route added later is covered the moment it exists. The allow-list is the login flow, the PWA/static assets, the HTML index routes (which redirect to the form themselves, since a 401 JSON body has nothing to click) and `/<token>/ws` (which closes with `WEB_LOGIN_WS_CLOSE_CODE` = 4401 in `wsRoute.ts`). `/`, `/health`, `/og.png` and the Concerto routes are never touched.
 - **`webLogin:*` is refused over the bridge** (`handlers/bridgeDenyList.ts`, matched by PREFIX). The desktop is the administrator: a browser that could call `webLogin:createUser` could mint itself an account from inside the session the gate constrains, and the same channels read the file holding every password hash.
-- **Acting user.** Every `bridge.invoke` dispatch runs inside `runAsActingUser(client.user, ...)` (`auth/acting-user.ts`), an AsyncLocalStorage context, so main-side code asks `getActingUser()` instead of threading a user through hundreds of handler signatures. `undefined` means "the desktop" - `maestro-cli`, or any client while the gate is off.
+- **Acting user.** Every `bridge.invoke` dispatch runs inside `runAsActingUser(client.user, ...)` (`auth/acting-user.ts`), an AsyncLocalStorage context, so main-side code asks `getActingUser()` instead of threading a user through hundreds of handler signatures. `undefined` means "the desktop" - `cldex-cli`, or any client while the gate is off.
 - **The login page is rendered in MAIN** (`auth/login-page.ts`), not shipped in the bundle: the bundle is what the gate protects, so serving the app's JavaScript and then asking it to draw a form would hand the renderer to an unauthenticated browser and only then ask who it is. It paints with the user's active theme.
 - **Revocation.** A cookie is checked at the upgrade and never again (re-resolving per frame would put a file read in front of every keystroke), so `WebServer` subscribes to `getWebUserStore().onChange(...)` and closes any live socket whose SESSION no longer resolves, with the same 4401. Keyed on the session (`WebClient.sessionId`), not the account: a password reset and a logout remove the session and keep the account, and both are exactly when a stolen socket has to die. The shim (`src/web-desktop/electron-shim.ts`) navigates to `/<token>/login` on that code instead of reconnecting.
-- **What the page knows.** `staticRoutes.ts` injects `webLoginUser` and `webLoginRequired` into `window.__MAESTRO_CONFIG__` (typed in `src/shared/webClientConfig.ts`). They answer different questions: no user with the gate ON is `maestro-cli`, no user with it OFF is the feature simply unused. The login page's `next` is validated server-side by `safeNextPath()` (a path under THIS token, control characters stripped first, because the URL parser drops tabs and `/<TAB>/evil.example` is `//evil.example` to a browser).
+- **What the page knows.** `staticRoutes.ts` injects `webLoginUser` and `webLoginRequired` into `window.__CLDEX_CONFIG__` (typed in `src/shared/webClientConfig.ts`). They answer different questions: no user with the gate ON is `cldex-cli`, no user with it OFF is the feature simply unused. The login page's `next` is validated server-side by `safeNextPath()` (a path under THIS token, control characters stripped first, because the URL parser drops tabs and `/<TAB>/evil.example` is `//evil.example` to a browser).
 
 ---
 
@@ -230,7 +230,7 @@ These were lifted out of the legacy mobile bundle and now serve the renderer eve
 Added in Phase 06 for the xterm terminal:
 
 - `src/renderer/components/TerminalTouchBar.tsx` - a compact key bar (Esc, Tab, sticky Ctrl, arrows, Enter) docked above the terminal on coarse-pointer devices. Buttons fire on `onPointerDown` with `preventDefault()` so terminal focus and the soft keyboard are never stolen.
-- `src/renderer/utils/terminalKeys.ts` - shared `TERMINAL_KEY_SEQUENCES` and `toControlChar`, consumed by both the touch bar and `XTerminal.tsx` (sticky-Ctrl folds the next typed character into its control code). Key writes go through the SAME PTY path as keyboard input (`window.maestro.process.write`).
+- `src/renderer/utils/terminalKeys.ts` - shared `TERMINAL_KEY_SEQUENCES` and `toControlChar`, consumed by both the touch bar and `XTerminal.tsx` (sticky-Ctrl folds the next typed character into its control code). Key writes go through the SAME PTY path as keyboard input (`window.cldex.process.write`).
 - `XTerminal.tsx` calls `term.focus()` on a genuine tap (`isTapGesture`) so mobile browsers reliably raise the soft keyboard.
 
 ---
@@ -274,13 +274,13 @@ It is viewport-driven on purpose, not pointer-driven: space is the constraint, a
 | Usage Dashboard body                           | 24px content padding, two-to-six-column metric grids, `440px` tile floors, seven axis labels, a day label per heatmap column, three equal footer columns      | 12px padding; metric grids drop to one column below 440px of content (`layout.isTiny`); tile grids floor at `min(<width>, 100%)`; charts take a four-label axis budget; the heatmap strides its day labels; the footer becomes the per-tab summary plus the database chip                                 |
 | New Agent choice                               | Two tiles side by side                                                                                                                                        | Stacked                                                                                                                                                                                                                                                                                                   |
 | Terminal key bar                               | Fixed 44px keys                                                                                                                                               | Keys share the row width so all eight fit                                                                                                                                                                                                                                                                 |
-| System Logs                                    | "Maestro System Logs" plus an entry count; search reachable only by Cmd+F                                                                                     | "System Logs", no count, a Search button in the header (kept on desktop too); the level filter row scrolls sideways                                                                                                                                                                                       |
+| System Logs                                    | "Cldex System Logs" plus an entry count; search reachable only by Cmd+F                                                                                       | "System Logs", no count, a Search button in the header (kept on desktop too); the level filter row scrolls sideways                                                                                                                                                                                       |
 | Agent Sessions                                 | Search box, Named / Show All, and the mode dropdown on one row                                                                                                | Search box on its own row with the filters beneath it; the stats bar and each row's chips stop breaking mid-item                                                                                                                                                                                          |
 | File preview stats strip                       | Size / Lines / Tokens / Modified / Created on one line                                                                                                        | The same line, scrolling sideways instead of wrapping into three-line columns                                                                                                                                                                                                                             |
 | New tab menu                                   | Chord beside each row                                                                                                                                         | No chords                                                                                                                                                                                                                                                                                                 |
 | Group chat message rows (`GroupChatMessages`)  | Timestamp in a fixed `w-20` gutter beside the bubble                                                                                                          | The row stacks: timestamp above, bubble full width. The gutter cost ~96px of a 390px screen. Same `sm` breakpoint and gutter width as the AI Terminal's own rows                                                                                                                                          |
 | Group chat side panel (`GroupChatRightPanel`)  | Resizable fixed-px panel, a flex sibling of the chat                                                                                                          | Full screen and `fixed`, so it leaves the flex row. As a sibling it overflowed the viewport, pushed the History tab off screen, and crushed the chat to about one glyph per line down the edge. The resize handle is dropped                                                                              |
-| Transcript images                              | `maestro-image://` protocol                                                                                                                                   | Rewritten to `/<token>/api/images/<name>` by `displayImageSrc()`; a browser cannot load the custom scheme                                                                                                                                                                                                 |
+| Transcript images                              | `cldex-image://` protocol                                                                                                                                     | Rewritten to `/<token>/api/images/<name>` by `displayImageSrc()`; a browser cannot load the custom scheme                                                                                                                                                                                                 |
 
 ### Rules for a new surface
 
@@ -327,7 +327,7 @@ two. Nothing may therefore depend on "narrow" to work for a finger.
   writes the desktop's copies. Sizes picked for a 27 inch monitor are wrong on a
   744pt screen, and a drag on the tablet must not rearrange the desktop.
 - **The grip resizes columns and tablet drawers alike.** At `sm` in web-desktop
-  the drawer takes its width from `--maestro-side-panel-width` (capped at
+  the drawer takes its width from `--cldex-side-panel-width` (capped at
   85vw); the base drawer rule's `!important` width used to swallow the drag.
   Phone drawers are full-width and have no grip.
 - **Both panels are open only when both fit** (`useSidePanelFit`). The Left Bar,
@@ -377,14 +377,14 @@ runtime reports 0 for the insets and the same value for `100%` and `100dvh`:
   from the entry HTML (`#0a0a0a`). That band is what a tester reported as the
   app "not reaching the bottom".
 - **The shell, the floating drawers and the phone modal overlay pad by
-  `--maestro-top-inset`.** iOS 26 draws a frosted status bar layer over any
+  `--cldex-top-inset`.** iOS 26 draws a frosted status bar layer over any
   content under the bar and swallows taps in that band, so a header laid out at
   `y = 0` is dimmed, blurred and dead. The hamburger lived there, which is why
   the left-edge swipe was the only way to the menu.
 
 ### A dead button on the phone is usually the bridge, not the button
 
-Every `window.maestro.*` call in the browser is a `bridge.invoke` frame over one
+Every `window.cldex.*` call in the browser is a `bridge.invoke` frame over one
 WebSocket (`src/web-desktop/electron-shim.ts`). Two properties of that path make
 a working control look broken, and both are fixed in the bridge rather than per
 caller:
@@ -431,7 +431,7 @@ search but I can't scroll the list."
 
 Two rules follow, and a phone surface with a list and a filter box needs both:
 
-- **Size a full-screen phone modal to `var(--maestro-viewport-height, 100dvh)`,
+- **Size a full-screen phone modal to `var(--cldex-viewport-height, 100dvh)`,
   never bare `100dvh`.** That variable is `visualViewport.height`, the half that
   the keyboard does shrink, republished on every `visualViewport` resize by
   `installStandaloneStatusBarInset()`. The `100dvh` fallback covers a browser
@@ -444,14 +444,14 @@ Two rules follow, and a phone surface with a list and a filter box needs both:
 
 ---
 
-`--maestro-top-inset` is `max(env(safe-area-inset-top), var(--maestro-status-bar-inset))`.
+`--cldex-top-inset` is `max(env(safe-area-inset-top), var(--cldex-status-bar-inset))`.
 The second operand exists because WebKit sometimes reports the inset as 0 and
 shortens the viewport by the bar height instead
 ([WebKit bug 301994](https://bugs.webkit.org/show_bug.cgi?id=301994), reopened
 against iOS 26.5 and the iOS 27 beta). `installStandaloneStatusBarInset()` in
 `src/renderer/utils/standaloneStatusBar.ts` publishes `screen.height - innerHeight`
 for a portrait home-screen web app, and the web bootstrap calls it before the
-renderer loads. The fade itself is Apple's layer, not a Maestro gradient: the only
+renderer loads. The fade itself is Apple's layer, not a Cldex gradient: the only
 top gradient in the stylesheet is the light `chrome-sheen`, which also renders in
 a Safari tab where no fade appears.
 
@@ -487,7 +487,7 @@ The web-desktop Vite config sets `publicDir: src/web/public`, so a `build:web-de
 
 ### Registration - `src/web/utils/serviceWorker.ts`
 
-`registerServiceWorker()` (called from `bootstrap.ts`) reads the security token from `window.__MAESTRO_CONFIG__` and registers `/$TOKEN/sw.js` at scope `/$TOKEN/`. It swallows its own failures (unsupported browser, registration error) so it never affects boot. Its only dependency inside `src/web/` is `src/web/utils/logger.ts`.
+`registerServiceWorker()` (called from `bootstrap.ts`) reads the security token from `window.__CLDEX_CONFIG__` and registers `/$TOKEN/sw.js` at scope `/$TOKEN/`. It swallows its own failures (unsupported browser, registration error) so it never affects boot. Its only dependency inside `src/web/` is `src/web/utils/logger.ts`.
 
 **Load-bearing subset of `src/web/`:** `public/`, `utils/serviceWorker.ts`, and its transitive dep `utils/logger.ts`. Everything else under `src/web/` (`components/`, most of `hooks/` and `utils/`, `constants/`) is orphaned dead code after the legacy mobile retirement; nothing outside `src/web/` imports it. It is a candidate for a future sweep.
 

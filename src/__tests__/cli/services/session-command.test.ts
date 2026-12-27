@@ -7,8 +7,8 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 vi.mock('../../../cli/services/storage', () => ({
@@ -17,12 +17,12 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { resolveAgentOrActive, resolveTabEntry } from '../../../cli/services/session-command';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { readActiveAgentId, resolveAgentId } from '../../../cli/services/storage';
 
 /** Stub the desktop's open-tab list. */
 function stubTabs(sessions: Array<{ agentId: string; tabId: string; active: boolean }>) {
-	vi.mocked(withMaestroClient).mockImplementation(async (fn) =>
+	vi.mocked(withCldexClient).mockImplementation(async (fn) =>
 		fn({ sendCommand: vi.fn(async () => ({ sessions })) } as never)
 	);
 }
@@ -72,7 +72,7 @@ describe('resolveTabEntry with a tab the desktop has just made', () => {
 				.fn()
 				.mockResolvedValueOnce({ sessions: [] })
 				.mockResolvedValue({ sessions: [entry] });
-			vi.mocked(withMaestroClient).mockImplementation(async (fn) => fn({ sendCommand } as never));
+			vi.mocked(withCldexClient).mockImplementation(async (fn) => fn({ sendCommand } as never));
 			const resolved = resolveTabEntry(NEW_TAB);
 			await vi.advanceTimersByTimeAsync(1_000);
 			await expect(resolved).resolves.toMatchObject({ tabId: NEW_TAB });
@@ -85,7 +85,7 @@ describe('resolveTabEntry with a tab the desktop has just made', () => {
 	it('refuses anything else that matches nothing at once', async () => {
 		stubTabs([]);
 		await expect(resolveTabEntry('ghost')).rejects.toThrow('Tab not found: ghost');
-		expect(withMaestroClient).toHaveBeenCalledTimes(1);
+		expect(withCldexClient).toHaveBeenCalledTimes(1);
 	});
 });
 
@@ -105,20 +105,20 @@ describe('resolveTabEntry with the active keyword', () => {
 	it('refuses while a file, browser or terminal tab is in front of the AI tab', async () => {
 		const front = {
 			agentId: 'active-agent',
-			agentName: 'Maestro',
+			agentName: 'Cldex',
 			tabId: 'file-1',
 			tabType: 'file',
 			name: 'guide.md',
 			active: true,
 			front: true,
 		};
-		vi.mocked(withMaestroClient).mockImplementation(async (fn) =>
+		vi.mocked(withCldexClient).mockImplementation(async (fn) =>
 			fn({ sendCommand: vi.fn(async () => ({ sessions: tabs, tabs: [front] })) } as never)
 		);
 		await expect(resolveTabEntry('active')).rejects.toThrow(/is a file tab \(guide\.md\)/);
 		// A terminal left selected behind the AI tab is not in front.
 		const behind = { ...front, tabType: 'terminal', front: false };
-		vi.mocked(withMaestroClient).mockImplementation(async (fn) =>
+		vi.mocked(withCldexClient).mockImplementation(async (fn) =>
 			fn({ sendCommand: vi.fn(async () => ({ sessions: tabs, tabs: [behind] })) } as never)
 		);
 		await expect(resolveTabEntry('active')).resolves.toMatchObject({ tabId: 'tab-b' });

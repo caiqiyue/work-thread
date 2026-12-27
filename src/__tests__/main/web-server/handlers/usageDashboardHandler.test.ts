@@ -1,4 +1,4 @@
-// Covers the WebSocket commands behind the `maestro-cli stats-*` Usage
+// Covers the WebSocket commands behind the `cldex-cli stats-*` Usage
 // Dashboard reads and `stats-export`: each one calls the shared main-process
 // function and echoes the request id, and a failure is an error frame that
 // carries the request id so the CLI fails fast instead of timing out.

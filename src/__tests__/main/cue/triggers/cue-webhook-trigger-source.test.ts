@@ -61,7 +61,7 @@ function makeCtx(sub: CueSubscription, enabled = true) {
 async function deliver(
 	path: string,
 	body: string,
-	headers: Record<string, string> = { 'x-maestro-cue-secret': 's3cret' }
+	headers: Record<string, string> = { 'x-cldex-cue-secret': 's3cret' }
 ): Promise<number> {
 	const req = new EventEmitter() as unknown as http.IncomingMessage & { destroy: () => void };
 	req.method = 'POST';
@@ -85,10 +85,10 @@ async function deliver(
 }
 
 describe('cue-webhook-trigger-source', () => {
-	const originalPort = process.env.MAESTRO_CUE_WEBHOOK_PORT;
+	const originalPort = process.env.CLDEX_CUE_WEBHOOK_PORT;
 
 	beforeEach(() => {
-		process.env.MAESTRO_CUE_WEBHOOK_PORT = '0';
+		process.env.CLDEX_CUE_WEBHOOK_PORT = '0';
 		resetCueWebhookServerForTests();
 	});
 
@@ -96,9 +96,9 @@ describe('cue-webhook-trigger-source', () => {
 		resetCueWebhookServerForTests();
 		delete process.env.WEBHOOK_TEST_SECRET;
 		if (originalPort === undefined) {
-			delete process.env.MAESTRO_CUE_WEBHOOK_PORT;
+			delete process.env.CLDEX_CUE_WEBHOOK_PORT;
 		} else {
-			process.env.MAESTRO_CUE_WEBHOOK_PORT = originalPort;
+			process.env.CLDEX_CUE_WEBHOOK_PORT = originalPort;
 		}
 	});
 
@@ -127,7 +127,7 @@ describe('cue-webhook-trigger-source', () => {
 		const source = createCueWebhookTriggerSource(ctx);
 		source?.start();
 
-		expect(await deliver('hook', '{}', { 'x-maestro-cue-secret': 'from-env' })).toBe(202);
+		expect(await deliver('hook', '{}', { 'x-cldex-cue-secret': 'from-env' })).toBe(202);
 		expect(emit).toHaveBeenCalledTimes(1);
 	});
 
@@ -151,7 +151,7 @@ describe('cue-webhook-trigger-source', () => {
 		createCueWebhookTriggerSource(ctx)?.start();
 
 		await deliver('hook', JSON.stringify({ action: 'opened', number: 12 }), {
-			'x-maestro-cue-secret': 's3cret',
+			'x-cldex-cue-secret': 's3cret',
 			'x-github-event': 'pull_request',
 			'x-github-delivery': 'abc-123',
 		});

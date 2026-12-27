@@ -79,8 +79,8 @@ beforeEach(() => {
 		initialLoadComplete: false,
 		removedWorktreePaths: new Set(),
 	} as never);
-	(window as any).maestro = {
-		...((window as any).maestro || {}),
+	(window as any).cldex = {
+		...((window as any).cldex || {}),
 		agentSessions: { read },
 	};
 });

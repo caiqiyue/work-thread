@@ -5,7 +5,7 @@
  * told to use its `approve` tool for permission prompts (via
  * `--permission-prompt-tool`). When Claude wants to run a non-allowed tool it
  * calls `approve`; this bridge forwards the request over a unix-domain socket
- * to the Maestro main process, waits for the user's decision, and returns it.
+ * to the Cldex main process, waits for the user's decision, and returns it.
  *
  * Runs as a standalone Node process (under Electron via ELECTRON_RUN_AS_NODE),
  * so it must use ONLY Node builtins. It imports runtime constants from
@@ -26,10 +26,10 @@ import {
 } from './types';
 
 const PROTOCOL_VERSION_DEFAULT = '2024-11-05';
-const SERVER_INFO = { name: 'maestro-permissions', version: '1.0.0' };
+const SERVER_INFO = { name: 'cldex-permissions', version: '1.0.0' };
 
 function logStderr(message: string): void {
-	process.stderr.write(`[maestro-relay-bridge] ${message}\n`);
+	process.stderr.write(`[cldex-relay-bridge] ${message}\n`);
 }
 
 // --- JSON-RPC output (stdout) ---
@@ -46,7 +46,7 @@ function writeError(id: unknown, code: number, message: string): void {
 	writeMessage({ jsonrpc: '2.0', id, error: { code, message } });
 }
 
-// --- Socket to Maestro ---
+// --- Socket to Cldex ---
 
 const socketPath = process.env[RELAY_SOCKET_ENV];
 const token = process.env[RELAY_TOKEN_ENV];
@@ -124,7 +124,7 @@ function handleServerLine(line: string): void {
 	// hello-ack is informational; nothing to do.
 }
 
-/** Forward a permission request to Maestro and await the decision. */
+/** Forward a permission request to Cldex and await the decision. */
 async function requestDecision(
 	toolName: string,
 	input: Record<string, unknown>
@@ -135,7 +135,7 @@ async function requestDecision(
 	} catch (e) {
 		return {
 			behavior: 'deny',
-			message: `Could not reach Maestro permission relay: ${
+			message: `Could not reach Cldex permission relay: ${
 				e instanceof Error ? e.message : String(e)
 			}`,
 		};
@@ -199,8 +199,8 @@ async function handleRpc(msg: Record<string, unknown>): Promise<void> {
 					{
 						name: RELAY_MCP_TOOL_NAME,
 						description:
-							'Maestro permission prompt. Routes Claude Code tool-permission ' +
-							'requests to the Maestro UI for an interactive allow/deny decision.',
+							'Cldex permission prompt. Routes Claude Code tool-permission ' +
+							'requests to the Cldex UI for an interactive allow/deny decision.',
 						inputSchema: {
 							type: 'object',
 							properties: {

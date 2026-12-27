@@ -10,7 +10,7 @@
  *   - Providing paste, drop, blur, and replay handlers
  *
  * PERF: Does not subscribe to the full active Session. Streaming log / token
- * updates must not re-render MaestroConsoleInner via this hook. Reactive
+ * updates must not re-render CldexConsoleInner via this hook. Reactive
  * subscriptions are limited to primitives (activeSessionId, inputMode,
  * activeTabId) and stable field refs (stagedImages). Handlers and sync
  * callbacks resolve the live session via getState() / sessionsRef at event time.
@@ -241,7 +241,7 @@ export function useInputHandlers(deps: UseInputHandlersDeps): UseInputHandlersRe
 
 	// --- Store subscriptions (reactive, narrow) ---
 	// PERF: Never useSessionStore(selectActiveSession). Streamed logs/tokens would
-	// re-render MaestroConsoleInner on every chunk.
+	// re-render CldexConsoleInner on every chunk.
 	const activeSessionId = useSessionStore((s) => s.activeSessionId);
 	// The id `selectActiveSession` actually resolved to, which is NOT always
 	// `activeSessionId`: the selector falls back to `sessions[0]` while a freshly
@@ -1086,7 +1086,7 @@ export function useInputHandlers(deps: UseInputHandlersDeps): UseInputHandlersRe
 				for (const p of internalPaths) {
 					if (isImagePath(p) && treeRoot) {
 						const absolutePath = `${treeRoot}/${p}`;
-						void window.maestro.fs
+						void window.cldex.fs
 							.readFile(absolutePath, sshRemoteId)
 							.then((content) => {
 								if (typeof content !== 'string' || !content.startsWith('data:image/')) return;
@@ -1156,7 +1156,7 @@ export function useInputHandlers(deps: UseInputHandlersDeps): UseInputHandlersRe
 					// External non-image file or folder - collect path for @-mention.
 					// `File.path` was removed in modern Electron; resolve via webUtils
 					// (bridged through the preload as `getPathForFile`).
-					const filePath = window.maestro.fs.getPathForFile(file);
+					const filePath = window.cldex.fs.getPathForFile(file);
 					if (filePath) {
 						externalPaths.push(toMentionPath(filePath, projectRoot));
 					} else {

@@ -101,7 +101,7 @@ export function WindowsWarningModal({
 				>
 					<p className="text-sm leading-relaxed" style={{ color: theme.colors.textMain }}>
 						{t(
-							"Windows support in Maestro is actively being improved. You may encounter more bugs compared to Mac and Linux versions. We're working on it!"
+							"Windows support in Cldex is actively being improved. You may encounter more bugs compared to Mac and Linux versions. We're working on it!"
 						)}
 					</p>
 				</div>
@@ -161,7 +161,7 @@ export function WindowsWarningModal({
 					{/* Report issues */}
 					<button
 						type="button"
-						onClick={() => openUrl('https://github.com/RunMaestro/Maestro/issues')}
+						onClick={() => openUrl('https://github.com/caiqiyue/work-thread/issues')}
 						className="w-full flex items-start gap-3 p-3 rounded-lg border hover:bg-white/5 transition-colors text-left"
 						style={{ borderColor: theme.colors.border }}
 					>
@@ -182,10 +182,10 @@ export function WindowsWarningModal({
 						/>
 					</button>
 
-					{/* Join Discord */}
+					{/* Open GitHub Issues */}
 					<button
 						type="button"
-						onClick={() => openUrl('https://discord.gg/FCAh4EWzfD')}
+						onClick={() => openUrl('https://github.com/caiqiyue/work-thread/issues')}
 						className="w-full flex items-start gap-3 p-3 rounded-lg border hover:bg-white/5 transition-colors text-left"
 						style={{ borderColor: theme.colors.border }}
 					>
@@ -195,12 +195,10 @@ export function WindowsWarningModal({
 						/>
 						<div className="flex-1 min-w-0">
 							<p className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-								{t('Join Discord')}
+								{t('Open GitHub Issues')}
 							</p>
 							<p className="text-xs mt-0.5" style={{ color: theme.colors.textDim }}>
-								{t(
-									'Connect with other users in our Windows-specific channel for tips and support.'
-								)}
+								{t('Search existing issues or report a Windows problem.')}
 							</p>
 						</div>
 						<ExternalLink

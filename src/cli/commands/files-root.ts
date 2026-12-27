@@ -5,16 +5,16 @@
 // Like the switcher, this changes only the view; the agent keeps running in its
 // working directory.
 //
-//   maestro-cli files-root                 read: current root and every option
-//   maestro-cli files-root <directory>     browse that Additional Directory
-//   maestro-cli files-root --main          back to the working directory
+//   cldex-cli files-root                 read: current root and every option
+//   cldex-cli files-root <directory>     browse that Additional Directory
+//   cldex-cli files-root --main          back to the working directory
 //
 // The write routes through the same `update_session_config` message as the
 // other per-agent settings, where the renderer applies it with the same
 // `withFileTreeRoot()` the switcher calls and flushes it to disk before the
 // command returns, so a read straight afterwards sees the new value.
 
-import { resolveTargetSessionId } from '../services/maestro-client';
+import { resolveTargetSessionId } from '../services/cldex-client';
 import { getSessionById } from '../services/storage';
 import { failCommand, reportResult, sendSimpleCommand } from '../services/session-command';
 import { resolveAgentCwdArg } from '../utils/parse';

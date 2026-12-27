@@ -1,6 +1,6 @@
 /**
  * @file cue-model.test.ts
- * @description Tests for `maestro-cli cue model` - reading and changing the
+ * @description Tests for `cldex-cli cue model` - reading and changing the
  * model tier, exact model, and effort of one Cue subscription. Runs against a
  * real temp project root so the cue.yaml round-trip is asserted on disk; only
  * the agent lookup is mocked.
@@ -43,12 +43,12 @@ function session(overrides: Record<string, unknown> = {}) {
 }
 
 function writeCueYaml(projectRoot: string, subscriptions: Record<string, unknown>[]): void {
-	fs.mkdirSync(path.join(projectRoot, '.maestro'), { recursive: true });
-	fs.writeFileSync(path.join(projectRoot, '.maestro', 'cue.yaml'), yaml.dump({ subscriptions }));
+	fs.mkdirSync(path.join(projectRoot, '.cldex'), { recursive: true });
+	fs.writeFileSync(path.join(projectRoot, '.cldex', 'cue.yaml'), yaml.dump({ subscriptions }));
 }
 
 function readSub(projectRoot: string, name: string): Record<string, unknown> {
-	const raw = fs.readFileSync(path.join(projectRoot, '.maestro', 'cue.yaml'), 'utf-8');
+	const raw = fs.readFileSync(path.join(projectRoot, '.cldex', 'cue.yaml'), 'utf-8');
 	const parsed = yaml.load(raw) as { subscriptions: Record<string, unknown>[] };
 	return parsed.subscriptions.find((sub) => sub.name === name)!;
 }
@@ -113,7 +113,7 @@ describe('cue model', () => {
 
 	it('reads the current choice and writes nothing when no setting flag is passed', async () => {
 		writeCueYaml(projectRoot, [{ ...review, model: 'claude-opus-4-7' }]);
-		const before = fs.readFileSync(path.join(projectRoot, '.maestro', 'cue.yaml'), 'utf-8');
+		const before = fs.readFileSync(path.join(projectRoot, '.cldex', 'cue.yaml'), 'utf-8');
 
 		await cueModel('review', { json: true });
 
@@ -123,7 +123,7 @@ describe('cue model', () => {
 			model: 'claude-opus-4-7',
 			resolved_model: 'claude-opus-4-7',
 		});
-		expect(fs.readFileSync(path.join(projectRoot, '.maestro', 'cue.yaml'), 'utf-8')).toBe(before);
+		expect(fs.readFileSync(path.join(projectRoot, '.cldex', 'cue.yaml'), 'utf-8')).toBe(before);
 	});
 
 	it('--tier replaces a pinned model; --clear-model and --clear-effort fall back to the agent', async () => {

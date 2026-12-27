@@ -1,8 +1,8 @@
 /**
- * Registry of Maestro's openable UI surfaces (modals and dashboards).
+ * Registry of Cldex's openable UI surfaces (modals and dashboards).
  *
  * One list, three consumers:
- *   - `maestro-cli open <surface> [--tab <tab>]` validates its argument here
+ *   - `cldex-cli open <surface> [--tab <tab>]` validates its argument here
  *     and prints the "you can also reach it by ..." hint from the same entry.
  *   - The main process validates the `open_modal` bridge message against it.
  *   - The renderer maps a surface id to a `ModalId` + optional tab payload.
@@ -26,7 +26,7 @@ export type UiSurfaceEncoreFlag =
 	| 'directorNotes'
 	| 'usageStats'
 	| 'symphony'
-	| 'maestroCue'
+	| 'cldexCue'
 	| 'concerto'
 	| 'promptLinks';
 
@@ -69,7 +69,7 @@ export function normalizeOpenSurfaceResult(raw: unknown): OpenSurfaceResult {
 		error:
 			typeof reply.error === 'string' && reply.error
 				? reply.error
-				: 'Maestro sent an unreadable reply to the open request',
+				: 'Cldex sent an unreadable reply to the open request',
 	};
 }
 
@@ -98,7 +98,7 @@ export const UI_SURFACES: UiSurface[] = [
 		label: 'Prompt Links',
 		aliases: ['prompt-link', 'run-links'],
 		modal: 'promptLinks',
-		description: 'Create, copy, and revoke maestro://run links that send a prompt to an agent.',
+		description: 'Create, copy, and revoke cldex://run links that send a prompt to an agent.',
 		shortcutId: 'openPromptLinks',
 		commandPalette: 'Prompt Links',
 		click: 'Prompt Links in the Left Bar hamburger menu, or Create Prompt Link in an AI tab menu',
@@ -117,21 +117,21 @@ export const UI_SURFACES: UiSurface[] = [
 	},
 	{
 		id: 'cue',
-		label: 'Maestro Cue',
-		aliases: ['maestro-cue', 'cue-modal'],
+		label: 'Cldex Cue',
+		aliases: ['cldex-cue', 'cue-modal'],
 		modal: 'cueModal',
 		description: 'Event-driven automation: pipelines, scheduled tasks, run history.',
 		tabs: CUE_MODAL_TABS,
 		shortcutId: 'openCue',
-		commandPalette: 'Maestro Cue',
+		commandPalette: 'Cldex Cue',
 		click: 'the lightning-bolt icon in the Left Bar footer',
-		encore: 'maestroCue',
+		encore: 'cldexCue',
 	},
 	{
 		id: 'settings',
 		label: 'Settings',
 		modal: 'settings',
-		description: 'Application settings, themes, shortcuts, and Maestro Prompts.',
+		description: 'Application settings, themes, shortcuts, and Cldex Prompts.',
 		tabs: [
 			{ id: 'general', label: 'General' },
 			{ id: 'display', label: 'Display' },
@@ -140,7 +140,7 @@ export const UI_SURFACES: UiSurface[] = [
 			{ id: 'notifications', label: 'Notifications' },
 			{ id: 'encore', label: 'Plugins' },
 			{ id: 'aicommands', label: 'AI Commands' },
-			{ id: 'prompts', label: 'Maestro Prompts' },
+			{ id: 'prompts', label: 'Cldex Prompts' },
 		],
 		shortcutId: 'settings',
 		commandPalette: 'Settings',
@@ -182,7 +182,7 @@ export const UI_SURFACES: UiSurface[] = [
 	},
 	{
 		id: 'symphony',
-		label: 'Maestro Symphony',
+		label: 'Cldex Symphony',
 		modal: 'symphony',
 		description: 'Group chat across multiple agents with a moderator.',
 		shortcutId: 'openSymphony',
@@ -268,7 +268,7 @@ export const UI_SURFACES: UiSurface[] = [
 		label: 'Process Monitor',
 		aliases: ['processes'],
 		modal: 'processMonitor',
-		description: 'Live view of every process Maestro has spawned.',
+		description: 'Live view of every process Cldex has spawned.',
 		shortcutId: 'processMonitor',
 		commandPalette: 'Process Monitor',
 	},
@@ -290,7 +290,7 @@ export const UI_SURFACES: UiSurface[] = [
 		label: 'System Log Viewer',
 		aliases: ['log-viewer', 'system-logs'],
 		modal: 'logViewer',
-		description: "Maestro's own application logs.",
+		description: "Cldex's own application logs.",
 		shortcutId: 'systemLogs',
 		commandPalette: 'System Logs',
 	},
@@ -326,7 +326,7 @@ export const UI_SURFACES: UiSurface[] = [
 		modal: 'updateCheck',
 		description: 'Install a newer release, or roll back to an earlier one.',
 		commandPalette: 'Check for Updates or Rollback',
-		click: 'the Maestro menu → Check for Updates or Rollback',
+		click: 'the Cldex menu → Check for Updates or Rollback',
 	},
 	{
 		id: 'about',

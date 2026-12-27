@@ -212,8 +212,7 @@ describe.skipIf(SKIP_E2E)('Copilot-CLI E2E through ProcessManager', () => {
 
 			pm = new ProcessManager();
 			const sessionId = 'test-copilot-tools';
-			const prompt =
-				'Run `echo maestro-e2e-marker` using the bash tool and report the exact stdout.';
+			const prompt = 'Run `echo cldex-e2e-marker` using the bash tool and report the exact stdout.';
 			const args = buildBatchArgs(prompt);
 
 			const agent = getAgentDefinition('copilot-cli')!;
@@ -240,7 +239,7 @@ describe.skipIf(SKIP_E2E)('Copilot-CLI E2E through ProcessManager', () => {
 
 			// The final result should mention the marker.
 			const fullData = captured.data.join('');
-			expect(fullData).toContain('maestro-e2e-marker');
+			expect(fullData).toContain('cldex-e2e-marker');
 		},
 		COPILOT_TIMEOUT
 	);
@@ -263,9 +262,9 @@ describe.skipIf(SKIP_E2E)('Copilot-CLI E2E through ProcessManager', () => {
 				cwd: os.tmpdir(),
 				command: agent.command,
 				args: buildBatchArgs(
-					'Remember the marker token PURPLE_MAESTRO_42. Reply with exactly "Got it." and nothing else.'
+					'Remember the marker token PURPLE_CLDEX_42. Reply with exactly "Got it." and nothing else.'
 				),
-				prompt: 'Remember the marker token PURPLE_MAESTRO_42. Reply with exactly "Got it."',
+				prompt: 'Remember the marker token PURPLE_CLDEX_42. Reply with exactly "Got it."',
 				promptArgs: agent.promptArgs,
 				requiresPty: agent.requiresPty,
 			});
@@ -298,7 +297,7 @@ describe.skipIf(SKIP_E2E)('Copilot-CLI E2E through ProcessManager', () => {
 			expect(await exitB).toBe(0);
 			const fullData = captureB.data.join('');
 			expect(fullData.toUpperCase(), 'resumed session should recall the token').toContain(
-				'PURPLE_MAESTRO_42'
+				'PURPLE_CLDEX_42'
 			);
 		},
 		COPILOT_TIMEOUT * 2

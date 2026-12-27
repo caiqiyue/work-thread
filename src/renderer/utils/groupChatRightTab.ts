@@ -17,7 +17,7 @@ export function applyGroupChatRightTab(tab: GroupChatRightTab): void {
 	const { setGroupChatRightTab, activeGroupChatId } = useGroupChatStore.getState();
 	setGroupChatRightTab(tab);
 	if (activeGroupChatId) {
-		window.maestro.settings.set(`groupChatRightTab:${activeGroupChatId}`, tab);
+		window.cldex.settings.set(`groupChatRightTab:${activeGroupChatId}`, tab);
 	}
 }
 

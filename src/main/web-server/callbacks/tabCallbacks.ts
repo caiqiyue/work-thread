@@ -260,10 +260,10 @@ export function registerTabCallbacks(
 		const targetWindow = resolveSessionWindow(sessionId);
 		if (!targetWindow || !isWebContentsAvailable(targetWindow)) {
 			logger.warn('No owning window is available for starTab', 'WebServer');
-			return { success: false, error: 'Maestro window is not available' };
+			return { success: false, error: 'Cldex window is not available' };
 		}
 		return requestFromRenderer<StarTabResult>(targetWindow, 'remote:starTab', {
-			fallback: { success: false, error: 'Maestro did not answer the star request' },
+			fallback: { success: false, error: 'Cldex did not answer the star request' },
 			parse: normalizeStarTabResult,
 			args: [sessionId, tabId, starred],
 		});
@@ -275,10 +275,10 @@ export function registerTabCallbacks(
 		const targetWindow = resolveSessionWindow(sessionId);
 		if (!targetWindow || !isWebContentsAvailable(targetWindow)) {
 			logger.warn('No owning window is available for reopenClosedTab', 'WebServer');
-			return { success: false, error: 'Maestro window is not available' };
+			return { success: false, error: 'Cldex window is not available' };
 		}
 		return requestFromRenderer<ReopenClosedTabResult>(targetWindow, 'remote:reopenClosedTab', {
-			fallback: { success: false, error: 'Maestro did not answer the reopen request' },
+			fallback: { success: false, error: 'Cldex did not answer the reopen request' },
 			parse: normalizeReopenClosedTabResult,
 			args: [sessionId, background],
 		});
@@ -288,7 +288,7 @@ export function registerTabCallbacks(
 		const targetWindow = resolveSessionWindow(request.sessionId);
 		if (!targetWindow || !isWebContentsAvailable(targetWindow)) {
 			logger.warn('No window is available for accountCommand', 'WebServer');
-			return { success: false, error: 'Maestro window is not available' };
+			return { success: false, error: 'Cldex window is not available' };
 		}
 		// A switch copies every open conversation's transcript before it commits, so
 		// the renderer can take well past the default reply window. A reply that
@@ -298,7 +298,7 @@ export function registerTabCallbacks(
 			fallback: {
 				success: false,
 				error:
-					'Maestro did not answer the account request in time. The switch may still finish; check `account list`.',
+					'Cldex did not answer the account request in time. The switch may still finish; check `account list`.',
 			},
 			parse: normalizeAccountCommandResult,
 			timeoutMs: ACCOUNT_COMMAND_TIMEOUT_MS,
@@ -312,10 +312,10 @@ export function registerTabCallbacks(
 		const targetWindow = resolveSessionWindow(request.sessionId);
 		if (!targetWindow || !isWebContentsAvailable(targetWindow)) {
 			logger.warn('No window is available for chatShellCommand', 'WebServer');
-			return { success: false, error: 'Maestro window is not available' };
+			return { success: false, error: 'Cldex window is not available' };
 		}
 		return requestFromRenderer<ChatShellCommandResult>(targetWindow, 'remote:chatShellCommand', {
-			fallback: { success: false, error: 'Maestro did not answer the shell request' },
+			fallback: { success: false, error: 'Cldex did not answer the shell request' },
 			parse: normalizeChatShellCommandResult,
 			args: [request],
 		});
@@ -333,13 +333,13 @@ export function registerTabCallbacks(
 			: getMainWindow();
 		if (!targetWindow || !isWebContentsAvailable(targetWindow)) {
 			logger.warn('No window is available for snoozeCommand', 'WebServer');
-			return { success: false, error: 'Maestro window is not available' };
+			return { success: false, error: 'Cldex window is not available' };
 		}
 		return requestFromRenderer<SnoozeCommandResult>(targetWindow, 'remote:snoozeCommand', {
 			// A miss RESOLVES rather than rejecting: the caller is a CLI process
 			// reporting to a human, and a thrown error there reads as a broken
 			// command rather than as the renderer never answering.
-			fallback: { success: false, error: 'Maestro did not answer the snooze request' },
+			fallback: { success: false, error: 'Cldex did not answer the snooze request' },
 			parse: normalizeSnoozeCommandResult,
 			args: [request],
 		});
@@ -354,7 +354,7 @@ export function registerTabCallbacks(
 		const askWindow = (targetWindow: BrowserWindow | null): Promise<DraftCommandResult> => {
 			if (!targetWindow || !isWebContentsAvailable(targetWindow)) {
 				logger.warn('No window is available for draftCommand', 'WebServer');
-				return Promise.resolve({ success: false, error: 'Maestro window is not available' });
+				return Promise.resolve({ success: false, error: 'Cldex window is not available' });
 			}
 			return requestFromRenderer<DraftCommandResult>(targetWindow, 'remote:draftCommand', {
 				// A timeout does not cancel the request: a stalled renderer still runs
@@ -363,8 +363,8 @@ export function registerTabCallbacks(
 					success: false,
 					error:
 						request.action === 'list'
-							? 'Maestro did not answer the draft request'
-							: `Maestro did not confirm the draft ${request.action} in time. It may still apply: run \`maestro-cli drafts list\` before trying again.`,
+							? 'Cldex did not answer the draft request'
+							: `Cldex did not confirm the draft ${request.action} in time. It may still apply: run \`cldex-cli drafts list\` before trying again.`,
 				},
 				parse: normalizeDraftCommandResult,
 				args: [request],
@@ -393,10 +393,10 @@ export function registerTabCallbacks(
 		const targetWindow = resolveSessionWindow(sessionId);
 		if (!targetWindow || !isWebContentsAvailable(targetWindow)) {
 			logger.warn('No owning window is available for reorderTab', 'WebServer');
-			return { success: false, error: 'Maestro window is not available' };
+			return { success: false, error: 'Cldex window is not available' };
 		}
 		return requestFromRenderer<ReorderTabResult>(targetWindow, 'remote:reorderTab', {
-			fallback: { success: false, error: 'Maestro did not answer the move request' },
+			fallback: { success: false, error: 'Cldex did not answer the move request' },
 			parse: normalizeReorderTabResult,
 			args: [sessionId, tabId, toIndex],
 		});
@@ -471,14 +471,14 @@ export function registerTabCallbacks(
 		const mainWindow = getMainWindow();
 		if (!mainWindow || !isWebContentsAvailable(mainWindow)) {
 			logger.warn('No main window is available for openModal', 'WebServer');
-			return { success: false, error: 'Maestro window is not available' };
+			return { success: false, error: 'Cldex window is not available' };
 		}
 		return requestFromRenderer<OpenSurfaceResult>(mainWindow, 'remote:openModal', {
 			// Longer than the renderer's own wait for the surface to mount.
 			timeoutMs: 6000,
 			fallback: {
 				success: false,
-				error: 'Maestro did not confirm in time that it opened. It may still appear.',
+				error: 'Cldex did not confirm in time that it opened. It may still appear.',
 			},
 			parse: normalizeOpenSurfaceResult,
 			args: [params],

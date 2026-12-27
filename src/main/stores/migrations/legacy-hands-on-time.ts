@@ -19,7 +19,7 @@
 import type Store from 'electron-store';
 
 import { logger } from '../../utils/logger';
-import type { MaestroSettings } from '../types';
+import type { CldexSettings } from '../types';
 
 /** Settings key marking the one-time fold as done. */
 export const LEGACY_HANDS_ON_TIME_MIGRATION_MARKER = 'migration_legacyHandsOnTimeV1';
@@ -29,7 +29,7 @@ function finiteMs(value: unknown): number {
 }
 
 /** Add the pre-split hands-on time to `totalActiveTimeMs`, once. */
-export function migrateLegacyHandsOnTime(store: Store<MaestroSettings>): void {
+export function migrateLegacyHandsOnTime(store: Store<CldexSettings>): void {
 	if (store.get(LEGACY_HANDS_ON_TIME_MIGRATION_MARKER)) return;
 
 	const legacy = store.get('globalStats') as { totalActiveTimeMs?: unknown } | undefined;

@@ -14,7 +14,7 @@ import { ipcMain, App } from 'electron';
 import Store from 'electron-store';
 import { logger } from '../../utils/logger';
 import { fetchWithTimeout } from '../../utils/fetchWithTimeout';
-import type { MaestroSettings } from './persistence';
+import type { CldexSettings } from './persistence';
 import { getAgentActivityWeeks, getDelegationTotals } from '../../stats/usage-dashboard-reads';
 import { getStatsDB } from '../../stats/singleton';
 import {
@@ -32,8 +32,8 @@ import {
 // Constants
 // ==========================================================================
 
-const LEADERBOARD_API_BASE = 'https://runmaestro.ai/api';
-const M4ESTR0_API_BASE = 'https://runmaestro.ai/api/m4estr0';
+const LEADERBOARD_API_BASE = 'https://cldex.invalid/api';
+const CLDEX_RANKING_API_BASE = 'https://cldex.invalid/api/ranking';
 
 // ==========================================================================
 // Types
@@ -224,7 +224,7 @@ export interface LeaderboardSyncResponse {
  */
 export interface LeaderboardHandlerDependencies {
 	app: App;
-	settingsStore: Store<MaestroSettings>;
+	settingsStore: Store<CldexSettings>;
 }
 
 // ==========================================================================
@@ -246,7 +246,7 @@ export interface LeaderboardHandlerDependencies {
  * submission: it is logged and the fields are omitted.
  */
 export function readLeaderboardDelegationFields(
-	settingsStore: Store<MaestroSettings>
+	settingsStore: Store<CldexSettings>
 ): LeaderboardDelegationFields | Record<string, never> {
 	try {
 		const fields = leaderboardDelegationFields(
@@ -317,12 +317,12 @@ export function readLeaderboardActivityFields(now: number = Date.now()): Leaderb
 export function registerLeaderboardHandlers(deps: LeaderboardHandlerDependencies): void {
 	const { app, settingsStore } = deps;
 
-	// Get the unique installation ID for this Maestro installation
+	// Get the unique installation ID for this Cldex installation
 	ipcMain.handle('leaderboard:getInstallationId', async () => {
 		return settingsStore.get('installationId') || null;
 	});
 
-	// Submit leaderboard entry to runmaestro.ai
+	// Submit leaderboard entry to cldex.invalid
 	ipcMain.handle(
 		'leaderboard:submit',
 		async (_event, data: LeaderboardSubmitData): Promise<LeaderboardSubmitResponse> => {
@@ -358,11 +358,11 @@ export function registerLeaderboardHandlers(deps: LeaderboardHandlerDependencies
 					installId: installationId,
 				};
 
-				const response = await fetchWithTimeout(`${M4ESTR0_API_BASE}/submit`, {
+				const response = await fetchWithTimeout(`${CLDEX_RANKING_API_BASE}/submit`, {
 					method: 'POST',
 					headers: {
 						'Content-Type': 'application/json',
-						'User-Agent': `Maestro/${app.getVersion()}`,
+						'User-Agent': `Cldex/${app.getVersion()}`,
 					},
 					body: JSON.stringify(submissionData),
 				});
@@ -444,10 +444,10 @@ export function registerLeaderboardHandlers(deps: LeaderboardHandlerDependencies
 				logger.debug('Polling leaderboard auth status', 'Leaderboard');
 
 				const response = await fetchWithTimeout(
-					`${M4ESTR0_API_BASE}/auth-status?clientToken=${encodeURIComponent(clientToken)}`,
+					`${CLDEX_RANKING_API_BASE}/auth-status?clientToken=${encodeURIComponent(clientToken)}`,
 					{
 						headers: {
-							'User-Agent': `Maestro/${app.getVersion()}`,
+							'User-Agent': `Cldex/${app.getVersion()}`,
 						},
 					}
 				);
@@ -505,11 +505,11 @@ export function registerLeaderboardHandlers(deps: LeaderboardHandlerDependencies
 					email: data.email.substring(0, 3) + '***',
 				});
 
-				const response = await fetchWithTimeout(`${M4ESTR0_API_BASE}/resend-confirmation`, {
+				const response = await fetchWithTimeout(`${CLDEX_RANKING_API_BASE}/resend-confirmation`, {
 					method: 'POST',
 					headers: {
 						'Content-Type': 'application/json',
-						'User-Agent': `Maestro/${app.getVersion()}`,
+						'User-Agent': `Cldex/${app.getVersion()}`,
 					},
 					body: JSON.stringify({
 						email: data.email,
@@ -563,7 +563,7 @@ export function registerLeaderboardHandlers(deps: LeaderboardHandlerDependencies
 					`${LEADERBOARD_API_BASE}/leaderboard?limit=${limit}`,
 					{
 						headers: {
-							'User-Agent': `Maestro/${app.getVersion()}`,
+							'User-Agent': `Cldex/${app.getVersion()}`,
 						},
 					}
 				);
@@ -608,7 +608,7 @@ export function registerLeaderboardHandlers(deps: LeaderboardHandlerDependencies
 					`${LEADERBOARD_API_BASE}/longest-runs?limit=${limit}`,
 					{
 						headers: {
-							'User-Agent': `Maestro/${app.getVersion()}`,
+							'User-Agent': `Cldex/${app.getVersion()}`,
 						},
 					}
 				);
@@ -655,11 +655,11 @@ export function registerLeaderboardHandlers(deps: LeaderboardHandlerDependencies
 					email: data.email.substring(0, 3) + '***',
 				});
 
-				const response = await fetchWithTimeout(`${M4ESTR0_API_BASE}/sync`, {
+				const response = await fetchWithTimeout(`${CLDEX_RANKING_API_BASE}/sync`, {
 					method: 'POST',
 					headers: {
 						'Content-Type': 'application/json',
-						'User-Agent': `Maestro/${app.getVersion()}`,
+						'User-Agent': `Cldex/${app.getVersion()}`,
 					},
 					body: JSON.stringify({
 						email: data.email,

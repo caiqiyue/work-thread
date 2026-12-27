@@ -33,7 +33,7 @@ const flags = (overrides: Partial<EncoreFeatureFlags> = {}): EncoreFeatureFlags 
 	directorNotes: false,
 	usageStats: false,
 	symphony: false,
-	maestroCue: false,
+	cldexCue: false,
 	pianola: false,
 	plugins: false,
 	...overrides,
@@ -45,7 +45,7 @@ function builtinTile(flag: keyof EncoreFeatureFlags, enabled: boolean): UnifiedE
 	return builtinExtension(def, flags({ [flag]: enabled }));
 }
 
-const TILES = [builtinTile('usageStats', true), builtinTile('maestroCue', false)];
+const TILES = [builtinTile('usageStats', true), builtinTile('cldexCue', false)];
 
 vi.mock('../../../../../renderer/components/Settings/Extensions/useExtensions', () => ({
 	useExtensions: () => ({

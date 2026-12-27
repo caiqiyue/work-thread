@@ -331,7 +331,7 @@ describe('handleBridgeInvoke acting user', () => {
 	});
 
 	it('reads undefined for a client with no account, which means the desktop', async () => {
-		// Loopback callers (maestro-cli) and every client while the gate is off.
+		// Loopback callers (cldex-cli) and every client while the gate is off.
 		let seen: unknown = 'unset';
 		invokeHandlers.set('history:add', async () => {
 			seen = getActingUser();

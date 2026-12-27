@@ -1,5 +1,5 @@
 /**
- * Wire types for the Memory Viewer (`window.maestro.memory`).
+ * Wire types for the Memory Viewer (`window.cldex.memory`).
  *
  * One definition shared by the main-process memory manager, the preload
  * bridge, and the renderer, so the three cannot drift on what an entry is.
@@ -12,7 +12,7 @@ export interface MemoryTarget {
 	/** Provider id (`claude-code`, `codex`). */
 	toolType: string;
 	/**
-	 * The Maestro agent id. Resolves the account dir the agent actually runs
+	 * The Cldex agent id. Resolves the account dir the agent actually runs
 	 * under (`CLAUDE_CONFIG_DIR` / `CODEX_HOME`); without it the provider's
 	 * default account is used.
 	 */

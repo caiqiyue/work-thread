@@ -48,7 +48,7 @@ describe('useDashboardResource', () => {
 		vi.useFakeTimers();
 		clearCachedResources();
 		listeners = [];
-		vi.mocked(window.maestro.stats.onStatsUpdate).mockImplementation(((cb: StatsListener) => {
+		vi.mocked(window.cldex.stats.onStatsUpdate).mockImplementation(((cb: StatsListener) => {
 			listeners.push(cb);
 			return () => {
 				listeners = listeners.filter((l) => l !== cb);
@@ -58,7 +58,7 @@ describe('useDashboardResource', () => {
 
 	afterEach(() => {
 		vi.useRealTimers();
-		vi.mocked(window.maestro.stats.onStatsUpdate).mockReturnValue(() => {});
+		vi.mocked(window.cldex.stats.onStatsUpdate).mockReturnValue(() => {});
 	});
 
 	it('returns data, loading, error and refresh', async () => {

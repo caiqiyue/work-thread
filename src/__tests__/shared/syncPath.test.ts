@@ -15,8 +15,8 @@ import {
 	BOOTSTRAP_STORE_FILE,
 } from '../../shared/syncPath';
 
-const USER_DATA = '/Users/test/Library/Application Support/maestro';
-const SYNC_DIR = '/Users/test/iCloud/Maestro';
+const USER_DATA = '/Users/test/Library/Application Support/cldex';
+const SYNC_DIR = '/Users/test/iCloud/Cldex';
 const BOOTSTRAP_PATH = path.join(USER_DATA, BOOTSTRAP_STORE_FILE);
 
 function enoent(): NodeJS.ErrnoException {
@@ -157,14 +157,14 @@ describe('shared/syncPath', () => {
 		});
 
 		it('rejects a sensitive system directory', () => {
-			const sensitive = process.platform === 'win32' ? 'C:\\Windows\\maestro' : '/etc/maestro';
+			const sensitive = process.platform === 'win32' ? 'C:\\Windows\\cldex' : '/etc/cldex';
 
 			expect(isValidSyncPath(sensitive)).toBe(false);
 		});
 	});
 
 	describe('isInsideInstallDir', () => {
-		const INSTALL_DIR = path.resolve('/apps/Maestro');
+		const INSTALL_DIR = path.resolve('/apps/Cldex');
 
 		it('flags the install directory itself and anything under it', () => {
 			expect(isInsideInstallDir(INSTALL_DIR, INSTALL_DIR)).toBe(true);
@@ -173,7 +173,7 @@ describe('shared/syncPath', () => {
 		});
 
 		it('allows a sibling whose name starts with the install directory name', () => {
-			expect(isInsideInstallDir(path.resolve('/apps/Maestro-Data'), INSTALL_DIR)).toBe(false);
+			expect(isInsideInstallDir(path.resolve('/apps/Cldex-Data'), INSTALL_DIR)).toBe(false);
 		});
 
 		it('allows the parent and unrelated folders', () => {
@@ -182,7 +182,7 @@ describe('shared/syncPath', () => {
 		});
 
 		it.runIf(process.platform === 'win32')('ignores case on Windows', () => {
-			expect(isInsideInstallDir('d:\\apps\\maestro\\storage', 'D:\\Apps\\Maestro')).toBe(true);
+			expect(isInsideInstallDir('d:\\apps\\cldex\\storage', 'D:\\Apps\\Cldex')).toBe(true);
 		});
 	});
 });

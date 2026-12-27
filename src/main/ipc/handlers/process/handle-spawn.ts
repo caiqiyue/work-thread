@@ -7,7 +7,7 @@ import { ProcessManager } from '../../../process-manager';
 import { AgentDetector } from '../../../agents';
 import { checkBinaryExists, checkCustomPath } from '../../../agents/path-prober';
 import { withOpenCodeUserDenyRules } from '../../../agents/opencode-config';
-import { resolveMaestroCliScriptPath } from '../../../cue/cue-cli-executor';
+import { resolveCldexCliScriptPath } from '../../../cue/cue-cli-executor';
 import {
 	getActivePluginManager,
 	isPluginsFeatureEnabled,
@@ -51,7 +51,7 @@ import {
 } from '../../../utils/ssh-remote-resolver';
 import { sshUnresolvedRemoteMessage } from '../../../utils/ssh-spawn-wrapper';
 import { powerManager } from '../../../power-manager';
-import { MaestroSettings } from '../persistence';
+import { CldexSettings } from '../persistence';
 import { getDefaultShell } from '../../../stores/defaults';
 import { sanitizeClaudeTranscriptBeforeApiResume } from './claude-transcript-sanitize';
 import { resolveClaudeSpawnContext } from './resolve-claude-spawn-context';
@@ -74,7 +74,7 @@ export interface SpawnHandlerDependencies {
 	getProcessManager: () => ProcessManager | null;
 	getAgentDetector: () => AgentDetector | null;
 	agentConfigsStore: Store<AgentConfigsData>;
-	settingsStore: Store<MaestroSettings>;
+	settingsStore: Store<CldexSettings>;
 	getMainWindow: () => BrowserWindow | null;
 	safeSend?: (channel: string, ...args: unknown[]) => void;
 	sessionsStore: Store<{ sessions: unknown[] }>;
@@ -198,7 +198,7 @@ export async function handleProcessSpawn(
 	const {
 		baseSessionId,
 		claudeResolvedMode,
-		resolvedMaestroPBinPath,
+		resolvedCldexPBinPath,
 		resolvedConfigDirKey,
 		isClaudeCode,
 		isSshEnabled,
@@ -251,7 +251,7 @@ export async function handleProcessSpawn(
 	// stay under the ~32K CreateProcess command-line limit. That is a property of
 	// the machine that runs the CLI and of the CLI itself, so the renderer must
 	// not decide it: a web-desktop client is a browser that can sit on a
-	// completely different OS than the host (`window.maestro.platform` there is
+	// completely different OS than the host (`window.cldex.platform` there is
 	// derived from the browser's user agent), so a Windows browser driving a Linux
 	// host used to request stdin delivery. Agents that only accept a positional
 	// prompt then started with no prompt at all - omp emitted its session line and
@@ -286,7 +286,7 @@ export async function handleProcessSpawn(
 			...agent.readOnlyEnvOverrides,
 		};
 	}
-	// Keep the user's own OpenCode deny rules in force (#2265): Maestro's blanket
+	// Keep the user's own OpenCode deny rules in force (#2265): Cldex's blanket
 	// auto-approve would otherwise override every deny in their opencode.json.
 	// Local only: an SSH spawn's OpenCode reads the remote host's config.
 	if (
@@ -308,10 +308,10 @@ export async function handleProcessSpawn(
 		);
 	}
 
-	// Pianola manager agent: expose the bundled maestro-cli to the agent's
-	// Bash (via MAESTRO_CLI_JS) so it can orchestrate other agents - list,
+	// Pianola manager agent: expose the bundled cldex-cli to the agent's
+	// Bash (via CLDEX_CLI_JS) so it can orchestrate other agents - list,
 	// create, dispatch, watch, and set rules - without any PATH assumptions,
-	// and tell it its own id (MAESTRO_AGENT_ID) so it never acts on itself.
+	// and tell it its own id (CLDEX_AGENT_ID) so it never acts on itself.
 	// Injected into effectiveCustomEnvVars so it flows through both the local
 	// and SSH env-merge paths below.
 	const isPianolaSession = (
@@ -320,12 +320,12 @@ export async function handleProcessSpawn(
 	if (isPianolaSession) {
 		effectiveCustomEnvVars = {
 			...(effectiveCustomEnvVars || {}),
-			MAESTRO_CLI_JS: resolveMaestroCliScriptPath(),
-			MAESTRO_AGENT_ID: baseSessionId,
+			CLDEX_CLI_JS: resolveCldexCliScriptPath(),
+			CLDEX_AGENT_ID: baseSessionId,
 		};
 	}
 
-	// Tell the agent's shell who it is, so a `maestro-cli dispatch` or `ask` it
+	// Tell the agent's shell who it is, so a `cldex-cli dispatch` or `ask` it
 	// runs can be marked in its own transcript (see shared/agentDelegation.ts).
 	// Same injection point as Pianola's id, for the same reason: it has to reach
 	// both the local and the SSH env-merge paths. A terminal is a shell the user
@@ -360,7 +360,7 @@ export async function handleProcessSpawn(
 
 	// MCP plugin-tool bridge: when the plugins feature is on, this agent
 	// supports a verified ephemeral MCP config, and at least one plugin tool
-	// is registered, point the agent at `maestro-cli mcp serve` so its model
+	// is registered, point the agent at `cldex-cli mcp serve` so its model
 	// can call plugin tools (each call risk-gated in the app). Local spawns
 	// only - the bridge reaches the app over a localhost WebSocket + discovery
 	// file an SSH-remote agent cannot see. Best-guess (unverified) agents are
@@ -370,17 +370,17 @@ export async function handleProcessSpawn(
 		mcpCap?.verified &&
 		isPluginsFeatureEnabled() &&
 		!config.sessionSshRemoteConfig?.enabled &&
-		// Skip the electron-as-node interactive path (claude maestro-p): there
+		// Skip the electron-as-node interactive path (claude cldex-p): there
 		// argv[0] is a script path, so prepending global flags ahead of it would
 		// make Node reject the launch. API-mode/codex spawn the agent binary
 		// directly, where leading flags are valid.
-		!(claudeResolvedMode === 'interactive' && resolvedMaestroPBinPath)
+		!(claudeResolvedMode === 'interactive' && resolvedCldexPBinPath)
 	) {
 		const mcpTools = getActivePluginManager()?.getContributions().tools ?? [];
 		if (mcpTools.length > 0) {
 			const mcpSpec = {
 				command: process.execPath,
-				args: [resolveMaestroCliScriptPath(), 'mcp', 'serve', '--tab', baseSessionId],
+				args: [resolveCldexCliScriptPath(), 'mcp', 'serve', '--tab', baseSessionId],
 				env: {
 					ELECTRON_RUN_AS_NODE: '1',
 					// The agent's MCP client forwards only a sanitized env subset to
@@ -388,9 +388,7 @@ export async function handleProcessSpawn(
 					// itself honors so the bridge resolves the SAME discovery file
 					// (else custom-data-dir / dev installs silently connect nowhere
 					// and advertise zero tools).
-					...(process.env.MAESTRO_USER_DATA
-						? { MAESTRO_USER_DATA: process.env.MAESTRO_USER_DATA }
-						: {}),
+					...(process.env.CLDEX_USER_DATA ? { CLDEX_USER_DATA: process.env.CLDEX_USER_DATA } : {}),
 					...(process.env.XDG_CONFIG_HOME ? { XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME } : {}),
 				},
 			};
@@ -402,7 +400,7 @@ export async function handleProcessSpawn(
 				join: path.join,
 			});
 			if (mcpInjection.files.length > 0) {
-				const mcpTmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'maestro-mcp-'));
+				const mcpTmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'cldex-mcp-'));
 				mcpInjection = buildMcpInjection(mcpCap, mcpSpec, {
 					tmpDir: mcpTmpDir,
 					join: path.join,
@@ -435,12 +433,12 @@ export async function handleProcessSpawn(
 
 	// ========================================================================
 	// Standard permission mode (Claude Code, API/print path): route tool
-	// permission prompts through the Maestro relay. Without this, Claude
+	// permission prompts through the Cldex relay. Without this, Claude
 	// aborts the whole run on the first non-allowed tool call. The relay
 	// injects `--permission-prompt-tool` + `--mcp-config` pointing at a
-	// stdio bridge that dials Maestro's loopback socket for a user
+	// stdio bridge that dials Cldex's loopback socket for a user
 	// decision. Not applicable to full/read-only modes, non-claude agents,
-	// or the interactive (maestro-p/TUI) path, which renders its own
+	// or the interactive (cldex-p/TUI) path, which renders its own
 	// native prompts.
 	// ========================================================================
 	if (isClaudeCode && claudeResolvedMode === 'api' && config.permissionMode === 'standard') {
@@ -458,7 +456,7 @@ export async function handleProcessSpawn(
 				win.webContents.send(
 					'process:data',
 					config.sessionId,
-					'\r\n[Maestro] Standard permission mode is not available for Claude Code over SSH. ' +
+					'\r\n[Cldex] Standard permission mode is not available for Claude Code over SSH. ' +
 						'Switch this agent to Full Access or Read-Only, or disable SSH.\r\n'
 				);
 			}
@@ -484,7 +482,7 @@ export async function handleProcessSpawn(
 				win.webContents.send(
 					'process:data',
 					config.sessionId,
-					'\r\n[Maestro] Could not start the permission relay for Standard mode. ' +
+					'\r\n[Cldex] Could not start the permission relay for Standard mode. ' +
 						'Switch to Full Access or Read-Only to continue.\r\n'
 				);
 			}
@@ -520,7 +518,7 @@ export async function handleProcessSpawn(
 				const tmpDir = os.tmpdir();
 				systemPromptTempFile = path.join(
 					tmpDir,
-					`maestro-sysprompt-${config.sessionId}-${Date.now()}.txt`
+					`cldex-sysprompt-${config.sessionId}-${Date.now()}.txt`
 				);
 				await fsp.writeFile(systemPromptTempFile, config.appendSystemPrompt, 'utf-8');
 				// Schedule cleanup early so the file is removed even if spawn fails.
@@ -601,7 +599,7 @@ export async function handleProcessSpawn(
 	// Copilot's `-p` mode auto-flips into autopilot, where the model ends
 	// each run by calling the `task_complete` tool. The built-in autopilot
 	// system prompt biases the model toward calling that tool *early*,
-	// which manifests in Maestro as "the turn came back to me but the
+	// which manifests in Cldex as "the turn came back to me but the
 	// task wasn't actually done". The remedy isn't a CLI flag - it's a
 	// user-message preamble injected on every batch invocation that
 	// pushes back on premature completion and instructs the model to
@@ -611,7 +609,7 @@ export async function handleProcessSpawn(
 	// Repeated every turn intentionally: each batch spawn is a fresh
 	// Copilot process with its own system prompt reload, and the
 	// preamble has to ride in the user prompt to be in-context for
-	// that turn's reasoning. The text is user-editable via Maestro
+	// that turn's reasoning. The text is user-editable via Cldex
 	// Prompts (`copilot-preamble`); an empty customization disables it.
 	if (agent?.id === 'copilot-cli' && effectivePrompt) {
 		try {
@@ -728,7 +726,7 @@ export async function handleProcessSpawn(
 		}),
 	});
 
-	// Add breadcrumb for crash diagnostics (MAESTRO-5A/4Y)
+	// Add breadcrumb for crash diagnostics (CLDEX-5A/4Y)
 	await addBreadcrumb('agent', `Spawn: ${config.toolType}`, {
 		sessionId: config.sessionId,
 		toolType: config.toolType,
@@ -1061,16 +1059,16 @@ export async function handleProcessSpawn(
 	);
 
 	// A `claude --print` turn names the folder's slash commands in its init
-	// event; a maestro-p turn drives the TUI, which names none. Probe for them
+	// event; a cldex-p turn drives the TUI, which names none. Probe for them
 	// (cached, so once per folder in a while, not once per turn) and hand them
 	// to the renderer on the same channel the init event uses. Local only: the
 	// probe would run this machine's claude, not the remote host's.
 	if (interactiveClaudeBinPath && !sshRemoteUsed && safeSend) {
-		// The probe runs claude itself, never maestro-p driving claude, so the
+		// The probe runs claude itself, never cldex-p driving claude, so the
 		// wrapper's pointer is stripped from the FINAL env: it can arrive through
-		// the user's custom vars or be inherited from whatever launched Maestro.
+		// the user's custom vars or be inherited from whatever launched Cldex.
 		const probeEnv = buildChildProcessEnv(customEnvVarsToPass, false, globalShellEnvVars);
-		delete probeEnv.MAESTRO_CLAUDE_BIN;
+		delete probeEnv.CLDEX_CLAUDE_BIN;
 		void probeClaudeSlashCommandsCached(interactiveClaudeBinPath, config.cwd, probeEnv).then(
 			(commands) => {
 				if (commands && commands.length > 0) {
@@ -1081,13 +1079,13 @@ export async function handleProcessSpawn(
 	}
 
 	// Arm the interactive-mode replay controller when this turn ran
-	// through maestro-p. If the wrapper exits with code 2 (Max-plan
+	// through cldex-p. If the wrapper exits with code 2 (Max-plan
 	// quota hit mid-turn), the controller re-spawns the same prompt
 	// under `claude --print` so the user sees one continuous response
 	// after a single visible mode switch.
 	if (
 		claudeResolvedMode === 'interactive' &&
-		resolvedMaestroPBinPath &&
+		resolvedCldexPBinPath &&
 		resolvedConfigDirKey &&
 		deps.interactiveReplayController &&
 		agent
@@ -1108,7 +1106,7 @@ export async function handleProcessSpawn(
 			prompt: replayPrompt,
 			buildApiSpawnConfig: async ({ prompt }): Promise<ProcessSpawnConfig | null> => {
 				// Pull the freshest agentSessionId for this session/tab off the
-				// sessions store - maestro-p's session-id watcher may have stamped
+				// sessions store - cldex-p's session-id watcher may have stamped
 				// one between spawn and exit.
 				let freshAgentSessionId: string | undefined = originalConfig.agentSessionId;
 				try {
@@ -1156,7 +1154,7 @@ export async function handleProcessSpawn(
 
 				const replayEnv = originalCustomEnvVars ? { ...originalCustomEnvVars } : undefined;
 				if (replayEnv) {
-					delete replayEnv.MAESTRO_CLAUDE_BIN;
+					delete replayEnv.CLDEX_CLAUDE_BIN;
 				}
 
 				const apiCommand = originalAgent.apiCommand ?? 'claude';

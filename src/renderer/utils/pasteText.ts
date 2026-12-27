@@ -1,5 +1,5 @@
 /**
- * Text-paste helpers for Maestro's message boxes (AI composer, group chat
+ * Text-paste helpers for Cldex's message boxes (AI composer, group chat
  * input, Prompt Composer).
  */
 

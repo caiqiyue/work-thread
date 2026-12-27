@@ -7,7 +7,7 @@
  * string) so the main side surfaces a clear "terminal not live" error.
  *
  * `sessionId` is always set - the bridge binds each MCP connection to its
- * caller's Maestro session at handshake, so reads are always scoped.
+ * caller's Cldex session at handshake, so reads are always scoped.
  */
 
 import { useEffect } from 'react';
@@ -20,9 +20,9 @@ export function useCoworkingBufferResponder(
 ): void {
 	useEffect(() => {
 		// Same defensive guard as the registry-sync hook: bail when the coworking
-		// bridge is absent (tests that mock `window.maestro` without it, older
+		// bridge is absent (tests that mock `window.cldex` without it, older
 		// preload bundles).
-		const bridge = window.maestro?.coworking;
+		const bridge = window.cldex?.coworking;
 		if (!bridge) return;
 		const off = bridge.onRequestBuffer((tabUuid, sessionId, responseChannel) => {
 			const view = terminalViewRefs.current.get(sessionId);

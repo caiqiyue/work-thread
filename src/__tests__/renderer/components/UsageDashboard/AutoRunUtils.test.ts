@@ -24,7 +24,7 @@ import {
 function makeSession(overrides: Partial<AutoRunSession>): AutoRunSession {
 	return {
 		id: 'session',
-		sessionId: 'maestro-session',
+		sessionId: 'cldex-session',
 		agentType: 'claude-code',
 		documentPath: '/repo/TASKS.md',
 		projectPath: '/repo',

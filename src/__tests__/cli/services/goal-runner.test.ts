@@ -19,7 +19,7 @@ vi.mock('../../../cli/services/agent-spawner', () => ({
 }));
 
 vi.mock('../../../cli/services/system-prompt', () => ({
-	prepareMaestroSystemPromptCli: vi.fn(),
+	prepareCldexSystemPromptCli: vi.fn(),
 }));
 
 vi.mock('../../../cli/services/prompt-loader', () => ({
@@ -59,7 +59,7 @@ vi.mock('../../../main/utils/logger', () => ({
 import { runGoal } from '../../../cli/services/goal-runner';
 import { GOAL_SYNOPSIS_REQUEST_PROMPT } from '../../../shared/goalDriven/goalHandoff';
 import { spawnAgent } from '../../../cli/services/agent-spawner';
-import { prepareMaestroSystemPromptCli } from '../../../cli/services/system-prompt';
+import { prepareCldexSystemPromptCli } from '../../../cli/services/system-prompt';
 import { addHistoryEntry, readGroups } from '../../../cli/services/storage';
 import { registerCliActivity, unregisterCliActivity } from '../../../shared/cli-activity';
 
@@ -83,8 +83,8 @@ describe('goal-runner (runGoal)', () => {
 	/** Build an agent response carrying a progress marker. */
 	const progressResponse = (n: number, rationale?: string): string =>
 		rationale
-			? `Did work toward ${n}.\n\n<!-- maestro:progress ${n} | ${rationale} -->`
-			: `Did work toward ${n}.\n\n<!-- maestro:progress ${n} -->`;
+			? `Did work toward ${n}.\n\n<!-- cldex:progress ${n} | ${rationale} -->`
+			: `Did work toward ${n}.\n\n<!-- cldex:progress ${n} -->`;
 
 	async function collectEvents(generator: AsyncGenerator<JsonlEvent>): Promise<JsonlEvent[]> {
 		const events: JsonlEvent[] = [];
@@ -95,7 +95,7 @@ describe('goal-runner (runGoal)', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		vi.mocked(readGroups).mockReturnValue([]);
-		vi.mocked(prepareMaestroSystemPromptCli).mockResolvedValue(undefined);
+		vi.mocked(prepareCldexSystemPromptCli).mockResolvedValue(undefined);
 		vi.mocked(spawnAgent).mockResolvedValue({
 			success: true,
 			response: progressResponse(100, 'done'),
@@ -201,7 +201,7 @@ describe('goal-runner (runGoal)', () => {
 		expect(progresses).toEqual([30, 55, 55, 100]);
 		expect(events.find((e) => e.type === 'goal_complete')?.exitReason).toBe('completed');
 
-		// Internal `<!-- maestro:... -->` control markers are stripped from the stored
+		// Internal `<!-- cldex:... -->` control markers are stripped from the stored
 		// per-iteration body so they never leak into any history render surface.
 		const iterationEntries = vi
 			.mocked(addHistoryEntry)
@@ -209,7 +209,7 @@ describe('goal-runner (runGoal)', () => {
 			.filter((e) => e.summary?.startsWith('Goal progress:'));
 		expect(iterationEntries.length).toBeGreaterThan(0);
 		for (const entry of iterationEntries) {
-			expect(entry.fullResponse).not.toContain('<!-- maestro:');
+			expect(entry.fullResponse).not.toContain('<!-- cldex:');
 		}
 	});
 
@@ -258,7 +258,7 @@ describe('goal-runner (runGoal)', () => {
 		vi.mocked(spawnAgent).mockResolvedValue({
 			success: true,
 			response:
-				'Blocked.\n\n<!-- maestro:progress 40 -->\n<!-- maestro:deadlock: upstream API down -->',
+				'Blocked.\n\n<!-- cldex:progress 40 -->\n<!-- cldex:deadlock: upstream API down -->',
 			agentSessionId: 'agent-1',
 		});
 

@@ -3,7 +3,7 @@
  *
  * Lists installed community plugins and lets the user enable/disable, install
  * (by picking a folder that contains a plugin.json), and uninstall them. Reads
- * window.maestro.plugins, which is gated in the main process on the `plugins`
+ * window.cldex.plugins, which is gated in the main process on the `plugins`
  * Encore flag. Tier 0 (data) plugins apply on enable; tier 1 (code) plugins run
  * sandboxed and require permission consent before they are enabled.
  */
@@ -55,11 +55,11 @@ export function PluginsPanel({ theme }: PluginsPanelProps) {
 	const load = useCallback(async () => {
 		setLoading(true);
 		try {
-			const snap = await window.maestro.plugins.list();
+			const snap = await window.cldex.plugins.list();
 			setSnapshot(snap);
 			// Contributions (commands/panels) are best-effort; ignore failures.
 			try {
-				setContributions(await window.maestro.plugins.contributions());
+				setContributions(await window.cldex.plugins.contributions());
 			} catch {
 				setContributions(null);
 			}
@@ -76,7 +76,7 @@ export function PluginsPanel({ theme }: PluginsPanelProps) {
 
 	const invokeCommand = useCallback(async (commandId: string, title: string) => {
 		try {
-			const result = await window.maestro.plugins.invokeCommand(commandId);
+			const result = await window.cldex.plugins.invokeCommand(commandId);
 			notifyToast({
 				color: result.dispatched ? 'green' : 'orange',
 				title: 'Plugins',
@@ -96,7 +96,7 @@ export function PluginsPanel({ theme }: PluginsPanelProps) {
 	// reflects the new enabled/grant state without a manual reload (e.g. after the
 	// user approves a code-tier plugin's permission prompt).
 	useEffect(() => {
-		const unsubscribe = window.maestro.plugins.onChanged(() => {
+		const unsubscribe = window.cldex.plugins.onChanged(() => {
 			void load();
 		});
 		return unsubscribe;
@@ -105,7 +105,7 @@ export function PluginsPanel({ theme }: PluginsPanelProps) {
 	const applyEnabled = useCallback(async (id: string, enabled: boolean) => {
 		setBusyId(id);
 		try {
-			const snap = await window.maestro.plugins.setEnabled(id, enabled);
+			const snap = await window.cldex.plugins.setEnabled(id, enabled);
 			setSnapshot(snap);
 		} catch (err) {
 			notifyToast({ color: 'red', title: 'Plugins', message: `Toggle failed: ${String(err)}` });
@@ -129,7 +129,7 @@ export function PluginsPanel({ theme }: PluginsPanelProps) {
 				return;
 			}
 			try {
-				await window.maestro.plugins.requestConsent(record.id);
+				await window.cldex.plugins.requestConsent(record.id);
 			} catch (err) {
 				notifyToast({
 					color: 'red',
@@ -142,11 +142,11 @@ export function PluginsPanel({ theme }: PluginsPanelProps) {
 	);
 
 	const handleInstall = useCallback(async () => {
-		const dir = await window.maestro.dialog.selectFolder();
+		const dir = await window.cldex.dialog.selectFolder();
 		if (!dir) return;
 		setLoading(true);
 		try {
-			const result = await window.maestro.plugins.install(dir);
+			const result = await window.cldex.plugins.install(dir);
 			if (result.success) {
 				notifyToast({
 					color: 'green',
@@ -172,7 +172,7 @@ export function PluginsPanel({ theme }: PluginsPanelProps) {
 		async (record: PluginRecord) => {
 			setBusyId(record.id);
 			try {
-				const result = await window.maestro.plugins.uninstall(record.id);
+				const result = await window.cldex.plugins.uninstall(record.id);
 				if (result.success) {
 					notifyToast({ color: 'green', title: 'Plugins', message: `Uninstalled ${record.id}` });
 					await load();

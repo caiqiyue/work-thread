@@ -1,6 +1,6 @@
 /**
  * @file support-package.test.ts
- * @description Tests for `maestro-cli support-package`: the directory is made
+ * @description Tests for `cldex-cli support-package`: the directory is made
  * absolute before it crosses the bridge, and `--no-*` flags become the same
  * section toggles the Debug Package modal sends.
  */
@@ -8,18 +8,18 @@
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 import * as path from 'path';
 
-vi.mock('../../../cli/services/maestro-client', async (importOriginal) => ({
-	...(await importOriginal<typeof import('../../../cli/services/maestro-client')>()),
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../../../cli/services/cldex-client')>()),
+	withCldexClient: vi.fn(),
 }));
 
 import { supportPackage } from '../../../cli/commands/support-package';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { ExitCode } from '../../../cli/exit-codes';
 
 function mockSend(result: Record<string, unknown>) {
 	const captured: { payload?: Record<string, unknown>; responseType?: string } = {};
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>, rt: string) => {
 				captured.payload = payload;

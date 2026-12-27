@@ -619,7 +619,7 @@ export const LogItem = memo(
 										route, and `sessionImageThumbnailSrc` no-ops on anything
 										that is not a bare ref. So the desktop gets a thumbnail and
 										a browser client keeps receiving originals; appending the
-										query first would leave a `maestro-image://` URL that no
+										query first would leave a `cldex-image://` URL that no
 										browser can load.
 									*/}
 									<img
@@ -1024,7 +1024,7 @@ export const LogItem = memo(
 					{/* Cross-agent attribution now lives in the header at the TOP of the
 					    bubble (CrossAgentResponseHeader); no bottom pill is rendered here. */}
 					{/* Turn attribution pills, centered in the message footer. The mode pill
-					    shows which CLI captured this Claude turn (TUI Wrapper = maestro-p,
+					    shows which CLI captured this Claude turn (TUI Wrapper = cldex-p,
 					    claude -p = claude --print; a "Dynamic " prefix means the session
 					    auto-switches between the two). The model and effort pills name the
 					    configuration the turn was SENT with, so a conversation that changed

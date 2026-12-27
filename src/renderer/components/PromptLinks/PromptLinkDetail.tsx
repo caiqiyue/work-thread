@@ -1,7 +1,7 @@
 /**
  * The right pane of the Prompt Links window for one existing link: its full
  * prompt, its numbers, and the two things you can do with it (duplicate it into
- * a new link, or revoke it). The URL is never shown here: Maestro keeps only a
+ * a new link, or revoke it). The URL is never shown here: Cldex keeps only a
  * hash of the token, which is why "Duplicate" exists - a lost URL is replaced,
  * not recovered.
  */

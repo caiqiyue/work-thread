@@ -1,6 +1,6 @@
 /**
  * @file open-browser.test.ts
- * @description Tests for `maestro-cli open-browser` URL resolution.
+ * @description Tests for `cldex-cli open-browser` URL resolution.
  *
  * The CLI is the one caller allowed to open local files, so it owns turning a
  * path into a `file://` URL and refusing a file that does not exist before the
@@ -13,8 +13,8 @@ import os from 'os';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 	resolveSessionId: vi.fn(() => 'session-active'),
 }));
 
@@ -23,9 +23,9 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { openBrowser, resolveOpenBrowserTarget } from '../../../cli/commands/open-browser';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-open-browser-'));
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-open-browser-'));
 const htmlPath = path.join(tmpDir, 'My Report.html');
 const mdPath = path.join(tmpDir, 'notes.md');
 fs.writeFileSync(htmlPath, '<h1>hi</h1>');
@@ -137,7 +137,7 @@ describe('openBrowser', () => {
 		processExitSpy = vi.spyOn(process, 'exit').mockImplementation((() => {
 			throw new Error('process.exit');
 		}) as never);
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = {
 				sendCommand: vi.fn().mockImplementation((msg) => {
 					sent = msg;
@@ -153,7 +153,7 @@ describe('openBrowser', () => {
 	});
 
 	it('sends a local HTML path as a background file:// tab', async () => {
-		await openBrowser(htmlPath, { agent: 'Maestro', background: true });
+		await openBrowser(htmlPath, { agent: 'Cldex', background: true });
 
 		expect(sent).toEqual({
 			type: 'open_browser_tab',
@@ -167,11 +167,11 @@ describe('openBrowser', () => {
 
 	it('exits before contacting the app when the file is missing', async () => {
 		const missing = path.join(tmpDir, 'gone.html');
-		await expect(openBrowser(missing, { agent: 'Maestro', background: true })).rejects.toThrow(
+		await expect(openBrowser(missing, { agent: 'Cldex', background: true })).rejects.toThrow(
 			'process.exit'
 		);
 
 		expect(consoleErrorSpy).toHaveBeenCalledWith(`Error: File not found: ${missing}`);
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 });

@@ -45,9 +45,9 @@ function current(): Session {
 }
 
 beforeEach(() => {
-	vi.mocked(window.maestro.agents.getCustomEnvVars).mockResolvedValue(null);
-	vi.mocked(window.maestro.agents.carryProviderSession).mockReset().mockResolvedValue('copied');
-	vi.mocked(window.maestro.agents.getProviderAccounts)
+	vi.mocked(window.cldex.agents.getCustomEnvVars).mockResolvedValue(null);
+	vi.mocked(window.cldex.agents.carryProviderSession).mockReset().mockResolvedValue('copied');
+	vi.mocked(window.cldex.agents.getProviderAccounts)
 		.mockReset()
 		.mockResolvedValue([
 			{ accountKey: `${HOME}/.claude`, signedIn: true },
@@ -56,12 +56,12 @@ beforeEach(() => {
 			{ accountKey: `${HOME}/.claude-z`, signedIn: true },
 		]);
 	// The main process resolves the live account; by default it reads the session's own var.
-	vi.mocked(window.maestro.agents.resolveAccountDir)
+	vi.mocked(window.cldex.agents.resolveAccountDir)
 		.mockReset()
 		.mockImplementation(
 			async ({ customEnvVars }) => customEnvVars?.CLAUDE_CONFIG_DIR ?? `${HOME}/.claude`
 		);
-	vi.mocked(window.maestro.sessions.setMany).mockReset().mockResolvedValue(true);
+	vi.mocked(window.cldex.sessions.setMany).mockReset().mockResolvedValue(true);
 	useSettingsStore.setState({ shellEnvVars: {} });
 	useRetryStore.setState({ retries: {}, outages: {} });
 });
@@ -72,8 +72,8 @@ describe('switchAgentAccount', () => {
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-b/`);
 
 		expect(result).toEqual({ ok: true, missingConversations: 0 });
-		expect(window.maestro.agents.carryProviderSession).toHaveBeenCalledTimes(1);
-		expect(window.maestro.agents.carryProviderSession).toHaveBeenCalledWith({
+		expect(window.cldex.agents.carryProviderSession).toHaveBeenCalledTimes(1);
+		expect(window.cldex.agents.carryProviderSession).toHaveBeenCalledWith({
 			toolType: 'claude-code',
 			fromAccountKey: `${HOME}/.claude-a`,
 			toAccountKey: `${HOME}/.claude-b`,
@@ -91,14 +91,14 @@ describe('switchAgentAccount', () => {
 
 	it('counts conversations whose transcript could not be found', async () => {
 		seed();
-		vi.mocked(window.maestro.agents.carryProviderSession).mockResolvedValue('missing');
+		vi.mocked(window.cldex.agents.carryProviderSession).mockResolvedValue('missing');
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-b`);
 		expect(result).toEqual({ ok: true, missingConversations: 1 });
 	});
 
 	it('leaves the agent untouched when a carry fails', async () => {
 		seed();
-		vi.mocked(window.maestro.agents.carryProviderSession).mockRejectedValue(new Error('EACCES'));
+		vi.mocked(window.cldex.agents.carryProviderSession).mockRejectedValue(new Error('EACCES'));
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-b`);
 		expect(result).toEqual({
 			ok: false,
@@ -117,7 +117,7 @@ describe('switchAgentAccount', () => {
 		seed();
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-a`);
 		expect(result).toEqual({ ok: true, unchanged: true, missingConversations: 0 });
-		expect(window.maestro.agents.carryProviderSession).not.toHaveBeenCalled();
+		expect(window.cldex.agents.carryProviderSession).not.toHaveBeenCalled();
 	});
 
 	it('saves the live record when already on that account, so a stale stored pin cannot outlive it', async () => {
@@ -126,8 +126,8 @@ describe('switchAgentAccount', () => {
 		seed({ customEnvVarsDisabled: { CLAUDE_CONFIG_DIR: `${HOME}/.claude-z`, OTHER: 'x' } });
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-a`);
 		expect(result).toEqual({ ok: true, unchanged: true, missingConversations: 0 });
-		expect(window.maestro.sessions.setMany).toHaveBeenCalledTimes(1);
-		const [[saved], removed] = vi.mocked(window.maestro.sessions.setMany).mock.calls[0];
+		expect(window.cldex.sessions.setMany).toHaveBeenCalledTimes(1);
+		const [[saved], removed] = vi.mocked(window.cldex.sessions.setMany).mock.calls[0];
 		expect(saved).toMatchObject({
 			id: 's1',
 			customEnvVars: { CLAUDE_CONFIG_DIR: `${HOME}/.claude-a`, KEEP: '1' },
@@ -138,7 +138,7 @@ describe('switchAgentAccount', () => {
 
 	it('does not pin an agent that inherits the account it is already on', async () => {
 		seed({ customEnvVars: undefined });
-		vi.mocked(window.maestro.agents.resolveAccountDir).mockResolvedValue(`${HOME}/.claude-b`);
+		vi.mocked(window.cldex.agents.resolveAccountDir).mockResolvedValue(`${HOME}/.claude-b`);
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-b`);
 		expect(result).toMatchObject({ ok: true, unchanged: true });
 		expect(current().customEnvVars).toBeUndefined();
@@ -147,7 +147,7 @@ describe('switchAgentAccount', () => {
 	it('has the new account on disk before it reports the switch done', async () => {
 		seed();
 		await switchAgentAccount('s1', `${HOME}/.claude-b`);
-		const [[saved]] = vi.mocked(window.maestro.sessions.setMany).mock.calls[0];
+		const [[saved]] = vi.mocked(window.cldex.sessions.setMany).mock.calls[0];
 		expect(saved).toMatchObject({
 			id: 's1',
 			customEnvVars: { CLAUDE_CONFIG_DIR: `${HOME}/.claude-b`, KEEP: '1' },
@@ -159,7 +159,7 @@ describe('switchAgentAccount', () => {
 		['throws', () => Promise.reject(new Error('EIO'))],
 	])('reports a switch the store %s to save', async (_how, save) => {
 		seed();
-		vi.mocked(window.maestro.sessions.setMany).mockImplementation(save);
+		vi.mocked(window.cldex.sessions.setMany).mockImplementation(save);
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-b`);
 		expect(result).toEqual({ ok: false, error: expect.stringMatching(/could not be saved/) });
 	});
@@ -189,7 +189,7 @@ describe('loadAgentAccountContext', () => {
 	it('reports the current account and the identities main found', async () => {
 		const session = seed();
 		const identities = [{ accountKey: `${HOME}/.claude-b`, email: 'b@x.com', signedIn: true }];
-		vi.mocked(window.maestro.agents.getProviderAccounts).mockResolvedValue(identities);
+		vi.mocked(window.cldex.agents.getProviderAccounts).mockResolvedValue(identities);
 
 		await expect(loadAgentAccountContext(session)).resolves.toEqual({
 			blocker: null,
@@ -204,16 +204,16 @@ describe('loadAgentAccountContext', () => {
 		});
 		const context = await loadAgentAccountContext(session);
 		expect(context.blocker).toMatch(/SSH/);
-		expect(window.maestro.agents.getProviderAccounts).not.toHaveBeenCalled();
+		expect(window.cldex.agents.getProviderAccounts).not.toHaveBeenCalled();
 	});
 });
 
 describe('switchAgentAccount hardening', () => {
-	it('refuses a target directory Maestro does not list', async () => {
+	it('refuses a target directory Cldex does not list', async () => {
 		seed();
 		const result = await switchAgentAccount('s1', `${HOME}/not-an-account`);
 		expect(result.ok).toBe(false);
-		expect(window.maestro.agents.carryProviderSession).not.toHaveBeenCalled();
+		expect(window.cldex.agents.carryProviderSession).not.toHaveBeenCalled();
 		expect(current().customEnvVars?.CLAUDE_CONFIG_DIR).toBe(`${HOME}/.claude-a`);
 	});
 
@@ -227,14 +227,14 @@ describe('switchAgentAccount hardening', () => {
 	it('expands a home-relative configured dir before comparing it with the target', async () => {
 		seed({ customEnvVars: { CLAUDE_CONFIG_DIR: '~/.claude-b', KEEP: '1' } });
 		// The main process expands `~` when it resolves the live account dir.
-		vi.mocked(window.maestro.agents.resolveAccountDir).mockResolvedValue(`${HOME}/.claude-b`);
+		vi.mocked(window.cldex.agents.resolveAccountDir).mockResolvedValue(`${HOME}/.claude-b`);
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-b`);
 		expect(result).toEqual({ ok: true, unchanged: true, missingConversations: 0 });
 	});
 
 	it('clears the conversation of a tab whose transcript did not carry', async () => {
 		seed();
-		vi.mocked(window.maestro.agents.carryProviderSession).mockResolvedValue('missing');
+		vi.mocked(window.cldex.agents.carryProviderSession).mockResolvedValue('missing');
 		await switchAgentAccount('s1', `${HOME}/.claude-b`);
 		expect(current().aiTabs.map((tab) => tab.agentSessionId)).toEqual([null, null, null]);
 	});
@@ -244,10 +244,10 @@ describe('switchAgentAccount hardening', () => {
 			customEnvVars: { KEEP: '1' },
 			aiTabs: [createMockAITab({ id: 't1', agentSessionId: 'conv-inherited' })],
 		});
-		vi.mocked(window.maestro.agents.resolveAccountDir).mockResolvedValue(`${HOME}/.claude-a`);
+		vi.mocked(window.cldex.agents.resolveAccountDir).mockResolvedValue(`${HOME}/.claude-a`);
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-b`);
 		expect(result).toEqual({ ok: true, missingConversations: 0 });
-		expect(window.maestro.agents.carryProviderSession).toHaveBeenCalledWith(
+		expect(window.cldex.agents.carryProviderSession).toHaveBeenCalledWith(
 			expect.objectContaining({
 				fromAccountKey: `${HOME}/.claude-a`,
 				toAccountKey: `${HOME}/.claude-b`,
@@ -272,7 +272,7 @@ describe('switchAgentAccount hardening', () => {
 				} as never,
 			],
 		});
-		vi.mocked(window.maestro.agents.carryProviderSession).mockResolvedValueOnce('missing');
+		vi.mocked(window.cldex.agents.carryProviderSession).mockResolvedValueOnce('missing');
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-b`);
 		expect(result).toEqual({ ok: true, missingConversations: 1 });
 		const group = current().snoozedTabs?.[0] as unknown as {
@@ -295,7 +295,7 @@ describe('switchAgentAccount hardening', () => {
 			],
 		});
 		await switchAgentAccount('s1', `${HOME}/.claude-b`);
-		expect(window.maestro.agents.carryProviderSession).toHaveBeenCalledWith(
+		expect(window.cldex.agents.carryProviderSession).toHaveBeenCalledWith(
 			expect.objectContaining({ sessionId: 'conv-snoozed' })
 		);
 	});
@@ -309,7 +309,7 @@ describe('switchAgentAccount hardening', () => {
 
 	it('refuses to commit a conversation that started during the copies', async () => {
 		seed();
-		vi.mocked(window.maestro.agents.carryProviderSession).mockImplementation(async () => {
+		vi.mocked(window.cldex.agents.carryProviderSession).mockImplementation(async () => {
 			// A resume that starts while the transcripts copy adds a conversation the copy never saw.
 			updateSessionWith('s1', (s) => ({
 				...s,
@@ -332,13 +332,13 @@ describe('switchAgentAccount off the default account while Settings names anothe
 
 	beforeEach(() => {
 		useSettingsStore.setState({ shellEnvVars: GLOBAL });
-		vi.mocked(window.maestro.agents.resolveAccountDir).mockImplementation(
+		vi.mocked(window.cldex.agents.resolveAccountDir).mockImplementation(
 			async (input) =>
 				resolveAgentAccountDir(input, { globalShellEnvVars: GLOBAL, env: {}, homeDir: HOME }) ??
 				null
 		);
 		// A transcript copies only from the dir that holds it.
-		vi.mocked(window.maestro.agents.carryProviderSession).mockImplementation(async (input) =>
+		vi.mocked(window.cldex.agents.carryProviderSession).mockImplementation(async (input) =>
 			isDefaultDir(input.fromAccountKey) ? 'copied' : 'missing'
 		);
 	});
@@ -347,7 +347,7 @@ describe('switchAgentAccount off the default account while Settings names anothe
 		seed({ customEnvVars: { CLAUDE_CONFIG_DIR: '', KEEP: '1' } });
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-a`);
 		expect(result).toEqual({ ok: true, missingConversations: 0 });
-		expect(window.maestro.agents.carryProviderSession).toHaveBeenCalledWith(
+		expect(window.cldex.agents.carryProviderSession).toHaveBeenCalledWith(
 			expect.objectContaining({ toAccountKey: `${HOME}/.claude-a`, sessionId: 'conv-1' })
 		);
 		expect(current().customEnvVars).toEqual({ CLAUDE_CONFIG_DIR: `${HOME}/.claude-a`, KEEP: '1' });
@@ -357,7 +357,7 @@ describe('switchAgentAccount off the default account while Settings names anothe
 		seed({ customEnvVars: { CLAUDE_CONFIG_DIR: '', KEEP: '1' } });
 		const result = await switchAgentAccount('s1', `${HOME}/.claude-b`);
 		expect(result).toEqual({ ok: true, missingConversations: 0 });
-		const [[carry]] = vi.mocked(window.maestro.agents.carryProviderSession).mock.calls;
+		const [[carry]] = vi.mocked(window.cldex.agents.carryProviderSession).mock.calls;
 		expect(isDefaultDir(carry.fromAccountKey)).toBe(true);
 		expect(current().aiTabs.map((tab) => tab.agentSessionId)).toEqual(['conv-1', 'conv-1', null]);
 		expect(current().customEnvVars?.CLAUDE_CONFIG_DIR).toBe(`${HOME}/.claude-b`);

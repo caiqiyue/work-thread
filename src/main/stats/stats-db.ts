@@ -106,12 +106,12 @@ import { captureException } from '../utils/sentry';
 
 /**
  * Errno codes that mean a WAL/SHM sidecar could not be removed for an
- * environmental reason rather than a Maestro defect: the file is still held
+ * environmental reason rather than a Cldex defect: the file is still held
  * open by another process (EBUSY - the usual Windows result when a second
  * instance or a worktree build has the database open), we lack permission to
  * unlink it (EPERM/EACCES/EROFS), or it vanished between the existsSync check
  * and the unlink (ENOENT). Removal is best-effort, so none of these deserve a
- * Sentry report (MAESTRO-TX).
+ * Sentry report (CLDEX-TX).
  */
 const EXPECTED_SIDECAR_ERROR_CODES = new Set(['EBUSY', 'EPERM', 'EACCES', 'EROFS', 'ENOENT']);
 
@@ -272,7 +272,7 @@ export class StatsDB {
 	 * by a `before-quit` listener of their own, but listener order across modules
 	 * is not guaranteed and the quit handler re-emits `before-quit`, so that flush
 	 * could land *after* this close - writing against a dead connection, throwing,
-	 * and losing the batch (MAESTRO-ZC). Flushing here means the last events of a
+	 * and losing the batch (CLDEX-ZC). Flushing here means the last events of a
 	 * session are written while the handle is unambiguously open, and the later
 	 * listener finds an empty buffer and no-ops.
 	 *
@@ -785,9 +785,9 @@ export class StatsDB {
 			// Best-effort cleanup: the sidecars are only removed to avoid a false
 			// corruption verdict, and SQLite recovers from a live WAL on its own.
 			// The listed codes all mean "another process still holds these files"
-			// or "we may not touch them" - environmental, never a Maestro bug.
+			// or "we may not touch them" - environmental, never a Cldex bug.
 			// EBUSY in particular is the normal Windows result when a second
-			// instance (or a worktree build) has the database open (MAESTRO-TX).
+			// instance (or a worktree build) has the database open (CLDEX-TX).
 			if (!isExpectedSidecarError(error)) {
 				void captureException(error);
 			}

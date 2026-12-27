@@ -14,7 +14,7 @@
  *   1. Every live agent's effective env. Authoritative - it is literally the
  *      value the spawned process receives - and the only source that can find
  *      an account dir outside `$HOME`.
- *   2. Maestro's own `process.env`, for a user who exports the var in a shell
+ *   2. Cldex's own `process.env`, for a user who exports the var in a shell
  *      profile.
  *   3. `~/<defaultSubdir>`, the implicit default account.
  *   4. A sibling scan of `$HOME` for `<defaultSubdir>` and `<defaultSubdir>-*`.
@@ -240,11 +240,11 @@ function readGlobalShellEnvVars(): Record<string, string> {
  * itself lives in `shared/agentAccountDir.ts`, shared with the CLI.
  */
 export function resolveAgentAccountDir(
-	maestroSessionId: string,
+	cldexSessionId: string,
 	options: AgentAccountDirOptions = {}
 ): string | undefined {
 	const sessions = options.sessions ?? readStoredSessions();
-	const session = sessions.find((s) => s?.id === maestroSessionId);
+	const session = sessions.find((s) => s?.id === cldexSessionId);
 	if (!session || typeof session.toolType !== 'string') return undefined;
 	const sshConfig = session.sessionSshRemoteConfig as { enabled?: boolean } | undefined;
 	return resolveLiveAgentAccountDir(
@@ -262,7 +262,7 @@ export function resolveAgentAccountDir(
 
 /**
  * The account dir an agent's spawn will use, from the same layers the spawner
- * reads: including an inherited `CLAUDE_CONFIG_DIR` / `CODEX_HOME` from Maestro's
+ * reads: including an inherited `CLAUDE_CONFIG_DIR` / `CODEX_HOME` from Cldex's
  * own environment. Takes the agent's fields directly, for callers that hold a
  * live session rather than a stored one.
  */

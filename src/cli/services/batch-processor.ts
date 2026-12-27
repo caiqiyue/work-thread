@@ -12,7 +12,7 @@ import {
 } from './agent-spawner';
 import { captureCliRun } from './agent-run-capture';
 import { addHistoryEntry, readGroups, readHistory, readSettings } from './storage';
-import { autoRunMaestroPMaxWaitSeconds } from '../../shared/claudeTokenMode';
+import { autoRunCldexPMaxWaitSeconds } from '../../shared/claudeTokenMode';
 import {
 	aggregateAutoRunHistoryTotals,
 	mergeFinalSummaryTotals,
@@ -28,7 +28,7 @@ import { formatElapsedTime } from '../../shared/formatters';
 import { PROMPT_IDS } from '../../shared/promptDefinitions';
 import { getCliPrompt, getCliTaskSelectionBlock } from './prompt-loader';
 import { getGitBranch, isGitRepo } from './git-utils';
-import { prepareMaestroSystemPromptCli } from './system-prompt';
+import { prepareCldexSystemPromptCli } from './system-prompt';
 import { findActiveModelHint, countTasksUnderActiveHint } from '../../shared/autorunModelHints';
 import { resolveTurnSettings, describeTurnSettings } from '../../shared/autorunTurnSettings';
 import { cheapTurnSettings } from '../../shared/modelTiers';
@@ -73,7 +73,7 @@ export async function* runPlaybook(
 		/** Run-scoped reasoning effort override (same contract as `model`). */
 		effort?: string;
 		/**
-		 * Skip the documents' MAESTRO:MODEL markers, so every task runs at the run
+		 * Skip the documents' CLDEX:MODEL markers, so every task runs at the run
 		 * override, then the agent's settings. Same run-scoped contract.
 		 */
 		ignoreModelHints?: boolean;
@@ -278,14 +278,14 @@ export async function* runPlaybook(
 			return;
 		}
 
-		// Build the Maestro system prompt once per playbook run. It's identical
+		// Build the Cldex system prompt once per playbook run. It's identical
 		// for every task in the loop (session/branch/conductor don't change
 		// between tasks), so caching avoids repeating the prompt-load + git
 		// branch probe per task. Mirrors the desktop Auto Run path which calls
-		// `prepareMaestroSystemPrompt` per spawn but reads from a hot in-memory
+		// `prepareCldexSystemPrompt` per spawn but reads from a hot in-memory
 		// cache (`useAgentExecution.ts:226`). Failure is non-fatal: tasks run
 		// without the system prompt rather than aborting the playbook.
-		const playbookSystemPrompt = await prepareMaestroSystemPromptCli(session);
+		const playbookSystemPrompt = await prepareCldexSystemPromptCli(session);
 
 		// Track totals
 		let totalCompletedTasks = 0;
@@ -617,10 +617,10 @@ export async function* runPlaybook(
 						};
 					}
 
-					// Spawn agent with combined prompt + document. The Maestro
+					// Spawn agent with combined prompt + document. The Cldex
 					// system prompt is delivered as an out-of-band flag (or
 					// embedded in turn 1 for agents lacking native support) so
-					// the agent sees the same Maestro context as a desktop Auto
+					// the agent sees the same Cldex context as a desktop Auto
 					// Run task. Synopsis spawn below intentionally omits this
 					// - it's a resume into the same agent that already has the
 					// prompt and re-sending would waste tokens.
@@ -678,13 +678,13 @@ export async function* runPlaybook(
 								// reporting downstream of the spawn does not count it as hands-on work.
 								querySource: 'auto',
 								// Honor the agent's Claude token source for Auto Run task turns.
-								enableMaestroP: session.enableMaestroP,
-								maestroPMode: session.maestroPMode,
-								maestroPPath: session.maestroPPath,
+								enableCldexP: session.enableCldexP,
+								cldexPMode: session.cldexPMode,
+								cldexPPath: session.cldexPPath,
 								// The task runs in the agent's own cwd (#1872).
 								acceptWorkspaceTrust: true,
-								// A TUI task gets Auto Run's idle budget, not maestro-p's 300s.
-								maestroPMaxWaitSeconds: autoRunMaestroPMaxWaitSeconds({
+								// A TUI task gets Auto Run's idle budget, not cldex-p's 300s.
+								cldexPMaxWaitSeconds: autoRunCldexPMaxWaitSeconds({
 									autoRunInactivityTimeoutMin: readSettings().autoRunInactivityTimeoutMin,
 									autoRunMaxTaskDurationMin: readSettings().autoRunMaxTaskDurationMin,
 								}),
@@ -777,9 +777,9 @@ export async function* runPlaybook(
 										sshRemoteConfig: session.sessionSshRemoteConfig,
 										querySource: 'auto',
 										// Honor the token source for the Auto Run synopsis turn too.
-										enableMaestroP: session.enableMaestroP,
-										maestroPMode: session.maestroPMode,
-										maestroPPath: session.maestroPPath,
+										enableCldexP: session.enableCldexP,
+										cldexPMode: session.cldexPMode,
+										cldexPPath: session.cldexPPath,
 										acceptWorkspaceTrust: true,
 									}
 								),

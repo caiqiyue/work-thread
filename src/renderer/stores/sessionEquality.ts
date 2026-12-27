@@ -157,7 +157,7 @@ export function selectCueDiscoverySignature(state: { sessions: Session[] }): str
  * AI-tab fields needed for App shell chrome when a host still holds a chrome Session.
  * Deliberately omits `logs` / thinking chunks so streaming does not bust equality.
  * Also omits tab `state` / `isGeneratingName` / session `state` - those belong to
- * paint leaves (MainPanel / SessionList sidebar equality), not MaestroConsoleInner.
+ * paint leaves (MainPanel / SessionList sidebar equality), not CldexConsoleInner.
  */
 function aiTabChromeEqual(a: AITab, b: AITab): boolean {
 	if (a === b) return true;
@@ -182,7 +182,7 @@ function aiTabChromeEqual(a: AITab, b: AITab): boolean {
 }
 
 /**
- * Equality for the active agent when held by MaestroConsoleInner / remaining App shell.
+ * Equality for the active agent when held by CldexConsoleInner / remaining App shell.
  *
  * Returns true when nothing the shell needs for layout, title bar, or modal flags has
  * changed. Streaming fields (logs, tokens, contextUsage, fileTree, workLog, etc.) and

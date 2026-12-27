@@ -1,7 +1,7 @@
 /**
  * Deep Link URL Builders & Parser
  *
- * Shared utilities for constructing and parsing maestro:// URLs with proper
+ * Shared utilities for constructing and parsing cldex:// URLs with proper
  * URI encoding. Used by main process (protocol handler + notification click
  * handlers), renderer (in-app markdown link clicks), and shared modules
  * (template variable substitution).
@@ -10,7 +10,7 @@
 import type { ParsedDeepLink } from './types';
 import { safeDecodeURIComponent } from './stringUtils';
 
-const PROTOCOL = 'maestro://';
+const PROTOCOL = 'cldex://';
 
 /**
  * Build a deep link URL for a session, optionally targeting a specific tab.
@@ -42,9 +42,9 @@ export function buildFileDeepLink(sessionId: string, filePath: string, line?: nu
 }
 
 /**
- * Build a Prompt Link URL (`maestro://run/<token>`). The token is opaque and
+ * Build a Prompt Link URL (`cldex://run/<token>`). The token is opaque and
  * base64url, so it needs no encoding; everything the link does is stored in
- * Maestro under a hash of it (see `shared/promptLinks.ts`).
+ * Cldex under a hash of it (see `shared/promptLinks.ts`).
  */
 export function buildPromptLinkUrl(token: string): string {
 	return `${PROTOCOL}run/${token}`;
@@ -53,23 +53,23 @@ export function buildPromptLinkUrl(token: string): string {
 /**
  * The same URL with any Prompt Link token cut to its first four characters, for
  * logs. A full token in a log line is a working link for anyone who reads the
- * log; every other `maestro://` URL is returned unchanged.
+ * log; every other `cldex://` URL is returned unchanged.
  */
 export function redactDeepLinkUrl(url: string): string {
-	return url.replace(/^(maestro:(?:\/\/)?run\/)([^/?#]{0,4})[^/?#]*/, (_m, head, keep) =>
+	return url.replace(/^(cldex:(?:\/\/)?run\/)([^/?#]{0,4})[^/?#]*/, (_m, head, keep) =>
 		keep ? `${head}${keep}...` : head
 	);
 }
 
 /**
- * Pure parser for `maestro://` URLs. Returns null for malformed or
+ * Pure parser for `cldex://` URLs. Returns null for malformed or
  * unrecognized inputs. Free of side effects (no logging, no IPC) so it can
  * run in any process - main, renderer, or web/mobile.
  */
-export function parseMaestroDeepLink(url: string): ParsedDeepLink | null {
+export function parseCldexDeepLink(url: string): ParsedDeepLink | null {
 	try {
-		// Normalize: strip protocol prefix (handles both maestro:// and maestro: on Windows)
-		const normalized = url.replace(/^maestro:\/\//, '').replace(/^maestro:/, '');
+		// Normalize: strip protocol prefix (handles both cldex:// and cldex: on Windows)
+		const normalized = url.replace(/^cldex:\/\//, '').replace(/^cldex:/, '');
 		// Strip and remember any `#fragment` (used for line numbers on files).
 		const hashIdx = normalized.indexOf('#');
 		const pathPart = hashIdx >= 0 ? normalized.slice(0, hashIdx) : normalized;

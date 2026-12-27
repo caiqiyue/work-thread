@@ -85,7 +85,7 @@ export function handleGetTokenUsage(
 
 /**
  * Handle get_stats_indexing message - the progress of the long transcript
- * scans behind the usage caches (`maestro-cli stats-indexing`). State lives in
+ * scans behind the usage caches (`cldex-cli stats-indexing`). State lives in
  * the main process, so this answers with no renderer round trip.
  */
 export function handleGetStatsIndexing(

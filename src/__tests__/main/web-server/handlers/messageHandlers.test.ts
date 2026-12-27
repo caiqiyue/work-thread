@@ -57,7 +57,7 @@ vi.mock('../../../../main/feedback', () => ({
 	searchFeedbackIssues: vi.fn().mockResolvedValue({ issues: [] }),
 	submitFeedbackConversation: vi.fn().mockResolvedValue({
 		success: true,
-		issueUrl: 'https://github.com/RunMaestro/Maestro/issues/1',
+		issueUrl: 'https://github.com/caiqiyue/work-thread/issues/1',
 	}),
 	subscribeFeedbackIssue: vi.fn().mockResolvedValue({ success: true }),
 }));
@@ -120,7 +120,7 @@ function canSymlink(): boolean {
 	if (_canSymlink !== undefined) return _canSymlink;
 	let probeDir: string | undefined;
 	try {
-		probeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-symlink-probe-'));
+		probeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-symlink-probe-'));
 		fs.symlinkSync(probeDir, path.join(probeDir, 'self-link'));
 		_canSymlink = true;
 	} catch {
@@ -466,7 +466,7 @@ describe('WebSocketMessageHandler', () => {
 		});
 	});
 
-	describe('Cross-Agent Ask (maestro-cli ask)', () => {
+	describe('Cross-Agent Ask (cldex-cli ask)', () => {
 		it('forwards the asking agent tab so the consult pill lands in that conversation', async () => {
 			handler.handleMessage(client, {
 				type: 'cross_agent_ask',
@@ -1814,7 +1814,7 @@ describe('WebSocketMessageHandler', () => {
 			expect(response.type).toBe('open_browser_tab_result');
 			expect(response.success).toBe(false);
 			expect(response.error).toContain('Unsupported URL protocol: file:');
-			expect(response.error).toContain('maestro-cli');
+			expect(response.error).toContain('cldex-cli');
 			expect(callbacks.openBrowserTab).not.toHaveBeenCalled();
 		});
 
@@ -2595,7 +2595,7 @@ describe('WebSocketMessageHandler', () => {
 			const createdPaths: string[] = [];
 
 			beforeEach(() => {
-				const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-openterm-'));
+				const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-openterm-'));
 				sessionRoot = fs.mkdtempSync(path.join(tmpBase, 'root-'));
 				outside = fs.mkdtempSync(path.join(tmpBase, 'outside-'));
 				fs.mkdirSync(path.join(sessionRoot, 'sub'));
@@ -4867,7 +4867,7 @@ describe('WebSocketMessageHandler', () => {
 		});
 	});
 
-	describe('get_cue_fleet (maestro-cli cue fleet)', () => {
+	describe('get_cue_fleet (cldex-cli cue fleet)', () => {
 		const summary = { generatedAtMs: 1, pipelineCount: 2, agentCount: 2 };
 		const hourRuns = [{ sessionId: 'alpha', subscriptionName: 'Nightly Digest', runs: 3 }];
 
@@ -5717,8 +5717,8 @@ describe('WebSocketMessageHandler', () => {
 	});
 
 	// PR2 of the CLI surface refactor: read-only session inspection used by
-	// `maestro-cli session list` and `session show <tabId>`. The handlers here
-	// are deliberately stateless so external pollers (Maestro-Discord, Cue
+	// `cldex-cli session list` and `session show <tabId>`. The handlers here
+	// are deliberately stateless so external pollers (Cldex-Discord, Cue
 	// follow-ups) can call them at arbitrary cadence.
 	describe('List Desktop Sessions (CLI → Desktop)', () => {
 		it('returns the desktop_sessions_list payload from the callback', () => {
@@ -5749,7 +5749,7 @@ describe('WebSocketMessageHandler', () => {
 
 		it('returns an empty list when the callback is unconfigured rather than echoing', () => {
 			// Unknown-type echo would confuse the CLI's request/response pairing
-			// (`MaestroClient` matches by responseType). Returning the empty
+			// (`CldexClient` matches by responseType). Returning the empty
 			// success shape keeps the wire contract intact even when the desktop
 			// hasn't wired up the callback yet - older builds on a newer CLI.
 			callbacks.listDesktopSessions = undefined;
@@ -6256,7 +6256,7 @@ describe('WebSocketMessageHandler - plugin MCP tool bridge', () => {
 		expect(res.result).toEqual({ done: true });
 		expect(invokeTool).toHaveBeenCalledWith('acme/dostuff', { value: 1 });
 	});
-	describe('Feedback and support package (maestro-cli feedback / support-package)', () => {
+	describe('Feedback and support package (cldex-cli feedback / support-package)', () => {
 		const lastResponse = () => {
 			const calls = (client.socket.send as any).mock.calls;
 			return JSON.parse(calls[calls.length - 1][0]);

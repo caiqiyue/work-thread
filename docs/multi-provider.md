@@ -1,6 +1,6 @@
 ---
 title: Multiple Accounts
-description: Run several accounts of the same provider side by side in Maestro, and spread work across their quotas.
+description: Run several accounts of the same provider side by side in Cldex, and spread work across their quotas.
 icon: users
 ---
 
@@ -14,21 +14,21 @@ variable differently, and a few have no way to express it at all.
 
 ## What Works Today
 
-| Provider         | Account selector             | Maestro attributes it | Sessions cross accounts |
-| ---------------- | ---------------------------- | --------------------- | ----------------------- |
-| **Claude Code**  | `CLAUDE_CONFIG_DIR`          | Yes                   | Yes, with symlinks      |
-| **Codex**        | `CODEX_HOME`                 | Yes                   | No                      |
-| **OpenCode**     | `XDG_DATA_HOME`              | No                    | No                      |
-| **Copilot CLI**  | None - one login per machine | Split by home         | No                      |
-| **Local models** | n/a - no account to switch   | n/a                   | n/a                     |
+| Provider         | Account selector             | Cldex attributes it | Sessions cross accounts |
+| ---------------- | ---------------------------- | ------------------- | ----------------------- |
+| **Claude Code**  | `CLAUDE_CONFIG_DIR`          | Yes                 | Yes, with symlinks      |
+| **Codex**        | `CODEX_HOME`                 | Yes                 | No                      |
+| **OpenCode**     | `XDG_DATA_HOME`              | No                  | No                      |
+| **Copilot CLI**  | None - one login per machine | Split by home       | No                      |
+| **Local models** | n/a - no account to switch   | n/a                 | n/a                     |
 
-"Maestro attributes it" means the [Usage Dashboard](/usage-dashboard) account
+"Cldex attributes it" means the [Usage Dashboard](/usage-dashboard) account
 filter, the per-card account badge, and the Context Window tooltip name the
-account. For providers outside that column, Maestro sees one profile no matter
+account. For providers outside that column, Cldex sees one profile no matter
 how many logins you juggle.
 
 Copilot CLI is the odd one out. It has no account selector - the login is
-machine-wide - but `COPILOT_HOME` does move the transcripts, so Maestro reads
+machine-wide - but `COPILOT_HOME` does move the transcripts, so Cldex reads
 every home it finds and files each as its own profile. Those profiles are
 separate transcript trees, not separate logins: they all bill the same GitHub
 account, and the split is a workspace split rather than a quota split.
@@ -39,7 +39,7 @@ is a roadmap item, not a supported workflow - see [Switching Providers](#switchi
 at the bottom of this page.
 </Note>
 
-## Setting the Variable in Maestro
+## Setting the Variable in Cldex
 
 The steps are the same whichever variable your provider uses. Only the variable
 name and its value change.
@@ -59,13 +59,13 @@ name and its value change.
 3. Add the variable
 
 <Frame>
-  <img src="./screenshots/multi-claude-setup.png" alt="Claude Code agent settings showing CLAUDE_CONFIG_DIR environment variable" />
+  
 </Frame>
 
 Or from the CLI, without opening the app:
 
 ```bash
-maestro-cli update-agent <agent-id> --env CLAUDE_CONFIG_DIR=/Users/you/.claude-work
+cldex-cli update-agent <agent-id> --env CLAUDE_CONFIG_DIR=/Users/you/.claude-work
 ```
 
 <Warning>
@@ -106,7 +106,7 @@ Two other ways reach the same dialog:
 - A shortcut of your own. **Switch Provider Account** ships unbound; give it a
   chord in **Settings** → **Shortcuts**.
 
-The dialog lists every account directory Maestro finds for the provider
+The dialog lists every account directory Cldex finds for the provider
 (Claude Code or Codex), named by the email signed into it rather than the
 directory name. Each row carries its live quota bars and a tag:
 
@@ -117,17 +117,17 @@ directory name. Each row carries its live quota bars and a tag:
 | **Not signed in** | The directory exists but holds no login; run the provider's login there first |
 
 The refresh button samples every account's quota again. Pick an account and
-Maestro sets the account variable (`CLAUDE_CONFIG_DIR` or `CODEX_HOME`) on the
+Cldex sets the account variable (`CLAUDE_CONFIG_DIR` or `CODEX_HOME`) on the
 agent. There is no login step: each directory already holds its own
 credentials.
 
-Open and snoozed conversations come along. Maestro copies each tab's transcript
+Open and snoozed conversations come along. Cldex copies each tab's transcript
 into the new account's directory (or uses it in place when the directories
 share a symlinked transcript folder), so the next message resumes where the tab
 left off. A tab whose transcript could not be carried starts a fresh
-conversation on the new account, and Maestro tells you how many did.
+conversation on the new account, and Cldex tells you how many did.
 
-Maestro refuses the switch when it would not change anything real, and says
+Cldex refuses the switch when it would not change anything real, and says
 why:
 
 - **A turn is running.** Wait for it to finish, or stop it. A tab only waiting
@@ -136,7 +136,7 @@ why:
   That credential outranks the login, so a new config directory would bill the
   same key.
 - **The agent runs over SSH.** Its accounts live on the remote host, which
-  Maestro cannot list from here.
+  Cldex cannot list from here.
 - **The provider keeps one credential store** (OpenCode, local models). There
   is no second account to move to, and the command does not appear.
 
@@ -147,8 +147,8 @@ its login is machine-wide, so there is nothing to switch to. See
 From the CLI, the same switch:
 
 ```bash
-maestro-cli account list --agent <agent-id>              # accounts, who is signed in, which is current
-maestro-cli account switch --agent <agent-id> --to <dir> # run the agent as that account
+cldex-cli account list --agent <agent-id>              # accounts, who is signed in, which is current
+cldex-cli account switch --agent <agent-id> --to <dir> # run the agent as that account
 ```
 
 ---
@@ -248,7 +248,7 @@ One agent per account, named so you can read the split at a glance:
   the same session files contend with each other. One at a time per project.
 - **Symlinks may break after a Claude Code update.** If an update recreates a
   directory, re-run the symlink commands.
-- Maestro samples each account's remaining quota separately, so the Usage
+- Cldex samples each account's remaining quota separately, so the Usage
   Dashboard's quota panels show one set of bars per account.
 
 ---
@@ -286,7 +286,7 @@ ln -s ~/.codex/skills      $CODEX_DIR/skills
 ```
 
 <Warning>
-Maestro's **Agent Sessions** browser reads Codex sessions from `~/.codex/sessions`
+Cldex's **Agent Sessions** browser reads Codex sessions from `~/.codex/sessions`
 only. Sessions created under a non-default `CODEX_HOME` are still resumable by
 the agent that made them, but they do not appear in that browser. Quota
 sampling and the Usage Dashboard's account attribution do honor `CODEX_HOME`.
@@ -317,9 +317,9 @@ XDG_DATA_HOME=~/.opencode-work opencode providers list
 not separate logins, so it is not the variable you want here.
 
 <Warning>
-Maestro does not attribute OpenCode accounts. Every OpenCode agent shows as one
+Cldex does not attribute OpenCode accounts. Every OpenCode agent shows as one
 profile in the Usage Dashboard regardless of which data directory it runs
-against, and Maestro discovers OpenCode sessions from its **own** data
+against, and Cldex discovers OpenCode sessions from its **own** data
 directory, so sessions written under a per-agent `XDG_DATA_HOME` are invisible
 to the session browser. Name the agents clearly - that is the only signal you
 get.
@@ -341,7 +341,7 @@ client on the machine and is not relocatable.
 To change accounts, sign out and sign back in - which changes it for every agent
 at once.
 
-Maestro still honors `COPILOT_HOME` when it reads transcripts, from
+Cldex still honors `COPILOT_HOME` when it reads transcripts, from
 `<home>/session-state` rather than `~/.copilot/session-state` only. That matters
 for the [Usage Dashboard](/usage-dashboard): an agent given its own home would
 otherwise have all of its spend go uncounted. Each home shows as its own profile
@@ -358,7 +358,7 @@ per agent is the **endpoint and the model**, by pointing a provider's base-URL
 variable at your local server:
 
 ```bash
-maestro-cli update-agent <agent-id> --env ANTHROPIC_BASE_URL=http://localhost:11434
+cldex-cli update-agent <agent-id> --env ANTHROPIC_BASE_URL=http://localhost:11434
 ```
 
 The endpoint must speak the API the provider's CLI expects. See
@@ -370,7 +370,7 @@ for the per-provider variables and the limits of that approach.
 ## Other Providers
 
 Factory Droid, Grok, Qwen3 Coder, Antigravity, Hermes, Oh My Pi, and Pi have no
-account-selecting variable that Maestro knows about. Their agents each show a
+account-selecting variable that Cldex knows about. Their agents each show a
 single profile. If one of them grows a config-directory variable, it belongs in
 the table at the top of this page.
 

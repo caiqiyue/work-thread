@@ -9,7 +9,7 @@ const LOG_CONTEXT = '[ProcessManager]';
  * Strip subscription-account thinking blocks from a Claude Code transcript before
  * an API-mode `--resume` re-sends them.
  *
- * Interactive (maestro-p) turns persist thinking as signature-only shells bound
+ * Interactive (cldex-p) turns persist thinking as signature-only shells bound
  * to the Max-plan subscription account. Resuming them under the API token source
  * trips Anthropic's "thinking blocks cannot be modified" 400 and poisons the
  * conversation for every later `--resume`. Stripping is benign (thinking is

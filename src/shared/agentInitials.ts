@@ -41,8 +41,8 @@ function upper(char: string): string {
 }
 
 function splitWords(text: string): string[][] {
-	// An apostrophe joins a word rather than ending one ("Pedram's" is one word,
-	// not "Pedram" + "s").
+	// An apostrophe joins a word rather than ending one ("the default" is one word,
+	// not "Developer" + "s").
 	const matches =
 		text
 			.normalize('NFC')
@@ -66,9 +66,9 @@ function leadingSymbols(name: string): string {
  * the agent shows when nobody else wants it; the rest exist to break ties.
  *
  *   1. A bracketed tag the user wrote ("[ARP] Auditoria" -> "AR").
- *   2. Word initials, first word with each later word ("Maestro RC" -> "MR",
+ *   2. Word initials, first word with each later word ("Cldex RC" -> "MR",
  *      "PedCast" -> "PC", "Agent 2" -> "A2").
- *   3. The first word's own letters ("Maestro" -> "Ma", then "Me", "Ms", ...).
+ *   3. The first word's own letters ("Cldex" -> "Ma", then "Me", "Ms", ...).
  *      The second letter keeps its typed case, so "Ma" reads as one word and
  *      "MR" as two.
  *   4. The first letter with a letter from deeper in a later word ("Mr Robot"
@@ -76,7 +76,7 @@ function leadingSymbols(name: string): string {
  *   5. The first letter with a digit ("M2".."M9"), for agents whose names are
  *      identical and have nothing else to tell them apart.
  *
- * Leading numbering drops out ("[1] Maestro" and "2 - Maestro" both start at
+ * Leading numbering drops out ("[1] Cldex" and "2 - Cldex" both start at
  * "Ma"), matching how `abbreviateGroupName` treats it.
  */
 export function agentInitialCandidates(name: string): string[] {

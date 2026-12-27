@@ -16,7 +16,7 @@ import {
 } from '../../../../main/utils/history-bucket-cache';
 
 /** Temp dir the graph bucket cache writes to. Hoisted for the electron mock. */
-const GRAPH_CACHE_DIR = path.join(os.tmpdir(), `maestro-history-handler-test-${process.pid}`);
+const GRAPH_CACHE_DIR = path.join(os.tmpdir(), `cldex-history-handler-test-${process.pid}`);
 import * as historyManagerModule from '../../../../main/history-manager';
 import * as sharedHistoryModule from '../../../../main/shared-history-manager';
 import type { HistoryManager } from '../../../../main/history-manager';
@@ -216,7 +216,7 @@ describe('history IPC handlers', () => {
 			const result = await handler!({} as any, '/test/project');
 
 			expect(sharedHistoryModule.readRemoteEntriesSsh).not.toHaveBeenCalled();
-			// Local agents still read .maestro/history/ from the project dir
+			// Local agents still read .cldex/history/ from the project dir
 			expect(sharedHistoryModule.readRemoteEntriesLocal).toHaveBeenCalledWith(
 				'/test/project',
 				undefined
@@ -224,7 +224,7 @@ describe('history IPC handlers', () => {
 			expect(result).toEqual(mockEntries);
 		});
 
-		it('should merge local .maestro/history/ entries for local agents', async () => {
+		it('should merge local .cldex/history/ entries for local agents', async () => {
 			const localEntries = [createMockEntry({ id: 'local-1' })];
 			const sharedLocalEntries = [
 				createMockEntry({ id: 'remote-operator-1', hostname: 'ssh-client' }),
@@ -1178,8 +1178,8 @@ describe('history IPC handlers', () => {
 			it('stamps the account the spawn noted for this agent and tab', async () => {
 				noteTurnActor('session-1', 'tab-3', {
 					id: 'u1',
-					username: 'pedram',
-					displayName: 'Pedram A',
+					username: 'developer',
+					displayName: 'Developer A',
 				});
 				const entry = createMockEntry({
 					sessionId: 'session-1',
@@ -1193,14 +1193,14 @@ describe('history IPC handlers', () => {
 				expect(mockHistoryManager.addEntry).toHaveBeenCalledWith(
 					'session-1',
 					'/test',
-					expect.objectContaining({ userName: 'pedram', userDisplayName: 'Pedram A' }),
+					expect.objectContaining({ userName: 'developer', userDisplayName: 'Developer A' }),
 					undefined
 				);
 				// The broadcast carries the same attributed copy, so a peer
 				// client renders the sender pill without waiting for a reload.
 				expect(mockSafeSend).toHaveBeenCalledWith(
 					'history:entryAdded',
-					expect.objectContaining({ userName: 'pedram' }),
+					expect.objectContaining({ userName: 'developer' }),
 					'session-1'
 				);
 			});
@@ -1223,8 +1223,8 @@ describe('history IPC handlers', () => {
 			it('does not credit a turn from another tab of the same agent', async () => {
 				noteTurnActor('session-1', 'tab-3', {
 					id: 'u1',
-					username: 'pedram',
-					displayName: 'Pedram A',
+					username: 'developer',
+					displayName: 'Developer A',
 				});
 				const entry = createMockEntry({
 					sessionId: 'session-1',
@@ -1242,8 +1242,8 @@ describe('history IPC handlers', () => {
 			it('prefers a live acting user over the noted actor', async () => {
 				noteTurnActor('session-1', 'tab-3', {
 					id: 'u1',
-					username: 'pedram',
-					displayName: 'Pedram A',
+					username: 'developer',
+					displayName: 'Developer A',
 				});
 				const entry = createMockEntry({
 					sessionId: 'session-1',
@@ -1263,8 +1263,8 @@ describe('history IPC handlers', () => {
 			it('keeps a userName the caller supplied', async () => {
 				noteTurnActor('session-1', 'tab-3', {
 					id: 'u1',
-					username: 'pedram',
-					displayName: 'Pedram A',
+					username: 'developer',
+					displayName: 'Developer A',
 				});
 				const entry = createMockEntry({
 					sessionId: 'session-1',
@@ -1371,7 +1371,7 @@ describe('history IPC handlers', () => {
 			expect(sharedHistoryModule.writeEntryLocal).not.toHaveBeenCalled();
 		});
 
-		it('should mirror the entry to local .maestro/history/ when the session has shareHistoryToProjectDir on', async () => {
+		it('should mirror the entry to local .cldex/history/ when the session has shareHistoryToProjectDir on', async () => {
 			registerHistoryHandlers({
 				safeSend: mockSafeSend,
 				getMaxEntries: () => 5000,

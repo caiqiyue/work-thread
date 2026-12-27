@@ -2,7 +2,7 @@
  * SidebarNavSync - always-mounted host that owns Left Bar sort/nav/starred
  * subscriptions and writes {@link useSidebarNavStore}.
  *
- * Memoized with no props so MaestroConsoleInner re-renders do not re-run this
+ * Memoized with no props so CldexConsoleInner re-renders do not re-run this
  * body; only its own store subscriptions wake it.
  */
 

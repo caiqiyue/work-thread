@@ -6,12 +6,12 @@
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 import { cueList } from '../../../cli/commands/cue-list';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 
 const subscriptions = [
 	{
@@ -69,7 +69,7 @@ describe('cueList command', () => {
 		consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
-		vi.mocked(withMaestroClient).mockImplementation(async (fn) =>
+		vi.mocked(withCldexClient).mockImplementation(async (fn) =>
 			fn({
 				sendCommand: vi.fn().mockResolvedValue({ type: 'cue_subscriptions', subscriptions }),
 			} as any)
@@ -95,7 +95,7 @@ describe('cueList command', () => {
 	});
 
 	it('keeps the disabled mark on a failing subscription', async () => {
-		vi.mocked(withMaestroClient).mockImplementation(async (fn) =>
+		vi.mocked(withCldexClient).mockImplementation(async (fn) =>
 			fn({
 				sendCommand: vi.fn().mockResolvedValue({
 					type: 'cue_subscriptions',
@@ -117,19 +117,19 @@ describe('cueList command', () => {
 	});
 
 	it('prints leaseBlockedReason in text output while keeping --json as a bare array', async () => {
-		vi.mocked(withMaestroClient).mockImplementation(async (fn) =>
+		vi.mocked(withCldexClient).mockImplementation(async (fn) =>
 			fn({
 				sendCommand: vi.fn().mockResolvedValue({
 					type: 'cue_subscriptions',
 					subscriptions,
-					leaseBlockedReason: 'Cue engine lease is held by another Maestro process (pid 99)',
+					leaseBlockedReason: 'Cue engine lease is held by another Cldex process (pid 99)',
 				}),
 			} as any)
 		);
 
 		await cueList({});
 		expect(consoleSpy.mock.calls[0][0] as string).toContain(
-			'Warning: Cue engine lease is held by another Maestro process (pid 99).'
+			'Warning: Cue engine lease is held by another Cldex process (pid 99).'
 		);
 
 		consoleSpy.mockClear();

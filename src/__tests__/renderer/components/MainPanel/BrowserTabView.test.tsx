@@ -33,7 +33,7 @@ const mockTab: BrowserTab = {
 	url: 'https://example.com',
 	title: 'Example',
 	createdAt: Date.now(),
-	partition: 'persist:maestro-browser-session-session-1',
+	partition: 'persist:cldex-browser-session-session-1',
 	canGoBack: false,
 	canGoForward: false,
 	isLoading: false,
@@ -383,13 +383,13 @@ describe('BrowserTabView', () => {
 		render(<BrowserTabView tab={mockTab} theme={mockTheme} onUpdateTab={onUpdateTab} />);
 
 		const input = screen.getByLabelText('Browser URL');
-		fireEvent.change(input, { target: { value: 'maestro browser tabs' } });
+		fireEvent.change(input, { target: { value: 'cldex browser tabs' } });
 		fireEvent.submit(input.closest('form')!);
 
 		expect(onUpdateTab).toHaveBeenCalledWith(
 			'browser-1',
 			expect.objectContaining({
-				url: 'https://www.google.com/search?q=maestro%20browser%20tabs',
+				url: 'https://www.google.com/search?q=cldex%20browser%20tabs',
 				title: 'www.google.com',
 				isLoading: true,
 			})
@@ -429,7 +429,7 @@ describe('BrowserTabView', () => {
 			);
 		});
 
-		expect(window.maestro.shell.openExternal).not.toHaveBeenCalled();
+		expect(window.cldex.shell.openExternal).not.toHaveBeenCalled();
 		expect(preventDefault).not.toHaveBeenCalled();
 		expect(onUpdateTab).not.toHaveBeenCalled();
 	});
@@ -457,7 +457,7 @@ describe('BrowserTabView', () => {
 			});
 
 			expect(webview.executeJavaScript).toHaveBeenCalledWith(
-				expect.stringContaining('__maestroScrollListenerInstalled')
+				expect.stringContaining('__cldexScrollListenerInstalled')
 			);
 		});
 
@@ -475,7 +475,7 @@ describe('BrowserTabView', () => {
 			// Simulate scroll-down message from guest
 			await act(async () => {
 				webview.dispatchEvent(
-					Object.assign(new Event('console-message'), { message: '__MAESTRO_SCROLL__1' })
+					Object.assign(new Event('console-message'), { message: '__CLDEX_SCROLL__1' })
 				);
 			});
 
@@ -495,7 +495,7 @@ describe('BrowserTabView', () => {
 			// Hide first
 			await act(async () => {
 				webview.dispatchEvent(
-					Object.assign(new Event('console-message'), { message: '__MAESTRO_SCROLL__1' })
+					Object.assign(new Event('console-message'), { message: '__CLDEX_SCROLL__1' })
 				);
 			});
 			expect(addressBar).toHaveStyle({ maxHeight: '0' });
@@ -503,7 +503,7 @@ describe('BrowserTabView', () => {
 			// Scroll up - reveal
 			await act(async () => {
 				webview.dispatchEvent(
-					Object.assign(new Event('console-message'), { message: '__MAESTRO_SCROLL__0' })
+					Object.assign(new Event('console-message'), { message: '__CLDEX_SCROLL__0' })
 				);
 			});
 			expect(addressBar).toHaveStyle({ maxHeight: '200px' });
@@ -522,7 +522,7 @@ describe('BrowserTabView', () => {
 			// Hide via scroll
 			await act(async () => {
 				webview.dispatchEvent(
-					Object.assign(new Event('console-message'), { message: '__MAESTRO_SCROLL__1' })
+					Object.assign(new Event('console-message'), { message: '__CLDEX_SCROLL__1' })
 				);
 			});
 			expect(addressBar).toHaveStyle({ maxHeight: '0' });
@@ -594,7 +594,7 @@ describe('BrowserTabView', () => {
 
 			script = webview.executeJavaScript.mock.calls
 				.map((call) => String(call[0]))
-				.find((src) => src.includes('__maestroScrollListenerInstalled')) as string;
+				.find((src) => src.includes('__cldexScrollListenerInstalled')) as string;
 			expect(script).toBeTruthy();
 		});
 
@@ -607,7 +607,7 @@ describe('BrowserTabView', () => {
 
 			guest.scrollTo(400);
 
-			expect(guest.logs).toEqual(['__MAESTRO_SCROLL__1']);
+			expect(guest.logs).toEqual(['__CLDEX_SCROLL__1']);
 		});
 
 		it('ignores the clamp scroll caused by its own collapse at page bottom', () => {
@@ -615,14 +615,14 @@ describe('BrowserTabView', () => {
 
 			// User scrolls to the bottom: the bar collapses.
 			guest.scrollTo(400);
-			expect(guest.logs).toEqual(['__MAESTRO_SCROLL__1']);
+			expect(guest.logs).toEqual(['__CLDEX_SCROLL__1']);
 
 			// Collapsing grows the viewport, so Chromium clamps scrollY down. That
 			// looks like a scroll up and used to re-reveal the bar, which shrank the
 			// viewport again and flickered for as long as the page sat at the bottom.
 			guest.scrollTo(356, 844);
 
-			expect(guest.logs).toEqual(['__MAESTRO_SCROLL__1']);
+			expect(guest.logs).toEqual(['__CLDEX_SCROLL__1']);
 		});
 
 		it('still reveals on a genuine scroll up once the resize has settled', () => {
@@ -630,13 +630,13 @@ describe('BrowserTabView', () => {
 
 			guest.scrollTo(400);
 			guest.scrollTo(356, 844);
-			expect(guest.logs).toEqual(['__MAESTRO_SCROLL__1']);
+			expect(guest.logs).toEqual(['__CLDEX_SCROLL__1']);
 
 			// Past the settle window, a real scroll up reveals the bar again.
 			vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000);
 			guest.scrollTo(100);
 
-			expect(guest.logs).toEqual(['__MAESTRO_SCROLL__1', '__MAESTRO_SCROLL__0']);
+			expect(guest.logs).toEqual(['__CLDEX_SCROLL__1', '__CLDEX_SCROLL__0']);
 		});
 	});
 
@@ -660,7 +660,9 @@ describe('BrowserTabView', () => {
 
 		const input = screen.getByLabelText('Browser URL');
 		fireEvent.focus(input);
-		fireEvent.change(input, { target: { value: 'docs.runmaestro.ai' } });
+		fireEvent.change(input, {
+			target: { value: 'github.com/caiqiyue/work-thread/tree/main/docs' },
+		});
 
 		await act(async () => {
 			webview.dispatchEvent(
@@ -670,15 +672,15 @@ describe('BrowserTabView', () => {
 			);
 		});
 
-		expect(input).toHaveValue('docs.runmaestro.ai');
+		expect(input).toHaveValue('github.com/caiqiyue/work-thread/tree/main/docs');
 
 		fireEvent.submit(input.closest('form')!);
 
 		expect(onUpdateTab).toHaveBeenCalledWith(
 			'browser-1',
 			expect.objectContaining({
-				url: 'https://docs.runmaestro.ai/',
-				title: 'docs.runmaestro.ai',
+				url: 'https://github.com/caiqiyue/work-thread/tree/main/docs',
+				title: 'github.com',
 				isLoading: true,
 			})
 		);
@@ -969,12 +971,12 @@ describe('BrowserTabView', () => {
 		interface BrowserSessionApi {
 			clearSessionData: (partition: string) => Promise<{ ok: boolean; error?: string }>;
 		}
-		// The global window.maestro test mock does not carry browserSession; these
+		// The global window.cldex test mock does not carry browserSession; these
 		// tests install/remove it per-case through a mutable view.
-		const maestroMutable = window.maestro as unknown as { browserSession?: BrowserSessionApi };
+		const cldexMutable = window.cldex as unknown as { browserSession?: BrowserSessionApi };
 
 		afterEach(() => {
-			delete maestroMutable.browserSession;
+			delete cldexMutable.browserSession;
 		});
 
 		it('shows the incognito badge only for ephemeral tabs', () => {
@@ -992,7 +994,7 @@ describe('BrowserTabView', () => {
 
 		it('clears browsing data only on the armed second click, then reloads', async () => {
 			const clearSessionData = vi.fn(async () => ({ ok: true }));
-			maestroMutable.browserSession = { clearSessionData };
+			cldexMutable.browserSession = { clearSessionData };
 			render(<BrowserTabView tab={mockTab} theme={mockTheme} onUpdateTab={vi.fn()} />);
 			const webview = getWebview();
 			const reload = vi.fn();
@@ -1007,7 +1009,7 @@ describe('BrowserTabView', () => {
 			// Second click clears THIS tab's partition and reloads on success.
 			fireEvent.click(button);
 			await waitFor(() => {
-				expect(clearSessionData).toHaveBeenCalledWith('persist:maestro-browser-session-session-1');
+				expect(clearSessionData).toHaveBeenCalledWith('persist:cldex-browser-session-session-1');
 			});
 			await waitFor(() => expect(reload).toHaveBeenCalled());
 			expect(button).toHaveAttribute('aria-pressed', 'false');
@@ -1017,7 +1019,7 @@ describe('BrowserTabView', () => {
 			vi.useFakeTimers();
 			try {
 				const clearSessionData = vi.fn(async () => ({ ok: true }));
-				maestroMutable.browserSession = { clearSessionData };
+				cldexMutable.browserSession = { clearSessionData };
 				render(<BrowserTabView tab={mockTab} theme={mockTheme} onUpdateTab={vi.fn()} />);
 				const button = screen.getByTestId('browser-tab-clear-session-data');
 
@@ -1039,7 +1041,7 @@ describe('BrowserTabView', () => {
 
 		it('surfaces a clear failure inline and does not reload', async () => {
 			const clearSessionData = vi.fn(async () => ({ ok: false, error: 'nope' }));
-			maestroMutable.browserSession = { clearSessionData };
+			cldexMutable.browserSession = { clearSessionData };
 			render(<BrowserTabView tab={mockTab} theme={mockTheme} onUpdateTab={vi.fn()} />);
 			const webview = getWebview();
 			const reload = vi.fn();
@@ -1067,11 +1069,11 @@ describe('BrowserTabView', () => {
 
 		it('disarms the clear-session confirm when switched to a different tab.id', () => {
 			const clearSessionData = vi.fn(async () => ({ ok: true }));
-			maestroMutable.browserSession = { clearSessionData };
+			cldexMutable.browserSession = { clearSessionData };
 			const tabB: BrowserTab = {
 				...mockTab,
 				id: 'browser-2',
-				partition: 'persist:maestro-browser-session-session-2',
+				partition: 'persist:cldex-browser-session-session-2',
 			};
 			const { rerender } = render(
 				<BrowserTabView tab={mockTab} theme={mockTheme} onUpdateTab={vi.fn()} />
@@ -1435,7 +1437,7 @@ describe('BrowserTabView', () => {
 		// tab.url, and for ERR_INVALID_URL that is the malformed target itself.
 		// Electron resolves the src attribute with `new URL()` while attaching the
 		// element, so handing it that value throws "Invalid URL" mid-commit and
-		// takes the renderer down (MAESTRO-QX/QY/QZ).
+		// takes the renderer down (CLDEX-QX/QY/QZ).
 		it.each(['http://', 'https://[bad', 'https://x y'])(
 			'falls back to about:blank rather than mounting the unparseable URL %s',
 			(url) => {
@@ -2070,7 +2072,7 @@ describe('BrowserTabView', () => {
 			await act(async () => {
 				webview.dispatchEvent(
 					Object.assign(new Event('console-message'), {
-						message: '__MAESTRO_DESIGN__' + JSON.stringify({ type: 'pick', pick: pickPayload }),
+						message: '__CLDEX_DESIGN__' + JSON.stringify({ type: 'pick', pick: pickPayload }),
 					})
 				);
 			});

@@ -41,7 +41,7 @@ import { elevatedSurfaceStyle } from '../../utils/elevatedSurface';
 const persistedExpandedFolders = new Set<string>();
 
 /** Where the dropdown's dragged height is remembered (survives app restarts). */
-export const DOCUMENT_DROPDOWN_HEIGHT_KEY = 'maestro:autoRunDocumentDropdownHeight';
+export const DOCUMENT_DROPDOWN_HEIGHT_KEY = 'cldex:autoRunDocumentDropdownHeight';
 /** Height before the user has ever dragged the bottom edge. */
 const DOCUMENT_DROPDOWN_DEFAULT_HEIGHT = 562;
 /** Filter row, a couple of entries, and the Change Folder row. */

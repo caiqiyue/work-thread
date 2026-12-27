@@ -52,7 +52,7 @@ export function useThoughtStreamToolListener(): void {
 	const ownedGate = useOwnedSessionGate();
 
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onToolExecution?.(
+		const unsubscribe = window.cldex.process.onToolExecution?.(
 			(
 				sessionId: string,
 				toolEvent: {

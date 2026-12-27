@@ -15,10 +15,10 @@ import {
 import { checkAgentBusy, waitForAgentAvailable } from '../services/agent-busy';
 import { runGoal } from '../services/goal-runner';
 import {
-	withMaestroClient,
+	withCldexClient,
 	UnsupportedCommandError,
 	CommandTimeoutError,
-} from '../services/maestro-client';
+} from '../services/cldex-client';
 import type { GoalRunConfig } from '../../shared/goalDriven/types';
 
 interface GoalRunOptions {
@@ -97,7 +97,7 @@ interface LaunchGoalRunResult {
  * still gets a usable link rather than a `.../tab/undefined` string.
  */
 function goalRunDeepLink(agentId: string, tabId?: string): string {
-	return tabId ? `maestro://session/${agentId}/tab/${tabId}` : `maestro://session/${agentId}`;
+	return tabId ? `cldex://session/${agentId}/tab/${tabId}` : `cldex://session/${agentId}`;
 }
 
 /**
@@ -164,7 +164,7 @@ async function runVisibleGoalRun(
 
 	let result: LaunchGoalRunResult;
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand<LaunchGoalRunResult>(
 				{
 					type: 'launch_goal_run',
@@ -194,9 +194,9 @@ async function runVisibleGoalRun(
 		}
 		const message = error instanceof Error ? error.message : String(error);
 		failVisibleLaunch(
-			`Maestro desktop app is not reachable: ${message}. ` +
-				'Start Maestro and retry, or drop --visible to run headlessly.',
-			'MAESTRO_NOT_RUNNING',
+			`Cldex desktop app is not reachable: ${message}. ` +
+				'Start Cldex and retry, or drop --visible to run headlessly.',
+			'CLDEX_NOT_RUNNING',
 			useJson
 		);
 	}
@@ -228,9 +228,9 @@ async function runVisibleGoalRun(
 			uri,
 		});
 	} else {
-		console.log(formatSuccess(`Goal run started in Maestro on agent "${agent.name}"`));
+		console.log(formatSuccess(`Goal run started in Cldex on agent "${agent.name}"`));
 		console.log(formatInfo(`Open: ${uri}`));
-		console.log(formatInfo(`Stop with: maestro-cli stop-auto-run -a ${agent.id}`));
+		console.log(formatInfo(`Stop with: cldex-cli stop-auto-run -a ${agent.id}`));
 	}
 }
 

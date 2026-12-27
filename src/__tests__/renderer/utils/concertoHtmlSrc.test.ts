@@ -9,11 +9,11 @@ vi.mock('../../../renderer/utils/runtimeContext', () => ({
 const mockedIsWebDesktop = vi.mocked(isWebDesktop);
 
 function setConfig(config: unknown): void {
-	(window as unknown as Record<string, unknown>).__MAESTRO_CONFIG__ = config;
+	(window as unknown as Record<string, unknown>).__CLDEX_CONFIG__ = config;
 }
 
 afterEach(() => {
-	delete (window as unknown as Record<string, unknown>).__MAESTRO_CONFIG__;
+	delete (window as unknown as Record<string, unknown>).__CLDEX_CONFIG__;
 	mockedIsWebDesktop.mockReturnValue(false);
 });
 
@@ -21,7 +21,7 @@ describe('resolveConcertoHtmlSrc', () => {
 	it('uses the custom scheme in the Electron desktop app', () => {
 		mockedIsWebDesktop.mockReturnValue(false);
 		expect(resolveConcertoHtmlSrc('movement', 'mockup', 7)).toBe(
-			'maestro-concerto://render/?surface=movement&id=mockup&revision=7'
+			'cldex-concerto://render/?surface=movement&id=mockup&revision=7'
 		);
 	});
 
@@ -45,7 +45,7 @@ describe('resolveConcertoHtmlSrc', () => {
 		mockedIsWebDesktop.mockReturnValue(true);
 		setConfig({ securityToken: 'only-the-master-token' });
 		expect(resolveConcertoHtmlSrc('movement', 'mockup', 2)).toBe(
-			'maestro-concerto://render/?surface=movement&id=mockup&revision=2'
+			'cldex-concerto://render/?surface=movement&id=mockup&revision=2'
 		);
 	});
 

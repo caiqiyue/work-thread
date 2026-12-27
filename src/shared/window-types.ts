@@ -5,7 +5,7 @@
  * manager, window-state store) and the renderer (which self-identifies its
  * window and reflects per-window panel/session state).
  *
- * Throughout these types, `sessionIds` are agent IDs - what Maestro surfaces
+ * Throughout these types, `sessionIds` are agent IDs - what Cldex surfaces
  * to users as "sessions" (the entries in the Left Bar). Exactly one window in
  * a `MultiWindowState` is the primary window (`isMain` / `primaryWindowId`);
  * closing it quits the app, secondary windows do not.
@@ -44,7 +44,7 @@ export interface WindowState {
 /**
  * The collapsed state of a window's two side panels. This is the per-window UI
  * slice the renderer reads on mount and writes back through
- * `window.maestro.windows.setPanelState`, so each window remembers its own
+ * `window.cldex.windows.setPanelState`, so each window remembers its own
  * collapsed panels rather than sharing one global setting.
  */
 export interface WindowPanelState {
@@ -95,12 +95,12 @@ export function isPointOutsideWindowBounds(
 }
 
 /** The product name shown as the base of every window's OS title. */
-export const APP_WINDOW_TITLE_BASE = 'Maestro';
+export const APP_WINDOW_TITLE_BASE = 'Cldex';
 
 /**
  * The OS-level window title for a window given its 1-based number (primary = 1,
  * registry order, matching the Left Bar's WindowBadge numbering). Secondary
- * windows (number >= 2) get a "Maestro [N]" badge so users can tell windows
+ * windows (number >= 2) get a "Cldex [N]" badge so users can tell windows
  * apart in Cmd+Tab / Mission Control; the primary window keeps the bare product
  * name. A defensive fall-through for `1` (or anything lower) returns the bare
  * name so a primary never accidentally renders "[1]".

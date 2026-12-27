@@ -42,7 +42,7 @@ async function discoverPRByBranch(
 			{
 				headers: {
 					Accept: 'application/vnd.github.v3+json',
-					'User-Agent': 'Maestro-Symphony',
+					'User-Agent': 'Cldex-Symphony',
 				},
 			},
 			SYMPHONY_GITHUB_API_TIMEOUT_MS
@@ -132,7 +132,7 @@ export function registerSyncHandlers({ app, getMainWindow }: SymphonyHandlerDepe
 							{
 								headers: {
 									Accept: 'application/vnd.github.v3+json',
-									'User-Agent': 'Maestro-Symphony',
+									'User-Agent': 'Cldex-Symphony',
 								},
 							},
 							SYMPHONY_GITHUB_API_TIMEOUT_MS
@@ -268,7 +268,7 @@ export function registerSyncHandlers({ app, getMainWindow }: SymphonyHandlerDepe
 							{
 								headers: {
 									Accept: 'application/vnd.github.v3+json',
-									'User-Agent': 'Maestro-Symphony',
+									'User-Agent': 'Cldex-Symphony',
 								},
 							},
 							SYMPHONY_GITHUB_API_TIMEOUT_MS
@@ -482,7 +482,7 @@ export function registerSyncHandlers({ app, getMainWindow }: SymphonyHandlerDepe
 							{
 								headers: {
 									Accept: 'application/vnd.github.v3+json',
-									'User-Agent': 'Maestro-Symphony',
+									'User-Agent': 'Cldex-Symphony',
 								},
 							},
 							SYMPHONY_GITHUB_API_TIMEOUT_MS

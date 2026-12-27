@@ -72,7 +72,7 @@ export function useSymphonyContribution(
 			logger.info('[Symphony] Creating session for contribution:', undefined, data);
 
 			// Get agent definition
-			const agent = await window.maestro.agents.get(data.agentType);
+			const agent = await window.cldex.agents.get(data.agentType);
 			if (!agent) {
 				logger.error(`Agent not found: ${data.agentType}`);
 				notifyToast({
@@ -210,7 +210,7 @@ export function useSymphonyContribution(
 
 			// Register active contribution in Symphony persistent state
 			// This makes it show up in the Active tab of the Symphony modal
-			window.maestro.symphony
+			window.cldex.symphony
 				.registerActive({
 					contributionId: data.contributionId,
 					sessionId: newId,
@@ -230,7 +230,7 @@ export function useSymphonyContribution(
 				});
 
 			// Track stats
-			window.maestro.stats.recordSessionCreated({
+			window.cldex.stats.recordSessionCreated({
 				sessionId: newId,
 				agentType: data.agentType,
 				projectPath: data.localPath,

@@ -2,7 +2,7 @@
  * Oh My Pi (omp) Session Storage Implementation
  *
  * Provides access to omp's local session transcripts so omp sessions appear in
- * History and can be resumed / reconstructed on any Maestro frontend (desktop
+ * History and can be resumed / reconstructed on any Cldex frontend (desktop
  * AND web-desktop), matching the parity every other storage-backed agent has.
  *
  * On-disk layout (all platforms - omp uses the dotfile convention):
@@ -292,9 +292,9 @@ export class OmpSessionStorage extends BaseSessionStorage {
 
 			if (!firstMessage && role === 'user') {
 				const text = extractText(event.message.content).trim();
-				// Skip the injected Maestro system-context turn so the preview shows
+				// Skip the injected Cldex system-context turn so the preview shows
 				// the user's actual first request, not the boilerplate prompt.
-				if (text && !text.startsWith('# Maestro System Context')) {
+				if (text && !text.startsWith('# Cldex System Context')) {
 					firstMessage = text.slice(0, 200);
 				}
 			}

@@ -39,10 +39,10 @@ function renderModal(session: Session, onClose = vi.fn()) {
 }
 
 beforeEach(() => {
-	vi.mocked(window.maestro.agents.getCustomEnvVars).mockResolvedValue(null);
-	vi.mocked(window.maestro.agents.carryProviderSession).mockResolvedValue('shared');
-	vi.mocked(window.maestro.agents.resolveAccountDir).mockResolvedValue(`${HOME}/.claude-a`);
-	vi.mocked(window.maestro.agents.getProviderAccounts).mockResolvedValue([
+	vi.mocked(window.cldex.agents.getCustomEnvVars).mockResolvedValue(null);
+	vi.mocked(window.cldex.agents.carryProviderSession).mockResolvedValue('shared');
+	vi.mocked(window.cldex.agents.resolveAccountDir).mockResolvedValue(`${HOME}/.claude-a`);
+	vi.mocked(window.cldex.agents.getProviderAccounts).mockResolvedValue([
 		{ accountKey: `${HOME}/.claude-a`, email: 'a@x.com', signedIn: true },
 		{ accountKey: `${HOME}/.claude-b`, email: 'b@x.com', signedIn: true },
 		{ accountKey: `${HOME}/.claude-c`, signedIn: false },

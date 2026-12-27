@@ -1,17 +1,17 @@
 /**
- * Maestro Symphony Type Definitions
+ * Cldex Symphony Type Definitions
  *
- * Types for the Symphony feature that connects Maestro users
+ * Types for the Symphony feature that connects Cldex users
  * with open source projects seeking contributions.
  */
 
 // ============================================================================
-// Registry Types (Stored in Maestro repo: symphony-registry.json)
+// Registry Types (Stored in Cldex repo: symphony-registry.json)
 // ============================================================================
 
 /**
  * The Symphony registry listing all registered repositories.
- * Hosted at: https://raw.githubusercontent.com/RunMaestro/Maestro/main/symphony-registry.json
+ * Hosted at: https://raw.githubusercontent.com/caiqiyue/work-thread/main/symphony-registry.json
  */
 export interface SymphonyRegistry {
 	/** Schema version for forward compatibility */
@@ -95,7 +95,7 @@ interface SymphonyLabel {
 }
 
 /**
- * A GitHub issue with the `runmaestro.ai` label.
+ * A GitHub issue with the `cldex.invalid` label.
  * Represents a contribution opportunity.
  */
 export interface SymphonyIssue {
@@ -117,7 +117,7 @@ export interface SymphonyIssue {
 	updatedAt: string;
 	/** Parsed Auto Run document references from issue body */
 	documentPaths: DocumentReference[];
-	/** GitHub labels on this issue (excluding runmaestro.ai) */
+	/** GitHub labels on this issue (excluding cldex.invalid) */
 	labels: SymphonyLabel[];
 	/** Availability status */
 	status: IssueStatus;
@@ -182,7 +182,7 @@ export interface ActiveContribution {
 	};
 	/** Time spent in Auto Run (ms) */
 	timeSpent: number;
-	/** Maestro session ID - the dedicated agent session */
+	/** Cldex session ID - the dedicated agent session */
 	sessionId: string;
 	/** Agent provider used (e.g., 'claude-code') */
 	agentType: string;
@@ -289,7 +289,7 @@ export interface CompletedContribution {
 
 /**
  * Contributor statistics for tracking achievements.
- * Stored locally at: ~/Library/Application Support/Maestro/symphony-stats.json
+ * Stored locally at: ~/Library/Application Support/Cldex/symphony-stats.json
  */
 export interface ContributorStats {
 	// ─────────────────────────────────────────────────────────────────────────

@@ -67,7 +67,7 @@ export function useContribution(contributionId: string | null): UseContributionR
 		setError(null);
 
 		try {
-			const response = await window.maestro.symphony.getActive();
+			const response = await window.cldex.symphony.getActive();
 			const contributions = response.contributions ?? [];
 			const found = contributions.find((c) => c.id === contributionId);
 
@@ -132,7 +132,7 @@ export function useContribution(contributionId: string | null): UseContributionR
 		async (progress: Partial<ActiveContribution['progress']>) => {
 			if (!contributionId) return;
 
-			await window.maestro.symphony.updateStatus({
+			await window.cldex.symphony.updateStatus({
 				contributionId,
 				progress: {
 					totalDocuments: progress.totalDocuments ?? contribution?.progress.totalDocuments ?? 0,
@@ -153,7 +153,7 @@ export function useContribution(contributionId: string | null): UseContributionR
 		async (usage: Partial<ActiveContribution['tokenUsage']>) => {
 			if (!contributionId) return;
 
-			await window.maestro.symphony.updateStatus({
+			await window.cldex.symphony.updateStatus({
 				contributionId,
 				tokenUsage: {
 					inputTokens: usage.inputTokens,
@@ -171,7 +171,7 @@ export function useContribution(contributionId: string | null): UseContributionR
 		async (status: ContributionStatus) => {
 			if (!contributionId) return;
 
-			await window.maestro.symphony.updateStatus({
+			await window.cldex.symphony.updateStatus({
 				contributionId,
 				status,
 			});
@@ -192,7 +192,7 @@ export function useContribution(contributionId: string | null): UseContributionR
 	const cancel = useCallback(
 		async (cleanup: boolean = true) => {
 			if (!contributionId) return { success: false };
-			const result = await window.maestro.symphony.cancel(contributionId, cleanup);
+			const result = await window.cldex.symphony.cancel(contributionId, cleanup);
 			return { success: result.cancelled ?? false };
 		},
 		[contributionId]
@@ -207,7 +207,7 @@ export function useContribution(contributionId: string | null): UseContributionR
 			return { success: false, error: 'No active contribution' };
 		}
 
-		const result = await window.maestro.symphony.complete({
+		const result = await window.cldex.symphony.complete({
 			contributionId,
 			stats: {
 				inputTokens: contribution.tokenUsage.inputTokens,

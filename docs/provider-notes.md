@@ -4,14 +4,14 @@ description: Feature differences between Claude Code, Codex, OpenCode, Factory D
 icon: puzzle
 ---
 
-Each AI provider has unique capabilities and limitations. Maestro adapts its UI based on what each provider supports.
+Each AI provider has unique capabilities and limitations. Cldex adapts its UI based on what each provider supports.
 
 ## Custom Configuration
 
 All providers support custom command-line arguments and environment variables. Configure these in **Settings → Providers** for each agent type.
 
 <Frame>
-  <img src="./screenshots/provider-config.png" alt="Provider configuration showing custom arguments and environment variables" />
+  
 </Frame>
 
 ### Custom Arguments
@@ -31,7 +31,7 @@ Environment variables are passed to the agent process. Use these for:
 - Provider-specific settings
 
 <Note>
-The `MAESTRO_SESSION_RESUMED` variable is automatically set to `1` when resuming sessions - you don't need to configure this manually.
+The `CLDEX_SESSION_RESUMED` variable is automatically set to `1` when resuming sessions - you don't need to configure this manually.
 </Note>
 
 ## Claude Code
@@ -51,18 +51,18 @@ The `MAESTRO_SESSION_RESUMED` variable is automatically set to `1` when resuming
 
 **Notes**:
 
-- Claude Code's TUI supports injecting user messages mid-turn (between tool calls in its agentic loop), but this is not available in batch mode (`--print`). Maestro uses batch mode, so new messages are queued and sent after the current turn completes via `--resume`. This is a limitation of the CLI's batch interface, not Maestro.
-- Maestro sets `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` by default for every Claude Code spawn (desktop UI, CLI batch, `--live`, SSH). This disables Claude Code's `Bash run_in_background` + `Monitor` feature, which is incompatible with Maestro for two reasons: (1) short-lived CLI batch sessions exit before background tasks finish, silently losing results; and (2) the polling wrapper Claude Code generates around each background task can deadlock on a self-matching `pgrep -f` predicate when the watched command regex appears verbatim in the wrapper's own argv, leaving long-running desktop tabs stuck on a zsh `until` loop that can never satisfy its exit condition. Maestro's multi-tab terminals cover the same use cases (watch a dev server, tail a log) more reliably. To re-enable, export `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=0` from your shell, or set it per-agent under **Settings → Providers → Claude Code → Environment Variables**.
-- Ask-back questions require Standard permission mode. In Standard mode Maestro injects a permission relay into Claude Code (API mode) that surfaces tool approvals and `AskUserQuestion` ask-backs as in-app prompts you answer inline. Full Access passes `--dangerously-skip-permissions` and skips the relay, so an `AskUserQuestion` call there has nowhere to go: the question never appears and the turn stalls until you stop the agent. A follow-up message won't recover it either: it only queues behind the stalled turn, which never completes to dispatch it. Read-Only mode also runs without the relay. SSH remote agents can't use Standard mode at all: a Standard-mode Claude Code spawn over SSH fails loudly (the relay socket is local-only and can't mediate a remote spawn) rather than downgrading, so SSH agents always run in Full Access or Read-Only, which is why ask-backs never surface there. This is the expected trade-off of bypassing permissions, not a defect; switch the tab to Standard mode when you want ask-back questions to work.
+- Claude Code's TUI supports injecting user messages mid-turn (between tool calls in its agentic loop), but this is not available in batch mode (`--print`). Cldex uses batch mode, so new messages are queued and sent after the current turn completes via `--resume`. This is a limitation of the CLI's batch interface, not Cldex.
+- Cldex sets `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` by default for every Claude Code spawn (desktop UI, CLI batch, `--live`, SSH). This disables Claude Code's `Bash run_in_background` + `Monitor` feature, which is incompatible with Cldex for two reasons: (1) short-lived CLI batch sessions exit before background tasks finish, silently losing results; and (2) the polling wrapper Claude Code generates around each background task can deadlock on a self-matching `pgrep -f` predicate when the watched command regex appears verbatim in the wrapper's own argv, leaving long-running desktop tabs stuck on a zsh `until` loop that can never satisfy its exit condition. Cldex's multi-tab terminals cover the same use cases (watch a dev server, tail a log) more reliably. To re-enable, export `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=0` from your shell, or set it per-agent under **Settings → Providers → Claude Code → Environment Variables**.
+- Ask-back questions require Standard permission mode. In Standard mode Cldex injects a permission relay into Claude Code (API mode) that surfaces tool approvals and `AskUserQuestion` ask-backs as in-app prompts you answer inline. Full Access passes `--dangerously-skip-permissions` and skips the relay, so an `AskUserQuestion` call there has nowhere to go: the question never appears and the turn stalls until you stop the agent. A follow-up message won't recover it either: it only queues behind the stalled turn, which never completes to dispatch it. Read-Only mode also runs without the relay. SSH remote agents can't use Standard mode at all: a Standard-mode Claude Code spawn over SSH fails loudly (the relay socket is local-only and can't mediate a remote spawn) rather than downgrading, so SSH agents always run in Full Access or Read-Only, which is why ask-backs never surface there. This is the expected trade-off of bypassing permissions, not a defect; switch the tab to Standard mode when you want ask-back questions to work.
 
 ### Token Source
 
-A Claude Code agent can run each turn in one of two ways. Pick one per agent under **Settings → Providers → Claude Code** (or in the New Agent / Edit Agent dialog), and Maestro can show a matching pill on each captured turn.
+A Claude Code agent can run each turn in one of two ways. Pick one per agent under **Settings → Providers → Claude Code** (or in the New Agent / Edit Agent dialog), and Cldex can show a matching pill on each captured turn.
 
 | Mode        | Pill          | Behavior                                                                                                                   |
 | ----------- | ------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `claude -p` | `claude -p`   | Runs every turn through `claude --print`.                                                                                  |
-| TUI Wrapper | `TUI Wrapper` | Runs every turn through Claude Code's interactive TUI, driven by maestro-p.                                                |
+| TUI Wrapper | `TUI Wrapper` | Runs every turn through Claude Code's interactive TUI, driven by cldex-p.                                                  |
 | Dynamic     | `Dynamic ...` | Starts on the TUI Wrapper, switches to `claude -p` when a plan window is near its limit, and switches back once it resets. |
 
 **The mode does not decide what you are billed.** The agent's credentials do:
@@ -82,12 +82,12 @@ The pill is off by default. Turn it on under **Settings → Display → Provider
 
 When a window does run dry, [Agent Resilience](/agent-resilience) takes the turn over: it reads the reset moment out of Claude's own banner (`resets 11:40am (America/Chicago)`) and resends your prompt then, instead of leaving you to notice and retype it.
 
-The TUI Wrapper and Dynamic modes are powered by **maestro-p**, a small standalone helper that drives Claude Code's interactive TUI and hands Maestro the same output `claude -p` would. It ships bundled with the desktop app, so local agents work out of the box.
+The TUI Wrapper and Dynamic modes are powered by **cldex-p**, a small standalone helper that drives Claude Code's interactive TUI and hands Cldex the same output `claude -p` would. It ships bundled with the desktop app, so local agents work out of the box.
 
-Like `claude -p`, maestro-p never stops on a permission prompt: it runs Claude with permissions bypassed, unless the agent is in read-only (plan) mode. A Task subagent's tool calls show up under the Task card as they run, and each turn reports its cost and per-model usage from Claude's own tracker.
+Like `claude -p`, cldex-p never stops on a permission prompt: it runs Claude with permissions bypassed, unless the agent is in read-only (plan) mode. A Task subagent's tool calls show up under the Task card as they run, and each turn reports its cost and per-model usage from Claude's own tracker.
 
 <Note>
-For [SSH remote agents](/ssh-remote-execution), maestro-p must be installed on the **remote host's** PATH, since the TUI runs there rather than on your machine. If it is missing, Maestro disables the TUI Wrapper and Dynamic options and falls back to `claude -p`. Install it from the [maestro-p install page](https://runmaestro.ai/maestro-p/), then click **Re-check** in the agent's Claude Token Source panel.
+For [SSH remote agents](/ssh-remote-execution), cldex-p must be installed on the **remote host's** PATH, since the TUI runs there rather than on your machine. If it is missing, Cldex disables the TUI Wrapper and Dynamic options and falls back to `claude -p`. Install it from the [cldex-p install page](https://github.com/caiqiyue/work-thread/cldex-p/), then click **Re-check** in the agent's Claude Token Source panel.
 </Note>
 
 ## Codex (OpenAI)
@@ -105,16 +105,16 @@ For [SSH remote agents](/ssh-remote-execution), maestro-p must be installed on t
 
 **Notes**:
 
-- Codex's `resume` subcommand doesn't accept the `-i/--image` flag. Images can only be attached when starting a new session. Maestro hides the attach image button when resuming Codex sessions.
-- Your **custom** Codex commands appear in Maestro's `/` autocomplete. Maestro reads them straight off disk from `<CODEX_HOME>/skills/<name>/SKILL.md` and `.codex/skills/` (plus `<CODEX_HOME>/prompts/*.md` on older Codex builds), so no extra setup is needed. `CODEX_HOME` is honoured, and a project-local command shadows a global one with the same name. A skill marked `user-invocable: false` is skipped, matching Codex's own picker.
-- Because Maestro drives Codex through `codex exec`, the CLI never expands the slash itself. Maestro substitutes the command's file contents before sending, so the agent receives the fully expanded prompt.
+- Codex's `resume` subcommand doesn't accept the `-i/--image` flag. Images can only be attached when starting a new session. Cldex hides the attach image button when resuming Codex sessions.
+- Your **custom** Codex commands appear in Cldex's `/` autocomplete. Cldex reads them straight off disk from `<CODEX_HOME>/skills/<name>/SKILL.md` and `.codex/skills/` (plus `<CODEX_HOME>/prompts/*.md` on older Codex builds), so no extra setup is needed. `CODEX_HOME` is honoured, and a project-local command shadows a global one with the same name. A skill marked `user-invocable: false` is skipped, matching Codex's own picker.
+- Because Cldex drives Codex through `codex exec`, the CLI never expands the slash itself. Cldex substitutes the command's file contents before sending, so the agent receives the fully expanded prompt.
 - Codex's **built-in** [slash commands](https://developers.openai.com/codex/cli/slash-commands) (`/compact`, `/diff`, `/model`, etc.) are still unavailable: they are implemented inside the interactive TUI and have no on-disk prompt to expand.
 - Codex commands on an SSH remote agent are not discovered yet, since the skills live on the remote host.
 
 ### Nonfatal notices
 
 Codex can report configuration notices as item-level `error` events without
-failing the turn. In standard desktop agent chats, Maestro displays these as
+failing the turn. In standard desktop agent chats, Cldex displays these as
 separate **STDERR** diagnostics even when **Thinking** is off. They are not
 assistant answers and do not trigger failure or reasoning-effort retries.
 Top-level errors and `turn.failed` events still use normal error handling.
@@ -124,10 +124,10 @@ Thinking off, in dark and light themes:
 
 <Tabs>
   <Tab title="Dark">
-    ![Codex warning separate from the successful answer in Dracula](./screenshots/codex-nonfatal-notice.dracula.png)
+    
   </Tab>
   <Tab title="Light">
-    ![Codex warning separate from the successful answer in Catppuccin Latte](./screenshots/codex-nonfatal-notice.catppuccin-latte.png)
+    
   </Tab>
 </Tabs>
 
@@ -147,7 +147,7 @@ Thinking off, in dark and light themes:
 
 **Notes**:
 
-- OpenCode uses the `run` subcommand which auto-approves all permissions (similar to Codex's YOLO mode). Maestro enables this via the `OPENCODE_CONFIG_CONTENT` environment variable.
+- OpenCode uses the `run` subcommand which auto-approves all permissions (similar to Codex's YOLO mode). Cldex enables this via the `OPENCODE_CONFIG_CONTENT` environment variable.
 
 ## Factory Droid
 
@@ -164,7 +164,7 @@ Thinking off, in dark and light themes:
 
 **Notes**:
 
-- Maestro drives Factory Droid through its `droid exec` batch subcommand with `-o stream-json` output. Read-only agents run in the default mode with no auto-approval flags.
+- Cldex drives Factory Droid through its `droid exec` batch subcommand with `-o stream-json` output. Read-only agents run in the default mode with no auto-approval flags.
 
 ## Copilot-CLI
 
@@ -181,7 +181,7 @@ Thinking off, in dark and light themes:
 
 **Notes**:
 
-- Copilot-CLI is multi-model via [models.dev](https://models.dev). Maestro maps image uploads to temporary-file `@image` mentions in the prompt, which also works on resumed sessions.
+- Copilot-CLI is multi-model via [models.dev](https://models.dev). Cldex maps image uploads to temporary-file `@image` mentions in the prompt, which also works on resumed sessions.
 
 ## Hermes
 
@@ -199,7 +199,7 @@ Thinking off, in dark and light themes:
 **Notes**:
 
 - Hermes is [Nous Research's](https://hermes-agent.nousresearch.com/) coding agent. Set a documented model override (for example `anthropic/claude-sonnet-4-20250514`) under **Settings → Providers → Hermes**, or leave it blank for the CLI default.
-- On Windows, Maestro passes batch prompts through stdin with `hermes chat -Q --yolo --query-file -`. The explicit query source keeps Auto Run and tab naming out of the interactive TUI without exposing long prompts to the Windows command-line limit. Hermes must support `chat --query-file`; update Hermes if your installation does not list it in `hermes chat --help`.
+- On Windows, Cldex passes batch prompts through stdin with `hermes chat -Q --yolo --query-file -`. The explicit query source keeps Auto Run and tab naming out of the interactive TUI without exposing long prompts to the Windows command-line limit. Hermes must support `chat --query-file`; update Hermes if your installation does not list it in `hermes chat --help`.
 
 ## Pi
 
@@ -216,7 +216,7 @@ Thinking off, in dark and light themes:
 
 **Notes**:
 
-- [Pi](https://pi.dev/) is a customizable agent harness. Maestro uses its JSON output mode and enforces read-only agents by restricting the tool set to read-only tools.
+- [Pi](https://pi.dev/) is a customizable agent harness. Cldex uses its JSON output mode and enforces read-only agents by restricting the tool set to read-only tools.
 
 ## Qwen3 Coder
 
@@ -251,4 +251,4 @@ Thinking off, in dark and light themes:
 **Notes**:
 
 - [Oh My Pi](https://www.npmjs.com/package/@oh-my-pi/pi-coding-agent) is a multi-model coding agent, invoked via the `omp` CLI.
-- **OpenCode Agent** (in an agent's settings) picks the primary OpenCode agent for that Maestro agent, running it as `opencode run --agent <name>`. Use it to keep an agent pinned to a specific persona, model, and instruction set: point one Maestro agent at `build`, another at a plugin-provided agent, then group chat across them. Plugin agents (for example the ones oh-my-opencode registers) work even though `opencode agent list` doesn't print them, since OpenCode resolves the name at run time. The value is stored in that agent's Custom Arguments, so it is per-agent rather than shared across every OpenCode agent. Plan mode still forces `--agent plan` and ignores the selection for that turn.
+- **OpenCode Agent** (in an agent's settings) picks the primary OpenCode agent for that Cldex agent, running it as `opencode run --agent <name>`. Use it to keep an agent pinned to a specific persona, model, and instruction set: point one Cldex agent at `build`, another at a plugin-provided agent, then group chat across them. Plugin agents (for example the ones oh-my-opencode registers) work even though `opencode agent list` doesn't print them, since OpenCode resolves the name at run time. The value is stored in that agent's Custom Arguments, so it is per-agent rather than shared across every OpenCode agent. Plan mode still forces `--agent plan` and ignores the selection for that turn.

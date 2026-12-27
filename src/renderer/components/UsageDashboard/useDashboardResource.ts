@@ -72,7 +72,7 @@ export function useDashboardResource<T>(
 
 	useEffect(() => {
 		let timer: ReturnType<typeof setTimeout> | null = null;
-		const unsubscribe = window.maestro.stats.onStatsUpdate((table) => {
+		const unsubscribe = window.cldex.stats.onStatsUpdate((table) => {
 			if (!statsUpdateConcerns(table, tablesRef.current)) return;
 			if (timer) clearTimeout(timer);
 			timer = setTimeout(() => {

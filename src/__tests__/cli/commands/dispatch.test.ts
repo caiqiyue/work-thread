@@ -1,20 +1,20 @@
 /**
  * @file dispatch.test.ts
- * @description Tests for the `maestro-cli dispatch` command
+ * @description Tests for the `cldex-cli dispatch` command
  *
  * `dispatch` is the dedicated desktop-handoff verb. It returns addressable
- * tab/session IDs so external consumers (Maestro-Discord, Cue) can address
+ * tab/session IDs so external consumers (Cldex-Discord, Cue) can address
  * the same tab on follow-up calls.
  */
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
-import type * as MaestroClientModule from '../../../cli/services/maestro-client';
+import type * as CldexClientModule from '../../../cli/services/cldex-client';
 
-vi.mock('../../../cli/services/maestro-client', async (importOriginal) => {
-	const actual = await importOriginal<typeof MaestroClientModule>();
+vi.mock('../../../cli/services/cldex-client', async (importOriginal) => {
+	const actual = await importOriginal<typeof CldexClientModule>();
 	return {
 		...actual,
-		withMaestroClient: vi.fn(),
+		withCldexClient: vi.fn(),
 	};
 });
 
@@ -24,14 +24,14 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { dispatch, runDispatch } from '../../../cli/commands/dispatch';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { resolveAgentId, readSettingValue } from '../../../cli/services/storage';
 import { isolateAgentEnv } from '../../helpers/agentEnvIsolation';
 import { CALLER_AGENT_ID_ENV_VAR, CALLER_TAB_ID_ENV_VAR } from '../../../shared/agentDelegation';
 
 describe('dispatch command', () => {
 	// The caller identity is read from the environment, and the suite runs in
-	// whatever shell launched it - inside a Maestro agent that is a real id.
+	// whatever shell launched it - inside a Cldex agent that is a real id.
 	isolateAgentEnv([CALLER_AGENT_ID_ENV_VAR, CALLER_TAB_ID_ENV_VAR]);
 
 	let consoleSpy: MockInstance;
@@ -51,7 +51,7 @@ describe('dispatch command', () => {
 				error: 'Nothing was sent: the tab has moved on',
 				code: 'LAST_MESSAGE_CHANGED',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand } as never)
 			);
 
@@ -85,7 +85,7 @@ describe('dispatch command', () => {
 			});
 
 			expect(result).toMatchObject({ success: false, code: 'INVALID_OPTIONS' });
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 	});
 
@@ -97,7 +97,7 @@ describe('dispatch command', () => {
 				success: true,
 				tabId: 'tab-active-99',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -134,10 +134,10 @@ describe('dispatch command', () => {
 				type: 'command_result',
 				success: false,
 				tabId: 'tab-busy',
-				error: 'Maestro declined the dispatch: the target tab is mid-turn',
+				error: 'Cldex declined the dispatch: the target tab is mid-turn',
 				code: 'DISPATCH_REFUSED',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -153,7 +153,7 @@ describe('dispatch command', () => {
 
 		it('passes through the desktop code on a refusal (e.g. SESSION_NOT_FOUND)', async () => {
 			vi.mocked(resolveAgentId).mockReturnValue('agent-abc-123');
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = {
 					sendCommand: vi.fn().mockResolvedValue({
 						type: 'command_result',
@@ -177,7 +177,7 @@ describe('dispatch command', () => {
 				type: 'command_result',
 				success: true,
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -198,7 +198,7 @@ describe('dispatch command', () => {
 				success: true,
 				tabId: 'tab-fresh-42',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -227,14 +227,14 @@ describe('dispatch command', () => {
 			// --new-tab's contract is to surface a fresh tab id for chaining.
 			// If the desktop omits it (older build / race), we must fail loudly
 			// with a dedicated code rather than returning `tabId: null` from a
-			// "successful" response - downstream consumers (Maestro-Discord,
+			// "successful" response - downstream consumers (Cldex-Discord,
 			// Cue) need to distinguish this from a generic command failure.
 			vi.mocked(resolveAgentId).mockReturnValue('agent-abc-123');
 			const mockSendCommand = vi.fn().mockResolvedValue({
 				type: 'new_ai_tab_with_prompt_result',
 				success: true,
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -258,7 +258,7 @@ describe('dispatch command', () => {
 				success: false,
 				error: 'Agent not found: agent-abc-123',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -280,7 +280,7 @@ describe('dispatch command', () => {
 				tabId: 'tab-fresh-42',
 				queued: true,
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -301,7 +301,7 @@ describe('dispatch command', () => {
 			expect(output.code).toBe('INVALID_OPTIONS');
 			expect(output.error).toContain('--new-tab cannot be combined with --force');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 	});
 
@@ -313,7 +313,7 @@ describe('dispatch command', () => {
 				success: true,
 				tabId: 'tab-active-99',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -339,7 +339,7 @@ describe('dispatch command', () => {
 				success: true,
 				tabId: 'tab-fresh-42',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -363,7 +363,7 @@ describe('dispatch command', () => {
 				success: true,
 				tabId: 'tab-xyz',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -393,7 +393,7 @@ describe('dispatch command', () => {
 				success: true,
 				tabId: 'tab-active-99',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand: mockSendCommand } as never)
 			);
 
@@ -411,7 +411,7 @@ describe('dispatch command', () => {
 				success: true,
 				tabId: 'tab-xyz',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -444,7 +444,7 @@ describe('dispatch command', () => {
 				type: 'command_result',
 				success: true,
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -463,7 +463,7 @@ describe('dispatch command', () => {
 			expect(output.code).toBe('INVALID_OPTIONS');
 			expect(output.error).toBe('--new-tab cannot be combined with --tab');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 	});
 
@@ -476,7 +476,7 @@ describe('dispatch command', () => {
 				success: true,
 				tabId: 'tab-active',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -508,7 +508,7 @@ describe('dispatch command', () => {
 			expect(output.success).toBe(false);
 			expect(output.code).toBe('FORCE_NOT_ALLOWED');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 	});
 
@@ -524,7 +524,7 @@ describe('dispatch command', () => {
 				queueLength: 2,
 				itemId: 'item-9',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -564,7 +564,7 @@ describe('dispatch command', () => {
 				tabId: 'tab-1',
 				queued: false,
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand: mockSendCommand } as never)
 			);
 
@@ -585,7 +585,7 @@ describe('dispatch command', () => {
 				queued: true,
 				queuePosition: 1,
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand: mockSendCommand } as never)
 			);
 
@@ -605,7 +605,7 @@ describe('dispatch command', () => {
 			expect(output.code).toBe('INVALID_OPTIONS');
 			expect(output.error).toContain('--queue cannot be combined with --new-tab');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('rejects --queue combined with --force as INVALID_OPTIONS', async () => {
@@ -616,7 +616,7 @@ describe('dispatch command', () => {
 			expect(output.code).toBe('INVALID_OPTIONS');
 			expect(output.error).toContain('--queue cannot be combined with --force');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('maps a renderer tab-not-found reply to TAB_NOT_FOUND', async () => {
@@ -626,7 +626,7 @@ describe('dispatch command', () => {
 				success: false,
 				error: 'Tab not found: ghost',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand: mockSendCommand } as never)
 			);
 
@@ -640,41 +640,41 @@ describe('dispatch command', () => {
 	});
 
 	describe('error mapping', () => {
-		it('maps connection errors to MAESTRO_NOT_RUNNING', async () => {
+		it('maps connection errors to CLDEX_NOT_RUNNING', async () => {
 			vi.mocked(resolveAgentId).mockReturnValue('agent-abc-123');
-			vi.mocked(withMaestroClient).mockRejectedValue(new Error('ECONNREFUSED'));
+			vi.mocked(withCldexClient).mockRejectedValue(new Error('ECONNREFUSED'));
 
 			await dispatch('agent-abc', 'Hello', {});
 
 			const output = JSON.parse(consoleSpy.mock.calls[0][0]);
 			expect(output.success).toBe(false);
-			expect(output.code).toBe('MAESTRO_NOT_RUNNING');
+			expect(output.code).toBe('CLDEX_NOT_RUNNING');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
 		});
 
-		// MaestroClient throws three distinct error strings before any WebSocket
-		// activity. They must map to MAESTRO_NOT_RUNNING - not COMMAND_FAILED -
-		// so downstream consumers (Maestro-Discord, Cue) can distinguish "app
+		// CldexClient throws three distinct error strings before any WebSocket
+		// activity. They must map to CLDEX_NOT_RUNNING - not COMMAND_FAILED -
+		// so downstream consumers (Cldex-Discord, Cue) can distinguish "app
 		// down" from "command rejected" via the error code.
 		it.each([
-			['Maestro desktop app is not running'],
-			['Maestro discovery file is stale (app may have crashed)'],
-			['Not connected to Maestro'],
-		])('maps MaestroClient error "%s" to MAESTRO_NOT_RUNNING', async (errorMessage) => {
+			['Cldex desktop app is not running'],
+			['Cldex discovery file is stale (app may have crashed)'],
+			['Not connected to Cldex'],
+		])('maps CldexClient error "%s" to CLDEX_NOT_RUNNING', async (errorMessage) => {
 			vi.mocked(resolveAgentId).mockReturnValue('agent-abc-123');
-			vi.mocked(withMaestroClient).mockRejectedValue(new Error(errorMessage));
+			vi.mocked(withCldexClient).mockRejectedValue(new Error(errorMessage));
 
 			await dispatch('agent-abc', 'Hello', {});
 
 			const output = JSON.parse(consoleSpy.mock.calls[0][0]);
 			expect(output.success).toBe(false);
-			expect(output.code).toBe('MAESTRO_NOT_RUNNING');
+			expect(output.code).toBe('CLDEX_NOT_RUNNING');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
 		});
 
 		it('maps unknown-session errors to SESSION_NOT_FOUND', async () => {
 			vi.mocked(resolveAgentId).mockReturnValue('bad-session-id');
-			vi.mocked(withMaestroClient).mockRejectedValue(new Error('Unknown session ID'));
+			vi.mocked(withCldexClient).mockRejectedValue(new Error('Unknown session ID'));
 
 			await dispatch('bad-session-id', 'Hello', {});
 
@@ -694,7 +694,7 @@ describe('dispatch command', () => {
 			expect(output.success).toBe(false);
 			expect(output.code).toBe('AGENT_NOT_FOUND');
 			expect(output.error).toBe('No agent matching "bogus"');
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 	});
 
@@ -709,7 +709,7 @@ describe('dispatch command', () => {
 				success: true,
 				tabId: 'tab-active-1',
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -739,7 +739,7 @@ describe('dispatch command', () => {
 		/** Wire a client that answers every command with `response`. */
 		const stubClient = (response: Record<string, unknown>) => {
 			const sendCommand = vi.fn().mockResolvedValue(response);
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand } as never)
 			);
 			return sendCommand;
@@ -781,7 +781,7 @@ describe('dispatch command', () => {
 			});
 		});
 
-		it('adds nothing when no Maestro agent is calling', async () => {
+		it('adds nothing when no Cldex agent is calling', async () => {
 			const sendCommand = stubClient({ success: true });
 
 			await runDispatch('agent-abc', 'Fix it', {});

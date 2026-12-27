@@ -43,7 +43,7 @@ function lastFlush(): WizardRun {
 beforeEach(() => {
 	recordWizardRun.mockClear();
 	resetWizardRunsForTest();
-	(window as unknown as { maestro: unknown }).maestro = {
+	(window as unknown as { cldex: unknown }).cldex = {
 		stats: { recordWizardRun },
 	};
 });

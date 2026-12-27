@@ -232,7 +232,7 @@ export function useFileReview({
 		[enabled, sessionId, key, content, saveComment, closeEditor]
 	);
 
-	// A discard from elsewhere (`maestro-cli file-review clear`) closes the box.
+	// A discard from elsewhere (`cldex-cli file-review clear`) closes the box.
 	const discards = useFileReviewStore((s) => (key ? (s.discardsByKey[key] ?? 0) : 0));
 	// Remembered per review, so showing another file (a different count) is not
 	// mistaken for a discard.

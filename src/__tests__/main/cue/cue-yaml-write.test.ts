@@ -77,8 +77,8 @@ describe('guardedCueYamlWriteSync stale lock', () => {
 
 	beforeEach(() => {
 		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cue-yaml-lock-'));
-		fs.mkdirSync(path.join(dir, '.maestro'));
-		lockPath = path.join(dir, '.maestro', 'cue.yaml.lock');
+		fs.mkdirSync(path.join(dir, '.cldex'));
+		lockPath = path.join(dir, '.cldex', 'cue.yaml.lock');
 		fs.writeFileSync(lockPath, '');
 		const old = new Date(Date.now() - 60_000);
 		fs.utimesSync(lockPath, old, old);
@@ -128,7 +128,7 @@ describe('lockedCueYamlWriteSync', () => {
 
 	beforeEach(() => {
 		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cue-yaml-locked-'));
-		lockPath = path.join(dir, '.maestro', 'cue.yaml.lock');
+		lockPath = path.join(dir, '.cldex', 'cue.yaml.lock');
 	});
 
 	afterEach(() => {
@@ -136,8 +136,8 @@ describe('lockedCueYamlWriteSync', () => {
 	});
 
 	it('runs the write while holding the lock, with no conflict check, and releases it', () => {
-		fs.mkdirSync(path.join(dir, '.maestro'));
-		fs.writeFileSync(path.join(dir, '.maestro', 'cue.yaml'), 'subscriptions: []\n');
+		fs.mkdirSync(path.join(dir, '.cldex'));
+		fs.writeFileSync(path.join(dir, '.cldex', 'cue.yaml'), 'subscriptions: []\n');
 		let heldDuringWrite = false;
 		lockedCueYamlWriteSync(dir, () => {
 			heldDuringWrite = fs.existsSync(lockPath);
@@ -146,15 +146,15 @@ describe('lockedCueYamlWriteSync', () => {
 		expect(fs.existsSync(lockPath)).toBe(false);
 	});
 
-	it('creates the .maestro folder for a first save', () => {
+	it('creates the .cldex folder for a first save', () => {
 		const write = vi.fn();
 		lockedCueYamlWriteSync(dir, write);
 		expect(write).toHaveBeenCalledTimes(1);
-		expect(fs.existsSync(path.join(dir, '.maestro'))).toBe(true);
+		expect(fs.existsSync(path.join(dir, '.cldex'))).toBe(true);
 	});
 
 	it('throws CueYamlLockBusyError and skips the write when a live writer holds the lock', () => {
-		fs.mkdirSync(path.join(dir, '.maestro'));
+		fs.mkdirSync(path.join(dir, '.cldex'));
 		const holder = { pid: process.pid, instanceId: 'live-peer', acquiredAt: Date.now() };
 		fs.writeFileSync(lockPath, JSON.stringify(holder));
 		const write = vi.fn();

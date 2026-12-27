@@ -14,7 +14,7 @@ const MAX_SAMPLES = 20;
  */
 export async function startMainRuntimeDiagnostics(
 	userDataPath: string,
-	maestroVersion: string,
+	cldexVersion: string,
 	readWorkReasons: () => Iterable<string>
 ): Promise<() => Promise<void>> {
 	const dir = join(userDataPath, 'main-runtime-diagnostics');
@@ -42,7 +42,7 @@ export async function startMainRuntimeDiagnostics(
 	const samples: ReturnType<typeof collect>[] = [];
 	const runtime = {
 		schemaVersion: 1,
-		maestroVersion,
+		cldexVersion,
 		electronVersion: process.versions.electron,
 		pid: process.pid,
 	};
@@ -53,7 +53,7 @@ export async function startMainRuntimeDiagnostics(
 		samples.push(collect());
 		if (samples.length > MAX_SAMPLES) samples.shift();
 		// With one writer, a fixed staging path keeps disk use bounded even if
-		// Maestro dies mid-write on consecutive launches. The last published
+		// Cldex dies mid-write on consecutive launches. The last published
 		// JSON remains readable while staging is incomplete.
 		await writeFile(staging, JSON.stringify({ ...runtime, samples }), { mode: 0o600 });
 		await rename(staging, current);

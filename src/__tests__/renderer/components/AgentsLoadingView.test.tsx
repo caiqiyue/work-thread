@@ -4,9 +4,9 @@ import { AgentsLoadingView } from '../../../renderer/components/AgentsLoadingVie
 import { mockTheme } from '../../helpers/mockTheme';
 
 describe('AgentsLoadingView', () => {
-	it('renders the MAESTRO branding and a loading message', () => {
+	it('renders the CLDEX branding and a loading message', () => {
 		render(<AgentsLoadingView theme={mockTheme} />);
-		expect(screen.getByText('MAESTRO')).toBeInTheDocument();
+		expect(screen.getByText('CLDEX')).toBeInTheDocument();
 		expect(screen.getByText('Loading your agents...')).toBeInTheDocument();
 	});
 

@@ -17,7 +17,7 @@ import type { ClaudeTokenSourceFields } from '../../shared/claudeTokenMode';
 export interface ContextSource {
 	/** Whether this is a tab within a session or a stored session */
 	type: 'tab' | 'session';
-	/** The Maestro session ID containing this context */
+	/** The Cldex session ID containing this context */
 	sessionId: string;
 	/** For tabs: the specific tab ID */
 	tabId?: string;
@@ -55,7 +55,7 @@ export interface MergeRequest {
 export interface MergeResult {
 	/** Whether the merge completed successfully */
 	success: boolean;
-	/** ID of the newly created Maestro session (on success with createNewSession) */
+	/** ID of the newly created Cldex session (on success with createNewSession) */
 	newSessionId?: string;
 	/** ID of the active tab in the new session (on success with createNewSession) */
 	newTabId?: string;
@@ -128,7 +128,7 @@ export interface SummarizeRequestSshConfig {
  * Request to summarize and continue a conversation in a new tab.
  */
 export interface SummarizeRequest {
-	/** The Maestro session ID containing the source tab */
+	/** The Cldex session ID containing the source tab */
 	sourceSessionId: string;
 	/** The ID of the tab to summarize */
 	sourceTabId: string;
@@ -144,7 +144,7 @@ export interface SummarizeRequest {
 	customArgs?: string;
 	/** Custom environment variables for the agent */
 	customEnvVars?: Record<string, string>;
-	/** The agent's Claude token source, so a TUI agent summarizes through maestro-p */
+	/** The agent's Claude token source, so a TUI agent summarizes through cldex-p */
 	claudeTokenSource?: ClaudeTokenSourceFields;
 }
 

@@ -2,7 +2,7 @@
  * Model discovery for an agent, local or on an SSH remote.
  *
  * Lifted out of the `agents:*` IPC handlers so the desktop picker (over IPC)
- * and `maestro-cli models` (over the WebSocket bridge) run the same code.
+ * and `cldex-cli models` (over the WebSocket bridge) run the same code.
  * `discoverAgentModels()` is the one entry point; a FORCED discovery also
  * broadcasts the fresh list on `MODELS_REFRESHED_CHANNEL`, which is what keeps
  * every picker already on screen in step with the Refresh button that ran it.

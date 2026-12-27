@@ -1,7 +1,7 @@
 /**
  * diffReview - hand a review left in the Git Diff viewer to the agent the diff
  * was taken for (issue #1475), and the CLI half of the same thing
- * (`maestro-cli diff-review`).
+ * (`cldex-cli diff-review`).
  *
  * `deliverDiffReview` is the one place a review leaves the store: it drops the
  * comments the current diff has outdated, formats the rest, hands them to one
@@ -83,7 +83,7 @@ export function deliverDiffReview({
 }
 
 // ============================================================================
-// CLI: `maestro-cli diff-review`
+// CLI: `cldex-cli diff-review`
 // ============================================================================
 
 /**

@@ -14,7 +14,7 @@
  * {@link queueDesignPick} is the other way out: the same pick as its own
  * message in the agent's execution queue, with no chip and no draft involved.
  *
- * The click in the overlay and `maestro-cli browser-pick` both end here.
+ * The click in the overlay and `cldex-cli browser-pick` both end here.
  *
  * Once staged, a chip is edited and removed by id on its tab through the
  * helpers in `stagedDesignPicks.ts` (`setStagedDesignPickNote`,
@@ -22,7 +22,7 @@
  * other caller reaches the same code. A send reads the chips with
  * `getStagedDesignPicks`, expands them into the message, and takes them off
  * with `removeStagedDesignPicks`.
- * `maestro-cli browser-picks` reads and removes them through
+ * `cldex-cli browser-picks` reads and removes them through
  * {@link runRemoteDesignPickCommand}.
  */
 
@@ -101,7 +101,7 @@ export interface DesignPickQueued {
  * hidden from agents, or the bridge is missing (web build, tests).
  */
 async function lookUpBrowserId(sessionId: string, browserTabId: string): Promise<string | null> {
-	const getBrowserId = window.maestro?.coworking?.getBrowserId;
+	const getBrowserId = window.cldex?.coworking?.getBrowserId;
 	if (!getBrowserId) return null;
 	try {
 		return await getBrowserId(sessionId, browserTabId);
@@ -228,7 +228,7 @@ function summarizeDesignPick(pick: StagedDesignPick): DesignPickSummary {
 }
 
 /**
- * Answer one `maestro-cli browser-picks` verb. Each acts on the chips of the
+ * Answer one `cldex-cli browser-picks` verb. Each acts on the chips of the
  * agent's composer target tab ({@link resolveComposerTarget}): the tab a pick
  * lands in, whose strip the user sees. `list` reads them in chip order from
  * the live store; `note` replaces one chip's note through

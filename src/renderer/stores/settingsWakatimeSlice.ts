@@ -29,17 +29,17 @@ export const createWakatimeSlice: StateCreator<SettingsStore, [], [], WakatimeSl
 
 	setWakatimeApiKey: (value) => {
 		set({ wakatimeApiKey: value });
-		window.maestro.settings.set('wakatimeApiKey', value);
+		window.cldex.settings.set('wakatimeApiKey', value);
 	},
 
 	setWakatimeEnabled: (value) => {
 		set({ wakatimeEnabled: value });
-		window.maestro.settings.set('wakatimeEnabled', value);
+		window.cldex.settings.set('wakatimeEnabled', value);
 	},
 
 	setWakatimeDetailedTracking: (value) => {
 		set({ wakatimeDetailedTracking: value });
-		window.maestro.settings.set('wakatimeDetailedTracking', value);
+		window.cldex.settings.set('wakatimeDetailedTracking', value);
 	},
 });
 

@@ -28,7 +28,7 @@ let kvBase: string;
 let kv: PluginKvStore;
 
 beforeEach(() => {
-	kvBase = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-hh-'));
+	kvBase = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-hh-'));
 	kv = new PluginKvStore({ baseDir: kvBase });
 });
 afterEach(() => fs.rmSync(kvBase, { recursive: true, force: true }));

@@ -57,7 +57,7 @@ export type WizardConversationState = Pick<
 	| 'plannerModel'
 	| 'sessionSshRemoteConfig'
 	| 'additionalDirectories'
-	| 'enableMaestroP'
-	| 'maestroPMode'
-	| 'maestroPPath'
+	| 'enableCldexP'
+	| 'cldexPMode'
+	| 'cldexPPath'
 >;

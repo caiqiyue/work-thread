@@ -15,9 +15,9 @@ const remote = (id: string, name: string, host: string, username = ''): SshRemot
 	({ id, name, host, port: 22, username, privateKeyPath: '', enabled: true }) as SshRemoteConfig;
 
 const configs: SshRemoteConfig[] = [
-	remote('1', 'pedtome', 'pedtome-tailcat', 'pedram'),
+	remote('1', 'pedtome', 'pedtome-tailcat', 'developer'),
 	remote('2', 'NeeMAC', 'neemac.local'),
-	remote('3', 'maestro-ac', 'maestro-ac', 'maestro'),
+	remote('3', 'cldex-ac', 'cldex-ac', 'cldex'),
 	remote('4', 'HVM JR', 'jennifer-tailcat', 'Jennifer'),
 ];
 
@@ -48,8 +48,8 @@ describe('sortSshRemotes', () => {
 	it('orders by name case-insensitively without mutating the input', () => {
 		const input = [...configs];
 		expect(sortSshRemotes(input).map((c) => c.name)).toEqual([
+			'cldex-ac',
 			'HVM JR',
-			'maestro-ac',
 			'NeeMAC',
 			'pedtome',
 		]);
@@ -69,7 +69,7 @@ describe('matchesSshRemoteFilter', () => {
 describe('SshRemotesSection', () => {
 	it('renders remotes alphabetically', () => {
 		render(<SshRemotesSection theme={theme} />);
-		expect(renderedNames()).toEqual(['HVM JR', 'maestro-ac', 'NeeMAC', 'pedtome']);
+		expect(renderedNames()).toEqual(['cldex-ac', 'HVM JR', 'NeeMAC', 'pedtome']);
 	});
 
 	it('narrows the list as the filter is typed and reports the match count', () => {

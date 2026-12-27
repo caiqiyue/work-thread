@@ -3,9 +3,9 @@
  *
  *   - The Prompt Links window and the Encore tile reach it through the
  *     `promptLinks:*` IPC channels (desktop only; refused over the bridge).
- *   - `maestro-cli prompt-link` reaches it through the CLI-only
+ *   - `cldex-cli prompt-link` reaches it through the CLI-only
  *     `prompt_link_command` WebSocket message.
- *   - A clicked `maestro://run/<token>` reaches `firePromptLink` from the
+ *   - A clicked `cldex://run/<token>` reaches `firePromptLink` from the
  *     deep-link handler.
  *
  * Creating and firing both require the Encore Feature. Listing and revoking do
@@ -35,7 +35,7 @@ import type { ToastClickAction } from '../../shared/toastClickAction';
 const LOG_CONTEXT = 'PromptLinks';
 
 /**
- * How long a link clicked while Maestro was closed waits for the renderer to
+ * How long a link clicked while Cldex was closed waits for the renderer to
  * restore its agents before giving up. A cold start on a slow machine can take
  * a while; past this, the link is released untouched and the user is told.
  */
@@ -69,7 +69,7 @@ function findAgent(agentId: string): AgentRef | null {
 // Renderer readiness
 // ============================================================================
 
-// A link clicked while Maestro was closed arrives before the window exists, and
+// A link clicked while Cldex was closed arrives before the window exists, and
 // the renderer cannot open a tab on an agent it has not restored yet. The
 // renderer signals once its agents are loaded; firing waits for that.
 let rendererReady = false;
@@ -249,7 +249,7 @@ export async function firePromptLink(
 		reservation.commit();
 		toast(getMainWindow, {
 			title: 'Prompt link may have run',
-			message: `${name} was sent to ${agent.name}, but Maestro did not confirm it. Check the agent before using the link again.`,
+			message: `${name} was sent to ${agent.name}, but Cldex did not confirm it. Check the agent before using the link again.`,
 			color: 'yellow',
 			sessionId: agent.id,
 			clickAction: { kind: 'jump-session', sessionId: agent.id },
@@ -265,6 +265,6 @@ export async function firePromptLink(
 		'delivery-failed',
 		result.error === NEW_AI_TAB_NO_WINDOW_ERROR
 			? `${NEW_AI_TAB_NO_WINDOW_ERROR}. The link was not used.`
-			: `${result.error ?? 'Maestro could not open the tab'}. The link was not used.`
+			: `${result.error ?? 'Cldex could not open the tab'}. The link was not used.`
 	);
 }

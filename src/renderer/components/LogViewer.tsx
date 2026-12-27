@@ -220,13 +220,13 @@ export function LogViewer({
 	// Load logs on mount and subscribe to new logs
 	useEffect(() => {
 		// Get max buffer setting first, then load logs
-		window.maestro.logger.getMaxLogBuffer().then((max) => {
+		window.cldex.logger.getMaxLogBuffer().then((max) => {
 			setMaxLogBuffer(max || 1000);
 			loadLogs();
 		});
 
 		// Subscribe to new log entries
-		const unsubscribe = window.maestro.logger.onNewLog((newLog: SystemLogEntry) => {
+		const unsubscribe = window.cldex.logger.onNewLog((newLog: SystemLogEntry) => {
 			setLogs((prevLogs) => {
 				// Add new log at the beginning (newest first)
 				const updated = [newLog, ...prevLogs];
@@ -314,8 +314,8 @@ export function LogViewer({
 	const loadLogs = async () => {
 		try {
 			// Get the configured max log buffer size, default to 1000 if not set
-			const maxBuffer = (await window.maestro.logger.getMaxLogBuffer()) || 1000;
-			const systemLogs = await window.maestro.logger.getLogs({ limit: maxBuffer });
+			const maxBuffer = (await window.cldex.logger.getMaxLogBuffer()) || 1000;
+			const systemLogs = await window.cldex.logger.getLogs({ limit: maxBuffer });
 			// Reverse to show newest first
 			setLogs(systemLogs.reverse());
 		} catch (error) {
@@ -325,7 +325,7 @@ export function LogViewer({
 
 	const handleClearLogs = async () => {
 		try {
-			await window.maestro.logger.clearLogs();
+			await window.cldex.logger.clearLogs();
 			setLogs([]);
 			setFilteredLogs([]);
 		} catch (error) {
@@ -347,7 +347,7 @@ export function LogViewer({
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement('a');
 		a.href = url;
-		a.download = `maestro-logs-${Date.now()}.txt`;
+		a.download = `cldex-logs-${Date.now()}.txt`;
 		a.click();
 		URL.revokeObjectURL(url);
 	};
@@ -472,7 +472,7 @@ export function LogViewer({
 						className={`font-bold whitespace-nowrap truncate ${phone ? 'text-base' : 'text-lg'}`}
 						style={{ color: theme.colors.textMain }}
 					>
-						{phone ? 'System Logs' : 'Maestro System Logs'}
+						{phone ? 'System Logs' : 'Cldex System Logs'}
 					</h2>
 					{!phone && (
 						<span
@@ -922,7 +922,7 @@ export function LogViewer({
 			{showClearConfirm && (
 				<ConfirmModal
 					theme={theme}
-					message="Are you sure you want to clear all Maestro system logs? This action cannot be undone."
+					message="Are you sure you want to clear all Cldex system logs? This action cannot be undone."
 					onConfirm={handleClearLogs}
 					onClose={() => setShowClearConfirm(false)}
 				/>

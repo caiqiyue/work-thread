@@ -1,15 +1,15 @@
 /**
- * Deep Link Handler for maestro:// URL scheme
+ * Deep Link Handler for cldex:// URL scheme
  *
  * Provides OS-level protocol registration and URL parsing for deep links.
  * Enables clickable OS notifications and external app integrations.
  *
  * URL scheme:
- *   maestro://focus                            - bring window to foreground
- *   maestro://session/{sessionId}              - navigate to agent
- *   maestro://session/{sessionId}/tab/{tabId}  - navigate to agent + tab
- *   maestro://group/{groupId}                  - expand group, focus first session
- *   maestro://run/{token}                      - fire a Prompt Link (main-only, see prompt-links/)
+ *   cldex://focus                            - bring window to foreground
+ *   cldex://session/{sessionId}              - navigate to agent
+ *   cldex://session/{sessionId}/tab/{tabId}  - navigate to agent + tab
+ *   cldex://group/{groupId}                  - expand group, focus first session
+ *   cldex://run/{token}                      - fire a Prompt Link (main-only, see prompt-links/)
  *
  * Platform behavior:
  *   macOS:         app.on('open-url') delivers the URL
@@ -22,7 +22,7 @@ import { app, BrowserWindow } from 'electron';
 import { logger } from './utils/logger';
 import { isWebContentsAvailable } from './utils/safe-send';
 import type { ParsedDeepLink } from '../shared/types';
-import { parseMaestroDeepLink, redactDeepLinkUrl } from '../shared/deep-link-urls';
+import { parseCldexDeepLink, redactDeepLinkUrl } from '../shared/deep-link-urls';
 import { firePromptLink } from './prompt-links';
 import { captureException } from './utils/sentry';
 
@@ -30,7 +30,7 @@ import { captureException } from './utils/sentry';
 // Constants
 // ============================================================================
 
-const PROTOCOL = 'maestro';
+const PROTOCOL = 'cldex';
 const IPC_CHANNEL = 'app:deepLink';
 
 // ============================================================================
@@ -45,7 +45,7 @@ let pendingDeepLinkUrl: string | null = null;
 // ============================================================================
 
 /**
- * Parse a maestro:// URL into a structured deep link object.
+ * Parse a cldex:// URL into a structured deep link object.
  * Returns null for malformed or unrecognized URLs.
  *
  * Wraps the pure shared parser with Sentry/log instrumentation so we keep
@@ -53,7 +53,7 @@ let pendingDeepLinkUrl: string | null = null;
  */
 export function parseDeepLink(url: string): ParsedDeepLink | null {
 	try {
-		const parsed = parseMaestroDeepLink(url);
+		const parsed = parseCldexDeepLink(url);
 		if (!parsed) {
 			logger.warn(`Unrecognized deep link URL: ${redactDeepLinkUrl(url)}`, 'DeepLink');
 		}
@@ -135,7 +135,7 @@ export function setupDeepLinkHandling(
 	getMainWindow: () => BrowserWindow | null,
 	{ requireSingleInstance = false } = {}
 ): boolean {
-	// Register as handler for maestro:// URLs
+	// Register as handler for cldex:// URLs
 	// In dev mode, skip registration to avoid clobbering the production app's registration
 	const isDev = !app.isPackaged;
 	const shouldUseSingleInstanceLock =
@@ -146,12 +146,12 @@ export function setupDeepLinkHandling(
 
 	if (!isDev) {
 		app.setAsDefaultProtocolClient(PROTOCOL);
-		logger.info('Registered as default protocol client for maestro://', 'DeepLink');
+		logger.info('Registered as default protocol client for cldex://', 'DeepLink');
 	} else {
 		// In dev, register only if explicitly opted in
 		if (process.env.REGISTER_DEEP_LINKS_IN_DEV === '1') {
 			// In dev mode, the bare Electron binary is used. We must pass the app
-			// entry point as an argument so macOS launches Maestro, not the default
+			// entry point as an argument so macOS launches Cldex, not the default
 			// Electron splash screen.
 			const appPath = path.resolve(process.argv[1]);
 			app.setAsDefaultProtocolClient(PROTOCOL, process.execPath, [appPath]);

@@ -9,7 +9,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	// Shared cache entry with useSshRemotes - clear it so each case fetches.
 	ipcCache.invalidate('ssh-configs');
-	(window as any).maestro = {
+	(window as any).cldex = {
 		sshRemote: {
 			getConfigs: mockGetConfigs,
 		},

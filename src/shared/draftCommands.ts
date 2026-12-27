@@ -4,7 +4,7 @@
  *
  * A draft is an AI tab's unsent composer text, with any staged images and
  * Design Mode chips. The modal lists them across agents and lets the user edit,
- * delete, or send them; `maestro-cli drafts` reaches the same four verbs. This
+ * delete, or send them; `cldex-cli drafts` reaches the same four verbs. This
  * module lives in `shared/` because all three processes need it: the CLI builds
  * the request, the main process validates it on the way through, and the
  * renderer - which owns every draft - answers it.

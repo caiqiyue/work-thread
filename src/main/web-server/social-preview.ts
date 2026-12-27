@@ -2,7 +2,7 @@
  * Social preview (Open Graph / Twitter card) tags for the web-desktop page.
  *
  * A web-desktop URL is shared in a chat app far more often than it is typed:
- * someone opens Maestro on their desktop and sends themselves the link. Those
+ * someone opens Cldex on their desktop and sends themselves the link. Those
  * clients render whatever the page declares, and with nothing declared the card
  * collapses to the page title over a bare LAN address - which reads like a
  * misconfigured router rather than an invitation into a workspace.
@@ -39,15 +39,15 @@ export const OG_IMAGE_HEIGHT = 630;
 /**
  * The product name, with no qualifier.
  *
- * "Maestro (Web Desktop)" named the BUILD rather than the product: the
+ * "Cldex (Web Desktop)" named the BUILD rather than the product: the
  * parenthetical is an internal distinction between two bundles of the same app,
  * and it surfaced in every shared link and browser tab as though the recipient
  * were being handed a variant.
  */
-export const SOCIAL_TITLE = 'Maestro';
+export const SOCIAL_TITLE = 'Cldex';
 
 export const SOCIAL_DESCRIPTION =
-	'Your Maestro workspace, live in the browser. Every agent, every tab, from any device on your network.';
+	'Your Cldex workspace, live in the browser. Every agent, every tab, from any device on your network.';
 
 /** Escape a value for an HTML attribute in a double-quoted context. */
 function escapeAttribute(value: string): string {
@@ -62,7 +62,7 @@ function escapeAttribute(value: string): string {
  * Resolve the origin a crawler should be pointed back at.
  *
  * `x-forwarded-proto` wins when present: the server itself only ever speaks
- * HTTP, so when Maestro is reached through a tunnel (Tailscale Serve,
+ * HTTP, so when Cldex is reached through a tunnel (Tailscale Serve,
  * cloudflared, a reverse proxy) the scheme it can see locally is the wrong one,
  * and an `http://` image URL on an `https://` page is blocked as mixed content -
  * the card renders with a hole where the image should be.

@@ -1,4 +1,4 @@
-import { AustinFactsDisplay } from '../AustinFactsDisplay';
+import { WorkflowFactsDisplay } from '../WorkflowFactsDisplay';
 import {
 	CreatedFilesList,
 	EmptyGenerationState,
@@ -76,7 +76,7 @@ export function DocumentGenerationView({
 						)}
 
 						<div className="mt-8">
-							<AustinFactsDisplay theme={theme} isVisible={true} centered />
+							<WorkflowFactsDisplay theme={theme} isVisible={true} centered />
 						</div>
 					</>
 				)}

@@ -1,11 +1,11 @@
 /**
- * Cue config repository - single owner of `.maestro/cue.yaml` and the
- * `.maestro/prompts/` directory on disk. All filesystem reads, writes, deletes,
+ * Cue config repository - single owner of `.cldex/cue.yaml` and the
+ * `.cldex/prompts/` directory on disk. All filesystem reads, writes, deletes,
  * and watches for Cue config files flow through this module so that path
  * resolution, directory creation, and the canonical-vs-legacy fallback are
  * encoded in exactly one place.
  *
- * Callers should NOT touch fs/path directly for `.maestro/cue.yaml` files.
+ * Callers should NOT touch fs/path directly for `.cldex/cue.yaml` files.
  */
 
 import * as fs from 'fs';
@@ -15,14 +15,14 @@ import {
 	CUE_CONFIG_PATH,
 	CUE_PROMPTS_DIR,
 	LEGACY_CUE_CONFIG_PATH,
-	MAESTRO_DIR,
-} from '../../../shared/maestro-paths';
+	CLDEX_DIR,
+} from '../../../shared/cldex-paths';
 import { captureException } from '../../utils/sentry';
 import { logger } from '../../utils/logger';
 
 /**
- * Resolve the cue config file path, preferring `.maestro/cue.yaml`
- * with fallback to legacy `maestro-cue.yaml`. Returns `null` if neither exists.
+ * Resolve the cue config file path, preferring `.cldex/cue.yaml`
+ * with fallback to legacy `cldex-cue.yaml`. Returns `null` if neither exists.
  */
 export function resolveCueConfigPath(projectRoot: string): string | null {
 	const canonical = path.join(projectRoot, CUE_CONFIG_PATH);
@@ -46,7 +46,7 @@ const EINTR_MAX_ATTEMPTS = 3;
  * itself. Electron's main process takes signals during startup, so a config read
  * on the boot path can fail for a reason that has nothing to do with the file.
  * That aborted `CueEngine.start('system-boot')` outright and left Cue disabled
- * for the whole session until the user retried from Settings (MAESTRO-X9).
+ * for the whole session until the user retried from Settings (CLDEX-X9).
  */
 function readFileRetryingOnEintr(filePath: string): string {
 	for (let attempt = 1; ; attempt++) {
@@ -83,15 +83,15 @@ export function readCueConfigFile(projectRoot: string): { filePath: string; raw:
 
 /**
  * Write the raw YAML for a project's Cue config to the canonical path.
- * Creates `.maestro/` if it does not exist. Returns the absolute path written.
+ * Creates `.cldex/` if it does not exist. Returns the absolute path written.
  *
- * Note: this always writes to the canonical `.maestro/cue.yaml`, never the
- * legacy `maestro-cue.yaml` location, so saves implicitly migrate the file.
+ * Note: this always writes to the canonical `.cldex/cue.yaml`, never the
+ * legacy `cldex-cue.yaml` location, so saves implicitly migrate the file.
  */
 export function writeCueConfigFile(projectRoot: string, content: string): string {
-	const maestroDir = path.join(projectRoot, MAESTRO_DIR);
-	if (!fs.existsSync(maestroDir)) {
-		fs.mkdirSync(maestroDir, { recursive: true });
+	const cldexDir = path.join(projectRoot, CLDEX_DIR);
+	if (!fs.existsSync(cldexDir)) {
+		fs.mkdirSync(cldexDir, { recursive: true });
 	}
 	const filePath = path.join(projectRoot, CUE_CONFIG_PATH);
 	fs.writeFileSync(filePath, content, 'utf-8');
@@ -112,9 +112,9 @@ export function deleteCueConfigFile(projectRoot: string): boolean {
 }
 
 /**
- * Remove `.maestro/prompts/` if it exists and contains no files. Called
+ * Remove `.cldex/prompts/` if it exists and contains no files. Called
  * after pruning with an empty keep-set (e.g. from `cue:deleteYaml`) so
- * the project's `.maestro` footprint collapses cleanly. Non-empty
+ * the project's `.cldex` footprint collapses cleanly. Non-empty
  * directories are left alone - a non-`.md` file the user placed here
  * manually is none of Cue's business.
  *
@@ -140,7 +140,7 @@ export function removeEmptyPromptsDir(projectRoot: string): boolean {
 }
 
 /**
- * Remove `.maestro/` if it exists and is completely empty. Called after
+ * Remove `.cldex/` if it exists and is completely empty. Called after
  * deleting `cue.yaml` (and after pruning prompts) so the project's footprint
  * collapses fully when there is nothing left to own. Non-empty directories
  * are left untouched - user-placed files (memories, other configs) are none
@@ -149,18 +149,18 @@ export function removeEmptyPromptsDir(projectRoot: string): boolean {
  * Returns `true` if the directory was removed, `false` otherwise. Swallows
  * errors (reports to Sentry) so callers can use this as best-effort cleanup.
  */
-export function removeEmptyMaestroDir(projectRoot: string): boolean {
-	const maestroDir = path.resolve(path.join(projectRoot, MAESTRO_DIR));
-	if (!fs.existsSync(maestroDir)) return false;
+export function removeEmptyCldexDir(projectRoot: string): boolean {
+	const cldexDir = path.resolve(path.join(projectRoot, CLDEX_DIR));
+	if (!fs.existsSync(cldexDir)) return false;
 	try {
-		const entries = fs.readdirSync(maestroDir);
+		const entries = fs.readdirSync(cldexDir);
 		if (entries.length > 0) return false;
-		fs.rmdirSync(maestroDir);
+		fs.rmdirSync(cldexDir);
 		return true;
 	} catch (err) {
 		captureException(err, {
-			operation: 'removeEmptyMaestroDir',
-			dir: maestroDir,
+			operation: 'removeEmptyCldexDir',
+			dir: cldexDir,
 		});
 		return false;
 	}
@@ -170,7 +170,7 @@ export function removeEmptyMaestroDir(projectRoot: string): boolean {
  * Write a Cue prompt file (a .md file referenced by `prompt_file:` in YAML).
  *
  * `relativePath` is interpreted relative to `projectRoot`. Parent directories
- * are created as needed. Callers typically pass paths under `.maestro/prompts/`
+ * are created as needed. Callers typically pass paths under `.cldex/prompts/`
  * (see {@link CUE_PROMPTS_DIR}).
  */
 export function writeCuePromptFile(
@@ -183,7 +183,7 @@ export function writeCuePromptFile(
 	}
 	const promptsDir = path.resolve(path.join(projectRoot, CUE_PROMPTS_DIR));
 	const absPath = path.resolve(path.join(projectRoot, relativePath));
-	// Must be strictly inside .maestro/prompts/ - equality with promptsDir would
+	// Must be strictly inside .cldex/prompts/ - equality with promptsDir would
 	// mean the caller asked to write to the directory path itself.
 	if (!absPath.startsWith(promptsDir + path.sep)) {
 		throw new Error(
@@ -206,7 +206,7 @@ export function writeCuePromptFile(
 
 /**
  * Read a Cue prompt file's content. Returns `null` if the file does not exist
- * (or the path resolves outside `.maestro/prompts/`).
+ * (or the path resolves outside `.cldex/prompts/`).
  *
  * Used by the `cue:writeYaml` handler to detect whether a save actually
  * changes prompt-file content. A pipeline-editor save that only moved nodes
@@ -230,13 +230,13 @@ export function readCuePromptFile(projectRoot: string, relativePath: string): st
 }
 
 /**
- * Remove `.md` files under `.maestro/prompts/` that are not referenced by the
+ * Remove `.md` files under `.cldex/prompts/` that are not referenced by the
  * current YAML. Called after a successful `cue:writeYaml` so that renames and
  * deletions do not leave orphan prompt files behind.
  *
  * `referencedRelativePaths` is the set of project-root-relative paths the YAML
  * references (via `prompt_file` / `output_prompt_file`). Any `.md` file inside
- * `.maestro/prompts/` whose relative path is not in this set is deleted.
+ * `.cldex/prompts/` whose relative path is not in this set is deleted.
  *
  * Silently skips when the prompts directory does not exist. Errors on
  * individual files are swallowed to keep the save path non-fatal.
@@ -293,7 +293,7 @@ export function pruneOrphanedPromptFiles(
 
 /**
  * Watches both canonical and legacy Cue config paths, plus every `.md` file
- * under `.maestro/prompts/`. Debounces onChange by 1 second.
+ * under `.cldex/prompts/`. Debounces onChange by 1 second.
  *
  * Prompt files are watched so that a "YAML written first, prompt files
  * written later" sequence - common when an agent uses a generic file-write
@@ -329,7 +329,7 @@ export function watchCueConfigFile(
 	const canonicalPath = path.join(projectRoot, CUE_CONFIG_PATH);
 	const legacyPath = path.join(projectRoot, LEGACY_CUE_CONFIG_PATH);
 	// Glob pattern (chokidar v3 supports globs in absolute paths). Matches
-	// every `.md` file directly inside `.maestro/prompts/` - recursive
+	// every `.md` file directly inside `.cldex/prompts/` - recursive
 	// subdirectories aren't part of the prompt layout, so a single-level
 	// glob keeps the watch set focused. The directory itself can be missing;
 	// chokidar starts watching once it appears.

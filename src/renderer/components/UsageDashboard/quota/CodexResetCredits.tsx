@@ -4,7 +4,7 @@
  *
  * Renders under that account's usage bars in the OpenAI Usage tab. Redeeming a
  * credit reopens the account's consumed 5-hour and weekly windows immediately,
- * which until now meant leaving Maestro for the Codex TUI.
+ * which until now meant leaving Cldex for the Codex TUI.
  *
  * Two things this component exists to get right, both of which a naive
  * "count + button" would get wrong:

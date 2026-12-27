@@ -18,7 +18,7 @@ const spawnTerminalTab = vi.fn();
 const write = vi.fn().mockResolvedValue(undefined);
 
 vi.stubGlobal('window', {
-	maestro: { process: { spawnTerminalTab, write } },
+	cldex: { process: { spawnTerminalTab, write } },
 });
 
 import { spawnPtyForTab, isSpawnInFlight } from '../../../renderer/services/terminalSpawn';
@@ -62,10 +62,10 @@ describe('spawnPtyForTab', () => {
 		useSettingsStore.setState({ shellEnvVars: { FOO: 'bar' } });
 		await spawnPtyForTab({ session: session(), tab: tab(), onPid, onSpawnFailure });
 
-		// `maestro-cli open-file` typed in this tab reads it to default `--agent`.
+		// `cldex-cli open-file` typed in this tab reads it to default `--agent`.
 		expect(spawnTerminalTab.mock.calls[0][0].shellEnvVars).toEqual({
 			FOO: 'bar',
-			MAESTRO_TERMINAL_AGENT_ID: 'sess-1',
+			CLDEX_TERMINAL_AGENT_ID: 'sess-1',
 		});
 	});
 

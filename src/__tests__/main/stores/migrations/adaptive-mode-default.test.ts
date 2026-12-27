@@ -34,7 +34,7 @@ describe('migrateAdaptiveModeDefault', () => {
 	});
 
 	// rc keeps Adaptive Mode default OFF for every agent type
-	// (`isAdaptiveModeDefaultOn` returns false - the maestro-p TUI path has been a
+	// (`isAdaptiveModeDefaultOn` returns false - the cldex-p TUI path has been a
 	// recurring source of trouble, so we never flip anyone onto it automatically).
 	// With the default off the migration backfills nobody: it leaves every
 	// agent's explicit/undefined choice untouched and only stamps the marker.
@@ -43,10 +43,10 @@ describe('migrateAdaptiveModeDefault', () => {
 			sessions: [
 				{ id: 'a', toolType: 'claude-code', name: 'Claude' },
 				{ id: 'b', toolType: 'codex', name: 'Codex' },
-				{ id: 'c', toolType: 'claude-code', name: 'Already on', enableMaestroP: true },
+				{ id: 'c', toolType: 'claude-code', name: 'Already on', enableCldexP: true },
 				// Explicit API choice (false) must survive untouched - flipping it on
 				// would silently revert the user's token source to Dynamic.
-				{ id: 'd', toolType: 'claude-code', name: 'Picked API', enableMaestroP: false },
+				{ id: 'd', toolType: 'claude-code', name: 'Picked API', enableCldexP: false },
 			],
 		});
 		mockedGetSessionsStore.mockReturnValue(sessionsStore as any);
@@ -61,8 +61,8 @@ describe('migrateAdaptiveModeDefault', () => {
 	it('sets the marker without writing sessions when every agent already has an explicit choice', () => {
 		const sessionsStore = makeStore({
 			sessions: [
-				{ id: 'c', toolType: 'claude-code', name: 'On', enableMaestroP: true },
-				{ id: 'd', toolType: 'claude-code', name: 'API', enableMaestroP: false },
+				{ id: 'c', toolType: 'claude-code', name: 'On', enableCldexP: true },
+				{ id: 'd', toolType: 'claude-code', name: 'API', enableCldexP: false },
 			],
 		});
 		mockedGetSessionsStore.mockReturnValue(sessionsStore as any);

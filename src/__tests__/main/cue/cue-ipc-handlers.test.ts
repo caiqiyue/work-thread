@@ -42,7 +42,7 @@ vi.mock('../../../main/utils/ipcHandler', () => ({
 	),
 }));
 
-// Fake project roots: the cross-process cue.yaml lock under `<root>/.maestro/`
+// Fake project roots: the cross-process cue.yaml lock under `<root>/.cldex/`
 // cannot be created, so run the guarded section without it. The lock is
 // covered on a real filesystem in cue-yaml-coordination.test.ts.
 // A spy, so a test can see which lock a write took or make it time out.
@@ -66,7 +66,7 @@ vi.mock('../../../main/cue/config/cue-config-repository', () => ({
 	writeCuePromptFile: vi.fn(),
 	pruneOrphanedPromptFiles: vi.fn(() => []),
 	removeEmptyPromptsDir: vi.fn(() => false),
-	removeEmptyMaestroDir: vi.fn(() => false),
+	removeEmptyCldexDir: vi.fn(() => false),
 }));
 
 // writeYaml / deleteYaml read the local agent ids to recognise subscriptions
@@ -91,7 +91,7 @@ vi.mock('../../../main/cue/cue-pipeline-suspend', () => ({
 }));
 
 vi.mock('../../../main/cue/cue-types', () => ({
-	CUE_YAML_FILENAME: 'maestro-cue.yaml', // legacy name kept in cue-types for compat
+	CUE_YAML_FILENAME: 'cldex-cue.yaml', // legacy name kept in cue-types for compat
 }));
 
 import { registerCueHandlers } from '../../../main/ipc/handlers/cue';
@@ -104,7 +104,7 @@ import {
 	writeCuePromptFile,
 	pruneOrphanedPromptFiles,
 	removeEmptyPromptsDir,
-	removeEmptyMaestroDir,
+	removeEmptyCldexDir,
 } from '../../../main/cue/config/cue-config-repository';
 import { savePipelineLayout, loadPipelineLayout } from '../../../main/cue/pipeline-layout-store';
 import { renamePipelineOnDisk } from '../../../main/cue/cue-pipeline-rename';
@@ -360,7 +360,7 @@ describe('Cue IPC Handlers', () => {
 	describe('cue:readYaml', () => {
 		it('should return file content when file exists', async () => {
 			vi.mocked(readCueConfigFile).mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: 'subscriptions: []',
 			});
 
@@ -390,7 +390,7 @@ describe('Cue IPC Handlers', () => {
 
 		it('returns changed=true and writes when YAML differs from disk', async () => {
 			vi.mocked(readCueConfigFile).mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: 'subscriptions: []',
 			});
 			const content = 'subscriptions:\n  - name: new';
@@ -417,7 +417,7 @@ describe('Cue IPC Handlers', () => {
 			});
 			vi.mocked(writeCueConfigFile).mockImplementationOnce((_root, _content) => {
 				wroteUnderLock = lockHeld;
-				return '/projects/test/.maestro/cue.yaml';
+				return '/projects/test/.cldex/cue.yaml';
 			});
 
 			const handler = registerAndGetHandler('cue:writeYaml');
@@ -440,7 +440,7 @@ describe('Cue IPC Handlers', () => {
 				handler(null, {
 					projectRoot: '/projects/test',
 					content: 'subscriptions:\n  - name: new',
-					promptFiles: { '.maestro/prompts/new.md': 'body' },
+					promptFiles: { '.cldex/prompts/new.md': 'body' },
 				})
 			).rejects.toBeInstanceOf(CueYamlLockBusyError);
 			expect(writeCueConfigFile).not.toHaveBeenCalled();
@@ -453,7 +453,7 @@ describe('Cue IPC Handlers', () => {
 			// Memory Agent setup has since added a subscription on disk.
 			const newer = 'subscriptions:\n  - name: heartbeat';
 			vi.mocked(readCueConfigFile).mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: newer,
 			});
 
@@ -461,7 +461,7 @@ describe('Cue IPC Handlers', () => {
 			const result = await handler(null, {
 				projectRoot: '/projects/test',
 				content: 'subscriptions:\n  - name: mine',
-				promptFiles: { '.maestro/prompts/mine.md': 'body' },
+				promptFiles: { '.cldex/prompts/mine.md': 'body' },
 				baseContent: 'subscriptions: []',
 			});
 
@@ -477,14 +477,14 @@ describe('Cue IPC Handlers', () => {
 			const base = 'subscriptions: []';
 			const newer = 'subscriptions:\n  - name: heartbeat';
 			vi.mocked(readCueConfigFile)
-				.mockReturnValueOnce({ filePath: '/projects/test/.maestro/cue.yaml', raw: base })
-				.mockReturnValue({ filePath: '/projects/test/.maestro/cue.yaml', raw: newer });
+				.mockReturnValueOnce({ filePath: '/projects/test/.cldex/cue.yaml', raw: base })
+				.mockReturnValue({ filePath: '/projects/test/.cldex/cue.yaml', raw: newer });
 
 			const handler = registerAndGetHandler('cue:writeYaml');
 			const result = await handler(null, {
 				projectRoot: '/projects/test',
 				content: 'subscriptions:\n  - name: mine',
-				promptFiles: { '.maestro/prompts/mine.md': 'body' },
+				promptFiles: { '.cldex/prompts/mine.md': 'body' },
 				baseContent: base,
 			});
 
@@ -496,7 +496,7 @@ describe('Cue IPC Handlers', () => {
 
 		it('refuses a save whose base said "no file" once a file exists', async () => {
 			vi.mocked(readCueConfigFile).mockReturnValue({
-				filePath: '/projects/test/maestro-cue.yaml',
+				filePath: '/projects/test/cldex-cue.yaml',
 				raw: 'subscriptions:\n  - name: legacy',
 			});
 
@@ -514,7 +514,7 @@ describe('Cue IPC Handlers', () => {
 		it('writes when the base still matches the file on disk', async () => {
 			const base = 'subscriptions: []';
 			vi.mocked(readCueConfigFile).mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: base,
 			});
 			const content = 'subscriptions:\n  - name: mine';
@@ -534,7 +534,7 @@ describe('Cue IPC Handlers', () => {
 		it('skips the write and returns changed=false when YAML is byte-identical (layout-only save)', async () => {
 			const content = 'subscriptions:\n  - name: same';
 			vi.mocked(readCueConfigFile).mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: content,
 			});
 
@@ -549,7 +549,7 @@ describe('Cue IPC Handlers', () => {
 
 		it('skips an identical prompt file but still reports changed when YAML differs', async () => {
 			vi.mocked(readCueConfigFile).mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: 'old yaml',
 			});
 			vi.mocked(readCuePromptFile).mockReturnValue('identical body');
@@ -558,7 +558,7 @@ describe('Cue IPC Handlers', () => {
 			const result = await handler(null, {
 				projectRoot: '/projects/test',
 				content: 'subscriptions: []',
-				promptFiles: { '.maestro/prompts/sub-1.md': 'identical body' },
+				promptFiles: { '.cldex/prompts/sub-1.md': 'identical body' },
 			});
 
 			expect(writeCuePromptFile).not.toHaveBeenCalled();
@@ -568,7 +568,7 @@ describe('Cue IPC Handlers', () => {
 		it('returns changed=true when only a prompt file changed (YAML identical)', async () => {
 			const content = 'subscriptions: []';
 			vi.mocked(readCueConfigFile).mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: content,
 			});
 			vi.mocked(readCuePromptFile).mockReturnValue('old body');
@@ -577,13 +577,13 @@ describe('Cue IPC Handlers', () => {
 			const result = await handler(null, {
 				projectRoot: '/projects/test',
 				content,
-				promptFiles: { '.maestro/prompts/sub-1.md': 'new body' },
+				promptFiles: { '.cldex/prompts/sub-1.md': 'new body' },
 			});
 
 			expect(writeCueConfigFile).not.toHaveBeenCalled();
 			expect(writeCuePromptFile).toHaveBeenCalledWith(
 				'/projects/test',
-				'.maestro/prompts/sub-1.md',
+				'.cldex/prompts/sub-1.md',
 				'new body'
 			);
 			expect(result).toEqual(expect.objectContaining({ changed: true }));
@@ -600,9 +600,9 @@ describe('Cue IPC Handlers', () => {
 						event: 'app.startup',
 						fan_out: ['A', 'B', 'C'],
 						fan_out_prompt_files: [
-							'.maestro/prompts/a-pipe.md',
-							'.maestro/prompts/b-pipe.md',
-							'.maestro/prompts/c-pipe.md',
+							'.cldex/prompts/a-pipe.md',
+							'.cldex/prompts/b-pipe.md',
+							'.cldex/prompts/c-pipe.md',
 						],
 					},
 				],
@@ -616,9 +616,9 @@ describe('Cue IPC Handlers', () => {
 			const kept = [...(keepSet as Iterable<string>)];
 			expect(kept).toEqual(
 				expect.arrayContaining([
-					'.maestro/prompts/a-pipe.md',
-					'.maestro/prompts/b-pipe.md',
-					'.maestro/prompts/c-pipe.md',
+					'.cldex/prompts/a-pipe.md',
+					'.cldex/prompts/b-pipe.md',
+					'.cldex/prompts/c-pipe.md',
 				])
 			);
 		});
@@ -626,8 +626,8 @@ describe('Cue IPC Handlers', () => {
 		it('should also write external prompt files when provided', async () => {
 			const content = 'subscriptions: []';
 			const promptFiles = {
-				'.maestro/prompts/sub-1.md': 'prompt body 1',
-				'.maestro/prompts/sub-2.md': 'prompt body 2',
+				'.cldex/prompts/sub-1.md': 'prompt body 1',
+				'.cldex/prompts/sub-2.md': 'prompt body 2',
 			};
 
 			const handler = registerAndGetHandler('cue:writeYaml');
@@ -636,18 +636,18 @@ describe('Cue IPC Handlers', () => {
 			expect(writeCueConfigFile).toHaveBeenCalledWith('/projects/test', content);
 			expect(writeCuePromptFile).toHaveBeenCalledWith(
 				'/projects/test',
-				'.maestro/prompts/sub-1.md',
+				'.cldex/prompts/sub-1.md',
 				'prompt body 1'
 			);
 			expect(writeCuePromptFile).toHaveBeenCalledWith(
 				'/projects/test',
-				'.maestro/prompts/sub-2.md',
+				'.cldex/prompts/sub-2.md',
 				'prompt body 2'
 			);
 		});
 
 		// Security-hardening tests: reject malformed prompt-file keys that
-		// could write outside the .maestro/prompts/ directory. The handler
+		// could write outside the .cldex/prompts/ directory. The handler
 		// validates and throws synchronously from inside the async callback -
 		// vi.mock's `withIpcErrorLogging` preserves the rejection.
 		//
@@ -701,14 +701,14 @@ describe('Cue IPC Handlers', () => {
 					handler(null, {
 						projectRoot: '/projects/test',
 						content: 'subscriptions: []',
-						promptFiles: { '.maestro/prompts/./sub.md': 'x' },
+						promptFiles: { '.cldex/prompts/./sub.md': 'x' },
 					})
 				).rejects.toThrow(/"\." or "\.\." segment/);
 				expect(writeCuePromptFile).not.toHaveBeenCalled();
 				expect(writeCueConfigFile).not.toHaveBeenCalled();
 			});
 
-			it('rejects paths that resolve outside .maestro/prompts/', async () => {
+			it('rejects paths that resolve outside .cldex/prompts/', async () => {
 				const handler = registerAndGetHandler('cue:writeYaml');
 				await expect(
 					handler(null, {
@@ -716,7 +716,7 @@ describe('Cue IPC Handlers', () => {
 						content: 'subscriptions: []',
 						promptFiles: { 'not-prompts/file.md': 'x' },
 					})
-				).rejects.toThrow(/resolves outside the .maestro\/prompts directory/);
+				).rejects.toThrow(/resolves outside the .cldex\/prompts directory/);
 				expect(writeCuePromptFile).not.toHaveBeenCalled();
 				expect(writeCueConfigFile).not.toHaveBeenCalled();
 			});
@@ -729,7 +729,7 @@ describe('Cue IPC Handlers', () => {
 					handler(null, {
 						projectRoot: '/projects/test',
 						content: 'subscriptions: []',
-						promptFiles: { '.maestro/prompts/../../escape.md': 'x' },
+						promptFiles: { '.cldex/prompts/../../escape.md': 'x' },
 					})
 				).rejects.toThrow(/"\." or "\.\." segment/);
 				expect(writeCuePromptFile).not.toHaveBeenCalled();
@@ -742,7 +742,7 @@ describe('Cue IPC Handlers', () => {
 					handler(null, {
 						projectRoot: '/projects/test',
 						content: 'subscriptions: []',
-						promptFiles: { '.maestro/prompts/payload.sh': 'x' },
+						promptFiles: { '.cldex/prompts/payload.sh': 'x' },
 					})
 				).rejects.toThrow(/must end with .md/);
 				expect(writeCuePromptFile).not.toHaveBeenCalled();
@@ -757,12 +757,12 @@ describe('Cue IPC Handlers', () => {
 				await handler(null, {
 					projectRoot: '/projects/test',
 					content: 'subscriptions: []',
-					promptFiles: { '.maestro\\prompts\\sub.md': 'body' },
+					promptFiles: { '.cldex\\prompts\\sub.md': 'body' },
 				});
 				// Normalized separator is stored as the written-file key.
 				expect(writeCuePromptFile).toHaveBeenCalledWith(
 					'/projects/test',
-					'.maestro/prompts/sub.md',
+					'.cldex/prompts/sub.md',
 					'body'
 				);
 			});
@@ -789,18 +789,18 @@ describe('Cue IPC Handlers', () => {
 
 		it('prunes all .md prompt files and removes the empty prompts dir', async () => {
 			// The "Remove Cue configuration" button must collapse the project's
-			// `.maestro` footprint - deleting the yaml alone used to leave
+			// `.cldex` footprint - deleting the yaml alone used to leave
 			// orphaned prompt files behind forever.
 			vi.mocked(deleteCueConfigFile).mockReturnValue(true);
 
 			const handler = registerAndGetHandler('cue:deleteYaml');
 			await handler(null, { projectRoot: '/projects/test' });
 
-			// Keep-set is empty - everything in .maestro/prompts/ is orphaned.
+			// Keep-set is empty - everything in .cldex/prompts/ is orphaned.
 			expect(pruneOrphanedPromptFiles).toHaveBeenCalledWith('/projects/test', []);
-			// Then collapse the now-empty prompts directory, then .maestro/ itself.
+			// Then collapse the now-empty prompts directory, then .cldex/ itself.
 			expect(removeEmptyPromptsDir).toHaveBeenCalledWith('/projects/test');
-			expect(removeEmptyMaestroDir).toHaveBeenCalledWith('/projects/test');
+			expect(removeEmptyCldexDir).toHaveBeenCalledWith('/projects/test');
 		});
 
 		it('prunes prompts even when the yaml file was already absent', async () => {
@@ -813,7 +813,7 @@ describe('Cue IPC Handlers', () => {
 
 			expect(pruneOrphanedPromptFiles).toHaveBeenCalledWith('/projects/test', []);
 			expect(removeEmptyPromptsDir).toHaveBeenCalledWith('/projects/test');
-			expect(removeEmptyMaestroDir).toHaveBeenCalledWith('/projects/test');
+			expect(removeEmptyCldexDir).toHaveBeenCalledWith('/projects/test');
 		});
 	});
 
@@ -938,7 +938,7 @@ describe('Cue IPC Handlers', () => {
 		const okResult = {
 			renamed: true,
 			subscriptionsUpdated: 2,
-			filesWritten: ['/a/.maestro/cue.yaml'],
+			filesWritten: ['/a/.cldex/cue.yaml'],
 			warnings: [],
 		};
 
@@ -986,7 +986,7 @@ describe('Cue IPC Handlers', () => {
 				subscriptionsUpdated: 0,
 				filesWritten: [],
 				reason: 'the name is unchanged',
-				warnings: ['could not read /b/.maestro/cue.yaml: EACCES'],
+				warnings: ['could not read /b/.cldex/cue.yaml: EACCES'],
 			};
 			mockEngine.getStatus.mockReturnValue([{ projectRoot: '/a' }]);
 			vi.mocked(renamePipelineOnDisk).mockReturnValue(refusal);

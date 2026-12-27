@@ -1031,7 +1031,7 @@ export class WebServer {
 
 	private async setupMiddleware(): Promise<void> {
 		// No CORS plugin on purpose: every legitimate client is same-origin (the
-		// web interface this server serves) or not a browser (maestro-cli), so a
+		// web interface this server serves) or not a browser (cldex-cli), so a
 		// cross-origin page gets no Access-Control-Allow-Origin and cannot read
 		// a response. Refusing the request outright also stops "simple" requests
 		// (a form POST) that a browser sends without a preflight.
@@ -1189,11 +1189,11 @@ export class WebServer {
 		// Concerto HTML documents for browser clients (no custom-scheme handler).
 		this.concertoRoutes.registerRoutes(this.server);
 
-		// Local audio/video for browser clients, same reason: no maestro-media://.
+		// Local audio/video for browser clients, same reason: no cldex-media://.
 		this.mediaRoutes.registerRoutes(this.server);
 
 		// Session image store files for browser clients: the desktop loads them
-		// through the maestro-image:// protocol, which a browser cannot resolve.
+		// through the cldex-image:// protocol, which a browser cannot resolve.
 		this.imageRoutes.registerRoutes(this.server);
 
 		// Setup WebSocket route callbacks and register route
@@ -1781,7 +1781,7 @@ export class WebServer {
 			// Fastify drops its own 'error' listener once listen() resolves, so from
 			// here a failed accept() (Windows reports `accept UNKNOWN`, any platform
 			// can report EMFILE) is an 'error' event nobody handles, and Node throws
-			// it into the uncaught-exception handler as a fatal crash (MAESTRO-19C).
+			// it into the uncaught-exception handler as a fatal crash (CLDEX-19C).
 			// The server keeps listening after a failed accept; only that one
 			// connection is lost, so a log line is the whole response.
 			this.server.server.on('error', (error: NodeJS.ErrnoException) => {

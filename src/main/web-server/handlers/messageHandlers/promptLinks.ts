@@ -1,5 +1,5 @@
 /**
- * Prompt Links WebSocket message handler: `maestro-cli prompt-link`.
+ * Prompt Links WebSocket message handler: `cldex-cli prompt-link`.
  *
  * Handles `prompt_link_command` (create / list / revoke). Every action calls
  * the same service the desktop's `promptLinks:*` IPC channels call, so the CLI

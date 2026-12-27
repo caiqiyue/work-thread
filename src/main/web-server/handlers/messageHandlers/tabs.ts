@@ -259,7 +259,7 @@ export function handleStarTab(
 
 /**
  * Handle reopen_closed_tab message - restore an agent's most recently closed tab
- * (`maestro-cli tab reopen`). The renderer owns the closed-tab history, so this
+ * (`cldex-cli tab reopen`). The renderer owns the closed-tab history, so this
  * validates the agent and forwards; the answer names the tab that came back.
  */
 export function handleReopenClosedTab(
@@ -437,7 +437,7 @@ export function handleOpenFileTab(
 	// nothing the connection token doesn't already gate.
 	//
 	// An http(s) URL is remote media for the floating player
-	// (`maestro-cli open-file <url>`), so it passes through untouched - running it
+	// (`cldex-cli open-file <url>`), so it passes through untouched - running it
 	// through path.resolve would glue it onto the agent's cwd.
 	const remoteMedia = isRemoteMediaUrl(filePath);
 	const resolved = remoteMedia ? filePath : path.resolve(path.resolve(session.cwd), filePath);
@@ -517,7 +517,7 @@ export function handleOpenBrowserTab(
 		} else {
 			sendErrorResult(
 				parsedUrl.protocol === 'file:'
-					? 'Unsupported URL protocol: file: (local files open only from maestro-cli)'
+					? 'Unsupported URL protocol: file: (local files open only from cldex-cli)'
 					: `Unsupported URL protocol: ${parsedUrl.protocol}`
 			);
 		}
@@ -603,7 +603,7 @@ export function handleCloseBrowserTab(
 
 /**
  * Handle pick_browser_element message - Design Mode by selector or by region
- * (`maestro-cli browser-pick`). Describes the first element matching
+ * (`cldex-cli browser-pick`). Describes the first element matching
  * `selector`, or lists the elements in `rect` (guest CSS px), in a browser tab
  * and stages it as a chip in the owning agent's composer, the same way a click
  * or a drag in Design Mode does; with `queue: true` it is queued as its own
@@ -685,7 +685,7 @@ export function handlePickBrowserElement(
 
 /**
  * Handle browser_viewport message - set or read a browser tab's viewport preset
- * (`maestro-cli browser-viewport`). `tab` is the tab id `open-browser` returned
+ * (`cldex-cli browser-viewport`). `tab` is the tab id `open-browser` returned
  * or the tab's Coworking id (`browser:N`). A `preset` (one of
  * BROWSER_VIEWPORT_PRESETS) sets it; leaving it out only reads. Either way the
  * reply names the preset the tab shows now and the one it showed before.
@@ -746,7 +746,7 @@ export function handleBrowserViewport(
 
 /**
  * Handle design_pick_command message - the Design Mode chips staged in an
- * agent's composer (`maestro-cli browser-picks`): list them, edit one's note, or
+ * agent's composer (`cldex-cli browser-picks`): list them, edit one's note, or
  * remove one by id. Nothing is decided here: the chips live in the renderer's
  * session store, so this validates the request and forwards it. Every outcome
  * is answered with the request id, because the CLI blocks on it.
@@ -927,7 +927,7 @@ export function handleNewAITabWithPrompt(
 	const sessionId = typeof message.sessionId === 'string' ? message.sessionId : '';
 	const prompt = typeof message.prompt === 'string' ? message.prompt : '';
 	// background=true creates the tab without switching to/focusing it.
-	// `maestro-cli dispatch --new-tab` sets this by default; `--focus` clears it.
+	// `cldex-cli dispatch --new-tab` sets this by default; `--focus` clears it.
 	const background = message.background === true;
 	// Prompts can contain user-authored content with secrets or PII -
 	// log length only rather than a raw preview.

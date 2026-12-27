@@ -3,7 +3,7 @@
  * Refresh the model price snapshot.
  *
  * Fetches LiteLLM's public price feed, keeps the chat models of the providers
- * Maestro runs (Anthropic, OpenAI, Google Gemini, xAI, DeepSeek), validates
+ * Cldex runs (Anthropic, OpenAI, Google Gemini, xAI, DeepSeek), validates
  * every number, and writes `src/shared/modelPricing.generated.json`. The
  * snapshot is committed: `src/shared/modelPricing.ts` reads ONLY the snapshot,
  * never the network, and layers its hand-written provider semantics and
@@ -21,7 +21,7 @@
  * Usage:
  *   node scripts/refresh-model-pricing.mjs          # refresh (skipped on CI)
  *   node scripts/refresh-model-pricing.mjs --fetch  # refresh even on CI
- *   MAESTRO_SKIP_PRICING_REFRESH=1 npm run build    # skip (offline work)
+ *   CLDEX_SKIP_PRICING_REFRESH=1 npm run build    # skip (offline work)
  */
 
 import fs from 'fs';
@@ -48,7 +48,7 @@ export const MAX_PRICE_CHANGE_FACTOR = 5;
 /** Feed entries the snapshot cannot do without. Missing any one means the feed changed shape. */
 export const ANCHOR_MODELS = ['claude-opus-4-8', 'claude-sonnet-4-6', 'gpt-5', 'gemini-3.8-flash'];
 
-/** LiteLLM provider -> Maestro pricing provider, and which model ids to keep from it. */
+/** LiteLLM provider -> Cldex pricing provider, and which model ids to keep from it. */
 const PROVIDERS = {
 	anthropic: { provider: 'anthropic', keep: /^claude-/ },
 	openai: { provider: 'openai', keep: /^(gpt-([5-9]|daybreak)|codex)/ },
@@ -221,8 +221,8 @@ const log = (msg) => console.log(`[model-pricing] ${msg}`);
 
 async function main() {
 	const force = process.argv.includes('--fetch');
-	if (process.env.MAESTRO_SKIP_PRICING_REFRESH === '1') {
-		log('skipped (MAESTRO_SKIP_PRICING_REFRESH=1); using the committed snapshot');
+	if (process.env.CLDEX_SKIP_PRICING_REFRESH === '1') {
+		log('skipped (CLDEX_SKIP_PRICING_REFRESH=1); using the committed snapshot');
 		return;
 	}
 	if (process.env.CI && !force) {

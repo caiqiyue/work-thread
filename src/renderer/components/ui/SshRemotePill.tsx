@@ -1,7 +1,7 @@
 /**
  * SshRemotePill - the canonical "this agent runs on an SSH remote" badge.
  *
- * Maestro marks remote agents in several surfaces (Main Panel header, group
+ * Cldex marks remote agents in several surfaces (Main Panel header, group
  * chat participant cards, the `@` mention picker). They all used to hand-roll
  * the same purple `Server` + host-name pill, which drifted in size and casing.
  * Import this instead of writing another one.

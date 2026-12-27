@@ -31,7 +31,7 @@ const entry = (sessionId: string, documentIndex = 0) => ({
 let dir: string;
 
 beforeEach(() => {
-	dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-autorun-restart-'));
+	dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-autorun-restart-'));
 });
 
 afterEach(() => {

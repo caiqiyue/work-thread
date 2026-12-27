@@ -8,7 +8,7 @@
  *
  * Uses a real temp dir (os.tmpdir + path.join + real fs) so the on-disk swap is
  * exercised end to end, OS-agnostically. The plugins data dir is redirected via
- * MAESTRO_USER_DATA, which plugin-store-main honors ahead of Electron's
+ * CLDEX_USER_DATA, which plugin-store-main honors ahead of Electron's
  * app.getPath; electron is mocked so importing the module never touches the
  * (absent) Electron runtime.
  */
@@ -19,7 +19,7 @@ import * as os from 'os';
 import * as path from 'path';
 
 vi.mock('electron', () => ({
-	// Never actually called (MAESTRO_USER_DATA wins in dataDir()), but present so
+	// Never actually called (CLDEX_USER_DATA wins in dataDir()), but present so
 	// the named `app` import resolves cleanly under the test runner.
 	app: { getPath: () => os.tmpdir() },
 }));
@@ -42,7 +42,7 @@ function makeManifest(opts: ManifestOpts): Record<string, unknown> {
 		name: 'Demo Plugin',
 		version: opts.version,
 		tier,
-		maestro: { minHostApi: '1.0.0' },
+		cldex: { minHostApi: '1.0.0' },
 		...(tier >= 1 ? { entry: opts.entry ?? 'main.js' } : {}),
 	};
 }
@@ -67,15 +67,15 @@ let workDir: string;
 let prevUserData: string | undefined;
 
 beforeEach(() => {
-	prevUserData = process.env.MAESTRO_USER_DATA;
+	prevUserData = process.env.CLDEX_USER_DATA;
 	workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-update-'));
 	// Point the plugin store at an isolated, fresh data dir for every test.
-	process.env.MAESTRO_USER_DATA = path.join(workDir, 'userData');
+	process.env.CLDEX_USER_DATA = path.join(workDir, 'userData');
 });
 
 afterEach(() => {
-	if (prevUserData === undefined) delete process.env.MAESTRO_USER_DATA;
-	else process.env.MAESTRO_USER_DATA = prevUserData;
+	if (prevUserData === undefined) delete process.env.CLDEX_USER_DATA;
+	else process.env.CLDEX_USER_DATA = prevUserData;
 	fs.rmSync(workDir, { recursive: true, force: true });
 });
 

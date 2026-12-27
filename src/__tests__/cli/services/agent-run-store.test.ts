@@ -24,7 +24,7 @@ import {
 import { summarizeAgentRun } from '../../../shared/agent-run';
 
 const mockFs = vi.hoisted(() => ({
-	configDir: '/config/Maestro',
+	configDir: '/config/Cldex',
 	files: new Map<string, string>(),
 	dirs: new Set<string>(),
 }));
@@ -82,10 +82,10 @@ vi.mock('../../../cli/services/agent-run-lock', () => ({
 }));
 
 describe('agent-run-store', () => {
-	const runsPath = path.join(mockFs.configDir, 'maestro-agent-runs.json');
-	const eventsPath = path.join(mockFs.configDir, 'maestro-agent-run-events.jsonl');
-	const campaignsPath = path.join(mockFs.configDir, 'maestro-campaigns.json');
-	const pianolaPlansPath = path.join(mockFs.configDir, 'maestro-pianola-plans.json');
+	const runsPath = path.join(mockFs.configDir, 'cldex-agent-runs.json');
+	const eventsPath = path.join(mockFs.configDir, 'cldex-agent-run-events.jsonl');
+	const campaignsPath = path.join(mockFs.configDir, 'cldex-campaigns.json');
+	const pianolaPlansPath = path.join(mockFs.configDir, 'cldex-pianola-plans.json');
 
 	const run = (overrides: Partial<AgentRun> = {}): AgentRun => ({
 		id: 'run-1',
@@ -515,7 +515,7 @@ describe('agent-run-store', () => {
 	// bound that keeps it from growing without limit, and the guarantee that
 	// bounding it never loses a run.
 	describe('retention', () => {
-		const archivePath = path.join(mockFs.configDir, 'maestro-agent-runs.1.json');
+		const archivePath = path.join(mockFs.configDir, 'cldex-agent-runs.1.json');
 
 		/** `count` terminal runs, oldest first, ids run-0000.. */
 		const terminalRuns = (count: number, startIndex = 0): AgentRun[] =>
@@ -688,7 +688,7 @@ describe('agent-run-store', () => {
 	});
 
 	describe('entry bounds', () => {
-		const archivePath = path.join(mockFs.configDir, 'maestro-agent-runs.1.json');
+		const archivePath = path.join(mockFs.configDir, 'cldex-agent-runs.1.json');
 		const manyFiles = (count: number) => Array.from({ length: count }, (_, i) => `src/f${i}.ts`);
 		const hugePrompt = 'p'.repeat(50_000);
 		const storedRuns = (filePath: string): AgentRun[] =>

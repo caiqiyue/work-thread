@@ -265,7 +265,7 @@ export function FeedbackChatView({
 	/** Ask gh whether feedback can be filed. `fresh` skips the cached verdict. */
 	const checkGh = useCallback(async (fresh: boolean) => {
 		try {
-			const result = await window.maestro.feedback.checkGhAuth(fresh ? { fresh: true } : undefined);
+			const result = await window.cldex.feedback.checkGhAuth(fresh ? { fresh: true } : undefined);
 			if (mountedRef.current) {
 				setGhAuth({
 					checking: false,
@@ -302,7 +302,7 @@ export function FeedbackChatView({
 		let mounted = true;
 		(async () => {
 			try {
-				const result = await window.maestro.feedback.listAccounts();
+				const result = await window.cldex.feedback.listAccounts();
 				if (mounted) {
 					setAccounts(result.accounts);
 					lastWorkingKeyRef.current = result.lastWorkingKey;
@@ -354,15 +354,15 @@ export function FeedbackChatView({
 			// already consumed and deleted the trace zip, so skip that path.
 			if (isTracingRef.current) {
 				setProfilingActive(false);
-				void window.maestro.debug
+				void window.cldex.debug
 					.stopProfilingToFile()
 					.then((r) => {
-						if (r?.path) void window.maestro.debug.discardTrace(r.path);
+						if (r?.path) void window.cldex.debug.discardTrace(r.path);
 					})
 					.catch(() => {});
 			}
 			if (tracePathRef.current && !submittedRef.current) {
-				void window.maestro.debug.discardTrace(tracePathRef.current);
+				void window.cldex.debug.discardTrace(tracePathRef.current);
 			}
 		};
 	}, [setProfilingActive]);
@@ -399,7 +399,7 @@ export function FeedbackChatView({
 		setSearchingIssues(true);
 
 		try {
-			const result = await window.maestro.feedback.searchIssues(query);
+			const result = await window.cldex.feedback.searchIssues(query);
 			// Only accept results from the latest search (discard stale)
 			if (searchId !== searchAbortRef.current) return;
 			setMatchingIssues(result.issues);
@@ -467,7 +467,7 @@ export function FeedbackChatView({
 	const startConversation = useCallback(async () => {
 		try {
 			if (!activeAccount) throw new Error('No account is available to run the feedback chat.');
-			const { prompt, cwd } = await window.maestro.feedback.getConversationPrompt();
+			const { prompt, cwd } = await window.cldex.feedback.getConversationPrompt();
 			managerRef.current.start({
 				agentType: activeAccount.toolType,
 				systemPrompt: prompt,
@@ -565,7 +565,7 @@ export function FeedbackChatView({
 				answeredRef.current = true;
 				if (accountKey && accountKey !== lastWorkingKeyRef.current) {
 					lastWorkingKeyRef.current = accountKey;
-					void window.maestro.feedback.rememberAccount(accountKey).catch(() => {
+					void window.cldex.feedback.rememberAccount(accountKey).catch(() => {
 						// Remembering only saves the next chat a fall-through.
 					});
 				}
@@ -634,7 +634,7 @@ export function FeedbackChatView({
 		const reviewedFingerprint = reviewedFingerprintRef.current ?? currentFingerprint;
 
 		try {
-			const result = await window.maestro.feedback.submitConversation({
+			const result = await window.cldex.feedback.submitConversation({
 				...payload,
 				reviewedFingerprint: reviewedFingerprint ?? undefined,
 			});
@@ -726,7 +726,7 @@ export function FeedbackChatView({
 			try {
 				// Build a comment from the conversation context
 				const comment = [
-					`**Related feedback from Maestro in-app:**`,
+					`**Related feedback from Cldex in-app:**`,
 					'',
 					submission.structured.expectedBehavior
 						? `**${submission.category === 'bug_report' ? 'Expected' : 'Desired outcome'}:** ${submission.structured.expectedBehavior}`
@@ -741,7 +741,7 @@ export function FeedbackChatView({
 					.filter(Boolean)
 					.join('\n');
 
-				const result = await window.maestro.feedback.subscribeIssue(issue.number, comment);
+				const result = await window.cldex.feedback.subscribeIssue(issue.number, comment);
 				if (result.success) {
 					setStep('done');
 				} else {
@@ -839,7 +839,7 @@ export function FeedbackChatView({
 		let mounted = true;
 		(async () => {
 			try {
-				const status = await window.maestro.debug.getProfilingStatus();
+				const status = await window.cldex.debug.getProfilingStatus();
 				if (mounted && status.active) setIsTracing(true);
 			} catch {
 				// best-effort reconcile
@@ -853,7 +853,7 @@ export function FeedbackChatView({
 	const startTrace = useCallback(async () => {
 		setTraceError('');
 		try {
-			const result = await window.maestro.debug.startProfiling();
+			const result = await window.cldex.debug.startProfiling();
 			if (!result.success) {
 				setTraceError(result.error || 'Failed to start recording.');
 				return;
@@ -872,7 +872,7 @@ export function FeedbackChatView({
 		setTraceBusy(true);
 		setTraceError('');
 		try {
-			const result = await window.maestro.debug.stopProfilingToFile();
+			const result = await window.cldex.debug.stopProfilingToFile();
 			setIsTracing(false);
 			setProfilingActive(false);
 			if (result.success && result.path) {
@@ -894,7 +894,7 @@ export function FeedbackChatView({
 		const path = tracePath;
 		setTracePath(null);
 		setTraceSizeBytes(0);
-		if (path) void window.maestro.debug.discardTrace(path);
+		if (path) void window.cldex.debug.discardTrace(path);
 	}, [tracePath]);
 
 	// --- Key handler ---

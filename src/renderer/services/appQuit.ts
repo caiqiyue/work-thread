@@ -33,5 +33,5 @@ export async function quitApp({ resumeAutoRuns = true }: QuitAppOptions = {}): P
 			});
 		}
 	}
-	window.maestro.app.confirmQuit();
+	window.cldex.app.confirmQuit();
 }

@@ -178,7 +178,7 @@ export function CreatePRModal({
 			return;
 		}
 		try {
-			const status = await window.maestro.git.checkGhCli();
+			const status = await window.cldex.git.checkGhCli();
 			setGhCliStatus(status);
 		} catch {
 			setGhCliStatus({ installed: false, authenticated: false });
@@ -187,7 +187,7 @@ export function CreatePRModal({
 
 	const checkUncommittedChanges = async () => {
 		try {
-			const result = await window.maestro.git.status(worktreePath);
+			const result = await window.cldex.git.status(worktreePath);
 			const lines = result.stdout
 				.trim()
 				.split('\n')

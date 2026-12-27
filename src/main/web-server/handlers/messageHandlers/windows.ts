@@ -1,7 +1,7 @@
 /**
  * Windows domain WebSocket message handler.
  *
- * Handles `window_command` - the CLI half of the multi-window UI (`maestro-cli
+ * Handles `window_command` - the CLI half of the multi-window UI (`cldex-cli
  * window`): list the open windows, or move an agent or a whole group between
  * them. Nothing is decided here: window ownership moves are orchestrated by the
  * primary window's WindowContext, so this validates the request and forwards it.

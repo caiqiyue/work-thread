@@ -67,7 +67,7 @@ describe('PluginSandboxHost.invokeTool request/response', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		listeners.clear();
-		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-tool-'));
+		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-tool-'));
 		fs.writeFileSync(path.join(dir, 'entry.js'), '// entry', 'utf-8');
 		host = new PluginSandboxHost({ broker: allowAll, handlers: {} });
 		host.start('p', dir, 'entry.js');

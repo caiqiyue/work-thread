@@ -477,7 +477,7 @@ export interface ClaudeUsageAccumulator {
  * {@link computeClaudeUsageCost} over several documents (a session plus its
  * subagent transcripts) without concatenating them. Joining them into one
  * string can pass V8's maximum string length on a long session with many
- * subagents (`RangeError: Invalid string length`, MAESTRO-17M), and it holds a
+ * subagents (`RangeError: Invalid string length`, CLDEX-17M), and it holds a
  * second copy of every byte while the parse runs. The response dedupe set is
  * shared across documents, so the result equals pricing the joined text.
  */

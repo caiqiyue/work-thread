@@ -19,7 +19,7 @@ describe('chat Raw Text mode (#2278)', () => {
 	it('turning raw text on persists it and flashes how to undo it', () => {
 		expect(toggleChatRawTextMode()).toBe(true);
 		expect(useSettingsStore.getState().chatRawTextMode).toBe(true);
-		expect(window.maestro.settings.set).toHaveBeenCalledWith('chatRawTextMode', true);
+		expect(window.cldex.settings.set).toHaveBeenCalledWith('chatRawTextMode', true);
 		expect(notifyCenterFlash).toHaveBeenCalledTimes(1);
 		const flash = vi.mocked(notifyCenterFlash).mock.calls[0][0];
 		expect(flash.message).toBe('Chat Raw Text: ON');

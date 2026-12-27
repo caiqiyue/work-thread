@@ -53,7 +53,7 @@ const TRACING_SERVICE_NAME = 'tracing.mojom.TracingService';
 
 /** Why a start is refused once the tracing helper is lost. Shown to the user as is. */
 export const TRACING_HELPER_LOST_MESSAGE =
-	'Performance capture is unavailable until Maestro restarts, because the tracing helper process stopped.';
+	'Performance capture is unavailable until Cldex restarts, because the tracing helper process stopped.';
 
 /**
  * Fraction of the trace buffer at which a recording is stopped.

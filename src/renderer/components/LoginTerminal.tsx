@@ -1,7 +1,7 @@
 /**
  * LoginTerminal - run one login command in an embedded PTY.
  *
- * The shared half of every "sign in without leaving Maestro" surface: the
+ * The shared half of every "sign in without leaving Cldex" surface: the
  * provider re-auth dialog (`ReauthModal`) and the GitHub CLI login behind Send
  * Feedback (`GitHubLoginModal`). It spawns a real terminal-tab shell, types the
  * command once the shell is alive, scrapes the sign-in URL into a copy button,
@@ -93,7 +93,7 @@ export function loginPtySessionId(prefix: string): string {
  * Shell a local login runs in.
  *
  * On Windows the configured default may be WSL, and that is the one shell a
- * login must NOT use: Maestro spawns agents and `gh` as native Windows
+ * login must NOT use: Cldex spawns agents and `gh` as native Windows
  * processes (nothing goes through `wsl.exe`), so a login inside WSL writes
  * credentials to the WSL home directory that the native process never reads.
  * The login would appear to succeed and fix nothing. A remote login is
@@ -173,7 +173,7 @@ export function LoginTerminal({
 		// Windows - ConPTY passes LF through as Ctrl+J, which PSReadLine does not
 		// treat as "run this line", so a PowerShell login would sit there untyped.
 		// A Unix PTY maps CR to NL for us, so this is correct on every platform.
-		void window.maestro.process.write(pending.ptySessionId, `${pending.command}\r`).catch(() => {
+		void window.cldex.process.write(pending.ptySessionId, `${pending.command}\r`).catch(() => {
 			// A failed write surfaces as the process exiting; nothing to add here.
 		});
 	}, []);
@@ -181,7 +181,7 @@ export function LoginTerminal({
 	useEffect(() => {
 		outputRef.current = '';
 		setLoginUrl(null);
-		return window.maestro.process.onData((dataSessionId: string, data: string) => {
+		return window.cldex.process.onData((dataSessionId: string, data: string) => {
 			if (dataSessionId !== ptySessionId) return;
 			flushPendingCommand();
 
@@ -225,7 +225,7 @@ export function LoginTerminal({
 		let disposed = false;
 		report('starting');
 
-		void window.maestro.process
+		void window.cldex.process
 			.spawnTerminalTab({
 				sessionId: ptySessionId,
 				// The login runs wherever the shell lands (the remote's home dir over
@@ -274,7 +274,7 @@ export function LoginTerminal({
 			}
 			// Never leave a login shell running behind a closed dialog. Re-spawning
 			// under the same key is safe: ProcessManager kills the predecessor.
-			void window.maestro.process.kill(ptySessionId).catch(() => {
+			void window.cldex.process.kill(ptySessionId).catch(() => {
 				// Already gone - that is the desired end state either way.
 			});
 		};
@@ -285,7 +285,7 @@ export function LoginTerminal({
 	// remote with no such binary) would otherwise leave an empty box with no
 	// explanation, so say so in the terminal itself.
 	useEffect(() => {
-		return window.maestro.process.onExit((exitSessionId: string, code: number) => {
+		return window.cldex.process.onExit((exitSessionId: string, code: number) => {
 			if (exitSessionId !== ptySessionId) return;
 			pendingCommandRef.current = null;
 			terminalRef.current?.write('\r\n\x1b[2m[the login session ended]\x1b[0m\r\n');

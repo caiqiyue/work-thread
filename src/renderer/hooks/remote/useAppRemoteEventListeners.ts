@@ -2,7 +2,7 @@
  * useAppRemoteEventListeners.ts
  *
  * Extracted from App.tsx - handles all CustomEvent-based remote event listeners
- * dispatched by useRemoteIntegration (maestro:openFileTab, maestro:remoteCreateSession, etc.).
+ * dispatched by useRemoteIntegration (cldex:openFileTab, cldex:remoteCreateSession, etc.).
  *
  * These listeners bridge remote/web/CLI commands to the renderer's state and actions.
  */
@@ -13,7 +13,7 @@ import { generateId } from '../../utils/ids';
 import { withFileTreeRoot } from '../../utils/fileTreeRoot';
 import { useSessionStore, selectSessionById } from '../../stores/sessionStore';
 import { useSettingsStore } from '../../stores/settingsStore';
-import { PLAYBOOKS_DIR } from '../../../shared/maestro-paths';
+import { PLAYBOOKS_DIR } from '../../../shared/cldex-paths';
 import { asThinkingMode } from '../../../shared/types';
 import { resolveAutoRunDocumentNames } from '../../../shared/autoRunDocumentPaths';
 import {
@@ -87,14 +87,14 @@ export function isUnreadableFolderError(error: string | undefined): boolean {
  *
  * The store's own persistence runs from a React effect, so it lands after this
  * listener has already answered the caller. A CLI that verifies its write by
- * reading `maestro-groups.json` back would then see the pre-update list and
+ * reading `cldex-groups.json` back would then see the pre-update list and
  * report a false mismatch. Flushing before responding makes the readback
  * deterministic; the effect's later write is the same data and is idempotent.
  * Same reasoning as the remote session-rename handler above.
  */
 async function flushGroupsToDisk(groups: Group[]): Promise<void> {
 	try {
-		await window.maestro.groups.setAll(groups);
+		await window.cldex.groups.setAll(groups);
 	} catch (error) {
 		logger.error('[Remote] Failed to persist group change:', undefined, error);
 	}
@@ -222,7 +222,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	// --- File Operations ---
 
 	// Handle remote open file tab events from CLI/web interface
-	useEventListener('maestro:openFileTab', async (e: Event) => {
+	useEventListener('cldex:openFileTab', async (e: Event) => {
 		const { sessionId, filePath, background, switchToAgent, mediaMode, line } = (e as CustomEvent)
 			.detail as {
 			sessionId: string;
@@ -241,11 +241,11 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			switchToAgent?: boolean;
 			/**
 			 * 'queue' = audio/video goes into the player's queue without starting
-			 * (`maestro-cli open-file --queue`). Absent means open-and-play.
+			 * (`cldex-cli open-file --queue`). Absent means open-and-play.
 			 */
 			mediaMode?: MediaOpenMode;
 			/** Optional 1-based line to jump to once the file is open. Set by
-			 *  maestro://file/...#L<n> deep links. */
+			 *  cldex://file/...#L<n> deep links. */
 			line?: number;
 		};
 		const session = sessionsRef.current.find((s) => s.id === sessionId);
@@ -253,7 +253,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			logger.error('[Remote] Session not found for openFileTab:', undefined, sessionId);
 			return;
 		}
-		// An http(s) URL is remote media (`maestro-cli open-file <url>`). There is
+		// An http(s) URL is remote media (`cldex-cli open-file <url>`). There is
 		// no file to read and no preview tab to make, so it goes straight to the
 		// player. No agent switch either: the player is app-wide, so the agent the
 		// URL was filed under is not somewhere the user needs to be.
@@ -292,7 +292,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		try {
 			const target = await readPathForOpen(filePath, sshRemoteId);
 			if (target?.kind === 'directory') {
-				// `maestro-cli open-file <folder>` reveals it in the Files panel, the
+				// `cldex-cli open-file <folder>` reveals it in the Files panel, the
 				// same thing clicking a folder link in the chat does. Focus follows
 				// the agent switch: a background or --no-switch open stays put.
 				const focus = !background && switchToAgent !== false;
@@ -330,7 +330,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	// Handle remote open browser tab events from CLI/web interface.
 	// Acks success to responseChannel so the CLI only reports success after
 	// the tab is actually created.
-	useEventListener('maestro:openBrowserTab', (e: Event) => {
+	useEventListener('cldex:openBrowserTab', (e: Event) => {
 		const { sessionId, url, responseChannel, background } = (e as CustomEvent).detail as {
 			sessionId: string;
 			url: string;
@@ -339,7 +339,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		};
 		const ack = (success: boolean, tabId?: string) => {
 			if (responseChannel) {
-				window.maestro.process.sendRemoteOpenBrowserTabResponse(responseChannel, success, tabId);
+				window.cldex.process.sendRemoteOpenBrowserTabResponse(responseChannel, success, tabId);
 			}
 		};
 		const session = sessionsRef.current.find((s) => s.id === sessionId);
@@ -393,14 +393,14 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	// the owning agent from the tab id so callers only need what open-browser
 	// handed back. Acks false when no such tab exists, so an agent cleaning up
 	// after itself can tell a no-op from a real close.
-	useEventListener('maestro:closeBrowserTab', (e: Event) => {
+	useEventListener('cldex:closeBrowserTab', (e: Event) => {
 		const { tabId, responseChannel } = (e as CustomEvent).detail as {
 			tabId: string;
 			responseChannel?: string;
 		};
 		const ack = (success: boolean) => {
 			if (responseChannel) {
-				window.maestro.process.sendRemoteCloseBrowserTabResponse(responseChannel, success);
+				window.cldex.process.sendRemoteCloseBrowserTabResponse(responseChannel, success);
 			}
 		};
 		const owner = sessionsRef.current.find((s) =>
@@ -431,7 +431,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	// Handle remote open terminal tab events from CLI/web interface.
 	// Acks success to responseChannel so the CLI only reports success after
 	// the tab is actually created.
-	useEventListener('maestro:openTerminalTab', (e: Event) => {
+	useEventListener('cldex:openTerminalTab', (e: Event) => {
 		const { sessionId, config, responseChannel, background } = (e as CustomEvent).detail as {
 			sessionId: string;
 			config: { cwd?: string; shell?: string; name?: string | null; command?: string };
@@ -440,7 +440,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		};
 		const ack = (success: boolean, tabId?: string) => {
 			if (responseChannel) {
-				window.maestro.process.sendRemoteOpenTerminalTabResponse(responseChannel, success, tabId);
+				window.cldex.process.sendRemoteOpenTerminalTabResponse(responseChannel, success, tabId);
 			}
 		};
 		const session = sessionsRef.current.find((s) => s.id === sessionId);
@@ -518,7 +518,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	// Handle remote writes into an existing terminal tab from CLI/web interface.
 	// This is the "type into the terminal the user is looking at" path, as
 	// opposed to openTerminalTab which makes a new one.
-	useEventListener('maestro:writeTerminalTab', async (e: Event) => {
+	useEventListener('cldex:writeTerminalTab', async (e: Event) => {
 		const { sessionId, tabRef, data, responseChannel } = (e as CustomEvent).detail as {
 			sessionId: string;
 			tabRef?: string;
@@ -530,7 +530,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			result?: { error?: string; tabId?: string; tabName?: string }
 		) => {
 			if (responseChannel) {
-				window.maestro.process.sendRemoteWriteTerminalTabResponse(responseChannel, success, result);
+				window.cldex.process.sendRemoteWriteTerminalTabResponse(responseChannel, success, result);
 			}
 		};
 
@@ -584,17 +584,14 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 				error:
 					tab.state === 'exited'
 						? `Terminal "${tabName}" has exited. Restart it from the tab menu, or open a new one.`
-						: `Terminal "${tabName}" has no running shell yet. Select the tab in Maestro, or use open-terminal --command.`,
+						: `Terminal "${tabName}" has no running shell yet. Select the tab in Cldex, or use open-terminal --command.`,
 				tabId: tab.id,
 				tabName,
 			});
 			return;
 		}
 
-		const success = await window.maestro.process.write(
-			getTerminalSessionId(owner.id, tab.id),
-			data
-		);
+		const success = await window.cldex.process.write(getTerminalSessionId(owner.id, tab.id), data);
 		ack(success, {
 			error: success ? undefined : `Failed to write to terminal "${tabName}"`,
 			tabId: tab.id,
@@ -605,7 +602,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	// Handle remote terminal tab listing from CLI/web interface. Terminal tabs
 	// live only in renderer state, so this is the only way a caller can discover
 	// what is open before writing to it.
-	useEventListener('maestro:listTerminalTabs', (e: Event) => {
+	useEventListener('cldex:listTerminalTabs', (e: Event) => {
 		const { sessionId, responseChannel } = (e as CustomEvent).detail as {
 			sessionId?: string;
 			responseChannel?: string;
@@ -627,13 +624,13 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 				startupCommand: tab.startupCommand ?? null,
 			}))
 		);
-		window.maestro.process.sendRemoteListTerminalTabsResponse(responseChannel, tabs);
+		window.cldex.process.sendRemoteListTerminalTabsResponse(responseChannel, tabs);
 	});
 
 	// --- Auto Run Operations ---
 
 	// Handle remote refresh auto-run docs events from CLI/web interface
-	useEventListener('maestro:refreshAutoRunDocs', (e: Event) => {
+	useEventListener('cldex:refreshAutoRunDocs', (e: Event) => {
 		const { sessionId, background } = (e as CustomEvent).detail as {
 			sessionId: string;
 			background?: boolean;
@@ -659,12 +656,12 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	});
 
 	// Handle remote set Auto Run folder events from web interface - repoints
-	// a session at a different `.maestro/` folder, mirroring desktop's
+	// a session at a different `.cldex/` folder, mirroring desktop's
 	// `dialog.selectFolder` + `handleAutoRunFolderSelected` flow. Lists docs
 	// from the new path via the autorun preload API and writes the new folder
 	// + first doc + content into the session atomically; the session storage
 	// layer persists `autoRunFolderPath` on the next save tick.
-	useEventListener('maestro:setAutoRunFolder', async (e: Event) => {
+	useEventListener('cldex:setAutoRunFolder', async (e: Event) => {
 		const { sessionId, folderPath, responseChannel } = (e as CustomEvent).detail as {
 			sessionId: string;
 			folderPath: string;
@@ -674,7 +671,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		try {
 			const session = sessionsRef.current.find((s) => s.id === sessionId);
 			if (!session) {
-				window.maestro.process.sendRemoteSetAutoRunFolderResponse(responseChannel, {
+				window.cldex.process.sendRemoteSetAutoRunFolderResponse(responseChannel, {
 					success: false,
 					error: `Session ${sessionId} not found`,
 				});
@@ -691,7 +688,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 				error?: string;
 			} | null = null;
 			try {
-				listResult = await window.maestro.autorun.listDocs(folderPath, sshRemoteId);
+				listResult = await window.cldex.autorun.listDocs(folderPath, sshRemoteId);
 			} catch (error) {
 				captureException(error, {
 					extra: { sessionId, folderPath, responseChannel, sshRemoteId },
@@ -708,14 +705,14 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			if (!listResult?.success) {
 				// A folder the caller named that is missing, not a folder, or not
 				// readable is their input, and the error goes straight back to
-				// them below. Only report a failure we cannot explain (MAESTRO-15D).
+				// them below. Only report a failure we cannot explain (CLDEX-15D).
 				if (!isUnreadableFolderError(listResult?.error)) {
 					captureMessage('AutoRun listDocs returned failure', {
 						level: 'error',
 						extra: { sessionId, folderPath, responseChannel, sshRemoteId, listResult },
 					});
 				}
-				window.maestro.process.sendRemoteSetAutoRunFolderResponse(responseChannel, {
+				window.cldex.process.sendRemoteSetAutoRunFolderResponse(responseChannel, {
 					success: false,
 					error: listResult?.error || `Could not read folder ${folderPath}`,
 				});
@@ -726,7 +723,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			let firstFileContent = '';
 			if (firstFile) {
 				try {
-					const contentResult = await window.maestro.autorun.readDoc(
+					const contentResult = await window.cldex.autorun.readDoc(
 						folderPath,
 						firstFile + '.md',
 						sshRemoteId
@@ -753,12 +750,12 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 				)
 			);
 
-			window.maestro.process.sendRemoteSetAutoRunFolderResponse(responseChannel, {
+			window.cldex.process.sendRemoteSetAutoRunFolderResponse(responseChannel, {
 				success: true,
 			});
 		} catch (error) {
 			captureException(error, { extra: { sessionId, folderPath, responseChannel } });
-			window.maestro.process.sendRemoteSetAutoRunFolderResponse(responseChannel, {
+			window.cldex.process.sendRemoteSetAutoRunFolderResponse(responseChannel, {
 				success: false,
 				error: error instanceof Error ? error.message : String(error),
 			});
@@ -766,14 +763,14 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	});
 
 	// Handle remote configure auto-run events from CLI/web interface
-	useEventListener('maestro:configureAutoRun', async (e: Event) => {
+	useEventListener('cldex:configureAutoRun', async (e: Event) => {
 		const { sessionId, config, responseChannel } = (e as CustomEvent).detail;
 
 		try {
 			// Find the target session
 			const session = sessionsRef.current.find((s) => s.id === sessionId);
 			if (!session) {
-				window.maestro.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
+				window.cldex.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
 					success: false,
 					error: `Session ${sessionId} not found`,
 				});
@@ -788,7 +785,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			if (config.saveAsPlaybook || config.launch) {
 				const folderPath = session.autoRunFolderPath;
 				if (!folderPath) {
-					window.maestro.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
+					window.cldex.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
 						success: false,
 						error: 'No Auto Run folder configured for this session',
 					});
@@ -796,7 +793,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 				}
 				const resolved = resolveAutoRunDocumentNames(config.documents || [], folderPath);
 				if ('error' in resolved) {
-					window.maestro.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
+					window.cldex.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
 						success: false,
 						error: resolved.error,
 					});
@@ -807,7 +804,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 
 			// Case 1: Save as playbook
 			if (config.saveAsPlaybook) {
-				const result = await window.maestro.playbooks.create(sessionId, {
+				const result = await window.cldex.playbooks.create(sessionId, {
 					name: config.saveAsPlaybook,
 					documents: folderRelativeDocuments.map((doc) => ({
 						filename: doc.filename,
@@ -817,7 +814,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 					maxLoops: config.maxLoops,
 					prompt: config.prompt || '',
 				});
-				window.maestro.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
+				window.cldex.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
 					success: result.success,
 					playbookId: result.playbook?.id,
 					error: result.error,
@@ -836,7 +833,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 				}));
 
 				if (documents.length === 0) {
-					window.maestro.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
+					window.cldex.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
 						success: false,
 						error: 'No documents provided for auto-run',
 					});
@@ -919,7 +916,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 					try {
 						const newSessionId = await spawnWorktreeAgentAndDispatch(parentForSpawn, spawnConfig);
 						if (!newSessionId) {
-							window.maestro.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
+							window.cldex.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
 								success: false,
 								error: 'Failed to spawn worktree agent',
 							});
@@ -944,7 +941,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 					} catch (err) {
 						captureException(err, {
 							extra: {
-								event: 'maestro:configureAutoRun',
+								event: 'cldex:configureAutoRun',
 								sessionId,
 								parentSessionId: parentForSpawn.id,
 								worktree: config.worktree,
@@ -957,7 +954,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 							title: 'Worktree Error',
 							message: err instanceof Error ? err.message : String(err),
 						});
-						window.maestro.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
+						window.cldex.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
 							success: false,
 							error: err instanceof Error ? err.message : String(err),
 						});
@@ -967,7 +964,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 
 				// Send success response immediately - startBatchRun is long-running
 				// and would exceed the IPC/CLI timeout if awaited.
-				window.maestro.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
+				window.cldex.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
 					success: true,
 				});
 				startBatchRun(targetSessionId, batchConfig, folderPath).catch((err) => {
@@ -979,13 +976,13 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			// Case 3: Just configure (no launch, no save)
 			// Without --launch or --save-as, there is no persistent state to update.
 			// Return an error guiding the user to use one of those flags.
-			window.maestro.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
+			window.cldex.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
 				success: false,
 				error: 'Use --launch to start auto-run immediately, or --save-as to save as a playbook',
 			});
 		} catch (error) {
 			logger.error('[Remote] Failed to configure auto-run:', undefined, error);
-			window.maestro.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
+			window.cldex.process.sendRemoteConfigureAutoRunResponse(responseChannel, {
 				success: false,
 				error: String(error),
 			});
@@ -993,16 +990,16 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	});
 
 	// Handle a remote Goal-Driven Auto Run launch from the CLI
-	// (`maestro-cli goal-run --visible`). Routes to the SAME
+	// (`cldex-cli goal-run --visible`). Routes to the SAME
 	// `startBatchRun({ goalConfig })` entry point the Auto Run modal's Go button
 	// uses, so the run is desktop-owned: it appears in the Auto Run surface, is
 	// stoppable via `stop-auto-run`, and shows up in `session list` for free.
 	//
-	// Unlike `maestro:configureAutoRun`, this does NOT ack success up front.
+	// Unlike `cldex:configureAutoRun`, this does NOT ack success up front.
 	// Every cheap failure is checked synchronously before the agent is claimed,
 	// and the reply then waits for the run to actually reach a running state -
 	// a CLI that is told "launched" needs that to be true.
-	useEventListener('maestro:launchGoalRun', async (e: Event) => {
+	useEventListener('cldex:launchGoalRun', async (e: Event) => {
 		const { sessionId, config, responseChannel } = (e as CustomEvent).detail as {
 			sessionId: string;
 			config: {
@@ -1016,7 +1013,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		};
 
 		const respond = (result: { success: boolean; tabId?: string; code?: string; error?: string }) =>
-			window.maestro.process.sendRemoteLaunchGoalRunResponse(responseChannel, result);
+			window.cldex.process.sendRemoteLaunchGoalRunResponse(responseChannel, result);
 
 		const session =
 			sessionsRef.current.find((s) => s.id === sessionId) ||
@@ -1095,7 +1092,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			// tab is active - that is the tab the returned deep link addresses.
 			respond({ success: true, tabId: session.activeTabId });
 		} catch (error) {
-			captureException(error, { extra: { event: 'maestro:launchGoalRun', sessionId } });
+			captureException(error, { extra: { event: 'cldex:launchGoalRun', sessionId } });
 			respond({
 				success: false,
 				code: 'LAUNCH_FAILED',
@@ -1111,13 +1108,13 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	// Reuses spawnWorktreeAgentAndDispatch (the same helper the Auto Run launch
 	// path uses) but skips the batch dispatch: the new agent is left idle, and
 	// the CLI optionally follows up with `dispatch` to send an initial prompt.
-	useEventListener('maestro:createWorktreeSession', async (e: Event) => {
+	useEventListener('cldex:createWorktreeSession', async (e: Event) => {
 		const { parentSessionId, config, responseChannel, background } = (e as CustomEvent).detail;
 
 		try {
 			const parent = sessionsRef.current.find((s) => s.id === parentSessionId);
 			if (!parent) {
-				window.maestro.process.sendRemoteCreateWorktreeSessionResponse(responseChannel, {
+				window.cldex.process.sendRemoteCreateWorktreeSessionResponse(responseChannel, {
 					success: false,
 					error: `Parent agent ${parentSessionId} not found`,
 				});
@@ -1148,7 +1145,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			const newSessionId = await spawnWorktreeAgentAndDispatch(parentForSpawn, spawnConfig);
 			if (!newSessionId) {
 				// spawnWorktreeAgentAndDispatch already surfaced a toast describing why.
-				window.maestro.process.sendRemoteCreateWorktreeSessionResponse(responseChannel, {
+				window.cldex.process.sendRemoteCreateWorktreeSessionResponse(responseChannel, {
 					success: false,
 					error: 'Failed to create worktree agent',
 				});
@@ -1163,14 +1160,14 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 				switchActiveSession(newSessionId, 'create-worktree');
 			}
 
-			window.maestro.process.sendRemoteCreateWorktreeSessionResponse(responseChannel, {
+			window.cldex.process.sendRemoteCreateWorktreeSessionResponse(responseChannel, {
 				success: true,
 				sessionId: newSessionId,
 			});
 		} catch (error) {
 			captureException(error, { extra: { parentSessionId, responseChannel } });
 			logger.error('[Remote] Failed to create worktree agent:', undefined, error);
-			window.maestro.process.sendRemoteCreateWorktreeSessionResponse(responseChannel, {
+			window.cldex.process.sendRemoteCreateWorktreeSessionResponse(responseChannel, {
 				success: false,
 				error: error instanceof Error ? error.message : String(error),
 			});
@@ -1178,17 +1175,17 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	});
 
 	// Handle remote get auto-run docs from web interface
-	useEventListener('maestro:getAutoRunDocs', async (e: Event) => {
+	useEventListener('cldex:getAutoRunDocs', async (e: Event) => {
 		const { sessionId, responseChannel } = (e as CustomEvent).detail;
 		try {
 			const session = sessionsRef.current.find((s) => s.id === sessionId);
 			if (!session?.autoRunFolderPath) {
-				window.maestro.process.sendRemoteGetAutoRunDocsResponse(responseChannel, []);
+				window.cldex.process.sendRemoteGetAutoRunDocsResponse(responseChannel, []);
 				return;
 			}
 			const sshRemoteId =
 				session.sshRemoteId || session.sessionSshRemoteConfig?.remoteId || undefined;
-			const listResult = await window.maestro.autorun.listDocs(
+			const listResult = await window.cldex.autorun.listDocs(
 				session.autoRunFolderPath,
 				sshRemoteId
 			);
@@ -1201,7 +1198,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			let counts: Record<string, { completed: number; total: number }> = {};
 			if (filePaths.length > 0) {
 				try {
-					const countResult = await window.maestro.autorun.countTasks(
+					const countResult = await window.cldex.autorun.countTasks(
 						session.autoRunFolderPath,
 						filePaths,
 						sshRemoteId
@@ -1231,66 +1228,66 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 					folder,
 				};
 			});
-			window.maestro.process.sendRemoteGetAutoRunDocsResponse(responseChannel, docs);
+			window.cldex.process.sendRemoteGetAutoRunDocsResponse(responseChannel, docs);
 		} catch (error) {
 			logger.error('[Remote] Failed to get auto-run docs:', undefined, error);
-			window.maestro.process.sendRemoteGetAutoRunDocsResponse(responseChannel, []);
+			window.cldex.process.sendRemoteGetAutoRunDocsResponse(responseChannel, []);
 		}
 	});
 
 	// Handle remote get auto-run doc content from web interface
-	useEventListener('maestro:getAutoRunDocContent', async (e: Event) => {
+	useEventListener('cldex:getAutoRunDocContent', async (e: Event) => {
 		const { sessionId, filename, responseChannel } = (e as CustomEvent).detail;
 		try {
 			const session = sessionsRef.current.find((s) => s.id === sessionId);
 			if (!session?.autoRunFolderPath) {
-				window.maestro.process.sendRemoteGetAutoRunDocContentResponse(responseChannel, '');
+				window.cldex.process.sendRemoteGetAutoRunDocContentResponse(responseChannel, '');
 				return;
 			}
 			const sshRemoteId =
 				session.sshRemoteId || session.sessionSshRemoteConfig?.remoteId || undefined;
-			const contentResult = await window.maestro.autorun.readDoc(
+			const contentResult = await window.cldex.autorun.readDoc(
 				session.autoRunFolderPath,
 				filename,
 				sshRemoteId
 			);
 			const content = contentResult.success ? contentResult.content || '' : '';
-			window.maestro.process.sendRemoteGetAutoRunDocContentResponse(responseChannel, content);
+			window.cldex.process.sendRemoteGetAutoRunDocContentResponse(responseChannel, content);
 		} catch (error) {
 			logger.error('[Remote] Failed to get auto-run doc content:', undefined, error);
-			window.maestro.process.sendRemoteGetAutoRunDocContentResponse(responseChannel, '');
+			window.cldex.process.sendRemoteGetAutoRunDocContentResponse(responseChannel, '');
 		}
 	});
 
 	// Handle remote save auto-run doc from web interface
-	useEventListener('maestro:saveAutoRunDoc', async (e: Event) => {
+	useEventListener('cldex:saveAutoRunDoc', async (e: Event) => {
 		const { sessionId, filename, content, responseChannel } = (e as CustomEvent).detail;
 		try {
 			const session = sessionsRef.current.find((s) => s.id === sessionId);
 			if (!session?.autoRunFolderPath) {
-				window.maestro.process.sendRemoteSaveAutoRunDocResponse(responseChannel, false);
+				window.cldex.process.sendRemoteSaveAutoRunDocResponse(responseChannel, false);
 				return;
 			}
 			const sshRemoteId =
 				session.sshRemoteId || session.sessionSshRemoteConfig?.remoteId || undefined;
-			const writeResult = await window.maestro.autorun.writeDoc(
+			const writeResult = await window.cldex.autorun.writeDoc(
 				session.autoRunFolderPath,
 				filename,
 				content,
 				sshRemoteId
 			);
-			window.maestro.process.sendRemoteSaveAutoRunDocResponse(
+			window.cldex.process.sendRemoteSaveAutoRunDocResponse(
 				responseChannel,
 				writeResult.success ?? false
 			);
 		} catch (error) {
 			logger.error('[Remote] Failed to save auto-run doc:', undefined, error);
-			window.maestro.process.sendRemoteSaveAutoRunDocResponse(responseChannel, false);
+			window.cldex.process.sendRemoteSaveAutoRunDocResponse(responseChannel, false);
 		}
 	});
 
 	// Handle remote stop auto-run from web interface (fire-and-forget, no confirmation dialog)
-	useEventListener('maestro:stopAutoRun', (e: Event) => {
+	useEventListener('cldex:stopAutoRun', (e: Event) => {
 		const { sessionId } = (e as CustomEvent).detail;
 		stopBatchRun(sessionId);
 	});
@@ -1298,24 +1295,24 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	// Handle remote reset-tasks: rewrite all `[x]` checkboxes back to `[ ]` for a doc.
 	// Uses the same autorun:readDoc / autorun:writeDoc IPC the desktop "Reset Tasks"
 	// modal uses, so SSH remote sessions work transparently.
-	useEventListener('maestro:resetAutoRunDocTasks', async (e: Event) => {
+	useEventListener('cldex:resetAutoRunDocTasks', async (e: Event) => {
 		const { sessionId, filename, responseChannel } = (e as CustomEvent).detail;
 		try {
 			const session = sessionsRef.current.find((s) => s.id === sessionId);
 			if (!session?.autoRunFolderPath) {
-				window.maestro.process.sendRemoteResetAutoRunDocTasksResponse(responseChannel, false);
+				window.cldex.process.sendRemoteResetAutoRunDocTasksResponse(responseChannel, false);
 				return;
 			}
 			const sshRemoteId =
 				session.sshRemoteId || session.sessionSshRemoteConfig?.remoteId || undefined;
 
-			const readResult = await window.maestro.autorun.readDoc(
+			const readResult = await window.cldex.autorun.readDoc(
 				session.autoRunFolderPath,
 				filename,
 				sshRemoteId
 			);
 			if (!readResult?.success) {
-				window.maestro.process.sendRemoteResetAutoRunDocTasksResponse(responseChannel, false);
+				window.cldex.process.sendRemoteResetAutoRunDocTasksResponse(responseChannel, false);
 				return;
 			}
 			const original: string = readResult.content ?? '';
@@ -1327,10 +1324,10 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			const reset = original.replace(/^(\s*[-*]\s*)\[[xX]\](\s?)/gm, '$1[ ]$2');
 			if (reset === original) {
 				// Nothing to reset - still report success so the UI doesn't show an error.
-				window.maestro.process.sendRemoteResetAutoRunDocTasksResponse(responseChannel, true);
+				window.cldex.process.sendRemoteResetAutoRunDocTasksResponse(responseChannel, true);
 				return;
 			}
-			const writeResult = await window.maestro.autorun.writeDoc(
+			const writeResult = await window.cldex.autorun.writeDoc(
 				session.autoRunFolderPath,
 				filename,
 				reset,
@@ -1352,125 +1349,125 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 					)
 				);
 			}
-			window.maestro.process.sendRemoteResetAutoRunDocTasksResponse(
+			window.cldex.process.sendRemoteResetAutoRunDocTasksResponse(
 				responseChannel,
 				Boolean(writeResult?.success)
 			);
 		} catch (error) {
 			captureException(error, { extra: { sessionId, filename, responseChannel } });
 			logger.error('[Remote] Failed to reset auto-run doc tasks:', undefined, error);
-			window.maestro.process.sendRemoteResetAutoRunDocTasksResponse(responseChannel, false);
+			window.cldex.process.sendRemoteResetAutoRunDocTasksResponse(responseChannel, false);
 		}
 	});
 
 	// Auto Run error-recovery actions from web - mirror the desktop AutoRunErrorBanner buttons.
-	useEventListener('maestro:resumeAutoRunError', (e: Event) => {
+	useEventListener('cldex:resumeAutoRunError', (e: Event) => {
 		const { sessionId, responseChannel } = (e as CustomEvent).detail;
 		try {
 			resumeAfterError(sessionId);
-			window.maestro.process.sendRemoteResumeAutoRunErrorResponse(responseChannel, true);
+			window.cldex.process.sendRemoteResumeAutoRunErrorResponse(responseChannel, true);
 		} catch (error) {
 			captureException(error, {
-				extra: { event: 'maestro:resumeAutoRunError', sessionId, responseChannel },
+				extra: { event: 'cldex:resumeAutoRunError', sessionId, responseChannel },
 			});
 			logger.error('[Remote] Failed to resume auto-run error:', undefined, error);
-			window.maestro.process.sendRemoteResumeAutoRunErrorResponse(responseChannel, false);
+			window.cldex.process.sendRemoteResumeAutoRunErrorResponse(responseChannel, false);
 		}
 	});
 
-	useEventListener('maestro:skipAutoRunDocument', (e: Event) => {
+	useEventListener('cldex:skipAutoRunDocument', (e: Event) => {
 		const { sessionId, responseChannel } = (e as CustomEvent).detail;
 		try {
 			skipCurrentDocument(sessionId);
-			window.maestro.process.sendRemoteSkipAutoRunDocumentResponse(responseChannel, true);
+			window.cldex.process.sendRemoteSkipAutoRunDocumentResponse(responseChannel, true);
 		} catch (error) {
 			captureException(error, {
-				extra: { event: 'maestro:skipAutoRunDocument', sessionId, responseChannel },
+				extra: { event: 'cldex:skipAutoRunDocument', sessionId, responseChannel },
 			});
 			logger.error('[Remote] Failed to skip auto-run document:', undefined, error);
-			window.maestro.process.sendRemoteSkipAutoRunDocumentResponse(responseChannel, false);
+			window.cldex.process.sendRemoteSkipAutoRunDocumentResponse(responseChannel, false);
 		}
 	});
 
-	useEventListener('maestro:abortAutoRunError', (e: Event) => {
+	useEventListener('cldex:abortAutoRunError', (e: Event) => {
 		const { sessionId, responseChannel } = (e as CustomEvent).detail;
 		try {
 			abortBatchOnError(sessionId);
-			window.maestro.process.sendRemoteAbortAutoRunErrorResponse(responseChannel, true);
+			window.cldex.process.sendRemoteAbortAutoRunErrorResponse(responseChannel, true);
 		} catch (error) {
 			captureException(error, {
-				extra: { event: 'maestro:abortAutoRunError', sessionId, responseChannel },
+				extra: { event: 'cldex:abortAutoRunError', sessionId, responseChannel },
 			});
 			logger.error('[Remote] Failed to abort auto-run error:', undefined, error);
-			window.maestro.process.sendRemoteAbortAutoRunErrorResponse(responseChannel, false);
+			window.cldex.process.sendRemoteAbortAutoRunErrorResponse(responseChannel, false);
 		}
 	});
 
-	// Playbook CRUD from web - forwards to window.maestro.playbooks.*
-	useEventListener('maestro:listPlaybooks', async (e: Event) => {
+	// Playbook CRUD from web - forwards to window.cldex.playbooks.*
+	useEventListener('cldex:listPlaybooks', async (e: Event) => {
 		const { sessionId, responseChannel } = (e as CustomEvent).detail;
 		try {
-			const result = await window.maestro.playbooks.list(sessionId);
-			window.maestro.process.sendRemoteListPlaybooksResponse(
+			const result = await window.cldex.playbooks.list(sessionId);
+			window.cldex.process.sendRemoteListPlaybooksResponse(
 				responseChannel,
 				Array.isArray(result?.playbooks) ? result.playbooks : []
 			);
 		} catch (error) {
 			captureException(error, {
-				extra: { event: 'maestro:listPlaybooks', sessionId, responseChannel },
+				extra: { event: 'cldex:listPlaybooks', sessionId, responseChannel },
 			});
 			logger.error('[Remote] Failed to list playbooks:', undefined, error);
-			window.maestro.process.sendRemoteListPlaybooksResponse(responseChannel, []);
+			window.cldex.process.sendRemoteListPlaybooksResponse(responseChannel, []);
 		}
 	});
 
-	useEventListener('maestro:createPlaybook', async (e: Event) => {
+	useEventListener('cldex:createPlaybook', async (e: Event) => {
 		const { sessionId, playbook, responseChannel } = (e as CustomEvent).detail;
 		try {
-			const result = await window.maestro.playbooks.create(sessionId, playbook);
-			window.maestro.process.sendRemoteCreatePlaybookResponse(
+			const result = await window.cldex.playbooks.create(sessionId, playbook);
+			window.cldex.process.sendRemoteCreatePlaybookResponse(
 				responseChannel,
 				result?.playbook ?? null
 			);
 		} catch (error) {
 			captureException(error, {
-				extra: { event: 'maestro:createPlaybook', sessionId, responseChannel },
+				extra: { event: 'cldex:createPlaybook', sessionId, responseChannel },
 			});
 			logger.error('[Remote] Failed to create playbook:', undefined, error);
-			window.maestro.process.sendRemoteCreatePlaybookResponse(responseChannel, null);
+			window.cldex.process.sendRemoteCreatePlaybookResponse(responseChannel, null);
 		}
 	});
 
-	useEventListener('maestro:updatePlaybook', async (e: Event) => {
+	useEventListener('cldex:updatePlaybook', async (e: Event) => {
 		const { sessionId, playbookId, updates, responseChannel } = (e as CustomEvent).detail;
 		try {
-			const result = await window.maestro.playbooks.update(sessionId, playbookId, updates);
-			window.maestro.process.sendRemoteUpdatePlaybookResponse(
+			const result = await window.cldex.playbooks.update(sessionId, playbookId, updates);
+			window.cldex.process.sendRemoteUpdatePlaybookResponse(
 				responseChannel,
 				result?.playbook ?? null
 			);
 		} catch (error) {
 			captureException(error, {
-				extra: { event: 'maestro:updatePlaybook', sessionId, playbookId, responseChannel },
+				extra: { event: 'cldex:updatePlaybook', sessionId, playbookId, responseChannel },
 			});
 			logger.error('[Remote] Failed to update playbook:', undefined, error);
-			window.maestro.process.sendRemoteUpdatePlaybookResponse(responseChannel, null);
+			window.cldex.process.sendRemoteUpdatePlaybookResponse(responseChannel, null);
 		}
 	});
 
-	useEventListener('maestro:deletePlaybook', async (e: Event) => {
+	useEventListener('cldex:deletePlaybook', async (e: Event) => {
 		const { sessionId, playbookId, responseChannel } = (e as CustomEvent).detail;
 		try {
 			// `playbooks.delete` returns `{ success: boolean; error?: string }` - if the
 			// IPC reports `success: false` (e.g. playbook not found) we must surface
 			// that back to the web client instead of silently acking true, otherwise
 			// the mobile UI optimistically drops the entry and the list goes stale.
-			const result = await window.maestro.playbooks.delete(sessionId, playbookId);
+			const result = await window.cldex.playbooks.delete(sessionId, playbookId);
 			if (!result?.success) {
 				captureMessage('playbooks.delete returned failure', {
 					level: 'error',
 					extra: {
-						event: 'maestro:deletePlaybook',
+						event: 'cldex:deletePlaybook',
 						sessionId,
 						playbookId,
 						error: result?.error,
@@ -1478,30 +1475,30 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 				});
 				logger.error('[Remote] Failed to delete playbook:', undefined, result?.error);
 			}
-			window.maestro.process.sendRemoteDeletePlaybookResponse(
+			window.cldex.process.sendRemoteDeletePlaybookResponse(
 				responseChannel,
 				Boolean(result?.success)
 			);
 		} catch (error) {
 			captureException(error, {
-				extra: { event: 'maestro:deletePlaybook', sessionId, playbookId, responseChannel },
+				extra: { event: 'cldex:deletePlaybook', sessionId, playbookId, responseChannel },
 			});
 			logger.error('[Remote] Failed to delete playbook:', undefined, error);
-			window.maestro.process.sendRemoteDeletePlaybookResponse(responseChannel, false);
+			window.cldex.process.sendRemoteDeletePlaybookResponse(responseChannel, false);
 		}
 	});
 
 	// --- Session CRUD ---
 
 	// Handle remote create session from web interface
-	useEventListener('maestro:remoteCreateSession', async (e: Event) => {
+	useEventListener('cldex:remoteCreateSession', async (e: Event) => {
 		const { name, toolType, cwd, groupId, config, responseChannel, background } = (e as CustomEvent)
 			.detail;
 		try {
 			// Get agent definition to validate
-			const agent = await (window as any).maestro.agents.get(toolType);
+			const agent = await (window as any).cldex.agents.get(toolType);
 			if (!agent) {
-				window.maestro.process.sendRemoteCreateSessionResponse(responseChannel, null);
+				window.cldex.process.sendRemoteCreateSessionResponse(responseChannel, null);
 				return;
 			}
 
@@ -1639,7 +1636,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			if (!background) {
 				switchActiveSession(newId, 'create-agent');
 			}
-			(window as any).maestro.stats.recordSessionCreated({
+			(window as any).cldex.stats.recordSessionCreated({
 				sessionId: newId,
 				agentType: toolType,
 				projectPath: cwd,
@@ -1656,40 +1653,40 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			// `setMany` is incremental and idempotent: the debounced flush that
 			// follows simply rewrites the same row.
 			try {
-				await window.maestro.sessions.setMany([newSession], []);
+				await window.cldex.sessions.setMany([newSession], []);
 			} catch (persistErr) {
 				logger.error('[Remote] Failed to persist new CLI-created session:', undefined, persistErr);
 			}
 
-			window.maestro.process.sendRemoteCreateSessionResponse(responseChannel, {
+			window.cldex.process.sendRemoteCreateSessionResponse(responseChannel, {
 				sessionId: newId,
 			});
 		} catch (error) {
 			logger.error('[Remote] Failed to create session:', undefined, error);
-			window.maestro.process.sendRemoteCreateSessionResponse(responseChannel, null);
+			window.cldex.process.sendRemoteCreateSessionResponse(responseChannel, null);
 		}
 	});
 
 	// Handle remote delete session from web interface (skip confirmation dialog)
-	useEventListener('maestro:remoteDeleteSession', async (e: Event) => {
+	useEventListener('cldex:remoteDeleteSession', async (e: Event) => {
 		const { sessionId } = (e as CustomEvent).detail;
 		const session = sessionsRef.current.find((s) => s.id === sessionId);
 		if (!session) return;
 
 		// Kill processes
 		try {
-			await window.maestro.process.kill(`${sessionId}-ai`);
+			await window.cldex.process.kill(`${sessionId}-ai`);
 		} catch {
 			/* ignore */
 		}
 		try {
-			await window.maestro.process.kill(`${sessionId}-terminal`);
+			await window.cldex.process.kill(`${sessionId}-terminal`);
 		} catch {
 			/* ignore */
 		}
 		for (const tab of session.terminalTabs || []) {
 			try {
-				await window.maestro.process.kill(`${sessionId}-terminal-${tab.id}`);
+				await window.cldex.process.kill(`${sessionId}-terminal-${tab.id}`);
 			} catch {
 				/* ignore */
 			}
@@ -1710,7 +1707,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		// would otherwise read the pre-removal state. setMany is incremental
 		// and idempotent with the subsequent debounced flush.
 		try {
-			await window.maestro.sessions.setMany([], [sessionId]);
+			await window.cldex.sessions.setMany([], [sessionId]);
 		} catch (persistErr) {
 			logger.error('[Remote] Failed to persist session removal:', undefined, persistErr);
 		}
@@ -1723,11 +1720,11 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	// spawned process keeps the cwd it launched with, so the update is refused
 	// while the agent is busy or its process is alive
 	// (workingDirectoryChangeBlocker).
-	useEventListener('maestro:remoteUpdateSessionCwd', (e: Event) => {
+	useEventListener('cldex:remoteUpdateSessionCwd', (e: Event) => {
 		const { sessionId, newCwd, responseChannel } = (e as CustomEvent).detail;
 		const session = sessionsRef.current.find((s) => s.id === sessionId);
 		if (!session) {
-			window.maestro.process.sendRemoteUpdateSessionCwdResponse(responseChannel, {
+			window.cldex.process.sendRemoteUpdateSessionCwdResponse(responseChannel, {
 				success: false,
 				error: 'Agent not found',
 			});
@@ -1735,7 +1732,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		}
 		const blocker = workingDirectoryChangeBlocker(session);
 		if (blocker) {
-			window.maestro.process.sendRemoteUpdateSessionCwdResponse(responseChannel, {
+			window.cldex.process.sendRemoteUpdateSessionCwdResponse(responseChannel, {
 				success: false,
 				error: blocker,
 			});
@@ -1744,7 +1741,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		setSessions((prev: Session[]) =>
 			prev.map((s) => (s.id === sessionId ? withWorkingDirectory(s, newCwd) : s))
 		);
-		window.maestro.process.sendRemoteUpdateSessionCwdResponse(responseChannel, { success: true });
+		window.cldex.process.sendRemoteUpdateSessionCwdResponse(responseChannel, { success: true });
 	});
 
 	// Handle remote update of an agent's SSH execution config. Merges the
@@ -1752,18 +1749,18 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	// so a follow-up CLI read sees the new config (the renderer owns the
 	// authoritative in-memory state; offline JSON edits get clobbered). Refused
 	// while the agent process is alive because the spawn target is fixed at launch.
-	useEventListener('maestro:remoteUpdateSessionSsh', async (e: Event) => {
+	useEventListener('cldex:remoteUpdateSessionSsh', async (e: Event) => {
 		const { sessionId, sshPatch, responseChannel } = (e as CustomEvent).detail;
 		const session = sessionsRef.current.find((s) => s.id === sessionId);
 		if (!session) {
-			window.maestro.process.sendRemoteUpdateSessionSshResponse(responseChannel, {
+			window.cldex.process.sendRemoteUpdateSessionSshResponse(responseChannel, {
 				success: false,
 				error: 'Agent not found',
 			});
 			return;
 		}
 		if (session.aiPid && session.aiPid > 0) {
-			window.maestro.process.sendRemoteUpdateSessionSshResponse(responseChannel, {
+			window.cldex.process.sendRemoteUpdateSessionSshResponse(responseChannel, {
 				success: false,
 				error: 'Agent process is running; stop it before changing SSH config',
 			});
@@ -1789,7 +1786,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		// Flush to disk before signaling success so a follow-up CLI read sees the
 		// new config instead of the 2s-debounced stale value (mirrors rename).
 		try {
-			await window.maestro.sessions.setMany(
+			await window.cldex.sessions.setMany(
 				[{ ...session, sessionSshRemoteConfig: normalized } as any],
 				[]
 			);
@@ -1797,7 +1794,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			logger.error('[Remote] Failed to persist session SSH config:', undefined, persistErr);
 		}
 
-		window.maestro.process.sendRemoteUpdateSessionSshResponse(responseChannel, { success: true });
+		window.cldex.process.sendRemoteUpdateSessionSshResponse(responseChannel, { success: true });
 	});
 
 	// Handle remote update of an agent's editable per-session config from the CLI
@@ -1808,11 +1805,11 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	// launch), so unlike cwd/SSH they are applied even while the agent runs. The
 	// new config is flushed to disk before signaling success so a follow-up CLI
 	// read sees it rather than the 2s-debounced stale value.
-	useEventListener('maestro:remoteUpdateSessionConfig', async (e: Event) => {
+	useEventListener('cldex:remoteUpdateSessionConfig', async (e: Event) => {
 		const { sessionId, configPatch, responseChannel } = (e as CustomEvent).detail;
 		const session = sessionsRef.current.find((s) => s.id === sessionId);
 		if (!session) {
-			window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+			window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 				success: false,
 				error: 'Agent not found',
 			});
@@ -1857,9 +1854,9 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 				// Provenance describes the value cleared above and must not outlive
 				// it (finding AD1); mirrors the Edit Agent modal's switch branch.
 				contextWindowSource: undefined,
-				enableMaestroP: undefined,
-				maestroPPath: undefined,
-				maestroPMode: undefined,
+				enableCldexP: undefined,
+				cldexPPath: undefined,
+				cldexPMode: undefined,
 				// Reset file preview tabs and unified tab order to just the new AI tab.
 				filePreviewTabs: [],
 				activeFileTabId: null,
@@ -1872,30 +1869,30 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			};
 
 			// Kill the existing AI process for the old provider (no-op if none).
-			window.maestro.process.kill(`${sessionId}-ai`).catch(() => {});
+			window.cldex.process.kill(`${sessionId}-ai`).catch(() => {});
 
 			setSessions((prev: Session[]) =>
 				prev.map((s) => (s.id === sessionId ? { ...s, ...providerSwitch } : s))
 			);
 			try {
-				await window.maestro.sessions.setMany([{ ...session, ...providerSwitch } as any], []);
+				await window.cldex.sessions.setMany([{ ...session, ...providerSwitch } as any], []);
 			} catch (persistErr) {
 				logger.error('[Remote] Failed to persist provider switch:', undefined, persistErr);
 			}
-			window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+			window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 				success: true,
 			});
 			return;
 		}
 
-		// Which directory the Files panel shows (`maestro-cli files-root`). Applied
+		// Which directory the Files panel shows (`cldex-cli files-root`). Applied
 		// with the same withFileTreeRoot() the panel's switcher calls, which clears
 		// the old directory's tree and rejects a path that is not one of the
 		// agent's Additional Directories. `null` returns to the working directory.
 		if ('fileTreeRoot' in patchObj) {
 			const requested = patchObj.fileTreeRoot;
 			if (requested !== null && typeof requested !== 'string') {
-				window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+				window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 					success: false,
 					error: "Invalid value for 'fileTreeRoot'",
 				});
@@ -1905,7 +1902,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			try {
 				switched = withFileTreeRoot(session, requested);
 			} catch (err) {
-				window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+				window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 					success: false,
 					error: err instanceof Error ? err.message : String(err),
 				});
@@ -1923,11 +1920,11 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			};
 			setSessions((prev: Session[]) => prev.map((s) => (s.id === sessionId ? applyRoot(s) : s)));
 			try {
-				await window.maestro.sessions.setMany([switched as any], []);
+				await window.cldex.sessions.setMany([switched as any], []);
 			} catch (persistErr) {
 				logger.error('[Remote] Failed to persist Files panel root:', undefined, persistErr);
 			}
-			window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+			window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 				success: true,
 			});
 			return;
@@ -1978,7 +1975,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 								? session.toolType === 'codex' && isCodexCyberAccessProgram(value)
 								: asThinkingMode(value) !== undefined;
 				if (!valid) {
-					window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+					window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 						success: false,
 						error: `Invalid value for tab field '${key}'`,
 					});
@@ -1988,7 +1985,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			}
 
 			if (Object.keys(tabPatch).length === 0) {
-				window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+				window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 					success: false,
 					error: 'No editable tab fields in patch',
 				});
@@ -1996,7 +1993,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			}
 
 			if (!session.aiTabs?.some((t) => t.id === targetTabId)) {
-				window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+				window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 					success: false,
 					error: 'Tab not found',
 				});
@@ -2013,12 +2010,12 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			);
 
 			try {
-				await window.maestro.sessions.setMany([applyTabPatch(session) as any], []);
+				await window.cldex.sessions.setMany([applyTabPatch(session) as any], []);
 			} catch (persistErr) {
 				logger.error('[Remote] Failed to persist tab config:', undefined, persistErr);
 			}
 
-			window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+			window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 				success: true,
 			});
 			return;
@@ -2043,13 +2040,13 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			'customEffort',
 			'customContextWindow',
 			// Provenance for the key above (finding AD1). Must be allowlisted or
-			// `maestro-cli update-agent --context-window` writes the number without
+			// `cldex-cli update-agent --context-window` writes the number without
 			// its provenance, and the value it just set stays outranked by the
 			// provider's report - the deliberate edit would silently not apply.
 			'contextWindowSource',
-			'enableMaestroP',
-			'maestroPMode',
-			'maestroPPath',
+			'enableCldexP',
+			'cldexPMode',
+			'cldexPPath',
 			// Codex Daybreak program; value checked below.
 			'cyberAccessProgram',
 			// UI state
@@ -2066,7 +2063,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 						? `Invalid cyber access program '${String(patchObj.cyberAccessProgram)}'`
 						: null;
 			if (error) {
-				window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+				window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 					success: false,
 					error,
 				});
@@ -2093,7 +2090,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		}
 
 		if (Object.keys(updated).length === 0) {
-			window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+			window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 				success: false,
 				error: 'No editable config fields in patch',
 			});
@@ -2105,22 +2102,22 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		);
 
 		try {
-			await window.maestro.sessions.setMany([{ ...session, ...updated } as any], []);
+			await window.cldex.sessions.setMany([{ ...session, ...updated } as any], []);
 		} catch (persistErr) {
 			logger.error('[Remote] Failed to persist session config:', undefined, persistErr);
 		}
 
-		window.maestro.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
+		window.cldex.process.sendRemoteUpdateSessionConfigResponse(responseChannel, {
 			success: true,
 		});
 	});
 
 	// Handle remote rename session from web interface
-	useEventListener('maestro:remoteRenameSession', async (e: Event) => {
+	useEventListener('cldex:remoteRenameSession', async (e: Event) => {
 		const { sessionId, newName, responseChannel } = (e as CustomEvent).detail;
 		const session = sessionsRef.current.find((s) => s.id === sessionId);
 		if (!session) {
-			window.maestro.process.sendRemoteRenameSessionResponse(responseChannel, false);
+			window.cldex.process.sendRemoteRenameSessionResponse(responseChannel, false);
 			return;
 		}
 
@@ -2135,11 +2132,11 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			if (providerSessionId && sess?.projectRoot) {
 				const agentId = sess.toolType || 'claude-code';
 				if (agentId === 'claude-code') {
-					(window as any).maestro.claude
+					(window as any).cldex.claude
 						.updateSessionName(sess.projectRoot, providerSessionId, newName)
 						.catch(() => {});
 				} else {
-					(window as any).maestro.agentSessions
+					(window as any).cldex.agentSessions
 						.setSessionName(agentId, sess.projectRoot, providerSessionId, newName)
 						.catch(() => {});
 				}
@@ -2152,18 +2149,18 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		// read see the stale name. setMany merges incrementally so the next
 		// debounced flush is idempotent.
 		try {
-			await window.maestro.sessions.setMany([{ ...session, name: newName } as any], []);
+			await window.cldex.sessions.setMany([{ ...session, name: newName } as any], []);
 		} catch (persistErr) {
 			logger.error('[Remote] Failed to persist session rename:', undefined, persistErr);
 		}
 
-		window.maestro.process.sendRemoteRenameSessionResponse(responseChannel, true);
+		window.cldex.process.sendRemoteRenameSessionResponse(responseChannel, true);
 	});
 
 	// --- Group CRUD ---
 
 	// Handle remote create group from web interface
-	useEventListener('maestro:remoteCreateGroup', async (e: Event) => {
+	useEventListener('cldex:remoteCreateGroup', async (e: Event) => {
 		const {
 			name,
 			emoji,
@@ -2173,7 +2170,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		} = (e as CustomEvent).detail;
 		const trimmed = name.trim();
 		if (!trimmed) {
-			window.maestro.process.sendRemoteCreateGroupResponse(responseChannel, null);
+			window.cldex.process.sendRemoteCreateGroupResponse(responseChannel, null);
 			return;
 		}
 		const parentGroupId =
@@ -2181,7 +2178,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 				? requestedParentGroupId
 				: undefined;
 		if (!canCreateGroupInside(useSessionStore.getState().groups, parentGroupId)) {
-			window.maestro.process.sendRemoteCreateGroupResponse(responseChannel, null);
+			window.cldex.process.sendRemoteCreateGroupResponse(responseChannel, null);
 			return;
 		}
 		// Re-validate here rather than trusting the sender: this listener is
@@ -2193,7 +2190,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 			color: appearance?.color,
 		});
 		if (!validated.ok) {
-			window.maestro.process.sendRemoteCreateGroupResponse(responseChannel, null);
+			window.cldex.process.sendRemoteCreateGroupResponse(responseChannel, null);
 			return;
 		}
 		const newGroupId = `group-${generateId()}`;
@@ -2209,35 +2206,35 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 		};
 		setGroups((prev: Group[]) => [...prev, newGroup]);
 		await flushGroupsToDisk(useSessionStore.getState().groups);
-		window.maestro.process.sendRemoteCreateGroupResponse(responseChannel, { id: newGroupId });
+		window.cldex.process.sendRemoteCreateGroupResponse(responseChannel, { id: newGroupId });
 	});
 
 	// Handle remote rename group from web interface
-	useEventListener('maestro:remoteRenameGroup', (e: Event) => {
+	useEventListener('cldex:remoteRenameGroup', (e: Event) => {
 		const { groupId, name, responseChannel } = (e as CustomEvent).detail;
 		const trimmed = name.trim();
 		if (!trimmed) {
-			window.maestro.process.sendRemoteRenameGroupResponse(responseChannel, false);
+			window.cldex.process.sendRemoteRenameGroupResponse(responseChannel, false);
 			return;
 		}
 		setGroups((prev: Group[]) =>
 			prev.map((g) => (g.id === groupId ? { ...g, name: trimmed.toUpperCase() } : g))
 		);
-		window.maestro.process.sendRemoteRenameGroupResponse(responseChannel, true);
+		window.cldex.process.sendRemoteRenameGroupResponse(responseChannel, true);
 	});
 
 	// Handle a remote group update (name / appearance / parent). The payload is
 	// already validated by the WS handler; what only the renderer can decide is
 	// whether the group exists and whether the requested reparent is legal, so
 	// both are checked before any state is written.
-	useEventListener('maestro:remoteUpdateGroup', async (e: Event) => {
+	useEventListener('cldex:remoteUpdateGroup', async (e: Event) => {
 		const { groupId, update, responseChannel } = (e as CustomEvent).detail as {
 			groupId: string;
 			update: GroupUpdateRequest;
 			responseChannel: string;
 		};
 		const respond = (success: boolean) =>
-			window.maestro.process.sendRemoteUpdateGroupResponse(responseChannel, success);
+			window.cldex.process.sendRemoteUpdateGroupResponse(responseChannel, success);
 
 		const validated = validateGroupUpdate(update ?? {});
 		if (!validated.ok) {
@@ -2267,7 +2264,7 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	});
 
 	// Handle remote delete group from web interface (fire-and-forget)
-	useEventListener('maestro:remoteDeleteGroup', (e: Event) => {
+	useEventListener('cldex:remoteDeleteGroup', (e: Event) => {
 		const { groupId } = (e as CustomEvent).detail;
 		// Ungroup sessions in this group
 		setSessions((prev: Session[]) =>
@@ -2278,16 +2275,16 @@ export function useAppRemoteEventListeners(deps: UseAppRemoteEventListenersDeps)
 	});
 
 	// Handle remote move session to group from web interface
-	useEventListener('maestro:remoteMoveSessionToGroup', (e: Event) => {
+	useEventListener('cldex:remoteMoveSessionToGroup', (e: Event) => {
 		const { sessionId, groupId, responseChannel } = (e as CustomEvent).detail;
 		const session = sessionsRef.current.find((s) => s.id === sessionId);
 		if (!session) {
-			window.maestro.process.sendRemoteMoveSessionToGroupResponse(responseChannel, false);
+			window.cldex.process.sendRemoteMoveSessionToGroupResponse(responseChannel, false);
 			return;
 		}
 		setSessions((prev: Session[]) =>
 			prev.map((s) => (s.id === sessionId ? { ...s, groupId: groupId || undefined } : s))
 		);
-		window.maestro.process.sendRemoteMoveSessionToGroupResponse(responseChannel, true);
+		window.cldex.process.sendRemoteMoveSessionToGroupResponse(responseChannel, true);
 	});
 }

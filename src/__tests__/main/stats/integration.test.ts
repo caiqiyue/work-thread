@@ -50,7 +50,7 @@ vi.mock('better-sqlite3', () => {
 });
 
 // Mock electron's app module with trackable userData path
-const mockUserDataPath = path.join(os.tmpdir(), 'maestro-test-stats-db');
+const mockUserDataPath = path.join(os.tmpdir(), 'cldex-test-stats-db');
 vi.mock('electron', () => ({
 	app: {
 		getPath: vi.fn((name: string) => {
@@ -790,99 +790,37 @@ describe('electron-rebuild verification for better-sqlite3', () => {
 	});
 
 	describe('CI/CD workflow configuration', () => {
-		it('should have release workflow that rebuilds native modules', async () => {
+		it('installs native dependencies through npm ci and postinstall', async () => {
 			const fs = await import('node:fs');
 			const path = await import('node:path');
-
-			const workflowPath = path.join(
-				__dirname,
-				'..',
-				'..',
-				'..',
-				'..',
-				'.github',
-				'workflows',
-				'release.yml'
-			);
-			const workflowContent = fs.readFileSync(workflowPath, 'utf8');
-
-			// Workflow should run postinstall which triggers electron-rebuild
-			expect(workflowContent).toContain('npm run postinstall');
-			expect(workflowContent).toContain('npm_config_build_from_source');
+			const root = path.join(__dirname, '..', '..', '..', '..');
+			const workflow = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
+			const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+			expect(workflow).toContain('npm ci');
+			expect(pkg.scripts.postinstall).toContain('electron-rebuild');
+			expect(pkg.scripts.postinstall).toContain('-f');
 		});
 
-		it('should configure builds for all target platforms', async () => {
+		it('tests Windows and Ubuntu without automatically publishing packages', async () => {
 			const fs = await import('node:fs');
 			const path = await import('node:path');
-
-			const workflowPath = path.join(
-				__dirname,
-				'..',
-				'..',
-				'..',
-				'..',
-				'.github',
-				'workflows',
-				'release.yml'
-			);
-			const workflowContent = fs.readFileSync(workflowPath, 'utf8');
-
-			// Verify all platforms are configured
-			expect(workflowContent).toContain('macos-latest');
-			expect(workflowContent).toContain('ubuntu-latest');
-			expect(workflowContent).toContain('ubuntu-24.04-arm'); // ARM64 Linux
-			expect(workflowContent).toContain('windows-latest');
+			const root = path.join(__dirname, '..', '..', '..', '..');
+			const workflow = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
+			expect(workflow).toContain('ubuntu-latest');
+			expect(workflow).toContain('windows-latest');
+			expect(fs.existsSync(path.join(root, '.github/workflows/release.yml'))).toBe(false);
 		});
 
-		it('should have architecture verification for native modules', async () => {
+		it('retains native architecture verification scripts for future manual packaging', async () => {
 			const fs = await import('node:fs');
 			const path = await import('node:path');
-
-			const workflowPath = path.join(
-				__dirname,
-				'..',
-				'..',
-				'..',
-				'..',
-				'.github',
-				'workflows',
-				'release.yml'
-			);
-			const workflowContent = fs.readFileSync(workflowPath, 'utf8');
-
-			// Workflow should verify native module architecture before packaging
-			expect(workflowContent).toContain('Verify');
-			// Rebuild and verify logic lives in shared scripts referenced by the workflow
-			expect(workflowContent).toContain('rebuild-and-verify-native.sh');
-			expect(workflowContent).toContain('verify-native-arch.sh');
-
-			// The shared scripts should contain the actual electron-rebuild calls
-			const rebuildScript = fs.readFileSync(
-				path.join(
-					__dirname,
-					'..',
-					'..',
-					'..',
-					'..',
-					'.github',
-					'scripts',
-					'rebuild-and-verify-native.sh'
-				),
+			const root = path.join(__dirname, '..', '..', '..', '..');
+			const rebuild = fs.readFileSync(
+				path.join(root, '.github/scripts/rebuild-and-verify-native.sh'),
 				'utf8'
 			);
-			expect(rebuildScript).toContain('electron-rebuild');
-		});
-
-		it('should use --force flag for electron-rebuild', async () => {
-			const fs = await import('node:fs');
-			const path = await import('node:path');
-
-			let packageJsonPath = path.join(__dirname, '..', '..', '..', '..', 'package.json');
-			const packageJsonContent = fs.readFileSync(packageJsonPath, 'utf8');
-			const packageJson = JSON.parse(packageJsonContent);
-
-			// The -f (force) flag ensures rebuild even if binaries exist
-			expect(packageJson.scripts.postinstall).toContain('-f');
+			expect(rebuild).toContain('electron-rebuild');
+			expect(fs.existsSync(path.join(root, '.github/scripts/verify-native-arch.sh'))).toBe(true);
 		});
 	});
 

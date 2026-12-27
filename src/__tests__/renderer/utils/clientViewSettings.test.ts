@@ -28,7 +28,7 @@ describe('clientViewSettings', () => {
 		installLocalStorageMock();
 		asWebDesktop(false);
 		set = vi.fn().mockResolvedValue(true);
-		(window as unknown as { maestro: unknown }).maestro = { settings: { set } };
+		(window as unknown as { cldex: unknown }).cldex = { settings: { set } };
 	});
 
 	describe('on the desktop', () => {
@@ -77,7 +77,7 @@ describe('clientViewSettings', () => {
 
 		it('shares the storage key format the side panel widths already use', () => {
 			expect(webClientViewSettingStorageKey('rightPanelWidth')).toBe(
-				'maestro:web-desktop:rightPanelWidth'
+				'cldex:web-desktop:rightPanelWidth'
 			);
 		});
 	});

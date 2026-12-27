@@ -267,7 +267,7 @@ describe('main/auto-updater', () => {
 
 		it('releases the single-instance lock before quitAndInstall spawns the new AppImage', async () => {
 			mockIsLinux = true;
-			vi.stubEnv('APPIMAGE', '/home/user/Maestro-1.1.2.AppImage');
+			vi.stubEnv('APPIMAGE', '/home/user/Cldex-1.1.2.AppImage');
 			trackErrorListener();
 			const callOrder: string[] = [];
 			mockReleaseSingleInstanceLock.mockImplementation(() => callOrder.push('release'));
@@ -282,9 +282,9 @@ describe('main/auto-updater', () => {
 			expect(mockAutoUpdater.removeListener).toHaveBeenCalledWith('error', expect.any(Function));
 		});
 
-		it('takes the lock back when the AppImage install fails and Maestro keeps running', async () => {
+		it('takes the lock back when the AppImage install fails and Cldex keeps running', async () => {
 			mockIsLinux = true;
-			vi.stubEnv('APPIMAGE', '/home/user/Maestro-1.1.2.AppImage');
+			vi.stubEnv('APPIMAGE', '/home/user/Cldex-1.1.2.AppImage');
 			const emitError = trackErrorListener();
 			// electron-updater reports an install failure by emitting 'error'
 			// synchronously inside quitAndInstall, and then does not quit.
@@ -313,7 +313,7 @@ describe('main/auto-updater', () => {
 
 		it('keeps the lock off Linux even when APPIMAGE is set', async () => {
 			mockIsLinux = false;
-			vi.stubEnv('APPIMAGE', '/home/user/Maestro-1.1.2.AppImage');
+			vi.stubEnv('APPIMAGE', '/home/user/Cldex-1.1.2.AppImage');
 
 			await (
 				await installHandlerFor()
@@ -325,8 +325,8 @@ describe('main/auto-updater', () => {
 	});
 
 	describe('updates:install for a Linux system package (#2349)', () => {
-		const DEB = '/home/user/.cache/maestro-updater/pending/maestro_1.1.4-RC_amd64.deb';
-		const RESOURCES = '/opt/Maestro/resources';
+		const DEB = '/home/user/.cache/cldex-updater/pending/cldex_1.1.4-RC_amd64.deb';
+		const RESOURCES = '/opt/Cldex/resources';
 		const originalResourcesPath = process.resourcesPath;
 		const originalGetuid = Object.getOwnPropertyDescriptor(process, 'getuid');
 
@@ -380,7 +380,7 @@ describe('main/auto-updater', () => {
 		}
 
 		it('refuses to quit under no_new_privs and says how to install the kept package', async () => {
-			fakeFiles.set('/proc/self/status', 'Name:\tmaestro\nNoNewPrivs:\t1\nSeccomp:\t0\n');
+			fakeFiles.set('/proc/self/status', 'Name:\tcldex\nNoNewPrivs:\t1\nSeccomp:\t0\n');
 			const onBeforeQuitAndInstall = vi.fn();
 			const { install, getStatus } = await setup(onBeforeQuitAndInstall);
 
@@ -396,7 +396,7 @@ describe('main/auto-updater', () => {
 		});
 
 		it('installs as usual when no_new_privs is off', async () => {
-			fakeFiles.set('/proc/self/status', 'Name:\tmaestro\nNoNewPrivs:\t0\n');
+			fakeFiles.set('/proc/self/status', 'Name:\tcldex\nNoNewPrivs:\t0\n');
 			const { install } = await setup();
 
 			await install();
@@ -404,7 +404,7 @@ describe('main/auto-updater', () => {
 			expect(mockAutoUpdater.quitAndInstall).toHaveBeenCalledWith(false, true);
 		});
 
-		it('installs as usual when Maestro already runs as root', async () => {
+		it('installs as usual when Cldex already runs as root', async () => {
 			fakeFiles.set('/proc/self/status', 'NoNewPrivs:\t1\n');
 			vi.mocked(process.getuid!).mockReturnValue(0);
 			const { install } = await setup();
@@ -465,7 +465,7 @@ describe('main/auto-updater', () => {
 		// The raw blob electron-updater throws on a GitHub 504: an HTTP status,
 		// an HTML error page, and a dump of response headers + cookies.
 		const raw504 =
-			'504 "method: GET url: https://github.com/RunMaestro/Maestro/releases.atom\n\n' +
+			'504 "method: GET url: https://github.com/caiqiyue/work-thread/releases.atom\n\n' +
 			' Data:\n <html><body><h1>504 Gateway Time-out</h1>\nThe server didn\'t respond in time.\n</body></html>\n\n " ' +
 			'Headers: { "set-cookie": [ "_gh_sess=secret-cookie-value", "logged_in=no" ] }';
 
@@ -541,7 +541,7 @@ describe('main/auto-updater', () => {
 			// bypassing releases.atom entirely.
 			expect(mockAutoUpdater.setFeedURL).toHaveBeenCalledWith({
 				provider: 'generic',
-				url: 'https://github.com/RunMaestro/Maestro/releases/download/v1.2.3/',
+				url: 'https://github.com/caiqiyue/work-thread/releases/download/v1.2.3/',
 			});
 		});
 
@@ -625,11 +625,11 @@ describe('main/auto-updater', () => {
 
 		const arm64OnlyInfo = {
 			version: '1.1.4-RC',
-			files: [{ url: 'maestro-1.1.4-RC-arm64-mac.zip' }, { url: 'maestro-1.1.4-RC-arm64-mac.dmg' }],
+			files: [{ url: 'cldex-1.1.4-RC-arm64-mac.zip' }, { url: 'cldex-1.1.4-RC-arm64-mac.dmg' }],
 		};
 		const bothArchInfo = {
 			version: '1.1.4-RC',
-			files: [{ url: 'maestro-1.1.4-RC-arm64-mac.zip' }, { url: 'maestro-1.1.4-RC-x64-mac.zip' }],
+			files: [{ url: 'cldex-1.1.4-RC-arm64-mac.zip' }, { url: 'cldex-1.1.4-RC-x64-mac.zip' }],
 		};
 
 		it('explains that no Intel build is available instead of downloading an arm64-only release', async () => {
@@ -641,7 +641,7 @@ describe('main/auto-updater', () => {
 
 			expect(result.success).toBe(false);
 			expect(result.error).toContain('v1.1.4-RC has no macOS Intel (x64) build available');
-			expect(result.error).toContain('https://github.com/RunMaestro/Maestro/releases');
+			expect(result.error).toContain('https://github.com/caiqiyue/work-thread/releases');
 			expect(mockAutoUpdater.downloadUpdate).not.toHaveBeenCalled();
 		});
 
@@ -672,7 +672,7 @@ describe('main/auto-updater', () => {
 		it('reads the legacy path field when files is absent', async () => {
 			setMacArch('x64');
 			mockAutoUpdater.checkForUpdates.mockResolvedValue({
-				updateInfo: { version: '1.1.4-RC', path: 'maestro-1.1.4-RC-arm64-mac.zip' },
+				updateInfo: { version: '1.1.4-RC', path: 'cldex-1.1.4-RC-arm64-mac.zip' },
 			});
 
 			const handler = await getDownloadHandler();
@@ -707,7 +707,7 @@ describe('main/auto-updater', () => {
 			const { incompatibleMacUpdateMessage } = await import('../../main/auto-updater');
 			const message = incompatibleMacUpdateMessage({
 				version: '1.1.4-RC',
-				files: [{ url: 'maestro-1.1.4-RC-x64-mac.dmg' }, { url: 'maestro-1.1.4-RC-arm64-mac.zip' }],
+				files: [{ url: 'cldex-1.1.4-RC-x64-mac.dmg' }, { url: 'cldex-1.1.4-RC-arm64-mac.zip' }],
 			});
 
 			expect(message).toContain('no macOS Intel (x64) build available');
@@ -721,7 +721,7 @@ describe('main/auto-updater', () => {
 			expect(
 				incompatibleMacUpdateMessage({
 					version: '1.1.4-RC',
-					files: [{ url: 'maestro-1.1.4-RC-x64-mac.zip' }],
+					files: [{ url: 'cldex-1.1.4-RC-x64-mac.zip' }],
 				})
 			).toBeNull();
 		});
@@ -734,7 +734,7 @@ describe('main/auto-updater', () => {
 			expect(
 				incompatibleMacUpdateMessage({
 					version: '1.1.4-RC',
-					files: [{ url: 'maestro-1.1.4-RC-x64-mac.tar.gz' }],
+					files: [{ url: 'cldex-1.1.4-RC-x64-mac.tar.gz' }],
 				})
 			).toBeNull();
 		});
@@ -783,7 +783,7 @@ describe('main/auto-updater', () => {
 			expect(result).toEqual({ success: true, version: '1.0.3' });
 			expect(mockAutoUpdater.setFeedURL).toHaveBeenCalledWith({
 				provider: 'generic',
-				url: 'https://github.com/RunMaestro/Maestro/releases/download/v1.0.3/',
+				url: 'https://github.com/caiqiyue/work-thread/releases/download/v1.0.3/',
 			});
 			expect(downgradeDuringCheck).toBe(true);
 			expect(mockAutoUpdater.allowDowngrade).toBe(false);
@@ -823,7 +823,7 @@ describe('main/auto-updater', () => {
 
 		it('refuses a release the rollback rules reject, before anything downloads', async () => {
 			mockRollbackTargetRefusal.mockResolvedValue(
-				'v1.0.3 predates Windows code signing, and the installed Maestro only installs signed builds'
+				'v1.0.3 predates Windows code signing, and the installed Cldex only installs signed builds'
 			);
 
 			const handler = await getRollbackHandler();
@@ -833,7 +833,7 @@ describe('main/auto-updater', () => {
 			expect(result).toEqual({
 				success: false,
 				error:
-					'v1.0.3 predates Windows code signing, and the installed Maestro only installs signed builds',
+					'v1.0.3 predates Windows code signing, and the installed Cldex only installs signed builds',
 			});
 			expect(mockAutoUpdater.setFeedURL).not.toHaveBeenCalled();
 			expect(mockAutoUpdater.downloadUpdate).not.toHaveBeenCalled();

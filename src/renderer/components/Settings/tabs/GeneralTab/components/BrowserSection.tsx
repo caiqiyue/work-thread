@@ -46,7 +46,7 @@ export function BrowserSection({
 				icon={ExternalLink}
 				sectionLabel="Default Browser"
 				title="Use system browser for links"
-				description={`Controls the default browser for clicking links. ${formatMetaKeyName()}+Click a link to use the other browser for that one link, or right-click it to choose. A link written as maestro+https://... or system+https://... always opens in that browser.`}
+				description={`Controls the default browser for clicking links. ${formatMetaKeyName()}+Click a link to use the other browser for that one link, or right-click it to choose. A link written as cldex+https://... or system+https://... always opens in that browser.`}
 				checked={useSystemBrowser}
 				onChange={setUseSystemBrowser}
 				theme={theme}
@@ -67,10 +67,10 @@ export function BrowserSection({
 			>
 				<div className="flex-1 pr-3">
 					<div className="font-medium" style={{ color: theme.colors.textMain }}>
-						Open HTML files in Maestro Browser on double-click
+						Open HTML files in Cldex Browser on double-click
 					</div>
 					<div className="text-xs opacity-70 mt-0.5">
-						When enabled, double-clicking an HTML file in the file explorer opens it in the Maestro
+						When enabled, double-clicking an HTML file in the file explorer opens it in the Cldex
 						browser instead of the file preview. Right-click for the full menu either way.
 					</div>
 				</div>
@@ -78,7 +78,7 @@ export function BrowserSection({
 					checked={htmlDoubleClickOpensInBrowser}
 					onChange={setHtmlDoubleClickOpensInBrowser}
 					theme={theme}
-					ariaLabel="Open HTML files in Maestro Browser on double-click"
+					ariaLabel="Open HTML files in Cldex Browser on double-click"
 				/>
 			</div>
 			<div

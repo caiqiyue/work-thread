@@ -8,7 +8,7 @@ describe('RemoteDirectoryBrowser', () => {
 	const readDir = vi.fn();
 	beforeEach(() => {
 		useSettingsStore.setState({ appLanguage: 'zh-CN' });
-		window.maestro.fs.readDir = readDir;
+		window.cldex.fs.readDir = readDir;
 		readDir.mockReset().mockResolvedValue([
 			{
 				name: 'My English Project',

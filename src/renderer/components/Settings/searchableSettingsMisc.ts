@@ -140,10 +140,10 @@ export const PROMPTS_SETTINGS: SearchableSetting[] = [
 	{
 		id: 'prompts-editor',
 		tab: 'prompts',
-		tabLabel: 'Maestro Prompts',
-		label: 'Maestro Prompts',
+		tabLabel: 'Cldex Prompts',
+		label: 'Cldex Prompts',
 		description:
-			'Edit core system prompts by category - Wizard, Inline Wizard, Auto Run, Group Chat, Context, and other Maestro reference includes',
+			'Edit core system prompts by category - Wizard, Inline Wizard, Auto Run, Group Chat, Context, and other Cldex reference includes',
 		keywords: [
 			'prompt',
 			'system prompt',
@@ -158,7 +158,7 @@ export const PROMPTS_SETTINGS: SearchableSetting[] = [
 			'category',
 			'reference',
 			'include',
-			'maestro prompts',
+			'cldex prompts',
 		],
 	},
 ];
@@ -168,7 +168,7 @@ export const PROMPTS_SETTINGS: SearchableSetting[] = [
 // ---------------------------------------------------------------------------
 export const ABOUT_SETTINGS: SearchableSetting[] = [
 	{
-		id: 'about-maestro',
+		id: 'about-cldex',
 		tab: 'about',
 		tabLabel: 'About',
 		label: 'About cldex',
@@ -176,10 +176,10 @@ export const ABOUT_SETTINGS: SearchableSetting[] = [
 		keywords: [
 			'about',
 			'version',
-			'maestro',
+			'cldex',
 			'tagline',
 			'origin',
-			'austin',
+			'workflow',
 			'texas',
 			'born',
 			'commit',

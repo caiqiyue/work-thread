@@ -131,7 +131,7 @@ function assertEmptyTarget(demoDir) {
 	fs.mkdirSync(demoDir, { recursive: true });
 	const existing = fs.readdirSync(demoDir);
 	if (existing.length > 0) {
-		throw new Error(`Refusing to seed non-empty MAESTRO_DEMO_DIR: ${demoDir}`);
+		throw new Error(`Refusing to seed non-empty CLDEX_DEMO_DIR: ${demoDir}`);
 	}
 }
 
@@ -156,13 +156,13 @@ export function seedGroupChatLoadDemo(demoDir) {
 		}
 	}
 
-	writeJson(path.join(resolvedDemoDir, 'maestro-settings.json'), {
+	writeJson(path.join(resolvedDemoDir, 'cldex-settings.json'), {
 		activeThemeId: 'dracula',
 		groupChatsExpanded: true,
 		suppressWindowsWarning: true,
 	});
-	writeJson(path.join(resolvedDemoDir, 'maestro-groups.json'), { groups });
-	writeJson(path.join(resolvedDemoDir, 'maestro-sessions.json'), {
+	writeJson(path.join(resolvedDemoDir, 'cldex-groups.json'), { groups });
+	writeJson(path.join(resolvedDemoDir, 'cldex-sessions.json'), {
 		sessions,
 		activeSessionId: sessions[0].id,
 	});
@@ -227,10 +227,10 @@ export function seedGroupChatLoadDemo(demoDir) {
 export function validateGroupChatLoadDemo(demoDir) {
 	const resolvedDemoDir = path.resolve(demoDir);
 	const { groups } = JSON.parse(
-		fs.readFileSync(path.join(resolvedDemoDir, 'maestro-groups.json'), 'utf8')
+		fs.readFileSync(path.join(resolvedDemoDir, 'cldex-groups.json'), 'utf8')
 	);
 	const { sessions } = JSON.parse(
-		fs.readFileSync(path.join(resolvedDemoDir, 'maestro-sessions.json'), 'utf8')
+		fs.readFileSync(path.join(resolvedDemoDir, 'cldex-sessions.json'), 'utf8')
 	);
 	const metadata = JSON.parse(
 		fs.readFileSync(
@@ -291,7 +291,7 @@ async function cleanupAfterParent(parentPidValue, demoDir) {
 		Number.isInteger(parentPid) &&
 		parentPid > 0 &&
 		resolvedDemoDir.startsWith(`${RUNTIME_ROOT}${path.sep}`) &&
-		path.basename(resolvedDemoDir).startsWith('maestro-group-chat-load-');
+		path.basename(resolvedDemoDir).startsWith('cldex-group-chat-load-');
 	if (!isManagedDemoDir) {
 		throw new Error('Refusing unsafe Group Chat load demo cleanup request');
 	}
@@ -322,8 +322,8 @@ async function waitForCdp(port, timeoutMs = 30_000) {
 }
 
 async function openSeededGroupChat() {
-	const port = process.env.MAESTRO_CDP_PORT;
-	if (!port) throw new Error('MAESTRO_CDP_PORT is required to open the seeded Group Chat');
+	const port = process.env.CLDEX_CDP_PORT;
+	if (!port) throw new Error('CLDEX_CDP_PORT is required to open the seeded Group Chat');
 	await waitForCdp(port);
 
 	const selector = `[data-nav-key="groupchat:${GROUP_CHAT_LOAD_DEMO_ID}"]`;
@@ -372,22 +372,22 @@ async function openSeededGroupChat() {
 }
 
 async function launchDemo() {
-	// Always allocate a fresh directory here. Maestro-managed shells can inherit
-	// MAESTRO_DEMO_DIR from the parent app, and reusing it would mix this load
+	// Always allocate a fresh directory here. Cldex-managed shells can inherit
+	// CLDEX_DEMO_DIR from the parent app, and reusing it would mix this load
 	// fixture with another running instance.
-	const demoDir = createTemporaryDemoDir('maestro-group-chat-load-');
+	const demoDir = createTemporaryDemoDir('cldex-group-chat-load-');
 	const cleanupDemoDir = () => fs.rmSync(demoDir, { recursive: true, force: true });
 	process.once('exit', cleanupDemoDir);
 	const cdpPort = String(await findAvailablePort(12345, 100));
 	const manifest = seedGroupChatLoadDemo(demoDir);
 	const env = {
 		...process.env,
-		MAESTRO_DEMO_DIR: demoDir,
-		MAESTRO_CDP_PORT: cdpPort,
-		MAESTRO_DISABLE_GROUP_CHAT_PROVIDERS: '1',
+		CLDEX_DEMO_DIR: demoDir,
+		CLDEX_CDP_PORT: cdpPort,
+		CLDEX_DISABLE_GROUP_CHAT_PROVIDERS: '1',
 	};
 
-	console.log(`[group-chat-load-demo] MAESTRO_DEMO_DIR=${demoDir}`);
+	console.log(`[group-chat-load-demo] CLDEX_DEMO_DIR=${demoDir}`);
 	console.log(`[group-chat-load-demo] Seeded ${JSON.stringify(manifest.counts)}`);
 	const cleanupWatchdog = spawn(
 		process.execPath,
@@ -448,7 +448,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	if (mode === '--seed-only') {
 		const targetDir = process.argv[3]
 			? path.resolve(process.argv[3])
-			: createTemporaryDemoDir('maestro-group-chat-load-seed-');
+			: createTemporaryDemoDir('cldex-group-chat-load-seed-');
 		const manifest = seedGroupChatLoadDemo(targetDir);
 		console.log(JSON.stringify({ demoDir: targetDir, ...manifest }, null, 2));
 	} else if (mode === '--open-seeded-chat') {

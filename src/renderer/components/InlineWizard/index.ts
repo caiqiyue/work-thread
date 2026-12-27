@@ -21,6 +21,6 @@ export {
 export { WizardConversationView, type WizardConversationViewProps } from './WizardConversationView';
 export { WizardExitConfirmDialog } from './WizardExitConfirmDialog';
 export { DocumentGenerationView, type DocumentGenerationViewProps } from './DocumentGenerationView';
-export { AustinFactsDisplay } from './AustinFactsDisplay';
+export { WorkflowFactsDisplay } from './WorkflowFactsDisplay';
 export { StreamingDocumentPreview } from './StreamingDocumentPreview';
 export { GenerationCompleteOverlay } from './GenerationCompleteOverlay';

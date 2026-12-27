@@ -58,12 +58,12 @@ export const PATH_PATTERN = new RegExp(
  * Segments admit spaces (`/Users/me/Meeting Notes/a.md` is a real path), which
  * is exactly what lets a careless pattern swallow prose: the leftmost `/` in a
  * paragraph plus the last `name.md` in it reads as one "path", and clicking it
- * sent a whole paragraph to `fs:stat` (ENAMETOOLONG, MAESTRO-176 / MAESTRO-16F).
+ * sent a whole paragraph to `fs:stat` (ENAMETOOLONG, CLDEX-176 / CLDEX-16F).
  * Five rules keep a match on one path:
  *  - the first segment (the root directory) holds no whitespace. No root
  *    directory on any platform we ship has a space in its name (`/Users`,
  *    `/Volumes`, `/home`, `/tmp`), while a slash command in prose does
- *    (`/maestro-build command so that ... example.com/a/b.zip`). Spaces stay
+ *    (`/cldex-build command so that ... example.com/a/b.zip`). Spaces stay
  *    legal below the root (`/Volumes/My Drive/a.md`);
  *  - it starts at a token boundary, never inside a word (`C/bozze/x.md`,
  *    `and/or`), in any script that separates words with spaces. Chinese and
@@ -116,12 +116,11 @@ export const TILDE_PATH_PATTERN = new RegExp(
 export const INLINE_CODE_EXT_PATTERN = new RegExp(`\\.(?:${LINKABLE_EXTENSIONS})$`, 'i');
 
 /**
- * Bare `maestro://` deep link URL embedded in text. Matches URL-safe chars
+ * Bare `cldex://` deep link URL embedded in text. Matches URL-safe chars
  * and only consumes `.` when followed by more URL chars, so sentence-ending
- * punctuation (e.g. `… maestro://session/abc.`) is left out of the match.
+ * punctuation (e.g. `… cldex://session/abc.`) is left out of the match.
  * Used to auto-linkify in-app navigation URLs (e.g.
- * `maestro://session/<id>/tab/<id>`) so they become clickable in rendered
+ * `cldex://session/<id>/tab/<id>`) so they become clickable in rendered
  * markdown.
  */
-export const MAESTRO_DEEP_LINK_PATTERN =
-	/maestro:\/\/[A-Za-z0-9_\-/?&=%]+(?:\.[A-Za-z0-9_\-/?&=%]+)*/g;
+export const CLDEX_DEEP_LINK_PATTERN = /cldex:\/\/[A-Za-z0-9_\-/?&=%]+(?:\.[A-Za-z0-9_\-/?&=%]+)*/g;

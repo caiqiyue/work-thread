@@ -63,10 +63,10 @@ describe('prompt link handlers', () => {
 
 	it('passes the create input through and returns the URL', async () => {
 		const input = { agentId: 'a', prompt: 'p' };
-		service.createPromptLink.mockResolvedValue({ link: { id: 'l1' }, url: 'maestro://run/t' });
+		service.createPromptLink.mockResolvedValue({ link: { id: 'l1' }, url: 'cldex://run/t' });
 		await expect(invoke('promptLinks:create', input)).resolves.toEqual({
 			link: { id: 'l1' },
-			url: 'maestro://run/t',
+			url: 'cldex://run/t',
 		});
 		expect(service.createPromptLink).toHaveBeenCalledWith(input);
 	});

@@ -126,8 +126,8 @@ beforeEach(() => {
 	useUIStore.setState({ focusRequest: null } as never);
 	vi.mocked(notifyToast).mockClear();
 	getBrowserId.mockClear();
-	(window as unknown as { maestro: Record<string, unknown> }).maestro = {
-		...(window as unknown as { maestro?: Record<string, unknown> }).maestro,
+	(window as unknown as { cldex: Record<string, unknown> }).cldex = {
+		...(window as unknown as { cldex?: Record<string, unknown> }).cldex,
 		coworking: { getBrowserId },
 	};
 });

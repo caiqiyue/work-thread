@@ -30,7 +30,7 @@ export function WakatimeSettings({
 						Enable WakaTime tracking
 					</p>
 					<p className="text-xs opacity-70 mt-0.5">
-						Track coding activity in Maestro sessions via WakaTime.
+						Track coding activity in Cldex sessions via WakaTime.
 					</p>
 				</div>
 				<button
@@ -139,7 +139,7 @@ export function WakatimeSettings({
 					</div>
 					<p className="text-2xs mt-1.5 opacity-55">
 						Get your API key from wakatime.com/settings/api-key. Keys are stored locally in
-						~/.maestro/settings.json.
+						~/.cldex/settings.json.
 					</p>
 				</div>
 			)}

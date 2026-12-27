@@ -2,7 +2,7 @@
  * Whether each SSH remote can be reached right now, and telling the user when
  * that changes.
  *
- * Every path Maestro takes to a remote (agent turns, file reads and saves, the
+ * Every path Cldex takes to a remote (agent turns, file reads and saves, the
  * file tree, git polls, shell commands) used to fail on its own terms when the
  * host went away: a raw `Connection closed by UNKNOWN port 65535` in one place,
  * `{}` in the System Log in another, and nothing at all for an agent turn whose
@@ -160,7 +160,7 @@ export function noteSshExit(
  * remote: callers arriving while a probe runs share its result. Returns true
  * when the remote is reachable.
  *
- * This is what the dialog's "Check Now" and `maestro-cli` call, so it also
+ * This is what the dialog's "Check Now" and `cldex-cli` call, so it also
  * works for a remote nobody has reported as failing yet. Those calls answer
  * from one probe; background suspicion passes `confirmOutage`.
  */

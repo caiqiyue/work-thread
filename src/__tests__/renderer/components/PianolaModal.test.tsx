@@ -1,7 +1,7 @@
 /**
  * @fileoverview Tests for the Pianola modal: the pure rule-summary helpers and a
  * render smoke test covering empty states, tab switching, and opening the rule
- * editor. window.maestro.pianola is mocked globally in setup.ts.
+ * editor. window.cldex.pianola is mocked globally in setup.ts.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -76,8 +76,8 @@ describe('newBlankRule', () => {
 describe('PianolaModal', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(window.maestro.pianola.getRules).mockResolvedValue({ rules: [], malformed: false });
-		vi.mocked(window.maestro.pianola.getDecisions).mockResolvedValue([]);
+		vi.mocked(window.cldex.pianola.getRules).mockResolvedValue({ rules: [], malformed: false });
+		vi.mocked(window.cldex.pianola.getDecisions).mockResolvedValue([]);
 	});
 
 	it('loads rules and decisions on mount and shows empty states', async () => {
@@ -85,8 +85,8 @@ describe('PianolaModal', () => {
 
 		expect(screen.getByText('Pianola')).toBeInTheDocument();
 		await waitFor(() => {
-			expect(window.maestro.pianola.getRules).toHaveBeenCalled();
-			expect(window.maestro.pianola.getDecisions).toHaveBeenCalled();
+			expect(window.cldex.pianola.getRules).toHaveBeenCalled();
+			expect(window.cldex.pianola.getDecisions).toHaveBeenCalled();
 		});
 		expect(await screen.findByText('No decisions recorded yet.')).toBeInTheDocument();
 	});
@@ -113,7 +113,7 @@ describe('PianolaModal', () => {
 	});
 
 	it('warns and disables editing when the rules file is malformed', async () => {
-		vi.mocked(window.maestro.pianola.getRules).mockResolvedValue({ rules: [], malformed: true });
+		vi.mocked(window.cldex.pianola.getRules).mockResolvedValue({ rules: [], malformed: true });
 		render(<PianolaModal theme={theme} onClose={vi.fn()} />);
 		await screen.findByText('No decisions recorded yet.');
 		fireEvent.click(screen.getByText('Rules (0)'));
@@ -124,7 +124,7 @@ describe('PianolaModal', () => {
 	});
 
 	it('renders a high-risk escalation decision', async () => {
-		vi.mocked(window.maestro.pianola.getDecisions).mockResolvedValue([
+		vi.mocked(window.cldex.pianola.getDecisions).mockResolvedValue([
 			{
 				id: 'd1',
 				timestamp: '2026-01-01T00:00:00.000Z',
@@ -153,16 +153,16 @@ describe('PianolaModal', () => {
 describe('PianolaModal suggestions tab', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(window.maestro.pianola.getRules).mockResolvedValue({ rules: [], malformed: false });
-		vi.mocked(window.maestro.pianola.getDecisions).mockResolvedValue([]);
-		vi.mocked(window.maestro.pianola.getSuggestions).mockResolvedValue({
+		vi.mocked(window.cldex.pianola.getRules).mockResolvedValue({ rules: [], malformed: false });
+		vi.mocked(window.cldex.pianola.getDecisions).mockResolvedValue([]);
+		vi.mocked(window.cldex.pianola.getSuggestions).mockResolvedValue({
 			generatedAt: 0,
 			pairCount: 0,
 			proposals: [],
 			proposedProfile: '',
 			previousProfile: '',
 		});
-		vi.mocked(window.maestro.pianola.applySuggestion).mockResolvedValue({ rules: [] });
+		vi.mocked(window.cldex.pianola.applySuggestion).mockResolvedValue({ rules: [] });
 	});
 
 	it('lists a proposed rule and approves it', async () => {
@@ -173,7 +173,7 @@ describe('PianolaModal suggestions tab', () => {
 			answer: 'Yes, go ahead.',
 			description: 'Auto-approve low-risk question prompts',
 		});
-		vi.mocked(window.maestro.pianola.getSuggestions).mockResolvedValue({
+		vi.mocked(window.cldex.pianola.getSuggestions).mockResolvedValue({
 			generatedAt: 1,
 			pairCount: 10,
 			proposals: [proposal],
@@ -181,7 +181,7 @@ describe('PianolaModal suggestions tab', () => {
 			previousProfile: '',
 		});
 		const applySpy = vi
-			.mocked(window.maestro.pianola.applySuggestion)
+			.mocked(window.cldex.pianola.applySuggestion)
 			.mockResolvedValue({ rules: [proposal] });
 
 		render(<PianolaModal theme={theme} onClose={vi.fn()} />);

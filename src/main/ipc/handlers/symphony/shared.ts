@@ -4,7 +4,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { logger } from '../../../utils/logger';
 import { SafeSendFn } from '../../../utils/safe-send';
-import type { SessionsData, MaestroSettings } from '../../../stores/types';
+import type { SessionsData, CldexSettings } from '../../../stores/types';
 import { CreateHandlerOptions } from '../../../utils/ipcHandler';
 import { execFileNoThrow } from '../../../utils/execFile';
 import { getExpandedEnv } from '../../../agents/path-prober';
@@ -29,7 +29,7 @@ export interface SymphonyHandlerDependencies {
 	app: App;
 	getMainWindow: () => BrowserWindow | null;
 	sessionsStore: Store<SessionsData>;
-	settingsStore: Store<MaestroSettings>;
+	settingsStore: Store<CldexSettings>;
 }
 
 export const handlerOpts = (operation: string, logSuccess = true): CreateHandlerOptions => ({
@@ -165,7 +165,7 @@ export function uniqueDocumentFileName(fileName: string, used: Set<string>): str
  * rewrites origin to the contributor's own fork. The comparison is against the
  * final segment of the origin only: an origin URL also carries the host and the
  * owner, so a substring test would accept an unrelated checkout such as
- * `https://github.com/maestro/some-other-project.git` for slug `owner/maestro`.
+ * `https://github.com/cldex/some-other-project.git` for slug `owner/cldex`.
  *
  * This predicate authorises a recursive delete, so every unknown case fails
  * closed.

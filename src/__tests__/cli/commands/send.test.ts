@@ -13,9 +13,9 @@
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 import type { SessionInfo } from '../../../shared/types';
 
-// Mock maestro-client
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+// Mock cldex-client
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 // Mock agent-spawner
@@ -26,7 +26,7 @@ vi.mock('../../../cli/services/agent-spawner', () => ({
 
 // Mock system-prompt so we can assert it gets called (or skipped on --no-system-prompt)
 vi.mock('../../../cli/services/system-prompt', () => ({
-	prepareMaestroSystemPromptCli: vi.fn(),
+	prepareCldexSystemPromptCli: vi.fn(),
 }));
 
 // Mock storage
@@ -60,13 +60,13 @@ vi.mock('../../../main/agents/definitions', () => ({
 }));
 
 import { send } from '../../../cli/commands/send';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { spawnAgent, detectAgent } from '../../../cli/services/agent-spawner';
 import { resolveAgentId, getSessionById, readStoredAiTabs } from '../../../cli/services/storage';
 import { listDesktopTabs } from '../../../cli/services/session-command';
 import type { DesktopTabEntry } from '../../../shared/desktopTabs';
 import { estimateContextUsage } from '../../../main/parsers/usage-aggregator';
-import { prepareMaestroSystemPromptCli } from '../../../cli/services/system-prompt';
+import { prepareCldexSystemPromptCli } from '../../../cli/services/system-prompt';
 
 describe('send command', () => {
 	let consoleSpy: MockInstance;
@@ -88,7 +88,7 @@ describe('send command', () => {
 		// Default: system-prompt builder returns undefined so existing assertions
 		// that don't include `appendSystemPrompt` keep passing (vitest treats
 		// undefined-valued object keys as absent in `toHaveBeenCalledWith`).
-		vi.mocked(prepareMaestroSystemPromptCli).mockResolvedValue(undefined);
+		vi.mocked(prepareCldexSystemPromptCli).mockResolvedValue(undefined);
 		vi.mocked(listDesktopTabs).mockResolvedValue([]);
 		vi.mocked(readStoredAiTabs).mockReturnValue([]);
 	});
@@ -235,7 +235,7 @@ describe('send command', () => {
 		});
 	});
 
-	it('should use the agent cwd from Maestro session', async () => {
+	it('should use the agent cwd from Cldex session', async () => {
 		vi.mocked(resolveAgentId).mockReturnValue('agent-abc-123');
 		vi.mocked(getSessionById).mockReturnValue(mockAgent({ cwd: '/custom/project/path' }));
 		vi.mocked(detectAgent).mockResolvedValue({ available: true, path: '/usr/bin/claude' });
@@ -361,7 +361,7 @@ describe('send command', () => {
 		await send('agent-abc', 'Bad request', {});
 
 		// A caller that only reads stderr must still see the failure (#1770).
-		expect(stderrSpy).toHaveBeenCalledWith('maestro-cli send failed: Agent crashed');
+		expect(stderrSpy).toHaveBeenCalledWith('cldex-cli send failed: Agent crashed');
 		stderrSpy.mockRestore();
 		const output = JSON.parse(consoleSpy.mock.calls[0][0]);
 		expect(output.success).toBe(false);
@@ -373,12 +373,12 @@ describe('send command', () => {
 		expect(processExitSpy).toHaveBeenCalledWith(1);
 	});
 
-	it('builds and passes the Maestro system prompt by default', async () => {
+	it('builds and passes the Cldex system prompt by default', async () => {
 		vi.mocked(resolveAgentId).mockReturnValue('agent-abc-123');
 		const agent = mockAgent();
 		vi.mocked(getSessionById).mockReturnValue(agent);
 		vi.mocked(detectAgent).mockResolvedValue({ available: true, path: '/usr/bin/claude' });
-		vi.mocked(prepareMaestroSystemPromptCli).mockResolvedValue('the maestro context');
+		vi.mocked(prepareCldexSystemPromptCli).mockResolvedValue('the cldex context');
 		vi.mocked(spawnAgent).mockResolvedValue({
 			success: true,
 			response: 'ok',
@@ -387,17 +387,17 @@ describe('send command', () => {
 
 		await send('agent-abc', 'hello', {});
 
-		expect(prepareMaestroSystemPromptCli).toHaveBeenCalledWith(agent);
+		expect(prepareCldexSystemPromptCli).toHaveBeenCalledWith(agent);
 		expect(spawnAgent).toHaveBeenCalledWith(
 			'claude-code',
 			'/path/to/project',
 			'hello',
 			undefined,
-			expect.objectContaining({ appendSystemPrompt: 'the maestro context' })
+			expect.objectContaining({ appendSystemPrompt: 'the cldex context' })
 		);
 	});
 
-	it('skips building the Maestro system prompt when --no-system-prompt is set', async () => {
+	it('skips building the Cldex system prompt when --no-system-prompt is set', async () => {
 		vi.mocked(resolveAgentId).mockReturnValue('agent-abc-123');
 		vi.mocked(getSessionById).mockReturnValue(mockAgent());
 		vi.mocked(detectAgent).mockResolvedValue({ available: true, path: '/usr/bin/claude' });
@@ -410,7 +410,7 @@ describe('send command', () => {
 		// Commander negates `--no-system-prompt` to `systemPrompt: false`
 		await send('agent-abc', 'hello', { systemPrompt: false });
 
-		expect(prepareMaestroSystemPromptCli).not.toHaveBeenCalled();
+		expect(prepareCldexSystemPromptCli).not.toHaveBeenCalled();
 		expect(spawnAgent).toHaveBeenCalledWith(
 			'claude-code',
 			'/path/to/project',
@@ -424,7 +424,7 @@ describe('send command', () => {
 		vi.mocked(resolveAgentId).mockReturnValue('agent-abc-123');
 		vi.mocked(getSessionById).mockReturnValue(mockAgent());
 		vi.mocked(detectAgent).mockResolvedValue({ available: true, path: '/usr/bin/claude' });
-		vi.mocked(prepareMaestroSystemPromptCli).mockResolvedValue('still here on resume');
+		vi.mocked(prepareCldexSystemPromptCli).mockResolvedValue('still here on resume');
 		vi.mocked(spawnAgent).mockResolvedValue({
 			success: true,
 			response: 'ok',
@@ -433,7 +433,7 @@ describe('send command', () => {
 
 		await send('agent-abc', 'follow-up', { session: 'session-xyz' });
 
-		expect(prepareMaestroSystemPromptCli).toHaveBeenCalled();
+		expect(prepareCldexSystemPromptCli).toHaveBeenCalled();
 		expect(spawnAgent).toHaveBeenCalledWith(
 			'claude-code',
 			'/path/to/project',
@@ -443,11 +443,11 @@ describe('send command', () => {
 		);
 	});
 
-	it('continues without the system prompt when prepareMaestroSystemPromptCli returns undefined (non-fatal)', async () => {
+	it('continues without the system prompt when prepareCldexSystemPromptCli returns undefined (non-fatal)', async () => {
 		vi.mocked(resolveAgentId).mockReturnValue('agent-abc-123');
 		vi.mocked(getSessionById).mockReturnValue(mockAgent());
 		vi.mocked(detectAgent).mockResolvedValue({ available: true, path: '/usr/bin/claude' });
-		vi.mocked(prepareMaestroSystemPromptCli).mockResolvedValue(undefined);
+		vi.mocked(prepareCldexSystemPromptCli).mockResolvedValue(undefined);
 		vi.mocked(spawnAgent).mockResolvedValue({
 			success: true,
 			response: 'ok',
@@ -456,7 +456,7 @@ describe('send command', () => {
 
 		await send('agent-abc', 'hello', {});
 
-		expect(prepareMaestroSystemPromptCli).toHaveBeenCalled();
+		expect(prepareCldexSystemPromptCli).toHaveBeenCalled();
 		expect(spawnAgent).toHaveBeenCalled();
 		const callArgs = vi.mocked(spawnAgent).mock.calls[0];
 		expect(callArgs[4]?.appendSystemPrompt).toBeUndefined();
@@ -502,7 +502,7 @@ describe('send command', () => {
 			});
 		});
 
-		it('refuses a Maestro tab id and names the dispatch that delivers into it', async () => {
+		it('refuses a Cldex tab id and names the dispatch that delivers into it', async () => {
 			vi.mocked(listDesktopTabs).mockResolvedValue([desktopTab({})]);
 
 			await expect(send('agent-abc', 'hi', { session: 'tab-810d' })).rejects.toThrow(
@@ -548,7 +548,7 @@ describe('send command', () => {
 		});
 
 		it('still catches a tab id from the persisted tabs when the desktop is down', async () => {
-			vi.mocked(listDesktopTabs).mockRejectedValue(new Error('Maestro desktop app is not running'));
+			vi.mocked(listDesktopTabs).mockRejectedValue(new Error('Cldex desktop app is not running'));
 			vi.mocked(readStoredAiTabs).mockReturnValue([{ id: 'tab-810d' }]);
 
 			await expect(send('agent-abc', 'hi', { session: 'tab-810d' })).rejects.toThrow(

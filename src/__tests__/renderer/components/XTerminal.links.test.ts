@@ -39,8 +39,8 @@ describe('TERMINAL_URL_PATTERN', () => {
 	});
 
 	it('detects routing-hinted URLs as one link, hint included', () => {
-		expect(findLinks('open maestro+http://localhost:8000/x or system+https://github.com')).toEqual([
-			'maestro+http://localhost:8000/x',
+		expect(findLinks('open cldex+http://localhost:8000/x or system+https://github.com')).toEqual([
+			'cldex+http://localhost:8000/x',
 			'system+https://github.com',
 		]);
 	});
@@ -68,15 +68,15 @@ describe('activateTerminalLink', () => {
 	});
 
 	it('passes a hinted link to openUrl, which owns the routing decision', () => {
-		activateTerminalLink(click(), 'maestro+http://localhost:8000/x');
-		expect(openUrl).toHaveBeenCalledWith('maestro+http://localhost:8000/x', { ctrlKey: false });
+		activateTerminalLink(click(), 'cldex+http://localhost:8000/x');
+		expect(openUrl).toHaveBeenCalledWith('cldex+http://localhost:8000/x', { ctrlKey: false });
 	});
 
 	it.each([
 		'file:///etc/passwd',
 		'ssh://host',
-		'maestro+file:///tmp/x',
-		'maestro+javascript:void(0)',
+		'cldex+file:///tmp/x',
+		'cldex+javascript:void(0)',
 		'system+ssh://host',
 	])('drops a non-http OSC 8 target: %s', (url) => {
 		activateTerminalLink(click(), url);

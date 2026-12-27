@@ -2,7 +2,7 @@
  * Regression tests for the per-spawn coworking socket override.
  *
  * Contracts under test:
- *  - ProcessManager.spawn() injects MAESTRO_COWORKING_SOCKET_OVERRIDE (the owning
+ *  - ProcessManager.spawn() injects CLDEX_COWORKING_SOCKET_OVERRIDE (the owning
  *    window's bridge socket, from getBridgeSocketPath) into customEnvVars for
  *    non-terminal agent spawns, so the coworking MCP subprocess binds to the
  *    bridge of the window that spawned it.
@@ -25,9 +25,9 @@ import type { ProcessConfig, SpawnResult } from '../../main/process-manager';
 // Asserting the literals (not the source constants) pins the real wire contract
 // between the injector and the script - a rename of the constant's value would
 // silently break that contract and must redden these tests.
-const OVERRIDE_ENV = 'MAESTRO_COWORKING_SOCKET_OVERRIDE';
-const SESSION_ID_ENV = 'MAESTRO_COWORKING_SESSION_ID';
-const CONFIG_ENV = 'MAESTRO_COWORKING_SOCKET';
+const OVERRIDE_ENV = 'CLDEX_COWORKING_SOCKET_OVERRIDE';
+const SESSION_ID_ENV = 'CLDEX_COWORKING_SESSION_ID';
+const CONFIG_ENV = 'CLDEX_COWORKING_SOCKET';
 
 const SENTINEL_SOCKET = '\\\\.\\pipe\\test-sock';
 const SPAWN_RESULT: SpawnResult = { pid: 4242, success: true };
@@ -161,7 +161,7 @@ describe('ProcessManager per-spawn coworking socket override', () => {
 
 	it('does not inject coworking env on the OpenCode SDK-serve path when the server gate is on', () => {
 		// An OpenCode prompt turn routes to the shared `opencode serve` spawner.
-		// Coworking env MUST NOT be injected there: MAESTRO_COWORKING_SESSION_ID is
+		// Coworking env MUST NOT be injected there: CLDEX_COWORKING_SESSION_ID is
 		// per-session and would fingerprint into a separate server per session
 		// (OpencodeServerManager.buildServerKey), fragmenting the shared server. The
 		// serve decision runs on the raw config, before injection.
@@ -241,7 +241,7 @@ describe('getCoworkingServerScript socket precedence', () => {
 		// Content guard on the codegen artifact: the override MUST be the left
 		// operand of `||` so it is preferred over the shared config socket.
 		expect(getCoworkingServerScript()).toContain(
-			'process.env.MAESTRO_COWORKING_SOCKET_OVERRIDE || process.env.MAESTRO_COWORKING_SOCKET'
+			'process.env.CLDEX_COWORKING_SOCKET_OVERRIDE || process.env.CLDEX_COWORKING_SOCKET'
 		);
 	});
 });

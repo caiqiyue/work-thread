@@ -1,5 +1,5 @@
 /**
- * Renderer entry points for Prompt Links (`maestro://run/<token>`).
+ * Renderer entry points for Prompt Links (`cldex://run/<token>`).
  *
  * The hotkey, the command palette, the hamburger menu and an AI tab's menu all
  * open the one Prompt Links window through `openPromptLinks`, so they agree on
@@ -41,7 +41,7 @@ export function openPromptLinks(data: PromptLinksModalData = {}): void {
 }
 
 /**
- * A `maestro://run` link clicked INSIDE Maestro (agent output, a markdown
+ * A `cldex://run` link clicked INSIDE Cldex (agent output, a markdown
  * preview) does not run. Links fire from outside the app, through the OS, where
  * the click is the user's; in a transcript the link may have been written by
  * the very agent it would prompt. Say so rather than doing nothing silently.
@@ -49,8 +49,8 @@ export function openPromptLinks(data: PromptLinksModalData = {}): void {
 export function explainInAppPromptLinkClick(): void {
 	notifyToast({
 		color: 'yellow',
-		title: 'Prompt links run from outside Maestro',
+		title: 'Prompt links run from outside Cldex',
 		message:
-			'Open this link from a calendar, a browser, a note, or `open` in a terminal. Clicking it inside Maestro does nothing, so a link in an agent reply cannot run by accident.',
+			'Open this link from a calendar, a browser, a note, or `open` in a terminal. Clicking it inside Cldex does nothing, so a link in an agent reply cannot run by accident.',
 	});
 }

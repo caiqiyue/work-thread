@@ -1,17 +1,17 @@
 # CLAUDE-CUE.md
 
-Architectural reference for **Maestro Cue** - the event-driven automation engine in `src/main/cue/`. For module-level reference (every file's purpose, IPC channels, renderer components, YAML examples), see [docs/agent-guides/CUE-PIPELINE.md](docs/agent-guides/CUE-PIPELINE.md). For per-event template variables and YAML schema in user-facing docs, see [src/prompts/\_maestro-cue.md](src/prompts/_maestro-cue.md). This doc is the **why** and the **gotchas** - read it before changing anything in `src/main/cue/`.
+Architectural reference for **Cldex Cue** - the event-driven automation engine in `src/main/cue/`. For module-level reference (every file's purpose, IPC channels, renderer components, YAML examples), see [docs/agent-guides/CUE-PIPELINE.md](docs/agent-guides/CUE-PIPELINE.md). For per-event template variables and YAML schema in user-facing docs, see [src/prompts/\_cldex-cue.md](src/prompts/_cldex-cue.md). This doc is the **why** and the **gotchas** - read it before changing anything in `src/main/cue/`.
 
 ## 30-second mental model
 
-Each agent has a project root. Cue looks for `.maestro/cue.yaml` (preferred) or `maestro-cue.yaml` (legacy) under that root and parses it into a list of **subscriptions**. A subscription is a `(event_type, filter, prompt, agent)` tuple - "when X happens, run Y on agent Z." Trigger sources (file watcher, GitHub poller, scheduled clock, heartbeat, task scanner) detect matching events and call the dispatch service, which spawns a background agent process via the same path Auto Run uses. Completions are recorded to SQLite and can chain into other subscriptions (`agent.completed` event). Fan-out runs the same prompt across multiple agents in parallel; fan-in waits for several upstream agents to finish before firing one downstream. Everything is gated by per-session concurrency (`max_concurrent`, default 1) and a persisted queue that survives crashes.
+Each agent has a project root. Cue looks for `.cldex/cue.yaml` (preferred) or `cldex-cue.yaml` (legacy) under that root and parses it into a list of **subscriptions**. A subscription is a `(event_type, filter, prompt, agent)` tuple - "when X happens, run Y on agent Z." Trigger sources (file watcher, GitHub poller, scheduled clock, heartbeat, task scanner) detect matching events and call the dispatch service, which spawns a background agent process via the same path Auto Run uses. Completions are recorded to SQLite and can chain into other subscriptions (`agent.completed` event). Fan-out runs the same prompt across multiple agents in parallel; fan-in waits for several upstream agents to finish before firing one downstream. Everything is gated by per-session concurrency (`max_concurrent`, default 1) and a persisted queue that survives crashes.
 
 ## Architecture
 
 ```
                        ┌─────────────────────────────────────────────────┐
   YAML config  ───►    │ CueSessionRuntimeService                        │
-  (.maestro/cue.yaml)  │  • initSession / refreshSession / removeSession │
+  (.cldex/cue.yaml)  │  • initSession / refreshSession / removeSession │
                        │  • per-agent-cwd config (no ancestor walk)       │
                        │  • ownership conflict resolution                │
                        │  • registers trigger sources per subscription   │
@@ -72,7 +72,7 @@ A `github.pull_request` event for a chained subscription, traced from trigger to
 
 `start(reason)` runs in this order - order matters:
 
-0. `engineLease.acquire()` (when the `engineLease` dep is wired, which `index.ts` always does) - takes `<userData>/cue-engine.lock` so only ONE process runs Cue per data directory. Returns early with a warning if another live Maestro holds it. See [Cross-process engine lease](#cross-process-engine-lease).
+0. `engineLease.acquire()` (when the `engineLease` dep is wired, which `index.ts` always does) - takes `<userData>/cue-engine.lock` so only ONE process runs Cue per data directory. Returns early with a warning if another live Cldex holds it. See [Cross-process engine lease](#cross-process-engine-lease).
 1. `recoveryService.init()` - opens the SQLite DB and starts the prune of `cue_events` days older than the user's `cueHistoryRetentionDays` setting (the rollup into `cue_daily_stats` / `cue_daily_profiles` finishes in the background, see `pruneCueEvents()`; read fresh on every init; default 14 days, options 7/14/30/60/90/365 in `src/shared/cue/retention.ts`; `EVENT_PRUNE_AGE_MS` in `cue-recovery-service.ts` is only the fallback when the setting is unusable). Returns early if init fails.
 2. `hydrateActivityLogFromDb()` - rehydrates the in-memory activity log from `cue_events` so the Cue Modal shows recent runs after a restart. Must run after the DB is open and before live runs push to the log.
 3. Set `enabled = true`, reset metrics so uptime reflects this start.
@@ -103,7 +103,7 @@ A `github.pull_request` event for a chained subscription, traced from trigger to
 
 `initSession` (`cue-session-runtime-service.ts`) is the choke point:
 
-- **YAML discovery.** Calls `loadCueConfigDetailed(projectRoot)` and uses ONLY the file at `<projectRoot>/.maestro/cue.yaml`. There is no parent-directory walk and no ancestor fallback - each session reads its own cue.yaml and nothing else. Cross-agent pipelines are stitched at runtime via `agent_id` references in `source_session_ids` / `fan_out_ids`, not via parent-directory inheritance. The matching writer side is `pipelinesToYamlByOwnerCwd` (`pipelineToYaml.ts`), which emits one yaml per participating agent's cwd.
+- **YAML discovery.** Calls `loadCueConfigDetailed(projectRoot)` and uses ONLY the file at `<projectRoot>/.cldex/cue.yaml`. There is no parent-directory walk and no ancestor fallback - each session reads its own cue.yaml and nothing else. Cross-agent pipelines are stitched at runtime via `agent_id` references in `source_session_ids` / `fan_out_ids`, not via parent-directory inheritance. The matching writer side is `pipelinesToYamlByOwnerCwd` (`pipelineToYaml.ts`), which emits one yaml per participating agent's cwd.
 - **Ownership.** When two sessions resolve to the same effective `cue.yaml` (shared `projectRoot`), `computeOwnershipWarning` (`cue-session-state.ts`) tags the non-owner. Subscriptions without an explicit `agent_id` are **suppressed** for the non-owner - both at trigger-source registration AND in `notifyAgentCompleted` (`cue-completion-service.ts:110, 143`). Without this gate, the same chain would dispatch twice. Tie-breaker is configurable via `settings.owner_agent_id` (UUID or display name) - falls back to first-by-session-list when unset. The Cue dashboard hides ownership-flagged sessions by default (toggle in the header reveals them) so cross-agent shared-cwd noise doesn't crowd the table.
 - **Teardown.** `removeSession` stops trigger sources and unregisters from the registry. Queued events are kept unless `clearQueue(sessionId)` is called explicitly. `refreshSession` stops/re-initializes trigger state (used on YAML save and on agent rename), while retaining its config watcher through reloads and transient read failures. Watchers are owned by the runtime service independently of the session registry; removal/engine shutdown closes them.
 
@@ -114,20 +114,20 @@ Subscriptions live in `CueSubscription` (`src/shared/cue/contracts.ts`). Require
 Three facts that aren't obvious:
 
 - **`prompt_file` is resolved at config load time, not run time.** `materializeCueConfig` reads the file and replaces it with inline `prompt`. A missing `prompt_file` is a **warning, not an error** - the subscription is kept with `prompt = ''` and fails loudly only when it tries to run (`cue-executor.ts` ⇒ `failedResult('...has no prompt content')`). This is the most common "my sub silently doesn't work" cause.
-- **`tier` / `model` / `effort` ride the run, not the subscription lookup.** The dispatcher lifts them with `cueTurnSettingsOf(sub)` and threads them through `executeRun` -> `CueRunManager.execute` -> the persisted queue row (`turn_settings_json`) -> `onCueRun`, where `src/main/index.ts` resolves them against the TARGET agent's provider with `resolveCueTurnSettings` (`src/shared/cue/turn-settings.ts`, built on Auto Run's `resolveTurnSettings`). Resolution happens at spawn because a fan-out sub's targets can be different providers. The `:output` phase reuses them. The Pipeline Graph keeps them on `AgentNodeData`; fan-out targets that disagree are emitted per-branch, since one `fan_out` sub carries one setting. To change them on an existing subscription, call `setSubscriptionTurnSettings()` (`cue-subscription-edit.ts`), which `maestro-cli cue model` and the Scheduled Tasks form share.
+- **`tier` / `model` / `effort` ride the run, not the subscription lookup.** The dispatcher lifts them with `cueTurnSettingsOf(sub)` and threads them through `executeRun` -> `CueRunManager.execute` -> the persisted queue row (`turn_settings_json`) -> `onCueRun`, where `src/main/index.ts` resolves them against the TARGET agent's provider with `resolveCueTurnSettings` (`src/shared/cue/turn-settings.ts`, built on Auto Run's `resolveTurnSettings`). Resolution happens at spawn because a fan-out sub's targets can be different providers. The `:output` phase reuses them. The Pipeline Graph keeps them on `AgentNodeData`; fan-out targets that disagree are emitted per-branch, since one `fan_out` sub carries one setting. To change them on an existing subscription, call `setSubscriptionTurnSettings()` (`cue-subscription-edit.ts`), which `cldex-cli cue model` and the Scheduled Tasks form share.
 - **`pipeline_name` and visual node keys (`target_node_key`, `fan_out_node_keys`) are renderer concerns** that the engine ignores - but the normalizer must allowlist them or the editor's visual round-trip breaks (multiple separate canvas nodes silently collapse into one). See `cue-config-normalizer.ts:normalizeSubscription`.
 
 ## Scheduled Tasks (`cue-scheduled-tasks.ts`)
 
 The three clock events - `time.once`, `time.scheduled`, `time.heartbeat` - are exposed to users as one concept, **Scheduled Tasks**. Two surfaces edit them and both go through `src/main/cue/cue-scheduled-tasks.ts`:
 
-- `maestro-cli cue schedule` (create / `--list` / `--reschedule` / `--pause` / `--resume` / `--cancel`), which works with the desktop app closed.
+- `cldex-cli cue schedule` (create / `--list` / `--reschedule` / `--pause` / `--resume` / `--cancel`), which works with the desktop app closed.
 - The Cue modal's **Scheduled Tasks** tab, over `cue:listScheduledTasks` / `createScheduledTask` / `updateScheduledTask` / `cancelScheduledTask`.
 
 Rules worth knowing before editing it:
 
 - **Wire shapes live in `src/shared/cue/scheduled-tasks.ts`** so the renderer can type against them without importing `main/`. Pure helpers (duration/time parsing, label truncation, schedule description) live there too and are shared with the CLI.
-- **Writes never trigger a reload.** They land in `.maestro/cue.yaml` atomically and the engine's YAML watcher picks them up. Forcing a refresh races the watcher.
+- **Writes never trigger a reload.** They land in `.cldex/cue.yaml` atomically and the engine's YAML watcher picks them up. Forcing a refresh races the watcher.
 - **YAML watch health has a fallback.** `watchCueConfigFile` compares YAML bytes at Chokidar `ready` and every 30 seconds against the exact bytes consumed by the runtime loader. A late native notification for already-loaded YAML does not reload it again. This closes the `ignoreInitial` registration race and recovers lost filesystem notifications without relying on mtime/size. Missed config changes, watcher/read/reload errors, and delayed heartbeat intervals emit `triggerHealthWarning` through the existing sticky Cue toast bridge even with the Cue modal closed. Sticky notices are limited to one per agent per five minutes; all warnings remain in the activity/log stream. Failed reloads retain their watcher and retry. Reconciliation uses the ordinary reload path; enabled heartbeats retain their existing immediate-on-start semantics, so completion relays still need a task-specific receipt/attempt gate. Paused subscriptions never register timers. Interval `next_fire_at` in the disk-only CLI projection remains `null`.
 - **`updateScheduledTask` refuses cross-kind timing patches.** Setting `fire_at` on a `time.scheduled` sub would leave both a `fire_at` and `schedule_times` in the file, which the validator rejects; changing HOW a task repeats means cancel + recreate, which is what the UI offers.
 - **Next-fire projection is one-way.** `time.once` reads `fire_at`; `time.scheduled` calls `calculateNextScheduledTime` (the same helper the trigger source uses); `time.heartbeat` returns `null`, because an interval's phase lives in engine run state, not YAML. Don't fake a projection for it.
@@ -208,7 +208,7 @@ Every source implements the interface in `triggers/cue-trigger-source.ts`. They 
 | `task.pending`                       | `cue-task-scanner-trigger-source.ts`   | 1m default                                               | **yes** (content hash) | no                                                              |
 | `presence.return` / `presence.leave` | `cue-presence-trigger-source.ts`       | OS lock/sleep events + idle poll (15s present / 2s away) | n/a                    | no (a leave whose timer slept through its threshold is dropped) |
 | `webhook.received`                   | `cue-webhook-trigger-source.ts`        | inbound HTTP                                             | n/a                    | no                                                              |
-| `cli.trigger`                        | (not a source; `maestro-cli` fires it) | on command                                               | n/a                    | no                                                              |
+| `cli.trigger`                        | (not a source; `cldex-cli` fires it)   | on command                                               | n/a                    | no                                                              |
 
 "Seeds on first run" means the source records existing items as already-seen on its first poll so users don't get a flood when adding a new subscription.
 
@@ -260,7 +260,7 @@ Single SQLite database, WAL mode. Tables:
 - **`cue-process-lifecycle.ts`** owns the actual `spawn()` with `stdio: ['ignore', 'pipe', 'pipe']`, output capture, and shutdown. **SIGTERM → 5s grace → SIGKILL** (`SIGKILL_DELAY_MS`, defined once there). The shell and CLI executors call the shared `killCueProcess()` rather than carrying their own copy.
 - **`cue-env-sanitizer.ts`** drops env vars whose name doesn't match `[a-zA-Z_][a-zA-Z0-9_]*` OR whose uppercase form is in a blocklist (`PATH, HOME, USER, SHELL, LD_PRELOAD, LD_LIBRARY_PATH, DYLD_INSERT_LIBRARIES, NODE_OPTIONS`). Case-insensitive - Windows `Path` is the same as `PATH`.
 - **`cue-output-filter.ts`** truncates per-source chain output to `SOURCE_OUTPUT_MAX_CHARS` (5000) and applies the optional `include_output_from` / `forward_output_from` filters before injecting into downstream prompts.
-- **Shell executor** uses local `bash -c <cmd>` (or remote-shell wrapping under SSH); CLI executor invokes `maestro-cli dispatch <target> <message>` with the timeout clamped to `CLI_SEND_TIMEOUT_MS` (30s).
+- **Shell executor** uses local `bash -c <cmd>` (or remote-shell wrapping under SSH); CLI executor invokes `cldex-cli dispatch <target> <message>` with the timeout clamped to `CLI_SEND_TIMEOUT_MS` (30s).
 - **Notify executor** (`cue-notify-executor.ts`) handles `action: notify`: no process is spawned; the toast rides `remote:notifyToast` through `cue-notify-bridge.ts` to the renderer's `notifyToast()`.
 
 ## Auth expiry detection (`cue-auth-detector.ts`)
@@ -275,7 +275,7 @@ Because Cue spawns its own agents (above) instead of going through the ProcessMa
 
 ## Telemetry
 
-Telemetry submission to `runmaestro.ai/api/v1/cue/stats` is **gated on both Encore flags** (`encoreFeatures.maestroCue` AND `encoreFeatures.usageStats`) - same predicate as `cue-stats.ts:isCueStatsEnabled`. Older app versions don't have the code path, so back-compat is automatic.
+Telemetry submission to `cldex.invalid/api/v1/cue/stats` is **gated on both Encore flags** (`encoreFeatures.cldexCue` AND `encoreFeatures.usageStats`) - same predicate as `cue-stats.ts:isCueStatsEnabled`. Older app versions don't have the code path, so back-compat is automatic.
 
 **Two events** cover all server-side rollups:
 
@@ -296,7 +296,7 @@ There is **no timer-based flush** - burning battery on idle installs is not the 
 
 **Kill-switches** (both honored):
 
-- `MAESTRO_DISABLE_CUE_TELEMETRY=1` env var → hard local disable.
+- `CLDEX_DISABLE_CUE_TELEMETRY=1` env var → hard local disable.
 - `X-Cue-Telemetry-Backoff: <seconds>` response header → server-side throttle. Honored until the deadline expires; subsequent flushes return `{ ok: false, reason: 'backoff' }`.
 
 **Limits**: 500 events / 256 KB per request. Server returns `202` + `{dropped: N}` on overflow; client also pre-checks payload size and drops half the batch (oldest first) on local overflow rather than retrying forever.
@@ -332,7 +332,7 @@ Hot-path callers (`recordTriggerFired`, `recordRunCompleted`) MUST be non-throwi
 | Change a runtime constant     | Grep before you change: most are defined once (`SIGKILL_DELAY_MS` lives only in `cue-process-lifecycle.ts`), but check for a second copy anyway.                                                                                                                                                                                                                                                                                                  |
 | Add a new run-level field     | `CueRunResult` (`src/shared/cue/contracts.ts`), populate in all four executors (`cue-executor.ts`, `cue-shell-executor.ts`, `cue-cli-executor.ts`, `cue-notify-executor.ts`), thread through the result init in `doExecuteCueRun` (`cue-run-manager.ts`), persist via `completionInfoFromResult` -> `updateCueEventStatus`, and surface in `cueEventToHistoryEntry` / `buildCueRunSummary`. The `pipelineName` plumbing is the canonical example. |
 | Change history summary format | `src/shared/cue/cue-summary.ts` (shared with Cue Modal Activity Log).                                                                                                                                                                                                                                                                                                                                                                             |
-| Add a template variable       | `src/shared/templateVariables.ts` (renderer + main shared), `src/main/cue/cue-template-context-builder.ts` (per-event extraction), document in `src/prompts/_maestro-cue.md`.                                                                                                                                                                                                                                                                     |
+| Add a template variable       | `src/shared/templateVariables.ts` (renderer + main shared), `src/main/cue/cue-template-context-builder.ts` (per-event extraction), document in `src/prompts/_cldex-cue.md`.                                                                                                                                                                                                                                                                       |
 | Add a new IPC handler         | `src/main/ipc/handlers/cue.ts`, expose in `src/main/preload/cue.ts`, type in `src/renderer/global.d.ts`, hook in `src/renderer/hooks/useCue.ts`.                                                                                                                                                                                                                                                                                                  |
 
 ## Other subsystems (one line each)
@@ -343,7 +343,7 @@ Hot-path callers (`recordTriggerFired`, `recordRunCompleted`) MUST be non-throwi
 - `cue-failure-streak.ts` - consecutive failed runs per (agent, subscription), fed from `onRunCompleted` and re-seeded from the hydrated activity log on start; emits `subscriptionFailing` (at `settings.failure_alert_threshold`, default 3, and once more at 10x) and `subscriptionRecovered`, which `src/main/index.ts` toasts. Surfaces as `CueSessionStatus.failingSubscriptions` and `cue list --json` `health` / `failureStreak`. Rules live in `src/shared/cue/failure-streak.ts`.
 - `cue-self-destruct.ts` - removes a finished `time.once` subscription from `cue.yaml` (`removeSubscriptionFromYaml`, called from `onRunCompleted`).
 - `stats/cue-stats-query.ts`, `stats/cue-token-accessor.ts` - dashboard stats, agent-agnostic token attribution, and the History read path (`getCueHistoryEntries`).
-- `backup/cue-backup-manager.ts` - zip snapshots and restore of every workspace's `cue.yaml` plus `.maestro/prompts/*.md`.
+- `backup/cue-backup-manager.ts` - zip snapshots and restore of every workspace's `cue.yaml` plus `.cldex/prompts/*.md`.
 - `cue-pipeline-rename.ts` - renames a pipeline across every participating `cue.yaml`.
 - `cue-cleanup-service.ts` - heartbeat-driven sweep of stale fan-in trackers and `time.scheduled` dedup keys.
 - `cue-active-state.ts` - pauses scanners while the renderer is hidden (`cue:setActive` IPC).

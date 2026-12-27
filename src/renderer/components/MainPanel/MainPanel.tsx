@@ -88,7 +88,7 @@ function EmptyMainPanel({ theme }: { theme: Theme }) {
 export const MainPanel = React.memo(
 	forwardRef<MainPanelHandle, MainPanelProps>(function MainPanel(props, ref) {
 		// PERF: Self-source the full active Session so streaming log/token updates
-		// re-render MainPanel without requiring MaestroConsoleInner to re-render.
+		// re-render MainPanel without requiring CldexConsoleInner to re-render.
 		const activeSession = useSessionStore(selectActiveSession);
 
 		const {
@@ -222,7 +222,7 @@ export const MainPanel = React.memo(
 		// after the flag is switched off (so re-enabling restores the same chat) and
 		// `filterSessionsVisibleInSidebar` drops it from the Left Bar and its keyboard
 		// orders - but any path that still reaches it (the command palette's agent
-		// switcher, a toast jump, `maestro-cli focus-agent`) would otherwise paint the
+		// switcher, a toast jump, `cldex-cli focus-agent`) would otherwise paint the
 		// Pianola Dashboard over the main panel for a feature the user has switched
 		// off, with no Left Bar row to click back from. Gated here it falls through to
 		// the ordinary claude-code agent render.
@@ -347,7 +347,7 @@ export const MainPanel = React.memo(
 
 		// PERF: Tab strip / file-nav paint derived here from the full session this
 		// panel already subscribes to - not from App chrome equality (which would
-		// wake MaestroConsoleInner on every busy/tab-state flip).
+		// wake CldexConsoleInner on every busy/tab-state flip).
 		const {
 			activeTab: derivedActiveTab,
 			unifiedTabs,

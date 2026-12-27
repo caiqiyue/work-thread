@@ -1,12 +1,12 @@
 /**
  * @file browser-pick.test.ts
- * @description Tests for `maestro-cli browser-pick` (Design Mode by selector).
+ * @description Tests for `cldex-cli browser-pick` (Design Mode by selector).
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 	resolveSessionId: vi.fn(() => 'active-session'),
 }));
 
@@ -16,7 +16,7 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { browserPick } from '../../../cli/commands/open-browser';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { readActiveAgentId } from '../../../cli/services/storage';
 
 type SentMessage = Record<string, unknown>;
@@ -24,7 +24,7 @@ type SentMessage = Record<string, unknown>;
 /** Stub the desktop: record what the CLI sent and answer with `reply`. */
 function stubDesktop(reply: Record<string, unknown>) {
 	const sent: Array<{ message: SentMessage; responseType: string; timeoutMs?: number }> = [];
-	vi.mocked(withMaestroClient).mockImplementation(async (fn) => {
+	vi.mocked(withCldexClient).mockImplementation(async (fn) => {
 		const client = {
 			sendCommand: vi.fn(async (message: SentMessage, responseType: string, timeoutMs?: number) => {
 				sent.push({ message, responseType, timeoutMs });
@@ -266,7 +266,7 @@ describe('browser-pick command', () => {
 		await browserPick('tab-uuid', { selector: '  ' });
 		await browserPick('tab-uuid', {});
 
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 		expect(errorSpy.mock.calls.map((call) => call[0])).toEqual([
 			'Error: --selector or --rect is required',
 			'Error: --selector or --rect is required',
@@ -405,7 +405,7 @@ describe('browser-pick command', () => {
 					`Error: --rect must be x,y,width,height in CSS px, with width and height at least 1 (got "${rect}")`
 				);
 			}
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 			expect(exitSpy).toHaveBeenCalledWith(1);
 		});
 
@@ -415,7 +415,7 @@ describe('browser-pick command', () => {
 			await browserPick('tab-uuid', { selector: 'h1', rect: '0,0,10,10', json: true });
 			await browserPick('tab-uuid', { selector: '', rect: '0,0,10,10', json: true });
 
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 			expect(logSpy.mock.calls.map((call) => JSON.parse(String(call[0])))).toEqual([
 				{ success: false, error: 'Pass --selector or --rect, not both' },
 				{ success: false, error: 'Pass --selector or --rect, not both' },

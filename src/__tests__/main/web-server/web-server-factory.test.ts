@@ -96,7 +96,7 @@ vi.mock('../../../main/web-server/WebServer', () => {
 			setDeletePlaybookCallback = vi.fn();
 			setGetSettingsCallback = vi.fn();
 			setSetSettingCallback = vi.fn();
-			// Added with `maestro-cli open`: the factory wires this on every build,
+			// Added with `cldex-cli open`: the factory wires this on every build,
 			// so omitting it makes every test in this file throw.
 			setOpenModalCallback = vi.fn();
 			setNotificationInboxCallback = vi.fn();
@@ -981,7 +981,7 @@ describe('web-server/web-server-factory', () => {
 	});
 
 	// PR2 of the CLI surface refactor: read-only conversation-state inspection
-	// surfaced via `maestro-cli session show <tabId>`. The callback wired here
+	// surfaced via `cldex-cli session show <tabId>`. The callback wired here
 	// is the desktop-side half of the contract; the CLI half is tested in
 	// `src/__tests__/cli/commands/session.test.ts`.
 	describe('getSessionHistoryCallback behavior', () => {
@@ -1705,7 +1705,7 @@ describe('web-server/web-server-factory', () => {
 		it('registers getCueStatus callback returning engine status and leaseBlockedReason', async () => {
 			const getCueStatus = vi.fn().mockReturnValue({
 				enabled: false,
-				leaseBlockedReason: 'Cue engine lease is held by another Maestro process (pid 42)',
+				leaseBlockedReason: 'Cue engine lease is held by another Cldex process (pid 42)',
 			});
 
 			const createWebServer = createWebServerFactory({ ...deps, getCueStatus });
@@ -1715,7 +1715,7 @@ describe('web-server/web-server-factory', () => {
 			const callback = server.setGetCueStatusCallback.mock.calls[0][0];
 			await expect(callback()).resolves.toEqual({
 				enabled: false,
-				leaseBlockedReason: 'Cue engine lease is held by another Maestro process (pid 42)',
+				leaseBlockedReason: 'Cue engine lease is held by another Cldex process (pid 42)',
 			});
 			expect(getCueStatus).toHaveBeenCalledTimes(1);
 		});
@@ -1731,7 +1731,7 @@ describe('web-server/web-server-factory', () => {
 			});
 		});
 
-		// response, but no renderer handler existed. Every `maestro-cli cue
+		// response, but no renderer handler existed. Every `cldex-cli cue
 		// list` call timed out. Now it must call the injected graph-data
 		// dependency directly and flatten the result.
 		it('flattens engine graph data into CueSubscriptionInfo[] without any IPC bounce', async () => {
@@ -1873,7 +1873,7 @@ describe('web-server/web-server-factory', () => {
 		});
 
 		it('renders schedule_days alongside schedule_times in the CLI schedule string', async () => {
-			// Greptile #982 + Pedram: previously `schedule_days` was silently
+			// Greptile #982 + Developer: previously `schedule_days` was silently
 			// dropped from the flattened output, so day-pinned schedules
 			// looked indistinguishable from every-day schedules in `cue list`.
 			const getCueGraphData = vi.fn().mockReturnValue([
@@ -2145,7 +2145,7 @@ describe('web-server/web-server-factory', () => {
 	});
 
 	describe('Cue fleet callback', () => {
-		// `maestro-cli cue fleet` reads the engine directly through this dep; the
+		// `cldex-cli cue fleet` reads the engine directly through this dep; the
 		// WebSocket handler turns a null answer into "engine is not running".
 		it('answers with the engine summary for the request it is given', async () => {
 			const response = { summary: { pipelineCount: 2 }, hourRuns: [] };
@@ -2754,7 +2754,7 @@ describe('web-server/web-server-factory', () => {
 
 			await expect(callback({ action: 'list', sessionId: 'session-1' })).resolves.toEqual({
 				success: false,
-				error: 'Maestro window is not available',
+				error: 'Cldex window is not available',
 			});
 		});
 	});
@@ -2782,7 +2782,7 @@ describe('web-server/web-server-factory', () => {
 
 			await expect(callback({ action: 'list', sessionId: 'session-1' })).resolves.toEqual({
 				success: false,
-				error: 'Maestro window is not available',
+				error: 'Cldex window is not available',
 			});
 		});
 	});
@@ -2826,7 +2826,7 @@ describe('web-server/web-server-factory', () => {
 
 			await expect(callback({ action: 'list', sessionId: 'session-1' })).resolves.toEqual({
 				success: false,
-				error: 'Maestro window is not available',
+				error: 'Cldex window is not available',
 			});
 		});
 	});

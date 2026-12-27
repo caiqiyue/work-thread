@@ -23,7 +23,7 @@ import { captureException } from '../../utils/sentry';
 import { isWebDesktop } from '../../utils/runtimeContext';
 
 function notifyMain(active: boolean): void {
-	const cue = window.maestro?.cue;
+	const cue = window.cldex?.cue;
 	if (!cue || typeof cue.setActive !== 'function') return;
 	cue.setActive(active).catch((err: unknown) => {
 		logger.debug('[Cue] setActive IPC failed', undefined, err);

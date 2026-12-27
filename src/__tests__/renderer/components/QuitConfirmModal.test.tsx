@@ -350,7 +350,7 @@ describe('QuitConfirmModal', () => {
 				/>
 			);
 
-			expect(screen.getByText('Quit Maestro?')).toBeInTheDocument();
+			expect(screen.getByText('Quit cldex?')).toBeInTheDocument();
 		});
 	});
 
@@ -444,7 +444,7 @@ describe('QuitConfirmModal', () => {
 		});
 	});
 
-	describe('Maestro Cue and group chats', () => {
+	describe('Cldex Cue and group chats', () => {
 		it('shows Cue runs in the background operations section', () => {
 			renderWithLayerStack(
 				<QuitConfirmModal
@@ -459,8 +459,8 @@ describe('QuitConfirmModal', () => {
 			);
 
 			expect(screen.getByText('Background Operations')).toBeInTheDocument();
-			expect(screen.getByText('Maestro Cue: 2')).toBeInTheDocument();
-			expect(screen.getByText(/2 Maestro Cue operations are running/)).toBeInTheDocument();
+			expect(screen.getByText('Cldex Cue: 2')).toBeInTheDocument();
+			expect(screen.getByText(/2 Cldex Cue operations are running/)).toBeInTheDocument();
 		});
 
 		it('shows active group chats in the background operations section', () => {

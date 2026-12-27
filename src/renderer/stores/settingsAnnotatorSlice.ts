@@ -57,57 +57,57 @@ export const createAnnotatorSlice: StateCreator<SettingsStore, [], [], Annotator
 
 	setAnnotatorPenColor: (value) => {
 		set({ annotatorPenColor: value });
-		window.maestro.settings.set('annotatorPenColor', value);
+		window.cldex.settings.set('annotatorPenColor', value);
 	},
 
 	setAnnotatorPenSize: (value) => {
 		set({ annotatorPenSize: value });
-		window.maestro.settings.set('annotatorPenSize', value);
+		window.cldex.settings.set('annotatorPenSize', value);
 	},
 
 	setAnnotatorThinning: (value) => {
 		set({ annotatorThinning: value });
-		window.maestro.settings.set('annotatorThinning', value);
+		window.cldex.settings.set('annotatorThinning', value);
 	},
 
 	setAnnotatorSmoothing: (value) => {
 		set({ annotatorSmoothing: value });
-		window.maestro.settings.set('annotatorSmoothing', value);
+		window.cldex.settings.set('annotatorSmoothing', value);
 	},
 
 	setAnnotatorStreamline: (value) => {
 		set({ annotatorStreamline: value });
-		window.maestro.settings.set('annotatorStreamline', value);
+		window.cldex.settings.set('annotatorStreamline', value);
 	},
 
 	setAnnotatorTaperStart: (value) => {
 		set({ annotatorTaperStart: value });
-		window.maestro.settings.set('annotatorTaperStart', value);
+		window.cldex.settings.set('annotatorTaperStart', value);
 	},
 
 	setAnnotatorTaperEnd: (value) => {
 		set({ annotatorTaperEnd: value });
-		window.maestro.settings.set('annotatorTaperEnd', value);
+		window.cldex.settings.set('annotatorTaperEnd', value);
 	},
 
 	setAnnotatorTextColor: (value) => {
 		set({ annotatorTextColor: value });
-		window.maestro.settings.set('annotatorTextColor', value);
+		window.cldex.settings.set('annotatorTextColor', value);
 	},
 
 	setAnnotatorTextSize: (value) => {
 		set({ annotatorTextSize: value });
-		window.maestro.settings.set('annotatorTextSize', value);
+		window.cldex.settings.set('annotatorTextSize', value);
 	},
 
 	setAnnotatorTextFont: (value) => {
 		set({ annotatorTextFont: value });
-		window.maestro.settings.set('annotatorTextFont', value);
+		window.cldex.settings.set('annotatorTextFont', value);
 	},
 
 	setAnnotatorTextBgColor: (value) => {
 		set({ annotatorTextBgColor: value });
-		window.maestro.settings.set('annotatorTextBgColor', value);
+		window.cldex.settings.set('annotatorTextBgColor', value);
 	},
 });
 

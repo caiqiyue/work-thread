@@ -202,7 +202,7 @@ export function GroupChatRightPanel({
 	const handleContextReset = useCallback(
 		async (participantName: string) => {
 			try {
-				await window.maestro.groupChat.resetParticipantContext(groupChatId, participantName);
+				await window.cldex.groupChat.resetParticipantContext(groupChatId, participantName);
 			} catch (error) {
 				logger.error(`Failed to reset context for ${participantName}:`, undefined, error);
 			}
@@ -213,7 +213,7 @@ export function GroupChatRightPanel({
 	// Handle removing a participant from the group chat
 	const handleRemoveParticipant = useCallback(
 		async (participantName: string): Promise<boolean> => {
-			const updatedChat = await window.maestro.groupChat.removeParticipant(
+			const updatedChat = await window.cldex.groupChat.removeParticipant(
 				groupChatId,
 				participantName
 			);

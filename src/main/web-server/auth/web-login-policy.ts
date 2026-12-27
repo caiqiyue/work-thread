@@ -48,7 +48,7 @@ export function readSessionCookie(request: Pick<FastifyRequest, 'headers'>): str
 }
 
 /**
- * `maestro-cli` is admitted by the per-boot secret it reads from
+ * `cldex-cli` is admitted by the per-boot secret it reads from
  * `cli-server.json` and presents as a header, never by its peer address: the
  * Cloudflare tunnel and any local reverse proxy hand every remote request to
  * this server over a loopback connection, so "is it 127.0.0.1?" would admit
@@ -65,7 +65,7 @@ export interface WebRequestAuth {
 	user: WebActingUser | undefined;
 	/** The session cookie value `user` was resolved from; what revocation is keyed on. */
 	sessionId: string | undefined;
-	/** `maestro-cli` presenting this boot's secret. Never gated, never signed in. */
+	/** `cldex-cli` presenting this boot's secret. Never gated, never signed in. */
 	cli: boolean;
 }
 

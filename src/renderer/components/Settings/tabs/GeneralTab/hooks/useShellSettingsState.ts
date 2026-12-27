@@ -20,7 +20,7 @@ export function useShellSettingsState({
 		if (shellsLoaded) return;
 		setShellsLoading(true);
 		try {
-			const detected = await window.maestro.shells.detect();
+			const detected = await window.cldex.shells.detect();
 			setShells(detected);
 			if (detected.length > 0) {
 				setShellsLoaded(true);
@@ -28,7 +28,7 @@ export function useShellSettingsState({
 		} catch (error) {
 			logger.error('Failed to load shells:', undefined, error);
 			captureException(error instanceof Error ? error : new Error(String(error)), {
-				extra: { action: 'maestro.shells.detect' },
+				extra: { action: 'cldex.shells.detect' },
 			});
 		} finally {
 			setShellsLoading(false);

@@ -189,7 +189,7 @@ export function BatchRunnerModal(props: BatchRunnerModalProps) {
 			return;
 		}
 		let stale = false;
-		window.maestro.agents
+		window.cldex.agents
 			.getModels(agentId)
 			.then((models) => {
 				if (!stale) setAvailableModels(models);
@@ -201,10 +201,8 @@ export function BatchRunnerModal(props: BatchRunnerModalProps) {
 		// `reasoningEffort` (Codex, Copilot-CLI, Factory Droid) - probe both and
 		// use whichever the agent defines.
 		Promise.all([
-			window.maestro.agents.getConfigOptions(agentId, 'effort').catch(() => [] as string[]),
-			window.maestro.agents
-				.getConfigOptions(agentId, 'reasoningEffort')
-				.catch(() => [] as string[]),
+			window.cldex.agents.getConfigOptions(agentId, 'effort').catch(() => [] as string[]),
+			window.cldex.agents.getConfigOptions(agentId, 'reasoningEffort').catch(() => [] as string[]),
 		])
 			.then(([effortOpts, reasoningOpts]) => {
 				if (stale) return;
@@ -548,7 +546,7 @@ export function BatchRunnerModal(props: BatchRunnerModalProps) {
 					};
 
 		logger.info('[BatchRunnerModal] handleGo - calling onGo with config:', undefined, config);
-		window.maestro.logger.log('info', 'Go button clicked', 'BatchRunnerModal', {
+		window.cldex.logger.log('info', 'Go button clicked', 'BatchRunnerModal', {
 			documentsCount: validDocuments.length,
 			autoRunMode,
 		});
@@ -584,7 +582,7 @@ export function BatchRunnerModal(props: BatchRunnerModalProps) {
 			className="fixed inset-0 modal-overlay flex items-center justify-center z-[9999] animate-in fade-in duration-200"
 			role="dialog"
 			aria-modal="true"
-			aria-label="Maestro Auto Run"
+			aria-label="Cldex Auto Run"
 			tabIndex={-1}
 		>
 			<div
@@ -612,13 +610,13 @@ export function BatchRunnerModal(props: BatchRunnerModalProps) {
 					<div className="flex items-center gap-2">
 						<PlayCircle className="w-5 h-5" style={{ color: theme.colors.accent }} />
 						<h2 className="text-sm font-bold" style={{ color: theme.colors.textMain }}>
-							Maestro Auto Run
+							Cldex Auto Run
 						</h2>
 						<button
 							onClick={() => setShowHelp(true)}
 							className="p-1 rounded hover:bg-white/10 transition-colors"
 							aria-label="Open help"
-							title="About Maestro Auto Run"
+							title="About Cldex Auto Run"
 							style={{ color: theme.colors.textDim }}
 						>
 							<HelpCircle className="w-4 h-4" />
@@ -813,7 +811,7 @@ export function BatchRunnerModal(props: BatchRunnerModalProps) {
 								)}
 
 								{/* Import Playbook - always visible so users with zero existing
-							    playbooks can still import a .maestro-playbook.zip. Previously
+							    playbooks can still import a .cldex-playbook.zip. Previously
 							    lived inside the Load Playbook dropdown, which only renders when
 							    at least one playbook exists - making the entry point unreachable
 							    on fresh worktrees / first-time users. */}
@@ -821,7 +819,7 @@ export function BatchRunnerModal(props: BatchRunnerModalProps) {
 									onClick={handleImportPlaybook}
 									className="flex items-center gap-2 px-3 py-1.5 rounded-lg border hover:bg-white/5 transition-colors"
 									style={{ borderColor: theme.colors.border, color: theme.colors.textMain }}
-									title="Import a playbook from a .maestro-playbook.zip file"
+									title="Import a playbook from a .cldex-playbook.zip file"
 								>
 									<Upload className="w-4 h-4" style={{ color: theme.colors.accent }} />
 									<span className="text-sm">Import Playbook</span>
@@ -1238,10 +1236,10 @@ export function BatchRunnerModal(props: BatchRunnerModalProps) {
 									Auto-resume after
 								</span>
 								<span className="text-2xs" style={{ color: theme.colors.textDim }}>
-									An error pauses the run until someone clicks Resume. With this on, Maestro waits
-									and clicks it for you, then gives up after the attempts below and leaves an ERR
-									badge on the agent. Quota pauses are left to Auto-Resume on Limit, which waits for
-									the window to actually reopen.
+									An error pauses the run until someone clicks Resume. With this on, Cldex waits and
+									clicks it for you, then gives up after the attempts below and leaves an ERR badge
+									on the agent. Quota pauses are left to Auto-Resume on Limit, which waits for the
+									window to actually reopen.
 								</span>
 							</div>
 							<ToggleSwitch

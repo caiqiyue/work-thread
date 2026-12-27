@@ -19,7 +19,7 @@ describe('withWorkingDirectory', () => {
 			fullPath: '/projects/old',
 			shellCwd: '/projects/old',
 			projectRoot: '/projects/old',
-			autoRunFolderPath: '/projects/old/.maestro/playbooks',
+			autoRunFolderPath: '/projects/old/.cldex/playbooks',
 		});
 
 	it('moves every path field to the new directory', () => {
@@ -29,7 +29,7 @@ describe('withWorkingDirectory', () => {
 		expect(moved.fullPath).toBe('/projects/new');
 		expect(moved.shellCwd).toBe('/projects/new');
 		expect(moved.projectRoot).toBe('/projects/new');
-		expect(moved.autoRunFolderPath).toBe('/projects/new/.maestro/playbooks');
+		expect(moved.autoRunFolderPath).toBe('/projects/new/.cldex/playbooks');
 	});
 
 	it('leaves an Auto Run folder that lives outside the project where the user put it', () => {
@@ -147,14 +147,14 @@ describe('withWorkingDirectory', () => {
 describe('rebasePathOntoRoot', () => {
 	it('keeps Windows separators', () => {
 		expect(
-			rebasePathOntoRoot('C:\\work\\old\\.maestro\\playbooks', 'C:\\work\\old', 'C:\\work\\new')
-		).toBe('C:\\work\\new\\.maestro\\playbooks');
+			rebasePathOntoRoot('C:\\work\\old\\.cldex\\playbooks', 'C:\\work\\old', 'C:\\work\\new')
+		).toBe('C:\\work\\new\\.cldex\\playbooks');
 	});
 
 	it('matches a Windows root regardless of case', () => {
 		expect(
-			rebasePathOntoRoot('c:\\Work\\Old\\.maestro\\playbooks', 'C:\\work\\old', 'C:\\work\\new')
-		).toBe('C:\\work\\new\\.maestro\\playbooks');
+			rebasePathOntoRoot('c:\\Work\\Old\\.cldex\\playbooks', 'C:\\work\\old', 'C:\\work\\new')
+		).toBe('C:\\work\\new\\.cldex\\playbooks');
 	});
 
 	it('keeps POSIX paths case-sensitive', () => {
@@ -176,11 +176,11 @@ describe('rebasePathOntoRoot', () => {
 	});
 
 	it('moves a folder out from under a bare root', () => {
-		expect(rebasePathOntoRoot('/.maestro/playbooks', '/', '/projects/new')).toBe(
-			'/projects/new/.maestro/playbooks'
+		expect(rebasePathOntoRoot('/.cldex/playbooks', '/', '/projects/new')).toBe(
+			'/projects/new/.cldex/playbooks'
 		);
-		expect(rebasePathOntoRoot('C:\\.maestro\\playbooks', 'C:\\', 'D:\\work')).toBe(
-			'D:\\work\\.maestro\\playbooks'
+		expect(rebasePathOntoRoot('C:\\.cldex\\playbooks', 'C:\\', 'D:\\work')).toBe(
+			'D:\\work\\.cldex\\playbooks'
 		);
 	});
 });

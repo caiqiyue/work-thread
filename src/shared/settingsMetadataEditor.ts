@@ -16,7 +16,7 @@ export const EDITOR_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	confirmQuitWhileBusy: {
 		description:
-			'Ask before quitting Maestro or closing its main window while agents are working (thinking agents, Auto Runs, terminal tasks, Cue runs, group chats).',
+			'Ask before quitting Cldex or closing its main window while agents are working (thinking agents, Auto Runs, terminal tasks, Cue runs, group chats).',
 		type: 'boolean',
 		default: true,
 		category: 'advanced',
@@ -29,7 +29,7 @@ export const EDITOR_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	globalShowHotkey: {
 		description:
-			'System-wide hotkey to summon (show + focus) the Maestro window from any app. Empty array disables it. Stored as a key array (e.g. ["Meta","Shift","M"]); Meta maps to Cmd on macOS / Win on Windows.',
+			'System-wide hotkey to summon (show + focus) the Cldex window from any app. Empty array disables it. Stored as a key array (e.g. ["Meta","Shift","M"]); Meta maps to Cmd on macOS / Win on Windows.',
 		type: 'array',
 		default: [],
 		category: 'accessibility',

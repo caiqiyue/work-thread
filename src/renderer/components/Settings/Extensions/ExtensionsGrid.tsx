@@ -58,7 +58,7 @@ export const ACTIVE_EXTENSION_TILE_SELECTOR = '[data-testid="extension-card"][da
 const BUILTIN_ICONS: Record<string, LucideIcon> = {
 	usageStats: Database,
 	symphony: Music,
-	maestroCue: Zap,
+	cldexCue: Zap,
 	directorNotes: Clapperboard,
 	pianola: Bot,
 };

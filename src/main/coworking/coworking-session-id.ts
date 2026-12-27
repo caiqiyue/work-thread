@@ -1,13 +1,13 @@
 /**
- * Maps a ProcessManager spawn `sessionId` to the *owning Maestro session id*
+ * Maps a ProcessManager spawn `sessionId` to the *owning Cldex session id*
  * - the bare left-bar agent's `Session.id` that the renderer uses as the key
  * when it pushes terminal records into the coworking registry via
  * `coworking:syncSessionTerminals`.
  *
  * ProcessManager spawns AI tabs with composite ids like:
- *   - `{maestroSessionId}-ai-{tabId}`
- *   - `{maestroSessionId}-ai-{tabId}-fp-{timestamp}` (forced-parallel)
- *   - `{maestroSessionId}-ai` (legacy; some older code paths)
+ *   - `{cldexSessionId}-ai-{tabId}`
+ *   - `{cldexSessionId}-ai-{tabId}-fp-{timestamp}` (forced-parallel)
+ *   - `{cldexSessionId}-ai` (legacy; some older code paths)
  *
  * If we inject the composite into the agent CLI's env, the MCP subprocess
  * announces that composite at handshake, and the bridge looks it up against
@@ -24,7 +24,7 @@
 const REGEX_AI_TAB = /^(.+)-ai-(.+?)(?:-fp-\d+)?$/;
 const AI_LEGACY_SUFFIX = '-ai';
 
-export function resolveOwningMaestroSessionId(spawnSessionId: string): string {
+export function resolveOwningCldexSessionId(spawnSessionId: string): string {
 	const m = spawnSessionId.match(REGEX_AI_TAB);
 	if (m) return m[1];
 	if (spawnSessionId.endsWith(AI_LEGACY_SUFFIX)) {

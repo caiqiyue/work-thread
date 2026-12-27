@@ -4,21 +4,21 @@
  * An ordinary http(s) URL can carry a scheme prefix that decides where it
  * opens, regardless of the `useSystemBrowser` setting or any modifier key:
  *
- *   maestro+https://host/path  -> always a Maestro browser tab
+ *   cldex+https://host/path  -> always a Cldex browser tab
  *   system+https://host/path   -> always the system browser
  *
  * The prefix is stripped before the URL is opened, so the destination never
- * sees it. A prefix (rather than a `#maestro` fragment or `?maestro=1` query)
+ * sees it. A prefix (rather than a `#cldex` fragment or `?cldex=1` query)
  * keeps real anchors, SPA hash routes, cache keys and signed URLs intact, and
  * follows the `git+https` convention.
  *
- * Only http(s) may sit behind a hint. `maestro+file:`, `maestro+javascript:`,
+ * Only http(s) may sit behind a hint. `cldex+file:`, `cldex+javascript:`,
  * `system+ssh:` and friends parse as `invalid` and must open nothing: the
  * fallback for an unknown scheme is `shell.openExternal`, which would hand
  * the OS whatever the link names.
  */
 
-export type UrlRoutingHint = 'maestro' | 'system';
+export type UrlRoutingHint = 'cldex' | 'system';
 
 export type ParsedUrlRoutingHint =
 	/** No hint: `url` is the input, untouched. */
@@ -29,9 +29,9 @@ export type ParsedUrlRoutingHint =
 	| { kind: 'invalid' };
 
 /** Regex source for the optional hint prefix, for callers that detect URLs in text. */
-export const URL_ROUTING_HINT_PREFIX_SOURCE = '(?:maestro|system)\\+';
+export const URL_ROUTING_HINT_PREFIX_SOURCE = '(?:cldex|system)\\+';
 
-const HINT_PREFIX_RE = /^(maestro|system)\+/i;
+const HINT_PREFIX_RE = /^(cldex|system)\+/i;
 const WEB_URL_RE = /^https?:\/\//i;
 
 export function parseUrlRoutingHint(url: string): ParsedUrlRoutingHint {

@@ -1327,7 +1327,7 @@ describe('StdoutHandler', () => {
 
 	// ── normalizeUsageToDelta (tested via outputParser path) ───────────────
 
-	describe('a resumed session claude copied to another account (maestro-p stdout)', () => {
+	describe('a resumed session claude copied to another account (cldex-p stdout)', () => {
 		it('records copied_from_session_id before announcing the copy id', () => {
 			const { handler, sessionId, emitter, proc } = createTestContext({
 				isStreamJsonMode: true,
@@ -1533,7 +1533,7 @@ describe('StdoutHandler', () => {
 			expect(proc.errorEmitted).toBe(false);
 		});
 
-		// maestro-p's idle watchdog ends a turn with this envelope (exit 3). The
+		// cldex-p's idle watchdog ends a turn with this envelope (exit 3). The
 		// assistant text before it is the turn's last output; emitted after the
 		// error, it read as recovery and erased the error card, so a timed-out
 		// turn looked like it had simply finished.

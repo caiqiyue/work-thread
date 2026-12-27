@@ -291,12 +291,12 @@ describe('CueDashboard', () => {
 			render(
 				<CueDashboard
 					{...makeProps({
-						leaseBlockedReason: 'Cue engine lease is held by another Maestro process (pid 123)',
+						leaseBlockedReason: 'Cue engine lease is held by another Cldex process (pid 123)',
 					})}
 				/>
 			);
 			expect(screen.getByTestId('cue-lease-blocked-notice')).toHaveTextContent(
-				'Cue engine lease is held by another Maestro process (pid 123). This window will take over automatically when that process stops.'
+				'Cue engine lease is held by another Cldex process (pid 123). This window will take over automatically when that process stops.'
 			);
 		});
 
@@ -310,12 +310,12 @@ describe('CueDashboard', () => {
 
 		it('shows a database start failure as-is, in the error color, without promising a takeover', () => {
 			const reason = formatCueStartFailureReason(
-				new Error('no such function: maestro_cue_receipt_reader')
+				new Error('no such function: cldex_cue_receipt_reader')
 			);
 			render(<CueDashboard {...makeProps({ leaseBlockedReason: reason })} />);
 			const notice = screen.getByTestId('cue-lease-blocked-notice');
 			expect(notice).toHaveTextContent(`${reason}.`);
-			expect(notice.textContent).toContain('upgraded by a newer Maestro build');
+			expect(notice.textContent).toContain('upgraded by a newer Cldex build');
 			expect(notice.textContent).not.toContain('when that process stops');
 			expect(notice).toHaveStyle({ color: theme.colors.error });
 		});

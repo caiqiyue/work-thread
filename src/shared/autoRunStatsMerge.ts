@@ -3,7 +3,7 @@
  *
  * Every field is a lifetime counter or a high-water mark: cumulative time, the
  * Cue share of it, completed runs, the longest run, the badge levels reached,
- * and the badge unlock history. Nothing in Maestro lowers them on purpose.
+ * and the badge unlock history. Nothing in Cldex lowers them on purpose.
  *
  * They were still lost, the same way `usageStats` peaks were lost (see
  * `src/shared/usagePeaks.ts`): every crediting path does a read-modify-write of

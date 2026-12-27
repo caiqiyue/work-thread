@@ -38,7 +38,7 @@ const OPENSPEC_FETCH_TIMEOUT_MS = 15_000;
 const OPENSPEC_COMMANDS: readonly SpecCommandDefinition[] = [
 	{
 		id: 'help',
-		description: 'Learn how to use OpenSpec with Maestro',
+		description: 'Learn how to use OpenSpec with Cldex',
 		isCustom: true,
 	},
 	{
@@ -58,7 +58,7 @@ const OPENSPEC_COMMANDS: readonly SpecCommandDefinition[] = [
 	},
 	{
 		id: 'implement',
-		description: 'Convert OpenSpec tasks to Maestro Auto Run documents',
+		description: 'Convert OpenSpec tasks to Cldex Auto Run documents',
 		isCustom: true,
 	},
 ] as const;
@@ -176,7 +176,7 @@ export async function refreshOpenSpecPrompts(): Promise<OpenSpecMetadata> {
 		const releaseResponse = await fetchWithTimeout(
 			'https://api.github.com/repos/Fission-AI/OpenSpec/releases/latest',
 			{
-				headers: { 'User-Agent': 'Maestro-OpenSpec-Refresher' },
+				headers: { 'User-Agent': 'Cldex-OpenSpec-Refresher' },
 			},
 			OPENSPEC_FETCH_TIMEOUT_MS
 		);
@@ -200,7 +200,7 @@ export async function refreshOpenSpecPrompts(): Promise<OpenSpecMetadata> {
 		const response = await fetchWithTimeout(
 			url,
 			{
-				headers: { 'User-Agent': 'Maestro-OpenSpec-Refresher' },
+				headers: { 'User-Agent': 'Cldex-OpenSpec-Refresher' },
 			},
 			OPENSPEC_FETCH_TIMEOUT_MS
 		);

@@ -1,7 +1,7 @@
 /**
  * Load-failure classification and recovery for the web-desktop bundle.
  *
- * The bundle's JS/CSS chunks are content-hashed, so every Maestro rebuild
+ * The bundle's JS/CSS chunks are content-hashed, so every Cldex rebuild
  * changes their filenames. A browser tab left open across a restart still holds
  * the *old* module graph: modules already fetched keep working, but the first
  * lazily-imported chunk the user reaches (opening a modal, resuming a session,
@@ -37,7 +37,7 @@ import { formatShortcutKeysFor } from '../shared/shortcutKeys';
  * sessionStorage (not localStorage) so the guard is per-tab and disappears when
  * the tab closes.
  */
-const RELOAD_GUARD_KEY = 'maestro:stale-asset-reload-at';
+const RELOAD_GUARD_KEY = 'cldex:stale-asset-reload-at';
 
 /**
  * Refuse to auto-reload twice in quick succession. A stale-asset reload lands on
@@ -197,7 +197,7 @@ function safeSessionStorage(): Storage | undefined {
 
 /**
  * The hard-refresh hint, with the modifier keys of the machine the BROWSER is
- * running on. That is not necessarily the machine running Maestro - a phone or
+ * running on. That is not necessarily the machine running Cldex - a phone or
  * a Linux laptop can be pointed at a Mac host - so the platform is read from
  * the user agent here rather than from anything the server reports, the same
  * way `bootstrap.ts` derives its `process.platform` shim.
@@ -207,7 +207,7 @@ function staleAssetHint(): string {
 	const shortcut = formatShortcutKeysFor(['Meta', 'Shift', 'R'], isMac);
 	return (
 		'Parts of the app could not be loaded from the server, and reloading did not clear it. ' +
-		'Either Maestro was updated or restarted while this page was open, or the connection ' +
+		'Either Cldex was updated or restarted while this page was open, or the connection ' +
 		'is dropping requests (a Cloudflare tunnel does this when several tabs load at once). ' +
 		`Wait a moment and try a hard refresh (${shortcut}).`
 	);
@@ -219,9 +219,9 @@ function staleAssetHint(): string {
  * the entry module never parses; this module owns the policy.
  */
 interface BootErrorWindow {
-	__maestroShowBootError?: (title: string, detail: string, hint?: string) => void;
-	__maestroHandleLoadFailure?: (reason: unknown) => void;
-	__maestroBooted?: boolean;
+	__cldexShowBootError?: (title: string, detail: string, hint?: string) => void;
+	__cldexHandleLoadFailure?: (reason: unknown) => void;
+	__cldexBooted?: boolean;
 }
 
 function bootWindow(): BootErrorWindow {
@@ -233,7 +233,7 @@ function bootWindow(): BootErrorWindow {
  * the page - see `decideLoadFailureAction`.
  */
 export function markBooted(): void {
-	bootWindow().__maestroBooted = true;
+	bootWindow().__cldexBooted = true;
 }
 
 /**
@@ -258,16 +258,16 @@ function onVitePreloadError(event: Event): void {
 	const payload = (event as Event & { payload?: unknown }).payload;
 	// Tell Vite the failure is handled so it does not also rethrow it.
 	if (isStaleAssetFailure(payload)) event.preventDefault();
-	bootWindow().__maestroHandleLoadFailure?.(payload);
+	bootWindow().__cldexHandleLoadFailure?.(payload);
 }
 
 export function installLoadFailureHandler(): void {
 	window.addEventListener('vite:preloadError', onVitePreloadError);
 
-	bootWindow().__maestroHandleLoadFailure = (reason: unknown) => {
+	bootWindow().__cldexHandleLoadFailure = (reason: unknown) => {
 		const now = Date.now();
 		const action = decideLoadFailureAction(reason, {
-			booted: bootWindow().__maestroBooted === true,
+			booted: bootWindow().__cldexBooted === true,
 			now,
 			lastReloadAt: readLastReloadAt(),
 		});
@@ -282,8 +282,8 @@ export function installLoadFailureHandler(): void {
 			return;
 		}
 
-		bootWindow().__maestroShowBootError?.(
-			'Maestro web-desktop failed to load',
+		bootWindow().__cldexShowBootError?.(
+			'Cldex web-desktop failed to load',
 			detailOf(reason),
 			isStaleAssetFailure(reason) ? staleAssetHint() : undefined
 		);

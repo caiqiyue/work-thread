@@ -1,4 +1,4 @@
-// When the Maestro desktop app started, as a wall-clock timestamp (ms).
+// When the Cldex desktop app started, as a wall-clock timestamp (ms).
 //
 // The main process lives exactly as long as the app, so its own uptime is the
 // app's uptime. Derived from `process.uptime()` rather than captured at module

@@ -11,7 +11,7 @@
  * canonical configDirKey, sample each unique key in parallel, persist each
  * successful snapshot. We exercise every skip path, the happy path, dedup,
  * multi-account isolation, env precedence, partial failure, cwd
- * forwarding, and the `agent.path` → MAESTRO_CLAUDE_BIN passthrough.
+ * forwarding, and the `agent.path` → CLDEX_CLAUDE_BIN passthrough.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -39,7 +39,7 @@ vi.mock('../../../main/utils/logger', () => ({
 vi.mock('fs', async () => {
 	const actual = await vi.importActual<typeof import('fs')>('fs');
 	const accessSync = vi.fn((filePath: unknown, mode?: number) => {
-		if (typeof filePath === 'string' && filePath.endsWith('maestro-p.js')) {
+		if (typeof filePath === 'string' && filePath.endsWith('cldex-p.js')) {
 			return;
 		}
 		return actual.accessSync(filePath as Parameters<typeof actual.accessSync>[0], mode);
@@ -89,7 +89,7 @@ import * as fs from 'fs';
 import path from 'path';
 import {
 	runStartupUsageSampling,
-	isMaestroPBinaryPath,
+	isCldexPBinaryPath,
 } from '../../../main/agents/claude-usage-startup';
 import {
 	clear as clearUsageStore,
@@ -157,7 +157,7 @@ function recentClaudeSession(overrides: Record<string, unknown> = {}): Record<st
 		createdAt: FROZEN_NOW - 60_000,
 		// Startup sampling now skips sessions without Batch Mode enabled. Every
 		// fixture session represents a Batch-Mode-opted-in agent by default.
-		enableMaestroP: true,
+		enableCldexP: true,
 		// Sampling now requires an explicitly-configured CLAUDE_CONFIG_DIR
 		// (no default fallback) so fixture sessions carry one by default.
 		// Tests that exercise the "no explicit configDir" path can override
@@ -275,15 +275,15 @@ describe('claude-usage-startup → runStartupUsageSampling', () => {
 			expect(sampleUsageMock).not.toHaveBeenCalled();
 		});
 
-		it('samples sessions with a session-level maestro-p customPath even when Adaptive Mode is off', async () => {
+		it('samples sessions with a session-level cldex-p customPath even when Adaptive Mode is off', async () => {
 			sampleUsageMock.mockResolvedValue(makeSnapshot());
 
 			const deps = {
 				sessionsStore: makeStore({
 					sessions: [
 						recentClaudeSession({
-							enableMaestroP: false,
-							customPath: '/usr/local/bin/maestro-p',
+							enableCldexP: false,
+							customPath: '/usr/local/bin/cldex-p',
 						}),
 					],
 				}) as never,
@@ -297,15 +297,15 @@ describe('claude-usage-startup → runStartupUsageSampling', () => {
 			expect(sampleUsageMock).toHaveBeenCalledTimes(1);
 		});
 
-		it('samples sessions where the agent-level customPath points to maestro-p', async () => {
+		it('samples sessions where the agent-level customPath points to cldex-p', async () => {
 			sampleUsageMock.mockResolvedValue(makeSnapshot());
 
 			const deps = {
 				sessionsStore: makeStore({
-					sessions: [recentClaudeSession({ enableMaestroP: false })],
+					sessions: [recentClaudeSession({ enableCldexP: false })],
 				}) as never,
 				agentConfigsStore: makeStore({
-					configs: { 'claude-code': { customPath: '/opt/maestro/maestro-p.js' } },
+					configs: { 'claude-code': { customPath: '/opt/cldex/cldex-p.js' } },
 				}) as never,
 				settingsStore: makeStore({}) as never,
 				agentDetector: makeDetector(FAKE_AGENT) as never,
@@ -316,12 +316,12 @@ describe('claude-usage-startup → runStartupUsageSampling', () => {
 			expect(sampleUsageMock).toHaveBeenCalledTimes(1);
 		});
 
-		it('still skips sessions with a non-maestro-p customPath and Adaptive Mode off', async () => {
+		it('still skips sessions with a non-cldex-p customPath and Adaptive Mode off', async () => {
 			const deps = {
 				sessionsStore: makeStore({
 					sessions: [
 						recentClaudeSession({
-							enableMaestroP: false,
+							enableCldexP: false,
 							customPath: '/usr/local/bin/claude',
 						}),
 					],
@@ -355,7 +355,7 @@ describe('claude-usage-startup → runStartupUsageSampling', () => {
 			expect(getSnapshot('/Users/test/.claude')).toEqual(snapshot);
 		});
 
-		it('threads MAESTRO_CLAUDE_BIN from the detected agent path', async () => {
+		it('threads CLDEX_CLAUDE_BIN from the detected agent path', async () => {
 			sampleUsageMock.mockResolvedValue(makeSnapshot());
 
 			const deps = {
@@ -369,12 +369,12 @@ describe('claude-usage-startup → runStartupUsageSampling', () => {
 
 			expect(sampleUsageMock).toHaveBeenCalledWith(
 				expect.objectContaining({
-					customEnvVars: expect.objectContaining({ MAESTRO_CLAUDE_BIN: '/opt/claude/bin/claude' }),
+					customEnvVars: expect.objectContaining({ CLDEX_CLAUDE_BIN: '/opt/claude/bin/claude' }),
 				})
 			);
 		});
 
-		it('omits MAESTRO_CLAUDE_BIN when the agent has neither path nor command resolved', async () => {
+		it('omits CLDEX_CLAUDE_BIN when the agent has neither path nor command resolved', async () => {
 			// In this fixture neither path nor command is set, so the startup
 			// module has nothing safe to thread through.
 			sampleUsageMock.mockResolvedValue(makeSnapshot());
@@ -397,7 +397,7 @@ describe('claude-usage-startup → runStartupUsageSampling', () => {
 			await runStartupUsageSampling(deps);
 
 			const call = sampleUsageMock.mock.calls[0]?.[0];
-			expect(call?.customEnvVars).not.toHaveProperty('MAESTRO_CLAUDE_BIN');
+			expect(call?.customEnvVars).not.toHaveProperty('CLDEX_CLAUDE_BIN');
 		});
 	});
 
@@ -718,7 +718,7 @@ describe('claude-usage-startup → runStartupUsageSampling', () => {
 			expect(getSnapshot('/Users/test/.claude-good')).not.toBeNull();
 			expect(getSnapshot('/Users/test/.claude-broken')).toBeNull();
 			expect(loggerWarnMock).toHaveBeenCalledWith(
-				expect.stringContaining('maestro-p --status sample failed'),
+				expect.stringContaining('cldex-p --status sample failed'),
 				expect.any(String),
 				expect.objectContaining({ configDirKey: canonKey('/Users/test/.claude-broken') })
 			);
@@ -773,13 +773,13 @@ describe('claude-usage-startup → runStartupUsageSampling', () => {
 	});
 
 	describe("mode: 'manual'", () => {
-		it('samples claude-code sessions that lack enableMaestroP and customPath', async () => {
+		it('samples claude-code sessions that lack enableCldexP and customPath', async () => {
 			sampleUsageMock.mockResolvedValue(makeSnapshot());
 
 			const deps = {
 				sessionsStore: makeStore({
 					sessions: [
-						// No enableMaestroP, no maestro-p customPath, but still a claude-code session.
+						// No enableCldexP, no cldex-p customPath, but still a claude-code session.
 						{
 							id: 's-1',
 							toolType: 'claude-code',
@@ -1237,36 +1237,36 @@ describe('claude-usage-startup → runStartupUsageSampling', () => {
 		});
 	});
 
-	describe('isMaestroPBinaryPath', () => {
-		it('matches bundled `maestro-p.js` script', () => {
-			expect(isMaestroPBinaryPath('/Users/x/dist/cli/maestro-p.js')).toBe(true);
+	describe('isCldexPBinaryPath', () => {
+		it('matches bundled `cldex-p.js` script', () => {
+			expect(isCldexPBinaryPath('/Users/x/dist/cli/cldex-p.js')).toBe(true);
 		});
 
-		it('matches bare `maestro-p` executable', () => {
-			expect(isMaestroPBinaryPath('/usr/local/bin/maestro-p')).toBe(true);
+		it('matches bare `cldex-p` executable', () => {
+			expect(isCldexPBinaryPath('/usr/local/bin/cldex-p')).toBe(true);
 		});
 
-		it('matches Windows `maestro-p.exe` executable', () => {
-			expect(isMaestroPBinaryPath('C:\\Program Files\\Maestro\\maestro-p.exe')).toBe(true);
+		it('matches Windows `cldex-p.exe` executable', () => {
+			expect(isCldexPBinaryPath('C:\\Program Files\\Cldex\\cldex-p.exe')).toBe(true);
 		});
 
 		it('is case-insensitive on the basename', () => {
-			expect(isMaestroPBinaryPath('/path/MAESTRO-P.JS')).toBe(true);
+			expect(isCldexPBinaryPath('/path/CLDEX-P.JS')).toBe(true);
 		});
 
 		it('rejects plain `claude` binary', () => {
-			expect(isMaestroPBinaryPath('/Users/x/.local/bin/claude')).toBe(false);
+			expect(isCldexPBinaryPath('/Users/x/.local/bin/claude')).toBe(false);
 		});
 
-		it('rejects look-alike prefixes that are not maestro-p', () => {
-			expect(isMaestroPBinaryPath('/path/maestro-pulse')).toBe(false);
-			expect(isMaestroPBinaryPath('/path/maestro-p-wrapper')).toBe(false);
+		it('rejects look-alike prefixes that are not cldex-p', () => {
+			expect(isCldexPBinaryPath('/path/cldex-pulse')).toBe(false);
+			expect(isCldexPBinaryPath('/path/cldex-p-wrapper')).toBe(false);
 		});
 
 		it('rejects empty / nullish input', () => {
-			expect(isMaestroPBinaryPath(undefined)).toBe(false);
-			expect(isMaestroPBinaryPath(null)).toBe(false);
-			expect(isMaestroPBinaryPath('')).toBe(false);
+			expect(isCldexPBinaryPath(undefined)).toBe(false);
+			expect(isCldexPBinaryPath(null)).toBe(false);
+			expect(isCldexPBinaryPath('')).toBe(false);
 		});
 	});
 });

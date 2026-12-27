@@ -1,7 +1,7 @@
 /**
  * Tests for handleConfigureCue.
  *
- * The Left Bar's per-agent "Configure Maestro Cue" opens Cue on that agent:
+ * The Left Bar's per-agent "Configure Cldex Cue" opens Cue on that agent:
  * its own By agent section of Pipeline List when it already has a cue.yaml,
  * the Pipeline Graph builder when it does not. The handler used to take
  * `_session` and throw it away, so the menu item promised one agent and

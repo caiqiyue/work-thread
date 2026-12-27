@@ -8,7 +8,7 @@ import {
 } from '../../../main/utils/ghErrors';
 
 const OAUTH_RESTRICTION =
-	'GraphQL: Although you appear to have the correct authorization credentials, the `RunMaestro` organization has enabled OAuth App access restrictions, meaning that data access to third-parties is limited. For more information on these policies, including how to enable this app, visit https://docs.github.com/articles/restricting-access-to-your-organization-s-data/ (createIssue)';
+	'GraphQL: Although you appear to have the correct authorization credentials, the `cldex` organization has enabled OAuth App access restrictions, meaning that data access to third-parties is limited. For more information on these policies, including how to enable this app, visit https://docs.github.com/articles/restricting-access-to-your-organization-s-data/ (createIssue)';
 
 describe('gh error classifiers', () => {
 	it('reads an expired or revoked token as an auth error', () => {

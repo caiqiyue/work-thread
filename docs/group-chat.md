@@ -8,8 +8,6 @@ Group Chat lets you coordinate multiple AI agents in a single conversation. You 
 
 The point of a Group Chat is that you are **delegating the moderating**. In an ordinary chat you can [`@mention`](./cross-agent-mentions) other agents too, but each mention is a single-turn consult and you are the one who keeps the conversation going. A moderator acts as your fiduciary in that job, wrangling the agents to work together across as many turns as the question needs. For a side-by-side overview of both approaches, see [Agent Collaboration](./agent-collaboration).
 
-![Group chat](./screenshots/group-chat.png)
-
 <Tip>
   Just need a quick one-off answer from another agent? [Cross-Agent Mentions](./cross-agent-mentions) let you `@mention` an agent inline from any chat. That answer arrives once and stops there: no moderator, no shared room, and no second round unless you type it. Reach for Group Chat when the agents need to deliberate together over several turns.
 </Tip>
@@ -26,14 +24,14 @@ The point of a Group Chat is that you are **delegating the moderating**. In an o
 
 1. **Create a Group Chat** - Use keyboard shortcut `Opt+Cmd+G` / `Alt+Ctrl+G`, click "+ New Chat" in the Group Chats section of the sidebar, or use Quick Actions (`Cmd+K` / `Ctrl+K`)
 2. **Select a moderator** - Choose which AI agent (Claude Code, OpenCode, or Codex) will coordinate the conversation
-3. **@mention agents** - In your message, @mention any Maestro session (e.g., `@Frontend`, `@Backend`). Agents are automatically added as participants when mentioned.
+3. **@mention agents** - In your message, @mention any Cldex session (e.g., `@Frontend`, `@Backend`). Agents are automatically added as participants when mentioned.
 4. **Send your question** - The moderator receives it first and decides how to proceed
 5. **Moderator coordinates** - Routes to relevant agents via @mentions, can make multiple rounds
 6. **Agents respond** - Each agent works in their own project context
 7. **Moderator synthesizes** - Combines responses into a coherent answer
 
 <Tip>
-  Agents are automatically added as participants when you or the moderator @mention them. You don't need to pre-configure participants - just @mention any active Maestro session by name.
+  Agents are automatically added as participants when you or the moderator @mention them. You don't need to pre-configure participants - just @mention any active Cldex session by name.
 </Tip>
 
 ## The Moderator's Role
@@ -52,30 +50,18 @@ Participants do not see each other's replies automatically. The moderator decide
 ## Example Conversation
 
 ```
-You: "How does @Maestro relate to @RunMaestro.ai?"
+You: "@Desktop @CLI How do we open a project?"
 
-Moderator: "Let me gather information from both projects.
-            @Maestro @RunMaestro.ai - please explain your role in the ecosystem."
+Desktop: "Choose a local directory or browse a configured SSH remote."
 
-[Agents work in parallel...]
+CLI: "I can list the sessions for your workspace."
 
-Maestro: "I'm the core Electron desktop app for AI orchestration..."
-
-RunMaestro.ai: "I'm the marketing website and leaderboard..."
-
-Moderator: "Here's how they relate:
-            - Maestro is the desktop app (the product)
-            - RunMaestro.ai is the website (discovery and community)
-            - They share theme definitions for visual consistency
-
-            Next steps: Would you like details on any specific integration?"
+Moderator: "Choose the workspace first, then select its session."
 ```
 
 ## Remote Agents in Group Chat
 
 Group Chat works seamlessly with [SSH Remote Execution](./ssh-remote-execution). You can mix local and remote agents in the same conversation:
-
-![Group Chat with Remote Agents](./screenshots/group-chat-over-ssh.png)
 
 **Supported configurations:**
 
@@ -126,7 +112,7 @@ agent is still busy after 15 minutes, the chat says so and the turn moves on wit
 - **Mix local and remote** - Combine agents across machines for maximum coverage
 - **Hyphenated names for spaces** - If your session name has spaces, use hyphens in @mentions (e.g., `@My-Project` for "My Project")
 - **Renaming is safe** - A participant stays linked to its agent by ID, so renaming the agent does not break the chat. Mention it by its old or new name, or by its full agent ID (`@8dac9050-cc32-4bfa-a0e3-33bd62d8a503`)
-- **Add without a mention** - `maestro-cli group-chat add <chat> <agent>` adds an agent by ID, ID prefix, or name
+- **Add without a mention** - `cldex-cli group-chat add <chat> <agent>` adds an agent by ID, ID prefix, or name
 
 ## Managing Group Chats
 
@@ -157,7 +143,7 @@ is free. The queue belongs to the chat, not to the window you typed in, so:
 - It is the same queue on every device. Something queued from your phone shows up
   on the desktop and is sent from there.
 - It survives a reload, a closed browser tab, and quitting the app. A queue left
-  over from a previous session comes back **paused**, so relaunching Maestro does
+  over from a previous session comes back **paused**, so relaunching Cldex does
   not start a moderator just to flush it.
 - **Stop All pauses it.** Nothing queued is sent until you press Resume, so
   stopping the room does not immediately restart it.

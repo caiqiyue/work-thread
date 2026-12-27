@@ -12,7 +12,7 @@ import type { PluginEventBusImpl } from '../../plugins/plugin-event-bus';
 import type { InteractiveReplayController } from '../../agents/claude-interactive-replay';
 import type { ProcessConfig as ProcessSpawnConfig } from '../../process-manager/types';
 import type { WakaTimeManager } from '../../wakatime-manager';
-import type { MaestroCliManager } from '../../maestro-cli-manager';
+import type { CldexCliManager } from '../../cldex-cli-manager';
 import type { DebugPackageDependencies } from '../../debug-package';
 import type { SafeSendFn } from '../../utils/safe-send';
 import type { WindowRegistry } from '../../window-registry';
@@ -68,7 +68,7 @@ export interface IpcBootstrapDependencies {
 	windowManager: ReturnType<typeof createWindowManager>;
 	createWebServer: ReturnType<typeof createWebServerFactory>;
 	wakatimeManager: WakaTimeManager;
-	maestroCliManager: MaestroCliManager;
+	cldexCliManager: CldexCliManager;
 	getAgentConfigForAgent: (agentId: string) => Record<string, any>;
 	getCustomEnvVarsForAgent: (agentId: string) => Record<string, string> | undefined;
 }

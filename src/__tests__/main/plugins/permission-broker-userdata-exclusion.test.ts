@@ -14,7 +14,7 @@ function grant(capability: string, scope?: string): PermissionGrant {
 }
 
 const userData =
-	process.platform === 'win32' ? 'C:/Users/me/AppData/Maestro' : '/home/me/.config/Maestro';
+	process.platform === 'win32' ? 'C:/Users/me/AppData/Cldex' : '/home/me/.config/Cldex';
 
 function broker(grants: PermissionGrant[]): PermissionBroker {
 	return new PermissionBroker({ getGrants: () => grants, protectedPaths: () => [userData] });
@@ -27,7 +27,7 @@ describe('PermissionBroker userData/config-tree exclusion', () => {
 			`${userData}/plugin-grants.json`,
 			`${userData}/cli-server.json`,
 			`${userData}/plugins/evil/x`,
-			`${userData}/maestro-pianola-supervisor.json`,
+			`${userData}/cldex-pianola-supervisor.json`,
 			userData,
 		];
 		for (const path of targets) {

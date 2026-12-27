@@ -9,7 +9,7 @@
  *
  * Which pipelines a request names is decided by the pure
  * `src/shared/cue/pipeline-suspension.ts`. The Pipeline List and
- * `maestro-cli cue suspend|resume` both end here.
+ * `cldex-cli cue suspend|resume` both end here.
  *
  * Resume switches every member back on, including one that was switched off by
  * hand before the suspend: a pipeline-level switch does not remember per-

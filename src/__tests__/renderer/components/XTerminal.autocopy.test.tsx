@@ -118,14 +118,14 @@ const theme = {
 
 describe('XTerminal OSC 52 clipboard', () => {
 	beforeEach(() => {
-		vi.mocked(window.maestro.process.write).mockClear();
+		vi.mocked(window.cldex.process.write).mockClear();
 		mockSafeClipboardWrite.mockReset();
 		mockSafeClipboardWrite.mockResolvedValue(true);
 		mockTerminalInstances.length = 0;
 		mockOnData.mockReset();
 		mockOnData.mockReturnValue(() => {});
-		window.maestro.process.onData = mockOnData;
-		window.maestro.process.resize = mockResize.mockResolvedValue(undefined);
+		window.cldex.process.onData = mockOnData;
+		window.cldex.process.resize = mockResize.mockResolvedValue(undefined);
 	});
 
 	afterEach(() => {
@@ -174,7 +174,7 @@ describe('XTerminal OSC 52 clipboard', () => {
 		// a reply would type the clipboard into the PTY for the program to read.
 		expect(consumed).toBe(true);
 		expect(mockSafeClipboardWrite).not.toHaveBeenCalled();
-		expect(window.maestro.process.write).not.toHaveBeenCalled();
+		expect(window.cldex.process.write).not.toHaveBeenCalled();
 	});
 
 	it('stops handling OSC 52 once the terminal unmounts', () => {
@@ -195,8 +195,8 @@ describe('XTerminal auto-copy selection', () => {
 		mockResize.mockReset();
 		mockOnData.mockReset();
 		mockOnData.mockReturnValue(() => {});
-		window.maestro.process.onData = mockOnData;
-		window.maestro.process.resize = mockResize.mockResolvedValue(undefined);
+		window.cldex.process.onData = mockOnData;
+		window.cldex.process.resize = mockResize.mockResolvedValue(undefined);
 	});
 
 	afterEach(() => {
@@ -299,8 +299,8 @@ function fireTouch(el: Element, type: 'touchstart' | 'touchend', x: number, y: n
 describe('XTerminal tap-to-focus (mobile keyboard)', () => {
 	beforeEach(() => {
 		mockTerminalInstances.length = 0;
-		window.maestro.process.onData = vi.fn().mockReturnValue(() => {});
-		window.maestro.process.resize = vi.fn().mockResolvedValue(undefined);
+		window.cldex.process.onData = vi.fn().mockReturnValue(() => {});
+		window.cldex.process.resize = vi.fn().mockResolvedValue(undefined);
 	});
 
 	function renderTerminal(): { container: Element } {
@@ -389,10 +389,10 @@ describe('XTerminal sticky-Ctrl (touch key bar)', () => {
 
 	beforeEach(() => {
 		mockTerminalInstances.length = 0;
-		window.maestro.process.onData = vi.fn().mockReturnValue(() => {});
-		window.maestro.process.resize = vi.fn().mockResolvedValue(undefined);
-		vi.mocked(window.maestro.process.write).mockClear();
-		vi.mocked(window.maestro.process.write).mockResolvedValue(undefined);
+		window.cldex.process.onData = vi.fn().mockReturnValue(() => {});
+		window.cldex.process.resize = vi.fn().mockResolvedValue(undefined);
+		vi.mocked(window.cldex.process.write).mockClear();
+		vi.mocked(window.cldex.process.write).mockResolvedValue(undefined);
 	});
 
 	/** The callback XTerminal registered via term.onData - i.e. the terminal input
@@ -425,7 +425,7 @@ describe('XTerminal sticky-Ctrl (touch key bar)', () => {
 		act(() => inputHandler()('c'));
 
 		// 'c' -> Ctrl-C (\x03) reaches both the PTY and the onData callback.
-		expect(window.maestro.process.write).toHaveBeenCalledWith(SESSION_ID, '\x03');
+		expect(window.cldex.process.write).toHaveBeenCalledWith(SESSION_ID, '\x03');
 		expect(onData).toHaveBeenCalledWith('\x03');
 		expect(onConsume).toHaveBeenCalledTimes(1);
 	});
@@ -436,7 +436,7 @@ describe('XTerminal sticky-Ctrl (touch key bar)', () => {
 
 		act(() => inputHandler()('hello'));
 
-		expect(window.maestro.process.write).toHaveBeenCalledWith(SESSION_ID, 'hello');
+		expect(window.cldex.process.write).toHaveBeenCalledWith(SESSION_ID, 'hello');
 		expect(onConsume).not.toHaveBeenCalled();
 	});
 
@@ -446,7 +446,7 @@ describe('XTerminal sticky-Ctrl (touch key bar)', () => {
 
 		act(() => inputHandler()('c'));
 
-		expect(window.maestro.process.write).toHaveBeenCalledWith(SESSION_ID, 'c');
+		expect(window.cldex.process.write).toHaveBeenCalledWith(SESSION_ID, 'c');
 		expect(onConsume).not.toHaveBeenCalled();
 	});
 
@@ -456,7 +456,7 @@ describe('XTerminal sticky-Ctrl (touch key bar)', () => {
 
 		act(() => inputHandler()('c'));
 
-		expect(window.maestro.process.write).toHaveBeenCalledWith(SESSION_ID, 'c');
+		expect(window.cldex.process.write).toHaveBeenCalledWith(SESSION_ID, 'c');
 		expect(onData).toHaveBeenCalledWith('c');
 	});
 });

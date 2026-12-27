@@ -1,7 +1,7 @@
 /**
  * AchievementShareButton
  *
- * Self-contained share button for the user's Maestro achievement card. Renders
+ * Self-contained share button for the user's Cldex achievement card. Renders
  * a Share2 icon button that opens a Copy-to-Clipboard / Save-as-Image popover
  * and generates the shareable PNG via canvas.
  *
@@ -16,11 +16,11 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Share2, Copy, Download, Check } from 'lucide-react';
-import type { Theme, AutoRunStats, MaestroUsageStats, LeaderboardRegistration } from '../types';
+import type { Theme, AutoRunStats, CldexUsageStats, LeaderboardRegistration } from '../types';
 import { getBadgeForTime, formatCumulativeTime } from '../constants/conductorBadges';
 import { formatTokensCompact } from '../utils/formatters';
 import { lifetimeTokenTotal } from '../../shared/usageStats';
-import maestroWandIcon from '../assets/icon-wand.png';
+import cldexWandIcon from '../assets/icon-wand.png';
 import { safeClipboardWriteImage } from '../utils/clipboard';
 import { flashCopiedToClipboard } from '../utils/flashCopiedToClipboard';
 import { saveImageDataUrlToDisk } from '../utils/imageExport';
@@ -57,7 +57,7 @@ export interface AchievementShareButtonProps {
 	theme: Theme;
 	autoRunStats: AutoRunStats;
 	globalStats?: AchievementShareGlobalStats | null;
-	usageStats?: MaestroUsageStats | null;
+	usageStats?: CldexUsageStats | null;
 	handsOnTimeMs?: number;
 	leaderboardRegistration?: LeaderboardRegistration | null;
 	/**
@@ -109,7 +109,7 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
  */
 async function loadImage(url: string): Promise<HTMLImageElement | null> {
 	try {
-		const base64DataUrl = await window.maestro.fs.fetchImageAsBase64(url);
+		const base64DataUrl = await window.cldex.fs.fetchImageAsBase64(url);
 		if (!base64DataUrl) return null;
 		return new Promise((resolve) => {
 			const img = new Image();
@@ -124,7 +124,7 @@ async function loadImage(url: string): Promise<HTMLImageElement | null> {
 }
 
 /**
- * Every token Maestro has recorded, from the stats DB, normalized the way the
+ * Every token Cldex has recorded, from the stats DB, normalized the way the
  * Usage Dashboard normalizes it. Not the transcript scan (`globalStats`): that
  * scan sees only transcripts still on disk (Claude Code deletes them after 30
  * days by default) and its input/output fields leave out cache tokens, which
@@ -132,7 +132,7 @@ async function loadImage(url: string): Promise<HTMLImageElement | null> {
  */
 async function loadLifetimeTokens(): Promise<number> {
 	try {
-		return lifetimeTokenTotal(await window.maestro.stats.getTokenTotalsByAgentType());
+		return lifetimeTokenTotal(await window.cldex.stats.getTokenTotalsByAgentType());
 	} catch (error) {
 		logger.warn('Share card: lifetime token totals unavailable', undefined, error);
 		return 0;
@@ -264,7 +264,7 @@ export function AchievementShareButton({
 			const img = new Image();
 			img.onload = () => resolve(img);
 			img.onerror = () => resolve(null);
-			img.src = maestroWandIcon;
+			img.src = cldexWandIcon;
 		});
 
 		const bgGradient = ctx.createRadialGradient(
@@ -381,7 +381,7 @@ export function AchievementShareButton({
 		if (hasPersonalization && displayName) {
 			ctx.fillText(displayName.toUpperCase(), width / 2, titleY);
 		} else {
-			ctx.fillText('MAESTRO ACHIEVEMENTS', width / 2, titleY);
+			ctx.fillText('CLDEX ACHIEVEMENTS', width / 2, titleY);
 		}
 
 		const levelY = titleY + 28;
@@ -632,7 +632,7 @@ export function AchievementShareButton({
 		ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 		ctx.fillStyle = 'rgba(139, 92, 246, 0.8)';
 		ctx.textAlign = 'center';
-		ctx.fillText('RunMaestro.ai • Agent Orchestration Command Center', width / 2, footerY);
+		ctx.fillText('cldex • Agent Orchestration Command Center', width / 2, footerY);
 
 		return canvas;
 	}, [
@@ -687,7 +687,7 @@ export function AchievementShareButton({
 			const canvas = await generateShareImage();
 			const result = await saveImageDataUrlToDisk(
 				canvas.toDataURL('image/png'),
-				`maestro-achievement-level-${currentLevel}.png`
+				`cldex-achievement-level-${currentLevel}.png`
 			);
 			if (result.error) {
 				notifyToast({ color: 'red', title: 'Could Not Save Image', message: result.error });

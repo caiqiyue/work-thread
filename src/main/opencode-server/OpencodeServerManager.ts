@@ -5,14 +5,14 @@
  * path, and the SDK client bound to each.
  *
  * OpenCode's server is project-scoped via a `directory` query param on every
- * request, so a single server process serves every Maestro workspace - we key
+ * request, so a single server process serves every Cldex workspace - we key
  * instances by the resolved binary path (a user could point different agents at
  * different opencode builds; almost always there's just one). The server is
  * spawned lazily on first prompt and torn down on app shutdown.
  *
  * We deliberately spawn the server ourselves instead of using the SDK's
  * `createOpencodeServer`, because that helper hardcodes the `opencode` binary on
- * PATH and Maestro must honor the user's resolved/custom binary and its spawn
+ * PATH and Cldex must honor the user's resolved/custom binary and its spawn
  * environment (version-manager PATH, shell env vars, etc.).
  */
 
@@ -32,14 +32,14 @@ import { QUERY_USER_ENV_VAR } from '../../shared/webLogin';
 // subprocess fails the bridge handshake (ppid → serve PID, untracked) and
 // coworking tools are cleanly unavailable. The way around, when we want
 // coworking on this transport, is to move identity off the process env and onto
-// a per-session MCP *registration*: (1) add `mcp: { 'maestro-coworking': { enabled: false } }`
+// a per-session MCP *registration*: (1) add `mcp: { 'cldex-coworking': { enabled: false } }`
 // here so the global env-less entry never loads, then (2) per session call
-// `client.mcp.add({ query: { directory }, body: { name: 'maestro-coworking-<maestroSessionId>',
+// `client.mcp.add({ query: { directory }, body: { name: 'cldex-coworking-<cldexSessionId>',
 // config: { type: 'local', command: [node, scriptPath], environment: {
-// MAESTRO_COWORKING_SESSION_ID, MAESTRO_COWORKING_SOCKET_OVERRIDE } } } })` so the
+// CLDEX_COWORKING_SESSION_ID, CLDEX_COWORKING_SOCKET_OVERRIDE } } } })` so the
 // id rides the named server (existing bridge handshake + fail-closed logic work
 // unchanged), and (3) scope visibility with the per-prompt `tools` map on
-// `session.promptAsync` so one session can't see another's `maestro-coworking-*`
+// `session.promptAsync` so one session can't see another's `cldex-coworking-*`
 // tools. Blockers to verify against the live opencode build first: mcp.add
 // scoping/persistence semantics, no de-registration endpoint (only disconnect),
 // and the tool-key wildcard semantics of the per-prompt `tools` filter.

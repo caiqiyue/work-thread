@@ -24,7 +24,7 @@ import {
 import type { Theme } from '../../types';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { getModalActions } from '../../stores/modalStore';
-import { buildMaestroUrl } from '../../utils/buildMaestroUrl';
+import { buildCldexUrl } from '../../utils/buildCldexUrl';
 import { openUiSurface } from '../../utils/openUiSurface';
 import { openUrl } from '../../utils/openUrl';
 import { isWebDesktop } from '../../utils/runtimeContext';
@@ -187,7 +187,7 @@ export function HamburgerMenuContent({
 							Introductory Tour
 						</div>
 						<div className="text-xs" style={{ color: theme.colors.textDim }}>
-							Learn how to use Maestro
+							Learn how to use Cldex
 						</div>
 					</div>
 				</button>
@@ -268,6 +268,48 @@ export function HamburgerMenuContent({
 			</button>
 			<div className="my-1 border-t" style={{ borderColor: theme.colors.border }} />
 			{/* Features, in alphabetical order. Keep new entries sorted by label. */}
+			{encoreFeatures.cldexCue && (
+				<button
+					onClick={() => {
+						setCueModalOpen(true);
+						setMenuOpen(false);
+					}}
+					className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-white/10 transition-colors text-left"
+				>
+					<Zap className="w-5 h-5" style={{ color: theme.colors.accent }} />
+					<div className="flex-1">
+						<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
+							Cldex Cue
+						</div>
+						<div className="text-xs" style={{ color: theme.colors.textDim }}>
+							Event-driven automation
+						</div>
+					</div>
+					{shortcuts.openCue && (
+						<ShortcutHint theme={theme} keys={shortcuts.openCue.keys} size="md" />
+					)}
+				</button>
+			)}
+			{encoreFeatures.symphony && (
+				<button
+					onClick={() => {
+						setSymphonyModalOpen(true);
+						setMenuOpen(false);
+					}}
+					className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-white/10 transition-colors text-left"
+				>
+					<Music className="w-5 h-5" style={{ color: theme.colors.accent }} />
+					<div className="flex-1">
+						<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
+							Cldex Symphony
+						</div>
+						<div className="text-xs" style={{ color: theme.colors.textDim }}>
+							Contribute to open source
+						</div>
+					</div>
+					<ShortcutHint theme={theme} keys={shortcuts.openSymphony?.keys ?? []} size="md" />
+				</button>
+			)}
 			{encoreFeatures.concerto && (
 				<button
 					onClick={() => {
@@ -310,48 +352,6 @@ export function HamburgerMenuContent({
 					{shortcuts.directorNotes && (
 						<ShortcutHint theme={theme} keys={shortcuts.directorNotes.keys} size="md" />
 					)}
-				</button>
-			)}
-			{encoreFeatures.maestroCue && (
-				<button
-					onClick={() => {
-						setCueModalOpen(true);
-						setMenuOpen(false);
-					}}
-					className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-white/10 transition-colors text-left"
-				>
-					<Zap className="w-5 h-5" style={{ color: theme.colors.accent }} />
-					<div className="flex-1">
-						<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-							Maestro Cue
-						</div>
-						<div className="text-xs" style={{ color: theme.colors.textDim }}>
-							Event-driven automation
-						</div>
-					</div>
-					{shortcuts.openCue && (
-						<ShortcutHint theme={theme} keys={shortcuts.openCue.keys} size="md" />
-					)}
-				</button>
-			)}
-			{encoreFeatures.symphony && (
-				<button
-					onClick={() => {
-						setSymphonyModalOpen(true);
-						setMenuOpen(false);
-					}}
-					className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-white/10 transition-colors text-left"
-				>
-					<Music className="w-5 h-5" style={{ color: theme.colors.accent }} />
-					<div className="flex-1">
-						<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-							Maestro Symphony
-						</div>
-						<div className="text-xs" style={{ color: theme.colors.textDim }}>
-							Contribute to open source
-						</div>
-					</div>
-					<ShortcutHint theme={theme} keys={shortcuts.openSymphony?.keys ?? []} size="md" />
 				</button>
 			)}
 			{encoreFeatures.pianola && (
@@ -418,7 +418,7 @@ export function HamburgerMenuContent({
 			<div className="my-1 border-t" style={{ borderColor: theme.colors.border }} />
 			<button
 				onClick={() => {
-					openUrl(buildMaestroUrl('https://runmaestro.ai'));
+					openUrl(buildCldexUrl('https://github.com/caiqiyue/work-thread'));
 					setMenuOpen(false);
 				}}
 				className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-white/10 transition-colors text-left"
@@ -426,17 +426,17 @@ export function HamburgerMenuContent({
 				<Globe className="w-5 h-5" style={{ color: theme.colors.accent }} />
 				<div className="flex-1">
 					<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-						Maestro Website
+						Cldex Website
 					</div>
 					<div className="text-xs" style={{ color: theme.colors.textDim }}>
-						Visit runmaestro.ai
+						Visit cldex on GitHub
 					</div>
 				</div>
 				<ExternalLink className="w-4 h-4" style={{ color: theme.colors.textDim }} />
 			</button>
 			<button
 				onClick={() => {
-					openUrl(buildMaestroUrl('https://docs.runmaestro.ai'));
+					openUrl(buildCldexUrl('https://github.com/caiqiyue/work-thread/tree/main/docs'));
 					setMenuOpen(false);
 				}}
 				className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-white/10 transition-colors text-left"
@@ -447,7 +447,7 @@ export function HamburgerMenuContent({
 						Documentation
 					</div>
 					<div className="text-xs" style={{ color: theme.colors.textDim }}>
-						See usage docs on docs.runmaestro.ai
+						See cldex documentation
 					</div>
 				</div>
 				<ExternalLink className="w-4 h-4" style={{ color: theme.colors.textDim }} />

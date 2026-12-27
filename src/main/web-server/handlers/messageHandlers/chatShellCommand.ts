@@ -2,7 +2,7 @@
  * Chat shell domain WebSocket message handler.
  *
  * Handles `chat_shell_command` - the CLI half of command mode (`!`) in an AI
- * chat (`maestro-cli dispatch --shell`, `maestro-cli shell`). The renderer owns
+ * chat (`cldex-cli dispatch --shell`, `cldex-cli shell`). The renderer owns
  * the transcript card and the process, so this validates and forwards.
  */
 

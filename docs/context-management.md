@@ -8,8 +8,6 @@ icon: layer-group
 
 Hover over any tab with an established session to access the tab menu overlay:
 
-![Tab Menu](./screenshots/tab-menu.png)
-
 | Action                              | Requires Session | Description                                                              |
 | ----------------------------------- | ---------------- | ------------------------------------------------------------------------ |
 | **Copy Session ID**                 | Yes              | Copy the session ID to clipboard (for session continuity)                |
@@ -29,8 +27,6 @@ Hover over any tab with an established session to access the tab menu overlay:
 
 The tab menu also provides bulk close operations for managing multiple tabs:
 
-![Tab Close - Center Tab](./screenshots/tab-close-center.png)
-
 | Action                      | Description                             |
 | --------------------------- | --------------------------------------- |
 | **Close**                   | Close the current tab                   |
@@ -46,14 +42,9 @@ These operations respect the **Unread Filter**: when the filter is active, only 
 - Last tab: "Close Tabs to the Right" is disabled
 - Single tab: "Close" and "Close Others" are disabled
 
-![Tab Close - Left Tab](./screenshots/tab-close-left.png)
-![Tab Close - Right Tab](./screenshots/tab-close-right.png)
-
 All close operations support **undo** - press `Cmd+Shift+T` / `Ctrl+Shift+T` to reopen recently closed tabs (up to 25 tabs are remembered).
 
 These actions are also available via **Quick Actions** (`Cmd+K` / `Ctrl+K`) with keyboard shortcuts displayed:
-
-![Tab Close - Quick Actions](./screenshots/tab-close-cmd-k.png)
 
 ## Tab Export
 
@@ -65,8 +56,8 @@ Export any tab conversation as a self-contained HTML file:
 The exported HTML file includes:
 
 - **Full conversation history** with all messages
-- **Your current theme colors** - the export adopts your active Maestro theme
-- **Maestro branding** with links to the website and GitHub
+- **Your current theme colors** - the export adopts your active Cldex theme
+- **Cldex branding** with links to the website and GitHub
 - **Session metadata** - agent type, working directory, timestamps, token usage
 - **Rendered markdown** - code blocks, tables, and formatting preserved
 
@@ -87,9 +78,7 @@ Context management lets you combine or transfer conversation history between ses
 
 ## Context Window Warnings
 
-As your conversation grows, Maestro monitors context window usage and displays warnings when you're approaching limits.
-
-![Context Warning Banner](./screenshots/context-warnings.png)
+As your conversation grows, Cldex monitors context window usage and displays warnings when you're approaching limits.
 
 The warning banner appears below the input box showing:
 
@@ -110,8 +99,6 @@ For best results, **compact your context before reaching 60-70% usage** - don't 
 ### Configuring Warnings
 
 Customize warning thresholds in **Settings** (`Cmd+,` / `Ctrl+,`) → **Display** → **Context Window Warnings**:
-
-![Context Warning Configuration](./screenshots/context-warnings-config.png)
 
 | Setting                               | Default | Description                                         |
 | ------------------------------------- | ------- | --------------------------------------------------- |
@@ -140,7 +127,7 @@ Hover the context gauge in the main window header to open **Context Details**, a
 
 Messages and Duration are the same figures the [HTML export](#tab-export) prints at the top of the document, so you can read them without exporting first. Duration is wall clock between the first and last entry, not time the agent spent working: a tab left open overnight counts the night.
 
-The same two figures appear in `maestro-cli sessions <agent-id>` for every session Maestro has a tab for.
+The same two figures appear in `cldex-cli sessions <agent-id>` for every session Cldex has a tab for.
 
 Click the gauge to swap Context Details for the **Context Timeline**, a turn-by-turn record of how the context window filled. The Timeline opens in the space the popover held and closes as soon as you move the pointer off it, or when you click the gauge again or press `Esc`. The two never show at the same time. Drag an edge to resize the Timeline: the size is remembered for every agent and across restarts, and double-clicking an edge resets it. Context Details has no edges of its own, since it closes when the pointer leaves it, so it takes the Timeline's width. Resize the Timeline to resize both.
 
@@ -216,8 +203,6 @@ Combine context from multiple sessions or tabs into one:
 4. Optionally enable **Clean context** to remove duplicates and reduce size
 5. Click **"Merge Into"**
 
-![Merge Modal](./screenshots/tab-merge.png)
-
 The modal shows:
 
 - **Paste ID** tab - Enter a specific session ID directly
@@ -251,8 +236,6 @@ Transfer your context to a different AI agent:
 The agent you are sending from is in the list too, tagged **This agent**. Pick it to open the context in a new tab of the same agent.
 
 If the target agent is busy, the button reads **"Queue for Agent"**: the context opens in a new tab and runs when the agent's current turn finishes. With **Forced Parallel Execution** on (Settings → General), a **"Force Send to Agent"** button (or the Forced Parallel Send shortcut, `Cmd+Shift+Enter` / `Ctrl+Shift+Enter`) sends it now, in parallel with the running turn.
-
-![Send to Agent Modal](./screenshots/tab-send.png)
 
 The modal shows:
 

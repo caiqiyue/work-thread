@@ -309,7 +309,7 @@ export class AntigravityOutputParser implements AgentOutputParser {
 		};
 	}
 
-	/** Map Antigravity's snake_case token metrics onto Maestro's usage shape. */
+	/** Map Antigravity's snake_case token metrics onto Cldex's usage shape. */
 	private normalizeUsage(usage: AntigravityUsage | undefined): ParsedEvent['usage'] | undefined {
 		if (!usage) {
 			return undefined;
@@ -403,7 +403,7 @@ export class AntigravityOutputParser implements AgentOutputParser {
 			// Keep the conversation association on the failure. A recoverable error
 			// that loses its id cannot be retried with `--conversation`, so the retry
 			// would silently start a fresh conversation instead of resuming this one.
-			// The ExitHandler flush overwrites this with the Maestro session id, but
+			// The ExitHandler flush overwrites this with the Cldex session id, but
 			// mid-stream callers see the provider's id.
 			sessionId: parsed.result?.conversation_id,
 			parsedJson: parsed,

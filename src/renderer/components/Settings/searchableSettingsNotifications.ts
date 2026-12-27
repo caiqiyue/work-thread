@@ -78,7 +78,7 @@ export const NOTIFICATION_SETTINGS: SearchableSetting[] = [
 		tabLabel: 'Notifications',
 		label: 'Idle Notification',
 		description:
-			'Execute a custom command when all agents and Auto Runs finish and Maestro becomes idle. Includes a Test button.',
+			'Execute a custom command when all agents and Auto Runs finish and Cldex becomes idle. Includes a Test button.',
 		keywords: [
 			'idle',
 			'finish',

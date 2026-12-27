@@ -656,7 +656,7 @@ describe('ExitHandler', () => {
 			expect(dataEvents).toContain(invalidJson);
 		});
 
-		// Regression (MAESTRO-V9): in plain batch mode the whole jsonBuffer is
+		// Regression (CLDEX-V9): in plain batch mode the whole jsonBuffer is
 		// JSON.parse'd at exit. Agents that ignore the JSON output flag answer with
 		// prose or a box-drawing TUI frame instead, which threw a SyntaxError that
 		// we reported to Sentry on every occurrence - even though the raw-buffer
@@ -1486,7 +1486,7 @@ describe('ExitHandler', () => {
 			const fs = await import('fs/promises');
 			const os = await import('os');
 			const path = await import('path');
-			const configDir = await fs.mkdtemp(path.join(os.tmpdir(), 'maestro-exit-copilot-'));
+			const configDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cldex-exit-copilot-'));
 			const agentSessionId = 'cp-exit-session';
 			const eventsPath = path.join(configDir, 'session-state', agentSessionId, 'events.jsonl');
 			await fs.mkdir(path.dirname(eventsPath), { recursive: true });
@@ -1578,7 +1578,7 @@ describe('ExitHandler', () => {
 				name: 'remote',
 				host: 'remote.example',
 				port: 22,
-				username: 'pedram',
+				username: 'developer',
 				privateKeyPath: '/tmp/key',
 				enabled: true,
 			} as never);

@@ -1,5 +1,5 @@
 /**
- * Preload API for Prompt Links (`window.maestro.promptLinks`).
+ * Preload API for Prompt Links (`window.cldex.promptLinks`).
  *
  * Mirrors the `promptLinks:*` channels registered in
  * `src/main/ipc/handlers/promptLinks.ts`. Desktop-only by construction: the

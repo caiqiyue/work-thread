@@ -16,7 +16,7 @@ Coworking is an [Encore Feature](/encore-features), off by default. It ships as 
 
 Open **Settings -> Plugins**, find **Coworking**, and enable it.
 
-Enabling the feature is only half of it. The agent reaches Maestro through an MCP server that has to be installed into that provider's own config, which Maestro does for you from **Settings -> Coworking Setup**. Supported providers and where the entry goes:
+Enabling the feature is only half of it. The agent reaches Cldex through an MCP server that has to be installed into that provider's own config, which Cldex does for you from **Settings -> Coworking Setup**. Supported providers and where the entry goes:
 
 | Provider      | Config file                                    |
 | ------------- | ---------------------------------------------- |
@@ -66,14 +66,14 @@ This is the part worth reading carefully, because an agent driving a signed-in b
 
 **`browser_eval` always requires approval, under every policy, including `off`.** It runs arbitrary JavaScript in a privileged in-app webview, so a page the agent just loaded must never be able to drive it unattended. That one is not configurable and should not be.
 
-**Every interaction is audited.** Maestro writes a redacted audit line for each one. URLs are stripped of query string and fragment before they are recorded, page content is reduced to character counts rather than stored, and the file is created owner-only (`0600`). It is an audit trail, not a copy of your browsing.
+**Every interaction is audited.** Cldex writes a redacted audit line for each one. URLs are stripped of query string and fragment before they are recorded, page content is reduced to character counts rather than stored, and the file is created owner-only (`0600`). It is an audit trail, not a copy of your browsing.
 
 ## Reading a terminal from the agent's side
 
 Once installed, the agent calls the tools itself. You can also read a terminal tab from the command line:
 
 ```bash
-maestro-cli read-terminal
+cldex-cli read-terminal
 ```
 
 See the [CLI reference](/cli-reference) for the full flag list.

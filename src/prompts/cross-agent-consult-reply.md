@@ -1,4 +1,4 @@
-[Maestro] The consult you were waiting on has finished. Each reply is below, verbatim.
+[Cldex] The consult you were waiting on has finished. Each reply is below, verbatim.
 
 {{CONSULT_REPLIES}}
 

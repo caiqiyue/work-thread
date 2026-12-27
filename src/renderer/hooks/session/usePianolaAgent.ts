@@ -4,7 +4,7 @@ import { useSessionStore } from '../../stores/sessionStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { generateId } from '../../utils/ids';
 import { getHomeDirAsync } from '../../utils/homeDir';
-import { PLAYBOOKS_DIR } from '../../../shared/maestro-paths';
+import { PLAYBOOKS_DIR } from '../../../shared/cldex-paths';
 import { captureException } from '../../utils/sentry';
 import { logger } from '../../utils/logger';
 

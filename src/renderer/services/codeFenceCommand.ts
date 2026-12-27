@@ -22,7 +22,7 @@
  */
 
 /** Event name the app-level listener in `App.tsx` answers. */
-export const CODE_FENCE_COMMAND_EVENT = 'maestro:codeFenceCommand';
+export const CODE_FENCE_COMMAND_EVENT = 'cldex:codeFenceCommand';
 
 /** Which conversation a fence's Run button belongs to. */
 export interface CodeFenceCommandTarget {

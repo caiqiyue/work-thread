@@ -2,7 +2,7 @@
  * Tests for isExpectedSessionReadError.
  *
  * Guards the boundary that keeps environmental transcript-read failures out of
- * Sentry (MAESTRO-W9, MAESTRO-YG/YH/YJ) without swallowing genuine faults.
+ * Sentry (CLDEX-W9, CLDEX-YG/YH/YJ) without swallowing genuine faults.
  */
 
 import { describe, it, expect } from 'vitest';

@@ -60,7 +60,7 @@ src/main/
 │   ├── aggregations.ts          # StatsAggregation: a few grouped passes, memoized per range until the DB changes
 │   ├── query-events-buffer.ts   # Buffered query_events inserts; announces 'query_events' after each commit
 │   ├── wizard-runs.ts           # wizard_runs reads/writes
-│   ├── usage-export.ts          # Export (JSON or CSV zip), shared with maestro-cli stats-export
+│   ├── usage-export.ts          # Export (JSON or CSV zip), shared with cldex-cli stats-export
 │   ├── usage-dashboard-reads.ts # Reads shared by IPC and the CLI (delegation, Cue, quota)
 │   └── tables: query_events, auto_run_sessions, auto_run_tasks, session_lifecycle, image_annotations,
 │       shortcut_usage_daily, shortcut_usage_by_id, multi_window_usage_daily, resilience_events, wizard_runs,
@@ -93,7 +93,7 @@ safeSend('stats:updated', 'auto_run');
 // Frontend panel: refetch only for the tables it reads, debounced
 const { data, loading, error } = useDashboardResource(
 	`autorun-sessions:${timeRange}`,
-	() => window.maestro.stats.getAutoRunSessions(timeRange),
+	() => window.cldex.stats.getAutoRunSessions(timeRange),
 	'fetchAutoRunStats',
 	{ tables: ['auto_run'] }
 );
@@ -239,13 +239,13 @@ const height = calculateNodeHeight(node.description || node.contentPreview, prev
 
 ```typescript
 // Backend watches for .md file changes
-window.maestro.documentGraph.watchFolder(rootPath);
-const unsubscribe = window.maestro.documentGraph.onFilesChanged((changes) => {
+window.cldex.documentGraph.watchFolder(rootPath);
+const unsubscribe = window.cldex.documentGraph.onFilesChanged((changes) => {
 	debouncedRebuildGraph();
 });
 // Cleanup on modal close
 unsubscribe();
-window.maestro.documentGraph.unwatchFolder(rootPath);
+window.cldex.documentGraph.unwatchFolder(rootPath);
 ```
 
 **Keyboard handling is split across two elements, and the order matters.** The canvas (`MindMap`) handles anything about the SELECTED NODE and returns; whatever it does not claim bubbles to the container (`DocumentGraphView`), which handles the view-level controls. A container binding on a key the canvas already claims never fires.
@@ -257,7 +257,7 @@ window.maestro.documentGraph.unwatchFolder(rootPath);
 
 `Esc` is not in the container handler: it is the layer stack's, via `useModalLayer(MODAL_PRIORITIES.DOCUMENT_GRAPH, undefined, handleEscapeRequest)`. The container handler also skips every bare key while a modifier is held or focus is in an `INPUT` / `TEXTAREA`, or searching for "documentation" would cycle the layout four times on the way through.
 
-**Screenshots go through the compositor, not the canvas.** `C` (and the camera button in the footer) opens a chooser that copies the graph to the clipboard or writes it to disk, via `window.maestro.shell.capturePage(rect)`. Serializing `MindMap`'s `<canvas>` would be the obvious route and is the wrong one: the markdown preview pane and the legend are React, not canvas, so a canvas export silently drops most of what the user is looking at. `captureGraphImage()` waits two animation frames after dismissing its own modal so the shot is taken from a frame that no longer has the dialog on top of the graph, and both the key and the button are gated on `capturePage` existing, so the web renderer offers neither.
+**Screenshots go through the compositor, not the canvas.** `C` (and the camera button in the footer) opens a chooser that copies the graph to the clipboard or writes it to disk, via `window.cldex.shell.capturePage(rect)`. Serializing `MindMap`'s `<canvas>` would be the obvious route and is the wrong one: the markdown preview pane and the legend are React, not canvas, so a canvas export silently drops most of what the user is looking at. `captureGraphImage()` waits two animation frames after dismissing its own modal so the shot is taken from a frame that no longer has the dialog on top of the graph, and both the key and the button are gated on `capturePage` existing, so the web renderer offers neither.
 
 ### Large File Handling
 

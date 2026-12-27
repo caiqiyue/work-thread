@@ -92,10 +92,10 @@ describe('AchievementShareButton', () => {
 		saveImageMock.mockResolvedValue({ saved: true, path: '/tmp/share.png' });
 		fetchImageAsBase64.mockResolvedValue(null);
 		getTokenTotalsByAgentType.mockResolvedValue([]);
-		const fs = window.maestro.fs as unknown as Record<string, unknown>;
+		const fs = window.cldex.fs as unknown as Record<string, unknown>;
 		originalFetchImageAsBase64 = fs.fetchImageAsBase64;
 		fs.fetchImageAsBase64 = fetchImageAsBase64;
-		const stats = window.maestro.stats as unknown as Record<string, unknown>;
+		const stats = window.cldex.stats as unknown as Record<string, unknown>;
 		originalGetTokenTotalsByAgentType = stats.getTokenTotalsByAgentType;
 		stats.getTokenTotalsByAgentType = getTokenTotalsByAgentType;
 		(global as typeof globalThis & { Image: typeof MockImage }).Image = MockImage;
@@ -103,9 +103,9 @@ describe('AchievementShareButton', () => {
 	});
 
 	afterEach(() => {
-		(window.maestro.fs as unknown as Record<string, unknown>).fetchImageAsBase64 =
+		(window.cldex.fs as unknown as Record<string, unknown>).fetchImageAsBase64 =
 			originalFetchImageAsBase64;
-		(window.maestro.stats as unknown as Record<string, unknown>).getTokenTotalsByAgentType =
+		(window.cldex.stats as unknown as Record<string, unknown>).getTokenTotalsByAgentType =
 			originalGetTokenTotalsByAgentType;
 		global.Image = originalImage;
 	});
@@ -209,7 +209,7 @@ describe('AchievementShareButton', () => {
 		await waitFor(() => {
 			expect(saveImageMock).toHaveBeenCalledWith(
 				'data:image/png;base64,test',
-				expect.stringMatching(/^maestro-achievement-level-\d+\.png$/)
+				expect.stringMatching(/^cldex-achievement-level-\d+\.png$/)
 			);
 		});
 		await waitFor(() => {

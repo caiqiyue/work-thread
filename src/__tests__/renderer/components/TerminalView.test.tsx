@@ -166,16 +166,16 @@ const defaultProps = {
 	onTabPidChange: vi.fn(),
 };
 
-// Extend the global window.maestro process mock with terminal-specific methods
+// Extend the global window.cldex process mock with terminal-specific methods
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const maestro = () => (window as any).maestro;
+const cldex = () => (window as any).cldex;
 
 beforeEach(() => {
 	vi.clearAllMocks();
 	xtermPropsBySessionId.clear();
 	// spawnTerminalTab and onData are not in the global setup mock - add them here
-	maestro().process.spawnTerminalTab = vi.fn().mockResolvedValue({ success: true, pid: 9999 });
-	maestro().process.onData = vi.fn().mockReturnValue(() => {});
+	cldex().process.spawnTerminalTab = vi.fn().mockResolvedValue({ success: true, pid: 9999 });
+	cldex().process.onData = vi.fn().mockReturnValue(() => {});
 });
 
 // ---------------------------------------------------------------------------
@@ -503,7 +503,7 @@ describe('TerminalView - killed shell keeps the tab (issue #1184)', () => {
 	 *  rerenders with the tab flipped to 'exited' as the store would. */
 	function exitPlainTabWith(code: number, signal?: number) {
 		let onExitCb: ((sessionId: string, code: number, signal?: number) => void) | undefined;
-		maestro().process.onExit = vi.fn((cb: typeof onExitCb) => {
+		cldex().process.onExit = vi.fn((cb: typeof onExitCb) => {
 			onExitCb = cb;
 			return () => {};
 		});
@@ -580,7 +580,7 @@ describe('TerminalView - tiled panes spawn their PTY (regression)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 50));
 		});
 
-		expect(maestro().process.spawnTerminalTab).toHaveBeenCalledWith(
+		expect(cldex().process.spawnTerminalTab).toHaveBeenCalledWith(
 			expect.objectContaining({ sessionId: 'session-1-terminal-tiled-1' })
 		);
 	});
@@ -601,7 +601,7 @@ describe('TerminalView - tiled panes spawn their PTY (regression)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 50));
 		});
 
-		const spawnedIds = maestro()
+		const spawnedIds = cldex()
 			.process.spawnTerminalTab.mock.calls.map((c: [{ sessionId: string }]) => c[0].sessionId)
 			.sort();
 		expect(spawnedIds).toEqual(['session-1-terminal-tiled-1', 'session-1-terminal-tiled-2']);
@@ -620,8 +620,8 @@ describe('TerminalView - tiled panes spawn their PTY (regression)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 50));
 		});
 
-		expect(maestro().process.spawnTerminalTab).toHaveBeenCalledTimes(1);
-		expect(maestro().process.spawnTerminalTab).toHaveBeenCalledWith(
+		expect(cldex().process.spawnTerminalTab).toHaveBeenCalledTimes(1);
+		expect(cldex().process.spawnTerminalTab).toHaveBeenCalledWith(
 			expect.objectContaining({ sessionId: 'session-1-terminal-tiled-1' })
 		);
 	});
@@ -652,7 +652,7 @@ describe('TerminalView - SSH terminal working directory (regression)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 50));
 		});
 
-		expect(maestro().process.spawnTerminalTab).toHaveBeenCalledWith(
+		expect(cldex().process.spawnTerminalTab).toHaveBeenCalledWith(
 			expect.objectContaining({
 				sessionSshRemoteConfig: expect.objectContaining({
 					enabled: true,
@@ -681,7 +681,7 @@ describe('TerminalView - SSH terminal working directory (regression)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 50));
 		});
 
-		expect(maestro().process.spawnTerminalTab).toHaveBeenCalledWith(
+		expect(cldex().process.spawnTerminalTab).toHaveBeenCalledWith(
 			expect.objectContaining({
 				sessionSshRemoteConfig: expect.objectContaining({
 					enabled: true,
@@ -710,7 +710,7 @@ describe('TerminalView - SSH terminal working directory (regression)', () => {
 		});
 
 		// session.cwd is the last-resort fallback - for SSH sessions this IS a remote path
-		expect(maestro().process.spawnTerminalTab).toHaveBeenCalledWith(
+		expect(cldex().process.spawnTerminalTab).toHaveBeenCalledWith(
 			expect.objectContaining({
 				sessionSshRemoteConfig: expect.objectContaining({
 					enabled: true,
@@ -736,7 +736,7 @@ describe('TerminalView - SSH terminal working directory (regression)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 50));
 		});
 
-		expect(maestro().process.spawnTerminalTab).toHaveBeenCalledWith(
+		expect(cldex().process.spawnTerminalTab).toHaveBeenCalledWith(
 			expect.objectContaining({
 				sessionSshRemoteConfig: expect.objectContaining({
 					enabled: true,
@@ -813,7 +813,7 @@ describe('TerminalView - clearActiveTerminal sends Ctrl+L to the PTY', () => {
 	it('calls XTerminal.clear and writes \\x0c to the tab PTY when invoked', async () => {
 		const tab = makeTab({ id: 'tab-1', pid: 1234, state: 'idle' });
 		const session = makeSession([tab]);
-		maestro().process.write = vi.fn().mockResolvedValue(undefined);
+		cldex().process.write = vi.fn().mockResolvedValue(undefined);
 
 		const ref =
 			React.createRef<import('../../../renderer/components/TerminalView').TerminalViewHandle>();
@@ -825,12 +825,12 @@ describe('TerminalView - clearActiveTerminal sends Ctrl+L to the PTY', () => {
 		});
 
 		expect(mockXtermClear).toHaveBeenCalledTimes(1);
-		expect(maestro().process.write).toHaveBeenCalledWith('session-1-terminal-tab-1', '\x0c');
+		expect(cldex().process.write).toHaveBeenCalledWith('session-1-terminal-tab-1', '\x0c');
 	});
 
 	it('is a no-op when there is no active terminal tab', () => {
 		const session = makeSession([]);
-		maestro().process.write = vi.fn().mockResolvedValue(undefined);
+		cldex().process.write = vi.fn().mockResolvedValue(undefined);
 
 		const ref =
 			React.createRef<import('../../../renderer/components/TerminalView').TerminalViewHandle>();
@@ -839,7 +839,7 @@ describe('TerminalView - clearActiveTerminal sends Ctrl+L to the PTY', () => {
 		ref.current?.clearActiveTerminal();
 
 		expect(mockXtermClear).not.toHaveBeenCalled();
-		expect(maestro().process.write).not.toHaveBeenCalled();
+		expect(cldex().process.write).not.toHaveBeenCalled();
 	});
 });
 
@@ -891,24 +891,24 @@ describe('TerminalView - touch key bar (coarse pointer)', () => {
 
 	it('renders the key bar on a coarse pointer and writes Esc to the active tab PTY', () => {
 		setCoarsePointer(true);
-		maestro().process.write = vi.fn().mockResolvedValue(undefined);
+		cldex().process.write = vi.fn().mockResolvedValue(undefined);
 		const session = makeSession([makeTab({ id: 'tab-1' })]);
 		render(<TerminalView {...defaultProps} session={session} isVisible={true} />);
 
 		const escBtn = screen.getByLabelText('Escape');
 		fireEvent.pointerDown(escBtn);
 
-		expect(maestro().process.write).toHaveBeenCalledWith('session-1-terminal-tab-1', '\x1b');
+		expect(cldex().process.write).toHaveBeenCalledWith('session-1-terminal-tab-1', '\x1b');
 	});
 
 	it('routes arrow keys to the active tab PTY as CSI cursor sequences', () => {
 		setCoarsePointer(true);
-		maestro().process.write = vi.fn().mockResolvedValue(undefined);
+		cldex().process.write = vi.fn().mockResolvedValue(undefined);
 		const session = makeSession([makeTab({ id: 'tab-1' })]);
 		render(<TerminalView {...defaultProps} session={session} isVisible={true} />);
 
 		fireEvent.pointerDown(screen.getByLabelText('Up'));
-		expect(maestro().process.write).toHaveBeenCalledWith('session-1-terminal-tab-1', '\x1b[A');
+		expect(cldex().process.write).toHaveBeenCalledWith('session-1-terminal-tab-1', '\x1b[A');
 	});
 
 	it('passes a sticky-Ctrl bridge to the active terminal that arms and disarms', () => {
@@ -955,7 +955,7 @@ describe('TerminalView — PTY window size', () => {
 			await new Promise((resolve) => setTimeout(resolve, 50));
 		});
 
-		expect(maestro().process.spawnTerminalTab).toHaveBeenCalledWith(
+		expect(cldex().process.spawnTerminalTab).toHaveBeenCalledWith(
 			expect.objectContaining({ cols: 170, rows: 59 })
 		);
 	});
@@ -969,8 +969,7 @@ describe('TerminalView — PTY window size', () => {
 			await new Promise((resolve) => setTimeout(resolve, 50));
 		});
 
-		const config = (maestro().process.spawnTerminalTab as ReturnType<typeof vi.fn>).mock
-			.calls[0][0];
+		const config = (cldex().process.spawnTerminalTab as ReturnType<typeof vi.fn>).mock.calls[0][0];
 		expect(config.cols).toBeUndefined();
 		expect(config.rows).toBeUndefined();
 	});

@@ -2,7 +2,7 @@
  * Resolves stable absolute paths for the bundled coworking MCP server.
  *
  * The script lives at `<userData>/coworking-mcp-server.js`. We refresh its
- * contents on every Maestro `app.ready` so a Maestro upgrade automatically
+ * contents on every Cldex `app.ready` so a Cldex upgrade automatically
  * picks up the latest server. The `command` field in each agent's MCP config
  * points at this path.
  */

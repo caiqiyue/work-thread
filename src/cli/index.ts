@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Maestro CLI
-// Command-line interface for Maestro
+// Cldex CLI
+// Command-line interface for Cldex
 
 import { Command } from 'commander';
 import { sshDirectories } from './commands/ssh-directories';
@@ -257,9 +257,9 @@ import { logger } from '../main/utils/logger';
 // Injected at build time by scripts/build-cli.mjs via esbuild `define`.
 // The typeof guard keeps non-esbuild execution paths (ts-node, plain tsc output) from
 // throwing a ReferenceError; in those paths the constant is never substituted.
-declare const __MAESTRO_CLI_VERSION__: string;
+declare const __CLDEX_CLI_VERSION__: string;
 const cliVersion: string =
-	typeof __MAESTRO_CLI_VERSION__ !== 'undefined' ? __MAESTRO_CLI_VERSION__ : '0.0.0-dev';
+	typeof __CLDEX_CLI_VERSION__ !== 'undefined' ? __CLDEX_CLI_VERSION__ : '0.0.0-dev';
 
 // stdout carries command output (often JSON that scripts parse), so the
 // main-process logger shared with modules like the WakaTime manager must keep
@@ -268,7 +268,7 @@ logger.routeConsoleToStderr();
 
 const program = new Command();
 
-program.name('maestro-cli').description('Command-line interface for Maestro').version(cliVersion);
+program.name('cldex-cli').description('Command-line interface for Cldex').version(cliVersion);
 
 // Global verbosity flags. `--verbose` has no short alias on purpose: several
 // subcommands already use `-v` for their own verbose option, and a global `-v`
@@ -432,7 +432,7 @@ program
 	)
 	.option(
 		'--ignore-model-hints',
-		'Ignore MAESTRO:MODEL markers in the documents and run every task at --model/--effort (or the agent default)'
+		'Ignore CLDEX:MODEL markers in the documents and run every task at --model/--effort (or the agent default)'
 	)
 	.action(async (playbookId: string, options: Record<string, unknown>) => {
 		const { runPlaybook } = await import('./commands/run-playbook');
@@ -448,10 +448,7 @@ program
 	.option('--no-history', 'Do not write history entries')
 	.option('--json', 'Output as JSON lines (for scripting)')
 	.option('--verbose', 'Show full prompt sent to agent on each iteration')
-	.option(
-		'--visible',
-		'Run inside the Maestro desktop app (visible Auto Run) instead of headlessly'
-	)
+	.option('--visible', 'Run inside the Cldex desktop app (visible Auto Run) instead of headlessly')
 	.option('--wait', 'With --visible, wait for the agent to become available if busy')
 	.option(
 		'--model <model>',
@@ -469,13 +466,13 @@ program
 // Run-doc command - run raw Auto Run documents headlessly without saving a
 // playbook first. Self-contained (spawns the agent itself); unlike
 // `auto-run --launch` it does not route through the desktop renderer, so it
-// works whether or not the Maestro window is open.
+// works whether or not the Cldex window is open.
 program
 	.command('run-doc <docs...>')
 	.description('Run one or more Auto Run documents headlessly (no saved playbook required)')
 	.requiredOption(
 		'-a, --agent <id>',
-		'Target agent by ID or name (use "maestro-cli list agents" to find agents)'
+		'Target agent by ID or name (use "cldex-cli list agents" to find agents)'
 	)
 	.option('-p, --prompt <text>', 'Custom prompt for the run (defaults to the Auto Run prompt)')
 	.option('--loop', 'Enable looping')
@@ -498,7 +495,7 @@ program
 	)
 	.option(
 		'--ignore-model-hints',
-		'Ignore MAESTRO:MODEL markers in the documents and run every task at --model/--effort (or the agent default)'
+		'Ignore CLDEX:MODEL markers in the documents and run every task at --model/--effort (or the agent default)'
 	)
 	.action(async (docs: string[], options: Record<string, unknown>) => {
 		const { runDoc } = await import('./commands/run-doc');
@@ -516,19 +513,19 @@ clean
 	.action(cleanPlaybooks);
 
 // Send command - run an agent locally and return its response synchronously.
-// For desktop-handoff workflows, use `maestro-cli dispatch` instead.
+// For desktop-handoff workflows, use `cldex-cli dispatch` instead.
 program
 	.command('send <agent-id> <message>')
 	.description('Send a message to an agent and get a JSON response')
 	.option(
 		'-s, --session <id>',
-		'Resume a PROVIDER session id (the sessionId a previous send returned, or one from `list sessions`), not a Maestro tab id. Runs headless beside the desktop; to deliver into a live tab use `dispatch --tab <tab-id> --queue`'
+		'Resume a PROVIDER session id (the sessionId a previous send returned, or one from `list sessions`), not a Cldex tab id. Runs headless beside the desktop; to deliver into a live tab use `dispatch --tab <tab-id> --queue`'
 	)
 	.option('-r, --read-only', 'Run in read-only/plan mode (agent cannot modify files)')
-	.option('-t, --tab', 'Open/focus the session tab in Maestro desktop')
+	.option('-t, --tab', 'Open/focus the session tab in Cldex desktop')
 	.option(
 		'--no-system-prompt',
-		'Skip the Maestro system prompt (agent identity, git branch, history path, conductor profile). Default is to include it for parity with the desktop app.'
+		'Skip the Cldex system prompt (agent identity, git branch, history path, conductor profile). Default is to include it for parity with the desktop app.'
 	)
 	.action(send);
 
@@ -538,7 +535,7 @@ program
 program
 	.command('dispatch <agent-id> <message>')
 	.description(
-		'Dispatch a prompt to an agent in the Maestro desktop app and return its tab/session ID'
+		'Dispatch a prompt to an agent in the Cldex desktop app and return its tab/session ID'
 	)
 	.option(
 		'--new-tab',
@@ -632,7 +629,7 @@ program
 	)
 	.option(
 		'--from <agent-id>',
-		'Your own agent id. Names the consult on the target, keeps continuity across repeat asks, forwards your working directory so it can read your project, and lets Stop cancel the consult. Defaults to the agent this runs under inside Maestro'
+		'Your own agent id. Names the consult on the target, keeps continuity across repeat asks, forwards your working directory so it can read your project, and lets Stop cancel the consult. Defaults to the agent this runs under inside Cldex'
 	)
 	.option(
 		'--with-context',
@@ -677,7 +674,7 @@ queue
 // window through the same code path as a click.
 const windowCmd = program
 	.command('window')
-	.description('List Maestro windows, and move agents or whole groups between them');
+	.description('List Cldex windows, and move agents or whole groups between them');
 
 windowCmd
 	.command('list')
@@ -832,7 +829,7 @@ program
 	.action(snoozeWake);
 
 // Session inspection commands - read-only access to desktop conversation state.
-// Lets external pollers (Maestro-Discord, Cue follow-ups) pick up where Maestro
+// Lets external pollers (Cldex-Discord, Cue follow-ups) pick up where Cldex
 // left off without owning a persistent channel - pair with `dispatch` to write
 // and `session show` to follow up.
 const session = program
@@ -952,7 +949,7 @@ groupChat
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((chat: string, options: { json?: boolean }) => groupChatUnread(chat, false, options));
 
-// Open file command - open a file in the Maestro desktop app.
+// Open file command - open a file in the Cldex desktop app.
 //
 // Also the verb that PLAYS media: the renderer's open path recognizes a
 // playable local audio or video file and hands it to the floating player
@@ -961,7 +958,7 @@ groupChat
 program
 	.command('open-file <file-path>')
 	.description(
-		'Open a file as a preview tab in the Maestro desktop app (audio and video play in the floating media player instead; an http(s) URL to an MP4 or audio file streams in the player; a folder is revealed in the Files panel)'
+		'Open a file as a preview tab in the Cldex desktop app (audio and video play in the floating media player instead; an http(s) URL to an MP4 or audio file streams in the player; a folder is revealed in the Files panel)'
 	)
 	.option(
 		'-a, --agent <id>',
@@ -1015,11 +1012,11 @@ program
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(openGraph);
 
-// Open browser command - open a URL in a browser tab in the Maestro desktop app
+// Open browser command - open a URL in a browser tab in the Cldex desktop app
 program
 	.command('open-browser <url>')
 	.description(
-		'Open a URL as a browser tab in the Maestro desktop app (http(s), file://, or a path to a local .html/.htm file)'
+		'Open a URL as a browser tab in the Cldex desktop app (http(s), file://, or a path to a local .html/.htm file)'
 	)
 	.option('-a, --agent <id>', 'Target agent by ID (defaults to active)')
 	.option(
@@ -1030,13 +1027,13 @@ program
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(openBrowser);
 
-// Open modal command - bring up a Maestro surface (Cue, Settings, Usage
+// Open modal command - bring up a Cldex surface (Cue, Settings, Usage
 // Dashboard, ...) in the running desktop app, optionally on a given tab. Prints
 // the hotkey / command-palette / click paths too, so an agent that opens a
 // surface for the user can also teach them how to reach it by hand.
 program
 	.command('open [surface]')
-	.description('Open a Maestro modal or dashboard (use --list to see every surface)')
+	.description('Open a Cldex modal or dashboard (use --list to see every surface)')
 	.option('-t, --tab <tab>', 'Deep-link to a tab within the surface')
 	.option('--list', 'List every openable surface, its tabs, and its shortcut')
 	.option('--json', 'Output as JSON (for scripting)')
@@ -1047,9 +1044,7 @@ program
 // The agent can see a pasted image but has no path to it, so saving one used to
 // be a right-click only the human could perform. `image list` names them and
 // `image save` writes the bytes to disk.
-const image = program
-	.command('image')
-	.description('List and save images pasted into a Maestro chat');
+const image = program.command('image').description('List and save images pasted into a Cldex chat');
 
 image
 	.command('list')
@@ -1077,7 +1072,7 @@ image
 // Close browser command - close a browser tab opened via open-browser
 program
 	.command('close-browser <tab-id>')
-	.description('Close a browser tab in the Maestro desktop app (owning agent resolved by tab ID)')
+	.description('Close a browser tab in the Cldex desktop app (owning agent resolved by tab ID)')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(closeBrowser);
 
@@ -1130,10 +1125,10 @@ program
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(browserViewport);
 
-// Open terminal command - open a new terminal tab in the Maestro desktop app
+// Open terminal command - open a new terminal tab in the Cldex desktop app
 program
 	.command('open-terminal')
-	.description('Open a new terminal tab in the Maestro desktop app')
+	.description('Open a new terminal tab in the Cldex desktop app')
 	.option('-a, --agent <id>', 'Target agent by ID (defaults to active)')
 	.option('--cwd <path>', "Working directory for the terminal (must be within the agent's cwd)")
 	.option('--shell <shell>', 'Shell binary to use (default: zsh)')
@@ -1150,7 +1145,7 @@ program
 // Send terminal command - run something in a terminal tab that already exists
 program
 	.command('send-terminal [command]')
-	.description('Run a command in an existing Maestro terminal tab')
+	.description('Run a command in an existing Cldex terminal tab')
 	.option('-a, --agent <id>', 'Target agent by ID (defaults to active)')
 	.option(
 		'--tab <id-or-name>',
@@ -1161,10 +1156,10 @@ program
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(sendTerminal);
 
-// Read-terminal command - read the scrollback of an existing Maestro terminal tab
+// Read-terminal command - read the scrollback of an existing Cldex terminal tab
 program
 	.command('read-terminal')
-	.description("Read a Maestro terminal tab's output")
+	.description("Read a Cldex terminal tab's output")
 	.option('-a, --agent <id>', 'Target agent by ID (defaults to active)')
 	.option(
 		'--tab <id-or-name>',
@@ -1174,10 +1169,10 @@ program
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(readTerminal);
 
-// Refresh files command - refresh the file tree in the Maestro desktop app
+// Refresh files command - refresh the file tree in the Cldex desktop app
 program
 	.command('refresh-files')
-	.description('Refresh the file tree in the Maestro desktop app (never moves the view)')
+	.description('Refresh the file tree in the Cldex desktop app (never moves the view)')
 	.option('-a, --agent <id>', 'Target agent by ID (defaults to active)')
 	.option(
 		'--background',
@@ -1202,10 +1197,10 @@ program
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(filesRoot);
 
-// Refresh auto-run command - refresh Auto Run documents in the Maestro desktop app
+// Refresh auto-run command - refresh Auto Run documents in the Cldex desktop app
 program
 	.command('refresh-auto-run')
-	.description('Refresh Auto Run documents in the Maestro desktop app')
+	.description('Refresh Auto Run documents in the Cldex desktop app')
 	.option('-a, --agent <id>', 'Target agent by ID (defaults to active)')
 	.option('--background', 'Refresh without switching to the target agent (default)')
 	.option('--focus', 'Switch to the target agent while refreshing')
@@ -1216,7 +1211,7 @@ program
 program
 	.command('auto-run <docs...>')
 	.description('Configure and optionally launch an auto-run with documents')
-	.option('-a, --agent <id>', 'Target agent by ID (use "maestro-cli list agents" to find IDs)')
+	.option('-a, --agent <id>', 'Target agent by ID (use "cldex-cli list agents" to find IDs)')
 	.option('-p, --prompt <text>', 'Custom prompt for the auto-run')
 	.option('--loop', 'Enable looping')
 	.option('--max-loops <n>', 'Maximum loop count (implies --loop)')
@@ -1251,7 +1246,7 @@ program
 	)
 	.option(
 		'--ignore-model-hints',
-		'Ignore MAESTRO:MODEL markers in the documents and run every task at --model/--effort (or the agent default)'
+		'Ignore CLDEX:MODEL markers in the documents and run every task at --model/--effort (or the agent default)'
 	)
 	.option(
 		'--queue',
@@ -1489,14 +1484,14 @@ fileReview
 	.option('--json', 'Output what was sent, what was left behind, and the prompt as JSON')
 	.action(fileReviewSend);
 
-// Prompt Links - `maestro://run/<token>` URLs that open a new tab in one agent
+// Prompt Links - `cldex://run/<token>` URLs that open a new tab in one agent
 // and send one stored prompt. The URL carries only a random token; creating a
 // link needs the Prompt Links Encore Feature. Same service as the Prompt Links
 // window (Opt+Cmd+Shift+L).
 const promptLink = program
 	.command('prompt-link')
 	.description(
-		'Create, list, and revoke one-shot maestro://run links (the window: `open prompt-links`)'
+		'Create, list, and revoke one-shot cldex://run links (the window: `open prompt-links`)'
 	);
 
 promptLink
@@ -1567,8 +1562,8 @@ program
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((agentId, playbookId, options) => removePlaybook(agentId, playbookId, options));
 
-// Cue commands - interact with Maestro Cue automation
-const cue = program.command('cue').description('Interact with Maestro Cue automation');
+// Cue commands - interact with Cldex Cue automation
+const cue = program.command('cue').description('Interact with Cldex Cue automation');
 
 cue
 	.command('trigger <subscription-name>')
@@ -1679,9 +1674,9 @@ cue
 // Cue schedule - author / inspect / edit / cancel Scheduled Tasks (the
 // clock-driven subscriptions: time.once, time.scheduled, time.heartbeat).
 // Primary agent surface for "in 20 minutes do X", "remind me at 4pm…", and
-// "every weekday at 9am…" - writes directly to the agent's `.maestro/cue.yaml`
+// "every weekday at 9am…" - writes directly to the agent's `.cldex/cue.yaml`
 // so it works without the desktop app running. The same tasks are listed and
-// editable in the app under Maestro Cue → Scheduled Tasks. See
+// editable in the app under Cldex Cue → Scheduled Tasks. See
 // `cue-schedule.ts` for the full flag matrix.
 cue
 	.command('schedule')
@@ -1796,17 +1791,17 @@ directorNotes
 
 directorNotes
 	.command('synopsis')
-	.description('Generate AI synopsis of recent activity (requires running Maestro app)')
+	.description('Generate AI synopsis of recent activity (requires running Cldex app)')
 	.option('-d, --days <n>', 'Lookback period in days (default: from app settings)')
 	.option('-f, --format <type>', 'Output format: json, markdown, text (default: text)')
 	.option('--json', 'Output as JSON (shorthand for --format json)')
 	.action(directorNotesSynopsis);
 
-// Status command - check if Maestro desktop app is running and reachable
+// Status command - check if Cldex desktop app is running and reachable
 program
 	.command('status')
 	.description(
-		'Check if the Maestro desktop app is running and reachable, and how long it has been up'
+		'Check if the Cldex desktop app is running and reachable, and how long it has been up'
 	)
 	.action(status);
 
@@ -1814,7 +1809,7 @@ program
 // hash shown in the About modal), plus the CLI's own version.
 program
 	.command('version')
-	.description("Show the running Maestro app's version, build commit hash, and uptime")
+	.description("Show the running Cldex app's version, build commit hash, and uptime")
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((options) => version(cliVersion, options));
 
@@ -1842,7 +1837,7 @@ program
 program
 	.command('rollback [version]')
 	.description(
-		'List earlier Maestro releases you can roll back to, or download one (e.g. 1.0.3) so the next restart installs it'
+		'List earlier Cldex releases you can roll back to, or download one (e.g. 1.0.3) so the next restart installs it'
 	)
 	.option(
 		'--prerelease',
@@ -1864,10 +1859,10 @@ program
 	.option('--format <format>', 'Output format: md (default) or json')
 	.action((options) => reference(program, options));
 
-// Create agent command - create a new agent in the Maestro desktop app
+// Create agent command - create a new agent in the Cldex desktop app
 program
 	.command('create-agent <name>')
-	.description('Create a new agent in the Maestro desktop app')
+	.description('Create a new agent in the Cldex desktop app')
 	.requiredOption('-d, --cwd <path>', 'Working directory for the agent')
 	.option(
 		'-t, --type <type>',
@@ -1900,21 +1895,21 @@ program
 	)
 	.option(
 		'--sync-history-to-remote <bool>',
-		'Sync history entries to .maestro/history/ on the remote host (true/false; requires --ssh-remote)'
+		'Sync history entries to .cldex/history/ on the remote host (true/false; requires --ssh-remote)'
 	)
 	.option(
 		'--auto-run-folder <path>',
-		'Path to the agent Auto Run / playbooks folder (overrides the default <cwd>/.maestro/playbooks)'
+		'Path to the agent Auto Run / playbooks folder (overrides the default <cwd>/.cldex/playbooks)'
 	)
 	.option('--background', 'Create the agent without selecting it (Left Bar selection stays put)')
 	.option('--focus', 'Select the new agent after creating it (default)')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(createAgent);
 
-// Create group command - create a new group in the Maestro desktop app
+// Create group command - create a new group in the Cldex desktop app
 program
 	.command('create-group <name>')
-	.description('Create a new group in the Maestro desktop app')
+	.description('Create a new group in the Cldex desktop app')
 	.option('-e, --emoji <emoji>', 'Emoji icon for the group')
 	.option(
 		'--icon <icon-id>',
@@ -1925,12 +1920,12 @@ program
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(createGroup);
 
-// Remove group command - delete a group from the Maestro desktop app. Agents
+// Remove group command - delete a group from the Cldex desktop app. Agents
 // inside are ungrouped, not deleted. Refuses a non-empty group without --force.
 program
 	.command('remove-group <group-id>')
 	.description(
-		'Remove a group from the Maestro desktop app (agents inside are ungrouped, not deleted)'
+		'Remove a group from the Cldex desktop app (agents inside are ungrouped, not deleted)'
 	)
 	.option('-f, --force', 'Delete even if the group still has agents (ungroups them)')
 	.option('--json', 'Output as JSON (for scripting)')
@@ -1939,7 +1934,7 @@ program
 // Rename group command - change a group's name in the desktop app
 program
 	.command('rename-group <group-id> <new-name>')
-	.description('Rename a group in the Maestro desktop app')
+	.description('Rename a group in the Cldex desktop app')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((groupId, newName, options) => renameGroup(groupId, newName, options));
 
@@ -1948,7 +1943,7 @@ program
 // backward compatibility.
 program
 	.command('update-group <group-id>')
-	.description("Update a group's name, icon, color, or parent in the Maestro desktop app")
+	.description("Update a group's name, icon, color, or parent in the Cldex desktop app")
 	.option('-n, --name <name>', 'New group name')
 	.option('-e, --emoji <emoji>', 'Emoji icon for the group. Mutually exclusive with --icon')
 	.option(
@@ -1972,7 +1967,7 @@ program
 	.description('Create a new agent in a git worktree branched off an existing parent agent')
 	.requiredOption(
 		'-a, --agent <id>',
-		'Parent agent ID the worktree branches from (use "maestro-cli list agents" to find IDs)'
+		'Parent agent ID the worktree branches from (use "cldex-cli list agents" to find IDs)'
 	)
 	.requiredOption(
 		'-b, --branch <name>',
@@ -1991,10 +1986,10 @@ program
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(createWorktree);
 
-// Remove agent command - remove an agent from the Maestro desktop app
+// Remove agent command - remove an agent from the Cldex desktop app
 program
 	.command('remove-agent <agent-id>')
-	.description('Remove an agent from the Maestro desktop app')
+	.description('Remove an agent from the Cldex desktop app')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(removeAgent);
 
@@ -2019,7 +2014,7 @@ program
 	.option('--ssh-cwd <path>', 'Working directory override on the SSH remote')
 	.option(
 		'--sync-history-to-remote <bool>',
-		'Sync history entries to .maestro/history/ on the remote host (true/false)'
+		'Sync history entries to .cldex/history/ on the remote host (true/false)'
 	)
 	// Editable per-agent settings (the Edit Agent modal). Pass an empty string to
 	// clear a text field (e.g. --nudge "").
@@ -2048,7 +2043,7 @@ program
 		'--token-source <mode>',
 		'Claude token source: api | tui | dynamic (Claude Code agents only)'
 	)
-	.option('--maestro-p-path <path>', 'Override the maestro-p binary path (empty string clears)')
+	.option('--cldex-p-path <path>', 'Override the cldex-p binary path (empty string clears)')
 	.option('--bookmark <bool>', 'Bookmark the agent in the Left Bar (true/false)')
 	.option(
 		'--provider <type>',
@@ -2061,7 +2056,7 @@ program
 // Rename agent command - change an agent's display name in the desktop app
 program
 	.command('rename-agent <agent-id> <new-name>')
-	.description('Rename an agent in the Maestro desktop app')
+	.description('Rename an agent in the Cldex desktop app')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((agentId, newName, options) => renameAgent(agentId, newName, options));
 
@@ -2083,7 +2078,7 @@ program
 // Focus agent command - select/focus an agent (and optionally a tab) in the UI
 program
 	.command('focus-agent <agent-id>')
-	.description('Focus (select) an agent in the Maestro desktop UI')
+	.description('Focus (select) an agent in the Cldex desktop UI')
 	.option(
 		'--tab <tab>',
 		'Also focus this AI tab of the agent: its ID, a unique ID prefix, or its name'
@@ -2405,12 +2400,12 @@ display
 
 display
 	.command('fonts')
-	.description('List the fonts bundled with Maestro (guaranteed available on any machine)')
+	.description('List the fonts bundled with Cldex (guaranteed available on any machine)')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(displayFontsCatalog);
 
 // Settings commands
-const settings = program.command('settings').description('View and manage Maestro configuration');
+const settings = program.command('settings').description('View and manage Cldex configuration');
 
 settings
 	.command('list')
@@ -2479,7 +2474,7 @@ agent
 // activeThemeId setting with validation + discovery).
 program
 	.command('set-theme [name-or-id]')
-	.description('Switch the active Maestro theme (applies live). Use --list to see options.')
+	.description('Switch the active Cldex theme (applies live). Use --list to see options.')
 	.option('-l, --list', 'List available themes')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((nameOrId, options) => setTheme(nameOrId, options));
@@ -2552,7 +2547,7 @@ live
 
 live
 	.command('off')
-	.description('Stop the tunnel and the web interface (maestro-cli keeps working)')
+	.description('Stop the tunnel and the web interface (cldex-cli keeps working)')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((options) => liveOff(options));
 
@@ -2567,7 +2562,7 @@ live
 	.description(
 		'Show, set, or clear your own Cloudflare tunnel, so the remote URL stays the same across restarts. No options shows it.'
 	)
-	.option('--hostname <host>', 'Public hostname routed to the tunnel (e.g. maestro.example.com)')
+	.option('--hostname <host>', 'Public hostname routed to the tunnel (e.g. cldex.example.com)')
 	.option(
 		'--token <token>',
 		'Tunnel token from the Cloudflare dashboard (visible in `ps`; prefer --token-file)'
@@ -2581,7 +2576,7 @@ live
 live
 	.command('stable-link [action]')
 	.description(
-		'One fixed Remote Control address through runmaestro.ai, free and with no account: "on", "off" (runmaestro.ai forgets it), or "rotate" (new link, the old one stops working). No action shows it.'
+		'One fixed Remote Control address through cldex.invalid, free and with no account: "on", "off" (cldex.invalid forgets it), or "rotate" (new link, the old one stops working). No action shows it.'
 	)
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((action, options) => liveStableLink(action, options));
@@ -2599,9 +2594,7 @@ encore
 
 encore
 	.command('enable <feature>')
-	.description(
-		'Enable an Encore feature (directorNotes, usageStats, symphony, maestroCue, pianola)'
-	)
+	.description('Enable an Encore feature (directorNotes, usageStats, symphony, cldexCue, pianola)')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((feature, options) => encoreSet(feature, true, options));
 
@@ -2784,10 +2777,10 @@ pianolaSupervise
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((id, options) => pianolaSuperviseSetEnabled(id, false, options));
 
-// Prompts command - read Maestro's bundled or user-customized system prompts.
+// Prompts command - read Cldex's bundled or user-customized system prompts.
 // Designed for agent self-fetch: parent prompts reference includes via `{{REF:_name}}`
 // and the agent retrieves the full content on demand with `prompts get _name`.
-const prompts = program.command('prompts').description('Read Maestro system prompts');
+const prompts = program.command('prompts').description('Read Cldex system prompts');
 
 prompts
 	.command('list')
@@ -2797,19 +2790,19 @@ prompts
 
 prompts
 	.command('get <id>')
-	.description('Print a prompt by id (honors user customizations from Settings → Maestro Prompts)')
+	.description('Print a prompt by id (honors user customizations from Settings → Cldex Prompts)')
 	.option('--json', 'Output as JSON object with metadata + content')
 	.action(promptsGet);
 
 // Gist commands - publish agent session transcripts to GitHub gists via the
-// running Maestro desktop app. Grouped as a subcommand so we can add more gist
+// running Cldex desktop app. Grouped as a subcommand so we can add more gist
 // operations (list, show, delete, etc.) later.
 const gist = program.command('gist').description('Publish session context to GitHub gists');
 
 gist
 	.command('create <agent-id>')
 	.description(
-		"Publish an agent's session transcript as a GitHub gist (requires running Maestro app)"
+		"Publish an agent's session transcript as a GitHub gist (requires running Cldex app)"
 	)
 	.option('-d, --description <text>', 'Gist description')
 	.option('-p, --public', 'Create a public gist (default: private)')
@@ -2819,10 +2812,8 @@ gist
 	)
 	.action(gistCreate);
 
-// Notify commands - surface notifications in the Maestro desktop app
-const notify = program
-	.command('notify')
-	.description('Show notifications in the Maestro desktop app');
+// Notify commands - surface notifications in the Cldex desktop app
+const notify = program.command('notify').description('Show notifications in the Cldex desktop app');
 
 notify
 	.command('toast <title> <message>')
@@ -2868,7 +2859,7 @@ notify
 	)
 	.option(
 		'--open-url <url>',
-		'On click, open this URL in the system browser (opens outside Maestro; use --open-browser for an in-app tab)'
+		'On click, open this URL in the system browser (opens outside Cldex; use --open-browser for an in-app tab)'
 	)
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(notifyToast);
@@ -2966,7 +2957,7 @@ profiling
 // Cadenza commands - open small cadenza panels that display or track work.
 const cadenza = program
 	.command('cadenza')
-	.description('Open small cadenza views to display or track work in the Maestro desktop app');
+	.description('Open small cadenza views to display or track work in the Cldex desktop app');
 
 cadenza
 	.command('open <id>')
@@ -3029,7 +3020,7 @@ cadenza
 const movement = program
 	.command('movement')
 	.description(
-		'Compose the agent-driven movement (free-placed data views) in the Maestro main window'
+		'Compose the agent-driven movement (free-placed data views) in the Cldex main window'
 	);
 
 movement
@@ -3138,7 +3129,7 @@ program
 	)
 	.requiredOption(
 		'-o, --output <dir>',
-		'Directory to write maestro-debug-<timestamp>.zip into (created if missing; ~ expanded)'
+		'Directory to write cldex-debug-<timestamp>.zip into (created if missing; ~ expanded)'
 	)
 	.option('--no-logs', 'Leave out application logs')
 	.option('--no-errors', 'Leave out recent errors')
@@ -3194,7 +3185,7 @@ feedback
 
 feedback
 	.command('search <query>')
-	.description('Search RunMaestro/Maestro for issues matching a description')
+	.description('Search caiqiyue/work-thread for issues matching a description')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(feedbackSearch);
 
@@ -3232,7 +3223,7 @@ feedback
 	.action(feedbackSubscribe);
 
 // Stats commands - introspect the Usage Dashboard's SQLite store (requires the
-// running Maestro desktop app, which owns the open database).
+// running Cldex desktop app, which owns the open database).
 program
 	.command('stats')
 	.description('Show aggregated Usage Dashboard metrics for a time range')
@@ -3328,13 +3319,13 @@ program
 	.option('--json', 'Output the result (path, row counts, notes) as JSON')
 	.action(statsExport);
 
-// Plugin authoring commands - scaffold, validate, sign, and package a Maestro
+// Plugin authoring commands - scaffold, validate, sign, and package a Cldex
 // plugin from the command line. The manifest/signature contracts are the shared
 // pure modules the host loads against, so what validates and signs here is what
 // the desktop app verifies at install time.
 const plugin = program
 	.command('plugin')
-	.description('Author, validate, sign, and package Maestro plugins');
+	.description('Author, validate, sign, and package Cldex plugins');
 
 plugin
 	.command('init [dir]')
@@ -3379,7 +3370,7 @@ plugin
 // call risk-gated before the broker invokes the plugin handler.
 const mcp = program
 	.command('mcp')
-	.description('Model Context Protocol bridge for Maestro plugin tools');
+	.description('Model Context Protocol bridge for Cldex plugin tools');
 
 mcp
 	.command('serve')
@@ -3393,7 +3384,7 @@ mcp
 // set, which is still true under ELECTRON_RUN_AS_NODE=1. In that mode Commander
 // only strips argv[0] and treats the script path as the first user command.
 // Force node-style argv parsing so the shim that spawns us via Electron-as-Node
-// (see MaestroCliManager.writeUnixShim / writeWindowsShim) works correctly.
+// (see CldexCliManager.writeUnixShim / writeWindowsShim) works correctly.
 program
 	.command('ssh-directories <remote> [directory]')
 	.description('Browse directories on a configured SSH remote (read-only)')

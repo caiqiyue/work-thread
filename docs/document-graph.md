@@ -6,8 +6,6 @@ icon: diagram-project
 
 The Document Graph provides an interactive visualization of your markdown files and their connections. See how documents link to each other through wiki-links (`[[link]]`) and standard markdown links, making it easy to understand your documentation structure at a glance.
 
-![Document Graph](./screenshots/document-graph.png)
-
 ## Opening the Document Graph
 
 There are several ways to access the Document Graph:
@@ -27,8 +25,6 @@ The "Open Last Document Graph" option only appears after you've opened a Documen
 ### From the File Explorer
 
 After you've opened a Document Graph at least once, a **graph icon** (branch icon) appears in the Files tab header. Click it to re-open the last viewed graph.
-
-![Last Graph Button](./screenshots/document-graph-last-graph.png)
 
 ### From File Context Menu
 
@@ -55,11 +51,11 @@ instead.
 ### From the Command Line
 
 ```bash
-maestro-cli open-graph docs/
-maestro-cli open-graph docs/a.md docs/b.md --focus docs/a.md
+cldex-cli open-graph docs/
+cldex-cli open-graph docs/a.md docs/b.md --focus docs/a.md
 ```
 
-See [open-graph](/cli-reference#maestro-cli-open-graph-paths) for the full
+See [open-graph](/cli-reference#cldex-cli-open-graph-paths) for the full
 options.
 
 ### Using Go to File

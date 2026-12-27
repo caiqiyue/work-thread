@@ -161,7 +161,7 @@ export function useFileExplorerEffects(
 
 			// Check if file should be opened externally (PDF, etc.)
 			if (!sshRemoteId && shouldOpenExternally(filename)) {
-				window.maestro.shell.openPath(fullPath);
+				window.cldex.shell.openPath(fullPath);
 				return;
 			}
 
@@ -172,7 +172,7 @@ export function useFileExplorerEffects(
 					// A folder has no preview: take the user to it in the Files panel.
 					// One outside the tree can't be shown there, so hand it to the OS.
 					if (!revealPathInFileTree(currentSession.id, fullPath, { focus: true }) && !sshRemoteId) {
-						void window.maestro.shell.openPath(fullPath);
+						void window.cldex.shell.openPath(fullPath);
 					}
 					return;
 				}
@@ -233,7 +233,7 @@ export function useFileExplorerEffects(
 		const filterHiddenFiles = (nodes: FileNode[]): FileNode[] => {
 			if (showHiddenFiles) return nodes;
 			return nodes
-				.filter((node) => !node.name.startsWith('.') || node.name === '.maestro')
+				.filter((node) => !node.name.startsWith('.') || node.name === '.cldex')
 				.map((node) => ({
 					...node,
 					children: node.children ? filterHiddenFiles(node.children) : undefined,

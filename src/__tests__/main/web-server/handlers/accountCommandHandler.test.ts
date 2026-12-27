@@ -1,4 +1,4 @@
-// Covers the account_command WebSocket message that backs `maestro-cli account`.
+// Covers the account_command WebSocket message that backs `cldex-cli account`.
 // The hop validates the request, refuses an agent that does not exist, and ALWAYS
 // answers with the request id attached, since the CLI blocks on that reply.
 

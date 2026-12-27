@@ -161,7 +161,7 @@ describe('terminalFilter', () => {
 			it('should remove bare ]1337; sequences chained together (SSH output)', () => {
 				// Real example from SSH connections - sequences without ESC prefix, chained together
 				const input =
-					']1337;RemoteHost=pedram@PedTome.local]1337;CurrentDir=/Users/pedram]1337;ShellIntegrationVersion=13;shell=zsh/opt/homebrew/bin/codex';
+					']1337;RemoteHost=developer@PedTome.local]1337;CurrentDir=/Users/developer]1337;ShellIntegrationVersion=13;shell=zsh/opt/homebrew/bin/codex';
 				const result = stripControlSequences(input);
 				expect(result).toBe('/opt/homebrew/bin/codex');
 			});
@@ -175,7 +175,7 @@ describe('terminalFilter', () => {
 			it('should handle real SSH session init output', () => {
 				// Simulates what appears when SSH shell integration emits sequences at session start
 				const input =
-					']1337;RemoteHost=pedram@PedTome.local]1337;CurrentDir=/Users/pedram]1337;ShellIntegrationVersion=13;shell=zsh{"type":"system","subtype":"init"}';
+					']1337;RemoteHost=developer@PedTome.local]1337;CurrentDir=/Users/developer]1337;ShellIntegrationVersion=13;shell=zsh{"type":"system","subtype":"init"}';
 				const result = stripControlSequences(input);
 				expect(result).toBe('{"type":"system","subtype":"init"}');
 			});
@@ -246,13 +246,13 @@ describe('terminalFilter', () => {
 		describe('terminal mode filtering (isTerminal = true)', () => {
 			describe('shell prompt patterns', () => {
 				it('should remove [user:~/path] format prompts', () => {
-					const input = '[pedram:~/Projects]\n[pedram:~/Projects]$ ls\nfile1.txt';
+					const input = '[developer:~/Projects]\n[developer:~/Projects]$ ls\nfile1.txt';
 					const result = stripControlSequences(input, undefined, true);
 					expect(result).toBe('file1.txt');
 				});
 
 				it('should remove user@host:~$ format prompts', () => {
-					const input = 'pedram@macbook:~$\nsome output';
+					const input = 'developer@macbook:~$\nsome output';
 					const result = stripControlSequences(input, undefined, true);
 					expect(result).toBe('some output');
 				});
@@ -300,7 +300,7 @@ describe('terminalFilter', () => {
 				});
 
 				it('should remove [user:~/path] (branch) $ format prompts', () => {
-					const input = '[pedram:~/Projects] (main) $\nactual output';
+					const input = '[developer:~/Projects] (main) $\nactual output';
 					const result = stripControlSequences(input, undefined, true);
 					expect(result).toBe('actual output');
 				});
@@ -693,7 +693,7 @@ describe('terminalFilter', () => {
 		});
 
 		it('should remove [user:~/path]$ prompt prefix', () => {
-			expect(extractCommand('[pedram:~/Projects]$ npm install')).toBe('npm install');
+			expect(extractCommand('[developer:~/Projects]$ npm install')).toBe('npm install');
 		});
 
 		it('should handle extra whitespace after prompt', () => {

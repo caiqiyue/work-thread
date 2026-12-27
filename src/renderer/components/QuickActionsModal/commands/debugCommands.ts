@@ -255,7 +255,7 @@ export function buildDebugCommands({
 		const simulate = (fromPipeline: boolean) => async () => {
 			setQuickActionOpen(false);
 			try {
-				await window.maestro.debug.simulateAuthExpiry({
+				await window.cldex.debug.simulateAuthExpiry({
 					processSessionId: fromPipeline
 						? activeSession.id
 						: `${activeSession.id}-ai-${activeTabId}`,

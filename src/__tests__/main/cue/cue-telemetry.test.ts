@@ -1,6 +1,6 @@
 /**
  * Tests for cue-telemetry.ts - verifies the wire contract negotiated with the
- * runmaestro.ai backend (sha256-truncated identifiers, two-event model,
+ * cldex.invalid backend (sha256-truncated identifiers, two-event model,
  * Encore-flag gating, kill-switch env var, and outbox→submit→delete lifecycle).
  *
  * cue-db is mocked at module level so tests run without better-sqlite3's
@@ -76,7 +76,7 @@ beforeEach(() => {
 	mockDelete.mockClear();
 	mockCount.mockClear();
 	resetCueTelemetryForTests();
-	delete process.env.MAESTRO_DISABLE_CUE_TELEMETRY;
+	delete process.env.CLDEX_DISABLE_CUE_TELEMETRY;
 	// Provide a default fetch stub so a stray network call in a misconfigured
 	// test fails loudly rather than reaching the real network.
 	globalThis.fetch = vi.fn(async () => {
@@ -144,7 +144,7 @@ describe('gating', () => {
 
 	it('does not record events when the kill-switch env var is set', () => {
 		configureCueTelemetry(defaultConfig());
-		process.env.MAESTRO_DISABLE_CUE_TELEMETRY = '1';
+		process.env.CLDEX_DISABLE_CUE_TELEMETRY = '1';
 		recordTriggerFired({
 			eventType: 'time.scheduled',
 			subscriptionName: 'sub',
@@ -176,7 +176,7 @@ describe('recordTriggerFired', () => {
 			eventType: 'github.pull_request',
 			subscriptionName: 'pr-handler',
 			pipelineName: 'review-flow',
-			triggerName: 'maestroio/maestro',
+			triggerName: 'cldexio/cldex',
 		});
 
 		expect(mockInsert).toHaveBeenCalledTimes(1);
@@ -192,7 +192,7 @@ describe('recordTriggerFired', () => {
 		// No raw names anywhere in the serialized payload.
 		expect(json).not.toContain('pr-handler');
 		expect(json).not.toContain('review-flow');
-		expect(json).not.toContain('maestroio/maestro');
+		expect(json).not.toContain('cldexio/cldex');
 	});
 
 	it('omits pipeline_id_hash when no pipeline name is provided', () => {

@@ -34,7 +34,7 @@ export function collapseAiResponseLogs(logs: LogEntry[]): LogEntry[] {
 		if (currentResponseGroup.length > 0) {
 			const combinedText = currentResponseGroup.map((l) => l.text).join('');
 			// The token-source pill keys off `renderStyle === 'text-stream'`
-			// (maestro-p TUI capture). A response group can lead with a non-stream
+			// (cldex-p TUI capture). A response group can lead with a non-stream
 			// entry (e.g. the "Adaptive Mode: switched ..." system banner), and
 			// basing the combined entry only on `[0]` would inherit that entry's
 			// missing renderStyle and mislabel an interactive turn as "API".

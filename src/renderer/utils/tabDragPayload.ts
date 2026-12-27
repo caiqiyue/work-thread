@@ -1,6 +1,6 @@
 // Structured drag-and-drop payload for intra-window tab tiling (split panes). A
 // tab chip (or a tiled pane's title bar) writes this onto the native HTML5
-// `dataTransfer` under a Maestro-specific MIME so the main panel's drop zones can
+// `dataTransfer` under a Cldex-specific MIME so the main panel's drop zones can
 // identify the dragged tab and where it came from.
 //
 // This is ADDED alongside, never in place of, the `text/plain` tab id TabBar
@@ -11,7 +11,7 @@
 import type { UnifiedTabRef } from '../types';
 
 /** MIME type carrying the tiling payload on `dataTransfer`. */
-export const TAB_TILE_MIME = 'application/x-maestro-tab';
+export const TAB_TILE_MIME = 'application/x-cldex-tab';
 
 /**
  * Where a tiling drag originated:
@@ -39,7 +39,7 @@ export interface TabTilePayload {
 /**
  * Write the tiling payload onto a drag's `dataTransfer`. Additive: the caller
  * still sets `text/plain` (the multi-window/reorder tab id) separately - this
- * only appends the Maestro MIME so it can coexist with the drag-out data.
+ * only appends the Cldex MIME so it can coexist with the drag-out data.
  */
 export function writeTabTilePayload(dataTransfer: DataTransfer, payload: TabTilePayload): void {
 	dataTransfer.setData(TAB_TILE_MIME, JSON.stringify(payload));
@@ -67,7 +67,7 @@ export function readTabTilePayload(dataTransfer: DataTransfer): TabTilePayload |
  * True when a drag's types advertise a tiling payload. Used on `dragover` to
  * decide whether to activate the panel drop zones, without deserializing on
  * every move (the payload data itself is unreadable during `dragover` in some
- * browsers - only the type list is). Also gates out non-Maestro drags.
+ * browsers - only the type list is). Also gates out non-Cldex drags.
  */
 export function dragHasTabTilePayload(dataTransfer: DataTransfer | null | undefined): boolean {
 	// `dataTransfer` (and its `types`) can be absent or non-iterable depending on

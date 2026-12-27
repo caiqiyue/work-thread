@@ -1,7 +1,7 @@
 /**
  * Preload API for Auto Run operations
  *
- * Provides the window.maestro.autorun, playbooks, and marketplace namespaces for:
+ * Provides the window.cldex.autorun, playbooks, and marketplace namespaces for:
  * - Auto Run document management
  * - Playbook CRUD operations
  * - Marketplace playbook browsing and importing
@@ -146,7 +146,7 @@ export function createAutorunApi() {
 				sshRemoteId
 			),
 
-		// Watch .maestro/STATUS.json for live playbook progress. Returns the
+		// Watch .cldex/STATUS.json for live playbook progress. Returns the
 		// current status (if the file already exists) so the panel can populate
 		// immediately; subsequent updates arrive via onStatusChanged.
 		watchStatus: (

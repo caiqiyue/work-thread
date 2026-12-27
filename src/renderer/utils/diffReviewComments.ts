@@ -202,7 +202,7 @@ export function anchorForSelection({
 }
 
 /**
- * Resolve a `path:start-end` a caller typed (`maestro-cli diff-review add`) to
+ * Resolve a `path:start-end` a caller typed (`cldex-cli diff-review add`) to
  * the same anchor a selection in the viewer makes, against the diff as it is
  * now. `side` says which version the numbers are in: `old` for removed lines.
  *

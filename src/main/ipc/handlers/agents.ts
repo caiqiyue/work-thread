@@ -21,7 +21,7 @@ import { resolveLiveAgentAccountDir } from '../../agents/provider-account-dirs';
 import { readCodexAccountAccess } from '../../agents/codex-model-access';
 import type { CodexAccountAccess } from '../../../shared/codexCyberAccess';
 import type { AgentCapabilitiesSnapshotMap } from '../../../shared/agentCapabilities';
-import { probeRemoteMaestroP, ensureRemoteMaestroPProbed } from '../../agents/probeRemoteMaestroP';
+import { probeRemoteCldexP, ensureRemoteCldexPProbed } from '../../agents/probeRemoteCldexP';
 import { probeClaudeSlashCommands } from '../../agents/claude-slash-command-probe';
 import { logger } from '../../utils/logger';
 import { getWhichCommand } from '../../../shared/platformDetection';
@@ -41,7 +41,7 @@ import { shellEscapeRemotePath } from '../../utils/shell-escape';
 import { discoverAgentModels, SSH_MODEL_TIMEOUT_MS } from '../../agents/model-discovery';
 import { SshRemoteConfig } from '../../../shared/types';
 import type { AgentCapabilities } from '../../../shared/types';
-import { MaestroSettings } from './persistence';
+import { CldexSettings } from './persistence';
 import { getSshRemoteById as getSshRemoteByIdFromStore } from '../../stores';
 import { captureException } from '../../utils/sentry';
 import {
@@ -77,7 +77,7 @@ import type { UsageSnapshot } from '../../agents/claude-mode-selector';
 import type { CodexUsageSnapshot } from '../../stores/codexUsageStore';
 import {
 	runStartupUsageSampling,
-	getMaestroPBinPath,
+	getCldexPBinPath,
 	discoverClaudeConfigDirs,
 } from '../../agents/claude-usage-startup';
 import { runCodexUsageSampling, discoverCodexHomes } from '../../agents/codex-usage-startup';
@@ -170,7 +170,7 @@ function collectKnownAuthPaths(
 
 /**
  * Every Claude account this machine has: the `~/.claude-*` dirs on disk plus
- * the ones Maestro has actually sampled (`quotaAccountsStore`). The second
+ * the ones Cldex has actually sampled (`quotaAccountsStore`). The second
  * source is what keeps an account the discovery sweep cannot see - symlinked,
  * outside $HOME, or named like a backup - listed once its agents move away.
  * Remembered accounts whose dir is gone are forgotten here.
@@ -191,7 +191,7 @@ async function listClaudeAccountKeys(): Promise<string[]> {
 	return Array.from(keys);
 }
 
-/** Discovered `~/.codex-*` homes plus the ones Maestro has sampled before. */
+/** Discovered `~/.codex-*` homes plus the ones Cldex has sampled before. */
 async function listCodexAccountKeys(): Promise<string[]> {
 	const codexHomes = await discoverCodexHomes();
 	const keys = new Set(
@@ -434,7 +434,7 @@ async function discoverOpenCodeSlashCommands(cwd: string): Promise<DiscoveredCom
  * 4. User-global prompts:   <CODEX_HOME>/prompts/<name>.md
  *
  * Every discovered command carries the file body as its `prompt`, because
- * Maestro drives Codex through headless `codex exec`, where the CLI does not
+ * Cldex drives Codex through headless `codex exec`, where the CLI does not
  * expand `/name` itself - the renderer substitutes the body before sending
  * (see `useInputProcessing`), exactly as it already does for OpenCode.
  *
@@ -449,7 +449,7 @@ async function discoverCodexSlashCommands(cwd: string): Promise<DiscoveredComman
 		if (commands.has(name)) return; // project-local wins over global
 		const doc = parseCodexMarkdownDoc(content);
 		// `user-invocable: false` marks a background/reference skill that Codex
-		// itself never offers as a `/name`, so Maestro must not either.
+		// itself never offers as a `/name`, so Cldex must not either.
 		if (!doc.userInvocable) return;
 		if (!doc.body) return;
 		commands.set(name, { name, prompt: doc.body, description: doc.description });
@@ -525,8 +525,8 @@ async function discoverCodexSlashCommands(cwd: string): Promise<DiscoveredComman
 export interface AgentsHandlerDependencies {
 	getAgentDetector: () => AgentDetector | null;
 	agentConfigsStore: Store<AgentConfigsData>;
-	/** The settings store (MaestroSettings) - required for SSH remote lookup */
-	settingsStore?: Store<MaestroSettings>;
+	/** The settings store (CldexSettings) - required for SSH remote lookup */
+	settingsStore?: Store<CldexSettings>;
 	/**
 	 * Sessions store - required for handlers that need to read or persist
 	 * per-session state (e.g. resolving the Batch Mode usage snapshot for a
@@ -744,13 +744,13 @@ async function detectAgentsRemote(sshRemote: SshRemoteConfig): Promise<any[]> {
 		);
 	}
 
-	// Piggyback a maestro-p availability probe on the same connection. The
+	// Piggyback a cldex-p availability probe on the same connection. The
 	// Token Source selector disables the TUI option, and resolveClaudeSpawnMode
 	// falls a remote TUI spawn back to API, when the remote can't run it. Only
 	// when the connection actually worked - an unreachable host leaves the
 	// availability unknown rather than caching a false.
 	if (connectionSucceeded) {
-		await probeRemoteMaestroP(sshRemote);
+		await probeRemoteCldexP(sshRemote);
 	}
 
 	return agents;
@@ -1733,22 +1733,19 @@ export function registerAgentsHandlers(deps: AgentsHandlerDependencies): void {
 		)
 	);
 
-	// Auto-detected maestro-p binary path (bundled with the app). The renderer's
+	// Auto-detected cldex-p binary path (bundled with the app). The renderer's
 	// AgentConfigPanel shows this as helper text for the Batch Mode path override.
 	// Returns null when no bundled script can be located - usually means the user
 	// is running a dev build without `npm run build` having produced
-	// `dist/cli/maestro-p.js`.
+	// `dist/cli/cldex-p.js`.
 	ipcMain.handle(
-		'agents:getMaestroPDetectedPath',
-		withIpcErrorLogging(
-			handlerOpts('getMaestroPDetectedPath'),
-			async (): Promise<string | null> => {
-				return getMaestroPBinPath();
-			}
-		)
+		'agents:getCldexPDetectedPath',
+		withIpcErrorLogging(handlerOpts('getCldexPDetectedPath'), async (): Promise<string | null> => {
+			return getCldexPBinPath();
+		})
 	);
 
-	// Whether `maestro-p` is on the PATH of an SSH remote. The AgentConfigPanel
+	// Whether `cldex-p` is on the PATH of an SSH remote. The AgentConfigPanel
 	// uses this to disable the TUI token-source option (and default an
 	// unconfigured remote agent to API) when the remote can't run it. Returns a
 	// fresh cached result, otherwise probes the remote on demand. `null` means
@@ -1756,12 +1753,12 @@ export function registerAgentsHandlers(deps: AgentsHandlerDependencies): void {
 	//
 	// `force` bypasses the TTL cache and re-probes the remote immediately - wired
 	// to the Refresh button next to the Claude Token Source selector, so a user
-	// who just installed maestro-p on the remote can re-check without waiting out
+	// who just installed cldex-p on the remote can re-check without waiting out
 	// the 5-minute cache window.
 	ipcMain.handle(
-		'agents:getRemoteMaestroPAvailable',
+		'agents:getRemoteCldexPAvailable',
 		withIpcErrorLogging(
-			handlerOpts('getRemoteMaestroPAvailable'),
+			handlerOpts('getRemoteCldexPAvailable'),
 			async (sshRemoteId?: string, force?: boolean): Promise<boolean | null> => {
 				if (!sshRemoteId) {
 					return null;
@@ -1771,9 +1768,9 @@ export function registerAgentsHandlers(deps: AgentsHandlerDependencies): void {
 					return null;
 				}
 				if (force) {
-					return (await probeRemoteMaestroP(sshConfig)) ?? null;
+					return (await probeRemoteCldexP(sshConfig)) ?? null;
 				}
-				return (await ensureRemoteMaestroPProbed(sshConfig)) ?? null;
+				return (await ensureRemoteCldexPProbed(sshConfig)) ?? null;
 			}
 		)
 	);
@@ -1906,7 +1903,7 @@ export function registerAgentsHandlers(deps: AgentsHandlerDependencies): void {
 				await runStartupUsageSampling({
 					sessionsStore,
 					agentConfigsStore,
-					settingsStore: settingsStore as unknown as Store<MaestroSettings>,
+					settingsStore: settingsStore as unknown as Store<CldexSettings>,
 					agentDetector,
 					mode: 'manual',
 				});
@@ -2023,7 +2020,7 @@ export function registerAgentsHandlers(deps: AgentsHandlerDependencies): void {
 					await runStartupUsageSampling({
 						sessionsStore,
 						agentConfigsStore,
-						settingsStore: settingsStore as unknown as Store<MaestroSettings>,
+						settingsStore: settingsStore as unknown as Store<CldexSettings>,
 						agentDetector,
 						mode: 'manual',
 					}).catch((error) => {
@@ -2035,7 +2032,7 @@ export function registerAgentsHandlers(deps: AgentsHandlerDependencies): void {
 		)
 	);
 
-	// Discovered `~/.codex-*` homes plus the ones Maestro has sampled before, so
+	// Discovered `~/.codex-*` homes plus the ones Cldex has sampled before, so
 	// an account keeps its dashboard row after its last agent moves off it.
 	ipcMain.handle(
 		'agents:getCodexUsageAccountKeys',
@@ -2063,7 +2060,7 @@ export function registerAgentsHandlers(deps: AgentsHandlerDependencies): void {
 	);
 
 	// The account a live agent's spawn runs under. Read here, not in the renderer:
-	// an inherited CLAUDE_CONFIG_DIR / CODEX_HOME lives in Maestro's process env,
+	// an inherited CLAUDE_CONFIG_DIR / CODEX_HOME lives in Cldex's process env,
 	// which only this side can see.
 	ipcMain.handle(
 		'agents:resolveAccountDir',
@@ -2083,7 +2080,7 @@ export function registerAgentsHandlers(deps: AgentsHandlerDependencies): void {
 		withIpcErrorLogging(
 			handlerOpts('carryProviderSession'),
 			async (req: CarryProviderSessionRequest): Promise<CarryProviderSessionResult> => {
-				// Copies are only ever written into an account Maestro lists, so the
+				// Copies are only ever written into an account Cldex lists, so the
 				// renderer cannot aim a copy at an arbitrary directory.
 				const known = new Set(
 					req.toolType === 'codex' ? await listCodexAccountKeys() : await listClaudeAccountKeys()

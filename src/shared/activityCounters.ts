@@ -11,9 +11,9 @@
 
 /** Every counter, in the order they are reported. */
 export const ACTIVITY_COUNTERS = [
-	/** A cross-agent consult: an `@mention` or `maestro-cli ask` (`cross-agent:send`). */
+	/** A cross-agent consult: an `@mention` or `cldex-cli ask` (`cross-agent:send`). */
 	'consults',
-	/** An agent handed work to another agent with `maestro-cli dispatch`. */
+	/** An agent handed work to another agent with `cldex-cli dispatch`. */
 	'dispatches',
 	/** A group chat moderator turn (one round of routing to participants). */
 	'groupChatRounds',

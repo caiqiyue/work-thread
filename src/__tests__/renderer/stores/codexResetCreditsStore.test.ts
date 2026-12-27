@@ -39,7 +39,7 @@ describe('codexResetCreditsStore', () => {
 		});
 		consumeCredit = vi.fn().mockResolvedValue({ ok: true, windowsReset: 2 });
 		(globalThis as { window?: unknown }).window = {
-			maestro: {
+			cldex: {
 				agents: {
 					getCodexResetCredits: getCredits,
 					consumeCodexResetCredit: consumeCredit,

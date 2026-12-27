@@ -111,7 +111,7 @@ export function NotificationsPanel({
 	useEffect(() => {
 		if (testNotificationId === null) return;
 
-		const cleanup = window.maestro.notification.onCommandCompleted((completedId) => {
+		const cleanup = window.cldex.notification.onCommandCompleted((completedId) => {
 			if (completedId === testNotificationId) {
 				logger.info('[Notification] Command completed, id:', undefined, completedId);
 				setTestNotificationId(null);
@@ -137,7 +137,7 @@ export function NotificationsPanel({
 	useEffect(() => {
 		if (idleTestNotificationId === null) return;
 
-		const cleanup = window.maestro.notification.onCommandCompleted((completedId) => {
+		const cleanup = window.cldex.notification.onCommandCompleted((completedId) => {
 			if (completedId === idleTestNotificationId) {
 				setIdleTestNotificationId(null);
 				setIdleTestStatus('success');
@@ -233,7 +233,7 @@ export function NotificationsPanel({
 				/>
 				<button
 					onClick={() =>
-						showOsNotification('Maestro', 'Test notification - notifications are working!')
+						showOsNotification('Cldex', 'Test notification - notifications are working!')
 					}
 					className="mt-2 px-3 py-1.5 rounded text-xs font-medium transition-all"
 					style={{
@@ -279,7 +279,7 @@ export function NotificationsPanel({
 										testNotificationId
 									);
 									try {
-										await window.maestro.notification.stopSpeak(testNotificationId);
+										await window.cldex.notification.stopSpeak(testNotificationId);
 									} catch (err) {
 										logger.error('[Notification] Stop error:', undefined, err);
 									}
@@ -307,8 +307,8 @@ export function NotificationsPanel({
 									setTestStatus('running');
 									setTestError(null);
 									try {
-										const result = await window.maestro.notification.speak(
-											"Howdy, I'm Maestro, here to conduct your agentic tools into a well-tuned symphony.",
+										const result = await window.cldex.notification.speak(
+											"Howdy, I'm Cldex, here to conduct your agentic tools into a well-tuned symphony.",
 											audioFeedbackCommand
 										);
 										logger.info('[Notification] Speak result:', undefined, result);
@@ -433,7 +433,7 @@ export function NotificationsPanel({
 					icon={Coffee}
 					sectionLabel="Idle Notification"
 					title="Enable Idle Notification"
-					description="Execute a custom command when all agents and Auto Runs finish and Maestro becomes idle"
+					description="Execute a custom command when all agents and Auto Runs finish and Cldex becomes idle"
 					checked={idleNotificationEnabled}
 					onChange={setIdleNotificationEnabled}
 					theme={theme}
@@ -447,7 +447,7 @@ export function NotificationsPanel({
 							type="text"
 							value={idleNotificationCommand}
 							onChange={(e) => setIdleNotificationCommand(e.target.value)}
-							placeholder="say Maestro is idle"
+							placeholder="say Cldex is idle"
 							className="flex-1 p-2 rounded border bg-transparent outline-none text-sm font-mono"
 							style={{ borderColor: theme.colors.border, color: theme.colors.textMain }}
 						/>
@@ -455,7 +455,7 @@ export function NotificationsPanel({
 							<button
 								onClick={async () => {
 									try {
-										await window.maestro.notification.stopSpeak(idleTestNotificationId);
+										await window.cldex.notification.stopSpeak(idleTestNotificationId);
 									} catch (err) {
 										console.error('[IdleNotification] Stop error:', err);
 									}
@@ -478,8 +478,8 @@ export function NotificationsPanel({
 									setIdleTestStatus('running');
 									setIdleTestError(null);
 									try {
-										const result = await window.maestro.notification.speak(
-											'Maestro is idle',
+										const result = await window.cldex.notification.speak(
+											'Cldex is idle',
 											idleNotificationCommand
 										);
 										if (result.success && result.notificationId) {
@@ -552,7 +552,7 @@ export function NotificationsPanel({
 					)}
 					<p className="text-xs opacity-50 mt-2" style={{ color: theme.colors.textDim }}>
 						Runs when all agents finish and no Auto Run is active. Cue tasks don&apos;t count as
-						activity. The command receives &quot;Maestro is idle&quot; via stdin.
+						activity. The command receives &quot;Cldex is idle&quot; via stdin.
 					</p>
 				</div>
 			</div>

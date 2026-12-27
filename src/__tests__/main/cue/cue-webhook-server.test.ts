@@ -84,21 +84,21 @@ function register(overrides: Partial<CueWebhookRegistration> = {}): {
 
 describe('cue-webhook-server', () => {
 	// Registering starts the shared listener, so pin it to an OS-assigned port:
-	// the suite must not fight the default port with a Maestro instance running
+	// the suite must not fight the default port with a Cldex instance running
 	// on the same machine, or with a parallel test worker.
-	const originalPort = process.env.MAESTRO_CUE_WEBHOOK_PORT;
+	const originalPort = process.env.CLDEX_CUE_WEBHOOK_PORT;
 
 	beforeEach(() => {
-		process.env.MAESTRO_CUE_WEBHOOK_PORT = '0';
+		process.env.CLDEX_CUE_WEBHOOK_PORT = '0';
 		resetCueWebhookServerForTests();
 	});
 
 	afterEach(() => {
 		resetCueWebhookServerForTests();
 		if (originalPort === undefined) {
-			delete process.env.MAESTRO_CUE_WEBHOOK_PORT;
+			delete process.env.CLDEX_CUE_WEBHOOK_PORT;
 		} else {
-			process.env.MAESTRO_CUE_WEBHOOK_PORT = originalPort;
+			process.env.CLDEX_CUE_WEBHOOK_PORT = originalPort;
 		}
 	});
 
@@ -109,7 +109,7 @@ describe('cue-webhook-server', () => {
 		await handleCueWebhookRequest(
 			makeRequest({
 				url: '/cue/my-hook',
-				headers: { 'x-maestro-cue-secret': 's3cret', 'x-github-event': 'pull_request' },
+				headers: { 'x-cldex-cue-secret': 's3cret', 'x-github-event': 'pull_request' },
 				body: JSON.stringify({ action: 'opened', number: 7 }),
 			}),
 			res as unknown as http.ServerResponse
@@ -146,7 +146,7 @@ describe('cue-webhook-server', () => {
 		await handleCueWebhookRequest(
 			makeRequest({
 				url: '/cue/my-hook',
-				headers: { 'x-maestro-cue-secret': 'wrong' },
+				headers: { 'x-cldex-cue-secret': 'wrong' },
 				body: '{}',
 			}),
 			res as unknown as http.ServerResponse
@@ -217,7 +217,7 @@ describe('cue-webhook-server', () => {
 		await handleCueWebhookRequest(
 			makeRequest({
 				url: '/cue/my-hook',
-				headers: { 'x-maestro-cue-secret': 's3cret' },
+				headers: { 'x-cldex-cue-secret': 's3cret' },
 				body: '{}',
 			}),
 			res as unknown as http.ServerResponse
@@ -235,7 +235,7 @@ describe('cue-webhook-server', () => {
 			makeRequest({
 				url: '/cue/my-hook',
 				headers: {
-					'x-maestro-cue-secret': 's3cret',
+					'x-cldex-cue-secret': 's3cret',
 					authorization: 'Bearer s3cret',
 					cookie: 'session=abc',
 					'user-agent': 'GitHub-Hookshot/1',
@@ -247,7 +247,7 @@ describe('cue-webhook-server', () => {
 
 		const headers = deliveries[0].headers;
 		expect(headers['user-agent']).toBe('GitHub-Hookshot/1');
-		expect(headers['x-maestro-cue-secret']).toBeUndefined();
+		expect(headers['x-cldex-cue-secret']).toBeUndefined();
 		expect(headers.authorization).toBeUndefined();
 		expect(headers.cookie).toBeUndefined();
 	});
@@ -281,7 +281,7 @@ describe('cue-webhook-server', () => {
 		await handleCueWebhookRequest(
 			makeRequest({
 				url: '/cue/my-hook',
-				headers: { 'x-maestro-cue-secret': 's3cret' },
+				headers: { 'x-cldex-cue-secret': 's3cret' },
 				body: '{}',
 			}),
 			res as unknown as http.ServerResponse
@@ -300,7 +300,7 @@ describe('cue-webhook-server', () => {
 		await handleCueWebhookRequest(
 			makeRequest({
 				url: '/cue/nope',
-				headers: { 'x-maestro-cue-secret': 's3cret' },
+				headers: { 'x-cldex-cue-secret': 's3cret' },
 				body: '{}',
 			}),
 			res as unknown as http.ServerResponse
@@ -328,7 +328,7 @@ describe('cue-webhook-server', () => {
 		await handleCueWebhookRequest(
 			makeRequest({
 				url: '/cue/my-hook?foo=bar',
-				headers: { 'x-maestro-cue-secret': 's3cret' },
+				headers: { 'x-cldex-cue-secret': 's3cret' },
 				body: '{}',
 			}),
 			res as unknown as http.ServerResponse
@@ -394,7 +394,7 @@ describe('cue-webhook-server', () => {
 		const req = new EventEmitter() as unknown as http.IncomingMessage & { destroy: () => void };
 		req.method = 'POST';
 		req.url = '/cue/my-hook';
-		req.headers = { 'x-maestro-cue-secret': 's3cret' };
+		req.headers = { 'x-cldex-cue-secret': 's3cret' };
 		req.destroy = () => {};
 		queueMicrotask(() => req.emit('error', new Error('socket hang up')));
 
@@ -411,7 +411,7 @@ describe('cue-webhook-server', () => {
 		await handleCueWebhookRequest(
 			makeRequest({
 				url: '/cue/my-hook',
-				headers: { 'x-maestro-cue-secret': 's3cret' },
+				headers: { 'x-cldex-cue-secret': 's3cret' },
 				body: 'x'.repeat(1024 * 1024 + 1),
 			}),
 			res as unknown as http.ServerResponse
@@ -443,7 +443,7 @@ describe('cue-webhook-server', () => {
 					port,
 					method: 'POST',
 					path: '/cue/my-hook',
-					headers: { 'x-maestro-cue-secret': 's3cret' },
+					headers: { 'x-cldex-cue-secret': 's3cret' },
 				},
 				(res) => {
 					res.resume();
@@ -463,7 +463,7 @@ describe('cue-webhook-server', () => {
 		await handleCueWebhookRequest(
 			makeRequest({
 				url: '/cue/my-hook',
-				headers: { 'x-maestro-cue-secret': 's3cret' },
+				headers: { 'x-cldex-cue-secret': 's3cret' },
 				body: 'build=passed',
 			}),
 			res as unknown as http.ServerResponse
@@ -482,7 +482,7 @@ describe('cue-webhook-server', () => {
 		await handleCueWebhookRequest(
 			makeRequest({
 				url: '/cue/my-hook',
-				headers: { 'x-maestro-cue-secret': 's3cret' },
+				headers: { 'x-cldex-cue-secret': 's3cret' },
 				body: '{}',
 			}),
 			res as unknown as http.ServerResponse

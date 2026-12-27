@@ -4,13 +4,13 @@
  *
  * Bundles src/main/permission-relay/bridge.ts into a single self-contained
  * Node.js script at dist/cli/permission-relay-bridge.js. Mirrors
- * scripts/build-maestro-p.mjs.
+ * scripts/build-cldex-p.mjs.
  *
  * Why a bundle (not the tsc output at dist/main/permission-relay/bridge.js):
  * Claude Code spawns this bridge as an MCP server via `process.execPath` with
  * ELECTRON_RUN_AS_NODE=1. In a PACKAGED app that plain-Node process cannot read
  * inside app.asar, so the bridge must ship OUTSIDE the asar (via
- * extraResources, same as maestro-p.js). A standalone file at the resources
+ * extraResources, same as cldex-p.js). A standalone file at the resources
  * root also can't resolve a sibling `require('./types')`, so it must be bundled
  * into one file with no relative imports. The bridge uses only Node builtins,
  * so there are no externals to leave out.

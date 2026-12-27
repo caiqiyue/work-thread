@@ -47,7 +47,7 @@ export function AutoResumeSection({
 							Resume paused sessions when token/API credits are available
 						</div>
 						<div className="text-xs opacity-70 mt-0.5">
-							Maestro probes every provider on a fixed interval and automatically resumes any queued
+							Cldex probes every provider on a fixed interval and automatically resumes any queued
 							work once the limit window reopens. Probing is cheap, so the give-up window is
 							intentionally long.
 						</div>

@@ -17,7 +17,7 @@
 // app is down.
 
 import { failCommand, resolveAgentOrFail } from '../services/session-command';
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { formatSuccess } from '../output/formatter';
 import { isQuiet } from '../output/verbosity';
 import { resolveBackgroundFlag } from '../../shared/focusPlacement';
@@ -83,7 +83,7 @@ async function sendDiffReview(
 ): Promise<DiffReviewCommandResult> {
 	let result: DiffReviewCommandResult;
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand<DiffReviewCommandResult>(
 				{ type: 'diff_review_command', ...request },
 				'diff_review_command_result',
@@ -124,18 +124,18 @@ async function listReview(target: ReviewTarget, options: DiffReviewOptions): Pro
 	for (const comment of comments) console.log(describe(comment));
 }
 
-/** `maestro-cli diff-review list -a <agent>` - the comments waiting to be sent. */
+/** `cldex-cli diff-review list -a <agent>` - the comments waiting to be sent. */
 export async function diffReviewList(options: DiffReviewOptions): Promise<void> {
 	return listReview(DIFF_TARGET, options);
 }
 
-/** `maestro-cli file-review list <file> -a <agent>` - the comments waiting to be sent. */
+/** `cldex-cli file-review list <file> -a <agent>` - the comments waiting to be sent. */
 export async function fileReviewList(file: string, options: DiffReviewOptions): Promise<void> {
 	return listReview(fileTarget(file, options.json), options);
 }
 
 /**
- * `maestro-cli diff-review add <path> <lines> <comment> -a <agent>` - pin a
+ * `cldex-cli diff-review add <path> <lines> <comment> -a <agent>` - pin a
  * comment to `path:lines` of the agent's current diff. `lines` is `12` or
  * `12-14`; `--side old` numbers them in the previous version (removed lines).
  */
@@ -161,7 +161,7 @@ export async function diffReviewAdd(
 }
 
 /**
- * `maestro-cli file-review add <file> <lines> <comment> -a <agent>` - pin a
+ * `cldex-cli file-review add <file> <lines> <comment> -a <agent>` - pin a
  * comment to lines of a file, as "Comment on line" in the File Preview does.
  * `lines` is `12` or `12-14`; the lines are quoted from the file on disk.
  */
@@ -219,7 +219,7 @@ async function resolveCommentId(
 }
 
 /**
- * `maestro-cli diff-review edit <comment-id> <comment> -a <agent>` - reword a
+ * `cldex-cli diff-review edit <comment-id> <comment> -a <agent>` - reword a
  * pending comment in place, keeping its id and the lines it is pinned to.
  * Accepts a unique id prefix.
  */
@@ -231,7 +231,7 @@ export async function diffReviewEdit(
 	return editComment(DIFF_TARGET, commentId, comment, options);
 }
 
-/** `maestro-cli file-review edit <file> <comment-id> <comment> -a <agent>`. */
+/** `cldex-cli file-review edit <file> <comment-id> <comment> -a <agent>`. */
 export async function fileReviewEdit(
 	file: string,
 	commentId: string,
@@ -265,7 +265,7 @@ async function editComment(
 	console.log(formatSuccess(`Updated comment on ${result.comment?.location ?? id}`));
 }
 
-/** `maestro-cli diff-review remove <comment-id> -a <agent>`. Accepts a unique id prefix. */
+/** `cldex-cli diff-review remove <comment-id> -a <agent>`. Accepts a unique id prefix. */
 export async function diffReviewRemove(
 	commentId: string,
 	options: DiffReviewOptions
@@ -273,7 +273,7 @@ export async function diffReviewRemove(
 	return removeComment(DIFF_TARGET, commentId, options);
 }
 
-/** `maestro-cli file-review remove <file> <comment-id> -a <agent>`. Accepts a unique id prefix. */
+/** `cldex-cli file-review remove <file> <comment-id> -a <agent>`. Accepts a unique id prefix. */
 export async function fileReviewRemove(
 	file: string,
 	commentId: string,
@@ -303,12 +303,12 @@ async function removeComment(
 	console.log(formatSuccess(`Removed comment on ${result.comment?.location ?? wanted}`));
 }
 
-/** `maestro-cli diff-review clear -a <agent>` - discard the whole pending review. */
+/** `cldex-cli diff-review clear -a <agent>` - discard the whole pending review. */
 export async function diffReviewClear(options: DiffReviewOptions): Promise<void> {
 	return clearReview(DIFF_TARGET, options);
 }
 
-/** `maestro-cli file-review clear <file> -a <agent>` - discard the file's pending review. */
+/** `cldex-cli file-review clear <file> -a <agent>` - discard the file's pending review. */
 export async function fileReviewClear(file: string, options: DiffReviewOptions): Promise<void> {
 	return clearReview(fileTarget(file, options.json), options);
 }
@@ -326,7 +326,7 @@ async function clearReview(target: ReviewTarget, options: DiffReviewOptions): Pr
 }
 
 /**
- * `maestro-cli diff-review send -a <agent>` - send every current comment as one
+ * `cldex-cli diff-review send -a <agent>` - send every current comment as one
  * prompt, queued behind the agent's running turn. `--compose` puts it in the
  * agent's message box instead. Outdated comments stay pending and are listed.
  *
@@ -338,7 +338,7 @@ export async function diffReviewSend(options: DiffReviewSendOptions): Promise<vo
 }
 
 /**
- * `maestro-cli file-review send <file> -a <agent>` - send the file's current
+ * `cldex-cli file-review send <file> -a <agent>` - send the file's current
  * comments as one prompt. Same delivery and placement rules as `diff-review send`.
  */
 export async function fileReviewSend(file: string, options: DiffReviewSendOptions): Promise<void> {

@@ -42,7 +42,7 @@ beforeEach(() => {
 		initialLoadComplete: false,
 		removedWorktreePaths: new Set(),
 	});
-	(window as any).maestro = { ...((window as any).maestro || {}), process: mockProcess };
+	(window as any).cldex = { ...((window as any).cldex || {}), process: mockProcess };
 	useContextTimelineStore.setState({ buffers: {} });
 	__resetConfiguredContextWindowCacheForTests();
 });
@@ -213,7 +213,7 @@ describe('useAgentUsageListener', () => {
 	it('sizes the timeline against a provider-configured window (no per-session override, not reported)', async () => {
 		// OpenCode's window is configured at the provider level only: no per-session
 		// customContextWindow, and it does not report contextWindow live.
-		(window as any).maestro.agents = {
+		(window as any).cldex.agents = {
 			getConfig: vi.fn().mockResolvedValue({ contextWindow: 300000 }),
 		};
 		const session = createMockSession({ id: 'sess-1', toolType: 'opencode' });
@@ -247,10 +247,10 @@ describe('useAgentUsageListener', () => {
 		// omp reports the model's real window per turn via `contextWindowResolved`,
 		// which must win over the agent-level 200k config default - the reported
 		// bug was opus's 1M window shown as 200k.
-		window.maestro.agents = {
+		window.cldex.agents = {
 			// Test seam: only getConfig is exercised by the listener here.
 			getConfig: vi.fn().mockResolvedValue({ contextWindow: 200000 }),
-		} as unknown as typeof window.maestro.agents;
+		} as unknown as typeof window.cldex.agents;
 		const session = createMockSession({ id: 'sess-1', toolType: 'omp' });
 		useSessionStore.setState({ sessions: [session] });
 

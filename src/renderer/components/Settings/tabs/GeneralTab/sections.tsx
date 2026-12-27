@@ -18,7 +18,7 @@ import {
 	InputBehaviorSection,
 	InterfaceLanguageSection,
 	LogLevelSection,
-	MaestroCliSection,
+	CldexCliSection,
 	PowerSection,
 	PrivacySection,
 	QuitConfirmationSection,
@@ -34,7 +34,7 @@ import {
 } from './components';
 import {
 	useForcedParallelWarningState,
-	useMaestroCliState,
+	useCldexCliState,
 	useShellSettingsState,
 	useSyncStorageState,
 } from './hooks';
@@ -61,10 +61,10 @@ function ConductorProfile({ theme }: SettingsSectionProps) {
 	);
 }
 
-function MaestroCli({ theme, isOpen }: SettingsSectionProps) {
+function CldexCli({ theme, isOpen }: SettingsSectionProps) {
 	const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'unknown';
-	const maestroCli = useMaestroCliState({ isOpen });
-	return <MaestroCliSection theme={theme} appVersion={appVersion} maestroCli={maestroCli} />;
+	const cldexCli = useCldexCliState({ isOpen });
+	return <CldexCliSection theme={theme} appVersion={appVersion} cldexCli={cldexCli} />;
 }
 
 function ShellSettings({ theme }: SettingsSectionProps) {
@@ -363,7 +363,7 @@ export const GENERAL_SECTIONS: readonly SettingsSectionDef[] = [
 		settingIds: ['general-conductor-profile'],
 		Component: ConductorProfile,
 	},
-	{ key: 'maestroCli', settingIds: ['general-maestro-cli'], Component: MaestroCli },
+	{ key: 'cldexCli', settingIds: ['general-cldex-cli'], Component: CldexCli },
 	{ key: 'shell', settingIds: ['general-default-shell'], Component: ShellSettings },
 	{ key: 'logLevel', settingIds: ['general-log-level'], Component: LogLevel },
 	{ key: 'githubCli', settingIds: ['general-gh-path'], Component: GitHubCli },

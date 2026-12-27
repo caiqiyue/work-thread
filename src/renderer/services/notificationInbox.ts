@@ -46,11 +46,11 @@ export async function activateNotification(record: NotificationRecord): Promise<
 		!record.onClick &&
 		sessionId &&
 		!isWebDesktop() &&
-		window.maestro.notification.navigateToSource &&
+		window.cldex.notification.navigateToSource &&
 		useSessionStore.getState().sessions.some((s) => s.id === sessionId)
 	) {
 		try {
-			const result = await window.maestro.notification.navigateToSource(
+			const result = await window.cldex.notification.navigateToSource(
 				sessionId,
 				action?.kind === 'jump-session' ? action.tabId : record.tabId,
 				action

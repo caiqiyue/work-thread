@@ -1,6 +1,6 @@
 # CLAUDE-PERFORMANCE.md
 
-Performance best practices for the Maestro codebase. For the main guide, see [[CLAUDE.md]].
+Performance best practices for the Cldex codebase. For the main guide, see [[CLAUDE.md]].
 
 ## React Component Optimization
 
@@ -262,12 +262,12 @@ ship the entire collection on every change:
 // BAD: clones and ships ALL sessions (with logs, tabs, browser state) on any
 // single-session change. Observed >500 MB short-lived heap churn from this
 // pattern in CDP profiling - the clone itself is the cost, not the disk write.
-window.maestro.sessions.setAll(allSessions);
+window.cldex.sessions.setAll(allSessions);
 
 // GOOD: track dirty IDs in the store; ship only the changed subset.
 // Signature: setMany(updates: StoredSession[], removeIds: string[] = [])
 // (src/main/preload/settings.ts)
-window.maestro.sessions.setMany([changedSession], removedIds);
+window.cldex.sessions.setMany([changedSession], removedIds);
 ```
 
 Even when the disk write is debounced, `prepare*ForPersistence` allocates a
@@ -470,14 +470,14 @@ For React DevTools profiling workflow, see [[CONTRIBUTING.md#profiling]].
 
 ### CDP Snapshot (dev mode)
 
-CDP is opt-in: set `MAESTRO_CDP_PORT=<port>` before `npm run dev` and
+CDP is opt-in: set `CLDEX_CDP_PORT=<port>` before `npm run dev` and
 `scripts/dev.mjs` passes `--remote-debugging-port=<port>` to Electron. There is
 no default port. Useful for taking a quick performance snapshot from a script
 without opening DevTools:
 
 ```bash
 # Get the renderer page id
-MAESTRO_CDP_PORT=12345 npm run dev
+CLDEX_CDP_PORT=12345 npm run dev
 curl -s http://localhost:12345/json/list
 ```
 
@@ -516,25 +516,25 @@ This was observed on Electron 28, which did not fully support the File System Ac
 
    ```bash
    # macOS
-   /Applications/Maestro.app/Contents/MacOS/Maestro --enable-experimental-web-platform-features
+   /Applications/Cldex.app/Contents/MacOS/Cldex --enable-experimental-web-platform-features
 
    # Development
    npm run dev -- --enable-experimental-web-platform-features
    ```
 
-2. **Use Maestro's native save dialog** (copy trace JSON from DevTools, then in renderer console):
+2. **Use Cldex's native save dialog** (copy trace JSON from DevTools, then in renderer console):
 
    ```javascript
    navigator.clipboard
    	.readText()
-   	.then((data) => window.maestro.dialog.saveFile({ defaultPath: 'trace.json', content: data }));
+   	.then((data) => window.cldex.dialog.saveFile({ defaultPath: 'trace.json', content: data }));
    ```
 
 3. **Right-click context menu** - Right-click on the flame graph and select "Save profile..." which may use a different code path.
 
 ### Field Performance Traces (Cmd+K capture)
 
-Maestro can capture a Chromium performance trace from any install (dev or
+Cldex can capture a Chromium performance trace from any install (dev or
 production) without DevTools. This is the mechanism for collecting field data
 when a user reports lag.
 
@@ -550,7 +550,7 @@ when a user reports lag.
 3. `Cmd+K` -> **Debug: End Performance Profiling** (this entry only appears while
    recording; its subtext shows how full the trace buffer is). A native Save
    dialog writes a compressed `.zip` (default to the Desktop,
-   `maestro-profile-<timestamp>.zip`). A progress modal
+   `cldex-profile-<timestamp>.zip`). A progress modal
    (`ProfilingCaptureModal`) owns the stop-and-bundle flow and shows live
    compression progress, driven by `debug:profilingProgress` events from the main
    process, since zipping a large trace can take tens of seconds. When it
@@ -576,7 +576,7 @@ lost. Three consequences:
   user's own "End Performance Profiling" opens - one stop path, not two.
 - A **CLI capture is never auto-stopped** (it would raise a save dialog in the
   middle of an unattended loop and write the bundle somewhere the caller never
-  looks). It sets `autoStopRequested`, which `maestro-cli profiling status`
+  looks). It sets `autoStopRequested`, which `cldex-cli profiling status`
   reports, and the caller stops itself.
 
 Every capture now records `peakBufferPercent`, `autoStopped` and
@@ -607,7 +607,7 @@ agent activity. Do not add in-app trace parsing.
 2. **Run the repo dev script for a text summary** (no deps beyond the repo):
 
    ```bash
-   node scripts/analyze-perf-trace.mjs ~/Desktop/maestro-profile-<timestamp>.zip
+   node scripts/analyze-perf-trace.mjs ~/Desktop/cldex-profile-<timestamp>.zip
    # accepts a .zip bundle, a raw trace.json, or a trace.json.gz
    ```
 

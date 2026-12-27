@@ -34,7 +34,7 @@ const flags = (overrides: Partial<EncoreFeatureFlags> = {}): EncoreFeatureFlags 
 	directorNotes: false,
 	usageStats: false,
 	symphony: false,
-	maestroCue: false,
+	cldexCue: false,
 	pianola: false,
 	plugins: false,
 	...overrides,
@@ -105,12 +105,12 @@ describe('ExtensionDetails first-party permission disclosure', () => {
 	});
 
 	it('never calls the grants IPC for a first-party tile (static disclosure)', () => {
-		const def = BUILTIN_FEATURES.find((f) => f.flag === 'maestroCue')!;
+		const def = BUILTIN_FEATURES.find((f) => f.flag === 'cldexCue')!;
 		const getGrants = vi.fn(async () => ({ requested: [], granted: [] }));
 		render(
 			<ExtensionDetails
 				theme={theme}
-				ext={builtinExtension(def, flags({ maestroCue: true }))}
+				ext={builtinExtension(def, flags({ cldexCue: true }))}
 				contributions={null}
 				busy={false}
 				onTogglePlugin={vi.fn()}

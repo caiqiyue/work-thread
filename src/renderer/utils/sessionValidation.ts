@@ -19,7 +19,7 @@ export interface SessionValidationResult {
  * nothing. `excludeSessionId` skips the agent being renamed.
  *
  * Exported so a form can flag the clash while the user is still typing,
- * instead of only at submit (MAESTRO-199: the onboarding wizard took a
+ * instead of only at submit (CLDEX-199: the onboarding wizard took a
  * duplicate name on step 1 and refused it only at launch, after the whole
  * planning conversation).
  */

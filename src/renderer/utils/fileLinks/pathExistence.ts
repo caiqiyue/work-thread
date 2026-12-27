@@ -57,7 +57,7 @@ function remember(key: string, exists: boolean): void {
 }
 
 function pump(): void {
-	const stat = typeof window !== 'undefined' ? window.maestro?.fs?.stat : undefined;
+	const stat = typeof window !== 'undefined' ? window.cldex?.fs?.stat : undefined;
 	while (inFlight < MAX_IN_FLIGHT && queue.length > 0) {
 		const key = queue.shift()!;
 		if (!stat) {

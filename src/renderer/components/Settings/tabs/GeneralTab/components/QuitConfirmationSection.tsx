@@ -22,7 +22,7 @@ export function QuitConfirmationSection({
 				<ToggleSettingRow
 					theme={theme}
 					title="Confirm before quitting while agents are working"
-					description="Ask before quitting Maestro or closing its main window while an agent is thinking, an Auto Run is going, or a terminal task, Cue run, or group chat is active. Enabled by default."
+					description="Ask before quitting Cldex or closing its main window while an agent is thinking, an Auto Run is going, or a terminal task, Cue run, or group chat is active. Enabled by default."
 					checked={confirmQuitWhileBusy}
 					onChange={setConfirmQuitWhileBusy}
 					ariaLabel="Confirm before quitting while agents are working"

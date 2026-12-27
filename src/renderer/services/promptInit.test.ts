@@ -20,11 +20,11 @@ vi.mock('../components/Wizard/services/phaseGenerator', () => ({
 }));
 
 interface BridgeWindow {
-	maestro?: { prompts?: unknown };
+	cldex?: { prompts?: unknown };
 }
 
 function setBridge(present: boolean): void {
-	(window as unknown as BridgeWindow).maestro = present ? { prompts: {} } : undefined;
+	(window as unknown as BridgeWindow).cldex = present ? { prompts: {} } : undefined;
 }
 
 // Each test loads a fresh module instance. resetModules() clears promptInit's

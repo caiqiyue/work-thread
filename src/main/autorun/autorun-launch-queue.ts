@@ -1,6 +1,6 @@
 /**
  * Per-agent queue of document Auto Runs waiting behind the agent's current run
- * (`maestro-cli auto-run --queue`).
+ * (`cldex-cli auto-run --queue`).
  *
  * The queue lives in the main process, beside the Auto Run state tracker that
  * every renderer feeds, so it works the same whichever client owns the run and
@@ -226,7 +226,7 @@ export class AutoRunLaunchQueue {
 			this.deps.notify?.({
 				agentId,
 				title: 'Auto Run Queue Held',
-				message: `Auto Run was stopped, so ${count} queued run${count === 1 ? '' : 's'} will not start on ${count === 1 ? 'its' : 'their'} own. Resume with: maestro-cli auto-run-queue --resume -a ${agentId}`,
+				message: `Auto Run was stopped, so ${count} queued run${count === 1 ? '' : 's'} will not start on ${count === 1 ? 'its' : 'their'} own. Resume with: cldex-cli auto-run-queue --resume -a ${agentId}`,
 				color: 'yellow',
 			});
 			return;
@@ -313,7 +313,7 @@ export class AutoRunLaunchQueue {
 		this.deps.notify?.({
 			agentId,
 			title: 'Queued Auto Run Did Not Start',
-			message: `${error}. The queue is held. Fix the cause, then run: maestro-cli auto-run-queue --resume -a ${agentId}`,
+			message: `${error}. The queue is held. Fix the cause, then run: cldex-cli auto-run-queue --resume -a ${agentId}`,
 			color: 'red',
 		});
 	}

@@ -21,7 +21,7 @@
  * that the viewport clamp in `useTabHoverOverlay` slides the menu up.
  *
  * The menu CONTENT is unchanged in both shapes; the sheet restyles it through
- * `.maestro-tab-sheet__body` in index.css (full width, finger-sized rows, no
+ * `.cldex-tab-sheet__body` in index.css (full width, finger-sized rows, no
  * shortcut badges), so a menu never has to know which shell it is in.
  */
 
@@ -88,8 +88,8 @@ export function TabOverlayPortal({
 				theme={theme}
 				ariaLabel="Tab actions"
 				scrimRef={setOverlayRef}
-				scrimClassName="maestro-tab-sheet"
-				bodyClassName="maestro-tab-sheet__body"
+				scrimClassName="cldex-tab-sheet"
+				bodyClassName="cldex-tab-sheet__body"
 				testId="tab-overlay-sheet"
 			>
 				{children}

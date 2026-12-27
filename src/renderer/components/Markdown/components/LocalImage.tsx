@@ -3,7 +3,7 @@
  *
  * Extracted from MarkdownRenderer so the unified renderer and any future
  * surface can share the same loader + module-level cache. Resolves `file://`
- * and bare file paths through `window.maestro.fs.readFile`; HTTP(S) and data
+ * and bare file paths through `window.cldex.fs.readFile`; HTTP(S) and data
  * URLs render immediately. The cache prevents flicker when react-markdown
  * rebuilds the component tree during streaming. A loaded image opens in the
  * full-screen pan/zoom viewer on click or from its hover expand button.
@@ -124,7 +124,7 @@ export const LocalImage = memo((props: LocalImageProps) => {
 			return;
 		}
 
-		window.maestro.fs
+		window.cldex.fs
 			.readFile(filePath, sshRemoteId)
 			.then((result) => {
 				if (isStale) return;

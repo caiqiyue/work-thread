@@ -2,15 +2,15 @@
 
 Date: 2026-06-24
 Branch: `feat/autonomous-manager-agent`
-Worktree: `C:\Users\sydor\Software\Maestro\.worktrees\autonomous-manager-agent`
+Worktree: `C:\Users\sydor\Software\Cldex\.worktrees\autonomous-manager-agent`
 
 ## Goal
 
-Expand Maestro from an orchestration desktop app into a progressively autonomous “manager agent” that can watch agent sessions, decide when to answer/escalate, dispatch follow-up work, trigger recipes/workflows, and eventually integrate external agent/provider protocols.
+Expand Cldex from an orchestration desktop app into a progressively autonomous “manager agent” that can watch agent sessions, decide when to answer/escalate, dispatch follow-up work, trigger recipes/workflows, and eventually integrate external agent/provider protocols.
 
 The user-provided rough order is directionally good:
 
-1. Autopilot watcher MVP using `maestro-cli session show` + `dispatch`.
+1. Autopilot watcher MVP using `cldex-cli session show` + `dispatch`.
 2. Preference/decision memory store with editable rules.
 3. Risk classifier + answer/escalate policy.
 4. UI panel for pending escalations and past auto-answers.
@@ -32,16 +32,16 @@ Relevant files:
 - `src/cli/index.ts`
 - `src/cli/commands/session.ts`
 - `src/cli/commands/dispatch.ts`
-- `src/cli/services/maestro-client.ts`
+- `src/cli/services/cldex-client.ts`
 - `src/main/web-server/handlers/messageHandlers.ts`
 
-`maestro-cli session show <tabId>` is a read-only WebSocket command into the running desktop app. It returns a JSON payload with `tabId`, `sessionId`, `agentId`, `agentSessionId`, and `messages[]`. It supports:
+`cldex-cli session show <tabId>` is a read-only WebSocket command into the running desktop app. It returns a JSON payload with `tabId`, `sessionId`, `agentId`, `agentSessionId`, and `messages[]`. It supports:
 
 - `--since <iso-or-epoch>`: desktop-side cursor filtering.
 - `--tail <n>`: desktop-side truncation.
 - `--json`: machine-readable output.
 
-`maestro-cli dispatch <agent-id> <message>` is the write side. It supports:
+`cldex-cli dispatch <agent-id> <message>` is the write side. It supports:
 
 - `--new-tab`: create a fresh AI tab and send the prompt atomically.
 - `--tab <id>`: dispatch into a known tab.
@@ -57,7 +57,7 @@ This is enough for an external watcher MVP: poll `session show`, classify new me
 
 ### Encore Feature gating is mandatory for Autopilot
 
-Autopilot/autonomous-manager behavior must be an Encore Feature from the first commit. This feature can dispatch prompts without a direct user action, so it is much closer to Maestro Cue than to a passive UI panel. It must be disabled by default and completely invisible/inert when off.
+Autopilot/autonomous-manager behavior must be an Encore Feature from the first commit. This feature can dispatch prompts without a direct user action, so it is much closer to Cldex Cue than to a passive UI panel. It must be disabled by default and completely invisible/inert when off.
 
 Relevant files/docs:
 
@@ -68,7 +68,7 @@ Relevant files/docs:
 - `src/renderer/stores/settingsStore.ts` - `DEFAULT_ENCORE_FEATURES` source of truth in the current codebase.
 - `src/renderer/hooks/settings/useSettings.ts` - exposes `encoreFeatures` to app surfaces.
 - `src/renderer/App.tsx` - reference cleanup/gating when an Encore flag is turned off.
-- `src/cli/commands/encore.ts` and `src/cli/index.ts` - `maestro-cli encore list|set` support.
+- `src/cli/commands/encore.ts` and `src/cli/index.ts` - `cldex-cli encore list|set` support.
 - `src/main/cue/cue-telemetry.ts` - reference for runtime gating through an injected `isEncoreEnabled()` predicate.
 
 Current Encore flags are:
@@ -76,7 +76,7 @@ Current Encore flags are:
 - `directorNotes`
 - `usageStats`
 - `symphony`
-- `maestroCue`
+- `cldexCue`
 
 Autopilot should add a new flag, tentatively:
 
@@ -91,7 +91,7 @@ Gating requirements:
 1. **Type/default** - add `autopilot` to `EncoreFeatureFlags` and `DEFAULT_ENCORE_FEATURES` with `false`.
 2. **Settings UI** - add an Encore Features toggle labelled something like “Autopilot / Manager Agent”. Because this feature can send messages automatically, the description should explicitly say it can auto-answer low-risk prompts and escalate uncertain/high-risk prompts.
 3. **CLI management** - add `autopilot` to `src/cli/commands/encore.ts` `FEATURES` and aliases such as `manager`, `manager-agent`, and `auto-pilot`.
-4. **CLI command hard gate** - every `maestro-cli autopilot ...` command must check `readSettingValue('encoreFeatures.autopilot')` before doing work. If disabled, return a clear error such as: `Autopilot is not enabled. Enable it with: maestro-cli encore set autopilot on`.
+4. **CLI command hard gate** - every `cldex-cli autopilot ...` command must check `readSettingValue('encoreFeatures.autopilot')` before doing work. If disabled, return a clear error such as: `Autopilot is not enabled. Enable it with: cldex-cli encore set autopilot on`.
 5. **Main-process hard gate** - any future in-app daemon/service must receive an `isEncoreEnabled` predicate or read settings at the boundary before starting watchers or dispatching. Treat this like Cue telemetry: read on every start/dispatch-relevant path so toggles apply live.
 6. **Renderer/UI gate** - no panel, modal, right-bar item, shortcut, hamburger menu item, or command-palette entry should render unless `encoreFeatures.autopilot` is true. If the flag is turned off while surfaces/watchers are open, close/stop them like App.tsx currently does for Symphony, Usage Dashboard, and Cue.
 7. **No background work when off** - do not poll `session show`, do not classify, do not write decision memory, do not record telemetry, and do not register webhook/Cue recipe runtime surfaces when disabled.
@@ -172,7 +172,7 @@ Adding a first-class provider still requires several coordinated edits. A generi
 Add a new CLI command, tentatively:
 
 ```bash
-maestro-cli autopilot watch <tab-id> --agent <agent-id> [--interval 2s] [--dry-run] [--rules <path>]
+cldex-cli autopilot watch <tab-id> --agent <agent-id> [--interval 2s] [--dry-run] [--rules <path>]
 ```
 
 Before any polling begins, the command must hard-check `encoreFeatures.autopilot`. This is not just a UI feature flag; it prevents a headless CLI from running autonomous behavior on installs that have not explicitly opted in.
@@ -185,7 +185,7 @@ Responsibilities:
    - `auto_answer`: safe answer can be generated from rules/static context.
    - `escalate`: needs user approval/input.
    - `ignore`: no actionable question.
-4. For `auto_answer`, call `runDispatch(agentId, answer, { tab: tabId })` or shell out to `maestro-cli dispatch`.
+4. For `auto_answer`, call `runDispatch(agentId, answer, { tab: tabId })` or shell out to `cldex-cli dispatch`.
 5. Record every decision to a local log.
 
 Why CLI first:
@@ -267,18 +267,18 @@ Keep recipes declarative and compile them into existing engines rather than inve
 
 Implement and test only the CLI MVP first:
 
-0. Add the `autopilot` Encore flag and expose it through Settings + `maestro-cli encore` first.
+0. Add the `autopilot` Encore flag and expose it through Settings + `cldex-cli encore` first.
 1. Add `src/cli/commands/autopilot-watch.ts` with an early disabled-feature check.
 2. Add `src/cli/services/autopilot/` with:
    - classifier/policy pure functions,
    - cursor state,
    - decision log writer,
    - dispatch wrapper using existing `runDispatch()`.
-3. Register `maestro-cli autopilot watch` in `src/cli/index.ts`.
+3. Register `cldex-cli autopilot watch` in `src/cli/index.ts`.
 4. Add unit tests for disabled-feature behavior plus classifier/policy/cursor behavior.
 5. Manual validation with a running desktop app:
-   - verify `maestro-cli autopilot watch ...` fails while `encoreFeatures.autopilot` is off,
-   - enable with `maestro-cli encore set autopilot on`,
+   - verify `cldex-cli autopilot watch ...` fails while `encoreFeatures.autopilot` is off,
+   - enable with `cldex-cli encore set autopilot on`,
    - create or identify a tab,
    - run watcher in `--dry-run`,
    - verify detection,
@@ -291,7 +291,7 @@ Implement and test only the CLI MVP first:
 3. Should the first memory store be JSON for user-editability or SQLite for audit/querying?
 4. Should auto-answers be generated by a local deterministic template, by a designated manager agent, or by the same target agent using a meta-prompt?
 5. Should escalations be desktop-only initially, or expose CLI/web/mobile notifications from day one?
-6. How close should “goose parity” be to goose concepts versus Maestro-native naming/UX?
+6. How close should “goose parity” be to goose concepts versus Cldex-native naming/UX?
 
 ## Investigation notes
 

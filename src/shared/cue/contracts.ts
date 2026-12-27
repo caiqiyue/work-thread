@@ -62,13 +62,13 @@ export const DEFAULT_PRESENCE_AWAY_MINUTES = 10;
 /**
  * Per-subscription config for `webhook.received` triggers.
  *
- * Maestro runs one local HTTP listener (loopback-only by default) shared by
+ * Cldex runs one local HTTP listener (loopback-only by default) shared by
  * every `webhook.received` subscription across every agent. Each subscription
  * claims a path segment under `/cue/` and authenticates deliveries with its
  * own shared secret, so two projects can never read each other's payloads.
  *
  * Delivery URL: `http://127.0.0.1:<port>/cue/<path>`. Port and bind host come
- * from `MAESTRO_CUE_WEBHOOK_PORT` / `MAESTRO_CUE_WEBHOOK_HOST`; to accept
+ * from `CLDEX_CUE_WEBHOOK_PORT` / `CLDEX_CUE_WEBHOOK_HOST`; to accept
  * deliveries from the public internet, point a tunnel (ngrok, cloudflared) or
  * a reverse proxy at the loopback port rather than binding it to 0.0.0.0.
  */
@@ -81,7 +81,7 @@ export interface CueWebhookConfig {
 	 *  Prefer {@link secret_env}. Exactly one of the two is required. */
 	secret?: string;
 	/** Name of an environment variable holding the shared secret. Read from
-	 *  the Maestro process environment at delivery time, so rotating the
+	 *  the Cldex process environment at delivery time, so rotating the
 	 *  secret does not require a config edit. */
 	secret_env?: string;
 	/** When set, deliveries authenticate by HMAC-SHA256 over the raw request
@@ -131,7 +131,7 @@ export type CueCommandMode = 'shell' | 'cli';
  * agent - clicking the toast jumps to that agent.
  *
  * Used primarily by `time.once` reminder/task subscriptions emitted from
- * `maestro-cli cue schedule --notify`, but any event type can drive a
+ * `cldex-cli cue schedule --notify`, but any event type can drive a
  * notify action.
  */
 export interface CueNotifyConfig {
@@ -144,7 +144,7 @@ export interface CueNotifyConfig {
 }
 
 /**
- * A maestro-cli sub-command. Currently only `send` is supported, but the
+ * A cldex-cli sub-command. Currently only `send` is supported, but the
  * shape leaves room for future sub-commands.
  */
 export interface CueCommandCliCall {
@@ -165,7 +165,7 @@ export interface CueCommandCliCall {
 
 /**
  * A `command` action - either an arbitrary shell command (PATH-aware, runs in
- * the owning session's project root) or a structured maestro-cli call.
+ * the owning session's project root) or a structured cldex-cli call.
  */
 export type CueCommand = { mode: 'shell'; shell: string } | { mode: 'cli'; cli: CueCommandCliCall };
 
@@ -174,7 +174,7 @@ export type CueCommand = { mode: 'shell'; shell: string } | { mode: 'cli'; cli: 
  *
  * `action` defaults to `'prompt'` (run an AI agent with the substituted
  * `prompt`). When `action` is `'command'`, the subscription instead spawns a
- * shell command or invokes maestro-cli - see {@link CueCommand}.
+ * shell command or invokes cldex-cli - see {@link CueCommand}.
  *
  * Note: prompt content is always materialized at config-load time. The raw YAML
  * `prompt_file` / `output_prompt_file` fields are resolved by the normalizer and
@@ -469,7 +469,7 @@ export const DEFAULT_CUE_SETTINGS: CueSettings = {
 
 /**
  * Drop the settings that belong to ONE cue.yaml from a settings object, so the
- * Settings -> Encore Features -> Maestro Cue panel neither reads nor writes
+ * Settings -> Encore Features -> Cldex Cue panel neither reads nor writes
  * them. That panel reads the first agent's settings and saves the whole object
  * into EVERY cue.yaml, so a per-root value carried through it would overwrite
  * every other project's own choice:
@@ -542,7 +542,7 @@ export interface CueRunResult {
 	endedAt: string;
 	/**
 	 * Provider session id (e.g. Claude's `session_id`) parsed from the agent's
-	 * stdout. Distinct from `sessionId`, which is the Maestro agent id. Used by
+	 * stdout. Distinct from `sessionId`, which is the Cldex agent id. Used by
 	 * the Cue stats dashboard to attribute token usage to the on-disk session
 	 * file the run actually produced. Undefined for shell/CLI command runs (no
 	 * AI session) and for runs whose stdout carried no parseable session id.

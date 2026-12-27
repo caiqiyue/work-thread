@@ -14,10 +14,10 @@ describe('parseUrlRoutingHint', () => {
 		});
 	});
 
-	it('strips a maestro+ hint', () => {
-		expect(parseUrlRoutingHint('maestro+http://localhost:8000/x?y=1#z')).toEqual({
+	it('strips a cldex+ hint', () => {
+		expect(parseUrlRoutingHint('cldex+http://localhost:8000/x?y=1#z')).toEqual({
 			kind: 'hinted',
-			hint: 'maestro',
+			hint: 'cldex',
 			url: 'http://localhost:8000/x?y=1#z',
 		});
 	});
@@ -31,28 +31,28 @@ describe('parseUrlRoutingHint', () => {
 	});
 
 	it('is case-insensitive on the hint and the scheme', () => {
-		expect(parseUrlRoutingHint('Maestro+HTTPS://x.com')).toEqual({
+		expect(parseUrlRoutingHint('Cldex+HTTPS://x.com')).toEqual({
 			kind: 'hinted',
-			hint: 'maestro',
+			hint: 'cldex',
 			url: 'HTTPS://x.com',
 		});
 	});
 
 	it.each([
-		'maestro+file:///tmp/x',
-		'maestro+javascript:void(0)',
+		'cldex+file:///tmp/x',
+		'cldex+javascript:void(0)',
 		'system+ssh://host',
-		'maestro+',
+		'cldex+',
 		'system+mailto:a@b.c',
-		'maestro+https:/missing-slash',
+		'cldex+https:/missing-slash',
 	])('rejects a hint in front of a non-http target: %s', (url) => {
 		expect(parseUrlRoutingHint(url)).toEqual({ kind: 'invalid' });
 	});
 
-	it('does not treat the maestro:// deep-link scheme as a hint', () => {
-		expect(parseUrlRoutingHint('maestro://agent/1')).toEqual({
+	it('does not treat the cldex:// deep-link scheme as a hint', () => {
+		expect(parseUrlRoutingHint('cldex://agent/1')).toEqual({
 			kind: 'none',
-			url: 'maestro://agent/1',
+			url: 'cldex://agent/1',
 		});
 	});
 });
@@ -60,24 +60,24 @@ describe('parseUrlRoutingHint', () => {
 describe('isWebUrl / hasUrlRoutingHint / stripUrlRoutingHint', () => {
 	it('accepts plain and hinted http(s)', () => {
 		expect(isWebUrl('https://x.com')).toBe(true);
-		expect(isWebUrl('maestro+http://localhost')).toBe(true);
+		expect(isWebUrl('cldex+http://localhost')).toBe(true);
 		expect(isWebUrl('system+https://x.com')).toBe(true);
 	});
 
 	it('rejects other schemes, hinted or not', () => {
 		expect(isWebUrl('mailto:a@b.c')).toBe(false);
-		expect(isWebUrl('maestro+file:///tmp/x')).toBe(false);
-		expect(isWebUrl('maestro://x')).toBe(false);
+		expect(isWebUrl('cldex+file:///tmp/x')).toBe(false);
+		expect(isWebUrl('cldex://x')).toBe(false);
 	});
 
 	it('reports a hint only when it is valid', () => {
-		expect(hasUrlRoutingHint('maestro+https://x.com')).toBe(true);
+		expect(hasUrlRoutingHint('cldex+https://x.com')).toBe(true);
 		expect(hasUrlRoutingHint('https://x.com')).toBe(false);
-		expect(hasUrlRoutingHint('maestro+javascript:void(0)')).toBe(false);
+		expect(hasUrlRoutingHint('cldex+javascript:void(0)')).toBe(false);
 	});
 
 	it('strips a valid hint and leaves anything else unchanged', () => {
-		expect(stripUrlRoutingHint('maestro+https://x.com/p')).toBe('https://x.com/p');
+		expect(stripUrlRoutingHint('cldex+https://x.com/p')).toBe('https://x.com/p');
 		expect(stripUrlRoutingHint('https://x.com/p')).toBe('https://x.com/p');
 		expect(stripUrlRoutingHint('system+ssh://host')).toBe('system+ssh://host');
 	});

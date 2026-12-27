@@ -60,7 +60,7 @@ export function observeEffortRejection(
 			message:
 				`${describeEffortRejection(providerName, rejection)} Tab naming, synopses, and ` +
 				`effort hints that map to "${rejection.value}" use the agent's configured effort ` +
-				`until Maestro restarts.`,
+				`until Cldex restarts.`,
 		});
 	}
 

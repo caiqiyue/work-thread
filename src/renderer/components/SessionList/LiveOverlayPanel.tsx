@@ -119,7 +119,7 @@ export const LiveOverlayPanel = memo(function LiveOverlayPanel({
 	}, [isLiveMode, restartWebServer, restartTunnel]);
 
 	// With the stable link on, the Remote URL and its QR code are the fixed
-	// runmaestro.ai link, not this run's trycloudflare.com address. A named
+	// cldex.invalid link, not this run's trycloudflare.com address. A named
 	// tunnel already has a fixed address of its own.
 	const useStableLink = !!stableLink?.url && !namedTunnel;
 	const remoteUrl = useStableLink ? stableLink!.url : tunnelUrl;
@@ -173,12 +173,12 @@ export const LiveOverlayPanel = memo(function LiveOverlayPanel({
 						{tunnelStatus === 'connected' ? (
 							<span className="text-blue-400">
 								{' '}
-								Remote tunnel active - access Maestro from anywhere, even outside your network.
+								Remote tunnel active - access Cldex from anywhere, even outside your network.
 							</span>
 						) : (
 							<span>
 								{' '}
-								Scan the QR code on your local network, or enable remote control to control Maestro
+								Scan the QR code on your local network, or enable remote control to control Cldex
 								from anywhere.
 							</span>
 						)}
@@ -331,7 +331,7 @@ export const LiveOverlayPanel = memo(function LiveOverlayPanel({
 					</div>
 				</div>
 
-				{/* Stable Link: one fixed remote address through runmaestro.ai */}
+				{/* Stable Link: one fixed remote address through cldex.invalid */}
 				{cloudflaredInstalled !== false && (!namedTunnel || stableLink) && (
 					<StableLinkSection
 						theme={theme}

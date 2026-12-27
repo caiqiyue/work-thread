@@ -162,7 +162,7 @@ export interface TokenUsageAggregate {
 	speed: TokenSpeedSummary;
 	coverageByAgent: Record<string, TokenCoverage>;
 	/**
-	 * What the totals leave out: agent types Maestro has run that have no
+	 * What the totals leave out: agent types Cldex has run that have no
 	 * readable transcript storage, and how many agent/project pairs ran over
 	 * SSH (their transcripts live on the remote host). The Tokens tab states
 	 * both, so a total is never read as covering every agent.
@@ -210,7 +210,7 @@ export interface TokenSeries {
 	byAgentByDay: Record<string, Record<string, number>>;
 	/**
 	 * Tokens per PROVIDER session id, then per local `YYYY-MM-DD`. The renderer
-	 * joins these onto Maestro agents via each agent's tab `agentSessionId`s,
+	 * joins these onto Cldex agents via each agent's tab `agentSessionId`s,
 	 * since only the renderer knows that mapping.
 	 */
 	bySessionByDay: Record<string, Record<string, number>>;
@@ -241,7 +241,7 @@ export interface TokenUsageQuery {
 /**
  * The token-usage query for a dashboard time range. One definition so the
  * Tokens tab, the Overview speed cards, the chart Tokens modes, and
- * `maestro-cli stats-tokens` all read the same window. The window is
+ * `cldex-cli stats-tokens` all read the same window. The window is
  * calendar-aligned (`getTimeRangeStart`), and the granularity is left to the
  * accessor so All Time is sliced by the history it actually has.
  */

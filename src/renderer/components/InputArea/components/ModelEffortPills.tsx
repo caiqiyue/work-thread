@@ -203,7 +203,7 @@ export const ModelEffortPills = memo(function ModelEffortPills({
 							 * any other selection, so it persists as the tab's model.
 							 *
 							 * It reaches this dropdown only once the CLI records a run of it in
-							 * `lastModelUsage`, which the interactive (maestro-p) spawn path does
+							 * `lastModelUsage`, which the interactive (cldex-p) spawn path does
 							 * and `claude --print` does not - so on an API-mode tab this field
 							 * stays the way in.
 							 */}

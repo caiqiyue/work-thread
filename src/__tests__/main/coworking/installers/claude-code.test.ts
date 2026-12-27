@@ -7,7 +7,7 @@ import { claudeCodeInstaller } from '../../../../main/coworking/installers/claud
 const SPEC = {
 	command: '/abs/path/coworking-mcp-server.js',
 	args: ['/abs/path/coworking-mcp-server.js'],
-	env: { MAESTRO_COWORKING_SOCKET: '/tmp/maestro-coworking.sock' },
+	env: { CLDEX_COWORKING_SOCKET: '/tmp/cldex-coworking.sock' },
 };
 
 describe('claudeCodeInstaller', () => {
@@ -16,7 +16,7 @@ describe('claudeCodeInstaller', () => {
 	let originalUserProfile: string | undefined;
 
 	beforeEach(() => {
-		tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-coworking-claude-'));
+		tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-coworking-claude-'));
 		originalHome = process.env.HOME;
 		originalUserProfile = process.env.USERPROFILE;
 		process.env.HOME = tmpHome;
@@ -41,7 +41,7 @@ describe('claudeCodeInstaller', () => {
 		await claudeCodeInstaller.install(SPEC);
 		expect(await claudeCodeInstaller.isInstalled()).toBe(true);
 		const cfg = JSON.parse(fs.readFileSync(cfgPath(), 'utf8'));
-		expect(cfg.mcpServers['maestro-coworking']).toEqual({
+		expect(cfg.mcpServers['cldex-coworking']).toEqual({
 			command: SPEC.command,
 			args: SPEC.args,
 			env: SPEC.env,
@@ -68,7 +68,7 @@ describe('claudeCodeInstaller', () => {
 		expect(cfg.theme).toBe('dark');
 		expect(cfg.otherKey).toEqual({ nested: true });
 		expect(cfg.mcpServers.existing).toEqual({ command: 'noop', args: [], env: {} });
-		expect(cfg.mcpServers['maestro-coworking']).toBeDefined();
+		expect(cfg.mcpServers['cldex-coworking']).toBeDefined();
 
 		await claudeCodeInstaller.uninstall();
 		const after = JSON.parse(fs.readFileSync(cfgPath(), 'utf8'));
@@ -81,7 +81,7 @@ describe('claudeCodeInstaller', () => {
 		await claudeCodeInstaller.install(SPEC);
 		expect(await claudeCodeInstaller.isInstalled()).toBe(true);
 		const cfg = JSON.parse(fs.readFileSync(cfgPath(), 'utf8'));
-		expect(Object.keys(cfg.mcpServers)).toEqual(['maestro-coworking']);
+		expect(Object.keys(cfg.mcpServers)).toEqual(['cldex-coworking']);
 	});
 
 	it('uninstall on a non-installed config is a no-op', async () => {

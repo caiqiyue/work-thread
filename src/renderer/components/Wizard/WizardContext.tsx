@@ -50,7 +50,7 @@ async function setWizardResumeStateAsync(
 	functionName: string
 ): Promise<void> {
 	try {
-		await window.maestro.settings.set('wizardResumeState', value);
+		await window.cldex.settings.set('wizardResumeState', value);
 	} catch (error) {
 		captureException(error, {
 			extra: {
@@ -107,7 +107,7 @@ export function WizardProvider({ children }: WizardProviderProps) {
 			// block someone who has nothing to say yet. A name another agent
 			// already has is refused here, not at launch: launch rejects it, and
 			// by then the user has sat through the whole planning conversation
-			// (MAESTRO-199).
+			// (CLDEX-199).
 			case 'agent-selection':
 				return state.selectedAgent !== null && duplicateAgentName === null;
 			case 'directory-selection':
@@ -157,16 +157,16 @@ export function WizardProvider({ children }: WizardProviderProps) {
 		dispatch({ type: 'SET_CUSTOM_ENV_VARS', envVars });
 	}, []);
 
-	const setEnableMaestroP = useCallback((value: boolean | undefined) => {
-		dispatch({ type: 'SET_ENABLE_MAESTRO_P', value });
+	const setEnableCldexP = useCallback((value: boolean | undefined) => {
+		dispatch({ type: 'SET_ENABLE_CLDEX_P', value });
 	}, []);
 
-	const setMaestroPMode = useCallback((mode: 'interactive' | 'dynamic') => {
-		dispatch({ type: 'SET_MAESTRO_P_MODE', mode });
+	const setCldexPMode = useCallback((mode: 'interactive' | 'dynamic') => {
+		dispatch({ type: 'SET_CLDEX_P_MODE', mode });
 	}, []);
 
-	const setMaestroPPath = useCallback((path: string | undefined) => {
-		dispatch({ type: 'SET_MAESTRO_P_PATH', path });
+	const setCldexPPath = useCallback((path: string | undefined) => {
+		dispatch({ type: 'SET_CLDEX_P_PATH', path });
 	}, []);
 
 	const setPlannerModel = useCallback((model: string | undefined) => {
@@ -292,7 +292,7 @@ export function WizardProvider({ children }: WizardProviderProps) {
 
 	const hasResumeState = useCallback(async (): Promise<boolean> => {
 		try {
-			const saved = await window.maestro.settings.get('wizardResumeState');
+			const saved = await window.cldex.settings.get('wizardResumeState');
 			return hasSavedResumeState(saved) && isResumeStateLoadable(saved);
 		} catch (error) {
 			captureException(error, {
@@ -307,7 +307,7 @@ export function WizardProvider({ children }: WizardProviderProps) {
 
 	const loadResumeState = useCallback(async (): Promise<SerializableWizardState | null> => {
 		try {
-			const saved = await window.maestro.settings.get('wizardResumeState');
+			const saved = await window.cldex.settings.get('wizardResumeState');
 			return isResumeStateLoadable(saved) ? saved : null;
 		} catch (error) {
 			captureException(error, {
@@ -354,9 +354,9 @@ export function WizardProvider({ children }: WizardProviderProps) {
 			setCustomPath,
 			setCustomArgs,
 			setCustomEnvVars,
-			setEnableMaestroP,
-			setMaestroPMode,
-			setMaestroPPath,
+			setEnableCldexP,
+			setCldexPMode,
+			setCldexPPath,
 			setPlannerModel,
 			setSessionSshRemoteConfig,
 			setDirectoryPath,
@@ -405,9 +405,9 @@ export function WizardProvider({ children }: WizardProviderProps) {
 			setCustomPath,
 			setCustomArgs,
 			setCustomEnvVars,
-			setEnableMaestroP,
-			setMaestroPMode,
-			setMaestroPPath,
+			setEnableCldexP,
+			setCldexPMode,
+			setCldexPPath,
 			setPlannerModel,
 			setSessionSshRemoteConfig,
 			setDirectoryPath,

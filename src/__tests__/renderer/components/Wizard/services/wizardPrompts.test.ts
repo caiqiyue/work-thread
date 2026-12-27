@@ -69,9 +69,9 @@ const wizardContinuationContent = resolveDirectives(
 
 describe('wizardPrompts', () => {
 	beforeAll(async () => {
-		// Mock window.maestro.prompts.get to return actual prompt file content
-		(window as any).maestro = {
-			...(window as any).maestro,
+		// Mock window.cldex.prompts.get to return actual prompt file content
+		(window as any).cldex = {
+			...(window as any).cldex,
 			prompts: {
 				get: vi.fn((id: string) => {
 					if (id === 'wizard-system') {
@@ -161,12 +161,11 @@ describe('wizardPrompts', () => {
 			});
 
 			it('should handle JSON with unicode characters in message', () => {
-				const input =
-					'{"confidence": 45, "ready": false, "message": "Hello 🎼 Maestro! こんにちは"}';
+				const input = '{"confidence": 45, "ready": false, "message": "Hello 🎼 Cldex! こんにちは"}';
 				const result = parseStructuredOutput(input);
 
 				expect(result.parseSuccess).toBe(true);
-				expect(result.structured?.message).toBe('Hello 🎼 Maestro! こんにちは');
+				expect(result.structured?.message).toBe('Hello 🎼 Cldex! こんにちは');
 			});
 
 			it('should parse JSON with decimal confidence', () => {
@@ -664,14 +663,14 @@ describe('wizardPrompts', () => {
 			expect(prompt).toContain(String(READY_CONFIDENCE_THRESHOLD));
 		});
 
-		it('should include Maestro branding', () => {
+		it('should include Cldex branding', () => {
 			const config: SystemPromptConfig = {
 				agentName: 'Test',
 				agentPath: '/path',
 			};
 			const prompt = generateSystemPrompt(config);
 
-			expect(prompt).toContain('Maestro');
+			expect(prompt).toContain('Cldex');
 		});
 
 		it('should include file access restriction instructions', () => {
@@ -695,8 +694,8 @@ describe('wizardPrompts', () => {
 			};
 			const prompt = generateSystemPrompt(config);
 
-			// Should contain default Auto Run folder path: agentPath/.maestro/playbooks
-			expect(prompt).toContain('/Users/test/project/.maestro/playbooks');
+			// Should contain default Auto Run folder path: agentPath/.cldex/playbooks
+			expect(prompt).toContain('/Users/test/project/.cldex/playbooks');
 		});
 
 		it('should use custom Auto Run folder path when provided', () => {

@@ -6,22 +6,22 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-	scanMaestroMarkers,
+	scanCldexMarkers,
 	findPendingHitlGate,
 	acknowledgeHitlGate,
 	detectHaltMarker,
 	describeUnresolvedHaltMarker,
 	findHaltMarker,
-	hasMaestroMarker,
+	hasCldexMarker,
 } from '../../shared/autorunMarkers';
 
-describe('scanMaestroMarkers - HITL', () => {
+describe('scanCldexMarkers - HITL', () => {
 	it('marks a gate live when an unchecked task sits below it', () => {
 		const doc = [
-			'<!-- MAESTRO:HITL reason="Add the API key" artifact=".env" -->',
+			'<!-- CLDEX:HITL reason="Add the API key" artifact=".env" -->',
 			'- [ ] Send the welcome mail',
 		].join('\n');
-		expect(scanMaestroMarkers(doc)).toEqual([
+		expect(scanCldexMarkers(doc)).toEqual([
 			{
 				kind: 'hitl',
 				status: 'live',
@@ -37,66 +37,66 @@ describe('scanMaestroMarkers - HITL', () => {
 		// Identical source text to the live case apart from one character, which
 		// is precisely why reading the raw document cannot answer the question.
 		const doc = [
-			'<!-- MAESTRO:HITL reason="Add the API key" -->',
+			'<!-- CLDEX:HITL reason="Add the API key" -->',
 			'- [x] Send the welcome mail',
 		].join('\n');
-		expect(scanMaestroMarkers(doc)[0].status).toBe('spent');
+		expect(scanCldexMarkers(doc)[0].status).toBe('spent');
 	});
 
 	it('marks a trailing gate spent because it gates nothing', () => {
-		const doc = ['- [ ] Real work', '<!-- MAESTRO:HITL reason="Nothing below me" -->'].join('\n');
-		expect(scanMaestroMarkers(doc)[0].status).toBe('spent');
+		const doc = ['- [ ] Real work', '<!-- CLDEX:HITL reason="Nothing below me" -->'].join('\n');
+		expect(scanCldexMarkers(doc)[0].status).toBe('spent');
 	});
 
 	it('resolves a chain of gates together', () => {
 		const doc = [
-			'<!-- MAESTRO:HITL reason="One" -->',
-			'<!-- MAESTRO:HITL reason="Two" -->',
+			'<!-- CLDEX:HITL reason="One" -->',
+			'<!-- CLDEX:HITL reason="Two" -->',
 			'- [ ] Task',
 		].join('\n');
-		expect(scanMaestroMarkers(doc).map((m) => m.status)).toEqual(['live', 'live']);
+		expect(scanCldexMarkers(doc).map((m) => m.status)).toEqual(['live', 'live']);
 	});
 
 	it('agrees with the engine about which gate pauses the run', () => {
 		// The pill must not claim a gate is live that findPendingHitlGate ignores,
 		// or the user removes the wrong marker.
 		const doc = [
-			'<!-- MAESTRO:HITL reason="Already done" -->',
+			'<!-- CLDEX:HITL reason="Already done" -->',
 			'- [x] Approved',
-			'<!-- MAESTRO:HITL reason="Still waiting" -->',
+			'<!-- CLDEX:HITL reason="Still waiting" -->',
 			'- [ ] Blocked',
 		].join('\n');
-		const scanned = scanMaestroMarkers(doc);
+		const scanned = scanCldexMarkers(doc);
 		expect(scanned.map((m) => m.status)).toEqual(['spent', 'live']);
 		expect(findPendingHitlGate(doc)?.reason).toBe('Still waiting');
 	});
 
 	it('supplies the default reason when the attribute is missing', () => {
-		expect(scanMaestroMarkers('<!-- MAESTRO:HITL -->\n- [ ] x')[0].reason).toBe(
+		expect(scanCldexMarkers('<!-- CLDEX:HITL -->\n- [ ] x')[0].reason).toBe(
 			'Human review requested'
 		);
 	});
 });
 
-describe('scanMaestroMarkers - halt', () => {
+describe('scanCldexMarkers - halt', () => {
 	it('always reports a halt as live, wherever it sits', () => {
 		// A halt blocks the NEXT run from anywhere in the document, so unlike a
 		// HITL gate there is no position that makes it inert.
-		const doc = ['- [x] Done', '<!-- maestro:halt: build is broken -->'].join('\n');
-		expect(scanMaestroMarkers(doc)).toEqual([
+		const doc = ['- [x] Done', '<!-- cldex:halt: build is broken -->'].join('\n');
+		expect(scanCldexMarkers(doc)).toEqual([
 			{ kind: 'halt', status: 'live', line: 1, scope: 'document', reason: 'build is broken' },
 		]);
 	});
 
 	it('handles the bare form with no reason', () => {
-		expect(scanMaestroMarkers('<!-- maestro:halt -->')[0].reason).toBeUndefined();
+		expect(scanCldexMarkers('<!-- cldex:halt -->')[0].reason).toBeUndefined();
 	});
 });
 
-describe('scanMaestroMarkers - model', () => {
+describe('scanCldexMarkers - model', () => {
 	it('marks a document hint live above the first unfinished task', () => {
-		const doc = ['<!-- MAESTRO:MODEL tier="high" effort="high" -->', '- [ ] Design'].join('\n');
-		const [marker] = scanMaestroMarkers(doc);
+		const doc = ['<!-- CLDEX:MODEL tier="high" effort="high" -->', '- [ ] Design'].join('\n');
+		const [marker] = scanCldexMarkers(doc);
 		expect(marker.status).toBe('live');
 		expect(marker.hint).toMatchObject({ tier: 'high', effort: 'high' });
 	});
@@ -108,61 +108,59 @@ describe('scanMaestroMarkers - model', () => {
 		// tooltip saying it no longer affected the run, while it was in fact the
 		// setting that phase was about to be dispatched at.
 		const doc = [
-			'<!-- MAESTRO:MODEL tier="high" -->',
+			'<!-- CLDEX:MODEL tier="high" -->',
 			'- [ ] Next up',
-			'<!-- MAESTRO:MODEL tier="low" -->',
+			'<!-- CLDEX:MODEL tier="low" -->',
 			'- [ ] Later',
 		].join('\n');
-		expect(scanMaestroMarkers(doc).map((m) => m.status)).toEqual(['live', 'upcoming']);
+		expect(scanCldexMarkers(doc).map((m) => m.status)).toEqual(['live', 'upcoming']);
 	});
 
 	it('marks a hint spent once a nearer one supersedes it', () => {
 		// Nothing to govern: no task falls between the two, so the first never
 		// applies to anything and the second is what the next dispatch reads.
 		const doc = [
-			'<!-- MAESTRO:MODEL tier="high" -->',
-			'<!-- MAESTRO:MODEL tier="low" -->',
+			'<!-- CLDEX:MODEL tier="high" -->',
+			'<!-- CLDEX:MODEL tier="low" -->',
 			'- [ ] Only task',
 		].join('\n');
-		expect(scanMaestroMarkers(doc).map((m) => m.status)).toEqual(['spent', 'live']);
+		expect(scanCldexMarkers(doc).map((m) => m.status)).toEqual(['spent', 'live']);
 	});
 
 	it('marks a hint spent when every task below it is finished', () => {
-		const doc = [
-			'- [ ] Still open',
-			'<!-- MAESTRO:MODEL tier="high" -->',
-			'- [x] Already done',
-		].join('\n');
-		expect(scanMaestroMarkers(doc).map((m) => m.status)).toEqual(['spent']);
+		const doc = ['- [ ] Still open', '<!-- CLDEX:MODEL tier="high" -->', '- [x] Already done'].join(
+			'\n'
+		);
+		expect(scanCldexMarkers(doc).map((m) => m.status)).toEqual(['spent']);
 	});
 
 	it('keeps a hint alive across the checked tasks inside its own section', () => {
 		// A half-finished section still needs the setting the rest of it runs at,
 		// so a checked task must not consume the hint the way it consumes a gate.
-		const doc = ['<!-- MAESTRO:MODEL tier="high" -->', '- [x] Done', '- [ ] Not done'].join('\n');
-		expect(scanMaestroMarkers(doc).map((m) => m.status)).toEqual(['live']);
+		const doc = ['<!-- CLDEX:MODEL tier="high" -->', '- [x] Done', '- [ ] Not done'].join('\n');
+		expect(scanCldexMarkers(doc).map((m) => m.status)).toEqual(['live']);
 	});
 
 	it('marks an inline hint on a later unfinished task upcoming', () => {
-		const doc = ['- [ ] First', '- [ ] Design <!-- MAESTRO:MODEL tier="high" -->'].join('\n');
-		const [marker] = scanMaestroMarkers(doc);
+		const doc = ['- [ ] First', '- [ ] Design <!-- CLDEX:MODEL tier="high" -->'].join('\n');
+		const [marker] = scanCldexMarkers(doc);
 		expect(marker.status).toBe('upcoming');
 		expect(marker.scope).toBe('task');
 	});
 
 	it('marks a marker that sets no level spent however much it explains', () => {
-		const doc = ['<!-- MAESTRO:MODEL reason="This is only prose." -->', '- [ ] Task'].join('\n');
-		const [marker] = scanMaestroMarkers(doc);
+		const doc = ['<!-- CLDEX:MODEL reason="This is only prose." -->', '- [ ] Task'].join('\n');
+		const [marker] = scanCldexMarkers(doc);
 		expect(marker.status).toBe('spent');
 		expect(marker.hint?.reason).toBe('This is only prose.');
 	});
 
 	it('carries the reason through to the marker for the pill to show', () => {
 		const doc = [
-			'<!-- MAESTRO:MODEL tier="high" effort="high" reason="Lock ordering across three services. Getting it wrong corrupts data." -->',
+			'<!-- CLDEX:MODEL tier="high" effort="high" reason="Lock ordering across three services. Getting it wrong corrupts data." -->',
 			'- [ ] Design',
 		].join('\n');
-		const [marker] = scanMaestroMarkers(doc);
+		const [marker] = scanCldexMarkers(doc);
 		expect(marker.status).toBe('live');
 		expect(marker.hint?.reason).toBe(
 			'Lock ordering across three services. Getting it wrong corrupts data.'
@@ -170,15 +168,15 @@ describe('scanMaestroMarkers - model', () => {
 	});
 
 	it('marks an inline hint on a checked task spent', () => {
-		const doc = ['- [x] Designed <!-- MAESTRO:MODEL tier="high" -->', '- [ ] Apply'].join('\n');
-		const [marker] = scanMaestroMarkers(doc);
+		const doc = ['- [x] Designed <!-- CLDEX:MODEL tier="high" -->', '- [ ] Apply'].join('\n');
+		const [marker] = scanCldexMarkers(doc);
 		expect(marker.status).toBe('spent');
 		expect(marker.scope).toBe('task');
 	});
 
 	it('marks an inline hint on the next unfinished task live', () => {
-		const doc = ['- [ ] Design <!-- MAESTRO:MODEL tier="high" -->'].join('\n');
-		const [marker] = scanMaestroMarkers(doc);
+		const doc = ['- [ ] Design <!-- CLDEX:MODEL tier="high" -->'].join('\n');
+		const [marker] = scanCldexMarkers(doc);
 		expect(marker.status).toBe('live');
 		expect(marker.scope).toBe('task');
 	});
@@ -186,70 +184,70 @@ describe('scanMaestroMarkers - model', () => {
 	it('flags a misspelled value as invalid rather than showing it as live', () => {
 		// The author believes this is doing something. Rendering it as a normal
 		// hint would confirm that belief; the run will ignore it.
-		const [marker] = scanMaestroMarkers('<!-- MAESTRO:MODEL tier="hgih" -->\n- [ ] x');
+		const [marker] = scanCldexMarkers('<!-- CLDEX:MODEL tier="hgih" -->\n- [ ] x');
 		expect(marker.status).toBe('invalid');
 		expect(marker.hint?.invalid).toEqual([{ attribute: 'tier', value: 'hgih' }]);
 	});
 });
 
-describe('scanMaestroMarkers - shared rules', () => {
+describe('scanCldexMarkers - shared rules', () => {
 	it('ignores every marker kind inside a fenced code block', () => {
 		// Drawing a pill on a documentation example would state something false
 		// about the document. The docs themselves contain all three forms.
 		const doc = [
 			'```markdown',
-			'<!-- MAESTRO:HITL reason="example" -->',
-			'<!-- maestro:halt: example -->',
-			'<!-- MAESTRO:MODEL tier="high" -->',
+			'<!-- CLDEX:HITL reason="example" -->',
+			'<!-- cldex:halt: example -->',
+			'<!-- CLDEX:MODEL tier="high" -->',
 			'```',
 			'- [ ] The real task',
 		].join('\n');
-		expect(scanMaestroMarkers(doc)).toEqual([]);
+		expect(scanCldexMarkers(doc)).toEqual([]);
 	});
 
 	it('returns markers in source order across kinds', () => {
 		const doc = [
-			'<!-- MAESTRO:MODEL tier="low" -->',
-			'<!-- MAESTRO:HITL reason="check" -->',
+			'<!-- CLDEX:MODEL tier="low" -->',
+			'<!-- CLDEX:HITL reason="check" -->',
 			'- [ ] Task',
-			'<!-- maestro:halt: stopped -->',
+			'<!-- cldex:halt: stopped -->',
 		].join('\n');
-		expect(scanMaestroMarkers(doc).map((m) => m.kind)).toEqual(['model', 'hitl', 'halt']);
+		expect(scanCldexMarkers(doc).map((m) => m.kind)).toEqual(['model', 'hitl', 'halt']);
 	});
 
 	it('finds nothing in an ordinary document', () => {
-		expect(scanMaestroMarkers('# Title\n\n- [ ] Do the thing')).toEqual([]);
-		expect(hasMaestroMarker('- [ ] Do the thing')).toBe(false);
-		expect(hasMaestroMarker('<!-- MAESTRO:MODEL tier="low" -->')).toBe(true);
+		expect(scanCldexMarkers('# Title\n\n- [ ] Do the thing')).toEqual([]);
+		expect(hasCldexMarker('- [ ] Do the thing')).toBe(false);
+		expect(hasCldexMarker('<!-- CLDEX:MODEL tier="low" -->')).toBe(true);
 	});
 
 	it('does not fire on an unrelated HTML comment', () => {
-		expect(scanMaestroMarkers('<!-- TODO: halt later -->\n- [ ] x')).toEqual([]);
+		expect(scanCldexMarkers('<!-- TODO: halt later -->\n- [ ] x')).toEqual([]);
 	});
 });
 
 describe('relocated engine helpers still behave', () => {
 	it('detectHaltMarker keeps its case-insensitive contract', () => {
-		expect(detectHaltMarker('<!-- MAESTRO:HALT: nope -->')).toEqual({
+		expect(detectHaltMarker('<!-- CLDEX:HALT: nope -->')).toEqual({
 			halted: true,
 			reason: 'nope',
 		});
-		expect(detectHaltMarker('<!-- maestro:something -->')).toEqual({ halted: false });
+		expect(detectHaltMarker('<!-- cldex:something -->')).toEqual({ halted: false });
 	});
 
 	it('detectHaltMarker ignores a fenced example, agreeing with the pill', () => {
 		// Reversed deliberately: authoring agents document this syntax far more
 		// often than executing agents mis-indent a real halt, and a halt that
 		// blocked the run while drawing no pill was an invisible cause.
-		const doc = ['```', '<!-- maestro:halt: documented, not requested -->', '```'].join('\n');
+		const doc = ['```', '<!-- cldex:halt: documented, not requested -->', '```'].join('\n');
 		expect(detectHaltMarker(doc).halted).toBe(false);
-		expect(scanMaestroMarkers(doc)).toEqual([]);
+		expect(scanCldexMarkers(doc)).toEqual([]);
 	});
 });
 
 describe('halt marker - description vs instruction', () => {
 	it('obeys a marker standing alone in the document body', () => {
-		const doc = ['# Plan', '', '- [ ] Ship it', '', '<!-- maestro:halt: build is broken -->'].join(
+		const doc = ['# Plan', '', '- [ ] Ship it', '', '<!-- cldex:halt: build is broken -->'].join(
 			'\n'
 		);
 		expect(findHaltMarker(doc)).toEqual({ reason: 'build is broken', line: 4 });
@@ -257,13 +255,13 @@ describe('halt marker - description vs instruction', () => {
 	});
 
 	it('ignores a marker quoted in inline backticks', () => {
-		const doc = 'If the build is broken, write `<!-- maestro:halt: build broken -->` and stop.';
+		const doc = 'If the build is broken, write `<!-- cldex:halt: build broken -->` and stop.';
 		expect(findHaltMarker(doc)).toBeNull();
 		expect(detectHaltMarker(doc).halted).toBe(false);
 	});
 
 	it('ignores a marker riding a checkbox line', () => {
-		const doc = '- [ ] Run the tests. On failure emit <!-- maestro:halt: tests failed -->';
+		const doc = '- [ ] Run the tests. On failure emit <!-- cldex:halt: tests failed -->';
 		expect(findHaltMarker(doc)).toBeNull();
 		expect(detectHaltMarker(doc).halted).toBe(false);
 	});
@@ -274,29 +272,29 @@ describe('halt marker - description vs instruction', () => {
 		const doc = [
 			'# Migration',
 			'',
-			'If any step below fails irrecoverably, halt with `<!-- maestro:halt: reason -->`.',
+			'If any step below fails irrecoverably, halt with `<!-- cldex:halt: reason -->`.',
 			'',
 			'- [ ] Write the migration',
-			'- [ ] Apply the migration <!-- maestro:halt: only if the DB is unreachable -->',
+			'- [ ] Apply the migration <!-- cldex:halt: only if the DB is unreachable -->',
 			'',
 			'```markdown',
-			'<!-- maestro:halt: brief reason here -->',
+			'<!-- cldex:halt: brief reason here -->',
 			'```',
 		].join('\n');
 		expect(detectHaltMarker(doc).halted).toBe(false);
 	});
 
 	it('reports the first obeyed marker line so the error can point at it', () => {
-		const doc = ['a', '<!-- maestro:halt -->', '<!-- maestro:halt: second -->'].join('\n');
+		const doc = ['a', '<!-- cldex:halt -->', '<!-- cldex:halt: second -->'].join('\n');
 		expect(findHaltMarker(doc)).toEqual({ reason: undefined, line: 1 });
 	});
 
 	it('draws a spent pill for a described halt and a live one for a real halt', () => {
 		const doc = [
-			'- [ ] Apply it <!-- maestro:halt: describe only -->',
-			'<!-- maestro:halt: really stopped -->',
+			'- [ ] Apply it <!-- cldex:halt: describe only -->',
+			'<!-- cldex:halt: really stopped -->',
 		].join('\n');
-		const halts = scanMaestroMarkers(doc).filter((m) => m.kind === 'halt');
+		const halts = scanCldexMarkers(doc).filter((m) => m.kind === 'halt');
 		expect(halts).toEqual([
 			expect.objectContaining({ status: 'spent', scope: 'task', line: 0 }),
 			expect.objectContaining({ status: 'live', scope: 'document', line: 1 }),
@@ -304,16 +302,16 @@ describe('halt marker - description vs instruction', () => {
 	});
 
 	it('draws no pill for a halt quoted in prose', () => {
-		const doc = 'Emit `<!-- maestro:halt: reason -->` to stop the run.';
-		expect(scanMaestroMarkers(doc)).toEqual([]);
+		const doc = 'Emit `<!-- cldex:halt: reason -->` to stop the run.';
+		expect(scanCldexMarkers(doc)).toEqual([]);
 	});
 });
 
 describe('describeUnresolvedHaltMarker', () => {
 	it('names the document, the 1-indexed line, and the reason', () => {
-		const halt = findHaltMarker('# Review\n\n<!-- maestro:halt: queue empty -->');
+		const halt = findHaltMarker('# Review\n\n<!-- cldex:halt: queue empty -->');
 		expect(describeUnresolvedHaltMarker('TASK-02', halt!)).toMatch(
-			/^Document "TASK-02" contains an unresolved halt marker on line 3: queue empty\. Remove the <!-- maestro:halt --> marker before re-running\./
+			/^Document "TASK-02" contains an unresolved halt marker on line 3: queue empty\. Remove the <!-- cldex:halt --> marker before re-running\./
 		);
 	});
 
@@ -326,27 +324,27 @@ describe('describeUnresolvedHaltMarker', () => {
 describe('acknowledgeHitlGate', () => {
 	it('passes a gate that has no box of its own, so Resume does not re-pause', () => {
 		const doc = [
-			'<!-- MAESTRO:HITL reason="Add GITHUB_CLIENT_ID to .dev.vars" -->',
+			'<!-- CLDEX:HITL reason="Add GITHUB_CLIENT_ID to .dev.vars" -->',
 			'',
 			'- [ ] Wire the OAuth callback',
 		].join('\n');
 		const acked = acknowledgeHitlGate(doc);
 		expect(acked).toBe(
 			[
-				'<!-- MAESTRO:HITL reason="Add GITHUB_CLIENT_ID to .dev.vars" -->',
+				'<!-- CLDEX:HITL reason="Add GITHUB_CLIENT_ID to .dev.vars" -->',
 				'',
 				'- [x] Human step done: Add GITHUB_CLIENT_ID to .dev.vars',
 				'- [ ] Wire the OAuth callback',
 			].join('\n')
 		);
 		expect(findPendingHitlGate(acked!)).toBeNull();
-		expect(scanMaestroMarkers(acked!)[0].status).toBe('spent');
+		expect(scanCldexMarkers(acked!)[0].status).toBe('spent');
 	});
 
 	it('passes every marker in a chain with one box', () => {
 		const doc = [
-			'<!-- MAESTRO:HITL reason="one" -->',
-			'<!-- MAESTRO:HITL reason="two" -->',
+			'<!-- CLDEX:HITL reason="one" -->',
+			'<!-- CLDEX:HITL reason="two" -->',
 			'- [ ] task',
 		].join('\n');
 		const acked = acknowledgeHitlGate(doc)!;
@@ -355,27 +353,25 @@ describe('acknowledgeHitlGate', () => {
 	});
 
 	it('re-ticks an acknowledgement a looped run unchecked instead of adding another', () => {
-		const doc = ['<!-- MAESTRO:HITL reason="r" -->', '- [ ] Human step done: r', '- [ ] task'].join(
+		const doc = ['<!-- CLDEX:HITL reason="r" -->', '- [ ] Human step done: r', '- [ ] task'].join(
 			'\n'
 		);
 		expect(acknowledgeHitlGate(doc)).toBe(
-			['<!-- MAESTRO:HITL reason="r" -->', '- [x] Human step done: r', '- [ ] task'].join('\n')
+			['<!-- CLDEX:HITL reason="r" -->', '- [x] Human step done: r', '- [ ] task'].join('\n')
 		);
 	});
 
 	it('keeps CRLF line endings', () => {
-		const acked = acknowledgeHitlGate('<!-- MAESTRO:HITL reason="r" -->\r\n- [ ] task\r\n')!;
+		const acked = acknowledgeHitlGate('<!-- CLDEX:HITL reason="r" -->\r\n- [ ] task\r\n')!;
 		expect(acked).toBe(
-			'<!-- MAESTRO:HITL reason="r" -->\r\n- [x] Human step done: r\r\n- [ ] task\r\n'
+			'<!-- CLDEX:HITL reason="r" -->\r\n- [x] Human step done: r\r\n- [ ] task\r\n'
 		);
 	});
 
 	it('returns null when no gate is pending', () => {
 		expect(acknowledgeHitlGate('- [ ] task')).toBeNull();
 		expect(
-			acknowledgeHitlGate(
-				['<!-- MAESTRO:HITL reason="r" -->', '- [x] done', '- [ ] task'].join('\n')
-			)
+			acknowledgeHitlGate(['<!-- CLDEX:HITL reason="r" -->', '- [x] done', '- [ ] task'].join('\n'))
 		).toBeNull();
 	});
 });

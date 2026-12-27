@@ -1,7 +1,7 @@
 /**
  * Tests for ImageRoutes
  *
- * The web-desktop browser bundle cannot resolve the `maestro-image://` scheme
+ * The web-desktop browser bundle cannot resolve the `cldex-image://` scheme
  * the Electron app loads persisted conversation images from, so the web server
  * serves the same store files over a token-scoped HTTP route. The basename
  * guard is the important part: the route must never read outside the store.
@@ -68,7 +68,7 @@ describe('ImageRoutes', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-image-routes-'));
+		tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-image-routes-'));
 		configureImageStore(tmpDir);
 		mockFastify = createMockFastify();
 		new ImageRoutes(TOKEN).registerRoutes(mockFastify as any);

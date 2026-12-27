@@ -1,6 +1,6 @@
 /**
- * Tests for the tail-truncation helper behind `maestro-cli read-terminal` and
- * `maestro-cli shell read`.
+ * Tests for the tail-truncation helper behind `cldex-cli read-terminal` and
+ * `cldex-cli shell read`.
  *
  * The truncation runs in the renderer, before the buffer crosses IPC, so these
  * cover the boundary that decides how much of a `tail -f` tab reaches an agent's

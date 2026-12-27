@@ -19,13 +19,13 @@ import { logger } from '../../utils/logger';
 import type { HistoryManager } from '../../history-manager';
 import type { HistoryEntry } from '../../../shared/types';
 import { backfillClaudeSessionNames } from '../../storage/claude-session-origins';
-import type { ClaudeSessionOriginsData, MaestroSettings } from '../types';
+import type { ClaudeSessionOriginsData, CldexSettings } from '../types';
 
 /** Settings key marking the one-time name backfill as done. */
 export const CLAUDE_SESSION_NAMES_BACKFILL_MARKER = 'migration_claudeSessionNamesBackfillV1';
 
 export async function migrateClaudeSessionNamesFromHistory(
-	settingsStore: Store<MaestroSettings>,
+	settingsStore: Store<CldexSettings>,
 	originsStore: Store<ClaudeSessionOriginsData>,
 	historyManager: Pick<HistoryManager, 'listSessionsWithHistory' | 'getEntries'>
 ): Promise<void> {

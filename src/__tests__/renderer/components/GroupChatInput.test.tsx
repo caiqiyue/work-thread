@@ -224,8 +224,8 @@ describe('GroupChatInput', () => {
 	describe('@mention autocomplete', () => {
 		it('shows mention dropdown when typing @', () => {
 			const sessions = [
-				createMockSession('session-1', 'Maestro', 'claude-code'),
-				createMockSession('session-2', 'RunMaestro.ai', 'claude-code'),
+				createMockSession('session-1', 'Cldex', 'claude-code'),
+				createMockSession('session-2', 'cldex.invalid', 'claude-code'),
 			];
 
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
@@ -234,29 +234,29 @@ describe('GroupChatInput', () => {
 			typeInTextarea(textarea, '@');
 
 			// Should show dropdown with both sessions
-			expect(screen.getByText('Maestro')).toBeInTheDocument();
-			expect(screen.getByText('RunMaestro.ai')).toBeInTheDocument();
+			expect(screen.getByText('Cldex')).toBeInTheDocument();
+			expect(screen.getByText('cldex.invalid')).toBeInTheDocument();
 		});
 
 		it('filters mention suggestions as user types', () => {
 			const sessions = [
-				createMockSession('session-1', 'Maestro', 'claude-code'),
-				createMockSession('session-2', 'RunMaestro.ai', 'claude-code'),
+				createMockSession('session-1', 'Cldex', 'claude-code'),
+				createMockSession('session-2', 'cldex.invalid', 'claude-code'),
 				createMockSession('session-3', 'OtherAgent', 'claude-code'),
 			];
 
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
 			const textarea = screen.getByPlaceholderText(/Type a message/i) as HTMLTextAreaElement;
-			typeInTextarea(textarea, '@Mae');
+			typeInTextarea(textarea, '@Cld');
 
 			// Should only show matching sessions (case-insensitive)
-			expect(screen.getByText('Maestro')).toBeInTheDocument();
+			expect(screen.getByText('Cldex')).toBeInTheDocument();
 			expect(screen.queryByText('OtherAgent')).not.toBeInTheDocument();
 		});
 
 		it('inserts mention when clicking suggestion', () => {
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
@@ -264,15 +264,15 @@ describe('GroupChatInput', () => {
 			typeInTextarea(textarea, '@');
 
 			// Click on the suggestion
-			const suggestion = screen.getByText('Maestro');
+			const suggestion = screen.getByText('Cldex');
 			fireEvent.click(suggestion);
 
 			// Should insert the mention
-			expect(textarea.value).toBe('@Maestro ');
+			expect(textarea.value).toBe('@Cldex ');
 		});
 
 		it('inserts mention when pressing Tab', () => {
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
@@ -283,11 +283,11 @@ describe('GroupChatInput', () => {
 			fireEvent.keyDown(textarea, { key: 'Tab' });
 
 			// Should insert the mention
-			expect(textarea.value).toBe('@Maestro ');
+			expect(textarea.value).toBe('@Cldex ');
 		});
 
 		it('inserts mention when pressing Enter (without modifier)', () => {
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
@@ -298,7 +298,7 @@ describe('GroupChatInput', () => {
 			fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: false });
 
 			// Should insert the mention
-			expect(textarea.value).toBe('@Maestro ');
+			expect(textarea.value).toBe('@Cldex ');
 		});
 
 		it('navigates suggestions with arrow keys', () => {
@@ -325,7 +325,7 @@ describe('GroupChatInput', () => {
 		});
 
 		it('closes dropdown when pressing Escape', () => {
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
@@ -333,13 +333,13 @@ describe('GroupChatInput', () => {
 			typeInTextarea(textarea, '@');
 
 			// Dropdown should be visible
-			expect(screen.getByText('Maestro')).toBeInTheDocument();
+			expect(screen.getByText('Cldex')).toBeInTheDocument();
 
 			// Press Escape
 			fireEvent.keyDown(textarea, { key: 'Escape' });
 
 			// Dropdown should be hidden
-			expect(screen.queryByText('Maestro')).not.toBeInTheDocument();
+			expect(screen.queryByText('Cldex')).not.toBeInTheDocument();
 		});
 
 		it('closes the popover on Escape even when the filter matches no agents', () => {
@@ -348,7 +348,7 @@ describe('GroupChatInput', () => {
 			// narrows to zero matches, so Escape must not be gated on
 			// atMentionItems.length > 0 or it becomes stuck open with no
 			// keyboard way to dismiss it.
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
@@ -368,7 +368,7 @@ describe('GroupChatInput', () => {
 			// to the plain-Enter-sends handler, sending the message with the raw
 			// "@zzz" text still in it instead of just closing the popover.
 			const onSend = vi.fn();
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 
 			render(<GroupChatInput {...createDefaultProps({ sessions, onSend, enterToSendAI: true })} />);
 
@@ -422,7 +422,7 @@ describe('GroupChatInput', () => {
 		});
 
 		it('closes dropdown when typing space after @mention trigger', () => {
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
@@ -430,18 +430,18 @@ describe('GroupChatInput', () => {
 			typeInTextarea(textarea, '@');
 
 			// Dropdown should be visible
-			expect(screen.getByText('Maestro')).toBeInTheDocument();
+			expect(screen.getByText('Cldex')).toBeInTheDocument();
 
 			// Type space to close
 			typeInTextarea(textarea, '@ ');
 
 			// Dropdown should be hidden
-			expect(screen.queryByText('Maestro')).not.toBeInTheDocument();
+			expect(screen.queryByText('Cldex')).not.toBeInTheDocument();
 		});
 
 		it('excludes terminal sessions from mention suggestions', () => {
 			const sessions = [
-				createMockSession('session-1', 'Maestro', 'claude-code'),
+				createMockSession('session-1', 'Cldex', 'claude-code'),
 				createMockSession('session-2', 'Terminal', 'terminal'),
 			];
 
@@ -451,7 +451,7 @@ describe('GroupChatInput', () => {
 			typeInTextarea(textarea, '@');
 
 			// Should only show non-terminal sessions
-			expect(screen.getByText('Maestro')).toBeInTheDocument();
+			expect(screen.getByText('Cldex')).toBeInTheDocument();
 			expect(screen.queryByText('Terminal')).not.toBeInTheDocument();
 		});
 
@@ -470,7 +470,7 @@ describe('GroupChatInput', () => {
 
 		it('handles sessions with special characters in names', () => {
 			const sessions = [
-				createMockSession('session-1', 'RunMaestro.ai', 'claude-code'),
+				createMockSession('session-1', 'cldex.invalid', 'claude-code'),
 				createMockSession('session-2', 'my-agent', 'claude-code'),
 				createMockSession('session-3', 'agent_test', 'claude-code'),
 			];
@@ -481,13 +481,13 @@ describe('GroupChatInput', () => {
 			typeInTextarea(textarea, '@');
 
 			// All should be shown
-			expect(screen.getByText('RunMaestro.ai')).toBeInTheDocument();
+			expect(screen.getByText('cldex.invalid')).toBeInTheDocument();
 			expect(screen.getByText('my-agent')).toBeInTheDocument();
 			expect(screen.getByText('agent_test')).toBeInTheDocument();
 		});
 
 		it("shows the agent's display name", () => {
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
@@ -541,49 +541,49 @@ describe('GroupChatInput', () => {
 
 	describe('mention dropdown visibility', () => {
 		it('shows dropdown when @ is typed at start of input', () => {
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
 			const textarea = screen.getByPlaceholderText(/Type a message/i) as HTMLTextAreaElement;
 			typeInTextarea(textarea, '@');
 
-			expect(screen.getByText('Maestro')).toBeInTheDocument();
+			expect(screen.getByText('Cldex')).toBeInTheDocument();
 		});
 
 		it('shows dropdown when @ is typed after text', () => {
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
 			const textarea = screen.getByPlaceholderText(/Type a message/i) as HTMLTextAreaElement;
 			typeInTextarea(textarea, 'Hello @');
 
-			expect(screen.getByText('Maestro')).toBeInTheDocument();
+			expect(screen.getByText('Cldex')).toBeInTheDocument();
 		});
 
 		it('hides dropdown when all text is deleted', () => {
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
 			const textarea = screen.getByPlaceholderText(/Type a message/i) as HTMLTextAreaElement;
 			typeInTextarea(textarea, '@');
 
-			expect(screen.getByText('Maestro')).toBeInTheDocument();
+			expect(screen.getByText('Cldex')).toBeInTheDocument();
 
 			// Clear the input
 			typeInTextarea(textarea, '');
 
-			expect(screen.queryByText('Maestro')).not.toBeInTheDocument();
+			expect(screen.queryByText('Cldex')).not.toBeInTheDocument();
 		});
 
 		it('hides dropdown when no sessions match filter', () => {
-			const sessions = [createMockSession('session-1', 'Maestro', 'claude-code')];
+			const sessions = [createMockSession('session-1', 'Cldex', 'claude-code')];
 			render(<GroupChatInput {...createDefaultProps({ sessions })} />);
 
 			const textarea = screen.getByPlaceholderText(/Type a message/i) as HTMLTextAreaElement;
 			typeInTextarea(textarea, '@xyz');
 
 			// No matches, dropdown should not show
-			expect(screen.queryByText('Maestro')).not.toBeInTheDocument();
+			expect(screen.queryByText('Cldex')).not.toBeInTheDocument();
 		});
 	});
 

@@ -3,7 +3,7 @@
 // its trigger down (Flows), which the Dashboard leaves to the Pipeline Graph tab.
 // `--hour` lists what ran in one hour, which is what clicking a bar shows.
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { errorFrameMessage, failCommand } from '../services/session-command';
 import { exitCodeForError, exitWith } from '../exit-codes';
 import {
@@ -234,7 +234,7 @@ export async function cueFleet(options: CueFleetOptions): Promise<void> {
 
 	let reply: Partial<CueFleetResponse> & Record<string, unknown>;
 	try {
-		reply = await withMaestroClient((client) =>
+		reply = await withCldexClient((client) =>
 			client.sendCommand(
 				{ type: 'get_cue_fleet', hourStartMs, includeHeartbeats: options.heartbeats === true },
 				'cue_fleet'

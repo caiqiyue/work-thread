@@ -29,7 +29,7 @@ function flags(overrides: Partial<EncoreFeatureFlags> = {}): EncoreFeatureFlags 
 		directorNotes: false,
 		usageStats: false,
 		symphony: false,
-		maestroCue: false,
+		cldexCue: false,
 		pianola: false,
 		plugins: false,
 		...overrides,
@@ -40,7 +40,7 @@ describe('SYMPHONY_FIRST_PARTY_PLUGIN definition', () => {
 	it('is registered under the symphony Encore flag with stable identity', () => {
 		expect(FIRST_PARTY_PLUGINS.symphony).toBe(SYMPHONY_FIRST_PARTY_PLUGIN);
 		expect(SYMPHONY_FIRST_PARTY_PLUGIN).toMatchObject({
-			id: 'com.maestro.symphony',
+			id: 'com.cldex.symphony',
 			firstParty: true,
 			category: 'agents',
 			settingsNamespace: 'symphony',
@@ -53,7 +53,7 @@ describe('SYMPHONY_FIRST_PARTY_PLUGIN definition', () => {
 			'settings:read', // symphonyRegistryUrls + Encore flag reads (getRegistry handler)
 			'net:fetch', // registry fetch, GitHub stars/issues/PR status, doc downloads
 			'sessions:read', // filterOrphanedContributions against the sessions store
-			'sessions:create', // contribution start opens a new Maestro session
+			'sessions:create', // contribution start opens a new Cldex session
 			'notifications:toast', // PR-ready / manual-finalize / start-failure toasts
 			'storage:read', // symphony-state.json + symphony-cache.json reads
 			'storage:write', // state/cache/doc persistence under the symphony data dir
@@ -113,12 +113,12 @@ describe('extensionModel projection (Symphony row)', () => {
 			key: 'builtin:symphony',
 			kind: 'builtin',
 			id: 'symphony',
-			name: 'Maestro Symphony',
+			name: 'Cldex Symphony',
 			state: 'enabled',
 			category: 'agents',
 			pluginBacked: true,
 			firstParty: true,
-			pluginId: 'com.maestro.symphony',
+			pluginId: 'com.cldex.symphony',
 			settingsNamespace: 'symphony',
 			backgroundServiceId: undefined,
 		});

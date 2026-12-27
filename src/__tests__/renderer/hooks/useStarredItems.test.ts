@@ -51,7 +51,7 @@ const makeNamed = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const mockNamedSessions = (rows: Array<Record<string, unknown>>) => {
-	vi.mocked(window.maestro.agentSessions.getAllNamedSessions).mockResolvedValue(rows as never);
+	vi.mocked(window.cldex.agentSessions.getAllNamedSessions).mockResolvedValue(rows as never);
 };
 
 // ============================================================================
@@ -92,7 +92,7 @@ describe('useStarredItems', () => {
 
 		// Disabled section never loads disk sessions and never emits open rows.
 		expect(result.current.starredItems).toEqual([]);
-		expect(window.maestro.agentSessions.getAllNamedSessions).not.toHaveBeenCalled();
+		expect(window.cldex.agentSessions.getAllNamedSessions).not.toHaveBeenCalled();
 	});
 
 	it('emits a row for each open starred AI tab', () => {
@@ -380,12 +380,12 @@ describe('useStarredItems', () => {
 		await act(async () => {
 			await showConfirmation.mock.calls[0][1]();
 		});
-		expect(window.maestro.claude.updateSessionStarred).toHaveBeenCalledWith(
+		expect(window.cldex.claude.updateSessionStarred).toHaveBeenCalledWith(
 			'/proj',
 			'asid-closed',
 			false
 		);
-		expect(window.maestro.agentSessions.setSessionStarred).not.toHaveBeenCalled();
+		expect(window.cldex.agentSessions.setSessionStarred).not.toHaveBeenCalled();
 		expect(result.current.starredItems).toEqual([]);
 	});
 

@@ -31,7 +31,7 @@ const SPECKIT_FETCH_TIMEOUT_MS = 15_000;
 const SPECKIT_COMMANDS: readonly SpecCommandDefinition[] = [
 	{
 		id: 'help',
-		description: 'Learn how to use spec-kit with Maestro',
+		description: 'Learn how to use spec-kit with Cldex',
 		isCustom: true,
 	},
 	{
@@ -76,7 +76,7 @@ const SPECKIT_COMMANDS: readonly SpecCommandDefinition[] = [
 	},
 	{
 		id: 'implement',
-		description: 'Execute tasks using Maestro Auto Run with worktree support',
+		description: 'Execute tasks using Cldex Auto Run with worktree support',
 		isCustom: true,
 	},
 ] as const;
@@ -259,7 +259,7 @@ function processSpeckitTemplate(content: string): string {
 async function fetchRaw(url: string): Promise<string> {
 	const res = await fetchWithTimeout(
 		url,
-		{ headers: { 'User-Agent': 'Maestro-SpecKit-Refresher' } },
+		{ headers: { 'User-Agent': 'Cldex-SpecKit-Refresher' } },
 		SPECKIT_FETCH_TIMEOUT_MS
 	);
 	if (!res.ok) {
@@ -283,7 +283,7 @@ export async function refreshSpeckitPrompts(): Promise<SpecKitMetadata> {
 	// Get the latest release tag for versioning and as the fetch ref.
 	const releaseResponse = await fetchWithTimeout(
 		'https://api.github.com/repos/github/spec-kit/releases/latest',
-		{ headers: { 'User-Agent': 'Maestro-SpecKit-Refresher' } },
+		{ headers: { 'User-Agent': 'Cldex-SpecKit-Refresher' } },
 		SPECKIT_FETCH_TIMEOUT_MS
 	);
 	if (!releaseResponse.ok) {

@@ -2,8 +2,8 @@
  * Covers the CLI/web `set Auto Run folder` bridge in useAppRemoteEventListeners.
  *
  * The caller names the folder. When it is missing, not a folder, or unreadable,
- * the error goes back to the caller and is not a Maestro fault, so it must not
- * reach Sentry (MAESTRO-15D). A failure with no such explanation still reports.
+ * the error goes back to the caller and is not a Cldex fault, so it must not
+ * reach Sentry (CLDEX-15D). A failure with no such explanation still reports.
  */
 import { renderHook } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -44,7 +44,7 @@ const FOLDER = '/Users/someone/missing/playbooks';
 
 let listDocs: ReturnType<typeof vi.fn>;
 let sendResponse: ReturnType<typeof vi.fn>;
-let originalMaestro: unknown;
+let originalCldex: unknown;
 
 function setup() {
 	vi.mocked(useSessionStore.getState).mockReturnValue({ activeSessionId: 'agent-1' } as never);
@@ -70,7 +70,7 @@ function setup() {
 
 async function dispatchSetFolder() {
 	window.dispatchEvent(
-		new CustomEvent('maestro:setAutoRunFolder', {
+		new CustomEvent('cldex:setAutoRunFolder', {
 			detail: { sessionId: 'agent-1', folderPath: FOLDER, responseChannel: 'resp-1' },
 		})
 	);
@@ -82,9 +82,9 @@ describe('remote set Auto Run folder failure reporting', () => {
 		vi.clearAllMocks();
 		listDocs = vi.fn();
 		sendResponse = vi.fn();
-		originalMaestro = (window as unknown as { maestro: unknown }).maestro;
-		const base = (originalMaestro ?? {}) as Record<string, unknown>;
-		(window as unknown as { maestro: unknown }).maestro = {
+		originalCldex = (window as unknown as { cldex: unknown }).cldex;
+		const base = (originalCldex ?? {}) as Record<string, unknown>;
+		(window as unknown as { cldex: unknown }).cldex = {
 			...base,
 			autorun: { ...(base.autorun as object), listDocs },
 			process: {
@@ -95,7 +95,7 @@ describe('remote set Auto Run folder failure reporting', () => {
 	});
 
 	afterEach(() => {
-		(window as unknown as { maestro: unknown }).maestro = originalMaestro;
+		(window as unknown as { cldex: unknown }).cldex = originalCldex;
 	});
 
 	it('does not report a folder that does not exist, and tells the caller why', async () => {

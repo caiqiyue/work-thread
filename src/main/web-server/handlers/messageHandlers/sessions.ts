@@ -373,7 +373,7 @@ export function handleUpdateSessionSsh(
  * renderer owns both allowlists and type-checks the tab values.
  *
  * A `configPatch.fileTreeRoot` (string or null) switches which directory the
- * agent's Files panel lists (`maestro-cli files-root`); the renderer accepts
+ * agent's Files panel lists (`cldex-cli files-root`); the renderer accepts
  * only one of the agent's Additional Directories.
  */
 export function handleUpdateSessionConfig(
@@ -418,7 +418,7 @@ export function handleUpdateSessionConfig(
 /**
  * Handle list_desktop_sessions message - enumerate every open AI tab across
  * desktop agents. Stateless read backed by the persisted session store; no
- * subscription side-effects so external pollers (Maestro-Discord, Cue) can
+ * subscription side-effects so external pollers (Cldex-Discord, Cue) can
  * call this every few seconds without leaking state into the desktop.
  */
 export function handleListDesktopSessions(

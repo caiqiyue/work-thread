@@ -11,8 +11,8 @@
  *
  * Disambiguation is by SHAPE, with the agent/group roster as the tie-breaker:
  *   - A body that names a KNOWN agent/group always wins as an agent mention,
- *     even when its shape is path-like (an agent named `RunMaestro.ai` must not
- *     be misread as the file `RunMaestro.ai`). The roster is authoritative.
+ *     even when its shape is path-like (an agent named `cldex.invalid` must not
+ *     be misread as the file `cldex.invalid`). The roster is authoritative.
  *   - Otherwise, a path-like body (`@src/main`, `@notes.md`) is a file mention.
  *   - Otherwise, a bare word (`@codex`, `@review-bot`) is an agent/group mention,
  *     but only when it names a KNOWN agent/group (see `knownMentionNames` below);
@@ -216,7 +216,7 @@ export interface MentionSpan {
  * @param knownMentionNames - lowercased set of mentionable agent/group names. A
  *   body that matches one is classified as an agent (`isName`, not `isFile`)
  *   regardless of its shape, so an agent whose name carries a dot or slash
- *   (`@RunMaestro.ai`) isn't misread as a file. Omit it and classification is
+ *   (`@cldex.invalid`) isn't misread as a file. Omit it and classification is
  *   purely by shape (files win), which is what file-only callers want.
  *
  * Guarantees:
@@ -263,7 +263,7 @@ export function scanMentionSpans(
 
 		// The roster is authoritative: a body that names a known agent/group is an
 		// agent mention even when its shape is path-like, so an agent named with a
-		// dot or slash (`@RunMaestro.ai`) isn't dropped as a file.
+		// dot or slash (`@cldex.invalid`) isn't dropped as a file.
 		const isKnownName = knownMentionNames?.has(body.toLowerCase()) ?? false;
 
 		spans.push({

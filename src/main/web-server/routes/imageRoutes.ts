@@ -4,11 +4,11 @@
  * Serves session image store files (pasted conversation screenshots) over HTTP
  * so the web-desktop browser bundle can render them.
  *
- * The Electron app loads those images through the `maestro-image://` protocol
+ * The Electron app loads those images through the `cldex-image://` protocol
  * handler registered in `src/main/index.ts`. A browser has no handler for the
  * scheme, so without this route every persisted image in a transcript renders
  * as a broken-image glyph on the web interface. The renderer rewrites
- * `maestro-image://store/<name>` to this route via `displayImageSrc()`.
+ * `cldex-image://store/<name>` to this route via `displayImageSrc()`.
  *
  * Routes:
  * - GET /$TOKEN/api/images/:name - one store image by basename

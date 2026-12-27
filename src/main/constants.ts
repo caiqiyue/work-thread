@@ -89,15 +89,14 @@ export function debugLog(prefix: string, message: string, ...args: unknown[]): v
 
 /**
  * Demo mode flag - enables isolated data directory for fresh demos
- * Activated via --demo CLI flag or MAESTRO_DEMO_DIR environment variable
+ * Activated via --demo CLI flag or CLDEX_DEMO_DIR environment variable
  */
-export const DEMO_MODE = process.argv.includes('--demo') || !!process.env.MAESTRO_DEMO_DIR;
+export const DEMO_MODE = process.argv.includes('--demo') || !!process.env.CLDEX_DEMO_DIR;
 
 /**
  * Demo data directory path (only meaningful when DEMO_MODE is true)
  */
-export const DEMO_DATA_PATH =
-	process.env.MAESTRO_DEMO_DIR || path.join(os.tmpdir(), 'maestro-demo');
+export const DEMO_DATA_PATH = process.env.CLDEX_DEMO_DIR || path.join(os.tmpdir(), 'cldex-demo');
 
 /**
  * Directory of the stores every build on this machine shares (provider configs

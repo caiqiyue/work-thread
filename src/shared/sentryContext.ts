@@ -1,5 +1,5 @@
 /**
- * What Maestro attaches to its Sentry events beyond the SDK defaults, as pure
+ * What Cldex attaches to its Sentry events beyond the SDK defaults, as pure
  * functions so the shape can be tested without an Electron or Sentry runtime.
  *
  * Privacy contract: nothing here may carry a path, a prompt, an agent name, or

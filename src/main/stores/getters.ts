@@ -9,7 +9,7 @@ import type Store from 'electron-store';
 
 import type {
 	BootstrapSettings,
-	MaestroSettings,
+	CldexSettings,
 	SessionsData,
 	GroupsData,
 	AgentConfigsData,
@@ -45,7 +45,7 @@ export function getBootstrapStore(): Store<BootstrapSettings> {
 	return bootstrapStore;
 }
 
-export function getSettingsStore(): Store<MaestroSettings> {
+export function getSettingsStore(): Store<CldexSettings> {
 	ensureInitialized();
 	return getStoreInstances().settingsStore!;
 }
@@ -127,7 +127,7 @@ let warnedAboutMalformedSshRemotes = false;
  * the key is absent - not when it holds a non-array. A malformed value used to
  * take down every caller with `sshRemotes.find is not a function`, including
  * the Right Bar's git:status/git:numstat polls on agents that use no SSH remote
- * at all (MAESTRO-YB/YC). Treat an unusable value as "no remotes configured"
+ * at all (CLDEX-YB/YC). Treat an unusable value as "no remotes configured"
  * and warn once so the bad file is still diagnosable.
  *
  * The same corruption that yields a non-array yields an array with junk in it

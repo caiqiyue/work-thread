@@ -44,7 +44,7 @@ describe('agent-run command surface', () => {
 		vi.clearAllMocks();
 		consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 		processExitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
-		tempDir = mkdtempSync(join(tmpdir(), 'maestro-agent-run-cli-'));
+		tempDir = mkdtempSync(join(tmpdir(), 'cldex-agent-run-cli-'));
 	});
 
 	afterEach(() => {
@@ -240,7 +240,7 @@ describe('campaign command surface', () => {
 		vi.clearAllMocks();
 		consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 		processExitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
-		tempDir = mkdtempSync(join(tmpdir(), 'maestro-campaign-cli-'));
+		tempDir = mkdtempSync(join(tmpdir(), 'cldex-campaign-cli-'));
 	});
 
 	afterEach(() => {

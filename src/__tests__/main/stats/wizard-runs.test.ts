@@ -43,7 +43,7 @@ const baseRun: WizardRun = {
 	documents: 2,
 	tasks: 17,
 	activeMs: 42_000,
-	projectPath: '/Users/pedram/Projects/Maestro',
+	projectPath: '/Users/developer/Projects/Cldex',
 };
 
 describe('wizard-runs', () => {
@@ -70,7 +70,7 @@ describe('wizard-runs', () => {
 				4,
 				2,
 				17,
-				'/Users/pedram/Projects/Maestro',
+				'/Users/developer/Projects/Cldex',
 				42_000
 			);
 		});

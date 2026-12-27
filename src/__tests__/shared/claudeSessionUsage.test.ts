@@ -30,7 +30,7 @@ describe('claudeSessionUsage', () => {
 	let sessionFile: string;
 
 	beforeEach(async () => {
-		dir = await fs.mkdtemp(path.join(os.tmpdir(), 'maestro-subagents-'));
+		dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cldex-subagents-'));
 		sessionFile = path.join(dir, 'abc.jsonl');
 		await fs.writeFile(sessionFile, usageLine('msg_parent', 1_000_000));
 	});
@@ -88,7 +88,7 @@ describe('claudeSessionUsage', () => {
 		expect(computeClaudeUsageWithSubagents(shared, [shared]).inputTokens).toBe(1_000_000);
 	});
 
-	it('never joins the parent and subagent transcripts into one string (MAESTRO-17M)', () => {
+	it('never joins the parent and subagent transcripts into one string (CLDEX-17M)', () => {
 		// A joined copy of a long session plus its subagents can pass V8's maximum
 		// string length, so pricing must walk each document on its own.
 		const join = vi.spyOn(Array.prototype, 'join');

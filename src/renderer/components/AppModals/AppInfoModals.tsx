@@ -7,7 +7,7 @@ import type {
 	Shortcut,
 	KeyboardMasteryStats,
 	AutoRunStats,
-	MaestroUsageStats,
+	CldexUsageStats,
 	LeaderboardRegistration,
 } from '../../types';
 
@@ -49,7 +49,7 @@ export interface AppInfoModalsProps {
 	feedbackModalOpen: boolean;
 	onCloseFeedbackModal: () => void;
 	autoRunStats: AutoRunStats;
-	usageStats?: MaestroUsageStats | null;
+	usageStats?: CldexUsageStats | null;
 	onSwitchToSession: (sessionId: string) => void;
 	/** Global hands-on time in milliseconds (from settings) */
 	handsOnTimeMs: number;

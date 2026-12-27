@@ -191,7 +191,7 @@ export function applyCadenzaPayload(p: CadenzaPayload): void {
  */
 export function setAllCadenzasHidden(hidden: boolean): void {
 	useCadenzaStore.getState().setHidden(hidden);
-	window.maestro?.process?.setCadenzasHidden?.(hidden);
+	window.cldex?.process?.setCadenzasHidden?.(hidden);
 }
 
 /** Flip the stash everywhere. This is what the hotkey and the palette bind to. */

@@ -2,7 +2,7 @@
  * Plugin subsystem main-process storage.
  *
  * Resolves the on-disk plugins directory and reads/writes the versioned
- * enable-state file in the Maestro user data dir. Mirrors the pianola store
+ * enable-state file in the Cldex user data dir. Mirrors the pianola store
  * conventions: atomic temp-file + rename writes, validation at the persistence
  * boundary, ENOENT treated as empty. The fs logic lives here (not in src/shared)
  * because src/shared is bundled into the renderer where `fs` is unavailable; the
@@ -25,9 +25,9 @@ import type { PermissionGrant } from '../../shared/plugins/permissions';
 
 export type { PluginStateFile, PluginGrantsFile };
 
-/** Resolve the Maestro data dir, matching the pianola store / CLI semantics. */
+/** Resolve the Cldex data dir, matching the pianola store / CLI semantics. */
 function dataDir(): string {
-	if (process.env.MAESTRO_USER_DATA) return path.resolve(process.env.MAESTRO_USER_DATA);
+	if (process.env.CLDEX_USER_DATA) return path.resolve(process.env.CLDEX_USER_DATA);
 	return app.getPath('userData');
 }
 

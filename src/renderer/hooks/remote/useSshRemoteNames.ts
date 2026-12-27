@@ -29,7 +29,7 @@ export function useSshRemoteNames(): ReadonlyMap<string, string> {
 		ipcCache
 			.getOrFetch(
 				SSH_CONFIGS_CACHE_KEY,
-				() => window.maestro.sshRemote.getConfigs(),
+				() => window.cldex.sshRemote.getConfigs(),
 				SSH_CONFIGS_TTL_MS
 			)
 			.then((result) => {

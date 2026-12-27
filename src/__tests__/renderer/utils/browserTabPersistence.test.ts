@@ -34,9 +34,9 @@ describe('browserTabPersistence', () => {
 		});
 
 		it('converts free text into a search URL', () => {
-			expect(resolveBrowserTabNavigationTarget('maestro browser tabs')).toEqual({
+			expect(resolveBrowserTabNavigationTarget('cldex browser tabs')).toEqual({
 				kind: 'url',
-				url: 'https://www.google.com/search?q=maestro%20browser%20tabs',
+				url: 'https://www.google.com/search?q=cldex%20browser%20tabs',
 			});
 		});
 
@@ -79,7 +79,7 @@ describe('browserTabPersistence', () => {
 		});
 
 		// Electron parses the `src` attribute with `new URL()` while attaching the
-		// element, so any of these would throw mid-render (MAESTRO-QX/QY/QZ).
+		// element, so any of these would throw mid-render (CLDEX-QX/QY/QZ).
 		it.each(['http://', 'https://[bad', 'https://x y', 'http://localhost:99999'])(
 			'falls back to about:blank for the unparseable URL %s',
 			(input) => {
@@ -179,16 +179,16 @@ describe('browserTabPersistence', () => {
 
 		it('sanitizes session ids when deriving persisted browser partitions', () => {
 			expect(getBrowserTabPartition(' session / branch:1 ')).toBe(
-				'persist:maestro-browser-session-session-branch-1'
+				'persist:cldex-browser-session-session-branch-1'
 			);
 		});
 
 		it('keeps safe persisted partitions and repairs unsafe ones', () => {
 			expect(
-				getSafeBrowserTabPartition('persist:maestro-browser-session-session-1', 'session-1')
-			).toBe('persist:maestro-browser-session-session-1');
+				getSafeBrowserTabPartition('persist:cldex-browser-session-session-1', 'session-1')
+			).toBe('persist:cldex-browser-session-session-1');
 			expect(getSafeBrowserTabPartition('persist:evil', 'session-1')).toBe(
-				'persist:maestro-browser-session-session-1'
+				'persist:cldex-browser-session-session-1'
 			);
 		});
 
@@ -213,7 +213,7 @@ describe('browserTabPersistence', () => {
 				id: 'browser-1',
 				url: 'http://localhost:3000/docs',
 				title: 'localhost:3000',
-				partition: 'persist:maestro-browser-session-session-1',
+				partition: 'persist:cldex-browser-session-session-1',
 				canGoBack: false,
 				canGoForward: false,
 				isLoading: false,
@@ -239,7 +239,7 @@ describe('browserTabPersistence', () => {
 				id: 'browser-2',
 				url: DEFAULT_BROWSER_TAB_URL,
 				title: DEFAULT_BROWSER_TAB_TITLE,
-				partition: 'persist:maestro-browser-session-session-2',
+				partition: 'persist:cldex-browser-session-session-2',
 				favicon: null,
 			});
 		});
@@ -329,7 +329,7 @@ describe('browserTabPersistence', () => {
 				// allowlist): a minted incognito partition that fails those gates would
 				// make ephemeral tabs unattachable/unclearable.
 				const partition = getEphemeralBrowserTabPartition(' My Session/1! ');
-				expect(partition).toMatch(/^maestro-ephemeral-[A-Za-z0-9_-]+-[a-z0-9]{8}$/);
+				expect(partition).toMatch(/^cldex-ephemeral-[A-Za-z0-9_-]+-[a-z0-9]{8}$/);
 				// No persist: scheme - Electron must keep the data in memory only.
 				expect(partition.startsWith('persist:')).toBe(false);
 			});
@@ -340,11 +340,11 @@ describe('browserTabPersistence', () => {
 
 			it('isEphemeralBrowserTab recognizes the flag OR the partition prefix', () => {
 				expect(isEphemeralBrowserTab({ ...baseTab, ephemeral: true })).toBe(true);
+				expect(isEphemeralBrowserTab({ ...baseTab, partition: 'cldex-ephemeral-s-a1b2c3d4' })).toBe(
+					true
+				);
 				expect(
-					isEphemeralBrowserTab({ ...baseTab, partition: 'maestro-ephemeral-s-a1b2c3d4' })
-				).toBe(true);
-				expect(
-					isEphemeralBrowserTab({ ...baseTab, partition: 'persist:maestro-browser-session-s' })
+					isEphemeralBrowserTab({ ...baseTab, partition: 'persist:cldex-browser-session-s' })
 				).toBe(false);
 				expect(isEphemeralBrowserTab(baseTab)).toBe(false);
 			});

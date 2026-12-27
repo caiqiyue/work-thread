@@ -1,8 +1,8 @@
-// Auto-run command - configure and optionally launch an auto-run session in Maestro
+// Auto-run command - configure and optionally launch an auto-run session in Cldex
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { withMaestroClient, resolveTargetSessionId } from '../services/maestro-client';
+import { withCldexClient, resolveTargetSessionId } from '../services/cldex-client';
 
 interface AutoRunOptions {
 	agent?: string;
@@ -22,7 +22,7 @@ interface AutoRunOptions {
 	// this run only and are never written back to the session.
 	model?: string;
 	effort?: string;
-	/** Skip the documents' MAESTRO:MODEL markers for this run (--ignore-model-hints). */
+	/** Skip the documents' CLDEX:MODEL markers for this run (--ignore-model-hints). */
 	ignoreModelHints?: boolean;
 	/** Launch now if the agent is idle, else queue behind its current Auto Run. */
 	queue?: boolean;
@@ -141,7 +141,7 @@ export async function autoRun(docs: string[], options: AutoRunOptions): Promise<
 	const runEffort = options.effort?.trim() || undefined;
 
 	try {
-		const result = await withMaestroClient(async (client) => {
+		const result = await withCldexClient(async (client) => {
 			return client.sendCommand<{
 				type: string;
 				success: boolean;

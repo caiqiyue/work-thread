@@ -8,7 +8,7 @@
  * a cache miss it falls back to `DEFAULT_CAPABILITIES` - where
  * `supportsBatchMode` is `false`. The cache was only ever populated by
  * `useAgentCapabilities` mounting, and every one of its call sites is scoped to
- * the ACTIVE session. A background dispatch (`maestro-cli dispatch`) to an agent
+ * the ACTIVE session. A background dispatch (`cldex-cli dispatch`) to an agent
  * type the user had not opened this renderer session therefore read "never
  * looked it up" as "unsupported" and was silently dropped.
  */

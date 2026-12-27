@@ -10,7 +10,7 @@ Directive: ALL Encore features are plugins and are MANAGED as plugins.
 | L0  | Foundation: shared registry + generalized bridge + marketplace projection | LANDED | `src/shared/plugins/first-party.ts`, `src/main/plugins/first-party-bridge.ts`; clean cutover from the pianola-specific modules.                                                                                                                                                                                                 |
 | L1  | Pianola lift + shared toggle routing                                      | LANDED | `plugins:first-party-set-enabled` IPC; marketplace toggle routes ALL five flags through the bridge; Background-services section on first-party details.                                                                                                                                                                         |
 | L2  | Director's Notes lift                                                     | LANDED | Honest permissions (history/transcripts/sessions/settings/toast); no background services (all surfaces on-demand).                                                                                                                                                                                                              |
-| L3  | Maestro Cue lift                                                          | LANDED | Supervised `cue.engine` (watchers/pollers/heartbeat) stops on disable.                                                                                                                                                                                                                                                          |
+| L3  | Cldex Cue lift                                                            | LANDED | Supervised `cue.engine` (watchers/pollers/heartbeat) stops on disable.                                                                                                                                                                                                                                                          |
 | L4  | Symphony lift                                                             | LANDED | Honest permissions incl. storage:read/write + sessions:create; no background services.                                                                                                                                                                                                                                          |
 | L5  | Usage & Stats lift                                                        | LANDED | Supervised `stats.sampler`; startup arming gated on the flag.                                                                                                                                                                                                                                                                   |
 | L6  | Management-surface completion                                             | LANDED | First-party permission disclosure on details ("Granted on enable"); EncoreTab section toggles replaced by state pill + "Manage in Extensions" (config stays); `statsCollectionEnabled` sync moved into the marketplace toggle; e2e covers all five tiles, bridge round-trip (flag + grant mint), service rows, disclosure rows. |
@@ -67,7 +67,7 @@ feature until a runtime grant seam is designed. Documented in
   disclosure), disable()/revoke() stop supervised services + clear the flag.
 - `extensionModel.ts`: every BUILTIN_FEATURES entry becomes pluginBacked with
   its definition's id/category/permissions (pianola already is; extend to
-  directorNotes, usageStats, symphony, maestroCue).
+  directorNotes, usageStats, symphony, cldexCue).
 - ExtensionDetails for first-party tiles: show declared permissions +
   background-service status (FC5 `background.list` style), Configure jumps to
   the feature's config section.
@@ -76,13 +76,13 @@ feature until a runtime grant seam is designed. Documented in
 
 ### L1..L5 - Per-feature lifts (parallel after L0)
 
-| WS  | Feature          | Plugin id                  | Category   | Declared permissions (disclosure)                                                                      | Background services                                        |
-| --- | ---------------- | -------------------------- | ---------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| L1  | Pianola          | com.maestro.pianola        | agents     | settings:read, agents:read, transcripts:read, decisions:write, notifications:toast, background:service | pianola.supervisor (exists)                                |
-| L2  | Director's Notes | com.maestro.director-notes | insights   | history:read, transcripts:read, sessions:read, settings:read                                           | director-notes.synopsis (agent-backed synopsis generation) |
-| L3  | Maestro Cue      | com.maestro.cue            | automation | fs:watch, settings:read, notifications:toast, background:service, shell (github polling = net)         | cue.engine (watchers/pollers/heartbeat)                    |
-| L4  | Symphony         | com.maestro.symphony       | agents     | settings:read, net:fetch (registry), sessions:read                                                     | -                                                          |
-| L5  | Usage Stats      | com.maestro.usage-stats    | insights   | storage:sql, settings:read, history:read                                                               | stats.sampler (usage sampling loop)                        |
+| WS  | Feature          | Plugin id                | Category   | Declared permissions (disclosure)                                                                      | Background services                                        |
+| --- | ---------------- | ------------------------ | ---------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| L1  | Pianola          | com.cldex.pianola        | agents     | settings:read, agents:read, transcripts:read, decisions:write, notifications:toast, background:service | pianola.supervisor (exists)                                |
+| L2  | Director's Notes | com.cldex.director-notes | insights   | history:read, transcripts:read, sessions:read, settings:read                                           | director-notes.synopsis (agent-backed synopsis generation) |
+| L3  | Cldex Cue        | com.cldex.cue            | automation | fs:watch, settings:read, notifications:toast, background:service, shell (github polling = net)         | cue.engine (watchers/pollers/heartbeat)                    |
+| L4  | Symphony         | com.cldex.symphony       | agents     | settings:read, net:fetch (registry), sessions:read                                                     | -                                                          |
+| L5  | Usage Stats      | com.cldex.usage-stats    | insights   | storage:sql, settings:read, history:read                                                               | stats.sampler (usage sampling loop)                        |
 
 Each feature worker:
 

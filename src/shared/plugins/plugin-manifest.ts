@@ -1,5 +1,5 @@
 /**
- * Maestro plugin manifest (plugin.json) contract and validator.
+ * Cldex plugin manifest (plugin.json) contract and validator.
  *
  * This is the frozen public shape every plugin ships. It is validated with a
  * hand-rolled pure validator (the same convention as src/shared/pianola/storage.ts)
@@ -57,8 +57,8 @@ export function isPluginCategory(value: unknown): value is PluginCategory {
 	return typeof value === 'string' && (PLUGIN_CATEGORIES as readonly string[]).includes(value);
 }
 
-/** The `maestro` compatibility block of a manifest. */
-export interface PluginMaestroBlock {
+/** The `cldex` compatibility block of a manifest. */
+export interface PluginCldexBlock {
 	/** Minimum host API version this plugin requires (semver). */
 	minHostApi: string;
 }
@@ -78,7 +78,7 @@ export interface PluginManifest {
 	/** Trust/capability tier. */
 	tier: PluginTier;
 	/** Host compatibility block. */
-	maestro: PluginMaestroBlock;
+	cldex: PluginCldexBlock;
 	description?: string;
 	author?: string;
 	license?: string;
@@ -163,7 +163,7 @@ export function validatePluginManifest(input: unknown): ManifestValidationResult
 		name,
 		version,
 		tier,
-		maestro,
+		cldex,
 		description,
 		author,
 		license,
@@ -203,15 +203,15 @@ export function validatePluginManifest(input: unknown): ManifestValidationResult
 		normalizedTier = tier;
 	}
 
-	let normalizedMaestro: PluginMaestroBlock = { minHostApi: '' };
-	if (!isPlainObject(maestro)) {
-		errors.push('maestro block is required (an object with minHostApi)');
-	} else if (!isNonEmptyString(maestro.minHostApi)) {
-		errors.push('maestro.minHostApi is required and must be a non-empty string');
-	} else if (!SEMVER_PATTERN.test(maestro.minHostApi)) {
-		errors.push(`maestro.minHostApi "${maestro.minHostApi}" is not a valid semver version`);
+	let normalizedCldex: PluginCldexBlock = { minHostApi: '' };
+	if (!isPlainObject(cldex)) {
+		errors.push('cldex block is required (an object with minHostApi)');
+	} else if (!isNonEmptyString(cldex.minHostApi)) {
+		errors.push('cldex.minHostApi is required and must be a non-empty string');
+	} else if (!SEMVER_PATTERN.test(cldex.minHostApi)) {
+		errors.push(`cldex.minHostApi "${cldex.minHostApi}" is not a valid semver version`);
 	} else {
-		normalizedMaestro = { minHostApi: maestro.minHostApi };
+		normalizedCldex = { minHostApi: cldex.minHostApi };
 	}
 
 	if (description !== undefined && typeof description !== 'string') {
@@ -293,7 +293,7 @@ export function validatePluginManifest(input: unknown): ManifestValidationResult
 		name: (name as string).trim(),
 		version: (version as string).trim(),
 		tier: normalizedTier,
-		maestro: normalizedMaestro,
+		cldex: normalizedCldex,
 		...(isNonEmptyString(description) ? { description: (description as string).trim() } : {}),
 		...(isNonEmptyString(author) ? { author: (author as string).trim() } : {}),
 		...(isNonEmptyString(license) ? { license: (license as string).trim() } : {}),
@@ -323,5 +323,5 @@ function isSafeRelativeEntry(entry: string): boolean {
 
 /** Convenience: is this manifest loadable on the given host API version? */
 export function isManifestHostCompatible(manifest: PluginManifest, hostVersion?: string): boolean {
-	return isHostApiCompatible(manifest.maestro.minHostApi, hostVersion).compatible;
+	return isHostApiCompatible(manifest.cldex.minHostApi, hostVersion).compatible;
 }

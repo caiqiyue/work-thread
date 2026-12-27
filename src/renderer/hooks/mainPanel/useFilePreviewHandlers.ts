@@ -85,7 +85,7 @@ export function useFilePreviewHandlers({
 
 			// Untitled file - prompt for save location
 			if (!path) {
-				const chosen = await window.maestro.dialog.saveFile({
+				const chosen = await window.cldex.dialog.saveFile({
 					title: 'Save File',
 					defaultPath: activeSession?.fullPath ? `${activeSession.fullPath}/Untitled` : undefined,
 				});
@@ -100,9 +100,9 @@ export function useFilePreviewHandlers({
 				// genuine error. Let a throw fail the save: over SSH it means the host
 				// is unreachable ("Unable to connect to ... over SSH"), and reading that
 				// as "file deleted" offered a LOCAL save dialog for a remote file.
-				const st = await window.maestro.fs.stat(path, filePreviewSshRemoteId);
+				const st = await window.cldex.fs.stat(path, filePreviewSshRemoteId);
 				if (!st) {
-					const chosen = await window.maestro.dialog.saveFile({
+					const chosen = await window.cldex.dialog.saveFile({
 						title: 'File moved or deleted on disk - choose where to save',
 						defaultPath: path,
 					});
@@ -111,7 +111,7 @@ export function useFilePreviewHandlers({
 				}
 			}
 
-			await window.maestro.fs.writeFile(savePath, content, filePreviewSshRemoteId);
+			await window.cldex.fs.writeFile(savePath, content, filePreviewSshRemoteId);
 
 			// Stamp the tab with the mtime our own write just produced. The tab's
 			// lastModified is what the change poller compares the disk against, so a
@@ -119,7 +119,7 @@ export function useFilePreviewHandlers({
 			// for a change it made itself - every time FilePreview remounts.
 			let savedMtime = Date.now();
 			try {
-				const st = await window.maestro.fs.stat(savePath, filePreviewSshRemoteId);
+				const st = await window.cldex.fs.stat(savePath, filePreviewSshRemoteId);
 				if (st?.modifiedAt) savedMtime = new Date(st.modifiedAt).getTime();
 			} catch {
 				// Non-critical: the wall clock is never earlier than the write, so the

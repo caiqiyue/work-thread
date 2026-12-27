@@ -1,14 +1,4 @@
 import { useTranslate } from '../../../i18n/translate';
-/**
- * AboutTab - Large-format "About" panel for the Settings modal.
- *
- * Informational (no toggles): a large Maestro glyph + wordmark, the
- * tagline, the version, a row of link pills (website, Discord, docs,
- * swag shop, privacy), and the origin flags. The
- * interactive stats-and-achievements surface lives in the separate About
- * modal.
- */
-
 import { Wand2 } from 'lucide-react';
 import { Wordmark } from '../../ui/Wordmark';
 import type { Theme } from '../../../types';
@@ -22,7 +12,7 @@ export function AboutTab({ theme }: AboutTabProps) {
 	return (
 		<div
 			className="flex flex-col items-center justify-center text-center min-h-full"
-			data-setting-id="about-maestro"
+			data-setting-id="about-cldex"
 		>
 			{/* Glyph + wordmark */}
 			<div className="flex items-center gap-5">

@@ -249,8 +249,8 @@ describe('PaneDropZones drop', () => {
 
 		// A staged-image thumbnail leaving the composer: no tiling payload.
 		const foreign = {
-			types: ['application/x-maestro-staged-image', 'text/plain'],
-			getData: (t: string) => (t === 'application/x-maestro-staged-image' ? '0' : 'Screenshot 1'),
+			types: ['application/x-cldex-staged-image', 'text/plain'],
+			getData: (t: string) => (t === 'application/x-cldex-staged-image' ? '0' : 'Screenshot 1'),
 			setData: () => {},
 			dropEffect: 'none',
 			effectAllowed: 'copyMove',

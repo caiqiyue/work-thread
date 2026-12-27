@@ -40,8 +40,8 @@ beforeEach(() => {
 		initialLoadComplete: false,
 		removedWorktreePaths: new Set(),
 	});
-	(window as any).maestro = {
-		...((window as any).maestro || {}),
+	(window as any).cldex = {
+		...((window as any).cldex || {}),
 		process: mockProcess,
 		agentSessions: { registerSessionOrigin: vi.fn().mockResolvedValue(undefined) },
 	};
@@ -134,7 +134,7 @@ describe('useAgentSessionIdListener', () => {
 	});
 
 	it("adopts the copy claude made of the tab's session on an account switch", async () => {
-		// maestro-p followed claude's copy (copied_from_session_id): the turn ran in
+		// cldex-p followed claude's copy (copied_from_session_id): the turn ran in
 		// it, so the next turn must resume it, or it meets the dialog again.
 		const tab = createMockAITab({ id: 'tab-1', agentSessionId: 'old-id', awaitingSessionId: true });
 		const session = createMockSession({

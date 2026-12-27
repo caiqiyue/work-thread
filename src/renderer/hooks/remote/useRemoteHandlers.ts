@@ -7,7 +7,7 @@
  *   - sessionSshRemoteNames (memoized map for group chat participant cards)
  *
  * Reads from: sessionStore, settingsStore, uiStore
- * Event: 'maestro:remoteCommand' custom DOM event
+ * Event: 'cldex:remoteCommand' custom DOM event
  */
 
 import { useEffect, useMemo, useCallback } from 'react';
@@ -35,7 +35,7 @@ import {
 } from '../../../shared/sessionHistoryMessages';
 import { prependNewSessionMessageOnFirstTurn } from '../../../shared/newSessionMessage';
 import { filterYoloArgs } from '../../utils/agentArgs';
-import { prepareMaestroSystemPrompt } from '../../utils/spawnHelpers';
+import { prepareCldexSystemPrompt } from '../../utils/spawnHelpers';
 import { DEFAULT_IMAGE_ONLY_PROMPT } from '../input/useInputProcessing';
 import {
 	planCrossAgentMentions,
@@ -155,7 +155,7 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 				sessionId: string;
 				command: string;
 				inputMode?: 'ai' | 'terminal';
-				/** Optional explicit tab target (from `maestro-cli dispatch --session
+				/** Optional explicit tab target (from `cldex-cli dispatch --session
 				 *  <tabId>`). When unset, falls back to the active tab. When set
 				 *  but unknown, the command is dropped (we never silently re-route
 				 *  to the active tab - callers chaining `--session <tabId>` would
@@ -197,7 +197,7 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 			const reportDelivery = (accepted: boolean, reason?: string) => {
 				if (!receiptChannel || receiptSent) return;
 				receiptSent = true;
-				window.maestro.process.sendRemoteCommandReceipt(receiptChannel, accepted, reason);
+				window.cldex.process.sendRemoteCommandReceipt(receiptChannel, accepted, reason);
 			};
 
 			logger.info('[Remote] Processing remote command via event:', undefined, {
@@ -267,7 +267,7 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 					? session.remoteCwd || session.sessionSshRemoteConfig?.workingDirOverride || session.cwd
 					: session.shellCwd || session.cwd;
 				try {
-					await window.maestro.process.runCommand({
+					await window.cldex.process.runCommand({
 						sessionId: sessionId,
 						command: command,
 						cwd: commandCwd,
@@ -323,7 +323,7 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 			let supportsBatchMode = getCachedCapabilities(session.toolType)?.supportsBatchMode;
 			if (supportsBatchMode === undefined) {
 				try {
-					const resolved = await window.maestro.agents.getCapabilities(session.toolType);
+					const resolved = await window.cldex.agents.getCapabilities(session.toolType);
 					const full: AgentCapabilities = { ...DEFAULT_CAPABILITIES, ...resolved };
 					setCapabilitiesCache(session.toolType, full);
 					supportsBatchMode = full.supportsBatchMode;
@@ -555,7 +555,7 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 
 			try {
 				// Get agent configuration for this session's tool type
-				const agent = await window.maestro.agents.get(session.toolType);
+				const agent = await window.cldex.agents.get(session.toolType);
 				if (!agent) {
 					logger.info(`[Remote] ERROR: Agent not found for toolType: ${session.toolType}`);
 					reportDelivery(false, `agent-not-configured:${session.toolType}`);
@@ -593,7 +593,7 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 				const targetSessionId = `${sessionId}-ai-${targetTab?.id || 'default'}`;
 				const commandToUse = agent.path ?? agent.command ?? '';
 
-				const appendSystemPrompt = await prepareMaestroSystemPrompt({
+				const appendSystemPrompt = await prepareCldexSystemPrompt({
 					session,
 					activeTabId: targetTab?.id,
 				});
@@ -618,7 +618,7 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 				);
 
 				logger.info('[Remote] Spawning agent:', undefined, {
-					maestroSessionId: sessionId,
+					cldexSessionId: sessionId,
 					targetSessionId,
 					targetTabId: targetTab?.id,
 					tabAgentSessionId: tabAgentSessionId || 'NEW SESSION',
@@ -631,7 +631,7 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 				});
 
 				// Name the tab from what was dispatched, exactly as the composer does for a
-				// typed message. `maestro-cli dispatch`, `send --live`, an idle `dispatch
+				// typed message. `cldex-cli dispatch`, `send --live`, an idle `dispatch
 				// --new-tab`, and the web/mobile composer all land here without passing
 				// through the desktop composer, so this is the only chance such a tab
 				// gets to be named. A matched slash command is skipped, as it is in the
@@ -702,7 +702,7 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 				//
 				// This path spawns directly rather than going through
 				// `agentStore.processQueuedItem`, so it snapshots for itself - every
-				// prompt that arrives from `maestro-cli dispatch`, a Cue pipeline, or
+				// prompt that arrives from `cldex-cli dispatch`, a Cue pipeline, or
 				// the web/mobile composer would otherwise fail with "No prompt
 				// snapshot to resend" and fall back to the error modal. Those are the
 				// UNATTENDED paths, where nobody is watching to press retry.
@@ -746,7 +746,7 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 
 				try {
 					// Spawn agent with the prompt
-					await window.maestro.process.spawn({
+					await window.cldex.process.spawn({
 						sessionId: targetSessionId,
 						toolType: session.toolType,
 						cwd: session.cwd,
@@ -798,7 +798,7 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 				// process. That is an ordinary race, not a fault: the caller gets an
 				// honest `accepted: false` receipt below and the tab gets the error
 				// log, so the user is told either way. Reporting it paged Sentry for
-				// nothing (MAESTRO-ZS). Every other spawn failure still reports.
+				// nothing (CLDEX-ZS). Every other spawn failure still reports.
 				if (!isAgentAlreadyRunningError(error)) {
 					captureException(error, {
 						extra: {
@@ -860,8 +860,8 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 				);
 			}
 		};
-		window.addEventListener('maestro:remoteCommand', handleRemoteCommand);
-		return () => window.removeEventListener('maestro:remoteCommand', handleRemoteCommand);
+		window.addEventListener('cldex:remoteCommand', handleRemoteCommand);
+		return () => window.removeEventListener('cldex:remoteCommand', handleRemoteCommand);
 	}, []);
 
 	// ====================================================================

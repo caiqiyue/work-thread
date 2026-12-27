@@ -61,14 +61,14 @@ beforeEach(() => {
 	});
 	useSettingsStore.setState({
 		autoInstallUpdatesMaxWaitHours: 6,
-		encoreFeatures: { ...useSettingsStore.getState().encoreFeatures, maestroCue: false },
+		encoreFeatures: { ...useSettingsStore.getState().encoreFeatures, cldexCue: false },
 	});
 	updates.install.mockReset().mockResolvedValue(undefined);
 	updates.getStatus.mockReset().mockResolvedValue({ status: 'idle' });
 	updates.download.mockReset().mockResolvedValue({ success: true });
-	Object.assign(window.maestro, { updates });
-	vi.mocked(window.maestro.autorun.saveRestartResume).mockReset().mockResolvedValue(1);
-	vi.mocked(window.maestro.cue.getActiveRuns).mockReset().mockResolvedValue([]);
+	Object.assign(window.cldex, { updates });
+	vi.mocked(window.cldex.autorun.saveRestartResume).mockReset().mockResolvedValue(1);
+	vi.mocked(window.cldex.cue.getActiveRuns).mockReset().mockResolvedValue([]);
 });
 
 describe('isForwardUpdate', () => {
@@ -140,9 +140,9 @@ describe('evaluateAutoUpdateRestart', () => {
 
 	it('waits for a Cue run in flight when Cue is on', async () => {
 		useSettingsStore.setState({
-			encoreFeatures: { ...useSettingsStore.getState().encoreFeatures, maestroCue: true },
+			encoreFeatures: { ...useSettingsStore.getState().encoreFeatures, cldexCue: true },
 		});
-		vi.mocked(window.maestro.cue.getActiveRuns).mockResolvedValue([{} as never]);
+		vi.mocked(window.cldex.cue.getActiveRuns).mockResolvedValue([{} as never]);
 		expect(await evaluateAutoUpdateRestart(NOW)).toEqual({
 			action: 'wait',
 			reason: 'interactive-work',
@@ -152,9 +152,9 @@ describe('evaluateAutoUpdateRestart', () => {
 
 	it('waits when the Cue read fails rather than guess nothing runs', async () => {
 		useSettingsStore.setState({
-			encoreFeatures: { ...useSettingsStore.getState().encoreFeatures, maestroCue: true },
+			encoreFeatures: { ...useSettingsStore.getState().encoreFeatures, cldexCue: true },
 		});
-		vi.mocked(window.maestro.cue.getActiveRuns).mockRejectedValue(new Error('down'));
+		vi.mocked(window.cldex.cue.getActiveRuns).mockRejectedValue(new Error('down'));
 		expect((await evaluateAutoUpdateRestart(NOW)).action).toBe('wait');
 	});
 
@@ -163,7 +163,7 @@ describe('evaluateAutoUpdateRestart', () => {
 			action: 'restart',
 			resumeSessionIds: [],
 		});
-		expect(window.maestro.cue.getActiveRuns).not.toHaveBeenCalled();
+		expect(window.cldex.cue.getActiveRuns).not.toHaveBeenCalled();
 	});
 });
 
@@ -174,14 +174,14 @@ describe('performAutoUpdateRestart', () => {
 		await expect(
 			performAutoUpdateRestart({ action: 'restart', resumeSessionIds: ['agent-a'] })
 		).resolves.toBe(true);
-		expect(window.maestro.autorun.saveRestartResume).toHaveBeenCalledTimes(1);
+		expect(window.cldex.autorun.saveRestartResume).toHaveBeenCalledTimes(1);
 		expect(updates.install).toHaveBeenCalledTimes(1);
 	});
 
 	it('keeps the app running when the save fails', async () => {
 		trackAutoRunLaunch('agent-a', docConfig, '/f');
 		useBatchStore.setState({ batchRunStates: { 'agent-a': taskRun(4, 100) } });
-		vi.mocked(window.maestro.autorun.saveRestartResume).mockRejectedValue(new Error('disk full'));
+		vi.mocked(window.cldex.autorun.saveRestartResume).mockRejectedValue(new Error('disk full'));
 		await expect(
 			performAutoUpdateRestart({ action: 'restart', resumeSessionIds: ['agent-a'] })
 		).resolves.toBe(false);
@@ -190,7 +190,7 @@ describe('performAutoUpdateRestart', () => {
 
 	it('installs without a save when no run needs one', async () => {
 		await performAutoUpdateRestart({ action: 'restart', resumeSessionIds: [] });
-		expect(window.maestro.autorun.saveRestartResume).not.toHaveBeenCalled();
+		expect(window.cldex.autorun.saveRestartResume).not.toHaveBeenCalled();
 		expect(updates.install).toHaveBeenCalledTimes(1);
 	});
 });

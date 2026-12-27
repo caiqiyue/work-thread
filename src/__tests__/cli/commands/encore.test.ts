@@ -5,7 +5,7 @@
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({ withMaestroClient: vi.fn() }));
+vi.mock('../../../cli/services/cldex-client', () => ({ withCldexClient: vi.fn() }));
 vi.mock('../../../cli/services/storage', () => ({
 	readSettingValue: vi.fn(),
 	resolveAgentId: vi.fn((id: string) => id),
@@ -16,13 +16,13 @@ vi.mock('../../../cli/output/formatter', () => ({
 }));
 
 import { encoreList, encoreSet } from '../../../cli/commands/encore';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { readSettingValue } from '../../../cli/services/storage';
 import { formatError } from '../../../cli/output/formatter';
 
 function mockSend(result: Record<string, unknown>) {
 	let captured: Record<string, unknown> = {};
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>) => {
 				captured = payload;
@@ -39,7 +39,7 @@ describe('encore commands', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(readSettingValue).mockReturnValue({ symphony: true, maestroCue: false });
+		vi.mocked(readSettingValue).mockReturnValue({ symphony: true, cldexCue: false });
 		consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		processExitSpy = vi.spyOn(process, 'exit').mockImplementation(() => {
@@ -58,7 +58,7 @@ describe('encore commands', () => {
 		vi.mocked(readSettingValue).mockReturnValue({ symphony: true, directorNotes: false });
 		encoreList({ json: true });
 		const parsed = JSON.parse(consoleSpy.mock.calls[0][0]);
-		expect(parsed.features.maestroCue).toBe(true);
+		expect(parsed.features.cldexCue).toBe(true);
 		expect(parsed.features.directorNotes).toBe(false);
 	});
 
@@ -73,7 +73,7 @@ describe('encore commands', () => {
 			directorNotes: true,
 			usageStats: true,
 			symphony: true,
-			maestroCue: true,
+			cldexCue: true,
 			pianola: false,
 			promptLinks: false,
 		});
@@ -81,11 +81,11 @@ describe('encore commands', () => {
 
 	it('enable sends the full merged encoreFeatures object', async () => {
 		const getPayload = mockSend({ success: true });
-		await encoreSet('maestroCue', true, {});
+		await encoreSet('cldexCue', true, {});
 		const p = getPayload();
 		expect(p.type).toBe('set_setting');
 		expect(p.key).toBe('encoreFeatures');
-		expect(p.value).toMatchObject({ symphony: true, maestroCue: true });
+		expect(p.value).toMatchObject({ symphony: true, cldexCue: true });
 	});
 
 	it('keeps every flag it does not list when it writes one', async () => {
@@ -97,11 +97,11 @@ describe('encore commands', () => {
 			concerto: true,
 		});
 		const getPayload = mockSend({ success: true });
-		await encoreSet('maestroCue', false, {});
+		await encoreSet('cldexCue', false, {});
 		expect(getPayload().value).toMatchObject({
 			webLogin: true,
 			concerto: true,
-			maestroCue: false,
+			cldexCue: false,
 		});
 	});
 
@@ -117,16 +117,16 @@ describe('encore commands', () => {
 		expect((getPayload().value as Record<string, boolean>).symphony).toBe(false);
 	});
 
-	it('resolves friendly aliases (e.g. "maestro-symphony" -> symphony)', async () => {
+	it('resolves friendly aliases (e.g. "cldex-symphony" -> symphony)', async () => {
 		const getPayload = mockSend({ success: true });
-		await encoreSet('maestro-symphony', true, {});
+		await encoreSet('cldex-symphony', true, {});
 		expect((getPayload().value as Record<string, boolean>).symphony).toBe(true);
 	});
 
 	it('does not map "group-chat" onto Symphony (Group Chat has no Encore flag)', async () => {
 		await expect(encoreSet('group-chat', false, {})).rejects.toThrow('__exit__');
 		expect(formatError).toHaveBeenCalledWith(expect.stringContaining('Unknown Encore feature'));
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 
 	it('lists pianola, defaulting off when unset', () => {
@@ -149,13 +149,13 @@ describe('encore commands', () => {
 	it('rejects an unknown feature without connecting', async () => {
 		await expect(encoreSet('telepathy', true, {})).rejects.toThrow('__exit__');
 		expect(formatError).toHaveBeenCalledWith(expect.stringContaining('Unknown Encore feature'));
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 		expect(processExitSpy).toHaveBeenCalledWith(1);
 	});
 
 	it('reports a server failure', async () => {
 		mockSend({ success: false, error: 'nope' });
-		await expect(encoreSet('maestroCue', true, {})).rejects.toThrow('__exit__');
+		await expect(encoreSet('cldexCue', true, {})).rejects.toThrow('__exit__');
 		expect(formatError).toHaveBeenCalledWith('nope');
 		expect(processExitSpy).toHaveBeenCalledWith(1);
 	});

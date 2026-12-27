@@ -1,18 +1,18 @@
 /**
- * Maestro's data directory, resolved without Electron.
+ * Cldex's data directory, resolved without Electron.
  *
  * The desktop app gets this from `app.getPath('userData')`. A process that has
  * no Electron - the CLI, and the standalone Cue runner this exists for - has to
  * arrive at the SAME directory, or the two disagree about what state exists.
  *
  * The app's own rule, mirrored here:
- *   1. `MAESTRO_USER_DATA` wins. The app sets it on its OWN process env at
+ *   1. `CLDEX_USER_DATA` wins. The app sets it on its OWN process env at
  *      startup (`src/main/index.ts`), so anything the app spawns inherits it and
  *      lands in the right place by construction. A CLI the user starts from
  *      their own terminal does NOT inherit it and falls through to step 2.
  *   2. Otherwise the platform default plus the app name, and the app name is
- *      NOT constant: Electron uses `package.json` `name` ("maestro") when
- *      running unpackaged and the bundle's legacy `productName` ("Maestro") once
+ *      NOT constant: Electron uses `package.json` `name` ("cldex") when
+ *      running unpackaged and the bundle's legacy `productName` ("Cldex") once
  *      packaged. Linux is the exception: a packaged Linux app writes the
  *      lowercase name too (`productName` only sits under `build`, #1813), so
  *      there the guess is lowercase either way. Both spellings exist in the
@@ -23,7 +23,7 @@
  *          `APP_STATE_MARKERS`. When both or neither hold it, the guess stands.
  *        - when only the other spelling exists, it wins.
  *   3. Development adds one more hop: the app redirects to a sibling
- *      `maestro-dev` directory unless `USE_PROD_DATA` is set.
+ *      `cldex-dev` directory unless `USE_PROD_DATA` is set.
  *
  * Everything is injectable so the branches can be tested without pretending to
  * be another OS.
@@ -32,24 +32,25 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
+import { resolveLegacyProfileDir } from './legacyData';
 
 /** Directory name Electron derives from `package.json` `name`, unpackaged. */
-const UNPACKAGED_APP_NAME = 'maestro';
+const UNPACKAGED_APP_NAME = 'cldex';
 /** Directory name Electron derives from `build.productName`, once packaged. */
-const PACKAGED_APP_NAME = 'Maestro';
+const PACKAGED_APP_NAME = 'Cldex';
 /** Sibling directory the app redirects to in development. */
-const DEV_APP_NAME = 'maestro-dev';
+const DEV_APP_NAME = 'cldex-dev';
 
 /**
  * Files only the desktop app writes into its data directory, all on its first
  * launch, which is what tells the real directory from an empty twin. The CLI
  * and the headless Cue runner never write them (they DO write
- * `maestro-settings.json`, `maestro-agent-configs.json` and `cue.db`, so
+ * `cldex-settings.json`, `cldex-agent-configs.json` and `cue.db`, so
  * those prove nothing). The sessions store moves out with a custom Storage
  * Location; the window state never does. `cli-server.json` is no use: it only
  * exists while the app runs, and it is always written to the lowercase name.
  */
-const APP_STATE_MARKERS = ['maestro-sessions.json', 'maestro-window-state.json'];
+const APP_STATE_MARKERS = ['cldex-sessions.json', 'cldex-window-state.json'];
 
 export interface UserDataDirOptions {
 	env?: NodeJS.ProcessEnv;
@@ -60,7 +61,7 @@ export interface UserDataDirOptions {
 	 * import Electron: under Electron, `process.defaultApp` is set only when it
 	 * was launched as `electron .`; outside Electron there is no app bundle to
 	 * be unpackaged, so the installed spelling is the right assumption (it is
-	 * also what `maestro-cli` has always used).
+	 * also what `cldex-cli` has always used).
 	 */
 	isPackaged?: boolean;
 	/** Whether this is a development run. Defaults to `NODE_ENV`. */
@@ -77,7 +78,7 @@ function platformRoot(platform: NodeJS.Platform, home: string, env: NodeJS.Proce
  * `existsSync` is true for a regular file too, which is not a data directory.
  *
  * Only a missing path answers "no". A permission or I/O error must not come back
- * as an absent directory: the path is right, `MAESTRO_USER_DATA` would not fix
+ * as an absent directory: the path is right, `CLDEX_USER_DATA` would not fix
  * it, and the caller needs the real errno to know that.
  */
 function isDirectory(candidate: string): boolean {
@@ -102,15 +103,15 @@ function probeIsPackaged(): boolean {
  * Callers that can reach Electron should keep using `app.getPath('userData')`:
  * this is for the ones that cannot.
  *
- * A process with no Electron cannot tell a dev checkout's `maestro` from an
- * installed `Maestro` (macOS, Windows), so it assumes the installed spelling.
+ * A process with no Electron cannot tell a dev checkout's `cldex` from an
+ * installed `Cldex` (macOS, Windows), so it assumes the installed spelling.
  * A standalone runner must therefore check the directory it got (see
  * `assertUserDataDirExists`) rather than open whatever database happens to be
  * at the computed path.
  */
 export function resolveUserDataDir(options: UserDataDirOptions = {}): string {
 	const env = options.env ?? process.env;
-	if (env.MAESTRO_USER_DATA) return path.resolve(env.MAESTRO_USER_DATA);
+	if (env.CLDEX_USER_DATA) return path.resolve(env.CLDEX_USER_DATA);
 
 	const platform = options.platform ?? os.platform();
 	const home = options.homedir ?? os.homedir();
@@ -119,7 +120,7 @@ export function resolveUserDataDir(options: UserDataDirOptions = {}): string {
 
 	const root = platformRoot(platform, home, env);
 	if (!isPackaged && isDevelopment && !env.USE_PROD_DATA) {
-		return path.join(root, DEV_APP_NAME);
+		return resolveLegacyProfileDir(path.join(root, DEV_APP_NAME));
 	}
 	// Guessing lowercase on Linux also keeps a CLI write made before the app's
 	// first launch from creating a second, capitalized directory.
@@ -132,7 +133,7 @@ export function resolveUserDataDir(options: UserDataDirOptions = {}): string {
 	// case-insensitive volume answers the same for both and keeps the guess.
 	if (holdsAppState(other) && !holdsAppState(preferred)) return other;
 	if (!isExistingDirectory(preferred) && isExistingDirectory(other)) return other;
-	return preferred;
+	return resolveLegacyProfileDir(preferred);
 }
 
 /** Whether `candidate` holds a file only the desktop app writes. */
@@ -159,16 +160,16 @@ function isExistingDirectory(candidate: string): boolean {
 }
 
 /**
- * Refuse to proceed when the resolved directory is not Maestro's.
+ * Refuse to proceed when the resolved directory is not Cldex's.
  *
  * For a process that starts with no app running, an absent directory means the
  * spelling was guessed wrong (a dev checkout and a Linux install write
- * `maestro`, a macOS or Windows install writes `Maestro`), and creating it
+ * `cldex`, a macOS or Windows install writes `Cldex`), and creating it
  * would open an empty database beside the real one instead of failing.
  * Callers that legitimately create the directory - the app itself, and the
  * CLI's first write - must not call this.
  *
- * Throws with the other candidates it can see, so the fix (`MAESTRO_USER_DATA`)
+ * Throws with the other candidates it can see, so the fix (`CLDEX_USER_DATA`)
  * is obvious from the message.
  */
 export function assertUserDataDirExists(dir: string, options: UserDataDirOptions = {}): string {
@@ -197,8 +198,8 @@ export function assertUserDataDirExists(dir: string, options: UserDataDirOptions
 	const problem = fs.existsSync(dir) ? 'is not a directory' : 'not found at';
 
 	throw new Error(
-		`Maestro data directory ${problem} ${dir}.` +
+		`Cldex data directory ${problem} ${dir}.` +
 			(alternatives.length ? ` Found instead: ${alternatives.join(', ')}.` : '') +
-			` Set MAESTRO_USER_DATA to the directory the desktop app uses.`
+			` Set CLDEX_USER_DATA to the directory the desktop app uses.`
 	);
 }

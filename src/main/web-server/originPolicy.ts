@@ -14,7 +14,7 @@
  *   whose public hostname need not match the Host header cloudflared forwards).
  *
  * A request with no `Origin` header is allowed. It comes from a non-browser
- * client (`maestro-cli`, curl) or is a same-origin GET, and a third-party page
+ * client (`cldex-cli`, curl) or is a same-origin GET, and a third-party page
  * cannot strip the header from a request it makes.
  *
  * `Origin: null` (sandboxed iframes, `file://` pages, opaque redirects) is

@@ -1,6 +1,6 @@
 /**
  * Renderer entry points for Prompt Links: the one gate every way in uses, and
- * the refusal for a maestro://run link clicked inside Maestro.
+ * the refusal for a cldex://run link clicked inside Cldex.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -21,7 +21,7 @@ import {
 	openPromptLinks,
 	promptLinksAvailable,
 } from '../../../renderer/services/promptLinks';
-import { openMaestroLink, MAESTRO_LINK_EVENT } from '../../../renderer/utils/openMaestroLink';
+import { openCldexLink, CLDEX_LINK_EVENT } from '../../../renderer/utils/openCldexLink';
 import { useModalStore } from '../../../renderer/stores/modalStore';
 import { useSettingsStore } from '../../../renderer/stores/settingsStore';
 import { useSessionStore } from '../../../renderer/stores/sessionStore';
@@ -72,29 +72,29 @@ describe('Prompt Links renderer gate', () => {
 	});
 });
 
-describe('openMaestroLink with a Prompt Link', () => {
+describe('openCldexLink with a Prompt Link', () => {
 	it('refuses to run it in-app, says why, and dispatches nothing', () => {
 		const listener = vi.fn();
-		window.addEventListener(MAESTRO_LINK_EVENT, listener);
+		window.addEventListener(CLDEX_LINK_EVENT, listener);
 		try {
-			expect(openMaestroLink('maestro://run/some-token')).toBe(true);
+			expect(openCldexLink('cldex://run/some-token')).toBe(true);
 			expect(listener).not.toHaveBeenCalled();
 			expect(notifyToast).toHaveBeenCalledWith(
 				expect.objectContaining({ color: 'yellow', title: expect.stringMatching(/outside/) })
 			);
 		} finally {
-			window.removeEventListener(MAESTRO_LINK_EVENT, listener);
+			window.removeEventListener(CLDEX_LINK_EVENT, listener);
 		}
 	});
 
 	it('still dispatches navigation links', () => {
 		const listener = vi.fn();
-		window.addEventListener(MAESTRO_LINK_EVENT, listener);
+		window.addEventListener(CLDEX_LINK_EVENT, listener);
 		try {
-			expect(openMaestroLink('maestro://session/abc')).toBe(true);
+			expect(openCldexLink('cldex://session/abc')).toBe(true);
 			expect(listener).toHaveBeenCalledTimes(1);
 		} finally {
-			window.removeEventListener(MAESTRO_LINK_EVENT, listener);
+			window.removeEventListener(CLDEX_LINK_EVENT, listener);
 		}
 	});
 });

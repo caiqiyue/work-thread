@@ -87,7 +87,7 @@ export function createTabRemoteApi() {
 		},
 
 		/**
-		 * Subscribe to a remote star / unstar (`maestro-cli tab star`). A round
+		 * Subscribe to a remote star / unstar (`cldex-cli tab star`). A round
 		 * trip: the answer says whether the star took, or why it was refused.
 		 */
 		onRemoteStarTab: (
@@ -114,7 +114,7 @@ export function createTabRemoteApi() {
 		},
 
 		/**
-		 * Subscribe to a remote Reopen Closed Tab (`maestro-cli tab reopen`). A
+		 * Subscribe to a remote Reopen Closed Tab (`cldex-cli tab reopen`). A
 		 * round trip: the answer names the tab that came back, or says the
 		 * agent's closed-tab history was empty.
 		 */
@@ -139,7 +139,7 @@ export function createTabRemoteApi() {
 		},
 
 		/**
-		 * Subscribe to a remote draft verb (`maestro-cli drafts`). A round trip,
+		 * Subscribe to a remote draft verb (`cldex-cli drafts`). A round trip,
 		 * like the snooze verbs: the caller is told what was listed, edited,
 		 * sent or deleted.
 		 */
@@ -157,7 +157,7 @@ export function createTabRemoteApi() {
 		},
 
 		/**
-		 * Subscribe to a remote snooze verb (`maestro-cli snooze`).
+		 * Subscribe to a remote snooze verb (`cldex-cli snooze`).
 		 *
 		 * A round trip rather than a fire-and-forget send: every verb answers the
 		 * caller with what it parked, woke, or listed, so the response channel is
@@ -173,7 +173,7 @@ export function createTabRemoteApi() {
 		},
 
 		/**
-		 * Subscribe to a remote account command (`maestro-cli account`). Same
+		 * Subscribe to a remote account command (`cldex-cli account`). Same
 		 * contract as `onRemoteSnoozeCommand`: the caller is waiting on the reply.
 		 */
 		onRemoteAccountCommand: (
@@ -193,8 +193,8 @@ export function createTabRemoteApi() {
 		},
 
 		/**
-		 * Subscribe to a remote chat shell command (`maestro-cli dispatch --shell`,
-		 * `maestro-cli shell`). Same contract as `onRemoteSnoozeCommand`.
+		 * Subscribe to a remote chat shell command (`cldex-cli dispatch --shell`,
+		 * `cldex-cli shell`). Same contract as `onRemoteSnoozeCommand`.
 		 */
 		onRemoteChatShellCommand: (
 			callback: (request: ChatShellCommandRequest, responseChannel: string) => void
@@ -220,7 +220,7 @@ export function createTabRemoteApi() {
 		},
 
 		/**
-		 * Subscribe to a remote tab move (`maestro-cli tab move`). A round trip:
+		 * Subscribe to a remote tab move (`cldex-cli tab move`). A round trip:
 		 * the answer says where the tab was and where it is now, or why it stayed.
 		 */
 		onRemoteReorderTab: (
@@ -283,7 +283,7 @@ export function createTabRemoteApi() {
 
 		/**
 		 * Subscribe to a remote request to render the Document Graph over an
-		 * explicit set of documents (from `maestro-cli open-graph`). Paths are
+		 * explicit set of documents (from `cldex-cli open-graph`). Paths are
 		 * ABSOLUTE - the renderer relativizes them against the graph's own root,
 		 * which is not always the cwd the caller resolved against.
 		 */
@@ -314,7 +314,7 @@ export function createTabRemoteApi() {
 
 		/**
 		 * Subscribe to a remote request to open one of the app's modals /
-		 * dashboards (from `maestro-cli open`). `surface` is a `UiSurface.id`
+		 * dashboards (from `cldex-cli open`). `surface` is a `UiSurface.id`
 		 * and `tab` (when present) has already been validated against it in
 		 * the main process. A round trip: the caller is told whether the
 		 * surface appeared, or why it did not.

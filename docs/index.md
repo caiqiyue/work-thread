@@ -1,34 +1,19 @@
 ---
-title: Maestro
-description: Cross-platform desktop app for orchestrating multiple AI coding agents with a keyboard-first interface.
-icon: wand-sparkles
+title: cldex 文档
+description: cldex 开发、项目管理与文档集成说明。
 ---
 
-> Maestro hones fractured attention into focused intent.
+# cldex
 
-Maestro is a cross-platform desktop app for orchestrating your fleet of AI agents and projects. It's a high-velocity solution for hackers who are juggling multiple projects in parallel. Designed for power users who live on the keyboard and rarely touch the mouse.
+cldex 提供本地与 SSH 项目管理、代理会话、终端、文件浏览、飞书文档传输和自动化工作流。
 
-Collaborate with AI to create detailed specification documents, then let Auto Run execute them automatically, each task in a fresh session with clean context. Allowing for long-running unattended sessions, my current record is over 61 hours of continuous runtime.
+请先阅读 [项目说明](../README.md)、[开发指南](../CONTRIBUTING.md) 和 [Windows 构建指南](../BUILDING_WINDOWS.md)。当前主要通过源码运行，尚未为本轮二次开发制作安装包。
 
-Run multiple agents in parallel with a Linear/Superhuman-level responsive interface. Currently supporting **Claude Code**, **Codex** (OpenAI), **OpenCode**, **Factory Droid**, and **Copilot-CLI** (beta) with plans for additional agentic coding tools (Gemini CLI) based on user demand.
+## 使用入口
 
-![Main screen](./screenshots/main-screen.png)
+- 在设置中切换简体中文或 English，并选择浅色、深色或跟随系统。
+- 创建代理时选择本地项目，或使用 SSH 配置浏览服务器目录。
+- 使用 Codex 会话列表查看和恢复对应项目的历史对话。
+- 在扩展设置中配置飞书，在本地文件侧栏选择知识库位置并传输文档。
 
-## Video Walkthroughs
-
-### Full Walkthrough (~27 min)
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/-4OPNS0TPpk" title="Maestro Walkthrough and Demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-
-### Quick Onboarding (~6 min)
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/OqvQzAJoylI" title="Maestro Onboarding Demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-
-## Start Here
-
-- [Installation](./installation)
-- [Getting Started](./getting-started)
-- [Features](./features)
-- [Auto Run + Playbooks](./autorun-playbooks)
-- [Playbook Exchange](./playbook-exchange)
-- [Keyboard Shortcuts](./keyboard-shortcuts)
+具体功能可查阅本目录中的专题文档。历史截图和原项目推广视频已经移除，不代表当前 cldex 的界面或服务承诺。

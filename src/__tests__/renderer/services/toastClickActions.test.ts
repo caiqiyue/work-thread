@@ -84,7 +84,7 @@ describe('dispatchToastClickAction', () => {
 	it('open-file dispatches the shared file-open event', () => {
 		seedSessions([createMockSession({ id: 's1' })]);
 		dispatchToastClickAction({ kind: 'open-file', sessionId: 's1', path: '/tmp/a.ts' });
-		expect(dispatchedEvent('maestro:openFileTab')?.detail).toEqual({
+		expect(dispatchedEvent('cldex:openFileTab')?.detail).toEqual({
 			sessionId: 's1',
 			filePath: '/tmp/a.ts',
 		});
@@ -178,7 +178,7 @@ describe('dispatchToastClickAction', () => {
 				url: 'https://example.com/build',
 			});
 
-			expect(dispatchedEvent('maestro:openBrowserTab')?.detail).toEqual({
+			expect(dispatchedEvent('cldex:openBrowserTab')?.detail).toEqual({
 				sessionId: 's1',
 				url: 'https://example.com/build',
 			});
@@ -194,7 +194,7 @@ describe('dispatchToastClickAction', () => {
 				url: 'https://example.com/build',
 			});
 
-			expect(dispatchedEvent('maestro:openBrowserTab')?.detail).toEqual({
+			expect(dispatchedEvent('cldex:openBrowserTab')?.detail).toEqual({
 				sessionId: 's1',
 				url: 'https://example.com/build',
 			});
@@ -214,7 +214,7 @@ describe('dispatchToastClickAction', () => {
 
 	it('open-url hands off to the system browser', () => {
 		dispatchToastClickAction({ kind: 'open-url', url: 'https://example.com/logs' });
-		expect(globalThis.window.maestro.shell.openExternal).toHaveBeenCalledWith(
+		expect(globalThis.window.cldex.shell.openExternal).toHaveBeenCalledWith(
 			'https://example.com/logs'
 		);
 	});
@@ -237,9 +237,9 @@ describe('dispatchToastClickAction: copy and reveal buttons', () => {
 
 	it('copy-text copies the text and shows the Copied flash', async () => {
 		const copyTextToClipboard = vi.fn().mockResolvedValue(undefined);
-		(window as any).maestro = {
-			...(window as any).maestro,
-			shell: { ...(window as any).maestro?.shell, copyTextToClipboard },
+		(window as any).cldex = {
+			...(window as any).cldex,
+			shell: { ...(window as any).cldex?.shell, copyTextToClipboard },
 		};
 
 		expect(dispatchToastClickAction({ kind: 'copy-text', text: '/Desktop/p.zip' })).toBe(true);
@@ -255,7 +255,7 @@ describe('dispatchToastClickAction: copy and reveal buttons', () => {
 
 	it('reveal-path shows the file in the OS file manager', () => {
 		const showItemInFolder = vi.fn().mockResolvedValue(undefined);
-		(window as any).maestro = { ...(window as any).maestro, shell: { showItemInFolder } };
+		(window as any).cldex = { ...(window as any).cldex, shell: { showItemInFolder } };
 
 		expect(dispatchToastClickAction({ kind: 'reveal-path', path: '/Desktop/p.zip' })).toBe(true);
 

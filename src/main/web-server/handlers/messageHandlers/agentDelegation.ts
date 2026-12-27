@@ -7,7 +7,7 @@
  * pill. Called only once the renderer has ACCEPTED the prompt: a rejected or
  * failed dispatch delegated nothing, and a pill for it would claim otherwise.
  *
- * `maestro-cli ask` is not routed here. The renderer owns that consult end to
+ * `cldex-cli ask` is not routed here. The renderer owns that consult end to
  * end and records its own pill, because only it learns the answer's outcome.
  */
 

@@ -1,13 +1,13 @@
 /**
- * Tests for the `maestro-cli account` verbs. Pins what the CLI owns: the agent
+ * Tests for the `cldex-cli account` verbs. Pins what the CLI owns: the agent
  * is resolved locally, `switch` refuses to send without a target, and the verb
  * sends exactly one `account_command` for the resolved agent.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 const mockSession = {
@@ -26,7 +26,7 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { accountList, accountSwitch } from '../../../cli/commands/account';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { ACCOUNT_COMMAND_TIMEOUT_MS } from '../../../shared/agentAccountCommands';
 
 let sent: Array<Record<string, unknown>>;
@@ -37,7 +37,7 @@ beforeEach(() => {
 	sent = [];
 	timeouts = [];
 	reply = { success: true, accounts: [], missingConversations: 0 };
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi
 				.fn()

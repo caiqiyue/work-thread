@@ -66,7 +66,7 @@ import {
 // the host. This guard imports BOTH the vendored copies and the real sources and
 // asserts parity; it fails the moment the host contract changes without this
 // package being updated in lockstep.
-describe('@maestro/plugin-sdk vendored-contract drift guard', () => {
+describe('@cldex/plugin-sdk vendored-contract drift guard', () => {
 	it('PLUGIN_CAPABILITIES matches the source vocabulary', () => {
 		expect(PLUGIN_CAPABILITIES).toEqual(SRC_PLUGIN_CAPABILITIES);
 	});
@@ -166,7 +166,7 @@ describe('@maestro/plugin-sdk vendored-contract drift guard', () => {
 	});
 
 	it('validatePluginManifest agrees with the source on a malformed manifest', () => {
-		const malformed = { id: '1nope', name: '', tier: 7, maestro: {} };
+		const malformed = { id: '1nope', name: '', tier: 7, cldex: {} };
 		expect(validatePluginManifest(malformed)).toEqual(srcValidatePluginManifest(malformed));
 	});
 
@@ -176,7 +176,7 @@ describe('@maestro/plugin-sdk vendored-contract drift guard', () => {
 			name: 'Transcript Reader',
 			version: '0.1.0',
 			tier: 1,
-			maestro: { minHostApi: HOST_API_VERSION },
+			cldex: { minHostApi: HOST_API_VERSION },
 			entry: 'dist/entry.js',
 			category: 'agents',
 			permissions: [{ capability: 'transcripts:read', reason: 'Summarize the active session.' }],
@@ -192,7 +192,7 @@ describe('@maestro/plugin-sdk vendored-contract drift guard', () => {
 			name: 'Transcript Reader',
 			version: '0.1.0',
 			tier: 1,
-			maestro: { minHostApi: HOST_API_VERSION },
+			cldex: { minHostApi: HOST_API_VERSION },
 			entry: 'dist/entry.js',
 			category: 'not-a-category',
 			permissions: [{ capability: 'transcripts:read', reason: 'Summarize the active session.' }],
@@ -209,7 +209,7 @@ describe('@maestro/plugin-sdk vendored-contract drift guard', () => {
 			name: 'Transcript Reader',
 			version: '0.1.0',
 			tier: 1,
-			maestro: { minHostApi: HOST_API_VERSION },
+			cldex: { minHostApi: HOST_API_VERSION },
 			entry: 'dist/entry.js',
 			permissions: [{ capability: 'transcripts:read', reason: 'Summarize the active session.' }],
 		};
@@ -233,7 +233,7 @@ describe('@maestro/plugin-sdk vendored-contract drift guard', () => {
 			name: 'Act Plugin',
 			version: '0.1.0',
 			tier: 1,
-			maestro: { minHostApi: HOST_API_VERSION },
+			cldex: { minHostApi: HOST_API_VERSION },
 			entry: 'dist/entry.js',
 		};
 		// Well-formed: both act verbs carry an exact-member allowlist scope.

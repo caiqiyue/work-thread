@@ -50,7 +50,7 @@ export function makeAgentJumpAction({
 		// Agent lives in another window: focus that window instead of stealing it.
 		const otherWindow = getSessionWindow?.(session.id);
 		if (otherWindow) {
-			void window.maestro.windows.focusWindow(otherWindow.windowId);
+			void window.cldex.windows.focusWindow(otherWindow.windowId);
 			return;
 		}
 		setActiveSessionId(session.id);

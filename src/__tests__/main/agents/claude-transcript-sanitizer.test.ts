@@ -1,7 +1,7 @@
 /**
  * Tests for src/main/agents/claude-transcript-sanitizer.ts
  *
- * Mirrors the real failure shape: maestro-p interactive turns persist thinking
+ * Mirrors the real failure shape: cldex-p interactive turns persist thinking
  * blocks as signature-only shells (empty `thinking` text + a signature). The
  * sanitizer must remove them so the transcript resumes cleanly under the API
  * token source, while preserving the parentUuid threading and all non-thinking
@@ -32,7 +32,7 @@ function readRows(): Array<Record<string, unknown>> {
 }
 
 beforeEach(() => {
-	dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-sanitize-'));
+	dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-sanitize-'));
 	transcriptPath = path.join(dir, 'session.jsonl');
 });
 
@@ -153,7 +153,7 @@ describe('stripThinkingFromTranscript', () => {
 		expect(res.sanitized).toBe(false);
 		expect(res.backupPath).toBeNull();
 		expect(fs.readFileSync(transcriptPath, 'utf8')).toBe(before);
-		expect(fs.existsSync(`${transcriptPath}.maestro-presanitize.bak`)).toBe(false);
+		expect(fs.existsSync(`${transcriptPath}.cldex-presanitize.bak`)).toBe(false);
 	});
 
 	it('writes a one-time backup of the original before mutating', async () => {
@@ -172,7 +172,7 @@ describe('stripThinkingFromTranscript', () => {
 
 		const res = await stripThinkingFromTranscript(transcriptPath);
 
-		expect(res.backupPath).toBe(`${transcriptPath}.maestro-presanitize.bak`);
+		expect(res.backupPath).toBe(`${transcriptPath}.cldex-presanitize.bak`);
 		expect(fs.readFileSync(res.backupPath as string, 'utf8')).toBe(original);
 	});
 
@@ -249,7 +249,7 @@ describe('stripThinkingFromTranscript', () => {
 	});
 
 	it('strips empty shells while preserving non-empty thinking siblings in the same message', async () => {
-		// Hybrid shape: a single assistant message carrying both a maestro-p
+		// Hybrid shape: a single assistant message carrying both a cldex-p
 		// shell and a valid API-account thinking block. Only the shell is
 		// removed; the signed reasoning block survives untouched.
 		write([
@@ -260,7 +260,7 @@ describe('stripThinkingFromTranscript', () => {
 				message: {
 					role: 'assistant',
 					content: [
-						{ type: 'thinking', thinking: '', signature: 'maestro-p-sig' },
+						{ type: 'thinking', thinking: '', signature: 'cldex-p-sig' },
 						{ type: 'thinking', thinking: 'real reasoning', signature: 'api-sig' },
 						{ type: 'text', text: 'answer' },
 					],
@@ -284,7 +284,7 @@ describe('stripThinkingFromTranscript', () => {
 	it('treats `redacted_thinking` without a thinking field as an empty shell', async () => {
 		// `redacted_thinking` blocks may legitimately omit `thinking`; they
 		// only carry an account-bound signature, so they're stripped just like
-		// the empty-string shells maestro-p writes.
+		// the empty-string shells cldex-p writes.
 		write([
 			{
 				type: 'assistant',
@@ -405,7 +405,7 @@ describe('stripThinkingFromTranscript', () => {
 		});
 
 		it('does not overwrite an existing backup', async () => {
-			const backupPath = `${transcriptPath}.maestro-presanitize.bak`;
+			const backupPath = `${transcriptPath}.cldex-presanitize.bak`;
 			fs.writeFileSync(backupPath, 'first original', 'utf8');
 			write([shellRow('a1', null)]);
 

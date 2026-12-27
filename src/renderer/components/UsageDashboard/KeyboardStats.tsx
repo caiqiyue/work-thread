@@ -209,9 +209,9 @@ export const KeyboardStats = memo(function KeyboardStats({ timeRange, theme }: K
 		`shortcut-usage:${timeRange}`,
 		async () => {
 			const [byDay, total, byShortcut] = await Promise.all([
-				window.maestro.stats.getShortcutUsageByDay(timeRange),
-				window.maestro.stats.getShortcutUsageTotal(timeRange),
-				window.maestro.stats.getShortcutUsageByShortcut(timeRange),
+				window.cldex.stats.getShortcutUsageByDay(timeRange),
+				window.cldex.stats.getShortcutUsageTotal(timeRange),
+				window.cldex.stats.getShortcutUsageByShortcut(timeRange),
 			]);
 			return { byDay, total, byShortcut };
 		},

@@ -15,7 +15,7 @@
  * any non-Latin-1 text), then a second copy as the line array. A worker thread
  * that cannot fit one allocation does not just stop: V8's out-of-memory handler
  * aborts the whole process, so a single large transcript took the app down
- * (MAESTRO-183, MAESTRO-184, MAESTRO-186). Every result is therefore a FOLD fed
+ * (CLDEX-183, CLDEX-184, CLDEX-186). Every result is therefore a FOLD fed
  * line by line; the cost is bounded by the longest line, not by the file.
  * Errors propagate to the caller unchanged in kind (see the pool's rehydration),
  * so the `RangeError` / unreadable-file carve-outs at each call site still apply.

@@ -7,8 +7,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 
 const sendCommand = vi.fn();
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: (action: (client: { sendCommand: typeof sendCommand }) => unknown) =>
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: (action: (client: { sendCommand: typeof sendCommand }) => unknown) =>
 		action({ sendCommand }),
 }));
 
@@ -105,8 +105,8 @@ describe('ssh-remote-status', () => {
 	});
 
 	it('fails when the app is not running', async () => {
-		sendCommand.mockRejectedValue(new Error('Maestro is not running'));
+		sendCommand.mockRejectedValue(new Error('Cldex is not running'));
 		await expect(sshRemoteStatus({})).rejects.toThrow('exit 1');
-		expect(errorLog.mock.calls[0][0]).toContain('Maestro is not running');
+		expect(errorLog.mock.calls[0][0]).toContain('Cldex is not running');
 	});
 });

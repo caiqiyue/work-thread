@@ -1,7 +1,7 @@
 /**
  * Tests for ConcertoRoutes
  *
- * The web-desktop browser bundle cannot resolve the `maestro-concerto://`
+ * The web-desktop browser bundle cannot resolve the `cldex-concerto://`
  * scheme the Electron app serves HTML Movements from, so the web server exposes
  * the same documents over HTTP (#1442). The document body and, crucially, the
  * sandboxing headers must match the custom-scheme handler exactly.

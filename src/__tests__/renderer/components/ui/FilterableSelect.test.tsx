@@ -14,7 +14,7 @@ import { useModalLayer } from '../../../../renderer/hooks/ui/useModalLayer';
 import { mockTheme } from '../../../helpers/mockTheme';
 
 const options = [
-	{ value: 'a1', label: 'Maestro' },
+	{ value: 'a1', label: 'Cldex' },
 	{ value: 'a2', label: 'Docs', hint: 'file is on this Mac' },
 ];
 

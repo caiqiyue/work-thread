@@ -1,7 +1,7 @@
 /**
  * Preload API for the Context Timeline capture log.
  *
- * Exposes `window.maestro.contextTimeline`. Backed by the IPC handlers in
+ * Exposes `window.cldex.contextTimeline`. Backed by the IPC handlers in
  * `src/main/ipc/handlers/context-timeline.ts`.
  *
  * Web-desktop gets this for free: the browser build imports this very preload

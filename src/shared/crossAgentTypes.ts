@@ -134,7 +134,7 @@ export interface CrossAgentRequest {
 }
 
 /**
- * The renderer -> main payload for `window.maestro.crossAgent.send`. The main
+ * The renderer -> main payload for `window.cldex.crossAgent.send`. The main
  * process stamps `requestId` + `createdAt` to form the full
  * {@link CrossAgentRequest}.
  */

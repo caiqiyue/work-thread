@@ -1,7 +1,7 @@
 /**
  * Shared rules for "show only the providers this machine can actually run".
  *
- * Most of the providers Maestro supports are not installed on any given machine,
+ * Most of the providers Cldex supports are not installed on any given machine,
  * so listing all of them buries the two or three a user can pick behind a wall of
  * dimmed rows. Both provider pickers (the wizard's tile strip and the New Agent
  * modal's list) hide the rest by default and offer one toggle to bring them back.
@@ -15,7 +15,7 @@
  *
  * Returns everything when `showAll` is set, and ALSO when nothing is installed:
  * filtering there leaves a picker with no rows, which means no way to reach the
- * per-provider settings that would point Maestro at a binary in a non-standard
+ * per-provider settings that would point Cldex at a binary in a non-standard
  * place, and no way to proceed. An empty picker is a dead end, so the full list
  * stands in for it.
  *

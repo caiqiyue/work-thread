@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * Global type declarations for the renderer process.
- * This file makes the window.maestro API available throughout the renderer.
+ * This file makes the window.cldex API available throughout the renderer.
  */
 
 // Vite raw imports for .md files
@@ -43,7 +43,7 @@ type AutoRunTreeNode = {
 	children?: AutoRunTreeNode[];
 };
 
-/** A node returned by `window.maestro.fs.readDirTree`. Matches `FileTreeNode`. */
+/** A node returned by `window.cldex.fs.readDirTree`. Matches `FileTreeNode`. */
 type LocalFileScanNode = {
 	name: string;
 	type: 'file' | 'folder';
@@ -90,18 +90,18 @@ interface ProcessConfig {
 	// handleProcessSpawn - it depends on the HOST platform and the agent's CLI,
 	// neither of which a renderer (possibly a browser on another OS) can know.
 	/** Who asked for this turn: a human ('user') or Auto Run ('auto'). Stamped into
-	 *  the spawned process env as MAESTRO_QUERY_SOURCE. Cue runs never come through
+	 *  the spawned process env as CLDEX_QUERY_SOURCE. Cue runs never come through
 	 *  this IPC path - they spawn in the main process and mark themselves 'cue'. */
 	querySource?: 'user' | 'auto';
 	// Claude token-source selection. Normally resolved server-side from the
 	// persisted session by sessionId, but spawns using a synthetic sessionId
 	// (e.g. background synopsis) forward these inline so the handler can resolve.
-	enableMaestroP?: boolean;
-	maestroPMode?: 'interactive' | 'dynamic';
-	maestroPPath?: string;
-	/** maestro-p idle cap (`--max-wait`) for a TUI turn. Unset keeps maestro-p's
+	enableCldexP?: boolean;
+	cldexPMode?: 'interactive' | 'dynamic';
+	cldexPPath?: string;
+	/** cldex-p idle cap (`--max-wait`) for a TUI turn. Unset keeps cldex-p's
 	 *  300s default; Auto Run raises it to its own inactivity budget. */
-	maestroPMaxWaitSeconds?: number;
+	cldexPMaxWaitSeconds?: number;
 }
 
 type AgentConfigOption = import('../shared/types').AgentConfigOption;
@@ -192,7 +192,7 @@ import type {
 	CueStatsTimeRange,
 } from '../shared/cue-stats-types';
 import type { QueryEvent, StatsAggregation } from '../shared/stats-types';
-import type { MaestroCliStatus, MaestroCliInstallResult } from '../shared/maestro-cli';
+import type { CldexCliStatus, CldexCliInstallResult } from '../shared/cldex-cli';
 import type { DebugPackageOptions } from '../shared/debugPackage';
 import type {
 	ParquetFetchProgress,
@@ -253,7 +253,7 @@ import type {
 	PromptLinkPublic,
 } from '../shared/promptLinks';
 
-interface MaestroAPI {
+interface CldexAPI {
 	// Context merging API (for session context transfer and grooming)
 	context: {
 		getStoredSession: (
@@ -282,7 +282,7 @@ interface MaestroAPI {
 				// grooming or transfer - their output becomes the context every later
 				// turn reads, so a cheap compaction compounds silently.
 				cheapTurn?: boolean;
-				// The agent's Claude token source: a TUI agent runs this turn through maestro-p.
+				// The agent's Claude token source: a TUI agent runs this turn through cldex-p.
 				claudeTokenSource?: import('../shared/claudeTokenMode').ClaudeTokenSourceFields;
 			}
 		) => Promise<string>;
@@ -840,7 +840,7 @@ interface MaestroAPI {
 			responseChannel: string,
 			result: { success: boolean; tabId?: string; queued?: boolean; error?: string }
 		) => void;
-		/** Cross-agent consult asked for over the CLI (`maestro-cli ask`). The
+		/** Cross-agent consult asked for over the CLI (`cldex-cli ask`). The
 		 *  reply is the consulted agent's ANSWER, so it can arrive minutes later. */
 		onRemoteCrossAgentAsk: (
 			callback: (
@@ -868,7 +868,7 @@ interface MaestroAPI {
 				targetTabId?: string;
 			}
 		) => void;
-		/** A delivered `maestro-cli dispatch` that an agent ran from its own shell. */
+		/** A delivered `cldex-cli dispatch` that an agent ran from its own shell. */
 		onRemoteAgentDelegation: (
 			callback: (notice: import('../shared/agentDelegation').AgentDelegationNotice) => void
 		) => () => void;
@@ -1908,7 +1908,7 @@ interface MaestroAPI {
 		deleteUser: (id: string) => Promise<void>;
 	};
 	/**
-	 * Prompt Links (`maestro://run/<token>`). Desktop-only: the web-desktop
+	 * Prompt Links (`cldex://run/<token>`). Desktop-only: the web-desktop
 	 * bridge refuses every `promptLinks:*` channel. `create` returns the URL
 	 * once; only a hash of its token is stored.
 	 */
@@ -2004,8 +2004,8 @@ interface MaestroAPI {
 		onSnapshotUpdated: (
 			callback: (payload: import('../shared/agentCapabilities').SnapshotUpdatedPayload) => void
 		) => () => void;
-		getMaestroPDetectedPath: () => Promise<string | null>;
-		getRemoteMaestroPAvailable: (sshRemoteId: string, force?: boolean) => Promise<boolean | null>;
+		getCldexPDetectedPath: () => Promise<string | null>;
+		getRemoteCldexPAvailable: (sshRemoteId: string, force?: boolean) => Promise<boolean | null>;
 		getClaudeUsageSnapshots: () => Promise<
 			Record<
 				string,
@@ -2487,8 +2487,8 @@ interface MaestroAPI {
 		onMenuOpenSurface: (callback: (surfaceId: string) => void) => () => void;
 	};
 	platform: string;
-	/** Resolved on-disk maestro-cli.js path (dev vs packaged), or null. */
-	maestroCliPath: string | null;
+	/** Resolved on-disk cldex-cli.js path (dev vs packaged), or null. */
+	cldexCliPath: string | null;
 	logger: {
 		log: (
 			level: 'debug' | 'info' | 'warn' | 'error' | 'toast' | 'autorun',
@@ -3684,7 +3684,7 @@ interface MaestroAPI {
 			theme?: string;
 			clientToken?: string;
 			authToken?: string;
-			// Keyboard mastery data (aligned with RunMaestro.ai server schema)
+			// Keyboard mastery data (aligned with cldex.invalid server schema)
 			keyboardMasteryLevel?: number;
 			keyboardMasteryTitle?: string;
 			keyboardCoveragePercent?: number;
@@ -3694,7 +3694,7 @@ interface MaestroAPI {
 			deltaMs?: number;
 			deltaRuns?: number;
 			// Installation tracking for multi-device differentiation
-			installationId?: string; // Unique GUID per Maestro installation (auto-injected by main process)
+			installationId?: string; // Unique GUID per Cldex installation (auto-injected by main process)
 			clientTotalTimeMs?: number; // Client's self-proclaimed total time (for discrepancy detection)
 			// What earned this time. Absent means 'auto-run' (older clients predate
 			// this field). Cue submissions are far more frequent, so the server keys
@@ -4185,7 +4185,7 @@ interface MaestroAPI {
 	};
 	// Cue Stats API (Phase 03 - Cue Dashboard aggregation query)
 	// Throws 'CueStatsDisabled' when either encoreFeatures.usageStats or
-	// encoreFeatures.maestroCue is off; consumers should catch and render
+	// encoreFeatures.cldexCue is off; consumers should catch and render
 	// the "feature off" state.
 	cueStats: {
 		// `excludeTriggerTypes` drops the named raw event types (`time.heartbeat`,
@@ -4579,9 +4579,9 @@ interface MaestroAPI {
 			// Session-level custom env vars, forwarded so naming inherits the same provider auth as the chat.
 			sessionCustomEnvVars?: Record<string, string>;
 			// Claude token-source selection, forwarded so tab naming honors TUI/Dynamic/API.
-			enableMaestroP?: boolean;
-			maestroPMode?: 'interactive' | 'dynamic';
-			maestroPPath?: string;
+			enableCldexP?: boolean;
+			cldexPMode?: 'interactive' | 'dynamic';
+			cldexPPath?: string;
 		}) => Promise<string | null>;
 	};
 
@@ -4975,10 +4975,10 @@ interface MaestroAPI {
 		validateApiKey: (key: string) => Promise<{ valid: boolean }>;
 	};
 
-	// Maestro CLI API (status check + install/update)
-	maestroCli: {
-		checkStatus: () => Promise<MaestroCliStatus>;
-		installOrUpdate: () => Promise<MaestroCliInstallResult>;
+	// Cldex CLI API (status check + install/update)
+	cldexCli: {
+		checkStatus: () => Promise<CldexCliStatus>;
+		installOrUpdate: () => Promise<CldexCliInstallResult>;
 	};
 
 	prompts: {
@@ -5180,7 +5180,7 @@ interface MaestroAPI {
 		onHighlightDropZone: (
 			callback: (payload: { windowId: string; active: boolean }) => void
 		) => () => void;
-		// Subscribe to `maestro-cli window` requests (primary window only); returns unsubscribe.
+		// Subscribe to `cldex-cli window` requests (primary window only); returns unsubscribe.
 		onRemoteCommand: (
 			callback: (request: WindowCommandRequest, responseChannel: string) => void
 		) => () => void;
@@ -5188,8 +5188,8 @@ interface MaestroAPI {
 	};
 	/**
 	 * Session Images API. Pasted transcript images are stored content-addressed
-	 * on disk and referenced as `maestro-image://store/<sha>.<ext>` (loaded
-	 * directly by `<img src>` via the maestro-image protocol). `resolve` turns a
+	 * on disk and referenced as `cldex-image://store/<sha>.<ext>` (loaded
+	 * directly by `<img src>` via the cldex-image protocol). `resolve` turns a
 	 * ref back into a data URL for consumers that need the raw bytes (export,
 	 * clipboard, replay).
 	 */
@@ -5218,8 +5218,8 @@ interface MaestroAPI {
 
 declare global {
 	interface Window {
-		maestro: MaestroAPI;
-		maestroTest?: {
+		cldex: CldexAPI;
+		cldexTest?: {
 			addToast: (
 				type: 'success' | 'info' | 'warning' | 'error',
 				title: string,

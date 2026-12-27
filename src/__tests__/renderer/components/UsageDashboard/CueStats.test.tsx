@@ -328,8 +328,8 @@ beforeEach(() => {
 	// would otherwise leak its filter into the next test. jsdom in this repo can
 	// be Storage-less, hence the guard.
 	window.localStorage?.clear();
-	(window as unknown as { maestro: Record<string, unknown> }).maestro = {
-		...((window as unknown as { maestro: Record<string, unknown> }).maestro ?? {}),
+	(window as unknown as { cldex: Record<string, unknown> }).cldex = {
+		...((window as unknown as { cldex: Record<string, unknown> }).cldex ?? {}),
 		cueStats: {
 			getAggregation: mockGetAggregation,
 		},
@@ -721,7 +721,7 @@ describe('CueStats', () => {
 		it('refetches when the Cue engine reports activity', async () => {
 			vi.useFakeTimers({ shouldAdvanceTime: true });
 			let emit: (() => void) | undefined;
-			vi.mocked(window.maestro.cue.onActivityUpdate).mockImplementation(((cb: () => void) => {
+			vi.mocked(window.cldex.cue.onActivityUpdate).mockImplementation(((cb: () => void) => {
 				emit = cb;
 				return () => {};
 			}) as never);
@@ -762,7 +762,7 @@ describe('CueStats', () => {
 
 			expect(screen.getByText('Cue stats are unavailable.')).toBeInTheDocument();
 			// Defense-in-depth copy mentions both Encore features
-			expect(screen.getByText(/Maestro Cue/)).toBeInTheDocument();
+			expect(screen.getByText(/Cldex Cue/)).toBeInTheDocument();
 			expect(screen.getByText(/Usage Dashboard/)).toBeInTheDocument();
 			// The retry-style ErrorNote must NOT have rendered.
 			expect(screen.queryByTestId('cue-stats-error')).not.toBeInTheDocument();

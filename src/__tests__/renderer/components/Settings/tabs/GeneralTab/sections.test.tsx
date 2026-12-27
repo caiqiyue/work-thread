@@ -6,7 +6,7 @@ import {
 	CrossAgentMentionsSection,
 	HistorySection,
 	InputBehaviorSection,
-	MaestroCliSection,
+	CldexCliSection,
 	PowerSection,
 	RenderingSection,
 	StorageLocationSection,
@@ -18,20 +18,20 @@ import type {
 	ForcedParallelWarningState,
 	SyncStorageState,
 } from '../../../../../../renderer/components/Settings/tabs/GeneralTab/types';
-import type { MaestroCliStatus } from '../../../../../../shared/maestro-cli';
+import type { CldexCliStatus } from '../../../../../../shared/cldex-cli';
 import { mockTheme } from '../../../../../helpers/mockTheme';
 
-const cliStatus: MaestroCliStatus = {
+const cliStatus: CldexCliStatus = {
 	expectedVersion: '0.18.2',
 	installed: true,
 	inPath: false,
 	inShellPath: true,
-	commandPath: '/Users/test/.local/bin/maestro-cli',
+	commandPath: '/Users/test/.local/bin/cldex-cli',
 	installedVersion: '0.18.1',
 	versionMatch: false,
 	needsInstallOrUpdate: true,
 	installDir: '/Users/test/.local/bin',
-	bundledCliPath: '/Applications/Maestro.app/Contents/Resources/maestro-cli',
+	bundledCliPath: '/Applications/Cldex.app/Contents/Resources/cldex-cli',
 };
 
 function forcedParallelState(overrides: Partial<ForcedParallelWarningState> = {}) {
@@ -356,7 +356,7 @@ describe('GeneralTab section components', () => {
 		expect(setUseSystemBrowser).toHaveBeenCalledWith(false);
 
 		fireEvent.click(
-			screen.getByRole('switch', { name: 'Open HTML files in Maestro Browser on double-click' })
+			screen.getByRole('switch', { name: 'Open HTML files in Cldex Browser on double-click' })
 		);
 		expect(setHtmlDoubleClickOpensInBrowser).toHaveBeenCalledWith(false);
 
@@ -403,15 +403,15 @@ describe('GeneralTab section components', () => {
 		).toHaveAttribute('aria-checked', 'false');
 	});
 
-	it('renders Maestro CLI status and wires actions', () => {
+	it('renders Cldex CLI status and wires actions', () => {
 		const checkStatus = vi.fn();
 		const installOrUpdate = vi.fn();
 
 		render(
-			<MaestroCliSection
+			<CldexCliSection
 				theme={mockTheme}
 				appVersion="0.18.2"
-				maestroCli={{
+				cldexCli={{
 					status: cliStatus,
 					statusError: null,
 					checking: false,
@@ -436,27 +436,27 @@ describe('GeneralTab section components', () => {
 		expect(installOrUpdate).toHaveBeenCalled();
 	});
 
-	it('renders Maestro CLI loading, install, and error status messages', () => {
+	it('renders Cldex CLI loading, install, and error status messages', () => {
 		render(
-			<MaestroCliSection
+			<CldexCliSection
 				theme={mockTheme}
 				appVersion="0.18.2"
-				maestroCli={{
+				cldexCli={{
 					status: null,
-					statusError: 'Failed to check Maestro CLI status',
+					statusError: 'Failed to check Cldex CLI status',
 					checking: true,
 					installing: true,
-					installMessage: { text: 'CLI is installed and matches this Maestro version.', ok: true },
+					installMessage: { text: 'CLI is installed and matches this Cldex version.', ok: true },
 					checkStatus: vi.fn(),
 					installOrUpdate: vi.fn(),
 				}}
 			/>
 		);
 
-		expect(screen.getByText('Checking Maestro CLI status...')).toBeInTheDocument();
-		expect(screen.getByRole('alert')).toHaveTextContent('Failed to check Maestro CLI status');
+		expect(screen.getByText('Checking Cldex CLI status...')).toBeInTheDocument();
+		expect(screen.getByRole('alert')).toHaveTextContent('Failed to check Cldex CLI status');
 		expect(
-			screen.getByText('CLI is installed and matches this Maestro version.')
+			screen.getByText('CLI is installed and matches this Cldex version.')
 		).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Installing...' })).toBeDisabled();
 	});
@@ -483,7 +483,7 @@ describe('GeneralTab section components', () => {
 		expect(screen.getByText('/default/path')).toBeInTheDocument();
 		expect(screen.getByText('/sync/path')).toBeInTheDocument();
 		expect(screen.getByText('Migrated 2 settings files')).toBeInTheDocument();
-		expect(screen.getByText('Restart Maestro for changes to take effect')).toBeInTheDocument();
+		expect(screen.getByText('Restart Cldex for changes to take effect')).toBeInTheDocument();
 
 		fireEvent.click(screen.getByRole('button', { name: /Change Folder/ }));
 		fireEvent.click(screen.getByRole('button', { name: 'Use Default' }));
@@ -506,9 +506,7 @@ describe('GeneralTab section components', () => {
 		);
 
 		expect(screen.getByText('Permission denied')).toBeInTheDocument();
-		expect(
-			screen.queryByText('Restart Maestro for changes to take effect')
-		).not.toBeInTheDocument();
+		expect(screen.queryByText('Restart Cldex for changes to take effect')).not.toBeInTheDocument();
 	});
 });
 

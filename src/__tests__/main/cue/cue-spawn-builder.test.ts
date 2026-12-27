@@ -66,14 +66,14 @@ vi.mock('../../../main/utils/ssh-spawn-wrapper', async () => {
 	};
 });
 
-// Mock the Claude token-source resolver's leaf dependencies so the maestro-p
+// Mock the Claude token-source resolver's leaf dependencies so the cldex-p
 // binary reads as present and config-dir resolution is deterministic. The
 // resolver itself (resolveClaudeSpawnMode / applyClaudeSpawnDecision) and
 // getClaudeTokenMode run for real, so these tests exercise the actual
 // command/arg/env rewrite produced inside buildSpawnSpec.
 vi.mock('../../../main/agents/claude-usage-startup', () => ({
-	getMaestroPBinPath: () => '/bundled/maestro-p.js',
-	isMaestroPBinaryPath: (p: string | null | undefined) => !!p && p.includes('maestro-p'),
+	getCldexPBinPath: () => '/bundled/cldex-p.js',
+	isCldexPBinaryPath: (p: string | null | undefined) => !!p && p.includes('cldex-p'),
 }));
 vi.mock('../../../main/stores/claudeUsageStore', () => ({
 	getSnapshot: () => null,
@@ -81,7 +81,7 @@ vi.mock('../../../main/stores/claudeUsageStore', () => ({
 }));
 vi.mock('fs', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('fs')>();
-	// Make the resolved maestro-p script read as present; leave every other fs
+	// Make the resolved cldex-p script read as present; leave every other fs
 	// function untouched so the rest of the import graph behaves normally.
 	return { ...actual, existsSync: () => true };
 });
@@ -146,11 +146,11 @@ describe('cue-spawn-builder', () => {
 		vi.clearAllMocks();
 		mockIsWindows.mockReturnValue(false);
 		mockGetAgentDefinition.mockReturnValue(defaultAgentDef);
-		// The spec env spreads process.env, so an ambient MAESTRO_CLAUDE_BIN
-		// (leaked when these tests run inside a maestro/claude agent) would bleed
-		// into specs and trip the "maestro-p disabled -> undefined" assertion.
+		// The spec env spreads process.env, so an ambient CLDEX_CLAUDE_BIN
+		// (leaked when these tests run inside a cldex/claude agent) would bleed
+		// into specs and trip the "cldex-p disabled -> undefined" assertion.
 		// Clear it so the suite asserts only what the builder itself injects.
-		vi.stubEnv('MAESTRO_CLAUDE_BIN', undefined as unknown as string);
+		vi.stubEnv('CLDEX_CLAUDE_BIN', undefined as unknown as string);
 	});
 
 	afterEach(() => {
@@ -231,7 +231,7 @@ describe('cue-spawn-builder', () => {
 			}
 		});
 
-		describe('Windows .cmd shim (MAESTRO-R0)', () => {
+		describe('Windows .cmd shim (CLDEX-R0)', () => {
 			const codexDef = {
 				id: 'codex',
 				name: 'Codex',
@@ -428,9 +428,9 @@ describe('cue-spawn-builder', () => {
 				}
 			});
 
-			// The same cases as rc's src/__tests__/shared/maestro-lib/launch/windows-command.test.ts,
+			// The same cases as rc's src/__tests__/shared/cldex-lib/launch/windows-command.test.ts,
 			// run through the builder because main's cmdShellArgProblem() is private to
-			// it. Change both together until main has maestro-lib. The cmd.exe
+			// it. Change both together until main has cldex-lib. The cmd.exe
 			// behaviour is read from documented parser rules; only the windows-latest
 			// CI leg has a real cmd.exe.
 			describe('the cmd.exe argument rule', () => {
@@ -721,19 +721,19 @@ describe('cue-spawn-builder', () => {
 
 			expect(result.ok).toBe(true);
 			if (result.ok) {
-				expect(result.spec.env.MAESTRO_QUERY_SOURCE).toBe('cue');
+				expect(result.spec.env.CLDEX_QUERY_SOURCE).toBe('cue');
 			}
 		});
 
 		it('keeps the cue marker even when the agent sets its own env vars', async () => {
 			const result = await buildSpawnSpec(
-				createConfig({ customEnvVars: { MAESTRO_QUERY_SOURCE: 'user' } }),
+				createConfig({ customEnvVars: { CLDEX_QUERY_SOURCE: 'user' } }),
 				'prompt'
 			);
 
 			expect(result.ok).toBe(true);
 			if (result.ok) {
-				expect(result.spec.env.MAESTRO_QUERY_SOURCE).toBe('cue');
+				expect(result.spec.env.CLDEX_QUERY_SOURCE).toBe('cue');
 			}
 		});
 
@@ -966,63 +966,63 @@ describe('cue-spawn-builder', () => {
 			});
 		});
 
-		describe('Claude token-source (maestro-p) rewrite', () => {
-			// A claude-code definition carrying the interactive (maestro-p) wiring
+		describe('Claude token-source (cldex-p) rewrite', () => {
+			// A claude-code definition carrying the interactive (cldex-p) wiring
 			// the resolver requires to treat the spawn as a TUI candidate.
 			const claudeInteractiveAgentDef = {
 				...defaultAgentDef,
-				interactiveCommand: 'maestro-p',
+				interactiveCommand: 'cldex-p',
 				interactiveModeArgs: ['--dangerously-skip-permissions'],
 				defaultEnvVars: {},
 			};
 
-			it('rewrites a local spawn to maestro-p for interactive token mode, keeping the prompt last', async () => {
+			it('rewrites a local spawn to cldex-p for interactive token mode, keeping the prompt last', async () => {
 				mockGetAgentDefinition.mockReturnValue(claudeInteractiveAgentDef);
 
 				const result = await buildSpawnSpec(
-					createConfig({ enableMaestroP: true, maestroPMode: 'interactive' }),
+					createConfig({ enableCldexP: true, cldexPMode: 'interactive' }),
 					'Hello world'
 				);
 
 				expect(result.ok).toBe(true);
 				if (result.ok) {
 					const { command, args, env } = result.spec;
-					// maestro-p runs via the Node execPath...
+					// cldex-p runs via the Node execPath...
 					expect(command).toBe(process.execPath);
-					// ...with the maestro-p script first, then --max-wait derived from
+					// ...with the cldex-p script first, then --max-wait derived from
 					// the run's timeoutMs (30000ms -> 30s), then the interactive flags...
-					expect(args[0]).toBe('/bundled/maestro-p.js');
+					expect(args[0]).toBe('/bundled/cldex-p.js');
 					expect(args[1]).toBe('--max-wait');
 					expect(args[2]).toBe('30');
 					expect(args[3]).toBe('--dangerously-skip-permissions');
 					// ...and the substituted prompt still the trailing positional.
 					expect(args[args.length - 1]).toBe('Hello world');
-					// maestro-p is told which real claude binary to drive.
-					expect(env.MAESTRO_CLAUDE_BIN).toBeTruthy();
+					// cldex-p is told which real claude binary to drive.
+					expect(env.CLDEX_CLAUDE_BIN).toBeTruthy();
 				}
 			});
 
-			it('leaves a plain claude batch spec unchanged when maestro-p is disabled', async () => {
+			it('leaves a plain claude batch spec unchanged when cldex-p is disabled', async () => {
 				mockGetAgentDefinition.mockReturnValue(claudeInteractiveAgentDef);
 
-				const result = await buildSpawnSpec(createConfig({ enableMaestroP: false }), 'Hello world');
+				const result = await buildSpawnSpec(createConfig({ enableCldexP: false }), 'Hello world');
 
 				expect(result.ok).toBe(true);
 				if (result.ok) {
 					const { command, args, env } = result.spec;
 					expect(command).toBe('claude');
-					expect(args[0]).not.toBe('/bundled/maestro-p.js');
+					expect(args[0]).not.toBe('/bundled/cldex-p.js');
 					expect(args[args.length - 1]).toBe('Hello world');
-					expect(env.MAESTRO_CLAUDE_BIN).toBeUndefined();
+					expect(env.CLDEX_CLAUDE_BIN).toBeUndefined();
 				}
 			});
 
-			it('routes interactive token mode through maestro-p on the remote when SSH is enabled', async () => {
+			it('routes interactive token mode through cldex-p on the remote when SSH is enabled', async () => {
 				mockGetAgentDefinition.mockReturnValue(claudeInteractiveAgentDef);
 				const mockSshStore = { getSshRemotes: vi.fn(() => []) };
 				mockWrapSpawnWithSsh.mockResolvedValue({
 					command: 'ssh',
-					args: ['user@host', 'maestro-p', '--dangerously-skip-permissions', '--', 'Hello world'],
+					args: ['user@host', 'cldex-p', '--dangerously-skip-permissions', '--', 'Hello world'],
 					cwd: '/Users/test',
 					customEnvVars: undefined,
 					prompt: undefined,
@@ -1031,21 +1031,21 @@ describe('cue-spawn-builder', () => {
 
 				const result = await buildSpawnSpec(
 					createConfig({
-						enableMaestroP: true,
-						maestroPMode: 'interactive',
+						enableCldexP: true,
+						cldexPMode: 'interactive',
 						sshRemoteConfig: { enabled: true, remoteId: 'r1' },
 						sshStore: mockSshStore,
 					}),
 					'Hello world'
 				);
 
-				// The SSH wrapper is handed the REMOTE maestro-p command (not the
+				// The SSH wrapper is handed the REMOTE cldex-p command (not the
 				// local execPath rewrite), with --max-wait derived from the run's
 				// timeoutMs (30000ms -> 30s) ahead of the interactive flags, then the
-				// headless arg list (maestro-p strips those on the remote).
+				// headless arg list (cldex-p strips those on the remote).
 				expect(mockWrapSpawnWithSsh).toHaveBeenCalledWith(
 					expect.objectContaining({
-						agentBinaryName: 'maestro-p',
+						agentBinaryName: 'cldex-p',
 						args: expect.arrayContaining(['--max-wait', '30', '--dangerously-skip-permissions']),
 					}),
 					{ enabled: true, remoteId: 'r1' },
@@ -1060,7 +1060,7 @@ describe('cue-spawn-builder', () => {
 
 				expect(result.ok).toBe(true);
 				if (result.ok) {
-					// The local maestro-p execPath rewrite must NOT apply for SSH.
+					// The local cldex-p execPath rewrite must NOT apply for SSH.
 					expect(result.spec.command).toBe('ssh');
 					expect(result.spec.command).not.toBe(process.execPath);
 				}
@@ -1068,17 +1068,17 @@ describe('cue-spawn-builder', () => {
 
 			// #1872: a Cue run in the agent's own project root accepts claude's
 			// folder-trust prompt; any other folder must still fail loudly.
-			it('opts maestro-p into workspace trust when the run is in the agent project root', async () => {
+			it('opts cldex-p into workspace trust when the run is in the agent project root', async () => {
 				mockGetAgentDefinition.mockReturnValue(claudeInteractiveAgentDef);
 
 				const result = await buildSpawnSpec(
-					createConfig({ enableMaestroP: true, maestroPMode: 'interactive' }),
+					createConfig({ enableCldexP: true, cldexPMode: 'interactive' }),
 					'Hello world'
 				);
 
 				expect(result.ok).toBe(true);
 				if (result.ok) {
-					expect(result.spec.env.MAESTRO_P_ACCEPT_WORKSPACE_TRUST).toBe('1');
+					expect(result.spec.env.CLDEX_P_ACCEPT_WORKSPACE_TRUST).toBe('1');
 				}
 			});
 
@@ -1087,8 +1087,8 @@ describe('cue-spawn-builder', () => {
 
 				const result = await buildSpawnSpec(
 					createConfig({
-						enableMaestroP: true,
-						maestroPMode: 'interactive',
+						enableCldexP: true,
+						cldexPMode: 'interactive',
 						projectRoot: '/somewhere/else',
 					}),
 					'Hello world'
@@ -1096,15 +1096,15 @@ describe('cue-spawn-builder', () => {
 
 				expect(result.ok).toBe(true);
 				if (result.ok) {
-					expect(result.spec.env.MAESTRO_P_ACCEPT_WORKSPACE_TRUST).toBeUndefined();
+					expect(result.spec.env.CLDEX_P_ACCEPT_WORKSPACE_TRUST).toBeUndefined();
 				}
 			});
 
-			it('passes the workspace-trust opt-in to the remote maestro-p over SSH', async () => {
+			it('passes the workspace-trust opt-in to the remote cldex-p over SSH', async () => {
 				mockGetAgentDefinition.mockReturnValue(claudeInteractiveAgentDef);
 				mockWrapSpawnWithSsh.mockResolvedValue({
 					command: 'ssh',
-					args: ['user@host', 'maestro-p'],
+					args: ['user@host', 'cldex-p'],
 					cwd: '/projects/test',
 					customEnvVars: undefined,
 					prompt: undefined,
@@ -1113,8 +1113,8 @@ describe('cue-spawn-builder', () => {
 
 				await buildSpawnSpec(
 					createConfig({
-						enableMaestroP: true,
-						maestroPMode: 'interactive',
+						enableCldexP: true,
+						cldexPMode: 'interactive',
 						sshRemoteConfig: { enabled: true, remoteId: 'r1' },
 						sshStore: { getSshRemotes: vi.fn(() => []) },
 					}),
@@ -1124,7 +1124,7 @@ describe('cue-spawn-builder', () => {
 				const wrapConfig = mockWrapSpawnWithSsh.mock.calls[0][0] as {
 					customEnvVars?: Record<string, string>;
 				};
-				expect(wrapConfig.customEnvVars?.MAESTRO_P_ACCEPT_WORKSPACE_TRUST).toBe('1');
+				expect(wrapConfig.customEnvVars?.CLDEX_P_ACCEPT_WORKSPACE_TRUST).toBe('1');
 			});
 		});
 	});

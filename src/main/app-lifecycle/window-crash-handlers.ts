@@ -43,7 +43,7 @@ async function reportCrashToSentry(
  * cannot start at all (`launch-failed`: no usable sandbox, a container without
  * /dev/shm) dies again the moment it is reloaded, so an uncapped reload spun
  * forever and sent a fatal Sentry event per attempt - 248 in 23 seconds from
- * one Linux install (MAESTRO-164/165).
+ * one Linux install (CLDEX-164/165).
  */
 export const MAX_RENDERER_RELOADS = 3;
 export const RENDERER_RELOAD_WINDOW_MS = 60_000;
@@ -130,7 +130,7 @@ export function attachWindowCrashHandlers(
 			if (recoveryTimer) return;
 			if (now - lastRecoveryReloadAt < RENDERER_RELOAD_WINDOW_MS) {
 				// The recovery reload died like the ones before it: back off further,
-				// silently (MAESTRO-164/165: no event per failed launch).
+				// silently (CLDEX-164/165: no event per failed launch).
 				scheduleRecoveryReload(details.reason);
 				return;
 			}
@@ -166,7 +166,7 @@ export function attachWindowCrashHandlers(
 		// reporting them as `fatal` Sentry events is pure noise; genuine
 		// out-of-memory kills surface separately as reason `oom`. Only the
 		// real crash reasons (`crashed`, `oom`, `abnormal-exit`, etc.) are
-		// worth a breadcrumb. Fixes MAESTRO-4X/4Y.
+		// worth a breadcrumb. Fixes CLDEX-4X/4Y.
 		const intentionalTermination = details.reason === 'killed' || details.reason === 'clean-exit';
 		if (!intentionalTermination) {
 			// Report to Sentry from main process (always available)
@@ -266,9 +266,9 @@ export function attachWindowCrashHandlers(
 				message.includes('is not a function');
 
 			// A Concerto document (Movement, Cadenza, a Codex visualization) is HTML
-			// an agent wrote, rendered in an isolated maestro-concerto:// frame. Its
+			// an agent wrote, rendered in an isolated cldex-concerto:// frame. Its
 			// console errors reach this listener too, but they are bugs in that
-			// generated page, not in Maestro (MAESTRO-18D).
+			// generated page, not in Cldex (CLDEX-18D).
 			if (isCritical && !isConcertoHtmlUrl(sourceId)) {
 				reportCrashToSentry(`Renderer error: ${message}`, 'error', {
 					line,

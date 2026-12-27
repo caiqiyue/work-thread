@@ -116,23 +116,23 @@ subscriptions:
     agent_id: ${FOREIGN_AGENT}
     pipeline_name: "Substrate Ingest"
     interval_minutes: 720
-    prompt_file: .maestro/prompts/email-ingest.md   # the ingest brief
+    prompt_file: .cldex/prompts/email-ingest.md   # the ingest brief
   - name: "Substrate Ingest-chain-1"
     event: agent.completed
     agent_id: ${FOREIGN_AGENT}
     pipeline_name: "Substrate Ingest"
     source_session: "📜 Substrate PedTome"
     source_session_ids: ${FOREIGN_AGENT}
-    prompt_file: .maestro/prompts/ingest/triage.md
-    output_prompt_file: .maestro/prompts/ingest/triage-output.md
+    prompt_file: .cldex/prompts/ingest/triage.md
+    output_prompt_file: .cldex/prompts/ingest/triage-output.md
 settings:
   max_concurrent: 2
 `;
 
 const FOREIGN_PROMPTS: Record<string, string> = {
-	'.maestro/prompts/email-ingest.md': 'Read new mail and file it.\n',
-	'.maestro/prompts/ingest/triage.md': 'Triage {{CUE_SOURCE_OUTPUT}}\n',
-	'.maestro/prompts/ingest/triage-output.md': 'Summarize the triage.\n',
+	'.cldex/prompts/email-ingest.md': 'Read new mail and file it.\n',
+	'.cldex/prompts/ingest/triage.md': 'Triage {{CUE_SOURCE_OUTPUT}}\n',
+	'.cldex/prompts/ingest/triage-output.md': 'Summarize the triage.\n',
 };
 
 let tmp = '';
@@ -140,8 +140,8 @@ let rootA = '';
 let rootB = '';
 
 function writeFixture(root: string, yamlText: string, prompts: Record<string, string>) {
-	fs.mkdirSync(path.join(root, '.maestro'), { recursive: true });
-	fs.writeFileSync(path.join(root, '.maestro/cue.yaml'), yamlText, 'utf-8');
+	fs.mkdirSync(path.join(root, '.cldex'), { recursive: true });
+	fs.writeFileSync(path.join(root, '.cldex/cue.yaml'), yamlText, 'utf-8');
 	for (const [rel, body] of Object.entries(prompts)) {
 		fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
 		fs.writeFileSync(path.join(root, rel), body, 'utf-8');
@@ -149,14 +149,14 @@ function writeFixture(root: string, yamlText: string, prompts: Record<string, st
 }
 
 function readCueYaml(root: string): string | null {
-	const file = path.join(root, '.maestro/cue.yaml');
+	const file = path.join(root, '.cldex/cue.yaml');
 	return fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : null;
 }
 
-/** Every file under `.maestro/prompts/`, keyed by project-relative path. */
+/** Every file under `.cldex/prompts/`, keyed by project-relative path. */
 function readPrompts(root: string): Record<string, string> {
 	const out: Record<string, string> = {};
-	const base = path.join(root, '.maestro/prompts');
+	const base = path.join(root, '.cldex/prompts');
 	const walk = (dir: string) => {
 		if (!fs.existsSync(dir)) return;
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

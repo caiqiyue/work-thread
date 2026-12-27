@@ -5,7 +5,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({ withMaestroClient: vi.fn() }));
+vi.mock('../../../cli/services/cldex-client', () => ({ withCldexClient: vi.fn() }));
 vi.mock('../../../cli/services/storage', () => ({
 	resolveAgentId: vi.fn((id: string) => id),
 	readActiveAgentId: vi.fn(() => null),
@@ -37,7 +37,7 @@ import {
 	tabEnterToSend,
 	tabShow,
 } from '../../../cli/commands/tab';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { getSessionById, resolveAgentId, readActiveAgentId } from '../../../cli/services/storage';
 import { describeAgentCodexModelIssue } from '../../../cli/services/codex-access';
 import { formatError } from '../../../cli/output/formatter';
@@ -86,7 +86,7 @@ const SESSIONS = [
  */
 function mockTab(result: Record<string, unknown>) {
 	let captured: Record<string, unknown> = {};
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>) => {
 				if (payload.type === 'list_desktop_sessions') {

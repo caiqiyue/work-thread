@@ -76,11 +76,11 @@ export function useExtensions(): UseExtensionsResult {
 	const reload = useCallback(async () => {
 		setLoading(true);
 		try {
-			const snap: PluginListSnapshot = await window.maestro.plugins.list();
+			const snap: PluginListSnapshot = await window.cldex.plugins.list();
 			setPlugins(snap.plugins);
 			setPluginsSubsystemEnabled(true);
 			try {
-				setContributions(await window.maestro.plugins.contributions());
+				setContributions(await window.cldex.plugins.contributions());
 			} catch {
 				setContributions(null);
 			}
@@ -112,7 +112,7 @@ export function useExtensions(): UseExtensionsResult {
 	// plugin, broadcasting 'plugins:changed' - re-read so the grid reflects the
 	// new enabled/grant state without a manual refresh.
 	useEffect(() => {
-		const unsubscribe = window.maestro.plugins.onChanged(() => {
+		const unsubscribe = window.cldex.plugins.onChanged(() => {
 			void reload();
 		});
 		return unsubscribe;
@@ -138,7 +138,7 @@ export function useExtensions(): UseExtensionsResult {
 				applyFlag(next);
 				return;
 			}
-			void window.maestro.plugins
+			void window.cldex.plugins
 				.setFirstPartyEnabled(flag, next)
 				.then((state) => {
 					applyFlag(state.enabled);
@@ -198,7 +198,7 @@ export function useExtensions(): UseExtensionsResult {
 		if (record.enabled || !isCodeTier) {
 			setBusyId(record.id);
 			try {
-				const snap = await window.maestro.plugins.setEnabled(record.id, !record.enabled);
+				const snap = await window.cldex.plugins.setEnabled(record.id, !record.enabled);
 				setPlugins(snap.plugins);
 			} catch (err) {
 				notifyToast({
@@ -212,7 +212,7 @@ export function useExtensions(): UseExtensionsResult {
 			return;
 		}
 		try {
-			await window.maestro.plugins.requestConsent(record.id);
+			await window.cldex.plugins.requestConsent(record.id);
 		} catch (err) {
 			notifyToast({
 				color: 'red',
@@ -223,11 +223,11 @@ export function useExtensions(): UseExtensionsResult {
 	}, []);
 
 	const installPlugin = useCallback(async () => {
-		const dir = await window.maestro.dialog.selectFolder();
+		const dir = await window.cldex.dialog.selectFolder();
 		if (!dir) return;
 		setLoading(true);
 		try {
-			const result = await window.maestro.plugins.install(dir);
+			const result = await window.cldex.plugins.install(dir);
 			if (result.success) {
 				notifyToast({
 					color: 'green',
@@ -253,7 +253,7 @@ export function useExtensions(): UseExtensionsResult {
 		async (record: PluginRecord) => {
 			setBusyId(record.id);
 			try {
-				const result = await window.maestro.plugins.uninstall(record.id);
+				const result = await window.cldex.plugins.uninstall(record.id);
 				if (result.success) {
 					notifyToast({ color: 'green', title: 'Extensions', message: `Uninstalled ${record.id}` });
 					await reload();
@@ -281,7 +281,7 @@ export function useExtensions(): UseExtensionsResult {
 		async (id: string) => {
 			setBusyId(id);
 			try {
-				await window.maestro.plugins.revokeGrants(id);
+				await window.cldex.plugins.revokeGrants(id);
 				notifyToast({ color: 'green', title: 'Extensions', message: 'Revoked all permissions' });
 				await reload();
 			} catch (err) {
@@ -298,7 +298,7 @@ export function useExtensions(): UseExtensionsResult {
 	);
 
 	const getGrants = useCallback(
-		(id: string): Promise<PluginGrantsSnapshot> => window.maestro.plugins.getGrants(id),
+		(id: string): Promise<PluginGrantsSnapshot> => window.cldex.plugins.getGrants(id),
 		[]
 	);
 

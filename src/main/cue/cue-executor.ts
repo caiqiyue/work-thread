@@ -50,12 +50,12 @@ export interface CueExecutionConfig {
 	customEffort?: string;
 	/** Codex Cyber access program (Daybreak); unset is Off. */
 	cyberAccessProgram?: string;
-	/** Legacy Adaptive Mode opt-in (maestro-p TUI). Off/absent means pure API. */
-	enableMaestroP?: boolean;
+	/** Legacy Adaptive Mode opt-in (cldex-p TUI). Off/absent means pure API. */
+	enableCldexP?: boolean;
 	/** Refinement of the opt-in. Absent defaults to `dynamic` (legacy behavior). */
-	maestroPMode?: 'interactive' | 'dynamic';
-	/** Per-session maestro-p script override. Empty falls back to the bundled script. */
-	maestroPPath?: string;
+	cldexPMode?: 'interactive' | 'dynamic';
+	/** Per-session cldex-p script override. Empty falls back to the bundled script. */
+	cldexPPath?: string;
 	onLog: (level: string, message: string) => void;
 	/** Optional SSH settings store for SSH remote execution */
 	sshStore?: SshRemoteSettingsStore;
@@ -153,7 +153,7 @@ function extractCleanStdout(rawStdout: string, toolType: string): string {
  * for plain-text agents, command runs with no parser, or output that never
  * carried a session id. This is what lets the Cue stats dashboard attribute
  * token usage - the on-disk session files are keyed by this id, not by the
- * Maestro agent id stored on the event row.
+ * Cldex agent id stored on the event row.
  */
 function extractProviderSessionId(rawStdout: string, toolType: string): string | null {
 	if (!rawStdout.trim()) return null;

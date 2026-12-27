@@ -6,9 +6,9 @@ import type { Theme } from '../../../renderer/types';
 import type { AutoRunStats } from '../../../renderer/types';
 
 import { mockTheme } from '../../helpers/mockTheme';
-// Mock the MaestroSilhouette component
-vi.mock('../../../renderer/components/MaestroSilhouette', () => ({
-	MaestroSilhouette: ({
+// Mock the CldexSilhouette component
+vi.mock('../../../renderer/components/CldexSilhouette', () => ({
+	CldexSilhouette: ({
 		variant,
 		size,
 		style,
@@ -17,8 +17,8 @@ vi.mock('../../../renderer/components/MaestroSilhouette', () => ({
 		size: number;
 		style?: React.CSSProperties;
 	}) => (
-		<div data-testid="maestro-silhouette" data-variant={variant} data-size={size} style={style}>
-			Maestro Silhouette
+		<div data-testid="cldex-silhouette" data-variant={variant} data-size={size} style={style}>
+			Cldex Silhouette
 		</div>
 	),
 }));
@@ -181,7 +181,7 @@ describe('AchievementCard', () => {
 		it('renders the achievement card container', () => {
 			render(<AchievementCard theme={mockTheme} autoRunStats={baseAutoRunStats} />);
 
-			expect(screen.getByText('Maestro Achievements')).toBeInTheDocument();
+			expect(screen.getByText('Cldex Achievements')).toBeInTheDocument();
 		});
 
 		it('renders with correct theme colors', () => {
@@ -208,10 +208,10 @@ describe('AchievementCard', () => {
 			expect(screen.getByTestId('share-icon')).toBeInTheDocument();
 		});
 
-		it('renders Maestro silhouette', () => {
+		it('renders Cldex silhouette', () => {
 			render(<AchievementCard theme={mockTheme} autoRunStats={baseAutoRunStats} />);
 
-			expect(screen.getByTestId('maestro-silhouette')).toBeInTheDocument();
+			expect(screen.getByTestId('cldex-silhouette')).toBeInTheDocument();
 		});
 	});
 
@@ -231,7 +231,7 @@ describe('AchievementCard', () => {
 		it('renders silhouette with low opacity when no badge', () => {
 			render(<AchievementCard theme={mockTheme} autoRunStats={baseAutoRunStats} />);
 
-			const silhouette = screen.getByTestId('maestro-silhouette');
+			const silhouette = screen.getByTestId('cldex-silhouette');
 			expect(silhouette).toHaveStyle({ opacity: '0.3' });
 		});
 
@@ -265,7 +265,7 @@ describe('AchievementCard', () => {
 		it('renders silhouette with full opacity when badge unlocked', () => {
 			render(<AchievementCard theme={mockTheme} autoRunStats={firstBadgeStats} />);
 
-			const silhouette = screen.getByTestId('maestro-silhouette');
+			const silhouette = screen.getByTestId('cldex-silhouette');
 			expect(silhouette).toHaveStyle({ opacity: '1' });
 		});
 
@@ -437,7 +437,7 @@ describe('AchievementCard', () => {
 			const linkButton = screen.getByRole('button', { name: /Gustavo Dudamel/i });
 			fireEvent.click(linkButton);
 
-			expect(window.maestro.shell.openExternal).toHaveBeenCalled();
+			expect(window.cldex.shell.openExternal).toHaveBeenCalled();
 		});
 
 		it('closes tooltip when clicking outside', async () => {
@@ -720,7 +720,7 @@ describe('AchievementCard', () => {
 			);
 
 			// Should still render normally
-			expect(screen.getByText('Maestro Achievements')).toBeInTheDocument();
+			expect(screen.getByText('Cldex Achievements')).toBeInTheDocument();
 		});
 
 		it('handles null globalStats', () => {
@@ -728,7 +728,7 @@ describe('AchievementCard', () => {
 				<AchievementCard theme={mockTheme} autoRunStats={firstBadgeStats} globalStats={null} />
 			);
 
-			expect(screen.getByText('Maestro Achievements')).toBeInTheDocument();
+			expect(screen.getByText('Cldex Achievements')).toBeInTheDocument();
 		});
 
 		it('handles undefined globalStats', () => {
@@ -736,7 +736,7 @@ describe('AchievementCard', () => {
 				<AchievementCard theme={mockTheme} autoRunStats={firstBadgeStats} globalStats={undefined} />
 			);
 
-			expect(screen.getByText('Maestro Achievements')).toBeInTheDocument();
+			expect(screen.getByText('Cldex Achievements')).toBeInTheDocument();
 		});
 	});
 
@@ -1080,7 +1080,7 @@ describe('AchievementCard', () => {
 			render(<AchievementCard theme={mockTheme} autoRunStats={undefinedHistoryStats} />);
 
 			// Should not crash and should render
-			expect(screen.getByText('Maestro Achievements')).toBeInTheDocument();
+			expect(screen.getByText('Cldex Achievements')).toBeInTheDocument();
 		});
 
 		it('handles light theme mode', () => {
@@ -1099,7 +1099,7 @@ describe('AchievementCard', () => {
 
 			render(<AchievementCard theme={lightTheme} autoRunStats={firstBadgeStats} />);
 
-			expect(screen.getByText('Maestro Achievements')).toBeInTheDocument();
+			expect(screen.getByText('Cldex Achievements')).toBeInTheDocument();
 		});
 
 		it('handles rapid badge selection changes', async () => {
@@ -1129,7 +1129,7 @@ describe('AchievementCard', () => {
 
 			render(<AchievementCard theme={specialTheme} autoRunStats={firstBadgeStats} />);
 
-			expect(screen.getByText('Maestro Achievements')).toBeInTheDocument();
+			expect(screen.getByText('Cldex Achievements')).toBeInTheDocument();
 		});
 	});
 

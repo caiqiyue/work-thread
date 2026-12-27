@@ -175,7 +175,7 @@ describe('safeStorageSet', () => {
 	});
 
 	it('swallows QuotaExceededError when the global resolves but setItem throws', () => {
-		// Pedram's merge-blocking case: Storage is reachable, then the write
+		// the default merge-blocking case: Storage is reachable, then the write
 		// refuses (full origin, Safari private mode). A persist useEffect that
 		// called setItem directly would hit the nearest error boundary.
 		installLocalStorageMock();

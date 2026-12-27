@@ -385,7 +385,7 @@ export async function readOpenCodeDenyRules(
 /**
  * Keep the user's own OpenCode deny rules in force on a LOCAL spawn (#2265).
  *
- * When `envVars.OPENCODE_CONFIG_CONTENT` is still Maestro's blanket
+ * When `envVars.OPENCODE_CONFIG_CONTENT` is still Cldex's blanket
  * auto-approve, it would override every deny rule in the user's opencode.json,
  * because OpenCode loads the inline config last and the last matching rule
  * wins. This returns a copy whose inline config ends with those deny rules.

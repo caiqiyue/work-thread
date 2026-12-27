@@ -1,6 +1,6 @@
 /**
  * Wire shape for the `star_tab` message - the CLI half of the tab's Star /
- * Unstar action (`maestro-cli tab star`).
+ * Unstar action (`cldex-cli tab star`).
  *
  * A round trip rather than a fire-and-forget send: only the renderer knows
  * whether the tab exists and has a provider session to star, so only it can

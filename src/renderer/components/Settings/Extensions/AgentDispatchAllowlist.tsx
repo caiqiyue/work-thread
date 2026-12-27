@@ -86,7 +86,7 @@ export function AgentDispatchAllowlist({
 		try {
 			// Send only live ids; the host also filters, but keep the payload honest.
 			const members = [...checked].filter((id) => sessionIds.has(id));
-			const snapshot = await window.maestro.plugins.setAgentAllowlist(pluginId, members);
+			const snapshot = await window.cldex.plugins.setAgentAllowlist(pluginId, members);
 			onSaved(snapshot);
 			notifyToast({ color: 'green', title: 'Plugins', message: 'Updated dispatch allow list' });
 		} catch (err) {

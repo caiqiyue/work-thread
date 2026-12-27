@@ -115,7 +115,7 @@ export function registerCommandCallbacks(
 			// proprietary code, or PII; the full prompt goes to debug, which is
 			// only enabled by users who have explicitly opted in.
 			logger.info(
-				`[Web → Renderer] Forwarding command | Maestro: ${sessionId} | Claude: ${agentSessionId} | Mode: ${inputMode || 'auto'} | Tab: ${tabId || 'active'} | Force: ${force ? 'yes' : 'no'} | Focus: ${background ? 'no' : 'yes'} | Images: ${images?.length ?? 0} | CommandLength: ${command.length}`,
+				`[Web → Renderer] Forwarding command | Cldex: ${sessionId} | Claude: ${agentSessionId} | Mode: ${inputMode || 'auto'} | Tab: ${tabId || 'active'} | Force: ${force ? 'yes' : 'no'} | Focus: ${background ? 'no' : 'yes'} | Images: ${images?.length ?? 0} | CommandLength: ${command.length}`,
 				'WebServer'
 			);
 			logger.debug(
@@ -156,7 +156,7 @@ export function registerCommandCallbacks(
 		}
 	);
 
-	// Cross-agent consult (`maestro-cli ask`). Forwarded to the renderer, which
+	// Cross-agent consult (`cldex-cli ask`). Forwarded to the renderer, which
 	// owns the consult path a typed `@mention` uses - the hidden tab on the
 	// target, the resumed provider session, the History attribution. The wait is
 	// the whole turn, so the timeout is the caller's, not the 3s delivery receipt
@@ -166,11 +166,11 @@ export function registerCommandCallbacks(
 		const targetWindow = resolveSessionWindow(params.targetSessionId);
 		if (!targetWindow) {
 			logger.warn('No owning window is available for consultAgent', 'WebServer');
-			return { success: false, error: 'No Maestro window is available' };
+			return { success: false, error: 'No Cldex window is available' };
 		}
 		if (!isWebContentsAvailable(targetWindow)) {
 			logger.warn('webContents is not available for consultAgent', 'WebServer');
-			return { success: false, error: 'No Maestro window is available' };
+			return { success: false, error: 'No Cldex window is available' };
 		}
 		logger.info(
 			`[Web \u2192 Renderer] Forwarding consult | Target: ${params.targetSessionId} | From: ${params.fromSessionId ?? 'unattributed'} | QuestionLength: ${params.question.length}`,

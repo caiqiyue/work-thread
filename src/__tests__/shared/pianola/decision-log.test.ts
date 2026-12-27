@@ -16,7 +16,7 @@ let dir: string;
 let file: string;
 
 beforeEach(() => {
-	dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-declog-'));
+	dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-declog-'));
 	file = path.join(dir, 'pianola-decisions.jsonl');
 });
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));

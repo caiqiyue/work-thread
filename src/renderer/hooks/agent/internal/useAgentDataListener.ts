@@ -1,5 +1,5 @@
 /**
- * useAgentDataListener - registers `window.maestro.process.onData`
+ * useAgentDataListener - registers `window.cldex.process.onData`
  *
  * High-frequency listener for process stdout. Behaviour:
  *  - Routes terminal output through `batchedUpdater.appendLog(_, null, false)`.
@@ -40,7 +40,7 @@ export function useAgentDataListener(deps: UseAgentDataListenerDeps): void {
 		const getSessions = () => useSessionStore.getState().sessions;
 		const getActiveSessionId = () => useSessionStore.getState().activeSessionId;
 
-		const unsubscribe = window.maestro.process.onData((sessionId: string, data: string) => {
+		const unsubscribe = window.cldex.process.onData((sessionId: string, data: string) => {
 			// Window scoping: ignore agents this window doesn't own (events are broadcast).
 			if (!ownedGate.current?.(sessionId)) return;
 			let actualSessionId: string;
@@ -138,7 +138,7 @@ export function useAgentDataListener(deps: UseAgentDataListenerDeps): void {
 						aiTabs: updatedAiTabs,
 					};
 				});
-				window.maestro.agentError.clearError(actualSessionId).catch((err) => {
+				window.cldex.agentError.clearError(actualSessionId).catch((err) => {
 					logger.error('Failed to clear agent error on successful data:', undefined, err);
 				});
 			}

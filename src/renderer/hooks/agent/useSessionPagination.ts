@@ -24,7 +24,7 @@ export interface UseSessionPaginationDeps {
 	/** Optional SSH remote ID for accessing sessions on a remote host */
 	sshRemoteId?: string;
 	/**
-	 * The Maestro agent doing the browsing. Its provider account decides which
+	 * The Cldex agent doing the browsing. Its provider account decides which
 	 * transcript pool is listed and totalled, since that is the only pool the
 	 * agent can resume from.
 	 */
@@ -139,7 +139,7 @@ export function useSessionPagination({
 
 				if (agentId === 'claude-code') {
 					// Claude Code uses its own origins store (claude:getSessionOrigins)
-					const origins = await window.maestro.claude.getSessionOrigins(projectPath);
+					const origins = await window.cldex.claude.getSessionOrigins(projectPath);
 					for (const [sessionId, originData] of Object.entries(origins)) {
 						if (typeof originData === 'object') {
 							if (originData?.starred) {
@@ -152,7 +152,7 @@ export function useSessionPagination({
 					}
 				} else {
 					// Other agents (Codex, OpenCode, etc.) use the generic origins store
-					const origins = await window.maestro.agentSessions.getOrigins(agentId, projectPath);
+					const origins = await window.cldex.agentSessions.getOrigins(agentId, projectPath);
 					for (const [sessionId, originData] of Object.entries(origins)) {
 						if (originData?.starred) {
 							starredFromOrigins.add(sessionId);
@@ -169,7 +169,7 @@ export function useSessionPagination({
 
 				// Use generic agentSessions API with agentId parameter for paginated loading
 				// Pass sshRemoteId for SSH remote session access
-				const result = await window.maestro.agentSessions.listPaginated(
+				const result = await window.cldex.agentSessions.listPaginated(
 					agentId,
 					projectPath,
 					{ limit: 100, ownerAgentId },
@@ -202,7 +202,7 @@ export function useSessionPagination({
 				// Start fetching aggregate stats for ALL sessions (runs in background with progressive updates)
 				// Note: Stats tracking is currently Claude-specific; other agents will need their own implementation
 				if (agentId === 'claude-code') {
-					window.maestro.claude.getProjectStats(projectPath, ownerAgentId);
+					window.cldex.claude.getProjectStats(projectPath, ownerAgentId);
 				}
 			} catch (error) {
 				logger.error('Failed to load sessions:', undefined, error);
@@ -225,7 +225,7 @@ export function useSessionPagination({
 		try {
 			// Use generic agentSessions API with agentId parameter
 			// Pass sshRemoteId for SSH remote session access
-			const result = await window.maestro.agentSessions.listPaginated(
+			const result = await window.cldex.agentSessions.listPaginated(
 				agentId,
 				projectPath,
 				{

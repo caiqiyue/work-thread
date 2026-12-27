@@ -8,12 +8,12 @@ vi.mock('../../../renderer/utils/clipboard', () => ({
 	safeClipboardWrite: (...args: unknown[]) => mockSafeClipboardWrite(...args),
 }));
 vi.mock('../../../renderer/utils/openUrl', () => ({
-	openInMaestroBrowser: vi.fn(),
+	openInCldexBrowser: vi.fn(),
 	openInSystemBrowser: vi.fn(),
 }));
 
 import { LinkContextMenu } from '../../../renderer/components/LinkContextMenu';
-import { openInMaestroBrowser, openInSystemBrowser } from '../../../renderer/utils/openUrl';
+import { openInCldexBrowser, openInSystemBrowser } from '../../../renderer/utils/openUrl';
 import type { Theme } from '../../../renderer/types';
 
 const theme = {
@@ -34,7 +34,7 @@ beforeEach(() => {
 
 describe('LinkContextMenu', () => {
 	it('copies a routing-hinted link without its hint', () => {
-		const { getByText } = renderMenu('maestro+http://localhost:5173/x');
+		const { getByText } = renderMenu('cldex+http://localhost:5173/x');
 		fireEvent.click(getByText('Copy Link'));
 		expect(mockSafeClipboardWrite).toHaveBeenCalledWith('http://localhost:5173/x');
 	});
@@ -47,12 +47,12 @@ describe('LinkContextMenu', () => {
 
 	it('treats a hinted link as openable from either menu item', () => {
 		const { getByText } = renderMenu('system+https://example.com');
-		fireEvent.click(getByText('Open in Maestro Browser'));
-		expect(openInMaestroBrowser).toHaveBeenCalledWith('system+https://example.com');
+		fireEvent.click(getByText('Open in Cldex Browser'));
+		expect(openInCldexBrowser).toHaveBeenCalledWith('system+https://example.com');
 	});
 
 	it('does not open a hint in front of a non-http scheme', () => {
-		const { getByText } = renderMenu('maestro+file:///tmp/x');
+		const { getByText } = renderMenu('cldex+file:///tmp/x');
 		fireEvent.click(getByText('Open in System Browser'));
 		expect(openInSystemBrowser).not.toHaveBeenCalled();
 	});

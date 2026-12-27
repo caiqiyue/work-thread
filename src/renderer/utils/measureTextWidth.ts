@@ -2,7 +2,7 @@
  * Measure how wide a string renders in a given font.
  *
  * For layout thresholds that were calibrated as pixel literals against a
- * specific font and now have to survive a different one. Maestro's interface
+ * specific font and now have to survive a different one. Cldex's interface
  * font is a user setting, so any constant of the form "at 256px the OFFLINE
  * label fits" is only true for the face it was measured against - a
  * proportional face at a larger root needs more room for the same string, and
@@ -16,7 +16,7 @@
 
 /**
  * Results are cached by font + spacing + text. The call sites here measure a
- * handful of fixed strings ("MAESTRO", "OFFLINE") whenever the font settings
+ * handful of fixed strings ("CLDEX", "OFFLINE") whenever the font settings
  * change, so the cache is small and effectively permanent - but it is bounded
  * anyway, since a caller could reasonably start measuring filenames.
  */
@@ -44,7 +44,7 @@ function getContext(): CanvasRenderingContext2D | null {
  *
  * @param font CSS shorthand, e.g. `bold 18px Inter, sans-serif`.
  * @param letterSpacingPx Added per character, since `measureText` ignores
- *   letter-spacing on every engine Maestro ships to. The trailing character's
+ *   letter-spacing on every engine Cldex ships to. The trailing character's
  *   spacing is included, matching how the browser lays out a run.
  * @returns 0 when no canvas is available, which makes callers fall back to
  *   their uncorrected constants rather than collapsing a layout to zero.

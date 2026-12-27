@@ -201,9 +201,9 @@ vi.mock('lucide-react', () => ({
 
 // Helper to create mock theme
 
-// Setup window.maestro mock
-const setupMaestroMock = () => {
-	const mockMaestro = {
+// Setup window.cldex mock
+const setupCldexMock = () => {
+	const mockCldex = {
 		fs: {
 			readFile: vi.fn().mockResolvedValue('data:image/png;base64,abc123'),
 			readDir: vi.fn().mockResolvedValue([]),
@@ -220,8 +220,8 @@ const setupMaestroMock = () => {
 		},
 	};
 
-	(window as any).maestro = mockMaestro;
-	return mockMaestro;
+	(window as any).cldex = mockCldex;
+	return mockCldex;
 };
 
 /**
@@ -351,10 +351,10 @@ const createAutoRunDefaultProps = (
 });
 
 describe('AutoRun Many Documents Performance', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 

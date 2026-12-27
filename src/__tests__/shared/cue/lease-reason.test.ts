@@ -19,12 +19,12 @@ describe('lease-reason', () => {
 	describe('isCueDbFromNewerBuildError', () => {
 		it('matches the receipt reader floor a Release Candidate installs', () => {
 			expect(
-				isCueDbFromNewerBuildError(new Error('no such function: maestro_cue_receipt_reader'))
+				isCueDbFromNewerBuildError(new Error('no such function: cldex_cue_receipt_reader'))
 			).toBe(true);
 		});
 
-		it('matches any future maestro_cue_ fence function', () => {
-			expect(isCueDbFromNewerBuildError('no such function: maestro_cue_something_new')).toBe(true);
+		it('matches any future cldex_cue_ fence function', () => {
+			expect(isCueDbFromNewerBuildError('no such function: cldex_cue_something_new')).toBe(true);
 		});
 
 		it('does not match unrelated SQLite errors', () => {
@@ -36,11 +36,11 @@ describe('lease-reason', () => {
 	describe('formatCueStartFailureReason', () => {
 		it('tells the user a newer build upgraded the database and what to do', () => {
 			const reason = formatCueStartFailureReason(
-				new Error('no such function: maestro_cue_receipt_reader')
+				new Error('no such function: cldex_cue_receipt_reader')
 			);
 			expect(isCueStartFailureReason(reason)).toBe(true);
 			expect(isUnreadableLeaseReason(reason)).toBe(false);
-			expect(reason).toContain('upgraded by a newer Maestro build');
+			expect(reason).toContain('upgraded by a newer Cldex build');
 			expect(reason).toContain('move cue.db');
 			// Callers append their own punctuation.
 			expect(reason.endsWith('.')).toBe(false);

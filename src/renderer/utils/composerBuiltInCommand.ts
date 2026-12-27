@@ -1,7 +1,7 @@
 /**
- * composerBuiltInCommand - the slash commands Maestro answers itself.
+ * composerBuiltInCommand - the slash commands Cldex answers itself.
  *
- * `/history`, `/wizard`, `/skills` and `/btw` run a Maestro action; none of them
+ * `/history`, `/wizard`, `/skills` and `/btw` run a Cldex action; none of them
  * is a message for the agent. The composer branches on this to run them, and
  * the Draft Messages service reads it to leave such a draft alone, since
  * queueing one would send the literal `/history` to the agent as a prompt.

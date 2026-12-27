@@ -1,4 +1,4 @@
-// Shared type definitions for Maestro CLI and Electron app
+// Shared type definitions for Cldex CLI and Electron app
 // These types are used by both the CLI tool and the renderer process
 
 // Re-export agent ID constants and types from the single source of truth
@@ -37,7 +37,7 @@ export type ThinkingMode = 'off' | 'on' | 'sticky';
 
 /**
  * Cycle order for the thinking chip, shared by the composer's toggle and
- * `maestro-cli tab thinking <tab-id> cycle`. One list so a click and a CLI
+ * `cldex-cli tab thinking <tab-id> cycle`. One list so a click and a CLI
  * cycle can never disagree about what comes next.
  */
 export const THINKING_MODES: readonly ThinkingMode[] = ['off', 'on', 'sticky'];
@@ -154,7 +154,7 @@ export interface AgentCapabilities {
 	supportsAppendSystemPrompt: boolean;
 
 	/**
-	 * Agent maintains a persistent memory store on disk that Maestro can browse
+	 * Agent maintains a persistent memory store on disk that Cldex can browse
 	 * and edit in the Memory Viewer. Claude Code keeps one per project
 	 * (`~/.claude/projects/<path>/memory/`), Codex one per account
 	 * (`$CODEX_HOME/memories/`). Layouts live in `src/main/memory-manager.ts`.
@@ -163,7 +163,7 @@ export interface AgentCapabilities {
 
 	/**
 	 * Agent's CLI can grant access to directories outside the working directory
-	 * (e.g. `--add-dir`), so Maestro's Additional Directories are enforced by the
+	 * (e.g. `--add-dir`), so Cldex's Additional Directories are enforced by the
 	 * provider rather than by instructions alone.
 	 *
 	 * When true, the definition MUST also supply `additionalDirArgs` - the
@@ -180,7 +180,7 @@ export interface AgentCapabilities {
 	 *
 	 * - `'transcript'`: its on-disk transcript times each call (Claude Code,
 	 *   Codex). The live stream is used only when the agent runs on an SSH host,
-	 *   whose transcript Maestro cannot read, and only if its parser implements
+	 *   whose transcript Cldex cannot read, and only if its parser implements
 	 *   `extractCallTiming`.
 	 * - `'stream'`: its live JSON stream marks each call; the parser implements
 	 *   `AgentOutputParser.extractCallTiming` and the main process times calls
@@ -315,12 +315,12 @@ export interface SessionInfo {
 	customPath?: string;
 	/** Per-session context window size in tokens. */
 	customContextWindow?: number;
-	/** Claude token-source opt-in: drives the maestro-p TUI (Max quota) when on. */
-	enableMaestroP?: boolean;
-	/** Refines {@link enableMaestroP}: 'interactive' = always TUI, 'dynamic' = TUI then API fallback. */
-	maestroPMode?: 'interactive' | 'dynamic';
-	/** Per-session override of the maestro-p binary path. */
-	maestroPPath?: string;
+	/** Claude token-source opt-in: drives the cldex-p TUI (Max quota) when on. */
+	enableCldexP?: boolean;
+	/** Refines {@link enableCldexP}: 'interactive' = always TUI, 'dynamic' = TUI then API fallback. */
+	cldexPMode?: 'interactive' | 'dynamic';
+	/** Per-session override of the cldex-p binary path. */
+	cldexPPath?: string;
 	/**
 	 * Agent Resilience: auto-resend the failed prompt on transient upstream
 	 * availability errors (Overloaded / 529 / 5xx / throttling) using exponential
@@ -491,7 +491,7 @@ export interface HistoryEntry {
 	tabId?: string;
 	/**
 	 * Claude-only, per-turn: which interface spent the quota for this turn.
-	 * `interactive` = maestro-p TUI (Max plan), `api` = `claude --print` (per-token).
+	 * `interactive` = cldex-p TUI (Max plan), `api` = `claude --print` (per-token).
 	 * Captured per entry because a Dynamic-mode agent flips between the two across turns.
 	 */
 	tokenSource?: 'interactive' | 'api';
@@ -581,10 +581,10 @@ export interface Playbook {
 }
 
 /**
- * Playbook status file contract (`.maestro/STATUS.json`).
+ * Playbook status file contract (`.cldex/STATUS.json`).
  *
  * A running playbook / Auto Run can write this file to surface rich execution
- * context to the Maestro UI. The main process watches for the file and pushes
+ * context to the Cldex UI. The main process watches for the file and pushes
  * its contents to the renderer, which displays them in the Auto Run progress
  * panel. Every field is optional so partial writes still render usefully.
  *
@@ -620,7 +620,7 @@ export interface BatchDocumentEntry {
 /**
  * An extra directory an agent may touch beyond its working directory.
  *
- * Enforcement is prompt-level: the grants are rendered into the Maestro system
+ * Enforcement is prompt-level: the grants are rendered into the Cldex system
  * prompt as {{ADDITIONAL_DIRECTORIES}} and the agent is instructed to honor
  * them. Nothing sandboxes the agent process, so a grant is a statement of
  * intent, not a hard boundary.
@@ -657,7 +657,7 @@ export interface WorktreeConfig {
 export interface SessionWorktreeConfig {
 	/** Directory where worktrees are created. */
 	basePath: string;
-	/** Whether to watch it for worktrees created outside Maestro (chokidar). */
+	/** Whether to watch it for worktrees created outside Cldex (chokidar). */
 	watchEnabled: boolean;
 	/**
 	 * Shell command run inside each newly created worktree (copy .env files,
@@ -822,7 +822,7 @@ export interface AgentError {
 	limitPausedAt?: number;
 
 	/**
-	 * Set when Maestro itself ended the turn because something outside the
+	 * Set when Cldex itself ended the turn because something outside the
 	 * provider cut it off. `'system-sleep'`: the turn's connection died while
 	 * the machine slept and it never resumed (see
 	 * `src/main/process-manager/wake-stall-guard.ts`). The work the turn already
@@ -960,14 +960,14 @@ export interface SshRemoteConfig {
 	remoteEnvDisabled?: Record<string, string>;
 
 	/**
-	 * Extra `ssh -o KEY=VALUE` options for this remote, merged over Maestro's
+	 * Extra `ssh -o KEY=VALUE` options for this remote, merged over Cldex's
 	 * defaults by `resolveSshOptions()` in `src/shared/sshOptions.ts`.
 	 *
 	 * This is how an exotic transport is expressed without a field per
 	 * transport: a `ProxyCommand` through tailcat / cloudflared / Teleport, a
 	 * `ProxyJump` bastion, or simply a `ConnectTimeout` longer than the default
 	 * 10s that a tunnel needs to finish its handshake. It is also the only way
-	 * to change one of Maestro's defaults, since a command-line `-o` outranks
+	 * to change one of Cldex's defaults, since a command-line `-o` outranks
 	 * anything in `~/.ssh/config`.
 	 *
 	 * `RequestTTY` is reserved: it is derived per command from whether the
@@ -1056,15 +1056,15 @@ export interface AgentSshRemoteConfig {
 	/** Override working directory for this agent */
 	workingDirOverride?: string;
 
-	/** Sync history entries to .maestro/history/ on the remote host (opt-in, default: false) */
+	/** Sync history entries to .cldex/history/ on the remote host (opt-in, default: false) */
 	syncHistory?: boolean;
 
 	/**
 	 * Mirror every new history entry for this agent to
-	 * <projectRoot>/.maestro/history/history-<hostname>.jsonl on *this* machine's
+	 * <projectRoot>/.cldex/history/history-<hostname>.jsonl on *this* machine's
 	 * local filesystem. Meant for agents that run here locally but are controlled
-	 * by another Maestro instance over SSH - the controller reads the project's
-	 * `.maestro/history/` dir and sees entries generated on this side.
+	 * by another Cldex instance over SSH - the controller reads the project's
+	 * `.cldex/history/` dir and sees entries generated on this side.
 	 * Independent of `enabled` / `syncHistory`.
 	 */
 	shareHistoryToProjectDir?: boolean;
@@ -1075,13 +1075,13 @@ export interface AgentSshRemoteConfig {
 // ============================================================================
 
 /**
- * Parsed deep link from a maestro:// URL.
+ * Parsed deep link from a cldex:// URL.
  * Used by both main process (URL parsing) and renderer (navigation dispatch).
  */
 export interface ParsedDeepLink {
 	/** The type of navigation action */
 	action: 'focus' | 'session' | 'group' | 'file' | 'run';
-	/** Maestro session ID (for action: 'session' and 'file') */
+	/** Cldex session ID (for action: 'session' and 'file') */
 	sessionId?: string;
 	/** Tab ID within the session (for action: 'session') */
 	tabId?: string;

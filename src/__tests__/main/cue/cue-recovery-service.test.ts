@@ -229,7 +229,7 @@ describe('cue-recovery-service', () => {
 
 		it('explains a database fenced by a newer build, without reporting it to Sentry', () => {
 			// What 1.0.5 hit after a 1.1.x-RC installed the receipt reader floor.
-			const fenced = Object.assign(new Error('no such function: maestro_cue_receipt_reader'), {
+			const fenced = Object.assign(new Error('no such function: cldex_cue_receipt_reader'), {
 				code: 'SQLITE_ERROR',
 			});
 			mockInitCueDb.mockImplementation(() => {
@@ -248,7 +248,7 @@ describe('cue-recovery-service', () => {
 			if (!result.ok) expect(result.error).toBe(fenced);
 			expect(onLog).toHaveBeenCalledWith(
 				'warn',
-				expect.stringContaining('upgraded by a newer Maestro build')
+				expect.stringContaining('upgraded by a newer Cldex build')
 			);
 			expect(mockCaptureException).not.toHaveBeenCalled();
 			// Not corruption: the newer build's data must never be moved aside.

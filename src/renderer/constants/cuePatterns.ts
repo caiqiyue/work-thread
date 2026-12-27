@@ -12,7 +12,7 @@ export const CUE_PATTERNS: CuePattern[] = [
 		name: 'Startup',
 		description: 'Run once when the application starts',
 		explanation:
-			'Fires a single time when the Maestro application launches. Perfect for workspace setup, dependency installation, or health checks. Does not re-fire on YAML hot-reload or when toggling Cue on/off.',
+			'Fires a single time when the Cldex application launches. Perfect for workspace setup, dependency installation, or health checks. Does not re-fire on YAML hot-reload or when toggling Cue on/off.',
 		yaml: `subscriptions:
   - name: "Initialize Workspace"
     event: app.startup
@@ -125,14 +125,14 @@ subscriptions:
     prompt_file: prompts/step-1.md
     enabled: true
 
-# Session B config (separate .maestro/cue.yaml):
+# Session B config (separate .cldex/cue.yaml):
 # subscriptions:
 #   - name: "Step 2"
 #     event: agent.completed
 #     source_session: "session-a"
 #     prompt_file: prompts/step-2.md
 
-# Session C config (separate .maestro/cue.yaml):
+# Session C config (separate .cldex/cue.yaml):
 # subscriptions:
 #   - name: "Step 3"
 #     event: agent.completed
@@ -246,9 +246,9 @@ subscriptions:
 	{
 		id: 'cli-trigger',
 		name: 'CLI Trigger',
-		description: 'On-demand trigger via maestro-cli',
+		description: 'On-demand trigger via cldex-cli',
 		explanation:
-			'Fires only when explicitly triggered from the command line with `maestro-cli cue trigger <name>`. Supports an optional `--prompt` flag to override or supply the prompt at invocation time. Ideal for deployment scripts, CI/CD integration, or ad-hoc automation.',
+			'Fires only when explicitly triggered from the command line with `cldex-cli cue trigger <name>`. Supports an optional `--prompt` flag to override or supply the prompt at invocation time. Ideal for deployment scripts, CI/CD integration, or ad-hoc automation.',
 		yaml: `subscriptions:
   - name: "deploy"
     event: cli.trigger
@@ -256,8 +256,8 @@ subscriptions:
     enabled: true
 
 # Usage:
-#   maestro-cli cue trigger deploy
-#   maestro-cli cue trigger deploy --prompt "Deploy to staging only"
+#   cldex-cli cue trigger deploy
+#   cldex-cli cue trigger deploy --prompt "Deploy to staging only"
 #
 # Template variables available in your prompt:
 #   {{CUE_CLI_PROMPT}} - The prompt text passed via --prompt flag (empty if not provided)
@@ -294,7 +294,7 @@ subscriptions:
 		name: 'Webhook',
 		description: 'Trigger from any external service over HTTP',
 		explanation:
-			'Maestro runs a local HTTP listener (default port 17997, loopback only) that turns an inbound POST into a Cue run. Any service that can send a webhook works: GitHub, GitLab, Slack, CI systems, your own scripts. Every subscription needs a secret - set `secret_env` to keep the value out of the committed cue.yaml. Use `signature_header` for senders that sign the body (GitHub, GitLab) instead of presenting the secret directly. Filters read the payload, so one endpoint can drive different pipelines per event type. To take deliveries from the internet, point a tunnel (ngrok, cloudflared) or a reverse proxy at the loopback port rather than binding it publicly.',
+			'Cldex runs a local HTTP listener (default port 17997, loopback only) that turns an inbound POST into a Cue run. Any service that can send a webhook works: GitHub, GitLab, Slack, CI systems, your own scripts. Every subscription needs a secret - set `secret_env` to keep the value out of the committed cue.yaml. Use `signature_header` for senders that sign the body (GitHub, GitLab) instead of presenting the secret directly. Filters read the payload, so one endpoint can drive different pipelines per event type. To take deliveries from the internet, point a tunnel (ngrok, cloudflared) or a reverse proxy at the loopback port rather than binding it publicly.',
 		yaml: `subscriptions:
   - name: "pr-opened"
     event: webhook.received
@@ -315,9 +315,9 @@ subscriptions:
 #   POST http://127.0.0.1:17997/cue/gh-pr
 #
 # Without signature_header, the sender presents the secret instead:
-#   X-Maestro-Cue-Secret: <secret>   (or  Authorization: Bearer <secret>)
+#   X-Cldex-Cue-Secret: <secret>   (or  Authorization: Bearer <secret>)
 #
-# Override the listener with MAESTRO_CUE_WEBHOOK_PORT / MAESTRO_CUE_WEBHOOK_HOST.
+# Override the listener with CLDEX_CUE_WEBHOOK_PORT / CLDEX_CUE_WEBHOOK_HOST.
 #
 # Template variables available in your prompt:
 #   {{CUE_WEBHOOK_BODY}}        - Payload, pretty-printed JSON (raw text if not JSON)

@@ -18,7 +18,7 @@ vi.mock('../../../main/utils/logger', () => ({
 	logger: { warn: vi.fn(), info: vi.fn(), debug: vi.fn(), error: vi.fn() },
 }));
 vi.mock('../../../main/deep-links', () => ({
-	parseDeepLink: (url: string) => (url.startsWith('maestro://') ? { action: 'focus' } : null),
+	parseDeepLink: (url: string) => (url.startsWith('cldex://') ? { action: 'focus' } : null),
 	dispatchDeepLink,
 }));
 
@@ -38,14 +38,14 @@ describe('blocksMainWindowSubframeNavigation', () => {
 	it('continues blocking external and malformed subframe targets', () => {
 		expect(blocksMainWindowSubframeNavigation(false, 'https://evil.example/leak')).toBe(true);
 		expect(
-			blocksMainWindowSubframeNavigation(false, 'maestro-concerto://not-render/?id=checkout')
+			blocksMainWindowSubframeNavigation(false, 'cldex-concerto://not-render/?id=checkout')
 		).toBe(true);
 	});
 });
 
 describe('subframeLinkRoute', () => {
-	it('routes maestro: in-app and obsidian:/mailto: to the OS', () => {
-		expect(subframeLinkRoute('maestro://session/abc')).toBe('deep-link');
+	it('routes cldex: in-app and obsidian:/mailto: to the OS', () => {
+		expect(subframeLinkRoute('cldex://session/abc')).toBe('deep-link');
 		expect(subframeLinkRoute('obsidian://open?vault=V&file=F')).toBe('external');
 		expect(subframeLinkRoute('mailto:someone@example.com')).toBe('external');
 	});
@@ -57,7 +57,7 @@ describe('subframeLinkRoute', () => {
 			'javascript:alert(1)',
 			'data:text/html,x',
 			'file:///etc/passwd',
-			'maestro-concerto://render/?id=x',
+			'cldex-concerto://render/?id=x',
 			'vscode://extension/install',
 			'not a url',
 			undefined,
@@ -132,8 +132,8 @@ describe('attachMainWindowNavigationGuards subframe links', () => {
 		expect(openExternal).toHaveBeenCalledWith(url);
 	});
 
-	it('routes a maestro: link to the in-app deep-link handler, not the OS', () => {
-		expect(navigate('maestro://focus')).toHaveBeenCalled();
+	it('routes a cldex: link to the in-app deep-link handler, not the OS', () => {
+		expect(navigate('cldex://focus')).toHaveBeenCalled();
 		expect(dispatchDeepLink).toHaveBeenCalledWith({ action: 'focus' }, expect.any(Function));
 		expect(openExternal).not.toHaveBeenCalled();
 	});
@@ -189,7 +189,7 @@ describe('attachMainWindowNavigationGuards subframe links', () => {
 		const cb = vi.fn();
 		permission(appContents, 'openExternal', cb, {
 			isMainFrame: false,
-			externalURL: 'maestro://focus',
+			externalURL: 'cldex://focus',
 		});
 		expect(cb).toHaveBeenCalledWith(false);
 		expect(dispatchDeepLink).toHaveBeenCalledTimes(1);

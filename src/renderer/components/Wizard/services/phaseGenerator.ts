@@ -24,7 +24,7 @@ let phaseGeneratorPromptsLoaded = false;
 export async function loadPhaseGeneratorPrompts(force = false): Promise<void> {
 	if (phaseGeneratorPromptsLoaded && !force) return;
 
-	const result = await window.maestro.prompts.get('wizard-document-generation');
+	const result = await window.cldex.prompts.get('wizard-document-generation');
 	if (!result.success) {
 		throw new Error(`Failed to load wizard-document-generation prompt: ${result.error}`);
 	}
@@ -64,7 +64,7 @@ export interface GenerationConfig {
 		remoteId: string | null;
 		workingDirOverride?: string;
 	};
-	/** The Claude token source picked for the new agent, so a TUI pick plans through maestro-p */
+	/** The Claude token source picked for the new agent, so a TUI pick plans through cldex-p */
 	claudeTokenSource?: ClaudeTokenSourceFields;
 	/** Extra folders granted on the Directory screen ("Add Different Folder") */
 	additionalDirectories?: AdditionalDirectory[];
@@ -178,7 +178,7 @@ interface ParsedDocument {
 	phase: number;
 }
 
-import { PLAYBOOKS_DIR } from '../../../../shared/maestro-paths';
+import { PLAYBOOKS_DIR } from '../../../../shared/cldex-paths';
 import { logger } from '../../../utils/logger';
 import { createPlaybookDocumentEmitter } from '../../../services/inlineWizardDocumentGeneration';
 import {
@@ -645,7 +645,7 @@ class PhaseGenerator {
 			wizardDebugLogger.log('info', 'Fetching agent configuration', {
 				agentType: config.agentType,
 			});
-			const agent = await window.maestro.agents.get(config.agentType);
+			const agent = await window.cldex.agents.get(config.agentType);
 
 			// For SSH remote sessions, skip the availability check since we're executing remotely
 			// The agent detector checks for binaries locally, but we need to execute on the remote host
@@ -947,7 +947,7 @@ class PhaseGenerator {
 					if (fileWatcherCleanup) {
 						fileWatcherCleanup();
 					}
-					window.maestro.process
+					window.cldex.process
 						.kill(sessionId)
 						.catch((err) =>
 							logger.warn('[PhaseGenerator] Failed to kill session:', undefined, err)
@@ -961,7 +961,7 @@ class PhaseGenerator {
 			};
 
 			// Set up data listener
-			this.dataListenerCleanup = window.maestro.process.onData((sid: string, data: string) => {
+			this.dataListenerCleanup = window.cldex.process.onData((sid: string, data: string) => {
 				if (sid === sessionId) {
 					this.outputBuffer += data;
 					dataChunks++;
@@ -992,14 +992,14 @@ class PhaseGenerator {
 			});
 
 			// Set up stderr listener (kept out of outputBuffer so it never reaches the parser)
-			this.stderrListenerCleanup = window.maestro.process.onStderr((sid: string, data: string) => {
+			this.stderrListenerCleanup = window.cldex.process.onStderr((sid: string, data: string) => {
 				if (sid === sessionId) {
 					this.stderrBuffer += data;
 				}
 			});
 
 			// Set up exit listener
-			this.exitListenerCleanup = window.maestro.process.onExit((sid: string, code: number) => {
+			this.exitListenerCleanup = window.cldex.process.onExit((sid: string, code: number) => {
 				if (sid === sessionId) {
 					clearTimeout(timeoutId);
 					this.cleanup();
@@ -1103,7 +1103,7 @@ class PhaseGenerator {
 			});
 
 			// Start watching the folder for file changes
-			window.maestro.autorun
+			window.cldex.autorun
 				.watchFolder(autoRunPath, sshRemoteId)
 				.then((result) => {
 					if (result.success) {
@@ -1112,7 +1112,7 @@ class PhaseGenerator {
 						this.currentWatchPath = autoRunPath;
 
 						// Set up file change listener
-						fileWatcherCleanup = window.maestro.autorun.onFileChanged((data) => {
+						fileWatcherCleanup = window.cldex.autorun.onFileChanged((data) => {
 							if (data.folderPath === autoRunPath) {
 								logger.info('[PhaseGenerator] File system activity:', undefined, [
 									data.filename,
@@ -1202,7 +1202,7 @@ class PhaseGenerator {
 				hasRemoteSsh: !!config.sshRemoteConfig?.enabled,
 				remoteId: config.sshRemoteConfig?.remoteId || null,
 			});
-			window.maestro.process
+			window.cldex.process
 				.spawn({
 					sessionId,
 					toolType: config.agentType,
@@ -1260,7 +1260,7 @@ class PhaseGenerator {
 
 		try {
 			// List files in the Auto Run folder
-			const listResult = await window.maestro.autorun.listDocs(autoRunPath, sshRemoteId);
+			const listResult = await window.cldex.autorun.listDocs(autoRunPath, sshRemoteId);
 			if (!listResult.success || !listResult.files) {
 				return [];
 			}
@@ -1271,7 +1271,7 @@ class PhaseGenerator {
 			for (const fileBaseName of listResult.files) {
 				const filename = fileBaseName.endsWith('.md') ? fileBaseName : `${fileBaseName}.md`;
 
-				const readResult = await window.maestro.autorun.readDoc(
+				const readResult = await window.cldex.autorun.readDoc(
 					autoRunPath,
 					fileBaseName,
 					sshRemoteId
@@ -1322,7 +1322,7 @@ class PhaseGenerator {
 		}
 		// Stop watching the Auto Run folder
 		if (this.currentWatchPath) {
-			window.maestro.autorun
+			window.cldex.autorun
 				.unwatchFolder(this.currentWatchPath)
 				.catch((err) => logger.warn('[PhaseGenerator] Failed to unwatch folder:', undefined, err));
 			this.currentWatchPath = undefined;
@@ -1360,7 +1360,7 @@ class PhaseGenerator {
 				logger.info('[PhaseGenerator] Saving document:', undefined, filename);
 
 				// Write the document (autorun:writeDoc creates the folder if needed)
-				const result = await window.maestro.autorun.writeDoc(
+				const result = await window.cldex.autorun.writeDoc(
 					autoRunPath,
 					filename,
 					doc.content,

@@ -5,7 +5,7 @@
  * a model (the composer pill, the Model & Effort console, the queued-message
  * editor) holds its OWN copy of the list, fetched once when it mounted. A
  * forced refresh from one place (Settings -> Agents, the dropdown's refresh
- * button, `maestro-cli models --refresh`) updated the main cache and nothing
+ * button, `cldex-cli models --refresh`) updated the main cache and nothing
  * else, so a model just pulled into Ollama stayed missing from a picker that
  * was already on screen - including the one on a brand-new tab, because the
  * composer does not remount per tab.

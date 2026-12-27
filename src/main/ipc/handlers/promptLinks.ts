@@ -5,7 +5,7 @@
  * `promptLinks:*` channel (`BRIDGE_DENIED_CHANNELS`). A browser on the LAN or
  * the tunnel can already send a prompt while it is connected; minting a link
  * would let it keep that power after it disconnects, or after its Web Login
- * account is disabled. `maestro-cli prompt-link` reaches the same service
+ * account is disabled. `cldex-cli prompt-link` reaches the same service
  * through the CLI-only `prompt_link_command` WebSocket message.
  *
  * Every verb is a thin pass-through to the service in `src/main/prompt-links/`,
@@ -58,7 +58,7 @@ export function registerPromptLinkHandlers(): void {
 		})
 	);
 
-	// The renderer has restored its agents: a link clicked while Maestro was
+	// The renderer has restored its agents: a link clicked while Cldex was
 	// closed may now open its tab.
 	ipcMain.handle(
 		'promptLinks:rendererReady',

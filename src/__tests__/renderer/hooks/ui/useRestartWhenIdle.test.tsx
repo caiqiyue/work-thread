@@ -28,7 +28,7 @@ function setSessions(sessions: Session[]): void {
 describe('useRestartWhenIdle', () => {
 	beforeEach(() => {
 		install.mockClear();
-		(globalThis as unknown as { window: Record<string, unknown> }).window.maestro = {
+		(globalThis as unknown as { window: Record<string, unknown> }).window.cldex = {
 			updates: { install },
 		};
 		useBatchStore.setState({ batchRunStates: {} });

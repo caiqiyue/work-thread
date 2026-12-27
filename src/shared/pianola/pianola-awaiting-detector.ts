@@ -7,7 +7,7 @@
  * questions), plus the extracted options.
  *
  * Why a detector module rather than the parser hot path: the watcher consumes
- * `maestro-cli session show --json` (the SessionHistoryMessage shape, which has
+ * `cldex-cli session show --json` (the SessionHistoryMessage shape, which has
  * no awaiting-input field), so deriving the signal here keeps Pianola cohesive,
  * avoids touching the parser/IPC/WebSocket contracts, and stays pure and
  * testable. The classifier treats a returned signal as authoritative; weaker

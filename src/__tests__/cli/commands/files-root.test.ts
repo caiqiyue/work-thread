@@ -1,14 +1,14 @@
 /**
  * @file files-root.test.ts
- * @description Tests for `maestro-cli files-root`: read which directory an
+ * @description Tests for `cldex-cli files-root`: read which directory an
  * agent's Files panel shows, point it at an Additional Directory, or send it
  * back to the working directory.
  */
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 	resolveTargetSessionId: vi.fn((id?: string) => id ?? 'active-agent'),
 }));
 vi.mock('../../../cli/services/storage', () => ({
@@ -22,7 +22,7 @@ vi.mock('../../../cli/output/formatter', () => ({
 }));
 
 import { filesRoot } from '../../../cli/commands/files-root';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { getSessionById } from '../../../cli/services/storage';
 
 const agent = {
@@ -39,7 +39,7 @@ const agent = {
 
 function mockClient(result: Record<string, unknown>) {
 	let captured: Record<string, unknown> | undefined;
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>) => {
 				captured = payload;
@@ -68,7 +68,7 @@ describe('files-root command', () => {
 		vi.mocked(getSessionById).mockReturnValue({ ...agent, fileTreeRoot: '/work/shared' } as never);
 		await filesRoot(undefined, { agent: 'agent-1', json: true });
 
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 		const out = JSON.parse(logSpy.mock.calls[0][0] as string);
 		expect(out).toMatchObject({
 			success: true,
@@ -117,7 +117,7 @@ describe('files-root command', () => {
 		mockClient({ success: true });
 		await expect(filesRoot('/work/parked', { agent: 'agent-1' })).rejects.toThrow('__exit__');
 
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 		expect(errorSpy.mock.calls[0][0]).toContain("not one of this agent's Additional Directories");
 	});
 

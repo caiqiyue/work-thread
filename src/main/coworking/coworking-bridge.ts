@@ -4,7 +4,7 @@
  *
  * Transport: Unix domain socket (Linux/macOS) or named pipe (Windows). Path
  * comes from `getBridgeSocketPath()` and is stable per-userData. The coworking
- * MCP server learns the path via the `MAESTRO_COWORKING_SOCKET` env var that
+ * MCP server learns the path via the `CLDEX_COWORKING_SOCKET` env var that
  * each per-agent installer writes into the user's MCP config.
  *
  * Wire format: newline-delimited JSON-RPC-shaped requests / responses
@@ -17,7 +17,7 @@
  * when the user switches focus mid-call (the privacy bug fixed in PR #948).
  *
  * The hello payload supports two resolution sources, in priority order:
- *   1. `sessionId`: injected via `MAESTRO_COWORKING_SESSION_ID` env at agent-CLI
+ *   1. `sessionId`: injected via `CLDEX_COWORKING_SESSION_ID` env at agent-CLI
  *      spawn time and propagated by the agent CLI to its MCP subprocess. Works
  *      for Claude Code and OpenCode.
  *   2. `ppid`: the MCP subprocess's parent PID. Used when the agent CLI does NOT
@@ -77,10 +77,10 @@ async function auditedBrowserCall<T>(
 
 /**
  * Optional fallback resolver: maps a peer-process PID (sent by the MCP
- * subprocess in its handshake as `ppid`) to the owning Maestro session id by
+ * subprocess in its handshake as `ppid`) to the owning Cldex session id by
  * walking the process tree until a known agent-CLI PID is found. Wired by the
  * main-process startup so the bridge can support agent CLIs (notably Codex)
- * that do not propagate `MAESTRO_COWORKING_SESSION_ID` env into MCP subprocesses.
+ * that do not propagate `CLDEX_COWORKING_SESSION_ID` env into MCP subprocesses.
  */
 export type CoworkingSessionFromPidResolver = (pid: number) => Promise<string | null>;
 

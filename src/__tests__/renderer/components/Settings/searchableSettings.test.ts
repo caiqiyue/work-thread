@@ -257,8 +257,8 @@ describe('searchableSettings', () => {
 			['inline wizard', 'prompts-editor'],
 
 			// About tab
-			['about maestro', 'about-maestro'],
-			['version', 'about-maestro'],
+			['about cldex', 'about-cldex'],
+			['version', 'about-cldex'],
 		])('should find "%s" and return id %s', (query, expectedId) => {
 			const results = searchSettings(query);
 			expect(

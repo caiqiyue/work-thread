@@ -103,13 +103,13 @@ export function savePersistedHistoryFilters(key: string, filters: Set<HistoryEnt
  */
 export function resolveInitialHistoryFilters(
 	key: string,
-	maestroCueEnabled: boolean,
+	cldexCueEnabled: boolean,
 	fallbackKey?: string
 ): Set<HistoryEntryType> {
 	const stored =
 		loadPersistedHistoryFilters(key) ??
 		(fallbackKey ? loadPersistedHistoryFilters(fallbackKey) : null);
 	const base = stored ?? new Set<HistoryEntryType>(ALL_HISTORY_ENTRY_TYPES);
-	if (!maestroCueEnabled) base.delete('CUE');
+	if (!cldexCueEnabled) base.delete('CUE');
 	return base;
 }

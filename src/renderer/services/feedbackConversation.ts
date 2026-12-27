@@ -406,7 +406,7 @@ export class FeedbackConversationManager {
 		const currentSystemPrompt = this.systemPrompt;
 		const account = this.account;
 
-		const agent = await window.maestro.agents.get(currentAgentType);
+		const agent = await window.cldex.agents.get(currentAgentType);
 		if (!agent) {
 			throw new Error(`The ${currentAgentType} provider could not be found.`);
 		}
@@ -421,7 +421,7 @@ export class FeedbackConversationManager {
 		// provider-level path. A missing agent is reported as a failed turn rather
 		// than thrown, so the caller can fall through to another account.
 		if (!isRemote && !agent.available && !account?.customPath) {
-			const error = `The ${agentName} provider is not available. Maestro resolved its binary to "${binaryPath}", but it reported as not runnable. Check that it is installed, on your PATH, and authenticated.`;
+			const error = `The ${agentName} provider is not available. Cldex resolved its binary to "${binaryPath}", but it reported as not runnable. Check that it is installed, on your PATH, and authenticated.`;
 			callbacks?.onError?.(error);
 			return { response: { ...DEFAULT_FEEDBACK_RESPONSE, message: error }, failed: true, error };
 		}
@@ -460,7 +460,7 @@ export class FeedbackConversationManager {
 			resetTimeout();
 
 			// Data listener
-			this.dataCleanup = window.maestro.process.onData((sid: string, data: string) => {
+			this.dataCleanup = window.cldex.process.onData((sid: string, data: string) => {
 				if (sid === currentSessionId) {
 					outputBuffer += data;
 					resetTimeout();
@@ -470,7 +470,7 @@ export class FeedbackConversationManager {
 
 			// Thinking listener
 			if (callbacks?.onThinkingChunk) {
-				this.thinkingCleanup = window.maestro.process.onThinkingChunk?.(
+				this.thinkingCleanup = window.cldex.process.onThinkingChunk?.(
 					(sid: string, content: string) => {
 						if (sid === currentSessionId && content) {
 							resetTimeout();
@@ -485,7 +485,7 @@ export class FeedbackConversationManager {
 			// happen invisibly.
 			if (callbacks?.onDiagnostic) {
 				const seenToolCallIds = new Set<string>();
-				this.toolCleanup = window.maestro.process.onToolExecution?.(
+				this.toolCleanup = window.cldex.process.onToolExecution?.(
 					(
 						sid: string,
 						toolEvent: {
@@ -513,7 +513,7 @@ export class FeedbackConversationManager {
 			}
 
 			// Exit listener
-			this.exitCleanup = window.maestro.process.onExit((sid: string, code: number) => {
+			this.exitCleanup = window.cldex.process.onExit((sid: string, code: number) => {
 				if (sid !== currentSessionId) return;
 
 				if (code === 0) {
@@ -550,7 +550,7 @@ export class FeedbackConversationManager {
 			// agent: the spawner appends the provider's CLI-enforced read-only flags
 			// (`--permission-mode plan` for Claude Code, `--sandbox read-only` for
 			// Codex, `--agent plan` for OpenCode) and skips the batch-mode permission
-			// grants. The agent can read logs and query maestro-cli; it cannot write,
+			// grants. The agent can read logs and query cldex-cli; it cannot write,
 			// install, or change a setting in the app it is filing a bug about.
 			//
 			// Note there is deliberately no stdin-flag plumbing here: prompt delivery
@@ -558,7 +558,7 @@ export class FeedbackConversationManager {
 			let spawnPromise: Promise<{ success?: boolean; pid?: number } | undefined>;
 			try {
 				spawnPromise = Promise.resolve(
-					window.maestro.process.spawn({
+					window.cldex.process.spawn({
 						sessionId: currentSessionId,
 						toolType: currentAgentType,
 						cwd: isRemote && account?.remoteCwd ? account.remoteCwd : this.cwd,
@@ -715,7 +715,7 @@ export class FeedbackConversationManager {
 		this.cleanupListeners();
 		if (this.sessionId) {
 			try {
-				window.maestro.process.kill(this.sessionId);
+				window.cldex.process.kill(this.sessionId);
 			} catch {
 				// Process may already be dead
 			}

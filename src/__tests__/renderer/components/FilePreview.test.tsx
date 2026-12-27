@@ -376,7 +376,7 @@ describe('FilePreview', () => {
 			const button = screen.getByTestId('external-link-icon').closest('button')!;
 			fireEvent.click(button);
 
-			expect(window.maestro?.shell?.openPath).toHaveBeenCalledWith('/test/readme.md');
+			expect(window.cldex?.shell?.openPath).toHaveBeenCalledWith('/test/readme.md');
 		});
 
 		it('hides Open in Default App button for SSH remote sessions', () => {
@@ -407,7 +407,7 @@ describe('FilePreview', () => {
 			expect(button).toBeDisabled();
 			expect(button).toHaveAttribute('title', 'Available in the desktop app');
 			fireEvent.click(button);
-			expect(window.maestro?.shell?.openPath).not.toHaveBeenCalled();
+			expect(window.cldex?.shell?.openPath).not.toHaveBeenCalled();
 		});
 
 		it('keeps the binary-file Open in Default App button active on the desktop', () => {
@@ -421,7 +421,7 @@ describe('FilePreview', () => {
 			const button = screen.getByRole('button', { name: 'Open in Default App' });
 			expect(button).toBeEnabled();
 			fireEvent.click(button);
-			expect(window.maestro?.shell?.openPath).toHaveBeenCalledWith('/test/lib.dll');
+			expect(window.cldex?.shell?.openPath).toHaveBeenCalledWith('/test/lib.dll');
 		});
 	});
 
@@ -448,7 +448,7 @@ describe('FilePreview', () => {
 			const button = screen.getByTestId('folder-open-icon').closest('button')!;
 			fireEvent.click(button);
 
-			expect(window.maestro?.shell?.showItemInFolder).toHaveBeenCalledWith('/test/readme.md');
+			expect(window.cldex?.shell?.showItemInFolder).toHaveBeenCalledWith('/test/readme.md');
 		});
 
 		it('hides the reveal button for SSH remote sessions', () => {
@@ -639,7 +639,7 @@ describe('FilePreview', () => {
 				isFile: true,
 				isDirectory: false,
 			});
-			window.maestro.fs.stat = mockStat;
+			window.cldex.fs.stat = mockStat;
 
 			render(<FilePreview {...defaultProps} lastModified={1000} onReloadFile={onReloadFile} />);
 
@@ -661,7 +661,7 @@ describe('FilePreview', () => {
 			vi.useFakeTimers();
 			const onReloadFile = vi.fn();
 
-			window.maestro.fs.stat = vi.fn().mockResolvedValue({
+			window.cldex.fs.stat = vi.fn().mockResolvedValue({
 				modifiedAt: new Date(2000).toISOString(),
 				size: 100,
 				isFile: true,
@@ -687,7 +687,7 @@ describe('FilePreview', () => {
 		it('dismisses banner when X button is clicked', async () => {
 			vi.useFakeTimers();
 
-			window.maestro.fs.stat = vi.fn().mockResolvedValue({
+			window.cldex.fs.stat = vi.fn().mockResolvedValue({
 				modifiedAt: new Date(2000).toISOString(),
 				size: 100,
 				isFile: true,
@@ -713,7 +713,7 @@ describe('FilePreview', () => {
 		it('shows unsaved edits warning when in edit mode with changes', async () => {
 			vi.useFakeTimers();
 
-			window.maestro.fs.stat = vi.fn().mockResolvedValue({
+			window.cldex.fs.stat = vi.fn().mockResolvedValue({
 				modifiedAt: new Date(2000).toISOString(),
 				size: 100,
 				isFile: true,
@@ -748,7 +748,7 @@ describe('FilePreview', () => {
 				isFile: true,
 				isDirectory: false,
 			});
-			window.maestro.fs.stat = mockStat;
+			window.cldex.fs.stat = mockStat;
 
 			render(<FilePreview {...defaultProps} onReloadFile={vi.fn()} />);
 
@@ -773,7 +773,7 @@ describe('FilePreview', () => {
 			vi.useFakeTimers();
 
 			// stat rejects: the file no longer resolves at its cached path.
-			window.maestro.fs.stat = vi.fn().mockRejectedValue(new Error('ENOENT'));
+			window.cldex.fs.stat = vi.fn().mockRejectedValue(new Error('ENOENT'));
 
 			render(<FilePreview {...defaultProps} lastModified={1000} onReloadFile={vi.fn()} />);
 
@@ -795,7 +795,7 @@ describe('FilePreview', () => {
 		it('dismisses the missing-on-disk banner when Dismiss is clicked', async () => {
 			vi.useFakeTimers();
 
-			window.maestro.fs.stat = vi.fn().mockRejectedValue(new Error('ENOENT'));
+			window.cldex.fs.stat = vi.fn().mockRejectedValue(new Error('ENOENT'));
 
 			render(<FilePreview {...defaultProps} lastModified={1000} onReloadFile={vi.fn()} />);
 

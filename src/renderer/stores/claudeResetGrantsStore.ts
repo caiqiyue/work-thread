@@ -107,7 +107,7 @@ export const useClaudeResetGrantsStore = create<ClaudeResetGrantsState>((set, ge
 		if (get().loading[configDirKey]) return;
 		set((s) => ({ loading: { ...s.loading, [configDirKey]: true } }));
 		try {
-			const result = await window.maestro.agents.getClaudeResetGrants(configDirKey);
+			const result = await window.cldex.agents.getClaudeResetGrants(configDirKey);
 			set((s) => {
 				const prev = s.entries[configDirKey];
 				return {
@@ -163,7 +163,7 @@ export const useClaudeResetGrantsStore = create<ClaudeResetGrantsState>((set, ge
 		const peakBefore = postReset.peakPercent(configDirKey);
 		const idempotencyKey = generateId();
 		try {
-			const result = await window.maestro.agents.consumeClaudeResetGrant(
+			const result = await window.cldex.agents.consumeClaudeResetGrant(
 				configDirKey,
 				target,
 				idempotencyKey

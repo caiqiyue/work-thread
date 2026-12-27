@@ -38,7 +38,7 @@ export type ClientViewSettingKey = (typeof CLIENT_VIEW_SETTING_KEYS)[number];
 
 /** localStorage key holding a web-desktop client's own value for a setting. */
 export function webClientViewSettingStorageKey(key: ClientViewSettingKey): string {
-	return `maestro:web-desktop:${key}`;
+	return `cldex:web-desktop:${key}`;
 }
 
 /**
@@ -52,7 +52,7 @@ export function persistClientViewSetting(key: ClientViewSettingKey, value: unkno
 		safeStorageSet(webClientViewSettingStorageKey(key), JSON.stringify(value ?? null));
 		return;
 	}
-	void window.maestro?.settings?.set(key, value);
+	void window.cldex?.settings?.set(key, value);
 }
 
 /**

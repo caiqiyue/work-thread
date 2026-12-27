@@ -427,7 +427,7 @@ export function ThoughtStreamPanel({ theme }: ThoughtStreamPanelProps) {
 	const searchRef = useRef<HTMLInputElement>(null);
 
 	// Only a run THIS client owns can be steered. `steeringBlocker` is the one
-	// statement of that rule, shared with `maestro-cli steer-auto-run`.
+	// statement of that rule, shared with `cldex-cli steer-auto-run`.
 	const canSteer = useBatchStore(
 		(st) => steeringBlocker(panelSessionId ? st.batchRunStates[panelSessionId] : undefined) === null
 	);

@@ -43,7 +43,7 @@ export function lastBucketCounts(
 	return [...new Array(SUMMARY_SPARKLINE_LIMIT - slice.length).fill(0), ...slice];
 }
 
-export const EXCLUDED_TRIGGERS_STORAGE_KEY = 'maestro.usageDashboard.cueExcludedTriggers';
+export const EXCLUDED_TRIGGERS_STORAGE_KEY = 'cldex.usageDashboard.cueExcludedTriggers';
 
 /**
  * Read the persisted exclusion set. Survives reopening the dashboard because

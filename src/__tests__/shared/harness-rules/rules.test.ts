@@ -111,29 +111,29 @@ describe('parseHarnessRule', () => {
 		expect(skipReason(testRuleWire({ kind: undefined }))).toBe('unknown kind undefined');
 	});
 
-	it('skips a bad claude range, minMaestro, maxMaestro, or replaces', () => {
+	it('skips a bad claude range, minCldex, maxCldex, or replaces', () => {
 		expect(skipReason(testRuleWire({ claude: 'not a range' }))).toBe('bad claude range');
-		expect(skipReason(testRuleWire({ minMaestro: 'soon' }))).toBe('bad minMaestro');
-		expect(skipReason(testRuleWire({ maxMaestro: 'later' }))).toBe('bad maxMaestro');
+		expect(skipReason(testRuleWire({ minCldex: 'soon' }))).toBe('bad minCldex');
+		expect(skipReason(testRuleWire({ maxCldex: 'later' }))).toBe('bad maxCldex');
 		expect(skipReason(testRuleWire({ replaces: 'Not An Id' }))).toBe('bad replaces');
 	});
 
 	it('carries valid version bounds and replaces, and drops empty ones', () => {
 		const rule = packRule({
 			claude: '>=2.1.326 <2.2.0',
-			minMaestro: '1.1.4',
-			maxMaestro: '1.2.0-RC',
+			minCldex: '1.1.4',
+			maxCldex: '1.2.0-RC',
 			replaces: 'add-dir',
 		});
 		expect(rule).toMatchObject({
 			claude: '>=2.1.326 <2.2.0',
-			minMaestro: '1.1.4',
-			maxMaestro: '1.2.0-RC',
+			minCldex: '1.1.4',
+			maxCldex: '1.2.0-RC',
 			replaces: 'add-dir',
 		});
-		const bare = packRule({ claude: '', minMaestro: '', replaces: '' });
+		const bare = packRule({ claude: '', minCldex: '', replaces: '' });
 		expect(bare).not.toHaveProperty('claude');
-		expect(bare).not.toHaveProperty('minMaestro');
+		expect(bare).not.toHaveProperty('minCldex');
 		expect(bare).not.toHaveProperty('replaces');
 	});
 
@@ -199,9 +199,9 @@ describe('patternProblem', () => {
 });
 
 describe('ruleAppliesTo', () => {
-	const versions = (claudeVersion: string | null, maestroVersion: string | null = null) => ({
+	const versions = (claudeVersion: string | null, cldexVersion: string | null = null) => ({
 		claudeVersion,
-		maestroVersion,
+		cldexVersion,
 	});
 
 	it('a rule with no range or bounds applies everywhere, even to unknown versions', () => {
@@ -237,30 +237,30 @@ describe('ruleAppliesTo', () => {
 		expect(ruleAppliesTo(rule, versions('garbage'))).toBe(false);
 	});
 
-	it('reads a Maestro prerelease as its release for minMaestro and maxMaestro', () => {
-		const min = packRule({ minMaestro: '1.1.4' });
+	it('reads a Cldex prerelease as its release for minCldex and maxCldex', () => {
+		const min = packRule({ minCldex: '1.1.4' });
 		expect(ruleAppliesTo(min, versions(null, '1.1.4-RC'))).toBe(true);
 		expect(ruleAppliesTo(min, versions(null, '1.1.3'))).toBe(false);
 		expect(ruleAppliesTo(min, versions(null, '1.1.3-RC'))).toBe(false);
 		expect(ruleAppliesTo(min, versions(null, '1.2.0'))).toBe(true);
 
-		const max = packRule({ maxMaestro: '1.1.4' });
+		const max = packRule({ maxCldex: '1.1.4' });
 		expect(ruleAppliesTo(max, versions(null, '1.1.4-RC'))).toBe(true);
 		expect(ruleAppliesTo(max, versions(null, '1.1.4'))).toBe(true);
 		expect(ruleAppliesTo(max, versions(null, '1.1.5-RC'))).toBe(false);
 
-		const bounds = packRule({ minMaestro: '1.1.0-RC', maxMaestro: '1.1.9' });
+		const bounds = packRule({ minCldex: '1.1.0-RC', maxCldex: '1.1.9' });
 		expect(ruleAppliesTo(bounds, versions(null, '1.1.0'))).toBe(true);
 		expect(ruleAppliesTo(bounds, versions(null, '1.0.9'))).toBe(false);
 	});
 
-	it('a Maestro bound does not apply to an unknown Maestro version', () => {
-		expect(ruleAppliesTo(packRule({ minMaestro: '1.0.0' }), versions('2.1.330', null))).toBe(false);
-		expect(ruleAppliesTo(packRule({ maxMaestro: '9.0.0' }), versions('2.1.330', null))).toBe(false);
+	it('a Cldex bound does not apply to an unknown Cldex version', () => {
+		expect(ruleAppliesTo(packRule({ minCldex: '1.0.0' }), versions('2.1.330', null))).toBe(false);
+		expect(ruleAppliesTo(packRule({ maxCldex: '9.0.0' }), versions('2.1.330', null))).toBe(false);
 	});
 
-	it('needs both the claude range and the Maestro bounds to match', () => {
-		const rule = packRule({ claude: '>=2.1.326', minMaestro: '1.1.4' });
+	it('needs both the claude range and the Cldex bounds to match', () => {
+		const rule = packRule({ claude: '>=2.1.326', minCldex: '1.1.4' });
 		expect(ruleAppliesTo(rule, versions('2.1.330', '1.1.4'))).toBe(true);
 		expect(ruleAppliesTo(rule, versions('2.1.300', '1.1.4'))).toBe(false);
 		expect(ruleAppliesTo(rule, versions('2.1.330', '1.1.3'))).toBe(false);
@@ -268,7 +268,7 @@ describe('ruleAppliesTo', () => {
 });
 
 describe('mergeHarnessRules', () => {
-	const versions: HarnessRuleVersions = { claudeVersion: '2.1.330', maestroVersion: '1.1.4' };
+	const versions: HarnessRuleVersions = { claudeVersion: '2.1.330', cldexVersion: '1.1.4' };
 	const builtInIds = BUILT_IN_HARNESS_RULES.map((r) => r.id);
 
 	it('with nothing downloaded, the built-ins alone, in order', () => {
@@ -368,12 +368,12 @@ describe('mergeHarnessRules', () => {
 		expect(merged.skipped).toEqual([{ id: 'dup', reason: 'duplicate id' }]);
 	});
 
-	it('skips a rule for another Claude Code or Maestro version, before any replace', () => {
+	it('skips a rule for another Claude Code or Cldex version, before any replace', () => {
 		const merged = mergeHarnessRules(
 			BUILT_IN_HARNESS_RULES,
 			[
 				packRule({ id: 'old-claude', claude: '<2.1.0', replaces: 'add-dir' }),
-				packRule({ id: 'new-maestro', minMaestro: '9.0.0' }),
+				packRule({ id: 'new-cldex', minCldex: '9.0.0' }),
 				packRule({ id: 'fits', claude: '^2.1.0' }),
 			],
 			versions
@@ -381,8 +381,8 @@ describe('mergeHarnessRules', () => {
 		expect(merged.rules.map((r) => r.id)).toEqual([...builtInIds, 'fits']);
 		expect(merged.applied).toEqual(['fits']);
 		expect(merged.skipped).toEqual([
-			{ id: 'old-claude', reason: 'not for this Claude Code or Maestro version' },
-			{ id: 'new-maestro', reason: 'not for this Claude Code or Maestro version' },
+			{ id: 'old-claude', reason: 'not for this Claude Code or Cldex version' },
+			{ id: 'new-cldex', reason: 'not for this Claude Code or Cldex version' },
 		]);
 	});
 });

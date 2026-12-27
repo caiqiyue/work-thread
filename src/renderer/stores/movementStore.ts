@@ -408,7 +408,7 @@ export function applyMovementPayload(p: MovementPayload): void {
 	if (isBegin) store.surfaceItem(p.id);
 }
 
-/** Build the snapshot returned to `maestro-cli movement state` (agent awareness). */
+/** Build the snapshot returned to `cldex-cli movement state` (agent awareness). */
 export function getMovementSnapshot(): MovementStateSnapshot {
 	const { items, viewportWidth, viewportHeight } = useMovementStore.getState();
 	return {

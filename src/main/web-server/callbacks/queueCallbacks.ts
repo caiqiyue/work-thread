@@ -108,7 +108,7 @@ export function registerQueueCallbacks(
 		}
 	);
 
-	// Round-trip `maestro-cli queue list` into the renderer, which owns the
+	// Round-trip `cldex-cli queue list` into the renderer, which owns the
 	// authoritative execution queue. Mirrors the enqueue responseChannel pattern.
 	server.setListQueueCallback(async (sessionId?: string) => {
 		const mainWindow = getMainWindow();
@@ -154,7 +154,7 @@ export function registerQueueCallbacks(
 		);
 	});
 
-	// Round-trip `maestro-cli queue remove <itemId>` into the renderer.
+	// Round-trip `cldex-cli queue remove <itemId>` into the renderer.
 	server.setRemoveQueueItemCallback(async (sessionId: string, itemId: string) => {
 		const mainWindow = getMainWindow();
 		if (!mainWindow) {

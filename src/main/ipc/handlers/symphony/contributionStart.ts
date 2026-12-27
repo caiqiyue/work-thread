@@ -335,11 +335,11 @@ export function registerContributionStartHandlers({
 
 				// Create draft PR to claim the issue
 				const prTitle = `[WIP] Symphony: ${issueTitle} (#${issueNumber})`;
-				const prBody = `## Maestro Symphony Contribution
+				const prBody = `## Cldex Symphony Contribution
 
 Closes #${issueNumber}
 
-Contributed via [Maestro Symphony](https://runmaestro.ai).
+Contributed via [Cldex Symphony](https://github.com/caiqiyue/work-thread).
 
 **Status:** In Progress
 **Started:** ${new Date().toISOString()}
@@ -738,11 +738,11 @@ This PR will be updated automatically when the Auto Run completes.`;
 
 					if (emptyCommitResult.exitCode === 0) {
 						const prTitle = `[WIP] Symphony: ${issueTitle} (#${issueNumber})`;
-						const prBody = `## Maestro Symphony Contribution
+						const prBody = `## Cldex Symphony Contribution
 
 Closes #${issueNumber}
 
-Contributed via [Maestro Symphony](https://runmaestro.ai).
+Contributed via [Cldex Symphony](https://github.com/caiqiyue/work-thread).
 
 **Status:** In Progress
 **Started:** ${new Date().toISOString()}

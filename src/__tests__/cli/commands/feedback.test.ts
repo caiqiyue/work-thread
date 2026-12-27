@@ -1,6 +1,6 @@
 /**
  * @file feedback.test.ts
- * @description Tests for `maestro-cli feedback auth|search|submit|subscribe`:
+ * @description Tests for `cldex-cli feedback auth|search|submit|subscribe`:
  * wire messages, the duplicate gate before filing, category and attachment
  * validation, and exit codes.
  */
@@ -19,9 +19,9 @@ vi.mock('../../../cli/services/gh-login', () => ({
 	}),
 }));
 
-vi.mock('../../../cli/services/maestro-client', async (importOriginal) => ({
-	...(await importOriginal<typeof import('../../../cli/services/maestro-client')>()),
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../../../cli/services/cldex-client')>()),
+	withCldexClient: vi.fn(),
 }));
 
 import {
@@ -33,7 +33,7 @@ import {
 	feedbackSubscribe,
 	readAttachments,
 } from '../../../cli/commands/feedback';
-import { UnsupportedCommandError, withMaestroClient } from '../../../cli/services/maestro-client';
+import { UnsupportedCommandError, withCldexClient } from '../../../cli/services/cldex-client';
 import { ExitCode } from '../../../cli/exit-codes';
 import { MAX_FEEDBACK_ATTACHMENTS } from '../../../shared/feedback';
 
@@ -42,7 +42,7 @@ type Sent = { payload: Record<string, unknown>; responseType: string; timeout?: 
 /** Answer each sendCommand by message type; record every call. */
 function mockBridge(responses: Record<string, Record<string, unknown>>): Sent[] {
 	const sent: Sent[] = [];
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi
 				.fn()
@@ -75,7 +75,7 @@ describe('feedback commands', () => {
 		exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => {
 			throw new Error('__exit__');
 		});
-		tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-feedback-cli-'));
+		tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-feedback-cli-'));
 	});
 
 	afterEach(() => {
@@ -113,7 +113,7 @@ describe('feedback commands', () => {
 			const out = logSpy.mock.calls.map((c) => String(c[0])).join('\n');
 			expect(out).toContain('not signed in');
 			expect(out).toContain('gh auth login --web');
-			expect(out).toContain('maestro-cli feedback login');
+			expect(out).toContain('cldex-cli feedback login');
 		});
 
 		it('names the refused account and the login that can fix the refusal', async () => {
@@ -162,7 +162,7 @@ describe('feedback commands', () => {
 		});
 
 		it('maps an old app build to the Unsupported exit code', async () => {
-			vi.mocked(withMaestroClient).mockRejectedValue(
+			vi.mocked(withCldexClient).mockRejectedValue(
 				new UnsupportedCommandError('feedback_check_auth')
 			);
 			await expect(feedbackAuth({})).rejects.toThrow('__exit__');
@@ -232,7 +232,7 @@ describe('feedback commands', () => {
 		it('runs the app-resolved gh login attached to this terminal, then re-checks fresh', async () => {
 			let checks = 0;
 			const sent: Sent[] = [];
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({
 					sendCommand: vi.fn((payload: Record<string, unknown>, rt: string) => {
 						sent.push({ payload, responseType: rt });

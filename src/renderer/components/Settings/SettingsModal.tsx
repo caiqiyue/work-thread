@@ -24,7 +24,7 @@ import { MODAL_PRIORITIES } from '../../constants/modalPriorities';
 import { ResizeHandles } from '../ui/ResizeHandles';
 import { jumpToElement } from '../../utils/jumpHighlight';
 import { AICommandsPanel } from '../AICommandsPanel';
-import { MaestroPromptsTab } from './tabs/MaestroPromptsTab';
+import { CldexPromptsTab } from './tabs/CldexPromptsTab';
 import { SpecKitCommandsPanel } from '../SpecKitCommandsPanel';
 import { OpenSpecCommandsPanel } from '../OpenSpecCommandsPanel';
 import { BmadCommandsPanel } from '../BmadCommandsPanel';
@@ -68,7 +68,7 @@ const TAB_ITEMS: Array<{
 	{ id: 'display', label: 'Display', icon: Monitor },
 	{ id: 'environment', label: 'Environment', icon: Globe },
 	{ id: 'general', label: 'General', icon: Settings },
-	{ id: 'prompts', label: 'Maestro Prompts', icon: Wand2 },
+	{ id: 'prompts', label: 'Cldex Prompts', icon: Wand2 },
 	{ id: 'notifications', label: 'Notifications', icon: Bell },
 	// Internal id stays 'encore' (deep links, persisted last-tab, searchable
 	// settings all key on it); the user-facing surface is the Plugins tab.
@@ -581,7 +581,7 @@ export const SettingsModal = memo(function SettingsModal(props: SettingsModalPro
 
 						{activeTab === 'prompts' && (
 							<div data-setting-id="prompts-editor" className="prompts-editor-wrapper">
-								<MaestroPromptsTab
+								<CldexPromptsTab
 									theme={theme}
 									initialSelectedPromptId={initialSelectedPromptId}
 									onEscapeHandled={(handler) => {

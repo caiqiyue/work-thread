@@ -32,7 +32,7 @@ import {
 } from './safeLocalStorage';
 
 /** Storage key for a web-desktop client's own focused agent. */
-export const WEB_ACTIVE_SESSION_STORAGE_KEY = 'maestro:web-desktop:activeSessionId';
+export const WEB_ACTIVE_SESSION_STORAGE_KEY = 'cldex:web-desktop:activeSessionId';
 
 /**
  * Remember the focused agent.
@@ -51,7 +51,7 @@ export function persistActiveSessionId(id: string): void {
 		writeStorageValue(safeSessionStorage(), WEB_ACTIVE_SESSION_STORAGE_KEY, id);
 		writeStorageValue(safeLocalStorage(), WEB_ACTIVE_SESSION_STORAGE_KEY, id);
 	}
-	void window.maestro?.sessions?.setActiveSessionId(id);
+	void window.cldex?.sessions?.setActiveSessionId(id);
 }
 
 /**
@@ -72,5 +72,5 @@ export async function readPersistedActiveSessionId(): Promise<string> {
 		const thisBrowser = safeStorageGet(WEB_ACTIVE_SESSION_STORAGE_KEY);
 		if (thisBrowser) return thisBrowser;
 	}
-	return (await window.maestro?.sessions?.getActiveSessionId()) ?? '';
+	return (await window.cldex?.sessions?.getActiveSessionId()) ?? '';
 }

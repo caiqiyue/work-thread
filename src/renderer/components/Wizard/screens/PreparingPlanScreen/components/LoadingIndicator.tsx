@@ -4,7 +4,7 @@ import { formatElapsedTime } from '../../../../../../shared/formatters';
 import type { CreatedFileInfo } from '../types';
 import { countCreatedFileTasks } from '../utils/createdFiles';
 import { PlannerModelBar } from '../../../shared/PlannerModelBar';
-import { AustinFactTypewriter } from './AustinFactTypewriter';
+import { WorkflowFactTypewriter } from './WorkflowFactTypewriter';
 import { CreatedFilesList } from './CreatedFilesList';
 
 export function LoadingIndicator({
@@ -107,7 +107,7 @@ export function LoadingIndicator({
 				)}
 
 				<CreatedFilesList files={createdFiles} theme={theme} />
-				<AustinFactTypewriter theme={theme} />
+				<WorkflowFactTypewriter theme={theme} />
 			</div>
 
 			<style>{`

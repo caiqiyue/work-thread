@@ -17,7 +17,7 @@ import { extractCopilotUsageFromDisk } from '../group-chat/copilot-usage-extract
  * that fires minutes later routes into a chat `loadGroupChat` can no longer
  * find. The listener already handles it (the participant is marked done and the
  * buffer is cleared), so it is an expected outcome of a normal user action
- * rather than a defect worth reporting (MAESTRO-M4). Any other routing failure
+ * rather than a defect worth reporting (CLDEX-M4). Any other routing failure
  * still reaches Sentry.
  */
 export function isDeletedGroupChatFailure(error: unknown): boolean {
@@ -36,7 +36,7 @@ export function isDeletedGroupChatFailure(error: unknown): boolean {
  * `routeAgentResponse` throws `Participant '<name>' not found in group chat`.
  * The listener already recovers (participant marked done), and the fallback
  * path retried the same routing, so each removal produced two Sentry events
- * (MAESTRO-WJ).
+ * (CLDEX-WJ).
  */
 export function isRemovedParticipantFailure(error: unknown): boolean {
 	const message = error instanceof Error ? error.message : String(error ?? '');

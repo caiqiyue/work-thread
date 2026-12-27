@@ -3,7 +3,7 @@
  *
  * Concerto used to squeeze the chat into a side rail and take over the rest of
  * the app; now it is an ordinary window the user opens, resizes (the size is
- * remembered), and dismisses the way every other Maestro surface is dismissed:
+ * remembered), and dismisses the way every other Cldex surface is dismissed:
  * Escape, the ESC pill in the header, the hotkey, the command palette, or the
  * hamburger menu.
  *

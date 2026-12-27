@@ -52,18 +52,18 @@ describe('collectPromptFileRefs', () => {
 	it('collects every relative prompt reference and skips absolute paths', () => {
 		const refs = collectPromptFileRefs([
 			{
-				prompt_file: '.maestro/prompts/a.md',
-				output_prompt_file: '.maestro/prompts/a-out.md',
-				fan_out_prompt_files: ['.maestro/prompts/f1.md', 42, '/abs/f2.md'],
+				prompt_file: '.cldex/prompts/a.md',
+				output_prompt_file: '.cldex/prompts/a-out.md',
+				fan_out_prompt_files: ['.cldex/prompts/f1.md', 42, '/abs/f2.md'],
 			},
 			{ prompt_file: 'C:\\prompts\\win.md' },
 			{ prompt_file: '/etc/abs.md' },
 			null,
 		]);
 		expect([...refs].sort()).toEqual([
-			'.maestro/prompts/a-out.md',
-			'.maestro/prompts/a.md',
-			'.maestro/prompts/f1.md',
+			'.cldex/prompts/a-out.md',
+			'.cldex/prompts/a.md',
+			'.cldex/prompts/f1.md',
 		]);
 	});
 });

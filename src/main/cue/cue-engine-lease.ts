@@ -295,7 +295,7 @@ export function createCueEngineLease(options: CueEngineLeaseOptions): CueEngineL
 						return {
 							ok: false,
 							holder: preCheck.holder,
-							reason: `Cue engine lease is held by another Maestro process (${describeHolder(preCheck.holder)})`,
+							reason: `Cue engine lease is held by another Cldex process (${describeHolder(preCheck.holder)})`,
 						};
 					}
 
@@ -329,7 +329,7 @@ export function createCueEngineLease(options: CueEngineLeaseOptions): CueEngineL
 						return {
 							ok: false,
 							holder: currentHolder,
-							reason: `Cue engine lease is held by another Maestro process (${describeHolder(currentHolder)})`,
+							reason: `Cue engine lease is held by another Cldex process (${describeHolder(currentHolder)})`,
 						};
 					}
 
@@ -360,7 +360,7 @@ export function createCueEngineLease(options: CueEngineLeaseOptions): CueEngineL
 				return {
 					ok: false,
 					holder: fallbackCheck.holder,
-					reason: `Cue engine lease is held by another Maestro process (${describeHolder(fallbackCheck.holder)})`,
+					reason: `Cue engine lease is held by another Cldex process (${describeHolder(fallbackCheck.holder)})`,
 				};
 			}
 			throw err;

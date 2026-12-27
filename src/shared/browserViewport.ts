@@ -9,7 +9,7 @@
  * page at, scaled down to fit when the tab is narrower.
  *
  * Kept in `src/shared` so the renderer (toolbar, palette, persistence) and the
- * CLI (`maestro-cli browser-viewport`) read one table.
+ * CLI (`cldex-cli browser-viewport`) read one table.
  */
 
 /** Every preset, in the order the toolbar control and the palette list them. */

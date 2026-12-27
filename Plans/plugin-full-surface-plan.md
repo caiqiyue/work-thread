@@ -4,7 +4,7 @@ Date: 2026-06-27 · Branch: `feat/autonomous-manager-agent` · Status: DRAFT (aw
 
 ## Objective
 
-Let plugins customize **anything** about Maestro - render panels and items anywhere, add any utility/feature - gated entirely by **per-capability permission toggles the user sets inside Maestro**. The security model shifts from "sandbox what authorized code does at runtime" to "make the authorization gate unforgeable." This targets RC.
+Let plugins customize **anything** about Cldex - render panels and items anywhere, add any utility/feature - gated entirely by **per-capability permission toggles the user sets inside Cldex**. The security model shifts from "sandbox what authorized code does at runtime" to "make the authorization gate unforgeable." This targets RC.
 
 ## The one contract (responsibility line)
 
@@ -75,8 +75,8 @@ The consent dialog renders one toggle per requested capability with its risk col
 
 ## Customization surface - "customize everything" in three layers
 
-1. **Declarative contributions (host-rendered, broadest, safest for stability).** Plugin supplies a spec `{ id, point, label, icon?, command }`; the host renders it in the named region and routes activation to the plugin's brokered command. Plugin JS never runs in the trusted renderer, so it can't reach the minter. Points (initial catalog; refine against Maestro's actual regions): command palette, app menu, context menus, status bar, toolbar, sidebar/activity bar, settings sections, theme tokens, keybindings, cue triggers, prompt library, agent definitions, tab/region headers.
-2. **Sandboxed interactive panels.** Today's `PluginPanelFrame` (srcDoc iframe, `allow-scripts`, CSP `connect-src 'none'`, only exit = `maestro:invokeCommand`). Extend the **placement set** so a panel can mount in any host region that exposes a slot - that already covers most "render anywhere" needs with no new trust.
+1. **Declarative contributions (host-rendered, broadest, safest for stability).** Plugin supplies a spec `{ id, point, label, icon?, command }`; the host renders it in the named region and routes activation to the plugin's brokered command. Plugin JS never runs in the trusted renderer, so it can't reach the minter. Points (initial catalog; refine against Cldex's actual regions): command palette, app menu, context menus, status bar, toolbar, sidebar/activity bar, settings sections, theme tokens, keybindings, cue triggers, prompt library, agent definitions, tab/region headers.
+2. **Sandboxed interactive panels.** Today's `PluginPanelFrame` (srcDoc iframe, `allow-scripts`, CSP `connect-src 'none'`, only exit = `cldex:invokeCommand`). Extend the **placement set** so a panel can mount in any host region that exposes a slot - that already covers most "render anywhere" needs with no new trust.
 3. **Raw-render escape hatch (`ui:render-unsafe`, high-risk toggle).** For genuinely arbitrary UI: the plugin gets a dedicated rendering surface running in **its own `webContents`** (separate from the settings/consent `webContents`), with a rich render bridge. Because this is plugin code near the renderer, two invariants hold by construction: (a) it is a different `webContents` than the settings surface, so it cannot reach the consent frame or the minter channel; (b) the consent prompt is therefore always a separate window when this capability is in play. This satisfies "customize anything" without re-opening the gate.
 
 **Host stability (under full trust):** the host owns layout and mounts each contribution in a defined region behind a per-plugin error boundary; a throwing/misbehaving surface is isolated and the host can always render Plugins settings to disable it. Trust ≠ "allowed to crash the app on an upgrade."
@@ -85,7 +85,7 @@ The consent dialog renders one toggle per requested capability with its risk col
 
 - `contributes` gains the new declarative point types (validated, namespaced `<pluginId>/<localId>`, built-in wins on collision).
 - `permissions` gains the new capabilities.
-- A plugin declares its surfaces/points; loadable-but-disabled until consented. Touch: `src/shared/plugins/{plugin-manifest,contributions,permissions}.ts` + the vendored `@maestro/plugin-sdk` copies + drift guard + `HOST_API_VERSION` MINOR bump.
+- A plugin declares its surfaces/points; loadable-but-disabled until consented. Touch: `src/shared/plugins/{plugin-manifest,contributions,permissions}.ts` + the vendored `@cldex/plugin-sdk` copies + drift guard + `HOST_API_VERSION` MINOR bump.
 
 ## Migration
 
@@ -125,5 +125,5 @@ Phase A is the boundary and ships first; nothing after it weakens it.
 
 1. RC scope: ship A–C (slots + panels) first and gate D (`ui:render-unsafe`) behind a follow-up, or all of A–E at once?
 2. Escape-hatch mechanism: dedicated `<webview>`/`webContents` (recommended, clean isolation) vs an in-renderer isolated world.
-3. Exact declarative-point catalog - confirm against Maestro's real UI regions.
+3. Exact declarative-point catalog - confirm against Cldex's real UI regions.
 4. Credential-store dependency for the epoch anchor: a maintained native keyring module (e.g. `@napi-rs/keyring`) vs per-OS native (Keychain / Credential Manager / libsecret), plus the confirmed fail-safe-to-re-consent path where it is absent.

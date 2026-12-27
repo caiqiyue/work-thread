@@ -38,9 +38,9 @@ export type PluginCapability =
 	| 'settings:read' // read non-secret settings
 	| 'settings:write' // write the plugin's OWN namespaced (plugins.<id>.*) non-secret settings
 	| 'sessions:read' // list sessions + read their metadata (NEVER raw transcript content)
-	| 'sessions:create' // create a new Maestro session/tab shell (no implicit dispatch)
+	| 'sessions:create' // create a new Cldex session/tab shell (no implicit dispatch)
 	| 'sessions:write' // update/remove session metadata/state
-	| 'sessions:focus' // move Maestro's focus to an existing session (never reads content, never mutates it)
+	| 'sessions:focus' // move Cldex's focus to an existing session (never reads content, never mutates it)
 	| 'history:read' // read metadata-only history entries (never raw transcript content)
 	| 'transcripts:read' // read PROJECTED session content (consented, audited, egress-locked)
 	| 'transcripts:write' // append/update brokered transcript entries for a session
@@ -48,15 +48,15 @@ export type PluginCapability =
 	| 'storage:write' // write the plugin's OWN private key-value store
 	| 'storage:sql' // query the plugin's OWN private SQLite store
 	| 'fs:watch' // watch files under a path scope
-	| 'ui:command' // invoke a registered Maestro command (a palette action)
-	| 'tabs:manage' // create/focus/close Maestro tabs
+	| 'ui:command' // invoke a registered Cldex command (a palette action)
+	| 'tabs:manage' // create/focus/close Cldex tabs
 	| 'events:subscribe' // subscribe to host event topics (metadata-only payloads)
 	| 'shell:openExternal' // ask the OS to open a URL with its default handler
 	| 'process:spawn' // run a shell command (highest risk)
 	| 'decisions:write' // record brokered user/plugin decisions
 	| 'power:preventSleep' // request/release host wake locks while work is active
 	| 'background:service' // register supervised background service work
-	| 'ui:contribute' // add host-rendered items to Maestro's UI (menus, panels, theming, …)
+	| 'ui:contribute' // add host-rendered items to Cldex's UI (menus, panels, theming, …)
 	| 'ui:panel' // show its own sandboxed interactive panels
 	| 'ui:hostView' // contribute and update host-rendered BlockView data
 	| 'ui:grouping' // publish virtual session grouping snapshots (presentation only)
@@ -530,11 +530,11 @@ export function describeCapability(capability: PluginCapability): string {
 		case 'sessions:read':
 			return 'See your sessions and their details (not the message contents)';
 		case 'sessions:create':
-			return 'Create Maestro sessions';
+			return 'Create Cldex sessions';
 		case 'sessions:write':
-			return 'Modify Maestro sessions';
+			return 'Modify Cldex sessions';
 		case 'sessions:focus':
-			return 'Switch Maestro to one of your existing sessions';
+			return 'Switch Cldex to one of your existing sessions';
 		case 'history:read':
 			return 'Read metadata-only history entries';
 		case 'storage:read':
@@ -546,17 +546,17 @@ export function describeCapability(capability: PluginCapability): string {
 		case 'fs:watch':
 			return 'Watch files for changes';
 		case 'ui:command':
-			return 'Run Maestro commands available in the command palette';
+			return 'Run Cldex commands available in the command palette';
 		case 'tabs:manage':
-			return 'Create, focus, and close Maestro tabs';
+			return 'Create, focus, and close Cldex tabs';
 		case 'events:subscribe':
-			return 'Be notified when things happen in Maestro (session, history, agent, and cue events)';
+			return 'Be notified when things happen in Cldex (session, history, agent, and cue events)';
 		case 'shell:openExternal':
 			return 'Open URLs with the operating system';
 		case 'process:spawn':
 			return 'Run the named host-approved programs on your machine - this is ARBITRARY CODE EXECUTION (not just "run a command")';
 		case 'decisions:write':
-			return 'Record decisions in Maestro';
+			return 'Record decisions in Cldex';
 		case 'power:preventSleep':
 			return 'Keep the computer awake while work is active';
 		case 'background:service':
@@ -566,11 +566,11 @@ export function describeCapability(capability: PluginCapability): string {
 		case 'transcripts:write':
 			return 'Write brokered entries into session transcripts';
 		case 'ui:contribute':
-			return "Add declarative items to Maestro's approved host surfaces";
+			return "Add declarative items to Cldex's approved host surfaces";
 		case 'ui:panel':
-			return 'Show its own panels inside approved Maestro regions';
+			return 'Show its own panels inside approved Cldex regions';
 		case 'ui:hostView':
-			return 'Show and update host-rendered BlockView data in Maestro';
+			return 'Show and update host-rendered BlockView data in Cldex';
 		case 'ui:grouping':
 			return 'Organize session metadata into virtual sidebar groups';
 		case 'ui:render-unsafe':

@@ -6,7 +6,7 @@
  * probe instead of polling blindly on the fixed interval.
  *
  * Claude is the only provider with a reliable signal today - the
- * `maestro-p --status` snapshot cached in `claudeUsageStore` carries the
+ * `cldex-p --status` snapshot cached in `claudeUsageStore` carries the
  * session (5-hour) and weekly reset times. Every other provider returns
  * `undefined`; the coordinator falls back to its fixed probe interval there.
  *

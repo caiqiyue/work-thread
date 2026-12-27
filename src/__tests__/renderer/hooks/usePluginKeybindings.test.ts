@@ -65,7 +65,7 @@ async function mountWithChords(keybindings = [OVERLAY_CHORD]) {
 }
 
 beforeEach(() => {
-	window.maestro.plugins = pluginBridge as unknown as typeof window.maestro.plugins;
+	window.cldex.plugins = pluginBridge as unknown as typeof window.cldex.plugins;
 	pluginBridge.contributions.mockReset().mockResolvedValue(EMPTY);
 	pluginBridge.onChanged.mockClear();
 	pluginBridge.invokeCommand.mockClear();

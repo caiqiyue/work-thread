@@ -4,7 +4,7 @@
  * Builds the Cost & Tokens dashboard payload from each agent's own on-disk
  * session storage (the ground truth), not the stats SQLite DB. Flow:
  *
- * 1. Enumerate the distinct (agentType, projectPath) pairs Maestro has tracked,
+ * 1. Enumerate the distinct (agentType, projectPath) pairs Cldex has tracked,
  *    from the stats `session_lifecycle` table (skipping remote sessions).
  * 2. `listSessions(projectPath)` per pair - now carrying a per-model `byModel`
  *    split - and turn each into a {@link SessionTokenBreakdown}, served from the
@@ -108,7 +108,7 @@ function noExclusions(): TokenUsageExclusions {
 }
 
 /**
- * Distinct (agentType -> set of projectPaths) Maestro has tracked locally.
+ * Distinct (agentType -> set of projectPaths) Cldex has tracked locally.
  * Remote sessions are skipped (their transcripts live on the remote host), and
  * so are agent types with no transcript storage; both are counted into
  * `excluded` so the dashboard can say what its totals leave out.

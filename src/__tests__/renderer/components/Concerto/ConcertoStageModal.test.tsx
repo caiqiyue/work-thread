@@ -4,7 +4,7 @@
  * The load-bearing behaviour here is that CLOSING the stage parks it rather
  * than destroying it: a panel can be a live HTML document (a game mid-move, a
  * half-filled form), so the same iframe must come back on reopen. The rest pins
- * the three ways in and out that every Maestro surface owes the user - Escape,
+ * the three ways in and out that every Cldex surface owes the user - Escape,
  * a graphical exit, and a remembered size.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react';

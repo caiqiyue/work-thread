@@ -1,7 +1,7 @@
 /**
  * Tests for src/renderer/services/draftMessages.ts
  *
- * The service behind the Draft Messages review and `maestro-cli drafts`. What
+ * The service behind the Draft Messages review and `cldex-cli drafts`. What
  * it owes both callers: list only drafts that are messages for the agent (never
  * a shell command line), read the composer's live text for the tab on screen,
  * queue each draft exactly as the composer would on Enter, and leave the
@@ -251,7 +251,7 @@ describe('sendDraftMessages', () => {
 		});
 	});
 
-	it("never queues Maestro's own commands as messages", () => {
+	it("never queues Cldex's own commands as messages", () => {
 		seed(
 			agent(
 				's1',

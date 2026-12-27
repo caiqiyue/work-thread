@@ -11,6 +11,7 @@ import {
 } from 'electron';
 import { isMacOS } from '../shared/platformDetection';
 import { resolveUserDataDir } from '../shared/userDataDir';
+import { resolveLegacyProfileDir } from '../shared/legacyData';
 import { DURATION_MS } from '../shared/duration';
 import { installApplicationMenu } from './app-menu';
 import path from 'path';
@@ -218,7 +219,7 @@ import { createWakeStallGuard } from './process-manager/wake-stall-guard';
 import { clearGhCache } from './utils/cliDetection';
 import { WakaTimeManager } from './wakatime-manager';
 import { setWakaTimeManager } from './wakatime-instance';
-import { MaestroCliManager } from './maestro-cli-manager';
+import { CldexCliManager } from './cldex-cli-manager';
 import {
 	createInteractiveReplayController,
 	type InteractiveReplayController,
@@ -229,7 +230,7 @@ import {
 	setSnapshot as setClaudeUsageSnapshot,
 } from './stores/claudeUsageStore';
 import { rememberQuotaAccounts } from './stores/quotaAccountsStore';
-import { getMaestroPBinPath, runStartupUsageSampling } from './agents/claude-usage-startup';
+import { getCldexPBinPath, runStartupUsageSampling } from './agents/claude-usage-startup';
 import { UsageRefreshScheduler } from './agents/usage-refresh-scheduler';
 import type { ProcessConfig as ProcessSpawnConfig } from './process-manager/types';
 import type { TemplateContext } from '../shared/templateVariables';
@@ -247,12 +248,12 @@ const isDevelopment = process.env.NODE_ENV === 'development';
 // scheme so static and dynamic ES module imports succeed under a normal
 // http(s)-style origin.
 const RENDERER_SCHEME = 'app';
-// Serves pasted conversation images relocated out of maestro-sessions.json by
+// Serves pasted conversation images relocated out of cldex-sessions.json by
 // the session image store (see src/main/storage/session-image-store.ts). Refs
-// look like `maestro-image://store/<sha256>.<ext>` and are loaded directly by
+// look like `cldex-image://store/<sha256>.<ext>` and are loaded directly by
 // `<img src>` in the transcript, so the image bytes never re-enter the JSON
 // blob or the IPC payload. Registered in dev AND prod so images render in both.
-const IMAGE_SCHEME = 'maestro-image';
+const IMAGE_SCHEME = 'cldex-image';
 {
 	const privilegedSchemes: Electron.CustomScheme[] = [
 		{
@@ -296,13 +297,13 @@ const IMAGE_SCHEME = 'maestro-image';
 // Used for stores that should be shared between dev and prod (e.g., agent configs).
 // A demo profile shares nothing: see resolveSharedDataPath.
 // The branded product name changes Electron's default userData directory. Keep
-// the established Maestro directory in packaged builds so an in-place rebrand
+// the established Cldex directory in packaged builds so an in-place rebrand
 // retains user data. Unpackaged dev already uses the stable package name and
 // keeps the existing separate productionDataPath behavior below.
 if (app.isPackaged) {
 	app.setPath('userData', resolveUserDataDir({ isPackaged: true, isDevelopment: false }));
 }
-const productionDataPath = resolveSharedDataPath(app.getPath('userData'));
+const productionDataPath = resolveSharedDataPath(resolveLegacyProfileDir(app.getPath('userData')));
 
 // Demo mode: use a separate data directory for fresh demos
 if (DEMO_MODE) {
@@ -314,7 +315,9 @@ if (DEMO_MODE) {
 // This prevents database lock conflicts (e.g., Service Worker storage)
 // Set USE_PROD_DATA=1 to use the production data directory instead (requires closing production app)
 if (isDevelopment && !DEMO_MODE && !process.env.USE_PROD_DATA) {
-	const devDataPath = path.join(app.getPath('userData'), '..', 'maestro-dev');
+	const devDataPath = resolveLegacyProfileDir(
+		path.join(app.getPath('userData'), '..', 'cldex-dev')
+	);
 	app.setPath('userData', devDataPath);
 	console.log(`[DEV MODE] Using data directory: ${devDataPath}`);
 } else if (isDevelopment && process.env.USE_PROD_DATA) {
@@ -322,10 +325,10 @@ if (isDevelopment && !DEMO_MODE && !process.env.USE_PROD_DATA) {
 }
 
 // Publish the resolved userData path so shared/cli-server-discovery.ts (used by
-// both this main process and the maestro-cli) writes/reads the discovery file
+// both this main process and the cldex-cli) writes/reads the discovery file
 // in the same data directory the app actually uses. Without this, dev and prod
 // would clobber each other's cli-server.json at the hardcoded platform default.
-process.env.MAESTRO_USER_DATA = app.getPath('userData');
+process.env.CLDEX_USER_DATA = app.getPath('userData');
 
 // ============================================================================
 // Store Initialization (after userData path is configured)
@@ -336,7 +339,7 @@ const { syncPath, bootstrapStore } = initializeStores({ productionDataPath });
 
 // Point the session image store at the sync path so pasted conversation images
 // live alongside the sessions file (in <syncPath>/session-images/) rather than
-// inline as base64 inside maestro-sessions.json.
+// inline as base64 inside cldex-sessions.json.
 configureImageStore(syncPath);
 
 // Get early settings before Sentry init (for crash reporting and GPU acceleration)
@@ -352,7 +355,7 @@ if (disableGpuAcceleration) {
 }
 
 // Generate installation ID on first run (one-time generation)
-// This creates a unique identifier per Maestro installation for telemetry differentiation
+// This creates a unique identifier per Cldex installation for telemetry differentiation
 const store = getSettingsStore();
 let installationId = store.get('installationId');
 // An installationId already on disk means this settings store existed before
@@ -378,12 +381,12 @@ const wakatimeManager = new WakaTimeManager(store, app.getVersion());
 // Publish it so Cue (which spawns agents outside the ProcessManager) shares
 // this instance's debounce and CLI-install state instead of making its own.
 setWakaTimeManager(wakatimeManager);
-const maestroCliManager = new MaestroCliManager();
+const cldexCliManager = new CldexCliManager();
 
 // Repair an AppImage-installed shim when an update renamed the AppImage, or
 // when an older build recorded a /tmp/.mount_* path that is gone. Fire and
 // forget: the shim is marker-guarded, and a failed repair must not block startup.
-void maestroCliManager.healAppImageShim();
+void cldexCliManager.healAppImageShim();
 
 // Auto-install WakaTime CLI on startup if enabled
 if (store.get('wakatimeEnabled', false)) {
@@ -410,7 +413,7 @@ store.onDidChange('wakatimeEnabled', (newValue) => {
 const buildProvenance = getBuildProvenance();
 if (crashReportingEnabled && !isDevelopment && !buildProvenance.sentryDsn) {
 	logger.info(
-		'Crash reporting is off: this build carries no Sentry DSN. Set MAESTRO_SENTRY_DSN to report to your own Sentry project.',
+		'Crash reporting is off: this build carries no Sentry DSN. Set CLDEX_SENTRY_DSN to report to your own Sentry project.',
 		'Startup'
 	);
 }
@@ -438,7 +441,7 @@ if (crashReportingEnabled && !isDevelopment && buildProvenance.sentryDsn) {
 						channel: version.includes('-RC') ? 'rc' : 'stable',
 						// Distinguish our own release builds from a fork that supplied its
 						// own DSN. Only official builds should ever reach the
-						// smash-labs/maestro project, so an `unofficial` event there means
+						// smash-labs/cldex project, so an `unofficial` event there means
 						// the provenance gate has a hole in it.
 						build: buildProvenance.official ? 'official' : 'unofficial',
 					},
@@ -484,7 +487,7 @@ if (crashReportingEnabled && !isDevelopment && buildProvenance.sentryDsn) {
 			// every change after it (see setSentryScopeTags).
 			attachSentryScopeTags({ setTags });
 
-			// Start memory monitoring for crash diagnostics (MAESTRO-5A/4Y)
+			// Start memory monitoring for crash diagnostics (CLDEX-5A/4Y)
 			// Records breadcrumbs with memory state every minute, warns above 1GB heap
 			import('./utils/sentry')
 				.then(({ startMemoryMonitoring }) => {
@@ -536,7 +539,7 @@ const { getAgentConfigForAgent, getCustomEnvVarsForAgent } =
 	createAgentConfigLookup(agentConfigsStore);
 
 // Note: History storage is now handled by HistoryManager which uses per-session files
-// in the history/ directory. The legacy maestro-history.json file is migrated automatically.
+// in the history/ directory. The legacy cldex-history.json file is migrated automatically.
 // See src/main/history-manager.ts for details.
 
 let mainWindow: BrowserWindow | null = null;
@@ -607,10 +610,10 @@ const timeZoneWatcher = createTimeZoneWatcher({
 	},
 });
 
-// Create settings file watcher for external changes (e.g., from maestro-cli)
+// Create settings file watcher for external changes (e.g., from cldex-cli)
 const settingsWatcher = createSettingsWatcher({
-	// Broadcast to EVERY open window so a settings change (from maestro-cli or
-	// another Maestro window) reloads in all of them - not just the main window.
+	// Broadcast to EVERY open window so a settings change (from cldex-cli or
+	// another Cldex window) reloads in all of them - not just the main window.
 	getBroadcastWindows: () => BrowserWindow.getAllWindows(),
 	getSettingsPath: () => syncPath,
 	getAgentConfigsPath: () => productionDataPath,
@@ -832,8 +835,8 @@ function createWindow(options?: { sessionIds?: string[]; bounds?: Partial<Shared
 	mainWindow.on('closed', () => {
 		mainWindow = null;
 		// The cadenza HUD isn't an OS child of the main window (so card clicks
-		// can't steal focus), so tear it down explicitly when Maestro closes.
-		// It deliberately stays visible while Maestro is merely minimized - the
+		// can't steal focus), so tear it down explicitly when Cldex closes.
+		// It deliberately stays visible while Cldex is merely minimized - the
 		// whole point of a HUD is to watch things while working in other apps.
 		closeCadenzaHudWindow();
 
@@ -921,7 +924,7 @@ function restoreWindows() {
 setupGlobalErrorHandlers();
 
 // Set up deep link protocol handling (must be before app.whenReady for requestSingleInstanceLock)
-const recordMainRuntime = isMacOS() && process.env.MAESTRO_MAIN_RUNTIME_DIAGNOSTICS === '1';
+const recordMainRuntime = isMacOS() && process.env.CLDEX_MAIN_RUNTIME_DIAGNOSTICS === '1';
 const gotSingleInstanceLock = setupDeepLinkHandling(() => mainWindow, {
 	requireSingleInstance: recordMainRuntime,
 });
@@ -948,12 +951,12 @@ app
 	.whenReady()
 	.then(async () => {
 		// Serve agent-authored Concerto mockups as real documents with their own
-		// CSP. A srcdoc frame would inherit Maestro's renderer CSP and block the
+		// CSP. A srcdoc frame would inherit Cldex's renderer CSP and block the
 		// inline scripts that make mockups interactive.
 		protocol.handle(CONCERTO_HTML_SCHEME, (request) => createConcertoHtmlResponse(request.url));
 
 		// Serve pasted conversation images relocated out of the sessions JSON by
-		// the session image store. `<img src="maestro-image://store/<sha>.<ext>">`
+		// the session image store. `<img src="cldex-image://store/<sha>.<ext>">`
 		// resolves here to a file on disk - the bytes never live in the JSON blob
 		// or the IPC payload. Registered in dev AND prod. Traversal is guarded by
 		// resolveToFilePath (only lowercase-hex sha256 + known image ext resolve).
@@ -1081,7 +1084,7 @@ app
 		const maxLogBuffer = store.get('maxLogBuffer', MAX_ENTRIES_PER_SESSION);
 		logger.setMaxLogBuffer(maxLogBuffer);
 
-		logger.info('Maestro application starting', 'Startup', {
+		logger.info('Cldex application starting', 'Startup', {
 			version: app.getVersion(),
 			platform: process.platform,
 			logLevel,
@@ -1128,7 +1131,7 @@ app
 			sampleUsage: async (configDirKey) => {
 				// Re-run sampleUsage for the relevant config dir so the renderer's
 				// dashboard reflects the post-fallback quota state.
-				const binPath = getMaestroPBinPath();
+				const binPath = getCldexPBinPath();
 				if (!binPath) return;
 				const explicitConfigDir = getStoredExplicitConfigDir(configDirKey);
 				const snapshot = await sampleClaudeUsage({
@@ -1180,7 +1183,7 @@ app
 
 		// Bring up the CLI server and publish the discovery file as early as
 		// possible. Done here (before initializePrompts / Cue / history / etc.)
-		// so an unhandled error later in startup can't silently leave maestro-cli
+		// so an unhandled error later in startup can't silently leave cldex-cli
 		// without a discovery file - the symptom that previously forced users to
 		// toggle Live Mode on/off to coax the file into existence.
 		const cliServerDeps = {
@@ -1194,7 +1197,7 @@ app
 			// restart memory must stay on the machine that turned it on.
 			machineLocalStore: bootstrapStore,
 		};
-		// `maestro-cli live` reaches the server slot through the WS handlers,
+		// `cldex-cli live` reaches the server slot through the WS handlers,
 		// which run inside a WebServer and have no other route to it.
 		configureLiveMode(cliServerDeps);
 		await ensureCliServer(cliServerDeps);
@@ -1229,7 +1232,7 @@ app
 			},
 		});
 
-		// maestro-cli auto-run --queue: document runs stacked behind an agent's
+		// cldex-cli auto-run --queue: document runs stacked behind an agent's
 		// current Auto Run, replayed through the same renderer entry point a
 		// direct `auto-run --launch` uses once the run in front of them ends.
 		const autoRunQueueWindow = () => mainWindow;
@@ -1256,7 +1259,7 @@ app
 
 		// Defense in depth: if the initial attempt silently dropped the
 		// discovery file (or any later code deletes / clobbers it), the
-		// watchdog republishes within seconds so maestro-cli works without
+		// watchdog republishes within seconds so cldex-cli works without
 		// the user having to toggle Live Mode to coax it back.
 		startCliDiscoveryWatchdog(cliServerDeps);
 
@@ -1331,7 +1334,7 @@ app
 			logger.info(`Loaded custom agent paths: ${JSON.stringify(customPaths)}`, 'Startup');
 		}
 
-		// Fire-and-forget: sample `maestro-p --status` for every CLAUDE_CONFIG_DIR
+		// Fire-and-forget: sample `cldex-p --status` for every CLAUDE_CONFIG_DIR
 		// account referenced by a recent Batch Mode-enabled Claude session so the
 		// context-window popover has fresh quota data on first turn. Failures here
 		// are non-fatal - the spawner's resolver tolerates a null snapshot by
@@ -1368,9 +1371,9 @@ app
 		}
 
 		// Warm any provider the strict startup pass left cold (no auto-refresh
-		// interval picked, no eligible recent maestro-p session, Codex not sampled
+		// interval picked, no eligible recent cldex-p session, Codex not sampled
 		// on boot at all). Runs after that pass settles so the two can't spawn
-		// `maestro-p --status` for the same account at once, and no-ops when the
+		// `cldex-p --status` for the same account at once, and no-ops when the
 		// snapshots already hold renderable data. This is what makes the Usage
 		// Dashboard's Anthropic / OpenAI tabs show up on the first open instead of
 		// only after a close-and-reopen.
@@ -1505,7 +1508,7 @@ app
 					return notifyResult;
 				}
 
-				// `action: command` runs a shell command or maestro-cli call instead of an
+				// `action: command` runs a shell command or cldex-cli call instead of an
 				// AI prompt - skip agent path resolution and SSH wrapping.
 				if (action === 'command') {
 					if (!command) {
@@ -1581,10 +1584,10 @@ app
 											},
 										});
 									},
-									// CLI mode intentionally stays local: `maestro-cli send`
-									// targets the local Maestro daemon (routing messages to
+									// CLI mode intentionally stays local: `cldex-cli send`
+									// targets the local Cldex daemon (routing messages to
 									// sessions managed by this app), so SSH wrapping would
-									// point at the wrong daemon and `maestro-cli.js` may not
+									// point at the wrong daemon and `cldex-cli.js` may not
 									// exist on the remote host.
 								});
 					// History reads Cue runs from `cue_events`, not the JSONL file -
@@ -1660,9 +1663,9 @@ app
 					// Claude token-source selection (TUI / API / dynamic), read from
 					// the same persisted session record the model fallback above
 					// reads, so Cue runs honor the triggering agent's choice.
-					enableMaestroP: storedSession.enableMaestroP,
-					maestroPMode: storedSession.maestroPMode,
-					maestroPPath: storedSession.maestroPPath,
+					enableCldexP: storedSession.enableCldexP,
+					cldexPMode: storedSession.cldexPMode,
+					cldexPPath: storedSession.cldexPPath,
 					onLog: (level, message) => {
 						if (level === 'error') {
 							logger.error(message, 'Cue');
@@ -1771,12 +1774,13 @@ app
 		// without an app restart. Same predicate as cue-stats.ts:isCueStatsEnabled
 		// - both flags required.
 		configureCueTelemetry({
+			endpoint: process.env.CLDEX_CUE_TELEMETRY_URL,
 			getInstallationId: () => store.get('installationId') as string | null,
 			getAppVersion: () => app.getVersion(),
 			getPlatform: () => process.platform,
 			isEncoreEnabled: () => {
 				const ef = resolveEncoreFeatures(store.get('encoreFeatures'));
-				return ef.maestroCue && ef.usageStats;
+				return Boolean(process.env.CLDEX_CUE_TELEMETRY_URL) && ef.cldexCue && ef.usageStats;
 			},
 		});
 
@@ -1809,7 +1813,7 @@ app
 			: 'freshness';
 		const authStore = createAuthorizationStore({
 			safeStorage,
-			anchor: createKeyringAnchor('com.maestro.plugin-authorization', anchorAccount),
+			anchor: createKeyringAnchor('com.cldex.plugin-authorization', anchorAccount),
 			ledgerPath: path.join(app.getPath('userData'), 'plugin-authorization.bin'),
 		});
 		// Expose the same instance to the IPC registration phase below.
@@ -1841,9 +1845,9 @@ app
 					reconcile: () => pianolaSupervisor?.reconcile(),
 					stopAll: () => pianolaSupervisor?.stopAll(),
 				},
-				// [L3MaestroCue] cue engine lifecycle: reconcile (re)starts when the
+				// [L3CldexCue] cue engine lifecycle: reconcile (re)starts when the
 				// flag+grants hold; stopAll halts every watcher/poller/heartbeat.
-				maestroCue: createCueSupervisorHooks(() => cueEngine),
+				cldexCue: createCueSupervisorHooks(() => cueEngine),
 				// L5 usage-stats: `stats.sampler` - the background provider-quota
 				// sampling loop (UsageRefreshScheduler). Marketplace disable/revoke
 				// stops the timers; enable re-arms from the persisted intervals
@@ -1877,7 +1881,7 @@ app
 
 		const pluginBroker = new PermissionBroker({
 			getGrants: (pluginId) => grantsOf(pluginId),
-			// Structurally exclude the entire Maestro userData/config tree (grants,
+			// Structurally exclude the entire Cldex userData/config tree (grants,
 			// enable-state, encoreFeatures + every setting, agent-configs,
 			// cli-server.json token, the plugins dir, plugin KV, supervisor targets,
 			// transcripts) from fs:read AND fs:write, enforced on the symlink-resolved
@@ -2526,7 +2530,7 @@ app
 		};
 
 		// Host-owned spawn binary allowlist (FC2 / phase-4 §2). Ships EMPTY -
-		// Maestro blesses no helper binaries by default. DEMO_MODE lets the e2e
+		// Cldex blesses no helper binaries by default. DEMO_MODE lets the e2e
 		// harness bless ONE binary ('e2e-selftest') via an env-supplied absolute
 		// path; the registry still enforces every invariant (absolute path, no
 		// shells/interpreters, closed env), so the harness cannot bless bash.
@@ -2537,11 +2541,11 @@ app
 					'[PluginAudit]'
 				),
 		});
-		if (DEMO_MODE && process.env.MAESTRO_E2E_SPAWN_BINARY) {
+		if (DEMO_MODE && process.env.CLDEX_E2E_SPAWN_BINARY) {
 			try {
 				spawnBinaryRegistry.register({
 					name: 'e2e-selftest',
-					binaryPath: process.env.MAESTRO_E2E_SPAWN_BINARY,
+					binaryPath: process.env.CLDEX_E2E_SPAWN_BINARY,
 				});
 			} catch (err) {
 				logger.warn(`[Plugins] demo spawn blessing rejected: ${String(err)}`, '[Plugins]');
@@ -3157,7 +3161,7 @@ app
 			windowManager,
 			createWebServer,
 			wakatimeManager,
-			maestroCliManager,
+			cldexCliManager,
 			getAgentConfigForAgent,
 			getCustomEnvVarsForAgent,
 		});
@@ -3208,8 +3212,8 @@ app
 
 		// Start Cue engine if the Encore Feature flag is enabled
 		const encoreFeatures = store.get('encoreFeatures', {}) as Record<string, boolean>;
-		if (encoreFeatures.maestroCue && cueEngine) {
-			logger.info('Maestro Cue Encore Feature enabled - starting Cue engine', 'Startup');
+		if (encoreFeatures.cldexCue && cueEngine) {
+			logger.info('Cldex Cue Encore Feature enabled - starting Cue engine', 'Startup');
 			try {
 				cueEngine.start('system-boot');
 			} catch (err) {
@@ -3275,7 +3279,7 @@ app
 		logger.info('Restoring window layout', 'Startup');
 		restoreWindows();
 
-		// Wire the global "summon Maestro" hotkey. Register the saved binding (if
+		// Wire the global "summon Cldex" hotkey. Register the saved binding (if
 		// any) and re-register live when the setting changes from any source
 		// (settings UI, CLI, external file edit).
 		initGlobalHotkey(() => mainWindow);
@@ -3319,13 +3323,13 @@ app
 		// our actual port/token.
 		await ensureCliServer(cliServerDeps);
 
-		// A Persistent Web Link that was live when Maestro last ran (quit,
+		// A Persistent Web Link that was live when Cldex last ran (quit,
 		// crash, or update restart) comes back on, at the same URL. Without
 		// this the link reads as "off" after every update. Its own failure is
 		// logged inside; it must not stop the rest of startup.
 		await restorePersistentLiveMode(cliServerDeps);
 
-		// Start settings file watcher for external changes (e.g., maestro-cli settings set)
+		// Start settings file watcher for external changes (e.g., cldex-cli settings set)
 		settingsWatcher.start();
 
 		// Start watching for system timezone changes (laptop crossing zones).

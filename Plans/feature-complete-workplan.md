@@ -178,7 +178,7 @@ grant-ledger e2e and lands matrix work as streams complete.
    recorded decision.
 2. **`cue:emit` capability** - new spine surface, phase-4 doc §3; needs its own
    design pass after FC2.
-3. **Encore lifts as plugins** (E-pianola, E-directorNotes, E-maestroCue,
+3. **Encore lifts as plugins** (E-pianola, E-directorNotes, E-cldexCue,
    E-symphony, E-usageStats) - P4 of the roadmap; unblocked by FC2+FC5 landing.
 4. **rc rebase/merge** - 68 commits behind; 27 collision files (EncoreTab
    refactor is the hot one). Do AFTER this wave lands, as its own task.

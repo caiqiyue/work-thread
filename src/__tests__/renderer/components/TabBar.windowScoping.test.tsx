@@ -24,7 +24,7 @@ import type { AITab } from '../../../renderer/types';
 import type { WindowInfo, WindowState } from '../../../shared/window-types';
 import { mockTheme } from '../../helpers/mockTheme';
 
-const windows = () => window.maestro.windows;
+const windows = () => window.cldex.windows;
 
 function createTab(): AITab {
 	return {

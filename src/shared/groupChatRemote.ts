@@ -1,7 +1,7 @@
 /**
  * @file groupChatRemote.ts
  * @description Wire shapes and pure helpers for driving a group chat from outside
- * the desktop window (maestro-cli and the web/mobile client, over the WebSocket
+ * the desktop window (cldex-cli and the web/mobile client, over the WebSocket
  * bridge). The renderer answers these requests; main only relays them.
  */
 

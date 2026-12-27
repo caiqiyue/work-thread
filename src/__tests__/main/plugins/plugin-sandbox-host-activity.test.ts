@@ -67,7 +67,7 @@ describe('PluginSandboxHost per-plugin observability', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		listeners.clear();
-		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-act-'));
+		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-act-'));
 		fs.writeFileSync(path.join(dir, 'entry.js'), '// entry', 'utf-8');
 		host = new PluginSandboxHost({
 			broker: allowAll,

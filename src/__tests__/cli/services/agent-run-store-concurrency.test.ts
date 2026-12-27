@@ -2,7 +2,7 @@
  * @file agent-run-store-concurrency.test.ts
  * @description Store write-safety tests (F0): the locked mutators must persist
  * every record without dropping the loser of an interleaved read-modify-write.
- * Uses a real temp MAESTRO_USER_DATA dir + real fs (not fs mocks) so the writes
+ * Uses a real temp CLDEX_USER_DATA dir + real fs (not fs mocks) so the writes
  * go through the actual withStoreLock + atomicWriteJson path and round-trip
  * through the real readers on disk.
  */
@@ -24,20 +24,20 @@ import {
 	type Campaign,
 } from '../../../cli/services/agent-run-store';
 
-const AGENT_RUN_EVENTS_FILE = 'maestro-agent-run-events.jsonl';
+const AGENT_RUN_EVENTS_FILE = 'cldex-agent-run-events.jsonl';
 
 let tmpDir: string;
 let prevEnv: string | undefined;
 
 beforeEach(() => {
-	prevEnv = process.env.MAESTRO_USER_DATA;
+	prevEnv = process.env.CLDEX_USER_DATA;
 	tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-run-store-conc-'));
-	process.env.MAESTRO_USER_DATA = tmpDir;
+	process.env.CLDEX_USER_DATA = tmpDir;
 });
 
 afterEach(() => {
-	if (prevEnv === undefined) delete process.env.MAESTRO_USER_DATA;
-	else process.env.MAESTRO_USER_DATA = prevEnv;
+	if (prevEnv === undefined) delete process.env.CLDEX_USER_DATA;
+	else process.env.CLDEX_USER_DATA = prevEnv;
 	fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 

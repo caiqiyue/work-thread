@@ -9,7 +9,7 @@ import { createMockSession } from '../../helpers/mockSession';
 
 type ExternalChangeHandler = (sessionId?: string) => Promise<void>;
 
-// Type for the window.maestro.history mock
+// Type for the window.cldex.history mock
 type HistoryMock = {
 	onExternalChange: Mock<(handler: ExternalChangeHandler) => () => void>;
 	hasLocalShared: Mock<(projectPath: string) => Promise<boolean>>;
@@ -17,7 +17,7 @@ type HistoryMock = {
 };
 
 describe('useWebBroadcasting', () => {
-	let originalMaestro: typeof window.maestro;
+	let originalCldex: typeof window.cldex;
 	let historyMock: HistoryMock;
 	let externalChangeHandler: ExternalChangeHandler | null = null;
 	let cueActivityHandler: ((payload: CueLogPayload) => void) | null = null;
@@ -54,25 +54,25 @@ describe('useWebBroadcasting', () => {
 			reload: vi.fn().mockResolvedValue(true),
 		};
 
-		originalMaestro = window.maestro;
-		window.maestro = {
-			...originalMaestro,
+		originalCldex = window.cldex;
+		window.cldex = {
+			...originalCldex,
 			history: {
-				...originalMaestro?.history,
+				...originalCldex?.history,
 				...historyMock,
 			},
 			cue: {
-				...originalMaestro?.cue,
+				...originalCldex?.cue,
 				onActivityUpdate: vi.fn((handler: (payload: CueLogPayload) => void) => {
 					cueActivityHandler = handler;
 					return cueUnsubscribeFn;
 				}),
 			},
-		} as unknown as typeof window.maestro;
+		} as unknown as typeof window.cldex;
 	});
 
 	afterEach(() => {
-		window.maestro = originalMaestro;
+		window.cldex = originalCldex;
 		useSessionStore.setState({ sessions: [], activeSessionId: '' });
 		vi.clearAllMocks();
 	});

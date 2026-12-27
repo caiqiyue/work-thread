@@ -9,7 +9,7 @@
  *
  * PERF: Does not subscribe to the full `sessions` array. A compact
  * `idleQueuedSignature` string only changes when an idle session gains or
- * loses a runnable queue item, so MaestroConsoleInner is not re-rendered on
+ * loses a runnable queue item, so CldexConsoleInner is not re-rendered on
  * log/token/busy streaming updates. Session objects are read via getState()
  * inside effects at event time.
  *
@@ -392,7 +392,7 @@ export function useQueueProcessing(deps: UseQueueProcessingDeps): UseQueueProces
 	// to re-fire.
 	//
 	// Triggered by idleQueuedSignature (not full sessions) so streaming updates
-	// do not re-enter this effect or re-render MaestroConsoleInner.
+	// do not re-enter this effect or re-render CldexConsoleInner.
 	useEffect(() => {
 		if (!sessionsLoaded || !startupRecoveryComplete.current) return;
 		drainIdleQueues();

@@ -1,15 +1,15 @@
 /**
  * Centralized URL opening utility.
  *
- * Routes URLs to either the system browser or the Maestro built-in browser tab
+ * Routes URLs to either the system browser or the Cldex built-in browser tab
  * based on the `useSystemBrowser` setting. Ctrl+click (or Meta+click on macOS)
- * inverts the behavior: if the default is Maestro, ctrl+click opens in system
+ * inverts the behavior: if the default is Cldex, ctrl+click opens in system
  * browser, and vice versa.
  *
- * Only http/https URLs are eligible for the Maestro browser tab. mailto: and
+ * Only http/https URLs are eligible for the Cldex browser tab. mailto: and
  * other protocols always fall through to the system browser.
  *
- * A routing hint (`maestro+https://...`, `system+https://...`, see
+ * A routing hint (`cldex+https://...`, `system+https://...`, see
  * `src/shared/urlRoutingHint.ts`) overrides both the setting and the modifier
  * key for that one link. This function is the single place that decides.
  */
@@ -32,25 +32,25 @@ import { parseUrlRoutingHint } from '../../shared/urlRoutingHint';
  */
 export function openUrl(url: string, options?: { ctrlKey?: boolean }): void {
 	// A routing hint decides on its own, before anything else. An invalid hint
-	// (`maestro+file:`, `system+ssh:`) opens nothing: falling through would hand
+	// (`cldex+file:`, `system+ssh:`) opens nothing: falling through would hand
 	// the whole string to shell.openExternal.
 	const hinted = parseUrlRoutingHint(url);
 	if (hinted.kind === 'invalid') return;
 	if (hinted.kind === 'hinted') {
-		if (hinted.hint === 'maestro') openInMaestroBrowser(hinted.url);
+		if (hinted.hint === 'cldex') openInCldexBrowser(hinted.url);
 		else openInSystemBrowser(hinted.url);
 		return;
 	}
 
 	// mailto: always goes to system browser
 	if (/^mailto:/i.test(url)) {
-		window.maestro.shell.openExternal(url);
+		window.cldex.shell.openExternal(url);
 		return;
 	}
 
 	// Only handle http/https for internal browser
 	if (!/^https?:\/\//i.test(url)) {
-		window.maestro.shell.openExternal(url);
+		window.cldex.shell.openExternal(url);
 		return;
 	}
 
@@ -58,15 +58,15 @@ export function openUrl(url: string, options?: { ctrlKey?: boolean }): void {
 	const ctrlHeld = options?.ctrlKey ?? false;
 
 	// XOR: if setting says system and ctrl is NOT held → system browser
-	//       if setting says system and ctrl IS held → maestro browser
-	//       if setting says maestro and ctrl is NOT held → maestro browser
-	//       if setting says maestro and ctrl IS held → system browser
+	//       if setting says system and ctrl IS held → cldex browser
+	//       if setting says cldex and ctrl is NOT held → cldex browser
+	//       if setting says cldex and ctrl IS held → system browser
 	const shouldUseSystemBrowser = useSystemBrowser !== ctrlHeld;
 
 	if (shouldUseSystemBrowser) {
-		window.maestro.shell.openExternal(url);
+		window.cldex.shell.openExternal(url);
 	} else {
-		openInMaestroBrowser(url);
+		openInCldexBrowser(url);
 	}
 }
 
@@ -84,20 +84,20 @@ function explicitTarget(url: string): string | null {
  */
 export function openInSystemBrowser(url: string): void {
 	const target = explicitTarget(url);
-	if (target) window.maestro.shell.openExternal(target);
+	if (target) window.cldex.shell.openExternal(target);
 }
 
 /**
- * Open a URL in a Maestro browser tab within the current active agent.
+ * Open a URL in a Cldex browser tab within the current active agent.
  */
-export function openInMaestroBrowser(rawUrl: string): void {
+export function openInCldexBrowser(rawUrl: string): void {
 	const url = explicitTarget(rawUrl);
 	if (!url) return;
 	const { setSessions } = useSessionStore.getState();
 	const session = selectActiveSession(useSessionStore.getState());
 	if (!session) {
 		// No active session - fall back to system browser
-		window.maestro.shell.openExternal(url);
+		window.cldex.shell.openExternal(url);
 		return;
 	}
 

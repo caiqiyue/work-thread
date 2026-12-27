@@ -105,7 +105,7 @@ describe('groupChatExport', () => {
 
 				const html = generateGroupChatExportHtml(groupChat, messages, [], {}, mockTheme);
 
-				expect(html).toContain('<title>My Custom Chat - Maestro Group Chat Export</title>');
+				expect(html).toContain('<title>My Custom Chat - Cldex Group Chat Export</title>');
 			});
 
 			it('includes group chat name in header', () => {
@@ -131,25 +131,25 @@ describe('groupChatExport', () => {
 		});
 
 		describe('branding', () => {
-			it('includes Maestro branding section', () => {
+			it('includes Cldex branding section', () => {
 				const groupChat = createMockGroupChat();
 				const messages = createMockMessages();
 
 				const html = generateGroupChatExportHtml(groupChat, messages, [], {}, mockTheme);
 
 				expect(html).toContain('class="branding"');
-				expect(html).toContain('Maestro');
+				expect(html).toContain('Cldex');
 				expect(html).toContain('Multi-agent orchestration');
 			});
 
-			it('includes runmaestro.ai link', () => {
+			it('includes github.com/caiqiyue/work-thread link', () => {
 				const groupChat = createMockGroupChat();
 				const messages = createMockMessages();
 
 				const html = generateGroupChatExportHtml(groupChat, messages, [], {}, mockTheme);
 
-				expect(html).toContain('href="https://runmaestro.ai"');
-				expect(html).toContain('runmaestro.ai');
+				expect(html).toContain('href="https://github.com/caiqiyue/work-thread"');
+				expect(html).toContain('github.com/caiqiyue/work-thread');
 			});
 
 			it('includes GitHub link', () => {
@@ -158,11 +158,11 @@ describe('groupChatExport', () => {
 
 				const html = generateGroupChatExportHtml(groupChat, messages, [], {}, mockTheme);
 
-				expect(html).toContain('href="https://github.com/RunMaestro/Maestro"');
+				expect(html).toContain('href="https://github.com/caiqiyue/work-thread"');
 				expect(html).toContain('GitHub');
 			});
 
-			it('includes Maestro logo SVG', () => {
+			it('includes Cldex logo SVG', () => {
 				const groupChat = createMockGroupChat();
 				const messages = createMockMessages();
 
@@ -645,14 +645,14 @@ describe('groupChatExport', () => {
 		});
 
 		describe('footer', () => {
-			it('includes Maestro attribution with runmaestro.ai', () => {
+			it('includes Cldex attribution with github.com/caiqiyue/work-thread', () => {
 				const groupChat = createMockGroupChat();
 				const messages = createMockMessages();
 
 				const html = generateGroupChatExportHtml(groupChat, messages, [], {}, mockTheme);
 
 				expect(html).toContain('Exported from');
-				expect(html).toContain('href="https://runmaestro.ai"');
+				expect(html).toContain('href="https://github.com/caiqiyue/work-thread"');
 			});
 		});
 

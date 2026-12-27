@@ -35,7 +35,7 @@ describe('useSessionLifecycleSync', () => {
 		unsubscribe = vi.fn();
 		setActiveSessionId = vi.fn();
 		restoreSession.mockClear();
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			sessions: {
 				onLifecycleSync: (cb: (payload: Payload) => void) => {
 					handler = cb;
@@ -239,7 +239,7 @@ describe('useSessionLifecycleSync', () => {
 	});
 
 	it('does nothing when the bridge predates the channel', () => {
-		(window as unknown as { maestro: unknown }).maestro = { sessions: {} };
+		(window as unknown as { cldex: unknown }).cldex = { sessions: {} };
 		expect(() => renderHook(() => useSessionLifecycleSync(restoreSession))).not.toThrow();
 	});
 });

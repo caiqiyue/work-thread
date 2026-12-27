@@ -9,7 +9,7 @@
 			"option": "^[\\s│]*(?:[›❯]\\s*)?(?:\\d+\\.\\s*)?(?:Continue|Go\\s+Back)[\\s│]*$",
 			"target": "^[\\s│]*(?:[›❯]\\s*)?(?:\\d+\\.\\s*)?Continue[\\s│]*$",
 			"flags": "i",
-			"note": "Claude 2.1.341 confirms the account-switch copy with a second dialog whose selector starts on Go Back. Maestro already chose to carry the conversation to the account it switched the agent to."
+			"note": "Claude 2.1.341 confirms the account-switch copy with a second dialog whose selector starts on Go Back. Cldex already chose to carry the conversation to the account it switched the agent to."
 		}
 	]
 }

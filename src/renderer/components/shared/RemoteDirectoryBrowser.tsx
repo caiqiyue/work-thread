@@ -31,7 +31,7 @@ export function RemoteDirectoryBrowser({ theme, remoteId, initialPath, onSelect,
 			setEntries([]);
 			setCurrent('');
 			try {
-				const result = await window.maestro.fs.readDir(path, remoteId);
+				const result = await window.cldex.fs.readDir(path, remoteId);
 				if (request !== sequence.current) return;
 				setEntries(
 					result.filter((entry) => entry.isDirectory).sort((a, b) => a.name.localeCompare(b.name))

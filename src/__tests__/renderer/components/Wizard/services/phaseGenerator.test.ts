@@ -6,7 +6,7 @@
  *
  * IMPORTANT: These tests exist to catch regressions in document parsing logic.
  * The wizard dropdown should show ALL generated documents, not just one.
- * See: https://github.com/anthropics/maestro/issues/XXX
+ * See: https://github.com/anthropics/cldex/issues/XXX
  */
 
 import { describe, it, expect, vi } from 'vitest';
@@ -147,7 +147,7 @@ Testing the application.
 2. Phase-02-Features.md - Implements core features
 3. Phase-03-Testing.md - Adds comprehensive testing
 
-All files have been saved to the .maestro/playbooks folder.`;
+All files have been saved to the .cldex/playbooks folder.`;
 
 			const docs = splitIntoPhases(statusOutput);
 
@@ -396,7 +396,7 @@ This phase establishes the project foundation and delivers a working prototype.
 
 	describe('generateDocumentGenerationPrompt', () => {
 		it('passes attached file contents through verbatim, outside template expansion', async () => {
-			vi.mocked(window.maestro.prompts.get).mockResolvedValueOnce({
+			vi.mocked(window.cldex.prompts.get).mockResolvedValueOnce({
 				success: true,
 				content: 'Project at {{AGENT_PATH}}\n\n{{CONVERSATION_SUMMARY}}',
 			});

@@ -6,12 +6,10 @@ icon: play
 
 Auto Run automates AI-driven work in one of two modes, chosen with the **Spec-Driven** / **Goal-Driven** toggle at the top of the Run dialog:
 
-- **Spec-Driven** runs markdown checklist documents to completion. You write the work as checkbox tasks in a folder of `.md` files, and Maestro works through them one by one, spawning a fresh AI session for each task (or each document). A reusable collection of these documents is a **Playbook**. Reach for this when you already know the steps.
+- **Spec-Driven** runs markdown checklist documents to completion. You write the work as checkbox tasks in a folder of `.md` files, and Cldex works through them one by one, spawning a fresh AI session for each task (or each document). A reusable collection of these documents is a **Playbook**. Reach for this when you already know the steps.
 - **Goal-Driven** pursues a single free-text objective with no checklist. Each iteration spawns a fresh agent that makes one increment of progress, reports how far along it is, and exits, repeating until the goal is reached or the run stops. Reach for this for open-ended work where you can't list the steps up front.
 
 Most of this guide covers Spec-Driven documents and Playbooks. Jump to [Goal-Driven Mode](#goal-driven-mode) for that workflow.
-
-![Auto Run](./screenshots/autorun-1.png)
 
 ## Setting Up Auto Run
 
@@ -81,7 +79,7 @@ Auto Run supports running multiple documents in sequence:
 
 The run configuration modal has **Model** and **Effort** pickers, both defaulting to **Use agent default**. Picking a value runs _this Auto Run only_ on that model: every task spawn in the run uses it, the agent's own configured model is left alone (its interactive tabs keep using the default), and the override is forgotten when the run ends. The pickers reset to the default each time the modal opens, and are hidden for providers that expose no model or effort options. Worktree runs honor the override too, without changing the child worktree agent's own configured model.
 
-Below the pickers, **Ignore model hints in documents** (off by default) runs every task at the picked model and effort and skips the documents' `MAESTRO:MODEL` markers entirely, both the document-wide ones and the ones on single tasks. With the pickers left on **Use agent default**, that means the agent's own settings. Reach for it when one model should run the whole playbook regardless of what its author chose: rerunning an expensive playbook cheaply, or forcing the top model onto a playbook that marked its phases `low`. Like the pickers, it resets each time the modal opens. Goal-Driven runs do not show it, because they have no documents.
+Below the pickers, **Ignore model hints in documents** (off by default) runs every task at the picked model and effort and skips the documents' `CLDEX:MODEL` markers entirely, both the document-wide ones and the ones on single tasks. With the pickers left on **Use agent default**, that means the agent's own settings. Reach for it when one model should run the whole playbook regardless of what its author chose: rerunning an expensive playbook cheaply, or forcing the top model onto a playbook that marked its phases `low`. Like the pickers, it resets each time the modal opens. Goal-Driven runs do not show it, because they have no documents.
 
 The same override is available from the CLI as `--model` / `--effort` on `auto-run`, `playbook`, `run-doc`, and `goal-run`, and the switch as `--ignore-model-hints` on `auto-run`, `playbook`, and `run-doc`. See [CLI](cli.md#per-run-model-override).
 
@@ -109,7 +107,7 @@ folder offers nothing.
 
 ## Fresh Context: Task vs Document
 
-The run configuration modal has a **Fresh context per** toggle that controls how context is scoped as the runner works through a document. This is distinct from [task granularity](#task-granularity-two-approaches) above - granularity is how you _structure_ a document, while this is how Maestro _executes_ it.
+The run configuration modal has a **Fresh context per** toggle that controls how context is scoped as the runner works through a document. This is distinct from [task granularity](#task-granularity-two-approaches) above - granularity is how you _structure_ a document, while this is how Cldex _executes_ it.
 
 **Task** - A new agent is spawned for each unchecked task, with a clean context every time.
 
@@ -122,7 +120,7 @@ The run configuration modal has a **Fresh context per** toggle that controls how
 - Best for agents with very large context windows, and for work where later tasks build on earlier ones.
 - Requires enough context window to hold a whole document's worth of work in one session.
 
-**Auto-selection:** Maestro picks the mode by combining the running agent's context window with the average task count across the documents you've selected. The tasks-per-doc threshold scales with the window - **5** at 256K or less, **10** at 512K, **20** at 1M - and below the threshold Maestro recommends **Document**, at/above it **Task**. Selecting different documents recomputes the recommendation. If you toggle to the non-recommended mode, the modal surfaces a small note explaining what it would have picked and why, but respects your choice. A loaded Playbook's saved mode always takes precedence, and once you've manually toggled, future document-selection changes don't yank the mode back.
+**Auto-selection:** Cldex picks the mode by combining the running agent's context window with the average task count across the documents you've selected. The tasks-per-doc threshold scales with the window - **5** at 256K or less, **10** at 512K, **20** at 1M - and below the threshold Cldex recommends **Document**, at/above it **Task**. Selecting different documents recomputes the recommendation. If you toggle to the non-recommended mode, the modal surfaces a small note explaining what it would have picked and why, but respects your choice. A loaded Playbook's saved mode always takes precedence, and once you've manually toggled, future document-selection changes don't yank the mode back.
 
 > **Tip:** Author tasks to be self-contained regardless of mode. Document mode is an optimization, not a license to write tasks that depend on chat memory.
 
@@ -137,8 +135,6 @@ Save your Auto Run configurations as Playbooks for reuse:
 
 **Save & Exit** saves and closes in one click. With a playbook loaded, it saves your changes to that playbook. Otherwise it creates a new playbook named `YYYY-MM-DD-CODENAME`, with the codename taken from the first document (its folder, or its file name minus the phase number). A `-2`, `-3`, ... suffix keeps the name unique.
 
-![Playbooks](./screenshots/autorun-2.png)
-
 ### Inline Wizard
 
 Generate new playbooks from within an existing session using the **Inline Wizard**:
@@ -147,8 +143,6 @@ Generate new playbooks from within an existing session using the **Inline Wizard
 2. Have a conversation with the AI about your project goals
 3. Watch the confidence gauge build as the AI understands your requirements
 4. At 80%+ confidence, the AI generates detailed Auto Run documents
-
-![Inline Wizard](./screenshots/wizard-inline.png)
 
 The wizard names its own tab as soon as it knows what you are planning: the tab opens as `Wizard` and becomes `wizard: <topic>` once you say what you want, so several wizards running side by side stay tellable apart. Rename it yourself at any point and the wizard leaves your name alone.
 
@@ -163,8 +157,6 @@ Looking for pre-built playbooks? The [Playbook Exchange](./playbook-exchange) of
 Everything above describes **Spec-Driven** runs - documents of checkboxes worked to completion. **Goal-Driven** mode is the alternative: switch to the **Goal-Driven** tab in the Run dialog to chase a free-text objective instead of a document of checkboxes.
 
 Each iteration spawns a fresh agent that makes one increment of real progress toward the goal, reports how far along it is, and exits. The next iteration picks up where it left off, until the goal is reached or the run stops. Because there are no checklist documents, the playbook controls and the "Follow active task" option don't appear in this mode.
-
-![Goal-Driven Auto Run](./screenshots/autorun-goal.png)
 
 ### Configuring a Goal Run
 
@@ -181,7 +173,7 @@ Like Spec-Driven runs, a goal run can be [dispatched into an isolated git worktr
 At the end of every iteration the agent reports an honest 0-100 self-assessment on its own line. The engine reads this to drive the progress bar and decide whether to run again:
 
 ```html
-<!-- maestro:progress 45 | refactored auth, tests still pending -->
+<!-- cldex:progress 45 | refactored auth, tests still pending -->
 ```
 
 The `| rationale` note after the number is optional but shows up in the progress UI. A response with no progress marker is treated as zero progress and counts toward a stall.
@@ -190,8 +182,8 @@ The `| rationale` note after the number is optional but shows up in the progress
 
 A goal run ends on any of four conditions:
 
-- **Completed** - the agent reports `progress 100`, or emits the explicit marker `<!-- maestro:goal-complete -->`.
-- **Deadlock** - the agent hits a true blocker it cannot work around and declares it with `<!-- maestro:deadlock: brief reason you cannot proceed -->`.
+- **Completed** - the agent reports `progress 100`, or emits the explicit marker `<!-- cldex:goal-complete -->`.
+- **Deadlock** - the agent hits a true blocker it cannot work around and declares it with `<!-- cldex:deadlock: brief reason you cannot proceed -->`.
 - **Max iterations** - a finite iteration limit is reached before the goal completes.
 - **Stalled** - progress doesn't move upward for three iterations in a row, so the run stops instead of spinning.
 
@@ -267,7 +259,7 @@ A steering note is not a conversation turn. It spawns no agent of its own and co
 
 Use it for the things you notice while watching:
 
-- `Important notice: Maestro error - stop touching the Cue engine and fix the build first.`
+- `Important notice: Cldex error - stop touching the Cue engine and fix the build first.`
 - `The API changed. Use the v3 endpoint for the rest of these tasks.`
 - `Do not commit anything else until I say so.`
 
@@ -279,9 +271,9 @@ Use it for the things you notice while watching:
 
 **What it applies to.** The note goes to the next task and stays in force for the rest of the run wherever it still makes sense. It is delivered once - a later task does not get a repeat - so if the change is permanent, also edit the document.
 
-**From the command line.** `maestro-cli steer-auto-run send "<note>" -a <agent-id>` sends a note exactly as the button does, `steer-auto-run list` reads back the notes and each task's reply, and `steer-auto-run cancel <note-id>` takes back a waiting one. See [Steering a Running Auto Run](cli.md#steering-a-running-auto-run).
+**From the command line.** `cldex-cli steer-auto-run send "<note>" -a <agent-id>` sends a note exactly as the button does, `steer-auto-run list` reads back the notes and each task's reply, and `steer-auto-run cancel <note-id>` takes back a waiting one. See [Steering a Running Auto Run](cli.md#steering-a-running-auto-run).
 
-**When the Steer button is not there.** It only appears while a run this copy of Maestro started is in flight. Nothing is running, the run already finished, or the run belongs to another Maestro client watching the same agent: there is no next task to hand a note to, so the bar is the search box alone.
+**When the Steer button is not there.** It only appears while a run this copy of Cldex started is in flight. Nothing is running, the run already finished, or the run belongs to another Cldex client watching the same agent: there is no next task to hand a note to, so the bar is the search box alone.
 
 Notes belong to the run they were typed during. Anything still waiting when the run ends is discarded rather than ambushing a later run. Delivered notes and their replies stay readable after the run finishes, since the reply to a run's last note arrives as it ends, and are cleared when the next run starts.
 
@@ -314,8 +306,8 @@ Both are documented in [Configuration → Per-Agent Environment Variables](./con
 
 Two things Auto Run specifically does **not** give you:
 
-- **A playbook or task document cannot set environment variables.** Frontmatter in an Auto Run document is rendered as a table for you to read, never interpreted. The only in-document directives Maestro acts on are the [HITL gate](#human-in-the-loop-gates), the [halt marker](#halt-marker-agent-early-exit), and the [model and effort markers](#model-tier-and-effort) - there is no `MAESTRO:ENV` equivalent.
-- **The CLI has no per-run environment flag.** `maestro-cli playbook`, `run-doc`, `auto-run`, and `goal-run` take `--model` and `--effort` as run-scoped overrides, but no `--env`. The `--env` flag exists only on `create-agent` and `update-agent`, where it edits the agent record itself and therefore affects every later run on that agent.
+- **A playbook or task document cannot set environment variables.** Frontmatter in an Auto Run document is rendered as a table for you to read, never interpreted. The only in-document directives Cldex acts on are the [HITL gate](#human-in-the-loop-gates), the [halt marker](#halt-marker-agent-early-exit), and the [model and effort markers](#model-tier-and-effort) - there is no `CLDEX:ENV` equivalent.
+- **The CLI has no per-run environment flag.** `cldex-cli playbook`, `run-doc`, `auto-run`, and `goal-run` take `--model` and `--effort` as run-scoped overrides, but no `--env`. The `--env` flag exists only on `create-agent` and `update-agent`, where it edits the agent record itself and therefore affects every later run on that agent.
 
 So if a run needs different variables, change the agent it runs against, or point the run at a different agent.
 
@@ -325,33 +317,33 @@ By default an Auto Run executes against the **currently active agent**, so it pi
 
 The run configuration modal can redirect it. Under [Dispatch to a separate worktree](#run-in-worktree), the dropdown chooses a worktree target, and each option has different consequences for your environment:
 
-| Option                  | Environment the run gets                                                                                                                             |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Open in Maestro**     | An agent already open in Maestro. It runs with **that agent's own variables**, so this is the way to run one document under a different environment. |
-| **Available Worktrees** | A new agent, which **inherits the current agent's variables** verbatim                                                                               |
-| **Create New Worktree** | A new agent, which **inherits the current agent's variables** verbatim                                                                               |
+| Option                  | Environment the run gets                                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Open in Cldex**       | An agent already open in Cldex. It runs with **that agent's own variables**, so this is the way to run one document under a different environment. |
+| **Available Worktrees** | A new agent, which **inherits the current agent's variables** verbatim                                                                             |
+| **Create New Worktree** | A new agent, which **inherits the current agent's variables** verbatim                                                                             |
 
-The distinction is easy to miss: creating a worktree does not give you a blank agent to configure. Maestro copies the parent agent's variables (along with its provider, model, and custom arguments) onto the new one, and the worktree dialog has no environment field. If you need a worktree run under a different environment, create the worktree agent first, edit its variables in **Edit Agent**, then dispatch to it with **Open in Maestro**.
+The distinction is easy to miss: creating a worktree does not give you a blank agent to configure. Cldex copies the parent agent's variables (along with its provider, model, and custom arguments) onto the new one, and the worktree dialog has no environment field. If you need a worktree run under a different environment, create the worktree agent first, edit its variables in **Edit Agent**, then dispatch to it with **Open in Cldex**.
 
-### Variables Maestro Sets For You
+### Variables Cldex Sets For You
 
-Maestro sets environment variables that your agent hooks can use to customize behavior:
+Cldex sets environment variables that your agent hooks can use to customize behavior:
 
-| Variable                  | Value | Description                                                      |
-| ------------------------- | ----- | ---------------------------------------------------------------- |
-| `MAESTRO_SESSION_RESUMED` | `1`   | Set when resuming an existing session (not set for new sessions) |
+| Variable                | Value | Description                                                      |
+| ----------------------- | ----- | ---------------------------------------------------------------- |
+| `CLDEX_SESSION_RESUMED` | `1`   | Set when resuming an existing session (not set for new sessions) |
 
 **Example: Conditional Hook Execution**
 
-Since Maestro spawns a new agent process for each message (batch mode), agent "session start" hooks will run on every turn. Use `MAESTRO_SESSION_RESUMED` to skip hooks on resumed sessions:
+Since Cldex spawns a new agent process for each message (batch mode), agent "session start" hooks will run on every turn. Use `CLDEX_SESSION_RESUMED` to skip hooks on resumed sessions:
 
 ```bash
 # In your agent's session start hook
-[ "$MAESTRO_SESSION_RESUMED" = "1" ] && exit 0
+[ "$CLDEX_SESSION_RESUMED" = "1" ] && exit 0
 # ... rest of your hook logic for new sessions only
 ```
 
-This works with any agent provider (Claude Code, Codex, OpenCode) since the environment variable is set by Maestro before spawning the agent process.
+This works with any agent provider (Claude Code, Codex, OpenCode) since the environment variable is set by Cldex before spawning the agent process.
 
 ## History & Tracking
 
@@ -378,8 +370,6 @@ For editing complex Auto Run documents, use the **Expanded Editor** - a fullscre
 - Or press `Cmd+Shift+3` (Mac) / `Ctrl+Shift+3` (Windows/Linux) to toggle - works from anywhere in the interface, even when the Auto Run panel is closed
 - Or open the Command Palette (`Cmd+K`) and pick **Auto Run Expanded Preview**
 
-![Expanded Auto Run Editor](./screenshots/autorun-expanded.png)
-
 The Expanded Editor provides:
 
 - **Edit/Preview toggle** - Switch between editing markdown and previewing rendered output
@@ -390,7 +380,7 @@ The Expanded Editor provides:
 
 Click **Collapse** or press `Esc` to return to the sidebar panel view.
 
-> **Maestro Pro Tip - a scratch pad from anywhere:** Because `Cmd+Shift+3` and the Command Palette open the Expanded Editor from anywhere (the Auto Run panel doesn't need to be open), it doubles as an always-available scratch pad. Keep a throwaway document in your Auto Run folder and, as ideas surface mid-session, pop open the editor and jot down tasks you want to kick off later. When you wrap up your interactive work, run that document to dispatch the whole batch at once.
+> **Cldex Pro Tip - a scratch pad from anywhere:** Because `Cmd+Shift+3` and the Command Palette open the Expanded Editor from anywhere (the Auto Run panel doesn't need to be open), it doubles as an always-available scratch pad. Keep a throwaway document in your Auto Run folder and, as ideas surface mid-session, pop open the editor and jot down tasks you want to kick off later. When you wrap up your interactive work, run that document to dispatch the whole batch at once.
 
 ## Saving Documents
 
@@ -409,11 +399,11 @@ Paste images directly into your documents. Images are saved to an `images/` subf
 Most playbooks change gears partway through. Surveying an existing codebase is cheap, mechanical work; designing the migration that follows is not. Rather than running everything at one setting, a marker sets the model tier and effort level:
 
 ```markdown
-<!-- MAESTRO:MODEL tier="low" effort="low" -->
+<!-- CLDEX:MODEL tier="low" effort="low" -->
 
 - [ ] Catalogue every call site of the auth middleware
 - [ ] Summarize the current request flow
-- [ ] Design the migration <!-- MAESTRO:MODEL tier="high" effort="high" -->
+- [ ] Design the migration <!-- CLDEX:MODEL tier="high" effort="high" -->
 - [ ] Apply the mechanical renames
 ```
 
@@ -441,13 +431,13 @@ Markers render as nothing in the Auto Run panel (they are HTML comments), so a t
 
 ### The two layer per axis
 
-An inline marker only overrides the axes it names. Given a document-wide `tier="low" effort="high"`, a task marked `<!-- MAESTRO:MODEL tier="high" -->` runs at high tier **and** high effort - it inherits the effort rather than resetting it. Use `default` to push one axis explicitly back to the agent's own configuration:
+An inline marker only overrides the axes it names. Given a document-wide `tier="low" effort="high"`, a task marked `<!-- CLDEX:MODEL tier="high" -->` runs at high tier **and** high effort - it inherits the effort rather than resetting it. Use `default` to push one axis explicitly back to the agent's own configuration:
 
 ```markdown
-<!-- MAESTRO:MODEL tier="high" effort="high" -->
+<!-- CLDEX:MODEL tier="high" effort="high" -->
 
 - [ ] Design the caching layer
-- [ ] Rename the config keys <!-- MAESTRO:MODEL tier="default" effort="default" -->
+- [ ] Rename the config keys <!-- CLDEX:MODEL tier="default" effort="default" -->
 ```
 
 ### Markers in per-document mode
@@ -470,9 +460,9 @@ The three levels mean the floor, the middle, and the ceiling of whatever that pr
 | `effort="medium"` | `high`            | `medium`    |
 | `effort="high"`   | `max`             | `xhigh`     |
 
-Write the Maestro level, not the provider's word. A playbook that says `effort="high"` asks for the most that provider offers, whatever it happens to be called, and keeps working when a provider adds a rung.
+Write the Cldex level, not the provider's word. A playbook that says `effort="high"` asks for the most that provider offers, whatever it happens to be called, and keeps working when a provider adds a rung.
 
-Providers also retire rungs. If a provider rejects the value a level maps to, Maestro runs that task once more at the agent's configured effort, stops asking for the value until it restarts, and tells you which value was rejected.
+Providers also retire rungs. If a provider rejects the value a level maps to, Cldex runs that task once more at the agent's configured effort, stops asking for the value until it restarts, and tells you which value was rejected.
 
 ### Provider support
 
@@ -484,14 +474,14 @@ Providers also retire rungs. If a provider rejects the value a level maps to, Ma
 | Copilot-CLI   | Agent default           | Yes    |
 | OpenCode      | Agent default           | None   |
 
-Model tiers ship only where the model identifiers are stable enough that a playbook written today still resolves correctly later. Codex and Copilot-CLI discover their catalogues at runtime and their IDs change per release; OpenCode runs whatever models you configured, which may be local. For those, a `tier` hint falls back to the agent's configured model **and says so** - a warning in the History entry, and a `model_resolution` event on the JSONL stream when run through `maestro-cli`. It never silently substitutes a different model.
+Model tiers ship only where the model identifiers are stable enough that a playbook written today still resolves correctly later. Codex and Copilot-CLI discover their catalogues at runtime and their IDs change per release; OpenCode runs whatever models you configured, which may be local. For those, a `tier` hint falls back to the agent's configured model **and says so** - a warning in the History entry, and a `model_resolution` event on the JSONL stream when run through `cldex-cli`. It never silently substitutes a different model.
 
 ### Recording why
 
 A marker can carry a `reason` explaining the choice:
 
 ```html
-<!-- MAESTRO:MODEL tier="high" effort="high" reason="Redesigns lock ordering across three services. A wrong ordering corrupts data rather than failing loudly, so this is worth the strongest model thinking hard." -->
+<!-- CLDEX:MODEL tier="high" effort="high" reason="Redesigns lock ordering across three services. A wrong ordering corrupts data rather than failing loudly, so this is worth the strongest model thinking hard." -->
 ```
 
 The reason changes nothing about how the task runs. It appears behind an **ⓘ** on the marker's pill: hover it in any document preview and the justification appears in an overlay. Wizard-generated playbooks include one on every marker they write.
@@ -521,7 +511,7 @@ The per-task synopsis is pinned to the cheapest model and lowest effort regardle
 
 A run does not die because the provider had a bad minute. If a task fails on `529 Overloaded` or a spent plan quota, [Agent Resilience](/agent-resilience) parks the loop, waits out the backoff (for a quota failure, until the real reset time), and resumes the run from where it stopped. You get a **Auto Run: retrying** toast and a History entry recording the outage, rather than a run that quietly stalled overnight.
 
-Cancel the auto-retry from the status card in the transcript and the usual resume, skip, and abort controls come back. Resilience is on by default per agent; batches launched from `maestro-cli` do not auto-retry.
+Cancel the auto-retry from the status card in the transcript and the usual resume, skip, and abort controls come back. Resilience is on by default per agent; batches launched from `cldex-cli` do not auto-retry.
 
 ## Stopping the Runner
 
@@ -533,21 +523,21 @@ Click the **Stop** button at any time. The runner will:
 
 ## Auto-Resume on Limit
 
-If an agent pauses mid-run because it hit a provider limit (a rate, token, or credit limit), Maestro can pick the run back up on its own once the window reopens - so you can queue a batch of work, walk away, and come back to it finished. Enable it in **Settings → General → Auto-Resume on Limit**. Three settings drive it:
+If an agent pauses mid-run because it hit a provider limit (a rate, token, or credit limit), Cldex can pick the run back up on its own once the window reopens - so you can queue a batch of work, walk away, and come back to it finished. Enable it in **Settings → General → Auto-Resume on Limit**. Three settings drive it:
 
 - **Auto-Resume on Limit** (on by default) - the master toggle.
-- **Check interval** (default 2 hours) - how often Maestro re-checks each paused agent.
-- **Give up after** (default 7 days) - if an agent is still stuck this long after the first pause, Maestro stops retrying it, leaves it paused, and posts a one-time notice so you can resume manually.
+- **Check interval** (default 2 hours) - how often Cldex re-checks each paused agent.
+- **Give up after** (default 7 days) - if an agent is still stuck this long after the first pause, Cldex stops retrying it, leaves it paused, and posts a one-time notice so you can resume manually.
 
 How it decides to resume: for Claude it reads your actual plan usage and only resumes when credits are genuinely available again; for every other provider (and Claude on an SSH remote) it simply retries on the interval - if the limit is still in force the agent re-pauses and the next check tries again. Probing is cheap, so it keeps trying the whole window.
 
-This survives a full app restart. If you reboot while an agent is limit-paused, Maestro restores the pause and resumes the **agent's conversation** (it continues from its own transcript) and drains any work you had queued. One caveat: the Auto Run / Goal-Driven **loop controller** does not survive a restart - the agent session and its queued messages resume, but the orchestration loop that was stepping through your document does not pick back up automatically. Manually resolving the error, or manually resuming or stopping the agent, always takes precedence and cancels auto-resume for that agent.
+This survives a full app restart. If you reboot while an agent is limit-paused, Cldex restores the pause and resumes the **agent's conversation** (it continues from its own transcript) and drains any work you had queued. One caveat: the Auto Run / Goal-Driven **loop controller** does not survive a restart - the agent session and its queued messages resume, but the orchestration loop that was stepping through your document does not pick back up automatically. Manually resolving the error, or manually resuming or stopping the agent, always takes precedence and cancels auto-resume for that agent.
 
 ## Auto-Resume After an Error
 
 A provider limit is not the only thing that stops a run. An ordinary mid-run failure also parks the run and waits for someone to click **Resume**, which on an unattended overnight run means the run is dead until you notice. Auto-resume is the fallback for that case, and it is configured **per run** in the launch modal, under **If this run hits an error**:
 
-- **Auto-resume after** (on by default) - whether Maestro clicks Resume for you.
+- **Auto-resume after** (on by default) - whether Cldex clicks Resume for you.
 - **Wait** (default 5 minutes) - how long it waits before each attempt.
 - **Max auto-resumes** (default 5) - how many automatic attempts the run gets before it stops trying.
 
@@ -566,14 +556,14 @@ The badge disappears when the run continues, so a run that rescued itself leaves
 
 ## Marker Pills
 
-Every Maestro marker is an HTML comment, which means it renders as nothing. That is right for the file - other markdown tools ignore it, and an agent editing the document leaves it alone - but it is wrong for you. Two of the three markers do not merely change how a run behaves, they stop it:
+Every Cldex marker is an HTML comment, which means it renders as nothing. That is right for the file - other markdown tools ignore it, and an agent editing the document leaves it alone - but it is wrong for you. Two of the three markers do not merely change how a run behaves, they stop it:
 
 - A leftover **HITL gate** pauses every re-run until someone passes it.
 - A leftover **halt marker** makes Auto Run refuse to start at all.
 
 Both present the same way: you press **Run** and nothing happens, with the cause sitting in text the panel does not draw.
 
-So Maestro renders each marker as a small pill wherever the document is previewed - the Auto Run panel, the file preview, the wizard's document editor, and the Playbook Exchange preview. The pill says what the marker **does**, not what it is called:
+So Cldex renders each marker as a small pill wherever the document is previewed - the Auto Run panel, the file preview, the wizard's document editor, and the Playbook Exchange preview. The pill says what the marker **does**, not what it is called:
 
 | Pill                          | Meaning                                                                                                |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -602,12 +592,12 @@ Marker pills appear only on document surfaces. An agent that mentions the marker
 When a task needs a person - manual testing, visual judgment, sign-off, or a credential only a human can obtain - the agent writes a gate marker on its own line above that task:
 
 ```html
-<!-- MAESTRO:HITL reason="Add SENDGRID_API_KEY to .env before the mailer tasks run" artifact="https://staging.example.com/checkout" -->
+<!-- CLDEX:HITL reason="Add SENDGRID_API_KEY to .env before the mailer tasks run" artifact="https://staging.example.com/checkout" -->
 ```
 
-In the desktop app the run **pauses** there, surfaces the reason (and the optional `artifact` to look at) in the Auto Run panel and a toast, and waits. When you have done the step, click **Done, Resume**: Maestro writes a ticked `Human step done` box under the marker, so the gate shows as Approved and a re-run does not stop there again. That is a deliberate, visible pause, the opposite of a stall.
+In the desktop app the run **pauses** there, surfaces the reason (and the optional `artifact` to look at) in the Auto Run panel and a toast, and waits. When you have done the step, click **Done, Resume**: Cldex writes a ticked `Human step done` box under the marker, so the gate shows as Approved and a re-run does not stop there again. That is a deliberate, visible pause, the opposite of a stall.
 
-A headless CLI run has no human to wait for, so `maestro run-playbook` reports the gate as a `document_gated` event naming the reason and the line, then moves to the next document. The marker means the same thing on both surfaces; only the response differs.
+A headless CLI run has no human to wait for, so `cldex run-playbook` reports the gate as a `document_gated` event naming the reason and the line, then moves to the next document. The marker means the same thing on both surfaces; only the response differs.
 
 A gate is the right answer whenever the blocker is a person. Reaching for the halt marker instead throws away every remaining task in every remaining document because one task needed a signature.
 
@@ -626,7 +616,7 @@ This is why an agent almost never needs the halt marker. A stuck task resolves i
 Sometimes the agent itself discovers that the rest of the playbook cannot meaningfully proceed - a missing dependency, a broken precondition, an ambiguous spec it cannot resolve, or a destructive change it refuses to make. In that case the agent can abort the entire run by writing a halt marker into the current document:
 
 ```html
-<!-- maestro:halt: brief reason here -->
+<!-- cldex:halt: brief reason here -->
 ```
 
 When the engine re-reads the document after the task and finds this marker, it stops dispatch immediately:
@@ -636,7 +626,7 @@ When the engine re-reads the document after the task and finds this marker, it s
 - The reason text is recorded in the History panel
 - A `halt` event is emitted to the JSONL stream, followed by a `complete` event with `success: false` and the same reason
 
-The bare form `<!-- maestro:halt -->` works without a reason, but agents are instructed to always include one. The agent should leave the unfinishable task **unchecked** so you can see exactly where execution stopped.
+The bare form `<!-- cldex:halt -->` works without a reason, but agents are instructed to always include one. The agent should leave the unfinishable task **unchecked** so you can see exactly where execution stopped.
 
 This is distinct from clicking **Stop** (a manual user action) or a single task simply failing (which by default does **not** halt the playbook - Auto Run is designed to run independent tasks, so one failure doesn't invalidate the rest).
 
@@ -674,14 +664,12 @@ Auto Run can execute in parallel across different agents without conflicts - eac
 
 You can dispatch an Auto Run directly into a new git worktree from the run configuration modal. This spins up an isolated branch and directory for the entire run, keeping your main working tree clean.
 
-![Run in Worktree](./screenshots/autorun-worktree.png)
-
-| Option                              | Description                                                                                |
-| ----------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Dispatch to a separate worktree** | Toggle to enable worktree isolation for this run                                           |
-| **Worktree selection**              | Create a new worktree or select an existing one                                            |
-| **Base Branch**                     | The branch to base the new worktree on (e.g., `main`)                                      |
-| **Worktree Branch Name**            | Name for the new branch - also used as the worktree directory name                         |
-| **Automatically create PR**         | When checked, Maestro opens a pull request from the worktree branch when the run completes |
+| Option                              | Description                                                                              |
+| ----------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Dispatch to a separate worktree** | Toggle to enable worktree isolation for this run                                         |
+| **Worktree selection**              | Create a new worktree or select an existing one                                          |
+| **Base Branch**                     | The branch to base the new worktree on (e.g., `main`)                                    |
+| **Worktree Branch Name**            | Name for the new branch - also used as the worktree directory name                       |
+| **Automatically create PR**         | When checked, Cldex opens a pull request from the worktree branch when the run completes |
 
 This is the recommended workflow for longer Auto Runs - your main branch stays untouched, all changes land on a dedicated branch, and you get a PR at the end ready for review.

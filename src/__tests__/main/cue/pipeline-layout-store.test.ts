@@ -11,7 +11,7 @@ import * as os from 'os';
 import { PIPELINE_LAYOUT_DEFAULT_PROJECT_KEY } from '../../../shared/cue-pipeline-types';
 
 // The store resolves its data directory with `resolveUserDataDir`, which reads
-// MAESTRO_USER_DATA first - the same variable the app publishes at startup. Set
+// CLDEX_USER_DATA first - the same variable the app publishes at startup. Set
 // it to a scratch directory so the store writes there, not the real userData.
 let scratchDir = '';
 
@@ -24,7 +24,7 @@ let loadPipelineLayout: typeof import('../../../main/cue/pipeline-layout-store')
 
 beforeEach(async () => {
 	scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cue-layout-test-'));
-	process.env.MAESTRO_USER_DATA = scratchDir;
+	process.env.CLDEX_USER_DATA = scratchDir;
 	// Re-import fresh so the cached file path inside the store is reset for
 	// each test. Vitest's module graph keeps one instance across tests in the
 	// same file otherwise, which causes the first test's scratch path to
@@ -36,7 +36,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-	delete process.env.MAESTRO_USER_DATA;
+	delete process.env.CLDEX_USER_DATA;
 	if (scratchDir && fs.existsSync(scratchDir)) {
 		fs.rmSync(scratchDir, { recursive: true, force: true });
 	}

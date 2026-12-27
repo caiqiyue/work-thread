@@ -40,7 +40,7 @@ function renderModal(overrides: Partial<React.ComponentProps<typeof FirstPartyEn
 		<LayerStackProvider>
 			<FirstPartyEnableModal
 				theme={mockTheme}
-				name="Maestro Cue"
+				name="Cldex Cue"
 				permissions={PERMISSIONS}
 				onConfirm={onConfirm}
 				onCancel={onCancel}
@@ -59,10 +59,8 @@ describe('FirstPartyEnableModal', () => {
 		expect(screen.getByTestId('first-party-enable-modal')).toBeInTheDocument();
 		// Title "Enable {name}" is the confirm button label too; the aria-label
 		// on the dialog carries the title. Assert the name appears in the body copy.
-		expect(screen.getByText(/Maestro Cue is a built-in Maestro feature/i)).toBeInTheDocument();
-		expect(screen.getByTestId('first-party-enable-confirm')).toHaveTextContent(
-			'Enable Maestro Cue'
-		);
+		expect(screen.getByText(/Cldex Cue is a built-in Cldex feature/i)).toBeInTheDocument();
+		expect(screen.getByTestId('first-party-enable-confirm')).toHaveTextContent('Enable Cldex Cue');
 	});
 
 	it('renders one review row per declared permission, labeled "Will be granted"', () => {

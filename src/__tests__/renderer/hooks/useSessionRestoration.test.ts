@@ -88,7 +88,7 @@ function createMockSession(overrides: Partial<Session> = {}): Session {
 		isLive: true,
 		liveUrl: 'http://localhost:3000',
 		isGitRepo: true,
-		autoRunFolderPath: '/projects/myapp/.maestro-autorun',
+		autoRunFolderPath: '/projects/myapp/.cldex-autorun',
 		fileTreeAutoRefreshInterval: 180,
 		activeTimeMs: 5000,
 		unifiedTabOrder: [{ type: 'ai' as const, id: 'tab-1' }],
@@ -135,19 +135,19 @@ beforeEach(() => {
 	} as any);
 
 	// Setup IPC mocks
-	if (!(window as any).maestro) {
-		(window as any).maestro = {};
+	if (!(window as any).cldex) {
+		(window as any).cldex = {};
 	}
-	(window as any).maestro.sessions = {
+	(window as any).cldex.sessions = {
 		getAll: mockGetAll,
 		getBootstrap: mockGetBootstrap,
 		getDeferredContent: mockGetDeferredContent,
 		getActiveSessionId: vi.fn().mockResolvedValue(''),
 		setActiveSessionId: vi.fn(),
 	};
-	(window as any).maestro.groups = { getAll: mockGroupsGetAll };
-	(window as any).maestro.groupChat = { list: mockGroupChatList };
-	(window as any).maestro.agents = {
+	(window as any).cldex.groups = { getAll: mockGroupsGetAll };
+	(window as any).cldex.groupChat = { list: mockGroupChatList };
+	(window as any).cldex.agents = {
 		get: mockAgentsGet.mockResolvedValue({ id: 'claude-code', name: 'Claude Code' }),
 	};
 
@@ -190,7 +190,7 @@ describe('restoreSession - Migration logic', () => {
 			restored = await result.current.restoreSession(session);
 		});
 
-		expect(restored!.autoRunFolderPath).toBe('/projects/myapp/.maestro/playbooks');
+		expect(restored!.autoRunFolderPath).toBe('/projects/myapp/.cldex/playbooks');
 	});
 
 	it('sets fileTreeAutoRefreshInterval to 180 when missing', async () => {
@@ -308,7 +308,7 @@ describe('restoreSession - Migration logic', () => {
 
 		expect(restored!.browserTabs[0].url).toBe('about:blank');
 		expect(restored!.browserTabs[0].title).toBe('New Tab');
-		expect(restored!.browserTabs[0].partition).toContain('persist:maestro-browser-session-');
+		expect(restored!.browserTabs[0].partition).toContain('persist:cldex-browser-session-');
 		expect(restored!.browserTabs[0].isLoading).toBe(false);
 	});
 
@@ -320,7 +320,7 @@ describe('restoreSession - Migration logic', () => {
 					url: 'https://example.com/docs',
 					title: 'Example Docs',
 					createdAt: 1,
-					partition: 'persist:maestro-browser-session-session-1',
+					partition: 'persist:cldex-browser-session-session-1',
 					canGoBack: true,
 					canGoForward: true,
 					isLoading: true,
@@ -340,7 +340,7 @@ describe('restoreSession - Migration logic', () => {
 			restored = await result.current.restoreSession(session);
 		});
 
-		expect(restored!.browserTabs[0].partition).toBe('persist:maestro-browser-session-session-1');
+		expect(restored!.browserTabs[0].partition).toBe('persist:cldex-browser-session-session-1');
 		expect(restored!.browserTabs[0].webContentsId).toBeUndefined();
 		expect(restored!.activeBrowserTabId).toBe('browser-1');
 		expect(restored!.unifiedTabOrder).toEqual([
@@ -377,7 +377,7 @@ describe('restoreSession - Migration logic', () => {
 		expect(restored!.browserTabs[0]).toMatchObject({
 			url: 'http://localhost:5173/',
 			title: 'localhost:5173',
-			partition: 'persist:maestro-browser-session-session-1',
+			partition: 'persist:cldex-browser-session-session-1',
 			canGoBack: false,
 			canGoForward: false,
 			isLoading: false,
@@ -416,7 +416,7 @@ describe('restoreSession - Migration logic', () => {
 			url: 'https://example.com/docs',
 			title: 'Example Docs',
 			createdAt: 1,
-			partition: 'persist:maestro-browser-session-session-1',
+			partition: 'persist:cldex-browser-session-session-1',
 			canGoBack: false,
 			canGoForward: false,
 			isLoading: false,
@@ -425,7 +425,7 @@ describe('restoreSession - Migration logic', () => {
 		const prefixOnly: BrowserTab = {
 			...keeper,
 			id: 'browser-prefix',
-			partition: 'maestro-ephemeral-session-1-a1b2c3d4',
+			partition: 'cldex-ephemeral-session-1-a1b2c3d4',
 		};
 		const session = createMockSession({
 			browserTabs: [keeper, flagged, prefixOnly],
@@ -634,7 +634,7 @@ describe('restoreSession - Corruption recovery', () => {
 		expect(log.source).toBe('system');
 	});
 
-	// MAESTRO-16B: a tabGroups persisted as an object (not an array) slipped past
+	// CLDEX-16B: a tabGroups persisted as an object (not an array) slipped past
 	// every `?? []` / `|| []` default, threw inside restoreSession, and the error
 	// fallback put the raw session in the store, where the tab strip's
 	// `(session.tabGroups || []).map` threw on every render.
@@ -849,7 +849,7 @@ describe('restoreSession - Corruption recovery', () => {
 					id: 'media-tab',
 					path: '/files/podcast.mp3',
 					name: 'podcast.mp3',
-					content: 'maestro-media://stream/tok3n/2f66696c65732f612e6d7033',
+					content: 'cldex-media://stream/tok3n/2f66696c65732f612e6d7033',
 					scrollTop: 0,
 					searchQuery: '',
 					editMode: false,
@@ -1795,7 +1795,7 @@ describe('Session & Group loading effect', () => {
 		const session2 = createMockSession({ id: 'sess-2' });
 		mockGetAll.mockResolvedValueOnce([session1, session2]);
 		// Mock the persisted active session ID to be the second session
-		(window as any).maestro.sessions.getActiveSessionId = vi.fn().mockResolvedValue('sess-2');
+		(window as any).cldex.sessions.getActiveSessionId = vi.fn().mockResolvedValue('sess-2');
 
 		renderHook(() => useSessionRestoration());
 
@@ -1805,7 +1805,7 @@ describe('Session & Group loading effect', () => {
 
 		expect(useSessionStore.getState().activeSessionId).toBe('sess-2');
 		// Reset mock
-		(window as any).maestro.sessions.getActiveSessionId = vi.fn().mockResolvedValue('');
+		(window as any).cldex.sessions.getActiveSessionId = vi.fn().mockResolvedValue('');
 	});
 
 	it('keeps activeSessionId when it matches a loaded session', async () => {
@@ -2153,7 +2153,7 @@ describe('Session & Group loading effect', () => {
 			await new Promise((r) => setTimeout(r, 50));
 		});
 
-		expect(window.maestro.terminalScrollback.prune).toHaveBeenCalledWith([
+		expect(window.cldex.terminalScrollback.prune).toHaveBeenCalledWith([
 			'agent-1-terminal-tt-open',
 			'agent-1-terminal-tt-snoozed',
 		]);
@@ -2169,7 +2169,7 @@ describe('Session & Group loading effect', () => {
 
 		await vi.waitFor(() => expect(useSessionStore.getState().sessionsLoaded).toBe(true));
 		expect(mockGetBootstrap).toHaveBeenCalled();
-		expect(window.maestro.terminalScrollback.prune).not.toHaveBeenCalled();
+		expect(window.cldex.terminalScrollback.prune).not.toHaveBeenCalled();
 	});
 
 	it('does not prune terminal scrollback when no sessions loaded', async () => {
@@ -2181,7 +2181,7 @@ describe('Session & Group loading effect', () => {
 			await new Promise((r) => setTimeout(r, 50));
 		});
 
-		expect(window.maestro.terminalScrollback.prune).not.toHaveBeenCalled();
+		expect(window.cldex.terminalScrollback.prune).not.toHaveBeenCalled();
 	});
 });
 

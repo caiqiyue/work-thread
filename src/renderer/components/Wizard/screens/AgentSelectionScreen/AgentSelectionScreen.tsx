@@ -42,9 +42,9 @@ export function AgentSelectionScreen({ theme }: AgentSelectionScreenProps): JSX.
 		setCustomPath: setWizardCustomPath,
 		setCustomArgs: setWizardCustomArgs,
 		setCustomEnvVars: setWizardCustomEnvVars,
-		setEnableMaestroP,
-		setMaestroPMode,
-		setMaestroPPath,
+		setEnableCldexP,
+		setCldexPMode,
+		setCldexPPath,
 		setSessionSshRemoteConfig: setWizardSessionSshRemoteConfig,
 		nextStep,
 		canProceedToNext,
@@ -56,7 +56,7 @@ export function AgentSelectionScreen({ theme }: AgentSelectionScreenProps): JSX.
 	// Starts on ALL supported providers. The filtered view is the smaller, more
 	// surprising list - a user whose provider is installed but undetected (a custom
 	// path, a machine detection could not probe) would otherwise open the wizard,
-	// not see it, and conclude Maestro does not support it.
+	// not see it, and conclude Cldex does not support it.
 	const [showAllProviders, setShowAllProviders] = useState(true);
 	// Tiles per row as DRAWN, reported by the grid. Up/down arrow movement steps by
 	// this, so an assumed value would jump the focus ring to a tile that is not
@@ -316,13 +316,13 @@ export function AgentSelectionScreen({ theme }: AgentSelectionScreenProps): JSX.
 					onRefreshModels={configPanel.handleRefreshModels}
 					onRefreshAgent={configPanel.handleRefreshAgent}
 					refreshingAgent={configPanel.refreshingAgent}
-					enableMaestroP={state.enableMaestroP}
-					onEnableMaestroPChange={setEnableMaestroP}
-					maestroPMode={state.maestroPMode}
-					onMaestroPModeChange={setMaestroPMode}
-					maestroPPath={state.maestroPPath ?? ''}
-					onMaestroPPathChange={setMaestroPPath}
-					detectedMaestroPPath={configPanel.detectedMaestroPPath}
+					enableCldexP={state.enableCldexP}
+					onEnableCldexPChange={setEnableCldexP}
+					cldexPMode={state.cldexPMode}
+					onCldexPModeChange={setCldexPMode}
+					cldexPPath={state.cldexPPath ?? ''}
+					onCldexPPathChange={setCldexPPath}
+					detectedCldexPPath={configPanel.detectedCldexPPath}
 				/>
 			</>
 		);

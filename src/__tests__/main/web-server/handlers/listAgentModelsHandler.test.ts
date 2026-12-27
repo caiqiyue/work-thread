@@ -1,7 +1,7 @@
 /**
  * @file listAgentModelsHandler.test.ts
  * @description Tests for the list_agent_models WebSocket handler behind
- * `maestro-cli list models`. It must run the same discovery the desktop
+ * `cldex-cli list models`. It must run the same discovery the desktop
  * pickers use, so a `--refresh` also reaches every picker on screen.
  */
 

@@ -4,8 +4,8 @@
  * The panel is a standalone document rendered in a locked-down <webview> guest,
  * so there is nothing to import: the test loads the real file, mounts its body
  * markup into jsdom and evaluates its inline script, then drives it exactly as
- * the host does - inbound `maestro:panelData` messages in, outbound
- * `maestro:invokeCommand` postMessages out.
+ * the host does - inbound `cldex:panelData` messages in, outbound
+ * `cldex:invokeCommand` postMessages out.
  *
  * Covers the Phase 1 shared-canvas overlay: one node per agent, satellite tool
  * cards, click-to-jump on a node and on a FINISHED card only, the focused-agent
@@ -47,7 +47,7 @@ function mountPanel(): void {
 
 /** Push a snapshot in the same shape `ui.panelPost` delivers. */
 function pushSnapshot(data: unknown): void {
-	window.dispatchEvent(new MessageEvent('message', { data: { type: 'maestro:panelData', data } }));
+	window.dispatchEvent(new MessageEvent('message', { data: { type: 'cldex:panelData', data } }));
 }
 
 function lane(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -89,7 +89,7 @@ afterEach(() => {
 
 describe('agent-flow panel', () => {
 	it('asks the sandbox for the current snapshot on load', () => {
-		expect(posted).toEqual([{ type: 'maestro:invokeCommand', commandId: 'sync', args: undefined }]);
+		expect(posted).toEqual([{ type: 'cldex:invokeCommand', commandId: 'sync', args: undefined }]);
 		expect(document.getElementById('empty')?.classList.contains('hidden')).toBe(false);
 	});
 

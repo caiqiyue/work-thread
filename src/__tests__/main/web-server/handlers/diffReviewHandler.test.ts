@@ -1,4 +1,4 @@
-// Covers the diff_review_command WebSocket message behind `maestro-cli
+// Covers the diff_review_command WebSocket message behind `cldex-cli
 // diff-review`. The comments are renderer state, so this hop validates, refuses
 // an unknown agent, and ALWAYS answers with the request id: the CLI blocks on it.
 

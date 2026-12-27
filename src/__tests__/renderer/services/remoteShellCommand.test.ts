@@ -1,6 +1,6 @@
 /**
  * Tests for src/renderer/services/remoteShellCommand.ts - the renderer end of
- * `maestro-cli dispatch --shell` and `maestro-cli shell read / stop`.
+ * `cldex-cli dispatch --shell` and `cldex-cli shell read / stop`.
  *
  * The real runner is used, with only the process bridge faked, so these cover
  * that a CLI run is the same card a typed `!command` makes.
@@ -64,7 +64,7 @@ beforeEach(() => {
 	// Never resolves: the exit event is what settles a run in these tests.
 	runCommand.mockReturnValue(new Promise(() => {}));
 	cancelCommand.mockResolvedValue(true);
-	(window as unknown as { maestro: unknown }).maestro = {
+	(window as unknown as { cldex: unknown }).cldex = {
 		process: {
 			runCommand,
 			cancelCommand,

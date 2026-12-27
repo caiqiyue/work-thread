@@ -162,7 +162,7 @@ describe('stripAnsiCodes', () => {
 		it('should strip bare ]1337; sequences chained together (SSH output)', () => {
 			// Real example from SSH connections - sequences without ESC prefix, chained together
 			const input =
-				']1337;RemoteHost=pedram@PedTome.local]1337;CurrentDir=/Users/pedram]1337;ShellIntegrationVersion=13;shell=zsh/opt/homebrew/bin/codex';
+				']1337;RemoteHost=developer@PedTome.local]1337;CurrentDir=/Users/developer]1337;ShellIntegrationVersion=13;shell=zsh/opt/homebrew/bin/codex';
 			expect(stripAnsiCodes(input)).toBe('/opt/homebrew/bin/codex');
 		});
 
@@ -221,7 +221,7 @@ describe('stripAnsiCodes', () => {
 		it('should handle real SSH session init output', () => {
 			// Simulates what appears when SSH shell integration emits sequences at session start
 			const input =
-				']1337;RemoteHost=pedram@PedTome.local]1337;CurrentDir=/Users/pedram]1337;ShellIntegrationVersion=13;shell=zsh{"type":"system","subtype":"init"}';
+				']1337;RemoteHost=developer@PedTome.local]1337;CurrentDir=/Users/developer]1337;ShellIntegrationVersion=13;shell=zsh{"type":"system","subtype":"init"}';
 			expect(stripAnsiCodes(input)).toBe('{"type":"system","subtype":"init"}');
 		});
 	});
@@ -234,7 +234,7 @@ describe('stripAnsiCodes', () => {
 
 		it('returns the raw string for malformed escapes instead of throwing', () => {
 			// decodeURIComponent throws URIError on each of these. A stray '%' is
-			// ordinary prose ("100% done"), so markdown link targets hit it. MAESTRO-XS
+			// ordinary prose ("100% done"), so markdown link targets hit it. CLDEX-XS
 			expect(safeDecodeURIComponent('100% done.md')).toBe('100% done.md');
 			expect(safeDecodeURIComponent('%')).toBe('%');
 			expect(safeDecodeURIComponent('%ZZ')).toBe('%ZZ');

@@ -1,7 +1,7 @@
 /**
  * Cue IPC Handlers
  *
- * Provides IPC handlers for the Maestro Cue event-driven automation system:
+ * Provides IPC handlers for the Cldex Cue event-driven automation system:
  * - Engine runtime controls (enable/disable, stop runs)
  * - Status and activity log queries
  * - YAML configuration management (read, write, validate)
@@ -28,7 +28,7 @@ import {
 	readCueConfigFile,
 	readCuePromptFile,
 	pruneOrphanedPromptFiles,
-	removeEmptyMaestroDir,
+	removeEmptyCldexDir,
 	removeEmptyPromptsDir,
 	writeCueConfigFile,
 	writeCuePromptFile,
@@ -151,7 +151,7 @@ export function registerCueHandlers(deps: CueHandlerDependencies): void {
 	);
 
 	// Persist global Cue settings to every known cue.yaml on disk + refresh
-	// engine in-memory state. Used by Settings → Encore Features → Maestro Cue.
+	// engine in-memory state. Used by Settings → Encore Features → Cldex Cue.
 	ipcMain.handle(
 		'cue:saveSettings',
 		withIpcErrorLogging(
@@ -213,7 +213,7 @@ export function registerCueHandlers(deps: CueHandlerDependencies): void {
 	);
 
 	// Fleet summary for the Dashboard tab: runs by hour, upcoming fires,
-	// chains and what needs attention. Same call as `maestro-cli cue fleet`.
+	// chains and what needs attention. Same call as `cldex-cli cue fleet`.
 	ipcMain.handle(
 		'cue:getFleetSummary',
 		withIpcErrorLogging(handlerOpts('getFleetSummary'), async (): Promise<CueFleetSummary> => {
@@ -377,7 +377,7 @@ export function registerCueHandlers(deps: CueHandlerDependencies): void {
 	// The clock-driven slice of Cue (time.once / time.scheduled / time.heartbeat),
 	// surfaced by the Cue modal's Scheduled Tasks tab. Filesystem work and
 	// validation live in `cue-scheduled-tasks.ts`, shared byte-for-byte with
-	// `maestro-cli cue schedule` so both surfaces write identical YAML.
+	// `cldex-cli cue schedule` so both surfaces write identical YAML.
 
 	ipcMain.handle(
 		'cue:listScheduledTasks',
@@ -429,7 +429,7 @@ export function registerCueHandlers(deps: CueHandlerDependencies): void {
 		)
 	);
 
-	// Read raw YAML content from a session's cue config (checks .maestro/cue.yaml then legacy)
+	// Read raw YAML content from a session's cue config (checks .cldex/cue.yaml then legacy)
 	ipcMain.handle(
 		'cue:readYaml',
 		withIpcErrorLogging(
@@ -441,7 +441,7 @@ export function registerCueHandlers(deps: CueHandlerDependencies): void {
 		)
 	);
 
-	// Write YAML content to .maestro/cue.yaml (canonical path, creates .maestro/ if needed)
+	// Write YAML content to .cldex/cue.yaml (canonical path, creates .cldex/ if needed)
 	// Optionally writes external prompt files alongside the YAML.
 	//
 	// `preserveForeign` (default true) carries every subscription the existing
@@ -510,7 +510,7 @@ export function registerCueHandlers(deps: CueHandlerDependencies): void {
 				// so a conflict leaves both the YAML and the prompt files unchanged.
 				const pendingPromptWrites: Array<[string, string]> = [];
 				if (options.promptFiles) {
-					const promptsBase = path.resolve(options.projectRoot, '.maestro/prompts');
+					const promptsBase = path.resolve(options.projectRoot, '.cldex/prompts');
 					for (const [relativePath, content] of Object.entries(options.promptFiles)) {
 						// Reject obviously malformed keys before path.resolve - empty
 						// strings would resolve to the project root itself, and
@@ -543,12 +543,12 @@ export function registerCueHandlers(deps: CueHandlerDependencies): void {
 							);
 						}
 						const target = path.resolve(options.projectRoot, normalizedKey);
-						// Must resolve strictly INSIDE .maestro/prompts/. The earlier
+						// Must resolve strictly INSIDE .cldex/prompts/. The earlier
 						// check allowed `target === promptsBase` which would attempt
 						// to write to the directory path itself.
 						if (!target.startsWith(promptsBase + path.sep)) {
 							throw new Error(
-								`cue:writeYaml: promptFiles key "${relativePath}" resolves outside the .maestro/prompts directory`
+								`cue:writeYaml: promptFiles key "${relativePath}" resolves outside the .cldex/prompts directory`
 							);
 						}
 						// Must be a .md file. pruneOrphanedPromptFiles only deletes
@@ -675,7 +675,7 @@ export function registerCueHandlers(deps: CueHandlerDependencies): void {
 				if (parseSucceeded) {
 					prunedCount = pruneOrphanedPromptFiles(options.projectRoot, keepPaths).length;
 					// If the user saved an empty pipeline state (no prompts left)
-					// collapse `.maestro/prompts/` too so the on-disk footprint
+					// collapse `.cldex/prompts/` too so the on-disk footprint
 					// matches the empty UI. Non-empty dirs are left alone.
 					if (keepPaths.size === 0) {
 						removeEmptyPromptsDir(options.projectRoot);
@@ -691,10 +691,10 @@ export function registerCueHandlers(deps: CueHandlerDependencies): void {
 	);
 
 	// Delete a session's cue.yaml config file. Also prunes every `.md` file
-	// under `.maestro/prompts/` (keep-set is empty since there are no
+	// under `.cldex/prompts/` (keep-set is empty since there are no
 	// subscriptions left to reference any prompt) and removes the prompts
 	// directory if it ends up empty. Without this, "Remove Cue configuration"
-	// left orphaned prompt files behind and the `.maestro` footprint never
+	// left orphaned prompt files behind and the `.cldex` footprint never
 	// shrank.
 	//
 	// A file that holds subscriptions for an agent on ANOTHER install is never
@@ -728,8 +728,8 @@ export function registerCueHandlers(deps: CueHandlerDependencies): void {
 				// invokes this, we still want orphaned prompts cleaned up.
 				pruneOrphanedPromptFiles(options.projectRoot, []);
 				removeEmptyPromptsDir(options.projectRoot);
-				// Collapse .maestro/ itself if nothing else lives there.
-				removeEmptyMaestroDir(options.projectRoot);
+				// Collapse .cldex/ itself if nothing else lives there.
+				removeEmptyCldexDir(options.projectRoot);
 				return { deleted, preservedForeign: 0 };
 			}
 		)
@@ -756,7 +756,7 @@ export function registerCueHandlers(deps: CueHandlerDependencies): void {
 	);
 
 	// Suspend (enabled: false) or resume whole pipelines, across every cue.yaml
-	// they span. Same disk write `maestro-cli cue suspend|resume` runs. The
+	// they span. Same disk write `cldex-cli cue suspend|resume` runs. The
 	// roots come from every agent on this install, not from the caller, for the
 	// same reason as rename above. The touched agents are refreshed right away so
 	// the dashboard does not wait on the YAML watcher's debounce.

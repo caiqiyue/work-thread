@@ -64,7 +64,7 @@ describe('error-patterns', () => {
 		});
 
 		describe('rate_limited patterns', () => {
-			// MAESTRO-17W: the OpenCode Go plan quota message.
+			// CLDEX-17W: the OpenCode Go plan quota message.
 			it('should match "Go usage limit exceeded" as a plan quota', () => {
 				const result = matchErrorPattern(OPENCODE_ERROR_PATTERNS, 'Go usage limit exceeded');
 				expect(result?.type).toBe('rate_limited');
@@ -996,7 +996,7 @@ describe('error-patterns', () => {
 		});
 
 		describe('Windows remote host (issue #995)', () => {
-			// Maestro builds the remote command for a POSIX shell
+			// Cldex builds the remote command for a POSIX shell
 			// (/bin/bash --norc --noprofile). On a Windows SSH remote the default
 			// shell (cmd.exe or PowerShell) cannot run it and the agent dies with a
 			// bare exit 1. These cases prove the cryptic crash now maps to a clear,
@@ -1305,7 +1305,7 @@ describe('isClaudeLimitNotice', () => {
 
 	it('requires the notice to START the string, not appear inside prose', () => {
 		expect(
-			isClaudeLimitNotice("Once you've hit your session limit, Maestro schedules a retry.")
+			isClaudeLimitNotice("Once you've hit your session limit, Cldex schedules a retry.")
 		).toBe(false);
 		expect(isClaudeLimitNotice('The CLI prints "Claude AI usage limit reached" and stops.')).toBe(
 			false
@@ -1316,7 +1316,7 @@ describe('isClaudeLimitNotice', () => {
 		// A real notice is one short line. An answer that begins with the phrase and
 		// then explains it for a paragraph is prose, and this is the length cap that
 		// tells them apart.
-		const essay = `You've hit your session limit is the message Claude Code prints. ${'Here is why that happens and what Maestro does about it. '.repeat(
+		const essay = `You've hit your session limit is the message Claude Code prints. ${'Here is why that happens and what Cldex does about it. '.repeat(
 			8
 		)}`;
 		expect(essay.length).toBeGreaterThan(300);

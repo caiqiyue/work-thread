@@ -1,6 +1,6 @@
 /**
  * Wire shape for the `window_command` message - the CLI half of the multi-window
- * UI (`maestro-cli window`).
+ * UI (`cldex-cli window`).
  *
  * Moving an agent or a whole group between windows is reachable by clicking (the
  * Left Bar context menus and the Cmd+K palette). This module is what makes the

@@ -3,7 +3,7 @@
  *
  * Extracts and memoizes all props for the MainPanel component.
  * This prevents React from re-evaluating 100+ props on every state change
- * in MaestroConsoleInner by only recomputing when actual dependencies change.
+ * in CldexConsoleInner by only recomputing when actual dependencies change.
  *
  * Key optimization: Uses primitive values in dependency arrays (e.g., activeSession?.id
  * instead of activeSession) to minimize re-renders.
@@ -277,7 +277,7 @@ export interface UseMainPanelPropsDeps {
 	setLastGraphFocusFilePath: (path: string) => void;
 	setIsGraphViewOpen: (open: boolean) => void;
 
-	// Open the active file preview in a new Maestro browser tab
+	// Open the active file preview in a new Cldex browser tab
 	handleOpenBrowserTabAt: (url: string, options?: { title?: string }) => void;
 
 	// Wizard callbacks
@@ -503,7 +503,7 @@ export function useMainPanelProps(deps: UseMainPanelPropsDeps) {
 				// Also bump the daily-firings counter so the Usage Dashboard bar
 				// chart reflects shortcuts handled inside subcomponents (not just
 				// the ones routed through useMainKeyboardHandler).
-				void window.maestro?.stats?.recordShortcutUsage?.(Date.now(), shortcutId);
+				void window.cldex?.stats?.recordShortcutUsage?.(Date.now(), shortcutId);
 			},
 			ghCliAvailable: deps.ghCliAvailable,
 			onPublishGist: () => deps.setGistPublishModalOpen(true),
@@ -528,7 +528,7 @@ export function useMainPanelProps(deps: UseMainPanelPropsDeps) {
 				deps.setLastGraphFocusFilePath(relativePath);
 				deps.setIsGraphViewOpen(true);
 			},
-			// Open the active file preview in a new Maestro browser tab.
+			// Open the active file preview in a new Cldex browser tab.
 			onOpenInBrowser: () => {
 				const session = selectActiveSession(useSessionStore.getState());
 				if (!session?.activeFileTabId) return;

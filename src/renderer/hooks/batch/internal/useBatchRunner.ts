@@ -157,15 +157,15 @@ export function useBatchRunner({
 	 */
 	const startBatchRun = useCallback(
 		async (sessionId: string, config: BatchRunConfig, folderPath: string) => {
-			// This agent already has an Auto Run going in ANOTHER Maestro client
+			// This agent already has an Auto Run going in ANOTHER Cldex client
 			// (see useAutoRunStateMirror). Launching a second loop here would put two
 			// clients spawning tasks into the same working tree. The launch controls
 			// are already disabled while a mirror is on screen; this is the backstop
 			// for the CLI/remote entry points that reach this without a button.
 			if (isMirroredBatchRun(sessionId)) {
-				window.maestro.logger.log(
+				window.cldex.logger.log(
 					'warn',
-					'Auto Run is already running for this agent in another Maestro window',
+					'Auto Run is already running for this agent in another Cldex window',
 					'BatchProcessor',
 					{ sessionId }
 				);
@@ -174,7 +174,7 @@ export function useBatchRunner({
 
 			// Check global Auto Run kill switch
 			if (useSettingsStore.getState().autoRunDisabled) {
-				window.maestro.logger.log(
+				window.cldex.logger.log(
 					'warn',
 					'Auto Run is disabled via autoRunDisabled setting',
 					'BatchProcessor',
@@ -188,7 +188,7 @@ export function useBatchRunner({
 				return;
 			}
 
-			window.maestro.logger.log('info', 'startBatchRun called', 'BatchProcessor', {
+			window.cldex.logger.log('info', 'startBatchRun called', 'BatchProcessor', {
 				sessionId,
 				folderPath,
 				documentsCount: config.documents.length,
@@ -209,7 +209,7 @@ export function useBatchRunner({
 									: config.worktreeTarget.sessionId
 						})`
 					: '';
-				window.maestro.logger.log(
+				window.cldex.logger.log(
 					'error',
 					`Session not found for batch processing${worktreeInfo}`,
 					'BatchProcessor',
@@ -246,7 +246,7 @@ export function useBatchRunner({
 					: undefined;
 
 			if (documents.length === 0) {
-				window.maestro.logger.log(
+				window.cldex.logger.log(
 					'warn',
 					'No documents provided for batch processing',
 					'BatchProcessor',
@@ -260,9 +260,9 @@ export function useBatchRunner({
 			// and browser clients, but every renderer shares this main-process claim.
 			let claimedStart = false;
 			try {
-				claimedStart = await window.maestro.web.claimAutoRunStart(sessionId);
+				claimedStart = await window.cldex.web.claimAutoRunStart(sessionId);
 			} catch (error) {
-				window.maestro.logger.log('error', 'Failed to claim Auto Run start', 'BatchProcessor', {
+				window.cldex.logger.log('error', 'Failed to claim Auto Run start', 'BatchProcessor', {
 					sessionId,
 					error: String(error),
 				});
@@ -271,7 +271,7 @@ export function useBatchRunner({
 				notifyToast({
 					type: 'warning',
 					title: 'Auto Run Already Active',
-					message: 'Another Maestro window already started Auto Run for this agent.',
+					message: 'Another Cldex window already started Auto Run for this agent.',
 					project: session.name,
 					sessionId,
 				});
@@ -324,7 +324,7 @@ export function useBatchRunner({
 					const worktreeWithSsh = worktree ? { ...worktree, sshRemoteId } : undefined;
 					const worktreeResult = await worktreeManager.setupWorktree(session.cwd, worktreeWithSsh);
 					if (!worktreeResult.success) {
-						window.maestro.logger.log('error', 'Worktree setup failed', 'BatchProcessor', {
+						window.cldex.logger.log('error', 'Worktree setup failed', 'BatchProcessor', {
 							sessionId,
 							error: worktreeResult.error,
 						});
@@ -368,7 +368,7 @@ export function useBatchRunner({
 				const initialUncheckedTasks = initialTotalTasks - initialCheckedTasks;
 
 				if (initialUncheckedTasks === 0) {
-					window.maestro.logger.log(
+					window.cldex.logger.log(
 						'warn',
 						'No unchecked tasks found across all documents',
 						'BatchProcessor',
@@ -384,7 +384,7 @@ export function useBatchRunner({
 				// with the previous run's reason (#1588). Refuse to start instead, the
 				// same rule the CLI engine enforces with HALT_MARKER_PRESENT.
 				if (staleHalt) {
-					window.maestro.logger.log(
+					window.cldex.logger.log(
 						'warn',
 						'Auto Run refused to start: unresolved halt marker',
 						'BatchProcessor',
@@ -491,9 +491,9 @@ export function useBatchRunner({
 			} finally {
 				if (!startPublished) {
 					try {
-						await window.maestro.web.releaseAutoRunStartClaim(sessionId);
+						await window.cldex.web.releaseAutoRunStartClaim(sessionId);
 					} catch (error) {
-						window.maestro.logger.log(
+						window.cldex.logger.log(
 							'error',
 							'Failed to release Auto Run start claim',
 							'BatchProcessor',
@@ -506,7 +506,7 @@ export function useBatchRunner({
 			}
 
 			// AUTORUN LOG: Start
-			window.maestro.logger.autorun(`Auto Run started`, session.name, {
+			window.cldex.logger.autorun(`Auto Run started`, session.name, {
 				documents: documents.map((d) => d.filename),
 				totalTasks: initialTotalTasks,
 				loopEnabled,
@@ -559,9 +559,9 @@ export function useBatchRunner({
 			dispatch({ type: 'SET_RUNNING', sessionId });
 
 			// Prevent system sleep while Auto Run is active
-			window.maestro.power.addReason(`autorun:${sessionId}`);
+			window.cldex.power.addReason(`autorun:${sessionId}`);
 
-			// Watch .maestro/STATUS.json so playbook-reported progress (feature,
+			// Watch .cldex/STATUS.json so playbook-reported progress (feature,
 			// phase, tests, summary) surfaces live in the Auto Run panel. Watching is
 			// optional: a failure here must never abort the run. Detached below next
 			// to power.removeReason (and on app quit as a backstop).
@@ -572,7 +572,7 @@ export function useBatchRunner({
 				// on one project, and the watcher is released only when the last of
 				// them finishes. Remote agents write STATUS.json on the far host, so
 				// the watch is declined rather than pointed at the local filesystem.
-				const { status: initialStatus } = await window.maestro.autorun.watchStatus(
+				const { status: initialStatus } = await window.cldex.autorun.watchStatus(
 					statusProjectPath,
 					sessionId,
 					Boolean(sshRemoteId)
@@ -580,7 +580,7 @@ export function useBatchRunner({
 				if (initialStatus) {
 					dispatch({ type: 'UPDATE_PLAYBOOK_STATUS', sessionId, status: initialStatus });
 				}
-				statusCleanup = window.maestro.autorun.onStatusChanged((data) => {
+				statusCleanup = window.cldex.autorun.onStatusChanged((data) => {
 					if (data.projectPath === statusProjectPath) {
 						dispatch({
 							type: 'UPDATE_PLAYBOOK_STATUS',
@@ -598,7 +598,7 @@ export function useBatchRunner({
 			// the Usage Dashboard shows one run, not an unfinished one plus a new one.
 			let statsAutoRunId: string | null = config.carryOver?.statsAutoRunId ?? null;
 			try {
-				statsAutoRunId ??= await window.maestro.stats.startAutoRun({
+				statsAutoRunId ??= await window.cldex.stats.startAutoRun({
 					sessionId: sessionId,
 					agentType: session.toolType,
 					documentPath: documents.map((d) => d.filename).join(', '),
@@ -659,7 +659,7 @@ export function useBatchRunner({
 			// Track stalled documents (document filename -> stall reason)
 			const stalledDocuments: Map<string, string> = new Map();
 
-			// Set when an agent writes a `<!-- maestro:halt: reason -->` marker into a
+			// Set when an agent writes a `<!-- cldex:halt: reason -->` marker into a
 			// document mid-run. A halt aborts the whole playbook immediately: no more
 			// tasks in the current document, no remaining documents, no further loop
 			// iterations. Mirrors the CLI batch processor so desktop Auto Run honors
@@ -683,7 +683,7 @@ export function useBatchRunner({
 			// Helper to add final loop summary (defined here so it has access to tracking vars)
 			const addFinalLoopSummary = (exitReason: string) => {
 				// AUTORUN LOG: Exit
-				window.maestro.logger.autorun(`Auto Run exiting: ${exitReason}`, session.name, {
+				window.cldex.logger.autorun(`Auto Run exiting: ${exitReason}`, session.name, {
 					reason: exitReason,
 					totalTasksCompleted: totalCompletedTasks,
 					loopsCompleted: loopIteration + 1,
@@ -749,7 +749,7 @@ export function useBatchRunner({
 							// Use docCheckedCount from readDocAndCountTasks instead of calling countCheckedTasks again
 							if (docCheckedCount > 0) {
 								const resetContent = uncheckAllTasks(docContent);
-								await window.maestro.autorun.writeDoc(
+								await window.cldex.autorun.writeDoc(
 									folderPath,
 									docEntry.filename + '.md',
 									resetContent,
@@ -798,7 +798,7 @@ export function useBatchRunner({
 						// Create working copy for reset-on-completion documents
 						// Working copies are stored in /Runs/ and the original is never modified
 						try {
-							const { workingCopyPath } = await window.maestro.autorun.createWorkingCopy(
+							const { workingCopyPath } = await window.cldex.autorun.createWorkingCopy(
 								folderPath,
 								docEntry.filename,
 								loopIteration + 1, // 1-indexed loop number
@@ -829,7 +829,7 @@ export function useBatchRunner({
 					}
 
 					// AUTORUN LOG: Document processing
-					window.maestro.logger.autorun(`Processing document: ${docEntry.filename}`, session.name, {
+					window.cldex.logger.autorun(`Processing document: ${docEntry.filename}`, session.name, {
 						document: docEntry.filename,
 						tasksRemaining: remainingTasks,
 						loopNumber: loopIteration + 1,
@@ -895,7 +895,7 @@ export function useBatchRunner({
 									// finds the same gate and pauses again.
 									const acknowledged = acknowledgeHitlGate(resumed.content);
 									if (acknowledged !== null) {
-										await window.maestro.autorun.writeDoc(
+										await window.cldex.autorun.writeDoc(
 											folderPath,
 											effectiveFilename + '.md',
 											acknowledged,
@@ -949,16 +949,12 @@ export function useBatchRunner({
 							activeHitlGateLine = hitlGate.line;
 
 							if (isNewGate) {
-								window.maestro.logger.autorun(
-									`HITL gate reached: ${hitlGate.reason}`,
-									session.name,
-									{
-										document: docEntry.filename,
-										reason: hitlGate.reason,
-										artifact: hitlGate.artifact,
-										markerLine: hitlGate.line,
-									}
-								);
+								window.cldex.logger.autorun(`HITL gate reached: ${hitlGate.reason}`, session.name, {
+									document: docEntry.filename,
+									reason: hitlGate.reason,
+									artifact: hitlGate.artifact,
+									markerLine: hitlGate.line,
+								});
 
 								// Sticky toast - the user must acknowledge a review gate,
 								// so it should not auto-dismiss. Click jumps to the agent
@@ -1104,7 +1100,7 @@ export function useBatchRunner({
 							// reports can reconstruct why the counter did or did not increment.
 							// `appendOnlyNoProgress` flags the "agent appended explanation text instead
 							// of doing work" pattern: doc bytes grew but the task set is unchanged.
-							window.maestro.logger.autorun(
+							window.cldex.logger.autorun(
 								`Stall trace: ${docEntry.filename} iter=${loopIteration + 1} counter=${prevNoChangeCount}->${consecutiveNoChangeCount}/${MAX_CONSECUTIVE_NO_CHANGES}`,
 								session.name,
 								{
@@ -1146,7 +1142,7 @@ export function useBatchRunner({
 							// from the run row, not from here.
 							if (statsAutoRunId) {
 								try {
-									await window.maestro.stats.recordAutoTask({
+									await window.cldex.stats.recordAutoTask({
 										autoRunSessionId: statsAutoRunId,
 										sessionId: sessionId,
 										agentType: session.toolType,
@@ -1179,7 +1175,7 @@ export function useBatchRunner({
 
 							// Update Symphony contribution with real-time progress
 							if (session.symphonyMetadata?.isSymphonySession) {
-								window.maestro.symphony
+								window.cldex.symphony
 									.updateStatus({
 										contributionId: session.symphonyMetadata.contributionId,
 										progress: {
@@ -1298,7 +1294,7 @@ export function useBatchRunner({
 								audioFeedbackCommandRef.current &&
 								shortSummary
 							) {
-								window.maestro.notification
+								window.cldex.notification
 									.speak(shortSummary, audioFeedbackCommandRef.current)
 									.catch((err) => {
 										logger.error('[BatchProcessor] Failed to speak synopsis:', undefined, err);
@@ -1314,7 +1310,7 @@ export function useBatchRunner({
 								stalledDocuments.set(docEntry.filename, stallReason);
 
 								// AUTORUN LOG: Document stalled
-								window.maestro.logger.autorun(
+								window.cldex.logger.autorun(
 									`Document stalled: ${docEntry.filename}`,
 									session.name,
 									{
@@ -1386,7 +1382,7 @@ export function useBatchRunner({
 							remainingTasks = newRemainingTasks;
 							docContent = taskResult.contentAfterTask;
 
-							// Halt marker: the agent can write `<!-- maestro:halt: reason -->`
+							// Halt marker: the agent can write `<!-- cldex:halt: reason -->`
 							// into the document to stop the whole run now. Checked on the
 							// post-task content (after the synopsis/history for this task was
 							// already recorded above) so the work that led to the halt is still
@@ -1398,7 +1394,7 @@ export function useBatchRunner({
 									document: docEntry.filename,
 									reason: haltMarker.reason || 'Halted by agent',
 								};
-								window.maestro.logger.autorun('Auto Run halted by agent', session.name, {
+								window.cldex.logger.autorun('Auto Run halted by agent', session.name, {
 									document: docEntry.filename,
 									reason: haltRequest.reason,
 									loopNumber: loopIteration + 1,
@@ -1485,7 +1481,7 @@ export function useBatchRunner({
 					// Working copy in /Runs/ serves as the audit log of this loop's work
 					if (docEntry.resetOnCompletion && docTasksCompleted > 0) {
 						// AUTORUN LOG: Document loop completed
-						window.maestro.logger.autorun(
+						window.cldex.logger.autorun(
 							`Document loop completed: ${docEntry.filename}`,
 							session.name,
 							{
@@ -1546,7 +1542,7 @@ export function useBatchRunner({
 				if (!loopEnabled) {
 					// No loop mode - we're done after one pass
 					// AUTORUN LOG: Exit (non-loop mode)
-					window.maestro.logger.autorun(`Auto Run completed (single pass)`, session.name, {
+					window.cldex.logger.autorun(`Auto Run completed (single pass)`, session.name, {
 						reason: 'Single pass completed',
 						totalTasksCompleted: totalCompletedTasks,
 						loopsCompleted: 1,
@@ -1633,7 +1629,7 @@ export function useBatchRunner({
 				loopTotalCost = 0;
 
 				// AUTORUN LOG: Loop completion
-				window.maestro.logger.autorun(`Loop ${completedLoopNumber} completed`, session.name, {
+				window.cldex.logger.autorun(`Loop ${completedLoopNumber} completed`, session.name, {
 					loopNumber: completedLoopNumber,
 					tasksCompleted: completedLoopTasks,
 					tasksForNextLoop: newTotalTasks,
@@ -1734,7 +1730,7 @@ export function useBatchRunner({
 			};
 
 			try {
-				const historyEntries = await window.maestro.history.getAll(undefined, sessionId);
+				const historyEntries = await window.cldex.history.getAll(undefined, sessionId);
 				finalTotals = mergeFinalSummaryTotals(
 					finalTotals,
 					aggregateAutoRunHistoryTotals(historyEntries)
@@ -1802,7 +1798,7 @@ export function useBatchRunner({
 						// A looping run ticks the same checkboxes once per loop, so its
 						// completions can pass the start-time total; report the larger
 						// figure (the same one the run's own summary shows).
-						await window.maestro.stats.endAutoRun(
+						await window.cldex.stats.endAutoRun(
 							statsAutoRunId,
 							finalTotals.totalElapsedMs,
 							finalTotals.totalCompletedTasks,
@@ -1874,7 +1870,7 @@ export function useBatchRunner({
 			delete stopRequestedRefs.current[sessionId];
 
 			// Allow system to sleep now that Auto Run is complete
-			window.maestro.power.removeReason(`autorun:${sessionId}`);
+			window.cldex.power.removeReason(`autorun:${sessionId}`);
 			untrackAutoRunLaunch(sessionId);
 
 			// Release this run's claim on the STATUS.json watcher. The main-process
@@ -1885,7 +1881,7 @@ export function useBatchRunner({
 				statusCleanup();
 			}
 			try {
-				await window.maestro.autorun.unwatchStatus(statusProjectPath, sessionId);
+				await window.cldex.autorun.unwatchStatus(statusProjectPath, sessionId);
 			} catch {
 				// Ignore cleanup errors.
 			}

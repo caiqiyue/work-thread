@@ -1,6 +1,6 @@
 # CLAUDE-AGENTS.md
 
-Agent support documentation for the Maestro codebase. For the main guide, see [[CLAUDE.md]]. For detailed integration instructions, see [PROVIDER-SUPPORT.md](PROVIDER-SUPPORT.md).
+Agent support documentation for the Cldex codebase. For the main guide, see [[CLAUDE.md]]. For detailed integration instructions, see [PROVIDER-SUPPORT.md](PROVIDER-SUPPORT.md).
 
 ## Supported Agents
 
@@ -78,7 +78,7 @@ The backing data (`AGENT_DISPLAY_NAMES` record, `BETA_AGENTS` set) is exported b
 
 ### Provider Pickers: One Registry, Three Surfaces
 
-Maestro asks the user to choose a provider in three places, and all three read
+Cldex asks the user to choose a provider in three places, and all three read
 `AGENT_PICKER_META` in `src/shared/agentMetadata.ts`:
 
 | Surface                       | Reads                                                     |
@@ -144,11 +144,11 @@ moderator dropdown does not filter on it, and offers any installed provider.
 - **Binary:** `copilot`
 - **JSON Output:** `--output-format json`
 - **Batch Mode:** `-p, --prompt <text>` with `--allow-all` (unattended full permissions)
-- **Resume:** `--resume=<session-id>` (the only form Maestro emits; `--continue` is never used)
+- **Resume:** `--resume=<session-id>` (the only form Cldex emits; `--continue` is never used)
 - **Read-only:** CLI-enforced via `--allow-tool=read,url`, `--deny-tool=write,shell,memory,github`, `--no-ask-user`
 - **YOLO Mode:** `--allow-all` (same as batch mode; Copilot treats `--yolo` as an alias)
-- **Thinking Display:** Streams `assistant.reasoning_delta` / `assistant.reasoning` into Maestro's thinking panel
-- **Images:** Prompt-embedded `@/tmp/...` mentions (maps Maestro uploads to Copilot file/image mentions)
+- **Thinking Display:** Streams `assistant.reasoning_delta` / `assistant.reasoning` into Cldex's thinking panel
+- **Images:** Prompt-embedded `@/tmp/...` mentions (maps Cldex uploads to Copilot file/image mentions)
 - **Session Storage:** `~/.copilot/session-state/<session-id>/` (local and SSH-remote)
 - **Model Discovery:** Fetches available models from [models.dev](https://models.dev) (github-copilot provider) with a 3s timeout, falling back to the user's configured model in `~/.copilot/config.json`. See `readCopilotConfiguredModel` / `fetchCopilotModelsFromApi` in `src/main/agents/detector.ts`.
 - **Known Limitations:**
@@ -162,7 +162,7 @@ moderator dropdown does not filter on it, and offers any installed provider.
 - **Resume:** `--resume <session-id>` (session ID is a UUIDv7, emitted only on the final `end` event)
 - **Read-only:** `--permission-mode plan --deny Bash(*)` (CLI-enforced; plan mode alone lets a cancelled headless permission prompt kill the whole turn, the deny rule resolves by policy so the turn survives)
 - **YOLO Mode:** `--always-approve` (also used for batch mode)
-- **Thinking Display:** Streams `thought` deltas into Maestro's thinking panel
+- **Thinking Display:** Streams `thought` deltas into Cldex's thinking panel
 - **Tool Events:** grok 1.x emits `tool_call` / `tool_call_update` and the parser reads them (0.2.93 emitted none)
 - **Session Storage:** `~/.grok/sessions/<percent-encoded-cwd>/<session-uuid>/` (local and SSH-remote)
 - **Model Discovery:** Reads `<GROK_HOME or ~/.grok>/models_cache.json` (grok-4.5 at 500K context, grok-composer-2.5-fast at 200K), then parses `grok models` output, then a static fallback list

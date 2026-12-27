@@ -8,8 +8,8 @@ let mockSessions: Array<{ id: string; name: string; toolType: string }> = [];
 vi.mock('../../../renderer/stores/sessionStore', () => ({
 	useSessionStore: { getState: () => ({ sessions: mockSessions }) },
 }));
-vi.mock('../../../renderer/utils/openMaestroLink', () => ({
-	openMaestroLink: vi.fn(),
+vi.mock('../../../renderer/utils/openCldexLink', () => ({
+	openCldexLink: vi.fn(),
 }));
 vi.mock('../../../renderer/utils/clipboard', () => ({
 	safeClipboardWrite: vi.fn(async () => true),
@@ -22,7 +22,7 @@ vi.mock('../../../renderer/stores/centerFlashStore', () => ({
 }));
 
 import { CrossAgentResponseHeader } from '../../../renderer/components/CrossAgentResponseHeader';
-import { openMaestroLink } from '../../../renderer/utils/openMaestroLink';
+import { openCldexLink } from '../../../renderer/utils/openCldexLink';
 import { safeClipboardWrite } from '../../../renderer/utils/clipboard';
 import { flashCopiedToClipboard } from '../../../renderer/utils/flashCopiedToClipboard';
 import { notifyCenterFlash } from '../../../renderer/stores/centerFlashStore';
@@ -56,7 +56,7 @@ function makeMeta(overrides: Record<string, unknown> = {}) {
 	return {
 		requestId: 'req-1',
 		fromSessionId: SESSION_ID,
-		fromAgentName: 'Maestro Marketing',
+		fromAgentName: 'Cldex Marketing',
 		fromToolType: 'claude-code',
 		...overrides,
 	} as any;
@@ -64,27 +64,27 @@ function makeMeta(overrides: Record<string, unknown> = {}) {
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	mockSessions = [{ id: SESSION_ID, name: 'Maestro Marketing', toolType: 'claude-code' }];
+	mockSessions = [{ id: SESSION_ID, name: 'Cldex Marketing', toolType: 'claude-code' }];
 });
 
 describe('CrossAgentResponseHeader', () => {
 	it('shows the agent name, provider, and a short session id', () => {
 		render(<CrossAgentResponseHeader crossAgent={makeMeta()} theme={makeTheme()} />);
-		expect(screen.getByText('Maestro Marketing')).toBeTruthy();
+		expect(screen.getByText('Cldex Marketing')).toBeTruthy();
 		expect(screen.getByText('Claude Code')).toBeTruthy(); // provider display name
 		expect(screen.getByText('604d5b6a')).toBeTruthy(); // first UUID segment
 	});
 
 	it('jumps to the consulted agent when the name is clicked', () => {
 		render(<CrossAgentResponseHeader crossAgent={makeMeta()} theme={makeTheme()} />);
-		fireEvent.click(screen.getByText('Maestro Marketing'));
-		expect(openMaestroLink).toHaveBeenCalledWith(`maestro://session/${SESSION_ID}`);
+		fireEvent.click(screen.getByText('Cldex Marketing'));
+		expect(openCldexLink).toHaveBeenCalledWith(`cldex://session/${SESSION_ID}`);
 	});
 
 	it('jumps via the explicit jump button too', () => {
 		render(<CrossAgentResponseHeader crossAgent={makeMeta()} theme={makeTheme()} />);
-		fireEvent.click(screen.getByLabelText('Jump to Maestro Marketing'));
-		expect(openMaestroLink).toHaveBeenCalledWith(`maestro://session/${SESSION_ID}`);
+		fireEvent.click(screen.getByLabelText('Jump to Cldex Marketing'));
+		expect(openCldexLink).toHaveBeenCalledWith(`cldex://session/${SESSION_ID}`);
 	});
 
 	it('deep-links to the consult tab when the entry carries a fromTabId', () => {
@@ -96,17 +96,15 @@ describe('CrossAgentResponseHeader', () => {
 				theme={makeTheme()}
 			/>
 		);
-		fireEvent.click(screen.getByText('Maestro Marketing'));
-		expect(openMaestroLink).toHaveBeenCalledWith(
-			`maestro://session/${SESSION_ID}/tab/consult-tab-1`
-		);
+		fireEvent.click(screen.getByText('Cldex Marketing'));
+		expect(openCldexLink).toHaveBeenCalledWith(`cldex://session/${SESSION_ID}/tab/consult-tab-1`);
 	});
 
 	it('flashes and does NOT jump when the consulted agent no longer exists', () => {
 		mockSessions = []; // agent was deleted since it answered
 		render(<CrossAgentResponseHeader crossAgent={makeMeta()} theme={makeTheme()} />);
-		fireEvent.click(screen.getByText('Maestro Marketing'));
-		expect(openMaestroLink).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByText('Cldex Marketing'));
+		expect(openCldexLink).not.toHaveBeenCalled();
 		expect(notifyCenterFlash).toHaveBeenCalledWith(expect.objectContaining({ color: 'orange' }));
 	});
 

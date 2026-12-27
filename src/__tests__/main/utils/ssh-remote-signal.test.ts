@@ -65,7 +65,7 @@ describe('signalRemoteAgent', () => {
 			{
 				sshCommand: '/usr/bin/ssh',
 				sshArgs: ['-o', 'ControlMaster=auto', 'u@h', ...STDIN_SHELL],
-				pidFile: '/tmp/maestro-agent-x.pid',
+				pidFile: '/tmp/cldex-agent-x.pid',
 				sessionId: 's-ai-t',
 			},
 			'interrupt'
@@ -77,7 +77,7 @@ describe('signalRemoteAgent', () => {
 		expect(args).toEqual(['-o', 'ControlMaster=auto', 'u@h', ...STDIN_SHELL]);
 		expect(opts.detached).toBe(true);
 		expect(child.stdin.end).toHaveBeenCalledWith(
-			buildRemoteSignalScript('/tmp/maestro-agent-x.pid', 'interrupt')
+			buildRemoteSignalScript('/tmp/cldex-agent-x.pid', 'interrupt')
 		);
 		expect(child.unref).toHaveBeenCalled();
 	});
@@ -112,7 +112,7 @@ describe.skipIf(!hasBash)('remote scripts under a real bash', () => {
 	let dir: string;
 
 	beforeEach(() => {
-		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-remote-signal-'));
+		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-remote-signal-'));
 	});
 	afterEach(() => {
 		fs.rmSync(dir, { recursive: true, force: true });
@@ -185,12 +185,12 @@ describe.skipIf(!hasBash)('remote scripts under a real bash', () => {
 
 describe('withRemotePidRecord', () => {
 	it('sweeps day-old records before writing its own, then runs the script', () => {
-		const out = withRemotePidRecord('exec claude\n', '/tmp/maestro-agent-a.pid');
+		const out = withRemotePidRecord('exec claude\n', '/tmp/cldex-agent-a.pid');
 		const lines = out.split('\n');
 		expect(lines[0]).toBe(
-			"find /tmp -maxdepth 1 -name 'maestro-agent-*.pid' -mmin +1440 -delete 2>/dev/null"
+			"find /tmp -maxdepth 1 -name 'cldex-agent-*.pid' -mmin +1440 -delete 2>/dev/null"
 		);
-		expect(lines[1]).toContain("> '/tmp/maestro-agent-a.pid'");
+		expect(lines[1]).toContain("> '/tmp/cldex-agent-a.pid'");
 		expect(out.endsWith('exec claude\n')).toBe(true);
 	});
 });

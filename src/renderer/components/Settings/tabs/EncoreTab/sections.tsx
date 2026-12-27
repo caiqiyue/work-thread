@@ -65,7 +65,7 @@ function CueSettings({ theme, isOpen }: SettingsSectionProps) {
 	const settings = useSettingsValues();
 	const cueState = useCueSettingsState({
 		isOpen,
-		maestroCueEnabled: settings.encoreFeatures.maestroCue,
+		cldexCueEnabled: settings.encoreFeatures.cldexCue,
 	});
 	return <CueSettingsSection theme={theme} cueState={cueState} />;
 }
@@ -122,7 +122,7 @@ function encoreSection(
 export const ENCORE_SECTIONS: readonly EncoreSettingsSectionDef[] = [
 	encoreSection('usageStats', ['encore-usage-stats'], UsageStats),
 	encoreSection('symphony', ['encore-symphony'], SymphonyRegistry),
-	encoreSection('maestroCue', ['encore-cue', 'encore-cue-command-lane'], CueSettings),
+	encoreSection('cldexCue', ['encore-cue', 'encore-cue-command-lane'], CueSettings),
 	encoreSection(
 		'directorNotes',
 		[

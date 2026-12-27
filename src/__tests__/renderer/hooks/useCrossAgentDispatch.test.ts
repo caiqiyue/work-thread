@@ -167,7 +167,7 @@ describe('ensureConsultTab', () => {
 			sessions: [
 				createMockSession({
 					id: 'target',
-					name: 'Maestro Marketing',
+					name: 'Cldex Marketing',
 					activeTabId: 'main-tab',
 					aiTabs: [
 						{
@@ -386,10 +386,10 @@ describe('buildConsultHistoryEntry', () => {
 		// summary saw it, so the CSS-clamped History line ended in "..." with
 		// most of its width empty.
 		const subject =
-			"Pedram's live voice avatar (PedBot, DaddyBot to the family) needs the canvas form card wired up";
+			'Review the desktop workspace and document the supported local project configuration options';
 		const e = entry({ subject });
 		expect(e.summary).toBe(`Consulted by Pedsidian: ${subject}`);
-		expect(e.sessionName).toBe("↩ Pedram's live voice avatar (PedBot, DaddyBot to the family)…");
+		expect(e.sessionName).toBe('↩ Review the desktop workspace and document the supported…');
 	});
 
 	it('falls back to the consult tab name when there is no subject', () => {
@@ -460,7 +460,7 @@ describe('sendCrossAgentRequest in-flight registration', () => {
 		} as never);
 
 		const send = vi.fn().mockResolvedValue({ requestId: 'req-1' });
-		(globalThis as unknown as { window: Record<string, unknown> }).window.maestro = {
+		(globalThis as unknown as { window: Record<string, unknown> }).window.cldex = {
 			crossAgent: { send },
 		} as never;
 
@@ -496,7 +496,7 @@ describe('sendCrossAgentRequest in-flight registration', () => {
 		} as never);
 
 		const send = vi.fn().mockRejectedValue(new Error('bridge down'));
-		(globalThis as unknown as { window: Record<string, unknown> }).window.maestro = {
+		(globalThis as unknown as { window: Record<string, unknown> }).window.cldex = {
 			crossAgent: { send },
 		} as never;
 
@@ -512,7 +512,7 @@ describe('sendCrossAgentRequest in-flight registration', () => {
 		});
 
 		// A rejected send produces no chunk, so nothing else would ever settle a
-		// caller blocked on the answer (`maestro-cli ask`).
+		// caller blocked on the answer (`cldex-cli ask`).
 		await vi.waitFor(() => {
 			expect(onComplete).toHaveBeenCalledTimes(1);
 		});

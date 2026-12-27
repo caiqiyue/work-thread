@@ -1,7 +1,7 @@
 /**
  * Process identity that survives PID reuse.
  *
- * Several files are shared between the desktop app and `maestro-cli` and name
+ * Several files are shared between the desktop app and `cldex-cli` and name
  * the process that owns them by pid (the CLI discovery file, the CLI activity
  * file, the Cue engine lease, the short-lived file locks). A bare
  * `process.kill(pid, 0)` only proves that SOME process has that pid right now.

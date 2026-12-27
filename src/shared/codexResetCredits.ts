@@ -5,7 +5,7 @@
  * ChatGPT grants Codex accounts a small number of "Full reset" credits. Redeem
  * one and the account's 5-hour and weekly usage windows reopen immediately
  * instead of at their scheduled `resetsAt`. Until now the only way to spend one
- * was the Codex TUI, so a Maestro user who hit a wall had to leave the app,
+ * was the Codex TUI, so a Cldex user who hit a wall had to leave the app,
  * start the CLI, and find the menu - exactly the trip the wrapped login flow
  * exists to avoid.
  *

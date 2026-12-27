@@ -37,10 +37,10 @@ vi.mock('../../../renderer/utils/runtimeContext', async () => {
 	return { ...actual, isWebDesktop: vi.fn(() => false) };
 });
 
-const windows = () => window.maestro.windows;
+const windows = () => window.cldex.windows;
 
 /** The descriptive title the renderer HTML ships with (primary-window baseline). */
-const PRIMARY_HTML_TITLE = 'Maestro - Agent Orchestration Command Center';
+const PRIMARY_HTML_TITLE = 'Cldex - Agent Orchestration Command Center';
 
 /** Replace the live agent list the guard reads when counting a window's agents. */
 function seedSessions(ids: string[]): void {
@@ -195,7 +195,7 @@ describe('WindowContext', () => {
 			const { result } = renderHook(() => useWindowContext(), { wrapper });
 
 			await waitFor(() => expect(result.current.windowNumber).toBe(2));
-			await waitFor(() => expect(document.title).toBe('Maestro [2]'));
+			await waitFor(() => expect(document.title).toBe('Cldex [2]'));
 		});
 
 		it('numbers the third window as 3 and badges it accordingly', async () => {
@@ -210,7 +210,7 @@ describe('WindowContext', () => {
 			const { result } = renderHook(() => useWindowContext(), { wrapper });
 
 			await waitFor(() => expect(result.current.windowNumber).toBe(3));
-			await waitFor(() => expect(document.title).toBe('Maestro [3]'));
+			await waitFor(() => expect(document.title).toBe('Cldex [3]'));
 		});
 
 		it('re-badges the title when a registry shift changes this window number', async () => {
@@ -223,7 +223,7 @@ describe('WindowContext', () => {
 			]);
 
 			const { result } = renderHook(() => useWindowContext(), { wrapper });
-			await waitFor(() => expect(document.title).toBe('Maestro [3]'));
+			await waitFor(() => expect(document.title).toBe('Cldex [3]'));
 
 			// win-2 closes: this window slides up to position 2 on the next hydrate.
 			vi.mocked(windows().list).mockResolvedValue([
@@ -236,7 +236,7 @@ describe('WindowContext', () => {
 			});
 
 			await waitFor(() => expect(result.current.windowNumber).toBe(2));
-			await waitFor(() => expect(document.title).toBe('Maestro [2]'));
+			await waitFor(() => expect(document.title).toBe('Cldex [2]'));
 		});
 	});
 
@@ -1135,7 +1135,7 @@ describe('WindowContext', () => {
 		});
 	});
 
-	describe('maestro-cli window (remote command)', () => {
+	describe('cldex-cli window (remote command)', () => {
 		it('only the primary window answers, through the same move methods', async () => {
 			useSessionStore.setState({
 				sessions: [createMockSession({ id: 'a', name: 'Alpha' })],

@@ -45,7 +45,7 @@ export function useWakatimeSettingsState({
 		const retryCheck = () => {
 			retryTimer = setTimeout(() => {
 				if (!cancelled) {
-					window.maestro.wakatime
+					window.cldex.wakatime
 						.checkCli()
 						.then((retryStatus) => {
 							if (!cancelled) setWakatimeCliStatus(retryStatus);
@@ -55,7 +55,7 @@ export function useWakatimeSettingsState({
 			}, 3000);
 		};
 
-		window.maestro.wakatime
+		window.cldex.wakatime
 			.checkCli()
 			.then((status) => {
 				if (cancelled) return;
@@ -81,7 +81,7 @@ export function useWakatimeSettingsState({
 
 		setWakatimeKeyValidating(true);
 		setWakatimeKeyValid(null);
-		window.maestro.wakatime
+		window.cldex.wakatime
 			.validateApiKey(keyAtBlur)
 			.then((result) => {
 				if (wakatimeApiKeyRef.current === keyAtBlur) {

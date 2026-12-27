@@ -1,7 +1,7 @@
 /**
  * Settings Metadata
  *
- * Centralized metadata for all Maestro settings, used by both
+ * Centralized metadata for all Cldex settings, used by both
  * the CLI (settings commands) and the main process (defaults).
  *
  * Each entry provides:

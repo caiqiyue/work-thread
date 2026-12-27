@@ -107,11 +107,11 @@ Append-only, dated. Newest at the bottom of each section.
   -> QuickActionsModal as `onRunPromptMacro`). `processInput(text)` is the same
   path a typed message takes, so this is the canonical send, not a fragile
   inputValue/autoSend hack.
-- 2026-06-25: PROMPTS - plugin prompts appear in Settings > Maestro Prompts under
+- 2026-06-25: PROMPTS - plugin prompts appear in Settings > Cldex Prompts under
   a read-only 'Plugin Prompts' category (save/reset/edit/preview disabled, content
   shown read-only). DEFERRED: plugin prompts are view-only there; one-click
   "insert/run this prompt" (like macros) is a possible later enhancement. Kept the
-  explicit catalog-vs-palette split from the directive. `MaestroPromptsTab.tsx`.
+  explicit catalog-vs-palette split from the directive. `CldexPromptsTab.tsx`.
 - 2026-06-25: `contributes.settings` is aggregated/exposed but still NOT consumed
   by any settings UI (no host surface renders plugin-declared settings yet). The
   other three Phase 1 buckets (themes/prompts/commandMacros) are now consumed.

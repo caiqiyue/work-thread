@@ -29,7 +29,7 @@
 import type { LogEntry } from '../types';
 
 /** Event name the app-level listener in `App.tsx` answers. */
-export const CODEX_FOLLOWUP_EVENT = 'maestro:codexFollowup';
+export const CODEX_FOLLOWUP_EVENT = 'cldex:codexFollowup';
 
 export interface CodexFollowupRequest {
 	/** The agent-authored prompt to send, already unescaped by the parser. */

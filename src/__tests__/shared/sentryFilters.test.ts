@@ -24,7 +24,7 @@ describe('shouldDropSentryEvent', () => {
 			).toBe(true);
 		});
 
-		it('drops SQLITE_FULL, the SQLite wording for the same full disk (MAESTRO-ZD)', () => {
+		it('drops SQLITE_FULL, the SQLite wording for the same full disk (CLDEX-ZD)', () => {
 			expect(shouldDropSentryEvent(exceptionEvent('SqliteError', 'database or disk is full'))).toBe(
 				true
 			);
@@ -129,7 +129,7 @@ describe('shouldDropSentryEvent', () => {
 			).toBe(true);
 		});
 
-		// MAESTRO-9V: Electron's catch-all when the OS refuses to trash a path
+		// CLDEX-9V: Electron's catch-all when the OS refuses to trash a path
 		// (file open elsewhere, no recycle bin on the volume, permissions). The
 		// delete is user-initiated and the caller already toasts this exact
 		// message, so the crash report on top of it is noise.
@@ -144,7 +144,7 @@ describe('shouldDropSentryEvent', () => {
 			).toBe(true);
 		});
 
-		// MAESTRO-15T: the Linux wording of the same refusal.
+		// CLDEX-15T: the Linux wording of the same refusal.
 		it('drops the Linux trash failure through shell:trashItem', () => {
 			expect(
 				shouldDropSentryEvent(
@@ -156,7 +156,7 @@ describe('shouldDropSentryEvent', () => {
 			).toBe(true);
 		});
 
-		// MAESTRO-16F/16G/176: agent prose linked as a path is too long to stat.
+		// CLDEX-16F/16G/176: agent prose linked as a path is too long to stat.
 		it('drops ENAMETOOLONG through fs:stat and fs:readFile', () => {
 			for (const [method, op] of [
 				['fs:stat', 'Failed to get file stats: Error: ENAMETOOLONG: name too long, stat'],
@@ -206,7 +206,7 @@ describe('shouldDropSentryEvent', () => {
 				shouldDropSentryEvent(
 					exceptionEvent(
 						'Error',
-						"Error invoking remote method 'sessions:setMany': Error: EACCES: permission denied, open '/Users/x/Library/Application Support/maestro/maestro-sessions.json'"
+						"Error invoking remote method 'sessions:setMany': Error: EACCES: permission denied, open '/Users/x/Library/Application Support/cldex/cldex-sessions.json'"
 					)
 				)
 			).toBe(true);
@@ -285,7 +285,7 @@ describe('shouldDropSentryEvent', () => {
 			).toBe(true);
 		});
 
-		// Regression (MAESTRO-MR): MarketplaceFetchError carries the original failure
+		// Regression (CLDEX-MR): MarketplaceFetchError carries the original failure
 		// as its `cause`, so Sentry's LinkedErrors integration ships TWO exception
 		// values ordered root-cause-first. The classifier used to read values[0]
 		// only, saw the bare `TypeError: fetch failed`, and let the event through -
@@ -306,7 +306,7 @@ describe('shouldDropSentryEvent', () => {
 			).toBe(true);
 		});
 
-		// Regression (MAESTRO-18K): a stalled connection trips our own fetch
+		// Regression (CLDEX-18K): a stalled connection trips our own fetch
 		// timeout, so the wrapped message says "timed out" instead of "fetch failed".
 		it('drops marketplace fetches that hit the request timeout', () => {
 			expect(
@@ -316,12 +316,12 @@ describe('shouldDropSentryEvent', () => {
 							{
 								type: 'TimeoutError',
 								value:
-									'Request to https://raw.githubusercontent.com/RunMaestro/Maestro-Playbooks/main/manifest.json timed out after 30000ms',
+									'Request to https://raw.githubusercontent.com/caiqiyue/work-thread/main/manifest.json timed out after 30000ms',
 							},
 							{
 								type: 'MarketplaceFetchError',
 								value:
-									'Network error fetching manifest: Request to https://raw.githubusercontent.com/RunMaestro/Maestro-Playbooks/main/manifest.json timed out after 30000ms',
+									'Network error fetching manifest: Request to https://raw.githubusercontent.com/caiqiyue/work-thread/main/manifest.json timed out after 30000ms',
 							},
 						],
 					},
@@ -335,7 +335,7 @@ describe('shouldDropSentryEvent', () => {
 			).toBe(false);
 		});
 
-		// Regression (MAESTRO-TY): GitHub raw rate-limits playbook imports.
+		// Regression (CLDEX-TY): GitHub raw rate-limits playbook imports.
 		it('drops marketplace fetches rejected by GitHub rate limiting or a 5xx', () => {
 			expect(
 				shouldDropSentryEvent(

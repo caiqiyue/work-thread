@@ -1,11 +1,11 @@
 /**
- * Coworking registry - main-process mirror of every Maestro session's terminal-tab state,
+ * Coworking registry - main-process mirror of every Cldex session's terminal-tab state,
  * keyed by sessionId.
  *
  * The renderer pushes registry updates (open/close/rename/cwd-change) for every session
  * via the `coworking:*` preload bridge. The MCP server pulls from here when an agent calls
  * `list_terminals`, scoped to the agent's *own* session id (resolved at bridge-handshake
- * time from the `MAESTRO_COWORKING_SESSION_ID` env var the agent CLI was spawned with).
+ * time from the `CLDEX_COWORKING_SESSION_ID` env var the agent CLI was spawned with).
  *
  * Crucially, there is no "active session" concept here - that singleton was the source
  * of the focus-bound privacy bug fixed in PR #948. Each MCP connection gets its own

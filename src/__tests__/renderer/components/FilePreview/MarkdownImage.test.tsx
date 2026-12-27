@@ -4,8 +4,8 @@ import { MarkdownImage } from '../../../../renderer/components/FilePreview/Markd
 import { imageCache } from '../../../../renderer/components/FilePreview/filePreviewUtils';
 import { mockTheme } from '../../../helpers/mockTheme';
 
-const readFile = vi.mocked(window.maestro.fs.readFile);
-const stat = vi.mocked(window.maestro.fs.stat);
+const readFile = vi.mocked(window.cldex.fs.readFile);
+const stat = vi.mocked(window.cldex.fs.stat);
 
 describe('MarkdownImage', () => {
 	beforeEach(() => {

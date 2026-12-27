@@ -1,6 +1,6 @@
 /**
  * @file coworkingBrowser.test.ts
- * @description The pick target rules shared by `maestro-cli browser-pick`, the
+ * @description The pick target rules shared by `cldex-cli browser-pick`, the
  * `pick_browser_element` handler and the main-process pick: a selector or a
  * `--rect` region, exactly one.
  */

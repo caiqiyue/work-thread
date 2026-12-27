@@ -2,7 +2,7 @@
  * Keycap / KeycapHint - a keyboard key drawn as a physical key, and the
  * "key + what it does" pairing built from it.
  *
- * Maestro is keyboard-first, so shortcut hints are everywhere. Written as bare
+ * Cldex is keyboard-first, so shortcut hints are everywhere. Written as bare
  * glyphs in a dim caption ("↑↓ model") they read as decoration; drawn as a key
  * with an edge and a shadow they read as something you can press. `Keycap` is
  * the cap alone, `KeycapHint` is one or more caps beside their action label.
@@ -69,7 +69,7 @@ export function Keycap({
 	return (
 		<kbd
 			data-pressed={pressed || undefined}
-			className={`maestro-keycap inline-flex items-center justify-center ${SIZE_CLASS[size]} font-mono text-xs-plus leading-none shrink-0 ${className}`.trim()}
+			className={`cldex-keycap inline-flex items-center justify-center ${SIZE_CLASS[size]} font-mono text-xs-plus leading-none shrink-0 ${className}`.trim()}
 			style={{
 				color: pressed ? tint : theme.colors.textMain,
 				backgroundColor: pressed ? `${tint}2e` : theme.colors.bgMain,
@@ -146,7 +146,7 @@ export function KeycapHint({
 	);
 
 	const shared =
-		`maestro-keycap-hint flex items-center gap-1.5 rounded-md px-1.5 py-1 ${className}`.trim();
+		`cldex-keycap-hint flex items-center gap-1.5 rounded-md px-1.5 py-1 ${className}`.trim();
 
 	if (!onClick) {
 		return (

@@ -57,7 +57,7 @@ describe('dispatch callback service', () => {
 		const [agentId, prompt, tabId] = enqueue.mock.calls[0];
 		expect(agentId).toBe('caller');
 		expect(tabId).toBeUndefined();
-		expect(prompt).toContain('[Maestro dispatch callback]');
+		expect(prompt).toContain('[Cldex dispatch callback]');
 		expect(prompt).toContain('Tab handle: tab-1');
 	});
 
@@ -241,7 +241,7 @@ describe('dispatch callback service', () => {
 			expect(enqueue.mock.calls[1][2]).toBeUndefined();
 			// Same rendered wake, not a degraded one.
 			expect(enqueue.mock.calls[1][1]).toBe(enqueue.mock.calls[0][1]);
-			expect(enqueue.mock.calls[1][1]).toContain('[Maestro dispatch callback]');
+			expect(enqueue.mock.calls[1][1]).toContain('[Cldex dispatch callback]');
 		});
 
 		it('does not throw when the agent-level fallback also fails', async () => {

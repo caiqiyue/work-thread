@@ -40,7 +40,7 @@ export interface StoredSession {
 export interface BootstrapSettings {
 	customSyncPath?: string;
 	iCloudSyncEnabled?: boolean; // Legacy - kept for backwards compatibility during migration
-	// Remote Control (the Cloudflare tunnel) was on when Maestro last ran on THIS
+	// Remote Control (the Cloudflare tunnel) was on when Cldex last ran on THIS
 	// machine. Kept here, never in the synced settings: a shared Storage Location
 	// must not open a public tunnel on a machine where no one turned it on.
 	remoteControlWasOn?: boolean;
@@ -54,7 +54,7 @@ export interface BootstrapSettings {
 // Settings Store
 // ============================================================================
 
-export interface MaestroSettings {
+export interface CldexSettings {
 	appLanguage: 'en' | 'zh-CN';
 	activeThemeId: string;
 	shortcuts: Record<string, any>;
@@ -107,7 +107,7 @@ export interface MaestroSettings {
 	// Persistent web link restart memory: Live Mode was on, and the port it held
 	webInterfaceWasLive: boolean;
 	webInterfaceLastPort: number | null;
-	// Turn on the full web interface automatically when Maestro starts
+	// Turn on the full web interface automatically when Cldex starts
 	webInterfaceAutoStart: boolean;
 	// Web interface custom port
 	webInterfaceUseCustomPort: boolean;
@@ -130,7 +130,7 @@ export interface MaestroSettings {
 	// Highest delegation milestone ever unlocked (0 | 25 | 50 | 75 | 100).
 	// A high-water mark, not the live score - see src/shared/delegation.ts.
 	delegationMilestone: number;
-	// Last prompt edited in Settings → Maestro Prompts (restored on reopen)
+	// Last prompt edited in Settings → Cldex Prompts (restored on reopen)
 	lastSelectedPromptId: string | null;
 	// Last choices in the Start Performance Profiling dialog (null until first used)
 	profilingStartChoice: import('../../shared/profilingOptions').ProfilingStartChoice | null;
@@ -142,7 +142,7 @@ export interface MaestroSettings {
 	// ('claude-code' | 'codex'); value is the interval in ms (0 = off). Read by
 	// the main-process background scheduler (usage-refresh-scheduler.ts).
 	usageRefreshIntervals: Record<string, number>;
-	// System-wide hotkey to summon the Maestro window (key array, e.g. ['Meta','Shift','M']).
+	// System-wide hotkey to summon the Cldex window (key array, e.g. ['Meta','Shift','M']).
 	// Empty array disables it. Stored in the same format as `shortcuts` so the UI can reuse
 	// the existing capture helpers; converted to an Electron Accelerator at registration time.
 	globalShowHotkey: string[];
@@ -151,7 +151,7 @@ export interface MaestroSettings {
 	utilityAgentId: string | null;
 	// Optional model override for the utility agent. When null, the agent default model is used.
 	utilityModelId: string | null;
-	// Days of Maestro Cue run history kept in cue.db. Read by the Cue engine's
+	// Days of Cldex Cue run history kept in cue.db. Read by the Cue engine's
 	// prune pass at startup; declared explicitly (rather than left to the index
 	// signature) so main-process readers get `number` instead of `any`.
 	cueHistoryRetentionDays: number;
@@ -227,7 +227,7 @@ export type ClaudeSessionOrigin = 'user' | 'auto';
 
 export interface ClaudeSessionOriginInfo {
 	origin: ClaudeSessionOrigin;
-	sessionName?: string; // User-defined session name from Maestro
+	sessionName?: string; // User-defined session name from Cldex
 	starred?: boolean; // Whether the session is starred
 	contextUsage?: number; // Last known context window usage percentage (0-100)
 }
@@ -260,7 +260,7 @@ export interface AgentSessionOriginsData {
 export interface SettingsStoreInterface {
 	get<T>(key: string, defaultValue?: T): T;
 	/** Type-safe set for known settings keys */
-	set<K extends keyof MaestroSettings>(key: K, value: MaestroSettings[K]): void;
+	set<K extends keyof CldexSettings>(key: K, value: CldexSettings[K]): void;
 	/** Fallback for dynamic keys - used by the generic settings:set IPC handler
 	 *  in persistence.ts which accepts arbitrary key/value pairs from the renderer */
 	set(key: string, value: unknown): void;

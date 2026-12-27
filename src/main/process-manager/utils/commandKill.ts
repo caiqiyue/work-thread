@@ -17,8 +17,8 @@ export { killProcessTreeNow } from '../../utils/processTree';
  *
  * Re-exported from `shared/ptyKill` so the process-manager callers keep one
  * import site, exactly as `killProcessTreeNow` is above. The implementation
- * lives in `shared/` because the standalone `maestro-p` CLI drives its own PTY
- * and must follow the same rule (Sentry MAESTRO-XZ).
+ * lives in `shared/` because the standalone `cldex-p` CLI drives its own PTY
+ * and must follow the same rule (Sentry CLDEX-XZ).
  */
 export { killPty } from '../../../shared/ptyKill';
 

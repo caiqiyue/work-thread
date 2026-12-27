@@ -372,7 +372,7 @@ describe('Toast', () => {
 			expect(onSessionClick).not.toHaveBeenCalledWith('legacy-session', 'legacy-tab');
 		});
 
-		it('open-file: dispatches the maestro:openFileTab CustomEvent', () => {
+		it('open-file: dispatches the cldex:openFileTab CustomEvent', () => {
 			const dispatchSpy = vi.spyOn(window, 'dispatchEvent');
 			useSessionStore.setState({ sessions: [createMockSession({ id: 'sess-9' })] });
 			setStoreToasts([
@@ -386,7 +386,7 @@ describe('Toast', () => {
 			fireEvent.click(clickableToast!);
 
 			const matched = dispatchSpy.mock.calls.find(
-				([e]) => e instanceof CustomEvent && e.type === 'maestro:openFileTab'
+				([e]) => e instanceof CustomEvent && e.type === 'cldex:openFileTab'
 			);
 			expect(matched).toBeTruthy();
 			const evt = matched![0] as CustomEvent;
@@ -405,7 +405,7 @@ describe('Toast', () => {
 			const clickableToast = document.body.querySelector('.cursor-pointer');
 			fireEvent.click(clickableToast!);
 
-			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith('https://example.com/logs');
+			expect(window.cldex.shell.openExternal).toHaveBeenCalledWith('https://example.com/logs');
 		});
 
 		it('makes a toast clickable even without a sessionId', () => {
@@ -525,7 +525,7 @@ describe('Toast', () => {
 
 			render(<ToastContainer theme={mockTheme} />);
 			fireEvent.click(screen.getByText('View PR'));
-			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(
+			expect(window.cldex.shell.openExternal).toHaveBeenCalledWith(
 				'https://github.com/org/repo/pull/1'
 			);
 		});
@@ -583,7 +583,7 @@ describe('Toast', () => {
 			setStoreToasts([
 				createMockToast({
 					group: 'Ops',
-					project: 'Maestro',
+					project: 'Cldex',
 					tabName: 'main',
 					title: 'Pipeline failing',
 					message: 'chat source broken',
@@ -597,7 +597,7 @@ describe('Toast', () => {
 			});
 
 			expect(writeText).toHaveBeenCalledWith(
-				'Ops · Maestro · main\nPipeline failing\nchat source broken\nhttps://example.com/run/1'
+				'Ops · Cldex · main\nPipeline failing\nchat source broken\nhttps://example.com/run/1'
 			);
 		});
 
@@ -987,7 +987,7 @@ describe('Toast action buttons', () => {
 
 	it('renders each button and runs its action without dismissing the toast', () => {
 		const showItemInFolder = vi.fn().mockResolvedValue(undefined);
-		(window as any).maestro = { ...(window as any).maestro, shell: { showItemInFolder } };
+		(window as any).cldex = { ...(window as any).cldex, shell: { showItemInFolder } };
 		setStoreToasts([
 			createMockToast({
 				dismissible: true,

@@ -1,6 +1,6 @@
 /**
  * Tests for the Usage Dashboard reads the dashboard IPC handlers and the
- * `maestro-cli stats-*` bridge handlers share.
+ * `cldex-cli stats-*` bridge handlers share.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -114,7 +114,7 @@ describe('getUsageDashboardCueStats', () => {
 	beforeEach(() => vi.clearAllMocks());
 
 	it('returns null without querying when Cue stats are off', async () => {
-		const store = { get: () => ({ maestroCue: false }) };
+		const store = { get: () => ({ cldexCue: false }) };
 		await expect(getUsageDashboardCueStats('week', store)).resolves.toBeNull();
 		expect(mockGetCueStatsAggregation).not.toHaveBeenCalled();
 	});

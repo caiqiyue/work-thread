@@ -4,14 +4,14 @@
  * This module provides generic IPC handlers for agent session management
  * that work with any agent supporting the AgentSessionStorage interface.
  *
- * This is the preferred API for new code. The window.maestro.claude.* API
+ * This is the preferred API for new code. The window.cldex.claude.* API
  * remains for backwards compatibility but logs deprecation warnings.
  *
  * Usage:
- * - window.maestro.agentSessions.list(agentId, projectPath)
- * - window.maestro.agentSessions.read(agentId, projectPath, sessionId)
- * - window.maestro.agentSessions.search(agentId, projectPath, query, mode)
- * - window.maestro.agentSessions.getGlobalStats() - aggregates from all providers
+ * - window.cldex.agentSessions.list(agentId, projectPath)
+ * - window.cldex.agentSessions.read(agentId, projectPath, sessionId)
+ * - window.cldex.agentSessions.search(agentId, projectPath, query, mode)
+ * - window.cldex.agentSessions.getGlobalStats() - aggregates from all providers
  */
 
 import { ipcMain, BrowserWindow } from 'electron';
@@ -870,7 +870,7 @@ export function registerAgentSessionsHandlers(deps?: AgentSessionsHandlerDepende
 				originsStore.set('origins', allOrigins);
 				logger.info(`Set session starred for ${agentId}/${sessionId}: ${starred}`, LOG_CONTEXT);
 
-				// Keep Maestro's own transcript mirror in sync with the star: snapshot
+				// Keep Cldex's own transcript mirror in sync with the star: snapshot
 				// on star so the conversation survives provider-side deletion, drop the
 				// mirror on unstar so it ages out naturally again. Fire-and-forget - the
 				// star toggle must not block on disk I/O.
@@ -1212,7 +1212,7 @@ export function registerAgentSessionsHandlers(deps?: AgentSessionsHandlerDepende
 				sessions[file.sessionKey] = next;
 			} catch (error) {
 				// A session file too large to read into a single V8 string throws
-				// `RangeError: Invalid string length` (MAESTRO-M9). That's an expected
+				// `RangeError: Invalid string length` (CLDEX-M9). That's an expected
 				// boundary for huge sessions, not a bug - skip it and keep aggregating
 				// the rest. Mirrors the storage-layer carve-out in
 				// claude-/codex-session-storage.ts.
@@ -1220,7 +1220,7 @@ export function registerAgentSessionsHandlers(deps?: AgentSessionsHandlerDepende
 					logger.warn(`${label} session file too large to parse: ${file.sessionKey}`, LOG_CONTEXT);
 				} else if (isExpectedSessionReadError(error)) {
 					// Unreadable or vanished transcript - environmental, see
-					// EXPECTED_SESSION_READ_ERROR_CODES (MAESTRO-W9).
+					// EXPECTED_SESSION_READ_ERROR_CODES (CLDEX-W9).
 					logger.warn(`${label} session file not readable: ${file.sessionKey}`, LOG_CONTEXT, {
 						error,
 					});

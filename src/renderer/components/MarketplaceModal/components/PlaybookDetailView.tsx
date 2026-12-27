@@ -89,9 +89,9 @@ export function PlaybookDetailView({
 									backgroundColor: INCOMPAT_BADGE_BG,
 									color: BADGE_FG,
 								}}
-								title={`This playbook needs Maestro ${playbook.minMaestroVersion} or newer. You're running ${runningVersion}.`}
+								title={`This playbook needs Cldex ${playbook.minCldexVersion} or newer. You're running ${runningVersion}.`}
 							>
-								Requires Maestro {playbook.minMaestroVersion}+
+								Requires Cldex {playbook.minCldexVersion}+
 							</span>
 						)}
 					</div>
@@ -113,15 +113,15 @@ export function PlaybookDetailView({
 						⚠
 					</span>
 					<div className="flex-1 text-sm" style={{ color: theme.colors.textMain }}>
-						This playbook requires Maestro <strong>{playbook.minMaestroVersion}</strong> or newer.
+						This playbook requires Cldex <strong>{playbook.minCldexVersion}</strong> or newer.
 						You're running <strong>{runningVersion}</strong>.
 					</div>
 					<button
-						onClick={() => openUrl('https://github.com/RunMaestro/Maestro/releases')}
+						onClick={() => openUrl('https://github.com/caiqiyue/work-thread/releases')}
 						className="px-3 py-1.5 rounded text-xs font-semibold transition-opacity hover:opacity-90"
 						style={{ backgroundColor: INCOMPAT_BADGE_BG, color: BADGE_FG }}
 					>
-						Update Maestro
+						Update Cldex
 					</button>
 				</div>
 			)}

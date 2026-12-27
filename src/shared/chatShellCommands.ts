@@ -1,7 +1,7 @@
 /**
  * Wire shape for the `chat_shell_command` message - the CLI half of command
- * mode (`!`) in an AI chat: `maestro-cli dispatch --shell` runs a command in the
- * tab, `maestro-cli shell read` reads its card back, and `maestro-cli shell stop`
+ * mode (`!`) in an AI chat: `cldex-cli dispatch --shell` runs a command in the
+ * tab, `cldex-cli shell read` reads its card back, and `cldex-cli shell stop`
  * is the card's Stop button. One message with an `action`, for the same reason
  * `snoozeCommands.ts` gives: the verbs differ only in their fields.
  *

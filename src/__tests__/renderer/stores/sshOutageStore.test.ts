@@ -123,8 +123,8 @@ describe('isSshRemoteDown', () => {
 			result instanceof Error
 				? vi.fn().mockRejectedValue(result)
 				: vi.fn().mockResolvedValue(result);
-		(window as any).maestro = {
-			...((window as any).maestro || {}),
+		(window as any).cldex = {
+			...((window as any).cldex || {}),
 			sshRemote: { checkReachability },
 		};
 		return checkReachability;

@@ -174,7 +174,7 @@ describe('keyboard shortcut registry wiring', () => {
 	/**
 	 * On macOS a bare Opt+letter is a TEXT-ENTRY combination: Opt+C types "ç",
 	 * Opt+U starts a dead-key umlaut, Opt+E an acute accent. Whenever the
-	 * composer has focus - Maestro's usual state - the keypress lands as a
+	 * composer has focus - Cldex's usual state - the keypress lands as a
 	 * character and the shortcut never fires, so the binding reads as broken.
 	 * Adding Cmd (Opt+Cmd+X) suppresses the character.
 	 *

@@ -3,7 +3,7 @@
  * engine's live state and bounded SQL aggregates over `cue_events`.
  *
  * One implementation for both readers: the Dashboard tab (IPC
- * `cue:getFleetSummary`) and `maestro-cli cue fleet` (WebSocket
+ * `cue:getFleetSummary`) and `cldex-cli cue fleet` (WebSocket
  * `get_cue_fleet`). Never ships raw run rows: every read is grouped in SQL and
  * bounded by its window.
  */
@@ -60,7 +60,7 @@ export interface CueFleetSources {
 	 */
 	getStoredFailureStreaks: () => CueFailureStreak[];
 	/**
-	 * Every agent in Maestro, Cue or not: the list the dispatcher resolves
+	 * Every agent in Cldex, Cue or not: the list the dispatcher resolves
 	 * fan-out targets against. A target with no cue.yaml of its own appears in
 	 * neither the status nor the graph, yet runs (and fails) the fan-out.
 	 */

@@ -1,6 +1,6 @@
 /**
  * Launch arbitration for desktop-owned Goal-Driven Auto Runs started from the
- * CLI (`maestro-cli goal-run --visible`).
+ * CLI (`cldex-cli goal-run --visible`).
  *
  * Lives outside the React listener so both halves are unit-testable without a
  * renderer, and because the two problems it solves are timing problems rather

@@ -1,7 +1,7 @@
 /**
  * Preload API for Cue operations
  *
- * Provides the window.maestro.cue namespace for:
+ * Provides the window.cldex.cue namespace for:
  * - Engine status and activity log queries
  * - Runtime engine controls (enable/disable)
  * - Run management (stop individual or all)
@@ -65,7 +65,7 @@ export function createCueApi() {
 		// Get status of all Cue-enabled sessions
 		getStatus: (): Promise<CueSessionStatus[]> => ipcRenderer.invoke('cue:getStatus'),
 
-		// Why the engine is idle although Cue is switched on (another Maestro
+		// Why the engine is idle although Cue is switched on (another Cldex
 		// process holds the engine lease), or null when it is running.
 		getLeaseBlockedReason: (): Promise<string | null> =>
 			ipcRenderer.invoke('cue:getLeaseBlockedReason'),
@@ -138,7 +138,7 @@ export function createCueApi() {
 			ipcRenderer.invoke('cue:removeSession', { sessionId }),
 
 		// ── Scheduled Tasks (time.once / time.scheduled / time.heartbeat) ──
-		// Same on-disk representation as `maestro-cli cue schedule`.
+		// Same on-disk representation as `cldex-cli cue schedule`.
 		listScheduledTasks: (): Promise<{ tasks: ScheduledTask[]; warnings: string[] }> =>
 			ipcRenderer.invoke('cue:listScheduledTasks'),
 
@@ -158,11 +158,11 @@ export function createCueApi() {
 		): Promise<{ removed: boolean; reason?: string }> =>
 			ipcRenderer.invoke('cue:cancelScheduledTask', { projectRoot, name }),
 
-		// Read raw YAML content from a session's maestro-cue.yaml
+		// Read raw YAML content from a session's cldex-cue.yaml
 		readYaml: (projectRoot: string): Promise<string | null> =>
 			ipcRenderer.invoke('cue:readYaml', { projectRoot }),
 
-		// Write YAML content to a session's maestro-cue.yaml (with optional external prompt files)
+		// Write YAML content to a session's cldex-cue.yaml (with optional external prompt files)
 		// `content` in the result is the text now on disk: unless
 		// `options.preserveForeign` is false, subscriptions the existing file
 		// holds for agents on another install are carried into it. With

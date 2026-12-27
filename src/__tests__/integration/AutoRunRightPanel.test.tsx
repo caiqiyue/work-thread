@@ -134,9 +134,9 @@ vi.mock('../../renderer/utils/shortcutFormatter', () => ({
 	isMacOS: vi.fn(() => false),
 }));
 
-// Setup window.maestro mock
-const setupMaestroMock = () => {
-	const mockMaestro = {
+// Setup window.cldex mock
+const setupCldexMock = () => {
+	const mockCldex = {
 		fs: {
 			readFile: vi.fn().mockResolvedValue('data:image/png;base64,abc123'),
 			readDir: vi.fn().mockResolvedValue([]),
@@ -153,8 +153,8 @@ const setupMaestroMock = () => {
 		},
 	};
 
-	(window as any).maestro = mockMaestro;
-	return mockMaestro;
+	(window as any).cldex = mockCldex;
+	return mockCldex;
 };
 
 // Thin wrapper: seeds auto run state so the right panel shows the auto
@@ -301,10 +301,10 @@ const RightPanelTestWrapper = ({
 };
 
 describe('Auto Run + RightPanel Integration', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
 			cb(0);

@@ -21,7 +21,7 @@ const INITIAL_HEIGHT = 240;
 /**
  * A normal-width visual stays at reading width. A `mode: "wide"` visual has no
  * cap and fills the message column: the skill tells the model wide means about
- * 1024px because that is all the Codex app's column has, but Maestro's column
+ * 1024px because that is all the Codex app's column has, but Cldex's column
  * is often far wider, and a dense table or matrix needs every pixel of it.
  */
 const NORMAL_MAX_WIDTH = 768;
@@ -100,7 +100,7 @@ export function CodexVisualizationFrame({
 	const sessionId = conversation?.sessionId;
 	const { data } = useCachedResource<CodexVisualizationLoadResult>(
 		`codex-visualization:${sessionId ?? ''}:${path}:${title ?? ''}`,
-		() => window.maestro.codexVisualization.load({ sessionId, path, title })
+		() => window.cldex.codexVisualization.load({ sessionId, path, title })
 	);
 	const loaded = data?.ok ? data : null;
 
@@ -187,7 +187,7 @@ export function CodexVisualizationFrame({
 	const handleOpenInBrowser = useCallback(async () => {
 		setOpening(true);
 		try {
-			const result = await window.maestro.codexVisualization.openInBrowser({
+			const result = await window.cldex.codexVisualization.openInBrowser({
 				sessionId,
 				path,
 				title,

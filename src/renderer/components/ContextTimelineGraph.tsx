@@ -1,6 +1,6 @@
 /**
  * ContextTimelineGraph - the x/y view of the Context Timeline (Task 5b, idea
- * credited to Pedram).
+ * credited to Developer).
  *
  * The bar list shows each turn's context in isolation; this shows the TREND
  * across a conversation. X is turn order OLDEST TO NEWEST (left to right) -

@@ -2,7 +2,7 @@
  * Pianola supervisor (watch) state for the dashboard.
  *
  * The desktop `PianolaSupervisor` daemon keeps a "watch" child alive per
- * supervised (tab, agent). The same registry is what `maestro-cli pianola
+ * supervised (tab, agent). The same registry is what `cldex-cli pianola
  * supervise watch ...` writes; this hook is the in-app way to add/remove those
  * watches from the Pianola Dashboard instead of the CLI.
  *
@@ -117,7 +117,7 @@ function isPianolaDisabled(err: unknown): boolean {
 
 /**
  * Live watch state. Subscribes to the session store and polls the supervisor
- * registry; the mutators write through `window.maestro.pianola.supervisor` and
+ * registry; the mutators write through `window.cldex.pianola.supervisor` and
  * apply the returned snapshot immediately so the UI updates without waiting for
  * the next poll.
  */
@@ -142,7 +142,7 @@ export function usePianolaSupervisor(): PianolaSupervisorState {
 	const load = useCallback(async () => {
 		const epoch = mutationEpochRef.current;
 		try {
-			const snap = await window.maestro.pianola.supervisor.list();
+			const snap = await window.cldex.pianola.supervisor.list();
 			if (mountedRef.current && mutationEpochRef.current === epoch) {
 				setTargets(snap.targets);
 				setHealth(snap.health);
@@ -196,20 +196,20 @@ export function usePianolaSupervisor(): PianolaSupervisorState {
 	const watch = useCallback(
 		(agentId: string, tabId: string) =>
 			mutate(
-				window.maestro.pianola.supervisor.add({ kind: 'watch', agentId, tabId, enabled: true }),
+				window.cldex.pianola.supervisor.add({ kind: 'watch', agentId, tabId, enabled: true }),
 				'start watching the agent'
 			),
 		[mutate]
 	);
 	const unwatch = useCallback(
 		(targetId: string) =>
-			mutate(window.maestro.pianola.supervisor.remove(targetId), 'stop watching the agent'),
+			mutate(window.cldex.pianola.supervisor.remove(targetId), 'stop watching the agent'),
 		[mutate]
 	);
 	const setEnabled = useCallback(
 		(targetId: string, enabled: boolean) =>
 			mutate(
-				window.maestro.pianola.supervisor.setEnabled(targetId, enabled),
+				window.cldex.pianola.supervisor.setEnabled(targetId, enabled),
 				enabled ? 'resume watching' : 'pause watching'
 			),
 		[mutate]

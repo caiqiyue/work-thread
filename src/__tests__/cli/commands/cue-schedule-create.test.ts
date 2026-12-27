@@ -1,6 +1,6 @@
 /**
  * @file cue-schedule-create.test.ts
- * @description Integration tests for `maestro-cli cue schedule` - the create
+ * @description Integration tests for `cldex-cli cue schedule` - the create
  * branch (Phase 03 task 1 of the time.once feature). The list/cancel branches
  * are covered in `cue-schedule-list-cancel.test.ts`; this file exercises the
  * end-to-end write path with a real temp directory so the YAML round-trip
@@ -56,7 +56,7 @@ function readCueYaml(projectRoot: string): {
 	raw: string;
 	parsed: Record<string, unknown>;
 } {
-	const filePath = path.join(projectRoot, '.maestro', 'cue.yaml');
+	const filePath = path.join(projectRoot, '.cldex', 'cue.yaml');
 	const raw = fs.readFileSync(filePath, 'utf-8');
 	return { raw, parsed: yaml.load(raw) as Record<string, unknown> };
 }
@@ -250,7 +250,7 @@ describe('cue schedule (create)', () => {
 		expect(processExitSpy).toHaveBeenCalledWith(1);
 		expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('--agent'));
 		// No file should be written when validation fails before the write.
-		expect(fs.existsSync(path.join(projectRoot, '.maestro', 'cue.yaml'))).toBe(false);
+		expect(fs.existsSync(path.join(projectRoot, '.cldex', 'cue.yaml'))).toBe(false);
 	});
 
 	it('neither --prompt nor --notify exits 1 with a useful error', async () => {
@@ -264,7 +264,7 @@ describe('cue schedule (create)', () => {
 		expect(processExitSpy).toHaveBeenCalledWith(1);
 		const errMsg = consoleErrorSpy.mock.calls[0]?.[0] as string;
 		expect(errMsg).toMatch(/--prompt|--notify/);
-		expect(fs.existsSync(path.join(projectRoot, '.maestro', 'cue.yaml'))).toBe(false);
+		expect(fs.existsSync(path.join(projectRoot, '.cldex', 'cue.yaml'))).toBe(false);
 	});
 
 	it('rejects a create whose name already exists in cue.yaml (exit 1, file unchanged)', async () => {
@@ -319,7 +319,7 @@ describe('cue schedule (create)', () => {
 	});
 
 	describe('--tab / --here (deliver into an existing AI tab)', () => {
-		const CALLER_ENV = ['MAESTRO_CALLER_AGENT_ID', 'MAESTRO_CALLER_TAB_ID'] as const;
+		const CALLER_ENV = ['CLDEX_CALLER_AGENT_ID', 'CLDEX_CALLER_TAB_ID'] as const;
 		const savedEnv: Record<string, string | undefined> = {};
 
 		beforeEach(() => {
@@ -380,14 +380,14 @@ describe('cue schedule (create)', () => {
 				ok: false,
 				code: 'TAB_NOT_FOUND',
 				// `session list` lists every open tab with its agent; it takes no --agent.
-				error: 'agent Alpha has no AI tab "nope" (list them with: maestro-cli session list)',
+				error: 'agent Alpha has no AI tab "nope" (list them with: cldex-cli session list)',
 			});
-			expect(fs.existsSync(path.join(projectRoot, '.maestro', 'cue.yaml'))).toBe(false);
+			expect(fs.existsSync(path.join(projectRoot, '.cldex', 'cue.yaml'))).toBe(false);
 		});
 
 		it('--here takes the caller tab and agent from the environment, without a disk check', async () => {
-			process.env.MAESTRO_CALLER_AGENT_ID = 'agent-alpha';
-			process.env.MAESTRO_CALLER_TAB_ID = 'tab-caller';
+			process.env.CLDEX_CALLER_AGENT_ID = 'agent-alpha';
+			process.env.CLDEX_CALLER_TAB_ID = 'tab-caller';
 
 			await cueSchedule({ at: '2030-01-01 15:00', here: true, prompt: 'follow up' });
 
@@ -407,8 +407,8 @@ describe('cue schedule (create)', () => {
 		});
 
 		it('--here with an --agent that does not own the caller tab is refused', async () => {
-			process.env.MAESTRO_CALLER_AGENT_ID = 'agent-other';
-			process.env.MAESTRO_CALLER_TAB_ID = 'tab-caller';
+			process.env.CLDEX_CALLER_AGENT_ID = 'agent-other';
+			process.env.CLDEX_CALLER_TAB_ID = 'tab-caller';
 			mockReadSessions.mockReturnValue([
 				session({ id: 'agent-alpha', name: 'Alpha', projectRoot }),
 				session({ id: 'agent-other', name: 'Other', projectRoot }),

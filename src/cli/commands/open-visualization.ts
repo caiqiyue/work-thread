@@ -1,5 +1,5 @@
 /**
- * `maestro-cli open-visualization` - the "Open in browser" button on a Codex
+ * `cldex-cli open-visualization` - the "Open in browser" button on a Codex
  * `visualize` frame, for an agent. Writes the fragment as the standalone page
  * Codex's own `render.py` exports (its shell hosting the sandboxed frame) and
  * opens it in the system's default browser. `--no-open` only writes it, and
@@ -10,7 +10,7 @@
  * flag, the shell, or the path, the default home is used.
  */
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { ExitCode, exitCodeForError, exitWith } from '../exit-codes';
 import { resolveCliPath } from '../utils/parse';
 import { resolveTargetAgent } from '../utils/owning-agent';
@@ -45,7 +45,7 @@ export async function openVisualization(
 
 	let result: CodexVisualizationExportResult;
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand(
 				{
 					type: 'codex_visualization_open',

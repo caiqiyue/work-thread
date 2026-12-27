@@ -36,7 +36,7 @@ function renderModal(overrides: Partial<React.ComponentProps<typeof Modal>> = {}
 describe('Modal', () => {
 	beforeEach(() => {
 		useSettingsStore.setState({ modalSizes: {} });
-		vi.mocked(window.maestro.settings.set).mockClear();
+		vi.mocked(window.cldex.settings.set).mockClear();
 	});
 
 	it('renders resize handles when resizable with a stable key', () => {

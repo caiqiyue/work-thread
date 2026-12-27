@@ -1,4 +1,4 @@
-// Covers the get_app_info WebSocket command that backs `maestro-cli version`:
+// Covers the get_app_info WebSocket command that backs `cldex-cli version`:
 // the handler must echo the request id and report the app version + build commit
 // hash (from utils/build-info) so the CLI can surface the exact HEAD a build came
 // from. Mocks electron's `app` and the build-info reader so no real app/git is hit.

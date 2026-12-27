@@ -70,7 +70,7 @@ describe('FloatingMediaPlayer', () => {
 			floatFootprint: null,
 			aspects: {},
 		});
-		(window as unknown as { maestro?: unknown }).maestro = { settings: { set: vi.fn() } };
+		(window as unknown as { cldex?: unknown }).cldex = { settings: { set: vi.fn() } };
 	});
 
 	it('shows the file name and owning agent', () => {
@@ -86,7 +86,7 @@ describe('FloatingMediaPlayer', () => {
 
 		beforeEach(() => {
 			writeText.mockClear();
-			// No shell bridge on `window.maestro` here, so safeClipboardWrite falls
+			// No shell bridge on `window.cldex` here, so safeClipboardWrite falls
 			// through to the navigator path.
 			Object.defineProperty(navigator, 'clipboard', {
 				configurable: true,
@@ -341,7 +341,7 @@ describe('FloatingMediaPlayer', () => {
 
 	it('moves on drag and persists only on release', () => {
 		const set = vi.fn();
-		(window as unknown as { maestro: unknown }).maestro = { settings: { set } };
+		(window as unknown as { cldex: unknown }).cldex = { settings: { set } };
 		useMediaPlaybackStore.setState({
 			floatPosition: { top: 200, left: 200 },
 			floatWidths: { audio: 400 },
@@ -867,7 +867,7 @@ describe('FloatingMediaPlayer', () => {
 describe('FloatingMediaPlayer footprint', () => {
 	beforeEach(() => {
 		useMediaPlaybackStore.setState({ floatFootprint: null });
-		(window as unknown as { maestro?: unknown }).maestro = { settings: { set: vi.fn() } };
+		(window as unknown as { cldex?: unknown }).cldex = { settings: { set: vi.fn() } };
 	});
 
 	it("publishes where it landed, in the toast lane's coordinates", () => {

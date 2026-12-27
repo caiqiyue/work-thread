@@ -1,11 +1,9 @@
 import {
-	buildMaestroUrl,
-	MAESTRO_DISCORD_URL,
-	MAESTRO_DOCS_URL,
-	MAESTRO_PRIVACY_URL,
-	MAESTRO_SWAG_URL,
-	MAESTRO_WEBSITE_URL,
-} from '../../../utils/buildMaestroUrl';
+	buildCldexUrl,
+	CLDEX_DOCS_URL,
+	CLDEX_PRIVACY_URL,
+	CLDEX_WEBSITE_URL,
+} from '../../../utils/buildCldexUrl';
 import type { NotifyToastInput } from '../../../stores/notificationStore';
 import type { NotifyCenterFlashOptions } from '../../../stores/centerFlashStore';
 import { describeAppUptime } from '../../../../shared/appUptime';
@@ -170,8 +168,8 @@ export function buildSupportCommands({
 			label: isLeaderboardRegistered ? 'Leaderboard Registration' : 'Join Leaderboard',
 			shortcut: shortcuts.openLeaderboard,
 			subtext: isLeaderboardRegistered
-				? 'Update your global runmaestro.ai leaderboard profile'
-				: 'Register for the global runmaestro.ai leaderboard',
+				? 'Update your global cldex.invalid leaderboard profile'
+				: 'Register for the global cldex.invalid leaderboard',
 			action: () => {
 				onOpenLeaderboardRegistration();
 				setQuickActionOpen(false);
@@ -193,46 +191,28 @@ export function buildSupportCommands({
 		},
 		{
 			id: 'website',
-			label: 'Maestro Website',
-			subtext: 'Open the Maestro website',
+			label: 'cldex GitHub',
+			subtext: 'Open the cldex source repository',
 			action: () => {
-				openUrl(buildMaestroUrl(MAESTRO_WEBSITE_URL));
+				openUrl(buildCldexUrl(CLDEX_WEBSITE_URL));
 				setQuickActionOpen(false);
 			},
 		},
 		{
 			id: 'docs',
 			label: 'Documentation and User Guide',
-			subtext: 'Open the Maestro documentation',
+			subtext: 'Open the Cldex documentation',
 			action: () => {
-				openUrl(buildMaestroUrl(MAESTRO_DOCS_URL));
-				setQuickActionOpen(false);
-			},
-		},
-		{
-			id: 'discord',
-			label: 'Join Discord',
-			subtext: 'Join the Maestro community',
-			action: () => {
-				openUrl(buildMaestroUrl(MAESTRO_DISCORD_URL));
-				setQuickActionOpen(false);
-			},
-		},
-		{
-			id: 'swag',
-			label: 'Swag Shop',
-			subtext: 'Maestro gear, sold at cost',
-			action: () => {
-				openUrl(buildMaestroUrl(MAESTRO_SWAG_URL));
+				openUrl(buildCldexUrl(CLDEX_DOCS_URL));
 				setQuickActionOpen(false);
 			},
 		},
 		{
 			id: 'privacy',
 			label: 'Privacy Policy',
-			subtext: 'What Maestro sends off your machine, and how to turn it off',
+			subtext: 'What Cldex sends off your machine, and how to turn it off',
 			action: () => {
-				openUrl(buildMaestroUrl(MAESTRO_PRIVACY_URL));
+				openUrl(buildCldexUrl(CLDEX_PRIVACY_URL));
 				setQuickActionOpen(false);
 			},
 		},

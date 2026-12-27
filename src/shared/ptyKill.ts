@@ -16,7 +16,7 @@ import { isWindows } from './platformDetection';
  * node-pty queues the call as a *deferred* whenever the agent has not signalled
  * ready yet, and later runs the queue from a socket `data` handler - so the throw
  * surfaces on a completely different stack, escapes as an uncaught exception, and
- * takes the process down (Sentry MAESTRO-XZ: 822 fatal events from a single
+ * takes the process down (Sentry CLDEX-XZ: 822 fatal events from a single
  * Windows install). Callers must therefore never hand node-pty a signal on
  * Windows, rather than trying to catch what it throws.
  *
@@ -26,8 +26,8 @@ import { isWindows } from './platformDetection';
  * is then the only correct call.
  *
  * Lives in `shared/` rather than beside the process-manager callers because the
- * standalone `maestro-p` CLI drives its own PTY and needs the same rule. That
- * binary is esbuild-bundled from `src/maestro-p/index.ts` with everything inlined
+ * standalone `cldex-p` CLI drives its own PTY and needs the same rule. That
+ * binary is esbuild-bundled from `src/cldex-p/index.ts` with everything inlined
  * except node-pty, so it cannot reach the main-process copy without pulling the
  * Electron logger and the process-tree helpers into the CLI bundle. Keep this
  * module dependency-free apart from the type-only node-pty import.

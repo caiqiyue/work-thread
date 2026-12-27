@@ -1,6 +1,6 @@
 /**
  * Tests for useFilterScrollMarkers - scrollbar ticks for a filter field that
- * washes its hits in a markdown document (Memory viewer, Maestro Prompts).
+ * washes its hits in a markdown document (Memory viewer, Cldex Prompts).
  */
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';

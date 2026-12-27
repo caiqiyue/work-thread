@@ -45,8 +45,8 @@ export function isHistoryEntryType(value: unknown): value is HistoryEntryType {
  * The entry types a history view should offer as filters. `CUE` only exists as
  * a concept when the Cue Encore Feature is on, so it's dropped otherwise.
  */
-export function visibleHistoryEntryTypes(maestroCueEnabled: boolean): HistoryEntryType[] {
-	return ALL_HISTORY_ENTRY_TYPES.filter((t) => maestroCueEnabled || t !== 'CUE');
+export function visibleHistoryEntryTypes(cldexCueEnabled: boolean): HistoryEntryType[] {
+	return ALL_HISTORY_ENTRY_TYPES.filter((t) => cldexCueEnabled || t !== 'CUE');
 }
 
 /**
@@ -124,7 +124,7 @@ export function historySummaryPreview(summary: string): string {
 /**
  * The predicate every history search runs: the History panel, Director's Notes
  * (in the main process, over the whole lookback window, not one loaded page),
- * and `maestro-cli director-notes history --search`.
+ * and `cldex-cli director-notes history --search`.
  *
  * It matches every field a row SHOWS or a user would type from one: the tab name
  * (`sessionName`) is the bold pill on every row, so leaving it out made a search

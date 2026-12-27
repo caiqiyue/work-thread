@@ -1,11 +1,11 @@
-// Standardized process exit codes for maestro-cli.
+// Standardized process exit codes for cldex-cli.
 //
 // Scripts and CI can branch on these instead of treating every failure as a
 // generic non-zero. Keep the set small and stable - each value names a class of
 // failure, not a specific message. New code should prefer these over a bare
 // `process.exit(1)`; existing call sites are migrated opportunistically.
 
-import { CommandTimeoutError, UnsupportedCommandError } from './services/maestro-client';
+import { CommandTimeoutError, UnsupportedCommandError } from './services/cldex-client';
 
 export enum ExitCode {
 	/** Command succeeded. */
@@ -14,7 +14,7 @@ export enum ExitCode {
 	GeneralError = 1,
 	/** Bad invocation: unknown flag, missing/invalid argument, nothing to do. */
 	InvalidUsage = 2,
-	/** The Maestro desktop app is not running or not reachable. */
+	/** The Cldex desktop app is not running or not reachable. */
 	NotRunning = 3,
 	/** The running app does not support the requested command (older build). */
 	Unsupported = 4,

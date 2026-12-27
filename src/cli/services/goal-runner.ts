@@ -17,7 +17,7 @@ import type {
 	GoalExitReason,
 } from '../../shared/goalDriven/types';
 import { GOAL_RUN_HARD_ITERATION_CAP } from '../../shared/goalDriven/types';
-import { parseGoalMarkers, stripMaestroMarkers } from '../../shared/goalDriven/goalMarkers';
+import { parseGoalMarkers, stripCldexMarkers } from '../../shared/goalDriven/goalMarkers';
 import {
 	evaluateGoalExit,
 	resolveGoalIterationProgress,
@@ -37,7 +37,7 @@ import { addHistoryEntry, readGroups } from './storage';
 import { getCliPrompt } from './prompt-loader';
 import { PROMPT_IDS } from '../../shared/promptDefinitions';
 import { getGitBranch, isGitRepo } from './git-utils';
-import { prepareMaestroSystemPromptCli } from './system-prompt';
+import { prepareCldexSystemPromptCli } from './system-prompt';
 import { registerCliActivity, unregisterCliActivity } from '../../shared/cli-activity';
 import { generateUUID } from '../../shared/uuid';
 import { formatElapsedTime } from '../../shared/formatters';
@@ -75,10 +75,10 @@ function exitReasonLabel(reason: GoalExitReason): string {
 
 /**
  * Derive a short, marker-free synopsis from an iteration's agent output: the
- * first non-empty line of the response with Maestro control markers stripped.
+ * first non-empty line of the response with Cldex control markers stripped.
  */
 function iterationSynopsis(response: string | undefined, iteration: number): string {
-	const cleaned = stripMaestroMarkers(response ?? '').trim();
+	const cleaned = stripCldexMarkers(response ?? '').trim();
 	const firstLine = cleaned.split('\n').find((line) => line.trim().length > 0);
 	return firstLine?.trim() || `Iteration ${iteration}`;
 }
@@ -159,7 +159,7 @@ export async function* runGoal(
 
 	try {
 		const goalPromptTemplate = await getCliPrompt(PROMPT_IDS.AUTORUN_GOAL);
-		const appendSystemPrompt = await prepareMaestroSystemPromptCli(session);
+		const appendSystemPrompt = await prepareCldexSystemPromptCli(session);
 
 		yield {
 			type: 'goal_start',
@@ -302,9 +302,9 @@ export async function* runGoal(
 					type: 'AUTO',
 					timestamp: Date.now(),
 					summary: iterationSummary,
-					// Strip internal `<!-- maestro:... -->` control markers before storing
+					// Strip internal `<!-- cldex:... -->` control markers before storing
 					// so they never enter history or leak into any render surface.
-					fullResponse: stripMaestroMarkers(
+					fullResponse: stripCldexMarkers(
 						result.success
 							? result.response || synopsis
 							: result.error || result.response || synopsis

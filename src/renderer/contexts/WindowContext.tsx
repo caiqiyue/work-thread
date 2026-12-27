@@ -12,7 +12,7 @@
  *     primary window loads the bare URL with no param, so a missing param means
  *     "this is the primary window".
  *   - Owned agents are hydrated from the main-process {@link WindowRegistry} via
- *     `window.maestro.windows.getState()`.
+ *     `window.cldex.windows.getState()`.
  *
  * Single-window-per-agent invariant: an agent lives in exactly one window.
  * `openSession` therefore focuses the owning window instead of stealing an
@@ -21,7 +21,7 @@
  * Staying in sync: the main process broadcasts `windows:sessionMoved` to every
  * window whenever session ownership changes (`WindowRegistry.moveSession` /
  * `setSessionsForWindow`). This provider subscribes via
- * `window.maestro.windows.onSessionMoved` and re-runs `hydrate` on each
+ * `window.cldex.windows.onSessionMoved` and re-runs `hydrate` on each
  * broadcast, so a window's scoped agents and the Left Bar's cross-window badges
  * follow an agent entering or leaving any window.
  */
@@ -183,7 +183,7 @@ export interface WindowContextValue {
 }
 
 /**
- * What a move reports back. The menus ignore it; `maestro-cli window` relays it,
+ * What a move reports back. The menus ignore it; `cldex-cli window` relays it,
  * so a blocked or empty move is an error the caller sees rather than a silent
  * no-op. `moved: false` with no `error` means everything was already there.
  */
@@ -265,8 +265,8 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 		// transient IPC error) can't kill the whole hydrate with an unhandled
 		// rejection - this runs behind `void hydrate()`.
 		const [state, allWindows] = await Promise.all([
-			window.maestro.windows.getState().catch(() => null),
-			window.maestro.windows.list().catch(() => null),
+			window.cldex.windows.getState().catch(() => null),
+			window.cldex.windows.list().catch(() => null),
 		]);
 		if (!state) return;
 		// The primary window has no URL param, so adopt the registry's id for it.
@@ -289,7 +289,7 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 	// ownership change can shift this window's cross-window badges, so we always
 	// re-hydrate (the full registry read) instead of diffing the payload.
 	useEffect(() => {
-		const unsubscribe = window.maestro.windows.onSessionMoved(() => {
+		const unsubscribe = window.cldex.windows.onSessionMoved(() => {
 			void hydrate();
 		});
 		return unsubscribe;
@@ -306,7 +306,7 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 	// drag-out gesture), so this subscription never fires. Retained with
 	// `isDropTarget` above as one removable unit pending the cleanup sweep.
 	useEffect(() => {
-		const subscribe = window.maestro?.windows?.onHighlightDropZone;
+		const subscribe = window.cldex?.windows?.onHighlightDropZone;
 		if (!subscribe) return;
 		const unsubscribe = subscribe((payload) => {
 			if (windowId && payload.windowId && payload.windowId !== windowId) return;
@@ -389,7 +389,7 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 		[windows, windowId]
 	);
 
-	// Reflect a secondary window's name (or number, "Maestro [2]") in its OS title
+	// Reflect a secondary window's name (or number, "Cldex [2]") in its OS title
 	// so users can tell windows apart in Cmd+Tab / Mission Control. A custom name
 	// wins over the number badge. Only secondary windows get a badge; the primary
 	// keeps its descriptive HTML title untouched. Re-runs whenever a hydrate shifts
@@ -441,10 +441,10 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 
 	const openSession = useCallback(
 		async (sessionId: string) => {
-			const ownerWindowId = await window.maestro.windows.getForSession(sessionId);
+			const ownerWindowId = await window.cldex.windows.getForSession(sessionId);
 			if (ownerWindowId && ownerWindowId !== windowId) {
 				// Lives in another window - focus it rather than stealing the agent.
-				await window.maestro.windows.focusWindow(ownerWindowId);
+				await window.cldex.windows.focusWindow(ownerWindowId);
 				return;
 			}
 			// Owned here, or owned by no window yet: open/focus it locally.
@@ -479,7 +479,7 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 			// the claim so the primary's catch-all excludes the agent and the layout
 			// persists the agent to this window.
 			if (isMainWindow) return;
-			await window.maestro.windows.registerSession(sessionId);
+			await window.cldex.windows.registerSession(sessionId);
 		},
 		[isMainWindow]
 	);
@@ -542,7 +542,7 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 				return { moved: false, error: 'Window registry is not ready' };
 			}
 			const allIds = units.flat();
-			const created = await window.maestro.windows.create(allIds, bounds);
+			const created = await window.cldex.windows.create(allIds, bounds);
 			if (!created) return { moved: false, error: 'Could not create a new window' };
 			// The new window already owns every member; these transfers strip each
 			// one from its previous owner (enforcing single-window-per-agent) and emit
@@ -550,7 +550,7 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 			// queue.
 			for (let i = 0; i < units.length; i++) {
 				for (const id of units[i]) {
-					await window.maestro.windows.moveSession(id, sources[i] as string, created.id);
+					await window.cldex.windows.moveSession(id, sources[i] as string, created.id);
 				}
 			}
 			// No-op unless this window happened to own a member; the broadcast handles
@@ -578,7 +578,7 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 			const movedIds: string[] = [];
 			for (const { unit, source } of units) {
 				for (const id of unit) {
-					const result = await window.maestro.windows.moveSession(
+					const result = await window.cldex.windows.moveSession(
 						id,
 						source as string,
 						targetWindowId
@@ -647,7 +647,7 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 		// The main process broadcasts name-changed, which re-hydrates every window's
 		// window list (see the onSessionMoved subscription), so the label refreshes
 		// here and in any other window without a local optimistic update.
-		await window.maestro.windows.setName(targetWindowId, name);
+		await window.cldex.windows.setName(targetWindowId, name);
 	}, []);
 
 	const value = useMemo<WindowContextValue>(
@@ -691,7 +691,7 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 		]
 	);
 
-	// Answer `maestro-cli window` through the very methods the menus call. Only
+	// Answer `cldex-cli window` through the very methods the menus call. Only
 	// the primary window listens: main routes every window command to it, and it
 	// can move any agent because the move methods are owner-aware. A ref keeps
 	// the subscription stable while the methods it calls track the latest state.
@@ -699,11 +699,11 @@ export function WindowProvider({ children }: { children: ReactNode }) {
 	valueRef.current = value;
 	useEffect(() => {
 		if (!windowScoped || !isMainWindow) return;
-		const subscribe = window.maestro?.windows?.onRemoteCommand;
+		const subscribe = window.cldex?.windows?.onRemoteCommand;
 		if (!subscribe) return;
 		return subscribe((request, responseChannel) => {
 			const reply = (result: WindowCommandResult) =>
-				window.maestro.windows.sendRemoteCommandResponse(responseChannel, result);
+				window.cldex.windows.sendRemoteCommandResponse(responseChannel, result);
 			runRemoteWindowCommand(request, valueRef.current).then(reply, (error: unknown) =>
 				reply({ success: false, error: error instanceof Error ? error.message : String(error) })
 			);

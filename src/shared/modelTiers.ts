@@ -1,7 +1,7 @@
 /**
  * Provider-normalized model tiers and effort levels.
  *
- * Maestro speaks one vocabulary for "how much horsepower does this turn need":
+ * Cldex speaks one vocabulary for "how much horsepower does this turn need":
  * `low | medium | high`, for both the model TIER and the EFFORT level. Every
  * provider spells those differently (or not at all), so this module is the one
  * place that translates. An Auto Run document says `tier="high"`; what actually
@@ -17,8 +17,8 @@
  * The ladder rule for effort: `low` is the FLOOR of the provider's ladder,
  * `high` is the CEILING, `medium` is the middle rung. That is why the mapping
  * is not the identity even where the provider happens to use the same three
- * words. Claude's ladder runs `low, medium, high, xhigh, max`, so Maestro's
- * `high` means `max` (the actual ceiling) and Maestro's `medium` means `high`
+ * words. Claude's ladder runs `low, medium, high, xhigh, max`, so Cldex's
+ * `high` means `max` (the actual ceiling) and Cldex's `medium` means `high`
  * (the actual middle). Codex's ceiling is `xhigh`, the top rung every one of
  * its models accepts. The tables below
  * are written out per provider rather than computed from an index so the
@@ -115,7 +115,7 @@ const TIER_MODELS: Partial<Record<ToolType, Record<ModelTier, string>>> = {
 };
 
 /**
- * The model for a tier on this provider, or `undefined` when Maestro has no
+ * The model for a tier on this provider, or `undefined` when Cldex has no
  * opinion. `undefined` means "fall back to the agent's configured model" - the
  * caller is expected to report that it did, so the author learns their hint had
  * no effect rather than silently getting the wrong model.
@@ -154,7 +154,7 @@ export function rejectedEffortForLevel(
 /**
  * True when `value` is one a ladder above hands out for this provider.
  *
- * Tells a refusal of something MAESTRO chose (the shipped table has drifted
+ * Tells a refusal of something CLDEX chose (the shipped table has drifted
  * from the provider's catalogue, fixable only in a release) apart from a
  * refusal of something the user picked on a tab, which is theirs to change.
  */

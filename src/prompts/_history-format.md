@@ -21,7 +21,7 @@ Each `entries[]` element has the following fields (optional unless marked requir
 - `summary` _(required, string)_ - short description of the task / response
 - `projectPath` _(required, string)_ - absolute path of the working directory at the time
 - `fullResponse` - complete AI response text; pull this when you need full context, not just the summary
-- `agentSessionId` - Maestro agent UUID (the in-app session container)
+- `agentSessionId` - Cldex agent UUID (the in-app session container)
 - `sessionId` - provider session id (e.g. Claude Code's resume id)
 - `sessionName` - human-readable agent/tab name
 - `sourceAgentName` - on an `AGENT` entry, the display name of the agent that consulted this one
@@ -29,7 +29,7 @@ Each `entries[]` element has the following fields (optional unless marked requir
 - `elapsedTimeMs` - wall-clock duration of the run
 - `contextUsage` - context window usage percentage at completion (0-100)
 - `usageStats` - `{ inputTokens, outputTokens, cacheReadInputTokens, cacheCreationInputTokens, totalCostUsd }`
-- `tokenSource` - Claude-only, per-turn: `'interactive'` (maestro-p driving the Claude TUI) or `'api'` (`claude --print`); it names the interface, not the bill (signed in with a Claude plan, both draw from the same plan limits); absent on non-Claude and older entries
+- `tokenSource` - Claude-only, per-turn: `'interactive'` (cldex-p driving the Claude TUI) or `'api'` (`claude --print`); it names the interface, not the bill (signed in with a Claude plan, both draw from the same plan limits); absent on non-Claude and older entries
 - `tokenSourceReason` - Claude-only, per-turn: `'auto'` (user/usage selected) or `'limit'` (forced `claude --print` fallback because a plan window hit its limit)
 - `validated` - boolean; user marked the entry as reviewed
 - `cueTriggerName`, `cueEventType`, `cueSourceSession` - populated when `type === 'CUE'`; identify the subscription, event, and upstream agent that triggered the run

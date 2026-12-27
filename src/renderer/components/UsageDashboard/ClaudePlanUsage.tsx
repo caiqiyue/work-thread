@@ -60,9 +60,9 @@ const CLAUDE_PLAN_CONFIG: PlanUsageConfig<ClaudeUsageSnapshot, SharedSiblings> =
 	useSnapshots: () => useClaudeUsageStore((s) => s.snapshots),
 	useBusy: () => useClaudeUsageStore((s) => s.refreshing || s.sampling),
 	sample: () => useClaudeUsageStore.getState().sample(),
-	fetchAgentEnvVars: () => window.maestro.agents.getCustomEnvVars('claude-code'),
+	fetchAgentEnvVars: () => window.cldex.agents.getCustomEnvVars('claude-code'),
 	fetchAccountKeys: () => {
-		const fn = window.maestro.agents.getClaudeUsageAccountKeys;
+		const fn = window.cldex.agents.getClaudeUsageAccountKeys;
 		return typeof fn === 'function' ? fn() : undefined;
 	},
 	windows: claudeWindows,

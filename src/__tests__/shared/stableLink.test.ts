@@ -67,7 +67,7 @@ describe('relayOriginFromTunnelUrl', () => {
 	});
 
 	it.each([
-		['a named tunnel hostname', 'https://maestro.example.com'],
+		['a named tunnel hostname', 'https://cldex.example.com'],
 		['plain http', 'http://abc.trycloudflare.com'],
 		['a lookalike domain', 'https://abc.trycloudflare.com.evil.net'],
 		['a port', 'https://abc.trycloudflare.com:8443'],

@@ -18,7 +18,7 @@ describe('ConcertoHtmlPreview', () => {
 		expect(iframe.getAttribute('sandbox')).not.toContain('allow-same-origin');
 		expect(iframe).toHaveAttribute('referrerpolicy', 'no-referrer');
 		expect(iframe.getAttribute('src')).toBe(
-			'maestro-concerto://render/?surface=movement&id=checkout%2Fmockup&revision=42'
+			'cldex-concerto://render/?surface=movement&id=checkout%2Fmockup&revision=42'
 		);
 		expect(iframe).not.toHaveAttribute('srcdoc');
 		expect(iframe).toHaveAttribute('data-concerto-surface', 'movement');
@@ -49,7 +49,7 @@ describe('ConcertoHtmlPreview', () => {
 		expect(secondFrame).not.toBe(firstFrame);
 		expect(secondFrame).toHaveAttribute(
 			'src',
-			'maestro-concerto://render/?surface=movement&id=checkout%2Fmockup&revision=2'
+			'cldex-concerto://render/?surface=movement&id=checkout%2Fmockup&revision=2'
 		);
 	});
 });

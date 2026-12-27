@@ -47,8 +47,8 @@ export interface CodexUsageSnapshot {
 }
 
 export const useCodexUsageStore = createQuotaSnapshotStore<CodexUsageSnapshot>({
-	fetchSnapshots: () => window.maestro.agents.getCodexUsageSnapshots(),
-	sampleOnMain: () => window.maestro.agents.refreshCodexUsageSnapshots(),
+	fetchSnapshots: () => window.cldex.agents.getCodexUsageSnapshots(),
+	sampleOnMain: () => window.cldex.agents.refreshCodexUsageSnapshots(),
 });
 
 export function getAllCodexUsageSnapshots(): Record<string, CodexUsageSnapshot> {

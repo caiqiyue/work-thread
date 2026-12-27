@@ -1,6 +1,6 @@
 /**
  * Usage Dashboard reads and export over the WebSocket bridge, behind the
- * `maestro-cli stats-*` verbs.
+ * `cldex-cli stats-*` verbs.
  *
  * Handles: get_delegation_stats, get_cue_stats, get_plan_usage,
  * get_agent_count_stats, get_activity_stats, stats_export.
@@ -102,7 +102,7 @@ export function handleGetCueStats(
 					ctx,
 					client,
 					message,
-					'Cue statistics are off: turn on the Usage Dashboard and Maestro Cue Encore Features'
+					'Cue statistics are off: turn on the Usage Dashboard and Cldex Cue Encore Features'
 				);
 				return;
 			}

@@ -8,7 +8,7 @@
  * - Search sessions
  * - Get project and global stats
  * - Session timestamps for activity graphs
- * - Session origins tracking (Maestro vs CLI)
+ * - Session origins tracking (Cldex vs CLI)
  * - Get available slash commands
  */
 
@@ -2365,7 +2365,7 @@ not valid json at all
 		});
 	});
 
-	// MAESTRO-YJ: the stats walk reads every transcript it discovers under
+	// CLDEX-YJ: the stats walk reads every transcript it discovers under
 	// ~/.claude/projects. A tree we lack permission on paged one Sentry event per
 	// file per refresh; it's environmental, so it stays a local warn.
 	describe('claude:getProjectStats scans', () => {

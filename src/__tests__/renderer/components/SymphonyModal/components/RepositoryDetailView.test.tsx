@@ -91,7 +91,7 @@ beforeEach(() => {
 describe('RepositoryDetailView', () => {
 	it('renders the repo header with name + category', () => {
 		const { getByText } = render(<RepositoryDetailView {...baseProps()} />);
-		expect(getByText(/Maestro Symphony:/)).toBeTruthy();
+		expect(getByText(/Cldex Symphony:/)).toBeTruthy();
 		expect(getByText('example')).toBeTruthy();
 	});
 

@@ -11,7 +11,7 @@
 import type { AdditionalDirectory, Session, ToolType, ProcessConfig } from '../types';
 import type { CodexCyberAccessProgram } from '../../shared/codexCyberAccess';
 import { createMergedSession } from './tabHelpers';
-import { prepareMaestroSystemPrompt } from './spawnHelpers';
+import { prepareCldexSystemPrompt } from './spawnHelpers';
 import { logger } from './logger';
 
 /**
@@ -93,7 +93,7 @@ export interface BuildSpawnConfigOptions {
 		remoteId: string | null;
 		workingDirOverride?: string;
 	};
-	/** Maestro system prompt to append (injected via --append-system-prompt) */
+	/** Cldex system prompt to append (injected via --append-system-prompt) */
 	appendSystemPrompt?: string;
 }
 
@@ -105,7 +105,7 @@ export interface BuildSpawnConfigOptions {
  * appropriate command line arguments.
  *
  * @param options - Configuration options for the spawn
- * @returns ProcessConfig ready to pass to window.maestro.process.spawn()
+ * @returns ProcessConfig ready to pass to window.cldex.process.spawn()
  *
  * @example
  * const spawnConfig = await buildSpawnConfigForAgent({
@@ -116,7 +116,7 @@ export interface BuildSpawnConfigOptions {
  *   readOnlyMode: false,
  * });
  *
- * await window.maestro.process.spawn(spawnConfig);
+ * await window.cldex.process.spawn(spawnConfig);
  */
 export async function buildSpawnConfigForAgent(
 	options: BuildSpawnConfigOptions
@@ -144,7 +144,7 @@ export async function buildSpawnConfigForAgent(
 	} = options;
 
 	// Fetch the agent configuration from main process
-	const agentConfig = await window.maestro.agents.get(toolType);
+	const agentConfig = await window.cldex.agents.get(toolType);
 
 	if (!agentConfig) {
 		logger.error(`[sessionHelpers] Agent not found: ${toolType}`);
@@ -206,7 +206,7 @@ export async function buildSpawnConfigForAgent(
  *
  * The caller is responsible for:
  * - Adding the session to app state
- * - Calling window.maestro.process.spawn() with the returned spawnConfig
+ * - Calling window.cldex.process.spawn() with the returned spawnConfig
  * - Handling the agent's output
  *
  * @param options - Configuration for the new session
@@ -226,7 +226,7 @@ export async function buildSpawnConfigForAgent(
  *   setSessions(prev => [...prev, result.session]);
  *
  *   // Spawn the agent with the initial context
- *   await window.maestro.process.spawn(result.spawnConfig);
+ *   await window.cldex.process.spawn(result.spawnConfig);
  * }
  */
 export async function createSessionForAgent(
@@ -235,7 +235,7 @@ export async function createSessionForAgent(
 	const { agentType, projectRoot, name, initialContext, groupId, saveToHistory = true } = options;
 
 	// Verify the agent is available
-	const agentConfig = await window.maestro.agents.get(agentType);
+	const agentConfig = await window.cldex.agents.get(agentType);
 
 	if (!agentConfig) {
 		logger.error(`[sessionHelpers] Agent not found: ${agentType}`);
@@ -258,8 +258,8 @@ export async function createSessionForAgent(
 		saveToHistory,
 	});
 
-	// Prepare Maestro system prompt for new sessions
-	const appendSystemPrompt = await prepareMaestroSystemPrompt({ session, activeTabId: tabId });
+	// Prepare Cldex system prompt for new sessions
+	const appendSystemPrompt = await prepareCldexSystemPrompt({ session, activeTabId: tabId });
 
 	// Build the spawn configuration
 	const spawnConfig = await buildSpawnConfigForAgent({
@@ -290,7 +290,7 @@ export async function createSessionForAgent(
  * @returns True if the agent supports receiving transferred context
  */
 export async function agentSupportsContextTransfer(agentType: ToolType): Promise<boolean> {
-	const capabilities = await window.maestro.agents.getCapabilities(agentType);
+	const capabilities = await window.cldex.agents.getCapabilities(agentType);
 	return capabilities?.supportsContextMerge ?? false;
 }
 
@@ -305,7 +305,7 @@ export async function getAgentInfo(agentType: ToolType): Promise<{
 	available: boolean;
 	capabilities: any;
 } | null> {
-	const agentConfig = await window.maestro.agents.get(agentType);
+	const agentConfig = await window.cldex.agents.get(agentType);
 
 	if (!agentConfig) {
 		return null;
@@ -355,7 +355,7 @@ export interface SessionSshInfo {
  * const sshId = getSessionSshRemoteId(session);
  *
  * // Use for SSH operations
- * await window.maestro.fs.readFile(path, getSessionSshRemoteId(session));
+ * await window.cldex.fs.readFile(path, getSessionSshRemoteId(session));
  * await gitService.isRepo(path, getSessionSshRemoteId(session));
  */
 export function getSessionSshRemoteId(

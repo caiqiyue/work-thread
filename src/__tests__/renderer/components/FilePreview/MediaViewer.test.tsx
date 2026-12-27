@@ -17,7 +17,7 @@ const stat = vi.fn();
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	(window as any).maestro = {
+	(window as any).cldex = {
 		fs: { readFile, stat },
 		shell: { openPath: vi.fn(), openExternal: vi.fn() },
 	};
@@ -111,8 +111,8 @@ describe('MediaViewer remote URLs', () => {
 		expect(await screen.findByText('Cannot Play This Stream')).toBeInTheDocument();
 		expect(stat).not.toHaveBeenCalled();
 		fireEvent.click(screen.getByText('Open in Browser'));
-		expect((window as any).maestro.shell.openExternal).toHaveBeenCalledWith(url);
-		expect((window as any).maestro.shell.openPath).not.toHaveBeenCalled();
+		expect((window as any).cldex.shell.openExternal).toHaveBeenCalledWith(url);
+		expect((window as any).cldex.shell.openPath).not.toHaveBeenCalled();
 	});
 });
 

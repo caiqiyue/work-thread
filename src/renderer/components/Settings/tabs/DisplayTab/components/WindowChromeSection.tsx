@@ -26,7 +26,7 @@ export function WindowChromeSection({
 				<ToggleSettingRow
 					theme={theme}
 					title="Use native title bar"
-					description="Use the OS native title bar instead of Maestro's custom title bar. Requires restart."
+					description="Use the OS native title bar instead of Cldex's custom title bar. Requires restart."
 					checked={useNativeTitleBar}
 					onChange={setUseNativeTitleBar}
 				/>

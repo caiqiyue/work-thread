@@ -56,7 +56,7 @@ export const AutoRunToolbar = memo(function AutoRunToolbar({
 	const iconOnly = phone;
 	const compact = !phone && rightPanelWidth < RIGHT_PANEL_COMPACT_THRESHOLD;
 	const iconClass = iconOnly ? 'w-4 h-4' : 'w-3.5 h-3.5';
-	// A run mirrored from another Maestro window is visible here but not
+	// A run mirrored from another Cldex window is visible here but not
 	// steerable from here - the loop and the refs Stop pokes live over there.
 	const isMirroredRun = useIsMirroredBatchRun(sessionId);
 	const stopDisabled = isStopping || isMirroredRun;

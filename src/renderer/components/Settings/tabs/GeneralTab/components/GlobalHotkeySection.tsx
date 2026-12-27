@@ -17,9 +17,9 @@ export function GlobalHotkeySection({
 }: GlobalHotkeySectionProps) {
 	return (
 		<div data-setting-id="general-global-show-hotkey">
-			<SettingsSectionHeading icon={Keyboard}>Global Hotkey to Show Maestro</SettingsSectionHeading>
+			<SettingsSectionHeading icon={Keyboard}>Global Hotkey to Show Cldex</SettingsSectionHeading>
 			<p className="text-xs opacity-70 mb-2">
-				System-wide shortcut that brings Maestro to the foreground from any app. Works on macOS,
+				System-wide shortcut that brings Cldex to the foreground from any app. Works on macOS,
 				Windows, and Linux. Leave blank to disable. (Tip: pick something with two modifiers, e.g.{' '}
 				{formatShortcutKeys(['Meta', 'Shift', 'M'])}, to avoid clashes.)
 			</p>

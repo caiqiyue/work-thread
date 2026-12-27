@@ -113,11 +113,11 @@ export const createNotificationsSlice: StateCreator<SettingsStore, [], [], Notif
 	notificationHistoryQueuedReplies: false,
 	notificationHistoryAutoRunTasks: false,
 	idleNotificationEnabled: false,
-	idleNotificationCommand: 'say Maestro is idle',
+	idleNotificationCommand: 'say Cldex is idle',
 
 	setToastWidth: (value) => {
 		set({ toastWidth: value });
-		window.maestro.settings.set('toastWidth', value);
+		window.cldex.settings.set('toastWidth', value);
 		const sidePanel = toastSidePanel(get().toastPosition, get());
 		showToastSettingPreview(
 			`Toast Width: ${TOAST_WIDTH_LABELS[value]}`,
@@ -127,7 +127,7 @@ export const createNotificationsSlice: StateCreator<SettingsStore, [], [], Notif
 
 	setToastPosition: (value) => {
 		set({ toastPosition: value });
-		window.maestro.settings.set('toastPosition', value);
+		window.cldex.settings.set('toastPosition', value);
 		showToastSettingPreview(
 			`Toast Position: ${TOAST_POSITION_LABELS[value]}`,
 			describeToastPosition(value)
@@ -136,17 +136,17 @@ export const createNotificationsSlice: StateCreator<SettingsStore, [], [], Notif
 
 	setOsNotificationsEnabled: (value) => {
 		set({ osNotificationsEnabled: value });
-		window.maestro.settings.set('osNotificationsEnabled', value);
+		window.cldex.settings.set('osNotificationsEnabled', value);
 	},
 
 	setAudioFeedbackEnabled: (value) => {
 		set({ audioFeedbackEnabled: value });
-		window.maestro.settings.set('audioFeedbackEnabled', value);
+		window.cldex.settings.set('audioFeedbackEnabled', value);
 	},
 
 	setAudioFeedbackCommand: (value) => {
 		set({ audioFeedbackCommand: value });
-		window.maestro.settings.set('audioFeedbackCommand', value);
+		window.cldex.settings.set('audioFeedbackCommand', value);
 	},
 
 	setToastDuration: (value) => {
@@ -156,10 +156,10 @@ export const createNotificationsSlice: StateCreator<SettingsStore, [], [], Notif
 		const current = get().toastDuration;
 		if (!areToastsEnabled(value) && areToastsEnabled(current)) {
 			set({ toastDurationBeforeOff: current });
-			window.maestro.settings.set('toastDurationBeforeOff', current);
+			window.cldex.settings.set('toastDurationBeforeOff', current);
 		}
 		set({ toastDuration: value });
-		window.maestro.settings.set('toastDuration', value);
+		window.cldex.settings.set('toastDuration', value);
 	},
 
 	setToastsEnabled: (enabled) => {
@@ -171,37 +171,37 @@ export const createNotificationsSlice: StateCreator<SettingsStore, [], [], Notif
 
 	setNotificationCenterLarge: (value) => {
 		set({ notificationCenterLarge: value });
-		window.maestro.settings.set('notificationCenterLarge', value);
+		window.cldex.settings.set('notificationCenterLarge', value);
 	},
 
 	setNotificationCenterDetails: (value) => {
 		set({ notificationCenterDetails: value });
-		window.maestro.settings.set('notificationCenterDetails', value);
+		window.cldex.settings.set('notificationCenterDetails', value);
 	},
 
 	setNotificationCenterKeyboardNavigation: (value) => {
 		set({ notificationCenterKeyboardNavigation: value });
-		window.maestro.settings.set('notificationCenterKeyboardNavigation', value);
+		window.cldex.settings.set('notificationCenterKeyboardNavigation', value);
 	},
 
 	setNotificationHistoryQueuedReplies: (value) => {
 		set({ notificationHistoryQueuedReplies: value });
-		window.maestro.settings.set('notificationHistoryQueuedReplies', value);
+		window.cldex.settings.set('notificationHistoryQueuedReplies', value);
 	},
 
 	setNotificationHistoryAutoRunTasks: (value) => {
 		set({ notificationHistoryAutoRunTasks: value });
-		window.maestro.settings.set('notificationHistoryAutoRunTasks', value);
+		window.cldex.settings.set('notificationHistoryAutoRunTasks', value);
 	},
 
 	setIdleNotificationEnabled: (value) => {
 		set({ idleNotificationEnabled: value });
-		window.maestro.settings.set('idleNotificationEnabled', value);
+		window.cldex.settings.set('idleNotificationEnabled', value);
 	},
 
 	setIdleNotificationCommand: (value) => {
 		set({ idleNotificationCommand: value });
-		window.maestro.settings.set('idleNotificationCommand', value);
+		window.cldex.settings.set('idleNotificationCommand', value);
 	},
 });
 

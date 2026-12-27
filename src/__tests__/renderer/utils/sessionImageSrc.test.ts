@@ -1,7 +1,7 @@
 /**
  * Tests for displayImageSrc.
  *
- * A persisted conversation image is a `maestro-image://store/...` reference.
+ * A persisted conversation image is a `cldex-image://store/...` reference.
  * The Electron app loads that scheme natively; the web-desktop bundle cannot,
  * so the reference is rewritten to the web server's token-scoped image route.
  * Before this every stored screenshot rendered as a broken-image glyph on a
@@ -19,15 +19,15 @@ vi.mock('../../../renderer/utils/runtimeContext', () => ({
 const mockedIsWebDesktop = vi.mocked(isWebDesktop);
 
 const SHA = 'b'.repeat(64);
-const REF = `maestro-image://store/${SHA}.png`;
+const REF = `cldex-image://store/${SHA}.png`;
 const DATA_URL = 'data:image/png;base64,AAAA';
 
 function setConfig(config: unknown): void {
-	(window as unknown as Record<string, unknown>).__MAESTRO_CONFIG__ = config;
+	(window as unknown as Record<string, unknown>).__CLDEX_CONFIG__ = config;
 }
 
 afterEach(() => {
-	delete (window as unknown as Record<string, unknown>).__MAESTRO_CONFIG__;
+	delete (window as unknown as Record<string, unknown>).__CLDEX_CONFIG__;
 	mockedIsWebDesktop.mockReturnValue(false);
 });
 
@@ -53,7 +53,7 @@ describe('displayImageSrc', () => {
 	it('leaves a malformed reference alone rather than building a path from it', () => {
 		mockedIsWebDesktop.mockReturnValue(true);
 		setConfig({ apiBase: '/tok/api' });
-		const bad = 'maestro-image://store/../../secret.png';
+		const bad = 'cldex-image://store/../../secret.png';
 		expect(displayImageSrc(bad)).toBe(bad);
 	});
 

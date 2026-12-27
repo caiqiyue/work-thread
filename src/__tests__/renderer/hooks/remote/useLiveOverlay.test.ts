@@ -26,8 +26,8 @@ describe('useLiveOverlay', () => {
 		expect(vi.getTimerCount()).toBe(0);
 	});
 
-	describe('live:stateChanged (a tunnel toggled by `maestro-cli live tunnel`)', () => {
-		const originalMaestro = (window as any).maestro;
+	describe('live:stateChanged (a tunnel toggled by `cldex-cli live tunnel`)', () => {
+		const originalCldex = (window as any).cldex;
 		let emit: ((state: any) => void) | null = null;
 		const getStatus = vi.fn();
 
@@ -39,8 +39,8 @@ describe('useLiveOverlay', () => {
 				url: 'https://abc.trycloudflare.com/tok',
 				error: null,
 			});
-			(window as any).maestro = {
-				...originalMaestro,
+			(window as any).cldex = {
+				...originalCldex,
 				live: {
 					onStateChanged: vi.fn((handler: (state: any) => void) => {
 						emit = handler;
@@ -52,7 +52,7 @@ describe('useLiveOverlay', () => {
 		});
 
 		afterEach(() => {
-			(window as any).maestro = originalMaestro;
+			(window as any).cldex = originalCldex;
 		});
 
 		it('shows a tunnel started elsewhere as connected', () => {
@@ -125,11 +125,11 @@ describe('useLiveOverlay', () => {
 	});
 
 	describe('named tunnel', () => {
-		const originalMaestro = (window as any).maestro;
+		const originalCldex = (window as any).cldex;
 		const SUMMARY = {
-			hostname: 'maestro.example.com',
+			hostname: 'cldex.example.com',
 			kind: 'name',
-			name: 'maestro',
+			name: 'cldex',
 			service: 'http://127.0.0.1:8080',
 		};
 		let emit: ((state: any) => void) | null = null;
@@ -141,8 +141,8 @@ describe('useLiveOverlay', () => {
 			setNamedTunnel.mockReset();
 			getNamedTunnel.mockReset();
 			getNamedTunnel.mockResolvedValue(SUMMARY);
-			(window as any).maestro = {
-				...originalMaestro,
+			(window as any).cldex = {
+				...originalCldex,
 				live: {
 					onStateChanged: vi.fn((handler: (state: any) => void) => {
 						emit = handler;
@@ -159,7 +159,7 @@ describe('useLiveOverlay', () => {
 		});
 
 		afterEach(() => {
-			(window as any).maestro = originalMaestro;
+			(window as any).cldex = originalCldex;
 		});
 
 		it('reads the saved tunnel when the panel opens', async () => {
@@ -192,13 +192,13 @@ describe('useLiveOverlay', () => {
 			setNamedTunnel.mockResolvedValue({
 				success: true,
 				namedTunnel: SUMMARY,
-				tunnel: { success: true, url: 'https://maestro.example.com/tok' },
+				tunnel: { success: true, url: 'https://cldex.example.com/tok' },
 			});
 			// Main restarted the tunnel on the new config, so the status poll that
 			// follows a 'connected' panel sees it running there too.
-			vi.mocked((window as any).maestro.tunnel.getStatus).mockResolvedValue({
+			vi.mocked((window as any).cldex.tunnel.getStatus).mockResolvedValue({
 				isRunning: true,
-				url: 'https://maestro.example.com/tok',
+				url: 'https://cldex.example.com/tok',
 				error: null,
 			});
 			const { result } = renderHook(() => useLiveOverlay(true));
@@ -206,15 +206,15 @@ describe('useLiveOverlay', () => {
 			let error: string | null = 'unset';
 			await act(async () => {
 				error = await result.current.saveNamedTunnel({
-					hostname: 'maestro.example.com',
-					tunnel: 'maestro',
+					hostname: 'cldex.example.com',
+					tunnel: 'cldex',
 				});
 			});
 
 			expect(error).toBeNull();
 			expect(result.current.namedTunnel).toEqual(SUMMARY);
 			expect(result.current.tunnelStatus).toBe('connected');
-			expect(result.current.tunnelUrl).toBe('https://maestro.example.com/tok');
+			expect(result.current.tunnelUrl).toBe('https://cldex.example.com/tok');
 		});
 
 		it('save returns the refusal so the form can show it', async () => {
@@ -227,7 +227,7 @@ describe('useLiveOverlay', () => {
 
 			let error: string | null = null;
 			await act(async () => {
-				error = await result.current.saveNamedTunnel({ hostname: 'nope', tunnel: 'maestro' });
+				error = await result.current.saveNamedTunnel({ hostname: 'nope', tunnel: 'cldex' });
 			});
 
 			expect(error).toBe('Enter the public hostname');
@@ -236,9 +236,9 @@ describe('useLiveOverlay', () => {
 	});
 
 	describe('stable link', () => {
-		const originalMaestro = (window as any).maestro;
+		const originalCldex = (window as any).cldex;
 		const LINK = {
-			url: 'https://runmaestro.ai/r/slug#tok',
+			url: 'https://cldex.invalid/r/slug#tok',
 			slug: 'slug',
 			blocker: null,
 			lastPublish: null,
@@ -253,8 +253,8 @@ describe('useLiveOverlay', () => {
 			getStableLink.mockReset();
 			setStableLink.mockReset();
 			getStableLink.mockResolvedValue(LINK);
-			(window as any).maestro = {
-				...originalMaestro,
+			(window as any).cldex = {
+				...originalCldex,
 				live: {
 					onStateChanged: vi.fn((handler: (state: any) => void) => {
 						emit = handler;
@@ -272,7 +272,7 @@ describe('useLiveOverlay', () => {
 		});
 
 		afterEach(() => {
-			(window as any).maestro = originalMaestro;
+			(window as any).cldex = originalCldex;
 		});
 
 		it('reads the stable link when the panel opens', async () => {
@@ -304,7 +304,7 @@ describe('useLiveOverlay', () => {
 			setStableLink.mockResolvedValueOnce({ success: true, stableLink: LINK });
 			setStableLink.mockResolvedValueOnce({
 				success: false,
-				error: 'Could not reach runmaestro.ai',
+				error: 'Could not reach cldex.invalid',
 				stableLink: LINK,
 			});
 			const { result } = renderHook(() => useLiveOverlay(true));
@@ -320,7 +320,7 @@ describe('useLiveOverlay', () => {
 			await act(async () => {
 				error = await result.current.changeStableLink('off');
 			});
-			expect(error).toBe('Could not reach runmaestro.ai');
+			expect(error).toBe('Could not reach cldex.invalid');
 		});
 	});
 });

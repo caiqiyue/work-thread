@@ -29,7 +29,7 @@ export const MODAL_PRIORITIES = {
 
 	/**
 	 * First-run theme chooser, updates step, and the "your agents can drive
-	 * Maestro" step. They run in sequence after the typography chooser, one at a
+	 * Cldex" step. They run in sequence after the typography chooser, one at a
 	 * time, so they share its band - only one of the four is ever mounted.
 	 */
 	THEME_CHOICE: 1059,
@@ -195,7 +195,7 @@ export const MODAL_PRIORITIES = {
 	 */
 	SNOOZE_HISTORY: 704,
 
-	/** Prompt Links window (Opt+Cmd+Shift+L): create, copy, and revoke maestro://run links */
+	/** Prompt Links window (Opt+Cmd+Shift+L): create, copy, and revoke cldex://run links */
 	PROMPT_LINKS: 713,
 
 	/** Switch Account (pick the provider account an agent runs as) */
@@ -342,16 +342,16 @@ export const MODAL_PRIORITIES = {
 	/** System log viewer overlay */
 	LOG_VIEWER: 500,
 
-	/** Maestro Cue backup diff viewer (above Cue modal + help) */
+	/** Cldex Cue backup diff viewer (above Cue modal + help) */
 	CUE_BACKUP_DIFF: 470,
 
-	/** Maestro Cue help modal (above Cue modal) */
+	/** Cldex Cue help modal (above Cue modal) */
 	CUE_HELP: 466,
 
-	/** Maestro Cue pattern preview modal (above YAML editor) */
+	/** Cldex Cue pattern preview modal (above YAML editor) */
 	CUE_PATTERN_PREVIEW: 465,
 
-	/** Maestro Cue YAML editor modal (above Cue modal, below help) */
+	/** Cldex Cue YAML editor modal (above Cue modal, below help) */
 	CUE_YAML_EDITOR: 464,
 
 	/** Inline pipeline-rename field in the Cue modal's Pipeline List tab.
@@ -374,7 +374,7 @@ export const MODAL_PRIORITIES = {
 	 *  slot above them is safe. */
 	CUE_PIPELINE_SELECTOR: 467,
 
-	/** Maestro Cue dashboard modal */
+	/** Cldex Cue dashboard modal */
 	CUE_MODAL: 460,
 
 	/** Pianola dashboard modal (autonomous manager: rules + decision log) */

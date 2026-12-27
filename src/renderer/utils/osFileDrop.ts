@@ -1,17 +1,17 @@
 /**
- * Helpers for handling files dragged into Maestro from the OS (Finder on macOS,
+ * Helpers for handling files dragged into Cldex from the OS (Finder on macOS,
  * Explorer on Windows, file managers on Linux).
  *
  * Electron removed the non-standard `File.path` property, so the absolute
  * filesystem path of a dropped file must be recovered via `webUtils`, which is
- * only reachable from the preload context. `window.maestro.fs.getPathForFile`
+ * only reachable from the preload context. `window.cldex.fs.getPathForFile`
  * bridges to it. Folders dropped from the OS arrive as a single `File` entry
  * (the directory itself); the resolved path points at the folder and the main
  * process copies it recursively.
  *
  * In the web-desktop (browser) build there is no `webUtils` and no path to
  * recover, so `uploadPathlessFile` uploads the bytes to the machine running
- * Maestro instead.
+ * Cldex instead.
  */
 
 import { generateId } from './ids';
@@ -32,7 +32,7 @@ export function getDroppedPaths(dataTransfer: DataTransfer | null): string[] {
 	const out: string[] = [];
 	const files = dataTransfer.files;
 	for (let i = 0; i < files.length; i++) {
-		const path = window.maestro.fs.getPathForFile(files[i]);
+		const path = window.cldex.fs.getPathForFile(files[i]);
 		if (path) out.push(path);
 	}
 	return out;
@@ -92,7 +92,7 @@ function uniqueAttachmentName(name: string): string {
 
 /**
  * Copy a dropped `File` that has no filesystem path onto the machine running
- * Maestro, and resolve with the absolute path it landed on.
+ * Cldex, and resolve with the absolute path it landed on.
  *
  * The web-desktop build runs the renderer in a plain browser, where `File`
  * objects carry no path (`getPathForFile` returns `''`) and the file may not
@@ -109,7 +109,7 @@ export async function uploadPathlessFile(file: File, ownerId: string): Promise<s
 		throw new Error(`${file.name} is larger than the ${limitMb} MB upload limit`);
 	}
 	const base64 = await readFileAsBase64(file);
-	const result = await window.maestro.attachments.save(
+	const result = await window.cldex.attachments.save(
 		ownerId,
 		base64,
 		uniqueAttachmentName(file.name)

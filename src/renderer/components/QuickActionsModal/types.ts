@@ -194,7 +194,7 @@ export interface QuickActionsModalProps {
 	onOpenCurrentFileInGraph?: () => void;
 	onOpenSymphony?: () => void;
 	onOpenDirectorNotes?: () => void;
-	onOpenMaestroCue?: () => void;
+	onOpenCldexCue?: () => void;
 	onOpenPianola?: () => void;
 	setAgentRunDashboardOpen?: (open: boolean) => void;
 	onConfigureCue?: (session: Session) => void;

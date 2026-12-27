@@ -1,6 +1,6 @@
 /**
  * @file resolve.test.ts
- * @description resolveHarnessRules: the rules one maestro-p run answers with.
+ * @description resolveHarnessRules: the rules one cldex-p run answers with.
  * A missing, invalid or expired pack leaves the built-ins alone in force; a
  * valid one merges over them. Also parseClaudeVersion.
  */
@@ -29,7 +29,7 @@ function input(overrides: Partial<ResolveHarnessRulesInput> = {}): ResolveHarnes
 	return {
 		source: null,
 		claudeVersion: vi.fn(() => '2.1.330'),
-		maestroVersion: '1.1.4-RC',
+		cldexVersion: '1.1.4-RC',
 		now: TEST_NOW,
 		publicKeys: { t1: key.x },
 		...overrides,
@@ -110,7 +110,7 @@ describe('resolveHarnessRules', () => {
 
 	it('does not ask claude its version when no rule has a claude range', () => {
 		const claudeVersion = vi.fn(() => '2.1.330');
-		const source = signedPack(key, { rules: [testRuleWire({ minMaestro: '1.0.0' })] });
+		const source = signedPack(key, { rules: [testRuleWire({ minCldex: '1.0.0' })] });
 		const resolved = resolveHarnessRules(input({ source, claudeVersion }));
 		expect(claudeVersion).not.toHaveBeenCalled();
 		expect(resolved.applied).toEqual(['pick-color']);
@@ -128,7 +128,7 @@ describe('resolveHarnessRules', () => {
 		expect(claudeVersion).toHaveBeenCalledTimes(1);
 		expect(resolved.applied).toEqual(['fits']);
 		expect(resolved.skipped).toEqual([
-			{ id: 'too-old', reason: 'not for this Claude Code or Maestro version' },
+			{ id: 'too-old', reason: 'not for this Claude Code or Cldex version' },
 		]);
 	});
 
@@ -140,14 +140,14 @@ describe('resolveHarnessRules', () => {
 		expect(resolved.rules.map((r) => r.id)).toEqual(builtInIds);
 	});
 
-	it('matches Maestro bounds against the given Maestro version', () => {
+	it('matches Cldex bounds against the given Cldex version', () => {
 		const source = signedPack(key, {
 			rules: [
-				testRuleWire({ id: 'rc-ok', minMaestro: '1.1.4' }),
-				testRuleWire({ id: 'future', minMaestro: '1.2.0' }),
+				testRuleWire({ id: 'rc-ok', minCldex: '1.1.4' }),
+				testRuleWire({ id: 'future', minCldex: '1.2.0' }),
 			],
 		});
-		const resolved = resolveHarnessRules(input({ source, maestroVersion: '1.1.4-RC' }));
+		const resolved = resolveHarnessRules(input({ source, cldexVersion: '1.1.4-RC' }));
 		expect(resolved.applied).toEqual(['rc-ok']);
 	});
 

@@ -1,4 +1,4 @@
-// Prompt Link commands - create, list and revoke `maestro://run/<token>` links.
+// Prompt Link commands - create, list and revoke `cldex://run/<token>` links.
 // A link opens a new AI tab in one agent and sends one stored prompt there; the
 // URL carries only a random token, so a forged link does nothing and a leaked
 // one can only run the prompt it was made with. One-shot by default.
@@ -8,7 +8,7 @@
 // Prompt Links Encore Feature on; listing and revoking always work.
 
 import { readFileSync } from 'fs';
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { failCommand, resolveAgentOrFail } from '../services/session-command';
 import { formatSuccess } from '../output/formatter';
 import { isQuiet } from '../output/verbosity';
@@ -51,7 +51,7 @@ async function sendPromptLinkCommand(
 ): Promise<PromptLinkCommandResult> {
 	let result: PromptLinkCommandResult;
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand<PromptLinkCommandResult>(
 				{ type: 'prompt_link_command', ...request },
 				'prompt_link_command_result'
@@ -86,7 +86,7 @@ function describe(link: PromptLinkPublic, now: number): string {
 	].join('\n');
 }
 
-/** `maestro-cli prompt-link create <agent> [prompt]` */
+/** `cldex-cli prompt-link create <agent> [prompt]` */
 export async function promptLinkCreate(
 	agent: string,
 	promptArg: string | undefined,
@@ -155,19 +155,19 @@ export async function promptLinkCreate(
 		console.log(JSON.stringify({ success: true, url: result.url, link: result.link }, null, 2));
 		return;
 	}
-	// The URL alone on stdout, so `$(maestro-cli prompt-link create ...)` works.
+	// The URL alone on stdout, so `$(cldex-cli prompt-link create ...)` works.
 	console.log(result.url);
 	if (!isQuiet() && result.link) {
 		console.error(
 			formatSuccess(
 				`Created prompt link ${result.link.id.slice(0, 8)} (${describePromptLinkUses(result.link)}). ` +
-					'Copy the URL now: Maestro keeps only a hash of it.'
+					'Copy the URL now: Cldex keeps only a hash of it.'
 			)
 		);
 	}
 }
 
-/** `maestro-cli prompt-link list` */
+/** `cldex-cli prompt-link list` */
 export async function promptLinkList(options: PromptLinkListOptions): Promise<void> {
 	const result = await sendPromptLinkCommand({ action: 'list' }, options.json);
 	const now = Date.now();
@@ -189,7 +189,7 @@ export async function promptLinkList(options: PromptLinkListOptions): Promise<vo
 	for (const link of links) console.log(describe(link, now));
 }
 
-/** `maestro-cli prompt-link revoke <id>` - accepts a unique id prefix. */
+/** `cldex-cli prompt-link revoke <id>` - accepts a unique id prefix. */
 export async function promptLinkRevoke(
 	id: string,
 	options: PromptLinkOutputOptions

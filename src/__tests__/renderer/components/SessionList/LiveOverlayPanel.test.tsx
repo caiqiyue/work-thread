@@ -17,8 +17,8 @@ vi.mock('../../../../renderer/utils/clipboard', () => ({
 	safeClipboardWrite: vi.fn(),
 }));
 
-// Mock window.maestro
-(window as any).maestro = {
+// Mock window.cldex
+(window as any).cldex = {
 	shell: {
 		openExternal: vi.fn(),
 	},
@@ -70,7 +70,7 @@ function createDefaultProps(overrides: Partial<Parameters<typeof LiveOverlayPane
 describe('LiveOverlayPanel', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		(window as any).maestro.tunnel.getStatus.mockResolvedValue({
+		(window as any).cldex.tunnel.getStatus.mockResolvedValue({
 			isRunning: false,
 			url: null,
 			error: null,
@@ -260,7 +260,7 @@ describe('LiveOverlayPanel', () => {
 		});
 
 		it('keeps connected state when tunnel status confirms process is running', () => {
-			(window as any).maestro.tunnel.getStatus.mockResolvedValue({
+			(window as any).cldex.tunnel.getStatus.mockResolvedValue({
 				isRunning: true,
 				url: 'https://tunnel.example.com',
 				error: null,
@@ -284,7 +284,7 @@ describe('LiveOverlayPanel', () => {
 	// -----------------------------------------------------------------------
 	describe('your own domain (named tunnel)', () => {
 		const NAMED = {
-			hostname: 'maestro.example.com',
+			hostname: 'cldex.example.com',
 			kind: 'token' as const,
 			name: null,
 			service: 'http://127.0.0.1:3456',
@@ -329,7 +329,7 @@ describe('LiveOverlayPanel', () => {
 			fireEvent.click(screen.getByRole('button', { name: 'Use your own domain' }));
 			fireEvent.change(screen.getByLabelText('Public hostname'), { target: { value: 'nope' } });
 			fireEvent.change(screen.getByLabelText('Tunnel token or tunnel name'), {
-				target: { value: 'maestro' },
+				target: { value: 'cldex' },
 			});
 			await act(async () => {
 				fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -356,17 +356,17 @@ describe('LiveOverlayPanel', () => {
 				<LiveOverlayPanel
 					{...createDefaultProps({
 						namedTunnel: {
-							hostname: 'maestro.example.com',
+							hostname: 'cldex.example.com',
 							kind: 'name',
-							name: 'maestro',
+							name: 'cldex',
 							service: null,
 						},
 					})}
 				/>
 			);
 			fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
-			expect(screen.getByLabelText('Public hostname')).toHaveValue('maestro.example.com');
-			expect(screen.getByLabelText('Tunnel token or tunnel name')).toHaveValue('maestro');
+			expect(screen.getByLabelText('Public hostname')).toHaveValue('cldex.example.com');
+			expect(screen.getByLabelText('Tunnel token or tunnel name')).toHaveValue('cldex');
 			expect(screen.queryByRole('button', { name: 'Use your own domain' })).not.toBeInTheDocument();
 		});
 
@@ -376,18 +376,18 @@ describe('LiveOverlayPanel', () => {
 
 			fireEvent.click(screen.getByRole('button', { name: 'Use your own domain' }));
 			fireEvent.change(screen.getByLabelText('Public hostname'), {
-				target: { value: 'maestro.example.com' },
+				target: { value: 'cldex.example.com' },
 			});
 			fireEvent.change(screen.getByLabelText('Tunnel token or tunnel name'), {
-				target: { value: 'maestro' },
+				target: { value: 'cldex' },
 			});
 			await act(async () => {
 				fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 			});
 
 			expect(saveNamedTunnel).toHaveBeenCalledWith({
-				hostname: 'maestro.example.com',
-				tunnel: 'maestro',
+				hostname: 'cldex.example.com',
+				tunnel: 'cldex',
 			});
 			expect(screen.queryByLabelText('Public hostname')).not.toBeInTheDocument();
 		});
@@ -399,7 +399,7 @@ describe('LiveOverlayPanel', () => {
 			fireEvent.click(screen.getByRole('button', { name: 'Use your own domain' }));
 			fireEvent.change(screen.getByLabelText('Public hostname'), { target: { value: 'nope' } });
 			fireEvent.change(screen.getByLabelText('Tunnel token or tunnel name'), {
-				target: { value: 'maestro' },
+				target: { value: 'cldex' },
 			});
 			await act(async () => {
 				fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -415,7 +415,7 @@ describe('LiveOverlayPanel', () => {
 					{...createDefaultProps({ namedTunnel: NAMED, persistentWebLink: true })}
 				/>
 			);
-			expect(screen.getByText('maestro.example.com')).toBeInTheDocument();
+			expect(screen.getByText('cldex.example.com')).toBeInTheDocument();
 			expect(screen.getByText('http://127.0.0.1:3456')).toBeInTheDocument();
 			expect(
 				screen.getByText('Same local and remote URL after restarts and updates.')
@@ -465,9 +465,9 @@ describe('LiveOverlayPanel', () => {
 				<LiveOverlayPanel
 					{...createDefaultProps({
 						namedTunnel: {
-							hostname: 'maestro.example.com',
+							hostname: 'cldex.example.com',
 							kind: 'name',
-							name: 'maestro',
+							name: 'cldex',
 							service: null,
 						},
 					})}
@@ -482,15 +482,15 @@ describe('LiveOverlayPanel', () => {
 					{...createDefaultProps({
 						activeUrlTab: 'remote',
 						tunnelStatus: 'connected',
-						tunnelUrl: 'https://maestro.example.com/tok',
+						tunnelUrl: 'https://cldex.example.com/tok',
 						namedTunnel: {
-							hostname: 'maestro.example.com',
+							hostname: 'cldex.example.com',
 							kind: 'name',
-							name: 'maestro',
+							name: 'cldex',
 							service: null,
 						},
 						stableLink: {
-							url: 'https://runmaestro.ai/r/slug#tok',
+							url: 'https://cldex.invalid/r/slug#tok',
 							slug: 'slug',
 							blocker: 'named-tunnel',
 							lastPublish: null,
@@ -501,14 +501,14 @@ describe('LiveOverlayPanel', () => {
 			);
 			expect(screen.getByTestId('qr-code')).toHaveAttribute(
 				'data-value',
-				'https://maestro.example.com/tok'
+				'https://cldex.example.com/tok'
 			);
 		});
 	});
 
 	describe('persistent web link', () => {
 		const LINK: StableLinkSummary = {
-			url: 'https://runmaestro.ai/r/slug#tok',
+			url: 'https://cldex.invalid/r/slug#tok',
 			slug: 'slug',
 			blocker: null,
 			lastPublish: null,
@@ -859,7 +859,7 @@ describe('LiveOverlayPanel', () => {
 		it('shows, copies, and encodes the stable link as the Remote URL when it is on', async () => {
 			const { safeClipboardWrite } = await import('../../../../renderer/utils/clipboard');
 			const setCopyFlash = vi.fn();
-			const url = 'https://runmaestro.ai/r/slug#tok';
+			const url = 'https://cldex.invalid/r/slug#tok';
 			render(
 				<LiveOverlayPanel
 					{...createDefaultProps({
@@ -888,7 +888,7 @@ describe('LiveOverlayPanel', () => {
 			render(<LiveOverlayPanel {...createDefaultProps({ activeUrlTab: 'local' })} />);
 
 			fireEvent.click(screen.getByTitle('Open in Browser'));
-			expect((window as any).maestro.shell.openExternal).toHaveBeenCalledWith(
+			expect((window as any).cldex.shell.openExternal).toHaveBeenCalledWith(
 				'http://192.168.1.10:3456'
 			);
 		});

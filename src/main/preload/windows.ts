@@ -1,7 +1,7 @@
 /**
  * Preload API for the multi-window system.
  *
- * Provides the `window.maestro.windows` namespace, mirroring the `windows:*` IPC
+ * Provides the `window.cldex.windows` namespace, mirroring the `windows:*` IPC
  * handlers in `src/main/ipc/handlers/windows.ts`. Lets the renderer enumerate,
  * create, focus, and close windows, and inspect/move the agents (sessions) each
  * window owns.
@@ -167,7 +167,7 @@ export function createWindowsApi() {
 		},
 
 		/**
-		 * Subscribe to a remote window verb (`maestro-cli window`). Main sends it
+		 * Subscribe to a remote window verb (`cldex-cli window`). Main sends it
 		 * to the primary window only. A round trip: the caller is told where the
 		 * agents landed, or why they did not move.
 		 */

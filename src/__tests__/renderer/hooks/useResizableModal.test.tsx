@@ -53,7 +53,7 @@ describe('useResizableModal', () => {
 	beforeEach(() => {
 		setViewport(1200, 900);
 		useSettingsStore.setState({ modalSizes: {} });
-		vi.mocked(window.maestro.settings.set).mockClear();
+		vi.mocked(window.cldex.settings.set).mockClear();
 	});
 
 	afterEach(() => {
@@ -86,7 +86,7 @@ describe('useResizableModal', () => {
 
 		expect(modal.style.width).toBe('500px');
 		expect(modal.style.height).toBe('340px');
-		expect(window.maestro.settings.set).not.toHaveBeenCalled();
+		expect(window.cldex.settings.set).not.toHaveBeenCalled();
 
 		fireEvent.mouseUp(document);
 
@@ -94,7 +94,7 @@ describe('useResizableModal', () => {
 			width: 500,
 			height: 340,
 		});
-		expect(window.maestro.settings.set).toHaveBeenCalledWith('modalSizes', {
+		expect(window.cldex.settings.set).toHaveBeenCalledWith('modalSizes', {
 			'test-modal': { width: 500, height: 340 },
 		});
 	});
@@ -150,7 +150,7 @@ describe('useResizableModal', () => {
 		await act(async () => {
 			await new Promise((resolve) => setTimeout(resolve, 350));
 		});
-		expect(window.maestro.settings.set).not.toHaveBeenCalled();
+		expect(window.cldex.settings.set).not.toHaveBeenCalled();
 		expect(useSettingsStore.getState().modalSizes['test-modal']).toBeUndefined();
 	});
 
@@ -243,7 +243,7 @@ describe('useResizableModal', () => {
 		fireEvent.mouseUp(document);
 
 		// Only the second (active) drag should commit.
-		expect(window.maestro.settings.set).toHaveBeenCalledTimes(1);
+		expect(window.cldex.settings.set).toHaveBeenCalledTimes(1);
 	});
 
 	it('commits the in-progress size and tears down listeners when the window loses focus mid-drag', () => {
@@ -257,7 +257,7 @@ describe('useResizableModal', () => {
 		fireEvent.mouseMove(document, { clientX: 50, clientY: 20 });
 
 		expect(modal.style.width).toBe('500px');
-		expect(window.maestro.settings.set).not.toHaveBeenCalled();
+		expect(window.cldex.settings.set).not.toHaveBeenCalled();
 
 		fireEvent(window, new Event('blur'));
 
@@ -362,7 +362,7 @@ describe('useResizableModal', () => {
 			fireEvent.doubleClick(screen.getByTestId('modal-resize-handle-se'));
 
 			expect(useSettingsStore.getState().modalSizes['test-modal']).toBeUndefined();
-			expect(window.maestro.settings.set).toHaveBeenLastCalledWith('modalSizes', {});
+			expect(window.cldex.settings.set).toHaveBeenLastCalledWith('modalSizes', {});
 			// The resolve effect rewrites the inline size from defaultSize.
 			expect(modal).toHaveStyle({ width: '400px', height: '300px' });
 		});
@@ -399,7 +399,7 @@ describe('useResizableModal', () => {
 
 			fireEvent.doubleClick(screen.getByTestId('modal-resize-handle-se'));
 
-			expect(window.maestro.settings.set).not.toHaveBeenCalled();
+			expect(window.cldex.settings.set).not.toHaveBeenCalled();
 		});
 
 		it('only advertises the reset gesture once a size is remembered', () => {

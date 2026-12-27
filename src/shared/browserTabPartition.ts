@@ -5,26 +5,26 @@
  *
  * Both consumers MUST validate against the FULL minted shape (not just a prefix)
  * so the webview-attach gate and the destructive clearSessionData gate agree on
- * exactly which partitions belong to embedded Maestro browser tabs. Anything
+ * exactly which partitions belong to embedded Cldex browser tabs. Anything
  * else (the default session, unrelated persist: partitions, malformed keys) is
  * rejected so a misbehaving caller cannot attach to or wipe unrelated storage.
  *
  * Minted shapes (see browserTabPersistence.ts, whose sanitizer emits
  * [A-Za-z0-9_-]):
- *  - persistent: `persist:maestro-browser-session-<sanitized session id>`
- *  - ephemeral : `maestro-ephemeral-<sanitized session id>-<random8 lowercase alnum>`
+ *  - persistent: `persist:cldex-browser-session-<sanitized session id>`
+ *  - ephemeral : `cldex-ephemeral-<sanitized session id>-<random8 lowercase alnum>`
  */
 
-/** Persistent (on-disk) browser-tab partition, e.g. `persist:maestro-browser-session-abc`. */
+/** Persistent (on-disk) browser-tab partition, e.g. `persist:cldex-browser-session-abc`. */
 export const PERSISTENT_BROWSER_TAB_PARTITION_PATTERN =
-	/^persist:maestro-browser-session-[A-Za-z0-9_-]+$/;
+	/^persist:cldex-browser-session-[A-Za-z0-9_-]+$/;
 
-/** Ephemeral (in-memory / incognito) browser-tab partition, e.g. `maestro-ephemeral-abc-1a2b3c4d`. */
+/** Ephemeral (in-memory / incognito) browser-tab partition, e.g. `cldex-ephemeral-abc-1a2b3c4d`. */
 export const EPHEMERAL_BROWSER_TAB_PARTITION_PATTERN =
-	/^maestro-ephemeral-[A-Za-z0-9_-]+-[a-z0-9]{8}$/;
+	/^cldex-ephemeral-[A-Za-z0-9_-]+-[a-z0-9]{8}$/;
 
 /**
- * True only for a partition minted for an embedded Maestro browser tab
+ * True only for a partition minted for an embedded Cldex browser tab
  * (persistent or ephemeral). Gates both webview attachment and the destructive
  * clearSessionData handler so the two agree on exactly which partitions count.
  */

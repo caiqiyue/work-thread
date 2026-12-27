@@ -1,7 +1,7 @@
 /**
  * Which tabs the Usage Dashboard offers right now.
  *
- * The dashboard draws from this, and `maestro-cli open usage-dashboard --tab`
+ * The dashboard draws from this, and `cldex-cli open usage-dashboard --tab`
  * checks it before opening. One rule, so the CLI never reports a tab the
  * dashboard then swaps for Overview.
  */
@@ -46,9 +46,9 @@ export function buildUsageDashboardTabs({
 
 /** Whether the dashboard, opened now, would offer `mode`. */
 export function isUsageDashboardTabAvailable(mode: UsageDashboardViewMode): boolean {
-	const { usageStats, maestroCue } = useSettingsStore.getState().encoreFeatures;
+	const { usageStats, cldexCue } = useSettingsStore.getState().encoreFeatures;
 	return buildUsageDashboardTabs({
-		cueTabEnabled: usageStats && maestroCue,
+		cueTabEnabled: usageStats && cldexCue,
 		hasAnthropicUsageDetails:
 			usageStats &&
 			Object.values(useClaudeUsageStore.getState().snapshots).some(hasUsefulAnthropicQuotaDetails),

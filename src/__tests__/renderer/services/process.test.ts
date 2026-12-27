@@ -16,7 +16,7 @@ import {
 	ProcessSessionIdHandler,
 } from '../../../renderer/services/process';
 
-// Mock the window.maestro.process object
+// Mock the window.cldex.process object
 const mockProcess = {
 	spawn: vi.fn(),
 	write: vi.fn(),
@@ -33,9 +33,9 @@ const mockProcess = {
 beforeEach(() => {
 	vi.clearAllMocks();
 
-	// Ensure window.maestro.process is mocked
-	(window as any).maestro = {
-		...(window as any).maestro,
+	// Ensure window.cldex.process is mocked
+	(window as any).cldex = {
+		...(window as any).cldex,
 		process: mockProcess,
 	};
 

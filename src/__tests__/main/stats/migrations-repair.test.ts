@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  *
- * Regression tests for MAESTRO-113/114: `table query_events has no column named
+ * Regression tests for CLDEX-113/114: `table query_events has no column named
  * input_tokens` on every query event.
  *
  * rc and main number their stats migrations differently past v7, and
@@ -141,7 +141,7 @@ describe('runMigrations repairs schema skipped by a cross-branch user_version', 
 		expect(getCurrentVersion(db)).toBe(RC_TARGET_VERSION);
 	});
 
-	it('adds the token columns back so the query event insert prepares (MAESTRO-114)', () => {
+	it('adds the token columns back so the query event insert prepares (CLDEX-114)', () => {
 		const db = crossBranchDb(RC_TARGET_VERSION, { tokenColumns: true });
 		expect(() => db.prepare(INSERT_QUERY_EVENT_SQL)).toThrow(/no column named input_tokens/);
 

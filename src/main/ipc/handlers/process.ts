@@ -23,7 +23,7 @@ import { resolveSshPath } from '../../utils/cliDetection';
 import type { SshRemoteConfig } from '../../../shared/types';
 import { buildSshOptionArgs } from '../../../shared/sshOptions';
 import { noteSshExit } from '../../ssh-reachability';
-import { MaestroSettings } from './persistence';
+import { CldexSettings } from './persistence';
 import { getDefaultShell, resolveConfiguredShell } from '../../stores/defaults';
 import { handleProcessSpawn } from './process/handle-spawn';
 import type { SpawnProcessConfig } from './process/spawn-types';
@@ -133,14 +133,14 @@ export interface ProcessHandlerDependencies {
 	getProcessManager: () => ProcessManager | null;
 	getAgentDetector: () => AgentDetector | null;
 	agentConfigsStore: Store<AgentConfigsData>;
-	settingsStore: Store<MaestroSettings>;
+	settingsStore: Store<CldexSettings>;
 	getMainWindow: () => BrowserWindow | null;
 	safeSend?: (channel: string, ...args: unknown[]) => void;
 	sessionsStore: Store<{ sessions: any[] }>;
 	/** Optional callback to get active Cue run processes for Process Monitor */
 	getCueProcesses?: () => CueProcessEntry[];
 	/**
-	 * Optional reactive limit replay controller. When `maestro-p` exits with
+	 * Optional reactive limit replay controller. When `cldex-p` exits with
 	 * code 2 (Max-plan quota hit mid-turn), the controller respawns the same
 	 * turn under `claude --print` so the user sees one continuous response.
 	 * Optional so test harnesses and CLI paths that don't run the replay flow
@@ -292,7 +292,7 @@ export function registerProcessHandlers(deps: ProcessHandlerDependencies): void 
 			// Detach any interactive replay listener. A user-initiated kill
 			// shouldn't trigger an API-mode replay even if it happens to exit 2.
 			deps.interactiveReplayController?.clearInteractiveReplay(sessionId);
-			// Add breadcrumb for crash diagnostics (MAESTRO-5A/4Y)
+			// Add breadcrumb for crash diagnostics (CLDEX-5A/4Y)
 			await addBreadcrumb('agent', `Kill: ${sessionId}`, { sessionId });
 			return processManager.kill(sessionId);
 		})
@@ -330,7 +330,7 @@ export function registerProcessHandlers(deps: ProcessHandlerDependencies): void 
 						startTime: p.startTime,
 						command: p.command,
 						args: p.args,
-						maestroEnvVars: p.maestroEnvVars,
+						cldexEnvVars: p.cldexEnvVars,
 						sshRemoteCommand: p.sshRemoteCommand,
 					};
 					if (options?.includeChildProcesses !== false && p.isTerminal && p.pid) {

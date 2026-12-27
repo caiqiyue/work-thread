@@ -2,7 +2,7 @@
 
 # Agent Infrastructure Reference
 
-Complete reference for Maestro's agent registration system: agent IDs, definitions, capabilities, detection, output parsers, error patterns, session storage, and process management.
+Complete reference for Cldex's agent registration system: agent IDs, definitions, capabilities, detection, output parsers, error patterns, session storage, and process management.
 
 ---
 
@@ -86,7 +86,7 @@ and a glyph in `AGENT_ICONS` (`src/renderer/constants/agentIcons.ts`). Without
 the logo case the tile renders a blank fallback ring, and a test in
 `AgentSelectionScreen/components.test.tsx` fails.
 
-**Re-authentication commands** are keyed by `AgentId`, so adding an agent forces a decision about how it logs in. An entry carries `binary` + `args` (the line Maestro types into the re-authentication terminal) and an optional `followUp` for providers whose login only exists as a slash command inside their TUI (`gemini-cli`, `qwen3-coder`, `factory-droid`). `null` means the agent has no login flow of its own. `getAgentLoginCommand` returns `null` for unknown ids rather than guessing, because the result is executed in a shell. The consumer is `ReauthModal` (`src/renderer/components/ReauthModal.tsx`); do not hand-roll a second login-command table.
+**Re-authentication commands** are keyed by `AgentId`, so adding an agent forces a decision about how it logs in. An entry carries `binary` + `args` (the line Cldex types into the re-authentication terminal) and an optional `followUp` for providers whose login only exists as a slash command inside their TUI (`gemini-cli`, `qwen3-coder`, `factory-droid`). `null` means the agent has no login flow of its own. `getAgentLoginCommand` returns `null` for unknown ids rather than guessing, because the result is executed in a shell. The consumer is `ReauthModal` (`src/renderer/components/ReauthModal.tsx`); do not hand-roll a second login-command table.
 
 **The embedded login terminal is `LoginTerminal` (`src/renderer/components/LoginTerminal.tsx`), and every in-app login rides it.** It owns the spawn, typing the command once the shell is alive, the Copy Login URL row, and the exit report; `loginPtySessionId()` builds the routing key and `resolveLoginShell()` applies the never-WSL rule below. `ReauthModal` (providers) and `GitHubLoginModal` (gh, behind Send Feedback) are the two callers. A caller that needs to know when the login FINISHED appends `exitWithCommandStatus()` (`src/shared/agentMetadata.ts`) so the shell exits with the login's own code; cmd.exe gets `&& exit 0 || exit 1` because it expands `%ERRORLEVEL%` before the command runs. Do not copy the spawn effect into a new dialog.
 
@@ -266,7 +266,7 @@ The `argBuilder` function converts the setting value to CLI arguments.
 
 ## 3. Capabilities (`src/main/agents/capabilities.ts`)
 
-Feature flags that control Maestro behavior per agent:
+Feature flags that control Cldex behavior per agent:
 
 ```typescript
 interface AgentCapabilities {
@@ -426,7 +426,7 @@ buffer or trigger error recovery. The CLI prints them to stderr without failing
 the run. Codex `item.completed` items whose nested type is `error` use this path;
 top-level errors and `turn.failed` remain failures.
 
-Maestro renders reasoning and tool-execution activity as ephemeral cells whose
+Cldex renders reasoning and tool-execution activity as ephemeral cells whose
 lifecycle is governed by the tab's `ThinkingMode` (`'off' | 'on' | 'sticky'`,
 defined in `src/shared/types.ts`). **Every parser that surfaces reasoning or
 tool activity MUST cooperate with this contract**, otherwise users will see
@@ -551,17 +551,17 @@ the renderer merges and draws.
 **Per-provider support matrix** (does the parser emit `tool_use` on the live
 stream?):
 
-| Provider        | Live tool badges | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `claude-code`   | Yes              | Includes `tool_result` -> terminal state (Phase 1) and `Task` subagent nesting via `parentToolUseId` (Phase 2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `codex`         | Yes              | Emits `tool_use` from its JSONL stream, keyed by `payload.call_id` (`function_call`) or `item.id` (`command_execution`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `opencode`      | Yes              | `step_start` -> `tool_use` -> `step_finish` per step                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `copilot-cli`   | Yes              | Emits `tool_use` from `--output-format json`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `pi`            | Yes              | Emits `tool_use`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `omp`           | Yes              | Emits `tool_use`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `antigravity`   | Yes              | `step_update` steps of type `tool`, keyed by `step_index`; lifecycle word (`ACTIVE`/`DONE`) is mapped onto the `{status,input,output}` badge shape                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `grok`          | Yes (1.x)        | grok 1.x emits `tool_call` / `tool_call_update` keyed by `toolCallId`; 0.2.93 emitted none, and those turns still render as thinking + text only                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `factory-droid` | No               | The `-o stream-json` stream Maestro consumes carries only `system`/`message`/`completion`/`error` objects; tool activity is folded into the assistant `message.text` rather than emitted as distinct events. Structured tool events exist only in droid's separate `debug` (SSE) and `jsonrpc` formats, which are a different transport than the JSONL parser reads. To wire this up: capture real `-o stream-json` lines from a `droid` build that forces a tool call and, if a `tool_call`/`tool_result` object appears, extend `factory-droid-output-parser.ts` to emit `tool_use` ParsedEvents |
+| Provider        | Live tool badges | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `claude-code`   | Yes              | Includes `tool_result` -> terminal state (Phase 1) and `Task` subagent nesting via `parentToolUseId` (Phase 2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `codex`         | Yes              | Emits `tool_use` from its JSONL stream, keyed by `payload.call_id` (`function_call`) or `item.id` (`command_execution`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `opencode`      | Yes              | `step_start` -> `tool_use` -> `step_finish` per step                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `copilot-cli`   | Yes              | Emits `tool_use` from `--output-format json`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `pi`            | Yes              | Emits `tool_use`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `omp`           | Yes              | Emits `tool_use`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `antigravity`   | Yes              | `step_update` steps of type `tool`, keyed by `step_index`; lifecycle word (`ACTIVE`/`DONE`) is mapped onto the `{status,input,output}` badge shape                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `grok`          | Yes (1.x)        | grok 1.x emits `tool_call` / `tool_call_update` keyed by `toolCallId`; 0.2.93 emitted none, and those turns still render as thinking + text only                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `factory-droid` | No               | The `-o stream-json` stream Cldex consumes carries only `system`/`message`/`completion`/`error` objects; tool activity is folded into the assistant `message.text` rather than emitted as distinct events. Structured tool events exist only in droid's separate `debug` (SSE) and `jsonrpc` formats, which are a different transport than the JSONL parser reads. To wire this up: capture real `-o stream-json` lines from a `droid` build that forces a tool call and, if a `tool_call`/`tool_result` object appears, extend `factory-droid-output-parser.ts` to emit `tool_use` ParsedEvents |
 
 **AskUserQuestion (Phase 3).** claude-code's `AskUserQuestion` tool is not
 answered through this display pipeline but through the permission relay
@@ -674,7 +674,7 @@ successful, and Agent Resilience never sees a failure to retry.
 `isClaudeLimitNotice(text)` is the gate for that branch in
 `ClaudeOutputParser.detectError()`. It is anchored at the start of the string and
 length-capped on purpose - a result body is normal assistant prose, and agents
-working on Maestro discuss rate limits constantly, so running the whole result
+working on Cldex discuss rate limits constantly, so running the whole result
 through the pattern bank would turn a normal answer into a phantom failure. Keep
 the CLI's own wording as the error message rather than the generic pattern text:
 it names which limit was hit and when it resets, which is exactly what
@@ -683,7 +683,7 @@ schedule the retry. That parser accepts a wall-clock reset only when the notice
 names its own IANA zone; a bare "resets at 3pm" stays unparseable and falls back
 to the hourly poll.
 
-`src/maestro-p/tui-driver.ts` matches the same banner from the TUI's painted
+`src/cldex-p/tui-driver.ts` matches the same banner from the TUI's painted
 output with `LIMIT_REGEX`, which is line-anchored for the same reason.
 
 ### Usage Functions
@@ -711,10 +711,10 @@ Per-agent session storage for reading historical conversations.
 ### Expected transcript-read failures (`src/main/utils/session-read-errors.ts`)
 
 Provider transcripts under `~/.claude/projects`, `~/.codex/sessions`, etc. belong
-to the agent CLI, not to Maestro. Any code that reads a transcript it merely
+to the agent CLI, not to Cldex. Any code that reads a transcript it merely
 _discovered_ on disk must classify environmental failures instead of reporting
 them, or one unreadable tree pages a Sentry event per file per refresh
-(MAESTRO-W9, MAESTRO-YG/YH/YJ):
+(CLDEX-W9, CLDEX-YG/YH/YJ):
 
 ```typescript
 import { isExpectedSessionReadError } from '../utils/session-read-errors';
@@ -735,7 +735,7 @@ try {
 ```
 
 Covers `EACCES`, `EPERM`, `ENOENT`, `ENOTDIR`, `EISDIR`, `EBUSY`. Do NOT widen it
-to codes that indicate a Maestro bug (`EMFILE` means we leaked descriptors).
+to codes that indicate a Cldex bug (`EMFILE` means we leaked descriptors).
 Pair it with the `RangeError` carve-out for oversized files - they are separate
 boundaries. When quieting one call site, grep the whole file for other
 `captureException` calls on the same failure path (an outer `fs.stat` catch
@@ -887,7 +887,7 @@ Agent processes are spawned and managed by `ProcessManager` (`src/main/process-m
 
 ### Spawn Flow
 
-1. Renderer calls `window.maestro.process.spawn(config)`
+1. Renderer calls `window.cldex.process.spawn(config)`
 2. Handler resolves agent config (custom path, custom args, custom env vars)
 3. If SSH enabled, wraps with `wrapSpawnWithSsh()`
 4. Builds final command line using agent's argument builders

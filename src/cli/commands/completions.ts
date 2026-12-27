@@ -5,9 +5,9 @@
 // flags appear in completions the next time the user regenerates the script.
 //
 // Usage:
-//   maestro-cli completions zsh  >> ~/.zshrc            (or a fpath file)
-//   maestro-cli completions bash >> ~/.bashrc
-//   maestro-cli completions fish >  ~/.config/fish/completions/maestro-cli.fish
+//   cldex-cli completions zsh  >> ~/.zshrc            (or a fpath file)
+//   cldex-cli completions bash >> ~/.bashrc
+//   cldex-cli completions fish >  ~/.config/fish/completions/cldex-cli.fish
 
 import type { Command } from 'commander';
 import { formatError } from '../output/formatter';
@@ -55,8 +55,8 @@ function bashScript(root: CommandNode): string {
 		subCases.push(`    ${sub.name}) words="${completions}" ;;`);
 	}
 
-	lines.push(`# bash completion for maestro-cli`);
-	lines.push(`_maestro_cli() {`);
+	lines.push(`# bash completion for cldex-cli`);
+	lines.push(`_cldex_cli() {`);
 	lines.push(`  local cur prev words cword`);
 	lines.push(`  COMPREPLY=()`);
 	lines.push(`  cur="\${COMP_WORDS[COMP_CWORD]}"`);
@@ -71,7 +71,7 @@ function bashScript(root: CommandNode): string {
 	lines.push(`  esac`);
 	lines.push(`  COMPREPLY=( $(compgen -W "$words" -- "$cur") )`);
 	lines.push(`}`);
-	lines.push(`complete -F _maestro_cli maestro-cli`);
+	lines.push(`complete -F _cldex_cli cldex-cli`);
 	return lines.join('\n');
 }
 
@@ -87,8 +87,8 @@ function zshScript(root: CommandNode): string {
 		subCases.push(`      ${sub.name}) compadd ${items} ;;`);
 	}
 
-	lines.push(`#compdef maestro-cli`);
-	lines.push(`_maestro_cli() {`);
+	lines.push(`#compdef cldex-cli`);
+	lines.push(`_cldex_cli() {`);
 	lines.push(`  local -a top`);
 	lines.push(`  top=(${topPairs})`);
 	lines.push(`  if (( CURRENT == 2 )); then`);
@@ -101,34 +101,32 @@ function zshScript(root: CommandNode): string {
 	lines.push(`      *) compadd ${root.flags.join(' ')} ;;`);
 	lines.push(`  esac`);
 	lines.push(`}`);
-	lines.push(`_maestro_cli "$@"`);
+	lines.push(`_cldex_cli "$@"`);
 	return lines.join('\n');
 }
 
 function fishScript(root: CommandNode): string {
 	const lines: string[] = [];
-	lines.push(`# fish completion for maestro-cli`);
+	lines.push(`# fish completion for cldex-cli`);
 	// Top-level commands: only when no subcommand seen yet.
-	lines.push(`function __maestro_cli_no_subcommand`);
+	lines.push(`function __cldex_cli_no_subcommand`);
 	lines.push(`  set -l cmd (commandline -opc)`);
 	lines.push(`  test (count $cmd) -eq 1`);
 	lines.push(`end`);
 	for (const sub of root.subcommands) {
 		const desc = sub.subcommands.length ? 'command group' : 'command';
-		lines.push(
-			`complete -c maestro-cli -n __maestro_cli_no_subcommand -a ${sub.name} -d '${desc}'`
-		);
+		lines.push(`complete -c cldex-cli -n __cldex_cli_no_subcommand -a ${sub.name} -d '${desc}'`);
 	}
 	// Per-subcommand: complete that command's subcommands and flags.
 	for (const sub of root.subcommands) {
 		for (const ss of sub.subcommands) {
 			lines.push(
-				`complete -c maestro-cli -n "__fish_seen_subcommand_from ${sub.name}" -a ${ss.name} -d 'subcommand'`
+				`complete -c cldex-cli -n "__fish_seen_subcommand_from ${sub.name}" -a ${ss.name} -d 'subcommand'`
 			);
 		}
 		for (const flag of sub.flags) {
 			const long = flag.replace(/^--/, '');
-			lines.push(`complete -c maestro-cli -n "__fish_seen_subcommand_from ${sub.name}" -l ${long}`);
+			lines.push(`complete -c cldex-cli -n "__fish_seen_subcommand_from ${sub.name}" -l ${long}`);
 		}
 	}
 	return lines.join('\n');

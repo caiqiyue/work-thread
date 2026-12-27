@@ -33,7 +33,7 @@ While spell check is on in the file editor, right-clicking a word keeps the spel
 
 Every pending comment on the file is listed in the **Review** tray at the bottom of the tab. Click one to jump to it and edit it.
 
-Each file has its own review, for the agent whose file tab it is. Comments stay until you send or discard them: switching between the preview and the editor keeps them, and so does closing the tab, including a comment you were still typing. Open the same file in the same agent again and they are back. Quitting Maestro clears them.
+Each file has its own review, for the agent whose file tab it is. Comments stay until you send or discard them: switching between the preview and the editor keeps them, and so does closing the tab, including a comment you were still typing. Open the same file in the same agent again and they are back. Quitting Cldex clears them.
 
 ### Outdated comments
 
@@ -78,16 +78,16 @@ The path is relative to the agent's working directory when the file is inside it
 
 ## For agents and scripts
 
-Every action in the tray has a `maestro-cli` verb, working on the same pending comments the tab shows. Lines are quoted from the file on disk.
+Every action in the tray has a `cldex-cli` verb, working on the same pending comments the tab shows. Lines are quoted from the file on disk.
 
 ```bash
-maestro-cli file-review add docs/plan.md 3 "Say which parser" -a <agent-id>
-maestro-cli file-review add docs/plan.md 4-5 "Merge these into one step" -a <agent-id>
-maestro-cli file-review list docs/plan.md -a <agent-id>
-maestro-cli file-review edit docs/plan.md <comment-id> "Name the YAML parser" -a <agent-id>
-maestro-cli file-review remove docs/plan.md <comment-id> -a <agent-id>
-maestro-cli file-review clear docs/plan.md -a <agent-id>
-maestro-cli file-review send docs/plan.md -a <agent-id> [--compose] [--focus]
+cldex-cli file-review add docs/plan.md 3 "Say which parser" -a <agent-id>
+cldex-cli file-review add docs/plan.md 4-5 "Merge these into one step" -a <agent-id>
+cldex-cli file-review list docs/plan.md -a <agent-id>
+cldex-cli file-review edit docs/plan.md <comment-id> "Name the YAML parser" -a <agent-id>
+cldex-cli file-review remove docs/plan.md <comment-id> -a <agent-id>
+cldex-cli file-review clear docs/plan.md -a <agent-id>
+cldex-cli file-review send docs/plan.md -a <agent-id> [--compose] [--focus]
 ```
 
 `send` delivers without moving your view unless you pass `--focus`. See [CLI: Reviewing a File](cli.md#reviewing-a-file).

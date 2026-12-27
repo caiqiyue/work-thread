@@ -1,11 +1,11 @@
-// Chat steering: the wire protocol for maestro-p's control channel.
+// Chat steering: the wire protocol for cldex-p's control channel.
 //
-// Lives in shared/ because BOTH processes need it - maestro-p serves the channel
+// Lives in shared/ because BOTH processes need it - cldex-p serves the channel
 // and the main process is the client - and the dependency direction here is
-// one-way: maestro-p imports from shared (stringUtils, ptyKill), nothing imports
-// from maestro-p. The screen predicates that decide whether the TUI can accept an
-// injection are NOT here; they are maestro-p's own business and live in
-// src/maestro-p/steering-screen.ts.
+// one-way: cldex-p imports from shared (stringUtils, ptyKill), nothing imports
+// from cldex-p. The screen predicates that decide whether the TUI can accept an
+// injection are NOT here; they are cldex-p's own business and live in
+// src/cldex-p/steering-screen.ts.
 //
 // Distinct from src/shared/autorunSteering.ts, which is the Auto Run feature of
 // the same name and shares no mechanism with this one: that rides a note in front
@@ -16,7 +16,7 @@
 // ----------------
 // Claude's TUI accepts input while a turn is streaming and, when the turn still
 // has agentic iterations left, folds that input into the RUNNING loop. It is not
-// a Maestro invention: claude records the act in its own transcript as a
+// a Cldex invention: claude records the act in its own transcript as a
 // `queue-operation` row and names the outcome itself.
 //
 //   {"type":"queue-operation","operation":"enqueue","content":"<text>"}
@@ -55,68 +55,68 @@
 import type { SshRemoteConfig } from './types';
 
 /**
- * Env var naming the unix socket (Windows: named pipe) maestro-p listens on for
+ * Env var naming the unix socket (Windows: named pipe) cldex-p listens on for
  * control frames. Absent means steering is unavailable for that run, which is
  * the default: a turn nobody can steer must not open a channel.
  *
- * Stdin is deliberately NOT the channel. maestro-p reads a piped prompt with a
+ * Stdin is deliberately NOT the channel. cldex-p reads a piped prompt with a
  * synchronous read-to-EOF (`fs.readFileSync(0)` in args.ts), and that is the
- * path Maestro uses for every image turn (`--input-format stream-json`), so
+ * path Cldex uses for every image turn (`--input-format stream-json`), so
  * stdin is consumed before a control frame could ever arrive on it.
  */
-export const STEERING_SOCKET_ENV_VAR = 'MAESTRO_P_STEERING_SOCKET';
+export const STEERING_SOCKET_ENV_VAR = 'CLDEX_P_STEERING_SOCKET';
 
 // Steering a turn on an SSH remote
 // --------------------------------
-// maestro-p runs on the remote and opens its socket THERE, where no local client
+// cldex-p runs on the remote and opens its socket THERE, where no local client
 // can dial it. So the desktop names a socket on the remote (home-relative, see
 // `remoteSteeringSocketSpec`) and delivers each steer with one short ssh command
-// that runs `maestro-p --steer-relay <socket>` on the same host. The relay reads
+// that runs `cldex-p --steer-relay <socket>` on the same host. The relay reads
 // the request frame from its stdin, hands it to the socket, and prints the
 // verdict on stdout. The user's text only ever travels on stdin: it is never
 // part of a command line, on either machine.
 
 /**
- * maestro-p flag that turns one invocation into a steering client: read a
+ * cldex-p flag that turns one invocation into a steering client: read a
  * {@link SteeringRequestFrame} line on stdin, deliver it to the socket named by
  * the flag's value, print {@link STEERING_RELAY_STARTED_LINE} and then the
  * {@link SteeringResultFrame} on stdout, and exit.
  *
- * Only ever sent to a maestro-p that advertised {@link STEERING_RELAY_CAPABILITY}:
+ * Only ever sent to a cldex-p that advertised {@link STEERING_RELAY_CAPABILITY}:
  * an older one does not know the flag, forwards it to claude, and would run the
  * frame on its stdin as a PROMPT.
  */
 export const STEERING_RELAY_FLAG = '--steer-relay';
 
 /**
- * maestro-p flag that adds a capabilities line after the version. Sent as
- * `maestro-p --version --capabilities`, so a maestro-p that predates it prints
+ * cldex-p flag that adds a capabilities line after the version. Sent as
+ * `cldex-p --version --capabilities`, so a cldex-p that predates it prints
  * its version (commander handles `--version` first and exits) and nothing else,
  * which reads as "no capabilities". Never sent alone, for the reason on
  * {@link STEERING_RELAY_FLAG}.
  */
-export const MAESTRO_P_CAPABILITIES_FLAG = '--capabilities';
+export const CLDEX_P_CAPABILITIES_FLAG = '--capabilities';
 
 /** Prefix of the capabilities line, followed by space-separated capability names. */
-export const MAESTRO_P_CAPABILITIES_PREFIX = 'capabilities:';
+export const CLDEX_P_CAPABILITIES_PREFIX = 'capabilities:';
 
-/** The capability a maestro-p advertises when it serves {@link STEERING_RELAY_FLAG}. */
+/** The capability a cldex-p advertises when it serves {@link STEERING_RELAY_FLAG}. */
 export const STEERING_RELAY_CAPABILITY = 'steer-relay';
 
-/** Every capability this build of maestro-p advertises. */
-export const MAESTRO_P_CAPABILITIES: readonly string[] = [STEERING_RELAY_CAPABILITY];
+/** Every capability this build of cldex-p advertises. */
+export const CLDEX_P_CAPABILITIES: readonly string[] = [STEERING_RELAY_CAPABILITY];
 
-/** The line `maestro-p --version --capabilities` prints after the version. */
-export function formatMaestroPCapabilities(capabilities: readonly string[]): string {
-	return `${MAESTRO_P_CAPABILITIES_PREFIX} ${capabilities.join(' ')}`;
+/** The line `cldex-p --version --capabilities` prints after the version. */
+export function formatCldexPCapabilities(capabilities: readonly string[]): string {
+	return `${CLDEX_P_CAPABILITIES_PREFIX} ${capabilities.join(' ')}`;
 }
 
 /** The capability names in `--version --capabilities` output; empty when it has no such line. */
-export function parseMaestroPCapabilities(output: string): string[] {
+export function parseCldexPCapabilities(output: string): string[] {
 	for (const line of output.split(/\r?\n/)) {
 		const trimmed = line.trim();
-		if (!trimmed.startsWith(MAESTRO_P_CAPABILITIES_PREFIX)) continue;
-		return trimmed.slice(MAESTRO_P_CAPABILITIES_PREFIX.length).trim().split(/\s+/).filter(Boolean);
+		if (!trimmed.startsWith(CLDEX_P_CAPABILITIES_PREFIX)) continue;
+		return trimmed.slice(CLDEX_P_CAPABILITIES_PREFIX.length).trim().split(/\s+/).filter(Boolean);
 	}
 	return [];
 }
@@ -124,39 +124,39 @@ export function parseMaestroPCapabilities(output: string): string[] {
 /**
  * First stdout line of a relay, printed BEFORE it dials the socket. It draws the
  * same line the local client draws on `connected`: no started line means the relay
- * never ran (ssh could not connect, maestro-p is missing), so nothing was typed
+ * never ran (ssh could not connect, cldex-p is missing), so nothing was typed
  * and the steer is a clean refusal. A started line with no verdict after it means
  * the text may have been typed, so the answer is `unknown`.
  */
-export const STEERING_RELAY_STARTED_LINE = 'maestro-p steer-relay started';
+export const STEERING_RELAY_STARTED_LINE = 'cldex-p steer-relay started';
 
 /**
  * Folder, relative to the remote user's home, that holds the steering sockets of
  * turns running there. A home folder, not `/tmp`: `/tmp` is shared by every user
  * on the host, and a socket path someone else can bind first would hand them the
- * user's text. maestro-p creates it owner-only on first use.
+ * user's text. cldex-p creates it owner-only on first use.
  */
-export const REMOTE_STEERING_SOCKET_DIR = '~/.maestro/steer';
+export const REMOTE_STEERING_SOCKET_DIR = '~/.cldex/steer';
 
 /**
  * The socket a turn on an SSH remote listens on, for the digest of its process key.
  * Home-relative (`~/`) because the desktop does not know the remote's home path;
- * maestro-p expands it on the remote, as server and as relay, so both sides agree.
+ * cldex-p expands it on the remote, as server and as relay, so both sides agree.
  */
 export function remoteSteeringSocketSpec(digest: string): string {
-	return `${REMOTE_STEERING_SOCKET_DIR}/maestro-steer-${digest}.sock`;
+	return `${REMOTE_STEERING_SOCKET_DIR}/cldex-steer-${digest}.sock`;
 }
 
 /**
  * How to reach the steering channel of a turn on an SSH remote, recorded on the
- * process by the spawn that opened it. Present only when the remote's maestro-p
+ * process by the spawn that opened it. Present only when the remote's cldex-p
  * advertised the steering relay, so its absence means "no channel" exactly as a
  * missing local socket does.
  */
 export interface RemoteSteeringChannel {
 	/** The remote the turn runs on, as the spawn resolved it. */
 	remote: SshRemoteConfig;
-	/** The maestro-p command the spawn ran there. */
+	/** The cldex-p command the spawn ran there. */
 	command: string;
 	/** Home-relative socket path on the remote (`remoteSteeringSocketFor` in main). */
 	socket: string;
@@ -172,9 +172,9 @@ export interface RemoteSteeringChannel {
  * Recorded on `claudeInteractive.steeringUnavailable` by the spawn that started
  * the turn, so the Steer controls name the cause before anyone clicks.
  *
- * - `maestro-p-outdated` the SSH remote's maestro-p predates the steering relay.
+ * - `cldex-p-outdated` the SSH remote's cldex-p predates the steering relay.
  */
-export type SteeringUnavailableReason = 'maestro-p-outdated';
+export type SteeringUnavailableReason = 'cldex-p-outdated';
 
 /**
  * What became of one steering attempt.
@@ -195,10 +195,10 @@ export type SteeringUnavailableReason = 'maestro-p-outdated';
  * - `absorbed`  claude folded it into the turn in flight (`absorbed_mid_turn`).
  *               The only verdict that means the running turn changed course.
  * - `queued`    claude parked it and was observed draining it. It ran as a
- *               FOLLOW-UP turn, and maestro-p captured that turn too - see below.
+ *               FOLLOW-UP turn, and cldex-p captured that turn too - see below.
  * - `dropped`   delivered, never resolved, and the run ended anyway. The text is
  *               gone and the caller has to re-send it.
- * - `refused`   maestro-p declined to type it, or typed it and would not submit.
+ * - `refused`   cldex-p declined to type it, or typed it and would not submit.
  *               NOT delivered, and the caller still owns the message - keep it
  *               queued rather than reporting it sent.
  * - `unknown`   an internal failure. Nobody knows where the text went; never
@@ -206,7 +206,7 @@ export type SteeringUnavailableReason = 'maestro-p-outdated';
  *
  * What `queued` costs, measured
  * ----------------------------
- * maestro-p is nominally one process per TURN - it finalizes a short grace after
+ * cldex-p is nominally one process per TURN - it finalizes a short grace after
  * `end_turn` and quits. A parked steer looks like it should therefore be
  * destroyed by the quit, and it is not, because claude writes the dequeued
  * message as an ordinary `user` entry and THAT invalidates the end_turn grace (the
@@ -276,7 +276,7 @@ export interface SteeringResultFrame {
 }
 
 /**
- * How long the main process waits for maestro-p's socket reply before giving up.
+ * How long the main process waits for cldex-p's socket reply before giving up.
  *
  * Bounded by what the SERVER does, not by how long claude takes to think: the
  * reply comes back as soon as the text is typed and submitted (or refused), and
@@ -294,7 +294,7 @@ export const STEERING_REPLY_TIMEOUT_MS = 20_000;
 export const STEERING_RELAY_SOCKET_TIMEOUT_MS = STEERING_REPLY_TIMEOUT_MS - 4_000;
 
 /**
- * Waits for a `maestro-cli queue steer` round trip. Each hop outward must outlast
+ * Waits for a `cldex-cli queue steer` round trip. Each hop outward must outlast
  * the one it waits on, or an outer timeout reports a steer as failed while the
  * inner one is still about to answer: the renderer waits on the socket
  * ({@link STEERING_REPLY_TIMEOUT_MS}), main waits on the renderer, and the CLI
@@ -305,7 +305,7 @@ export const QUEUE_STEER_ROUND_TRIP_TIMEOUT_MS = STEERING_REPLY_TIMEOUT_MS + 5_0
 
 /**
  * What became of one request to steer a QUEUED message (the Steer button on a
- * queued card, or `maestro-cli queue steer`). One shape for both callers, so the
+ * queued card, or `cldex-cli queue steer`). One shape for both callers, so the
  * CLI reports exactly what the click did.
  *
  * - `delivered`     typed and submitted; the item left the queue and returns if
@@ -418,7 +418,7 @@ export const STEERING_TURN_FINISHED_DETAIL =
  *
  * A refusal's `detail` is a lowercase clause written to follow "refused: ", and a
  * `blocking-dialog` detail is only the dialog's NAME ("a permission prompt", see
- * `describeBlockingDialog` in src/maestro-p/steering-screen.ts). Pasted straight
+ * `describeBlockingDialog` in src/cldex-p/steering-screen.ts). Pasted straight
  * into a toast it read "a permission prompt It stays queued." Every surface that
  * tells a person a steer was refused builds its sentence here; `fallback` is used
  * when the refusal carries no detail.
@@ -543,7 +543,7 @@ export const STEERING_VERDICTS: readonly SteeringVerdict[] = [
  * casting for the same reason: a frame carrying a verdict this build does not know
  * would otherwise reach the UI, which has no branch for it and would show a steer
  * as neither delivered nor refused. Unknown fields are dropped rather than passed
- * through, so a newer maestro-p cannot smuggle state into an older desktop.
+ * through, so a newer cldex-p cannot smuggle state into an older desktop.
  */
 export function parseSteeringResult(line: string): SteeringResultFrame | null {
 	const trimmed = line.trim();

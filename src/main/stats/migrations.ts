@@ -95,7 +95,7 @@ function getMigrations(): Migration[] {
 			// multi_window_usage_daily). user_version is a bare number, so an install
 			// that last ran the other branch can already sit at version 8+ without
 			// ever having run this body, and every write touching the missing schema
-			// then fails (MAESTRO-113/114). Each guard must test the schema THIS
+			// then fails (CLDEX-113/114). Each guard must test the schema THIS
 			// migration creates - the numbers differ per branch, so a guard that
 			// drifts onto its neighbour reports a table as present because an
 			// unrelated one is.
@@ -213,7 +213,7 @@ export function runMigrations(db: Database.Database): void {
  * so a database last opened by an rc build can report a version that covers a
  * main migration it never ran. Every write that touches the missing schema then
  * fails, e.g. `table query_events has no column named input_tokens` on each
- * query event (MAESTRO-113/114). Only migrations that declare `isApplied` are
+ * query event (CLDEX-113/114). Only migrations that declare `isApplied` are
  * checked, and their bodies are idempotent. user_version is left alone.
  */
 function repairSkippedMigrations(

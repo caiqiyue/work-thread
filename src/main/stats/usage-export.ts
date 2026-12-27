@@ -8,7 +8,7 @@
  * same fields: a value the JSON rows hold is a column in the CSV.
  *
  * `exportUsageData()` is the one entry point: the dashboard's Export button
- * (`stats:export`) and `maestro-cli stats-export` both call it.
+ * (`stats:export`) and `cldex-cli stats-export` both call it.
  */
 
 import fs from 'fs';
@@ -796,7 +796,7 @@ export async function writeUsageExport(
 }
 
 // ============================================================================
-// Entry point (dashboard Export button and `maestro-cli stats-export`)
+// Entry point (dashboard Export button and `cldex-cli stats-export`)
 // ============================================================================
 
 export interface UsageExportRequest {
@@ -834,7 +834,7 @@ export async function exportUsageData(request: UsageExportRequest): Promise<Usag
 	let cueEvents: CueEventRecord[] | null = null;
 	let cueStats: CueStatsAggregation | null = null;
 	if (!isUsageDashboardCueEnabled(settingsStore)) {
-		notes.push('Cue runs are not included because Maestro Cue is off.');
+		notes.push('Cue runs are not included because Cldex Cue is off.');
 	} else {
 		cueEvents = getRecentCueEvents(sinceMs);
 		try {

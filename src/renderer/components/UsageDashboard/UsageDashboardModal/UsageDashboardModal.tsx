@@ -93,7 +93,7 @@ export function UsageDashboardModal({
 	// instead of the friendly disabled note.
 	const usageStatsTabEnabled = useSettingsStore((s) => s.encoreFeatures.usageStats);
 	const cueTabEnabled = useSettingsStore(
-		(s) => s.encoreFeatures.maestroCue && s.encoreFeatures.usageStats
+		(s) => s.encoreFeatures.cldexCue && s.encoreFeatures.usageStats
 	);
 	const claudeUsageSnapshots = useClaudeUsageStore((s) => s.snapshots);
 	const codexUsageSnapshots = useCodexUsageStore((s) => s.snapshots);

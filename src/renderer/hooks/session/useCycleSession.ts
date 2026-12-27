@@ -2,7 +2,7 @@
  * cycleSession - Cmd+Shift+[/] agent / group-chat cycling.
  *
  * PERF: All store reads happen at event time via `getState()`. No React
- * subscriptions, so MaestroConsoleInner does not re-render when sessions,
+ * subscriptions, so CldexConsoleInner does not re-render when sessions,
  * groups, or UI layout change. A thin `useCycleSession` wrapper keeps a
  * stable callback identity for the keyboard handler.
  *

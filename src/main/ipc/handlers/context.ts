@@ -5,9 +5,9 @@
  * enabling session context transfer and grooming across AI agents.
  *
  * Usage:
- * - window.maestro.context.getStoredSession(agentId, projectRoot, sessionId)
- * - window.maestro.context.groomContext(projectRoot, agentType, prompt)
- * - window.maestro.context.cancelGrooming()
+ * - window.cldex.context.getStoredSession(agentId, projectRoot, sessionId)
+ * - window.cldex.context.groomContext(projectRoot, agentType, prompt)
+ * - window.cldex.context.cancelGrooming()
  */
 
 import { ipcMain, BrowserWindow } from 'electron';
@@ -24,7 +24,7 @@ import { getSettingsStore } from '../../stores';
 import type { ProcessManager } from '../../process-manager';
 import type { AgentDetector } from '../../agents';
 import type Store from 'electron-store';
-import type { AgentConfigsData, MaestroSettings } from '../../stores/types';
+import type { AgentConfigsData, CldexSettings } from '../../stores/types';
 import { captureException } from '../../utils/sentry';
 import { cheapTurnSettings } from '../../../shared/modelTiers';
 import type { ToolType } from '../../../shared/types';
@@ -53,7 +53,7 @@ export interface ContextHandlerDependencies {
 	getProcessManager: () => ProcessManager | null;
 	getAgentDetector: () => AgentDetector | null;
 	agentConfigsStore: Store<AgentConfigsData>;
-	settingsStore: Store<MaestroSettings>;
+	settingsStore: Store<CldexSettings>;
 }
 
 /**

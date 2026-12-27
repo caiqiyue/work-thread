@@ -150,7 +150,7 @@ function isModeratorInactiveAutoAddRace(error: unknown, groupChatId: string): bo
 }
 
 /**
- * Session info for matching @mentions to available Maestro sessions.
+ * Session info for matching @mentions to available Cldex sessions.
  */
 export interface GroupChatSessionInfo {
 	id: string;
@@ -165,11 +165,11 @@ export interface GroupChatSessionInfo {
 	/** Codex Cyber access program (Daybreak); unset is Off. */
 	cyberAccessProgram?: string;
 	/** Claude token-source opt-in (Claude Code participants only). See getClaudeTokenMode. */
-	enableMaestroP?: boolean;
-	/** Refines enableMaestroP: 'interactive' (always TUI) vs 'dynamic' (auto-switch). */
-	maestroPMode?: 'interactive' | 'dynamic';
-	/** Optional maestro-p script override. */
-	maestroPPath?: string;
+	enableCldexP?: boolean;
+	/** Refines enableCldexP: 'interactive' (always TUI) vs 'dynamic' (auto-switch). */
+	cldexPMode?: 'interactive' | 'dynamic';
+	/** Optional cldex-p script override. */
+	cldexPPath?: string;
 	/** SSH remote name for display in participant card */
 	sshRemoteName?: string;
 	/** Full SSH remote config for remote execution */
@@ -299,7 +299,7 @@ const participantTimeouts = new Map<string, IdleWatchdog>();
  * room was told nothing had been implemented while the process went on to commit
  * four changes and start a push.
  *
- * It is also the value forwarded to maestro-p as `--max-wait`, which is itself an
+ * It is also the value forwarded to cldex-p as `--max-wait`, which is itself an
  * idle budget - so the router's supervision and the wrapper's now agree in KIND
  * as well as in number. They did not before.
  */
@@ -390,7 +390,7 @@ export function setModeratorResponseTimeout(
 			timeoutMs: budgetMs,
 		});
 
-		// Kill before reporting. A timeout that only changes Maestro's state
+		// Kill before reporting. A timeout that only changes Cldex's state
 		// leaves the process running with write access: the room is told the turn
 		// failed while the agent it gave up on keeps editing files, committing,
 		// and pushing. Reporting a failure and leaving the cause running is worse
@@ -808,10 +808,10 @@ function resolveSessionToAutoAdd(
 }
 
 /**
- * Add a Maestro agent to a group chat as a participant, carrying its cwd,
+ * Add a Cldex agent to a group chat as a participant, carrying its cwd,
  * model, custom args, env and SSH config, and linking it by GUID. The one path
  * every add takes: a user @mention, a moderator @mention, and
- * `maestro-cli group-chat add`.
+ * `cldex-cli group-chat add`.
  */
 export async function addParticipantFromSession(
 	groupChatId: string,
@@ -857,7 +857,7 @@ export interface AddParticipantByAgentIdResult {
 
 /**
  * Add the agent with this exact GUID to a group chat, without an @mention.
- * Backs `maestro-cli group-chat add`. Posts a system line so the moderator,
+ * Backs `cldex-cli group-chat add`. Posts a system line so the moderator,
  * which reads the log, learns the agent joined.
  */
 export async function addParticipantByAgentId(
@@ -1283,7 +1283,7 @@ export async function routeUserMessage(
 						...chat.participants.map((p) => p.name),
 						...availableSessions.map((s) => s.name),
 					];
-					availableSessionsContext = `\n\n## Available Maestro Sessions (can be added via @mention):\n${availableSessions.map((s) => `- @${getMentionNameForContext(s.name, availableSessionNamesForMentions)} (${s.toolType})`).join('\n')}`;
+					availableSessionsContext = `\n\n## Available Cldex Sessions (can be added via @mention):\n${availableSessions.map((s) => `- @${getMentionNameForContext(s.name, availableSessionNamesForMentions)} (${s.toolType})`).join('\n')}`;
 				}
 			}
 
@@ -1418,13 +1418,13 @@ ${readOnly ? 'READ-ONLY MODE is active. You and all participants can only inspec
 					tokenMode: getClaudeTokenMode(chat.moderatorConfig, {
 						sshEnabled: !!chat.moderatorConfig?.sshRemoteConfig?.enabled,
 					}),
-					maestroPPath: chat.moderatorConfig?.maestroPPath,
+					cldexPPath: chat.moderatorConfig?.cldexPPath,
 					sshStore,
 					processManager,
 					readOnlyMode: true,
 					debugLabel: 'moderator',
-					// Match maestro-p's idle budget to the moderator supervising timeout
-					// so a still-working moderator isn't killed at maestro-p's 300s default.
+					// Match cldex-p's idle budget to the moderator supervising timeout
+					// so a still-working moderator isn't killed at cldex-p's 300s default.
 					maxWaitSeconds: Math.ceil(MODERATOR_RESPONSE_TIMEOUT_MS / 1000),
 				});
 
@@ -1464,7 +1464,7 @@ ${readOnly ? 'READ-ONLY MODE is active. You and all participants can only inspec
  * writers in one repo. `requireIdleParticipants` (on by default) trades a
  * delayed turn for that collision; turning it off is the deliberate override.
  *
- * An agent with no matching Maestro agent can't be probed and is never blocked -
+ * An agent with no matching Cldex agent can't be probed and is never blocked -
  * "unknown" must not read as "busy", or a participant whose agent was renamed
  * would become permanently unreachable.
  */
@@ -2028,7 +2028,7 @@ export async function routeModeratorResponse(
 				groupChatEmitters.emitMessage?.(groupChatId, {
 					timestamp: new Date().toISOString(),
 					from: 'system',
-					content: `⚠️ No Auto Run folder configured for @${participant.name}. Open the agent in Maestro, go to the Auto Run tab, and configure a folder first.`,
+					content: `⚠️ No Auto Run folder configured for @${participant.name}. Open the agent in Cldex, go to the Auto Run tab, and configure a folder first.`,
 				});
 				return false;
 			}
@@ -2270,7 +2270,7 @@ export async function routeModeratorResponse(
 					tokenMode: getClaudeTokenMode(matchingSession, {
 						sshEnabled: !!matchingSession?.sshRemoteConfig?.enabled,
 					}),
-					maestroPPath: matchingSession?.maestroPPath,
+					cldexPPath: matchingSession?.cldexPPath,
 					sshStore,
 					processManager: activeProcessManager,
 					readOnlyMode: readOnly ?? false, // Propagate read-only mode from caller
@@ -2278,8 +2278,8 @@ export async function routeModeratorResponse(
 					// A participant runs in its own agent's cwd (the home-dir fallback is not),
 					// so a TUI participant may accept claude's folder-trust prompt there (#1872).
 					acceptWorkspaceTrust: isAgentOwnWorkingDirectory(cwd, matchingSession),
-					// Match maestro-p's idle budget to the participant supervising timeout
-					// so a still-working participant isn't killed at maestro-p's 300s default.
+					// Match cldex-p's idle budget to the participant supervising timeout
+					// so a still-working participant isn't killed at cldex-p's 300s default.
 					maxWaitSeconds: Math.ceil(PARTICIPANT_RESPONSE_TIMEOUT_MS / 1000),
 				});
 
@@ -2732,13 +2732,13 @@ Review the agent responses above. Either:
 			tokenMode: getClaudeTokenMode(chat.moderatorConfig, {
 				sshEnabled: !!chat.moderatorConfig?.sshRemoteConfig?.enabled,
 			}),
-			maestroPPath: chat.moderatorConfig?.maestroPPath,
+			cldexPPath: chat.moderatorConfig?.cldexPPath,
 			sshStore,
 			processManager,
 			readOnlyMode: true,
 			debugLabel: 'synthesis moderator',
-			// Match maestro-p's idle budget to the moderator supervising timeout
-			// so a still-working synthesis turn isn't killed at maestro-p's 300s default.
+			// Match cldex-p's idle budget to the moderator supervising timeout
+			// so a still-working synthesis turn isn't killed at cldex-p's 300s default.
 			maxWaitSeconds: Math.ceil(MODERATOR_RESPONSE_TIMEOUT_MS / 1000),
 		});
 
@@ -2905,7 +2905,7 @@ export async function respawnParticipantWithRecovery(
 		tokenMode: getClaudeTokenMode(matchingSession, {
 			sshEnabled: !!matchingSession?.sshRemoteConfig?.enabled,
 		}),
-		maestroPPath: matchingSession?.maestroPPath,
+		cldexPPath: matchingSession?.cldexPPath,
 		sshStore,
 		processManager,
 		readOnlyMode: readOnly ?? false,
@@ -2913,8 +2913,8 @@ export async function respawnParticipantWithRecovery(
 		// A participant runs in its own agent's cwd (the home-dir fallback is not),
 		// so a TUI participant may accept claude's folder-trust prompt there (#1872).
 		acceptWorkspaceTrust: isAgentOwnWorkingDirectory(cwd, matchingSession),
-		// Match maestro-p's idle budget to the participant supervising timeout
-		// so a still-working recovery turn isn't killed at maestro-p's 300s default.
+		// Match cldex-p's idle budget to the participant supervising timeout
+		// so a still-working recovery turn isn't killed at cldex-p's 300s default.
 		maxWaitSeconds: Math.ceil(PARTICIPANT_RESPONSE_TIMEOUT_MS / 1000),
 	});
 

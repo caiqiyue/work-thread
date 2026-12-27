@@ -1,8 +1,8 @@
 /**
  * Built-in publisher trust anchor for BUNDLED first-party plugins.
  *
- * A plugin shipped inside the Maestro app bundle (see the bundled-plugin seeding
- * in `src/main/plugins/bundled-plugins.ts`) is signed by Maestro's publisher
+ * A plugin shipped inside the Cldex app bundle (see the bundled-plugin seeding
+ * in `src/main/plugins/bundled-plugins.ts`) is signed by Cldex's publisher
  * key. Baking the matching PUBLIC key here lets that bundled, signed plugin
  * resolve to `trusted` - and therefore run its sandboxed code (`isRunnable`) -
  * without the user manually adding a key. This is the ONLY built-in trust
@@ -18,7 +18,7 @@
  * - Base64 SPKI DER, one entry per publisher key, matching the `publicKey`
  *   field a `signature.json` carries (see `signing.ts`).
  */
-export const MAESTRO_PUBLISHER_KEYS: readonly string[] = [];
+export const CLDEX_PUBLISHER_KEYS: readonly string[] = [];
 
 /**
  * Union of the built-in publisher anchor and the user's configured trusted keys,
@@ -28,7 +28,7 @@ export const MAESTRO_PUBLISHER_KEYS: readonly string[] = [];
  */
 export function resolveTrustedKeys(userKeys: readonly string[]): string[] {
 	const merged: string[] = [];
-	for (const key of [...MAESTRO_PUBLISHER_KEYS, ...userKeys]) {
+	for (const key of [...CLDEX_PUBLISHER_KEYS, ...userKeys]) {
 		const trimmed = typeof key === 'string' ? key.trim() : '';
 		if (trimmed && !merged.includes(trimmed)) merged.push(trimmed);
 	}

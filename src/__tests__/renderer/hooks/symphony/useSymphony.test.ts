@@ -170,7 +170,7 @@ describe('useSymphony', () => {
 	describe('registry fetching', () => {
 		it('should fetch registry on mount', async () => {
 			const testRegistry = createRegistry([createRepository()]);
-			vi.mocked(window.maestro.symphony.getRegistry).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.getRegistry).mockResolvedValue({
 				registry: testRegistry,
 				fromCache: false,
 				cacheAge: 0,
@@ -182,23 +182,23 @@ describe('useSymphony', () => {
 				expect(result.current.isLoading).toBe(false);
 			});
 
-			expect(window.maestro.symphony.getRegistry).toHaveBeenCalledTimes(1);
+			expect(window.cldex.symphony.getRegistry).toHaveBeenCalledTimes(1);
 		});
 
 		it('should fetch symphony state on mount', async () => {
 			const testState = createSymphonyState();
-			vi.mocked(window.maestro.symphony.getState).mockResolvedValue({ state: testState });
+			vi.mocked(window.cldex.symphony.getState).mockResolvedValue({ state: testState });
 
 			renderHook(() => useSymphony());
 
 			await waitFor(() => {
-				expect(window.maestro.symphony.getState).toHaveBeenCalledTimes(1);
+				expect(window.cldex.symphony.getState).toHaveBeenCalledTimes(1);
 			});
 		});
 
 		it('should set registry data from API response', async () => {
 			const testRegistry = createRegistry([createRepository()]);
-			vi.mocked(window.maestro.symphony.getRegistry).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.getRegistry).mockResolvedValue({
 				registry: testRegistry,
 				fromCache: false,
 				cacheAge: 0,
@@ -215,7 +215,7 @@ describe('useSymphony', () => {
 
 		it('should set fromCache and cacheAge from response', async () => {
 			const testRegistry = createRegistry([]);
-			vi.mocked(window.maestro.symphony.getRegistry).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.getRegistry).mockResolvedValue({
 				registry: testRegistry,
 				fromCache: true,
 				cacheAge: 300000, // 5 minutes
@@ -232,7 +232,7 @@ describe('useSymphony', () => {
 		});
 
 		it('should set error on fetch failure', async () => {
-			vi.mocked(window.maestro.symphony.getRegistry).mockRejectedValue(new Error('Network error'));
+			vi.mocked(window.cldex.symphony.getRegistry).mockRejectedValue(new Error('Network error'));
 
 			const { result } = renderHook(() => useSymphony());
 
@@ -245,7 +245,7 @@ describe('useSymphony', () => {
 		});
 
 		it('should set isLoading false after fetch', async () => {
-			vi.mocked(window.maestro.symphony.getRegistry).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.getRegistry).mockResolvedValue({
 				registry: createRegistry([]),
 				fromCache: false,
 				cacheAge: 0,
@@ -304,7 +304,7 @@ describe('useSymphony', () => {
 				}),
 			];
 
-			vi.mocked(window.maestro.symphony.getRegistry).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.getRegistry).mockResolvedValue({
 				registry: createRegistry(repositories),
 				fromCache: false,
 				cacheAge: 0,
@@ -415,7 +415,7 @@ describe('useSymphony', () => {
 	describe('repository selection', () => {
 		it('should set selectedRepo state', async () => {
 			const testRepo = createRepository();
-			vi.mocked(window.maestro.symphony.getRegistry).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.getRegistry).mockResolvedValue({
 				registry: createRegistry([testRepo]),
 				fromCache: false,
 				cacheAge: 0,
@@ -436,7 +436,7 @@ describe('useSymphony', () => {
 
 		it('should clear repoIssues when selecting', async () => {
 			const testRepo = createRepository();
-			vi.mocked(window.maestro.symphony.getIssues).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.getIssues).mockResolvedValue({
 				issues: [createIssue()],
 				fromCache: false,
 				cacheAge: 0,
@@ -471,7 +471,7 @@ describe('useSymphony', () => {
 			const testRepo = createRepository({ slug: 'test/repo' });
 			const testIssues = [createIssue({ number: 1 }), createIssue({ number: 2 })];
 
-			vi.mocked(window.maestro.symphony.getIssues).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.getIssues).mockResolvedValue({
 				issues: testIssues,
 				fromCache: false,
 				cacheAge: 0,
@@ -487,7 +487,7 @@ describe('useSymphony', () => {
 				await result.current.selectRepository(testRepo);
 			});
 
-			expect(window.maestro.symphony.getIssues).toHaveBeenCalledWith('test/repo');
+			expect(window.cldex.symphony.getIssues).toHaveBeenCalledWith('test/repo');
 		});
 
 		it('should set isLoadingIssues during fetch', async () => {
@@ -495,7 +495,7 @@ describe('useSymphony', () => {
 
 			// Make getIssues return a promise that we control
 			let resolveIssues: (value: unknown) => void;
-			vi.mocked(window.maestro.symphony.getIssues).mockReturnValue(
+			vi.mocked(window.cldex.symphony.getIssues).mockReturnValue(
 				new Promise((resolve) => {
 					resolveIssues = resolve;
 				})
@@ -524,7 +524,7 @@ describe('useSymphony', () => {
 			const testRepo = createRepository();
 			const testIssues = [createIssue({ number: 42, title: 'Test Issue 42' })];
 
-			vi.mocked(window.maestro.symphony.getIssues).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.getIssues).mockResolvedValue({
 				issues: testIssues,
 				fromCache: false,
 				cacheAge: 0,
@@ -546,7 +546,7 @@ describe('useSymphony', () => {
 		it('should handle null selection (deselect)', async () => {
 			const testRepo = createRepository();
 
-			vi.mocked(window.maestro.symphony.getIssues).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.getIssues).mockResolvedValue({
 				issues: [createIssue()],
 				fromCache: false,
 				cacheAge: 0,
@@ -592,12 +592,12 @@ describe('useSymphony', () => {
 				await Promise.resolve();
 			});
 
-			expect(window.maestro.symphony.onUpdated).toHaveBeenCalled();
+			expect(window.cldex.symphony.onUpdated).toHaveBeenCalled();
 		});
 
 		it('should refetch state on update event (debounced)', async () => {
 			let updateCallback: (() => void) | null = null;
-			vi.mocked(window.maestro.symphony.onUpdated).mockImplementation((callback) => {
+			vi.mocked(window.cldex.symphony.onUpdated).mockImplementation((callback) => {
 				updateCallback = callback;
 				return () => {};
 			});
@@ -611,7 +611,7 @@ describe('useSymphony', () => {
 			expect(updateCallback).not.toBe(null);
 
 			// Initial call
-			const initialCalls = vi.mocked(window.maestro.symphony.getState).mock.calls.length;
+			const initialCalls = vi.mocked(window.cldex.symphony.getState).mock.calls.length;
 
 			// Trigger update
 			act(() => {
@@ -624,14 +624,14 @@ describe('useSymphony', () => {
 				await Promise.resolve();
 			});
 
-			expect(vi.mocked(window.maestro.symphony.getState).mock.calls.length).toBeGreaterThan(
+			expect(vi.mocked(window.cldex.symphony.getState).mock.calls.length).toBeGreaterThan(
 				initialCalls
 			);
 		});
 
 		it('should unsubscribe on unmount', async () => {
 			const unsubscribe = vi.fn();
-			vi.mocked(window.maestro.symphony.onUpdated).mockReturnValue(unsubscribe);
+			vi.mocked(window.cldex.symphony.onUpdated).mockReturnValue(unsubscribe);
 
 			const { unmount } = renderHook(() => useSymphony());
 
@@ -646,7 +646,7 @@ describe('useSymphony', () => {
 
 		it('should not invoke fetchSymphonyState after unmount even if debounce timer was queued', async () => {
 			let updateCallback: (() => void) | null = null;
-			vi.mocked(window.maestro.symphony.onUpdated).mockImplementation((callback) => {
+			vi.mocked(window.cldex.symphony.onUpdated).mockImplementation((callback) => {
 				updateCallback = callback;
 				return () => {};
 			});
@@ -665,7 +665,7 @@ describe('useSymphony', () => {
 				updateCallback!();
 			});
 
-			const callsBeforeUnmount = vi.mocked(window.maestro.symphony.getState).mock.calls.length;
+			const callsBeforeUnmount = vi.mocked(window.cldex.symphony.getState).mock.calls.length;
 
 			// Unmount before the debounce timer fires
 			unmount();
@@ -677,9 +677,7 @@ describe('useSymphony', () => {
 			});
 
 			// No additional getState calls after unmount
-			expect(vi.mocked(window.maestro.symphony.getState).mock.calls.length).toBe(
-				callsBeforeUnmount
-			);
+			expect(vi.mocked(window.cldex.symphony.getState).mock.calls.length).toBe(callsBeforeUnmount);
 		});
 
 		it('should clear the auto-sync interval on unmount', async () => {
@@ -699,7 +697,7 @@ describe('useSymphony', () => {
 
 		it('should debounce to prevent excessive refetches', async () => {
 			let updateCallback: (() => void) | null = null;
-			vi.mocked(window.maestro.symphony.onUpdated).mockImplementation((callback) => {
+			vi.mocked(window.cldex.symphony.onUpdated).mockImplementation((callback) => {
 				updateCallback = callback;
 				return () => {};
 			});
@@ -710,7 +708,7 @@ describe('useSymphony', () => {
 				await Promise.resolve();
 			});
 
-			const initialCalls = vi.mocked(window.maestro.symphony.getState).mock.calls.length;
+			const initialCalls = vi.mocked(window.cldex.symphony.getState).mock.calls.length;
 
 			// Trigger multiple updates rapidly
 			act(() => {
@@ -726,7 +724,7 @@ describe('useSymphony', () => {
 			});
 
 			// Should not have refetched yet (still within debounce window)
-			expect(vi.mocked(window.maestro.symphony.getState).mock.calls.length).toBe(initialCalls);
+			expect(vi.mocked(window.cldex.symphony.getState).mock.calls.length).toBe(initialCalls);
 
 			// Complete the debounce
 			await act(async () => {
@@ -735,7 +733,7 @@ describe('useSymphony', () => {
 			});
 
 			// Should have refetched exactly once
-			expect(vi.mocked(window.maestro.symphony.getState).mock.calls.length).toBe(initialCalls + 1);
+			expect(vi.mocked(window.cldex.symphony.getState).mock.calls.length).toBe(initialCalls + 1);
 		});
 	});
 
@@ -757,10 +755,10 @@ describe('useSymphony', () => {
 				await result.current.refresh();
 			});
 
-			expect(window.maestro.symphony.getRegistry).toHaveBeenCalled();
-			expect(window.maestro.symphony.checkPRStatuses).toHaveBeenCalled();
+			expect(window.cldex.symphony.getRegistry).toHaveBeenCalled();
+			expect(window.cldex.symphony.checkPRStatuses).toHaveBeenCalled();
 			// getState called twice: once in parallel with getRegistry, once after checkPRStatuses
-			expect(window.maestro.symphony.getState).toHaveBeenCalledTimes(2);
+			expect(window.cldex.symphony.getState).toHaveBeenCalledTimes(2);
 		});
 
 		it('should bypass cache with force=true', async () => {
@@ -776,8 +774,8 @@ describe('useSymphony', () => {
 				await result.current.refresh(true);
 			});
 
-			expect(window.maestro.symphony.getRegistry).toHaveBeenCalledWith(true);
-			expect(window.maestro.symphony.checkPRStatuses).toHaveBeenCalled();
+			expect(window.cldex.symphony.getRegistry).toHaveBeenCalledWith(true);
+			expect(window.cldex.symphony.checkPRStatuses).toHaveBeenCalled();
 		});
 
 		it('should manage isRefreshing state across full refresh cycle', async () => {
@@ -804,7 +802,7 @@ describe('useSymphony', () => {
 				expect(result.current.isLoading).toBe(false);
 			});
 
-			vi.mocked(window.maestro.symphony.checkPRStatuses).mockRejectedValueOnce(
+			vi.mocked(window.cldex.symphony.checkPRStatuses).mockRejectedValueOnce(
 				new Error('Network error')
 			);
 
@@ -869,7 +867,7 @@ describe('useSymphony', () => {
 				await result.current.startContribution(testRepo, testIssue, 'claude-code', 'session-1');
 			});
 
-			expect(window.maestro.symphony.cloneRepo).toHaveBeenCalledWith(
+			expect(window.cldex.symphony.cloneRepo).toHaveBeenCalledWith(
 				expect.objectContaining({
 					repoUrl: testRepo.url,
 				})
@@ -877,7 +875,7 @@ describe('useSymphony', () => {
 		});
 
 		it('should return error on clone failure', async () => {
-			vi.mocked(window.maestro.symphony.cloneRepo).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.cloneRepo).mockResolvedValue({
 				success: false,
 				error: 'Clone failed: permission denied',
 			});
@@ -903,7 +901,7 @@ describe('useSymphony', () => {
 		});
 
 		it('should call startContribution API', async () => {
-			vi.mocked(window.maestro.symphony.cloneRepo).mockResolvedValue({ success: true });
+			vi.mocked(window.cldex.symphony.cloneRepo).mockResolvedValue({ success: true });
 
 			const { result } = renderHook(() => useSymphony());
 
@@ -915,7 +913,7 @@ describe('useSymphony', () => {
 				await result.current.startContribution(testRepo, testIssue, 'claude-code', 'session-1');
 			});
 
-			expect(window.maestro.symphony.startContribution).toHaveBeenCalledWith(
+			expect(window.cldex.symphony.startContribution).toHaveBeenCalledWith(
 				expect.objectContaining({
 					sessionId: 'session-1',
 					repoSlug: 'owner/repo',
@@ -926,8 +924,8 @@ describe('useSymphony', () => {
 		});
 
 		it('should return error on start failure', async () => {
-			vi.mocked(window.maestro.symphony.cloneRepo).mockResolvedValue({ success: true });
-			vi.mocked(window.maestro.symphony.startContribution).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.cloneRepo).mockResolvedValue({ success: true });
+			vi.mocked(window.cldex.symphony.startContribution).mockResolvedValue({
 				success: false,
 				error: 'Branch creation failed',
 			});
@@ -953,8 +951,8 @@ describe('useSymphony', () => {
 		});
 
 		it('should refetch state on success', async () => {
-			vi.mocked(window.maestro.symphony.cloneRepo).mockResolvedValue({ success: true });
-			vi.mocked(window.maestro.symphony.startContribution).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.cloneRepo).mockResolvedValue({ success: true });
+			vi.mocked(window.cldex.symphony.startContribution).mockResolvedValue({
 				success: true,
 				branchName: 'symphony/issue-42-abc',
 				autoRunPath: '/path/to/docs',
@@ -966,20 +964,20 @@ describe('useSymphony', () => {
 				expect(result.current.isLoading).toBe(false);
 			});
 
-			const callsBefore = vi.mocked(window.maestro.symphony.getState).mock.calls.length;
+			const callsBefore = vi.mocked(window.cldex.symphony.getState).mock.calls.length;
 
 			await act(async () => {
 				await result.current.startContribution(testRepo, testIssue, 'claude-code', 'session-1');
 			});
 
-			expect(vi.mocked(window.maestro.symphony.getState).mock.calls.length).toBeGreaterThan(
+			expect(vi.mocked(window.cldex.symphony.getState).mock.calls.length).toBeGreaterThan(
 				callsBefore
 			);
 		});
 
 		it('should return contributionId, branchName, autoRunPath', async () => {
-			vi.mocked(window.maestro.symphony.cloneRepo).mockResolvedValue({ success: true });
-			vi.mocked(window.maestro.symphony.startContribution).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.cloneRepo).mockResolvedValue({ success: true });
+			vi.mocked(window.cldex.symphony.startContribution).mockResolvedValue({
 				success: true,
 				branchName: 'symphony/issue-42-xyz',
 				autoRunPath: '/path/to/autorun/docs',
@@ -1013,8 +1011,8 @@ describe('useSymphony', () => {
 		});
 
 		it('should return draftPrNumber and draftPrUrl when draft PR is created', async () => {
-			vi.mocked(window.maestro.symphony.cloneRepo).mockResolvedValue({ success: true });
-			vi.mocked(window.maestro.symphony.startContribution).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.cloneRepo).mockResolvedValue({ success: true });
+			vi.mocked(window.cldex.symphony.startContribution).mockResolvedValue({
 				success: true,
 				branchName: 'symphony/issue-42-xyz',
 				autoRunPath: '/path/to/autorun/docs',
@@ -1044,8 +1042,8 @@ describe('useSymphony', () => {
 		});
 
 		it('should succeed even when draft PR creation fails (non-blocking)', async () => {
-			vi.mocked(window.maestro.symphony.cloneRepo).mockResolvedValue({ success: true });
-			vi.mocked(window.maestro.symphony.startContribution).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.cloneRepo).mockResolvedValue({ success: true });
+			vi.mocked(window.cldex.symphony.startContribution).mockResolvedValue({
 				success: true,
 				branchName: 'symphony/issue-42-xyz',
 				autoRunPath: '/path/to/autorun/docs',
@@ -1090,11 +1088,11 @@ describe('useSymphony', () => {
 				await result.current.cancelContribution('contrib_123');
 			});
 
-			expect(window.maestro.symphony.cancel).toHaveBeenCalledWith('contrib_123', true);
+			expect(window.cldex.symphony.cancel).toHaveBeenCalledWith('contrib_123', true);
 		});
 
 		it('should refetch state on success', async () => {
-			vi.mocked(window.maestro.symphony.cancel).mockResolvedValue({ cancelled: true });
+			vi.mocked(window.cldex.symphony.cancel).mockResolvedValue({ cancelled: true });
 
 			const { result } = renderHook(() => useSymphony());
 
@@ -1102,19 +1100,19 @@ describe('useSymphony', () => {
 				expect(result.current.isLoading).toBe(false);
 			});
 
-			const callsBefore = vi.mocked(window.maestro.symphony.getState).mock.calls.length;
+			const callsBefore = vi.mocked(window.cldex.symphony.getState).mock.calls.length;
 
 			await act(async () => {
 				await result.current.cancelContribution('contrib_123');
 			});
 
-			expect(vi.mocked(window.maestro.symphony.getState).mock.calls.length).toBeGreaterThan(
+			expect(vi.mocked(window.cldex.symphony.getState).mock.calls.length).toBeGreaterThan(
 				callsBefore
 			);
 		});
 
 		it('should return success status', async () => {
-			vi.mocked(window.maestro.symphony.cancel).mockResolvedValue({ cancelled: true });
+			vi.mocked(window.cldex.symphony.cancel).mockResolvedValue({ cancelled: true });
 
 			const { result } = renderHook(() => useSymphony());
 
@@ -1140,7 +1138,7 @@ describe('useSymphony', () => {
 			const contribution = createActiveContribution({ id: 'contrib_active_123' });
 			const state = createSymphonyState({ active: [contribution] });
 
-			vi.mocked(window.maestro.symphony.getState).mockResolvedValue({ state });
+			vi.mocked(window.cldex.symphony.getState).mockResolvedValue({ state });
 
 			const { result } = renderHook(() => useSymphony());
 
@@ -1162,7 +1160,7 @@ describe('useSymphony', () => {
 				await result.current.finalizeContribution('contrib_active_123');
 			});
 
-			expect(window.maestro.symphony.complete).toHaveBeenCalledWith(
+			expect(window.cldex.symphony.complete).toHaveBeenCalledWith(
 				expect.objectContaining({
 					contributionId: 'contrib_active_123',
 				})
@@ -1188,7 +1186,7 @@ describe('useSymphony', () => {
 				await result.current.finalizeContribution('contrib_active_123');
 			});
 
-			expect(window.maestro.symphony.complete).toHaveBeenCalledWith(
+			expect(window.cldex.symphony.complete).toHaveBeenCalledWith(
 				expect.objectContaining({
 					contributionId: 'contrib_active_123',
 					stats: expect.objectContaining({
@@ -1200,25 +1198,25 @@ describe('useSymphony', () => {
 		});
 
 		it('should refetch state on success', async () => {
-			vi.mocked(window.maestro.symphony.complete).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.complete).mockResolvedValue({
 				prUrl: 'https://github.com/test/repo/pull/1',
 			});
 
 			const result = await setupWithActiveContribution();
 
-			const callsBefore = vi.mocked(window.maestro.symphony.getState).mock.calls.length;
+			const callsBefore = vi.mocked(window.cldex.symphony.getState).mock.calls.length;
 
 			await act(async () => {
 				await result.current.finalizeContribution('contrib_active_123');
 			});
 
-			expect(vi.mocked(window.maestro.symphony.getState).mock.calls.length).toBeGreaterThan(
+			expect(vi.mocked(window.cldex.symphony.getState).mock.calls.length).toBeGreaterThan(
 				callsBefore
 			);
 		});
 
 		it('should return prUrl on success', async () => {
-			vi.mocked(window.maestro.symphony.complete).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.complete).mockResolvedValue({
 				prUrl: 'https://github.com/test/repo/pull/42',
 			});
 
@@ -1234,7 +1232,7 @@ describe('useSymphony', () => {
 		});
 
 		it('should return error on failure', async () => {
-			vi.mocked(window.maestro.symphony.complete).mockResolvedValue({
+			vi.mocked(window.cldex.symphony.complete).mockResolvedValue({
 				error: 'Push failed',
 			});
 

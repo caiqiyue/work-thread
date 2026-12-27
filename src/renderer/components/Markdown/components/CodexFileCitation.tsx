@@ -108,10 +108,10 @@ export function CodexFileCitation({
 				// Both halves of the pair `remarkFileLinks` emits, for the two
 				// different reasons it emits them. The `href` is what makes the
 				// anchor a LINK - focusable, announced as one, and reachable by
-				// keyboard - and `data-maestro-file` is what survives the rehype
+				// keyboard - and `data-cldex-file` is what survives the rehype
 				// sanitizer, which strips the custom protocol.
-				href={`maestro-file://${path}`}
-				data-maestro-file={path}
+				href={`cldex-file://${path}`}
+				data-cldex-file={path}
 				title={title}
 				aria-label={`${provenance}: ${path}${pageNumber ? `, page ${pageNumber}` : ''}`}
 			>

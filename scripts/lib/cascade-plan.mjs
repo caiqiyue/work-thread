@@ -5,7 +5,7 @@
 
 /**
  * Lowest branch first. Changes only ever move down this list. The last branch is
- * the bleeding edge that Pedram's build comes from. To rename a branch, change it
+ * the bleeding edge that the default build comes from. To rename a branch, change it
  * here: the checkout and the agent are looked up from the branch name.
  * `takesPrs` marks the branches whose recent pull requests are reviewed and merged.
  */
@@ -15,15 +15,15 @@ export const STAGES = [
 		branch: 'rc',
 		source: 'main',
 		takesPrs: true,
-		sync: '/maestro-sync-with-main',
+		sync: '/cldex-sync-with-main',
 		build: null,
 	},
 	{
 		branch: 'acappella',
 		source: 'rc',
 		takesPrs: false,
-		sync: '/maestro-sync-with-rc',
-		build: '/maestro-build',
+		sync: '/cldex-sync-with-rc',
+		build: '/cldex-build',
 	},
 ];
 

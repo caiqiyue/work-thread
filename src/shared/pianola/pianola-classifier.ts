@@ -210,7 +210,7 @@ export function noneClassification(reason: string): PianolaClassification {
 
 /**
  * Classify the tail of a transcript. Messages must be in chronological order
- * (oldest first), matching `maestro-cli session show --json`.
+ * (oldest first), matching `cldex-cli session show --json`.
  */
 export function classifyMessages(messages: readonly PianolaMessage[]): PianolaClassification {
 	if (messages.length === 0) {

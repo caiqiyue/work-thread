@@ -64,37 +64,37 @@ describe('PlaybookDetailView', () => {
 		const playbook = makePlaybook({
 			source: 'local',
 			beta: true,
-			minMaestroVersion: '99.0.0',
+			minCldexVersion: '99.0.0',
 		});
 		const { getAllByText, getByText } = render(<PlaybookDetailView {...baseProps({ playbook })} />);
 
 		expect(getAllByText('Local')).toHaveLength(2);
 		expect(getByText('BETA')).toBeTruthy();
-		expect(getByText('Requires Maestro 99.0.0+')).toBeTruthy();
+		expect(getByText('Requires Cldex 99.0.0+')).toBeTruthy();
 		expect(
 			getByText((_content, element) =>
 				Boolean(
 					element?.tagName === 'DIV' &&
 					element.textContent ===
-						"This playbook requires Maestro 99.0.0 or newer. You're running 1.0.0."
+						"This playbook requires Cldex 99.0.0 or newer. You're running 1.0.0."
 				)
 			)
 		).toBeTruthy();
 		expect(
 			getByText('This playbook is in beta. Expect rough edges and possible breaking changes.')
 		).toBeTruthy();
-		expect(getByText('Update Maestro to install').closest('button')).toBeDisabled();
+		expect(getByText('Update Cldex to install').closest('button')).toBeDisabled();
 	});
 
 	it('opens author and update URLs', () => {
-		const playbook = makePlaybook({ minMaestroVersion: '99.0.0' });
+		const playbook = makePlaybook({ minCldexVersion: '99.0.0' });
 		const { getByText } = render(<PlaybookDetailView {...baseProps({ playbook })} />);
 
-		fireEvent.click(getByText('Maestro Team'));
+		fireEvent.click(getByText('Cldex Team'));
 		expect(openUrlMock).toHaveBeenCalledWith('https://example.com/author');
 
-		fireEvent.click(getByText('Update Maestro'));
-		expect(openUrlMock).toHaveBeenCalledWith('https://github.com/RunMaestro/Maestro/releases');
+		fireEvent.click(getByText('Update Cldex'));
+		expect(openUrlMock).toHaveBeenCalledWith('https://github.com/caiqiyue/work-thread/releases');
 	});
 
 	it('selects documents from sidebar and dropdown and can return to README', () => {

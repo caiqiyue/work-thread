@@ -1,7 +1,7 @@
 /**
  * Runtime agent registry.
  *
- * Maestro's built-in agents live in a compile-time tuple (`AGENT_IDS`) so the
+ * Cldex's built-in agents live in a compile-time tuple (`AGENT_IDS`) so the
  * type system can enforce exhaustiveness across capabilities, parsers, storage,
  * and error patterns. That static guarantee is valuable and we keep it: this
  * registry does NOT replace the tuple, it layers runtime-registered agents

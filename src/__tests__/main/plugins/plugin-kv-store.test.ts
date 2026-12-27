@@ -15,7 +15,7 @@ describe('PluginKvStore', () => {
 	let store: PluginKvStore;
 
 	beforeEach(() => {
-		base = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-kv-'));
+		base = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-kv-'));
 		store = new PluginKvStore({
 			baseDir: base,
 			limits: { maxValueBytes: 32, maxKeys: 3, maxKeyBytes: 16 },

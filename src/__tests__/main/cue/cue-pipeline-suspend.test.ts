@@ -17,7 +17,7 @@ import {
 } from '../../../main/cue/cue-pipeline-suspend';
 
 function writeConfig(projectRoot: string, contents: string): string {
-	const dir = path.join(projectRoot, '.maestro');
+	const dir = path.join(projectRoot, '.cldex');
 	fs.mkdirSync(dir, { recursive: true });
 	const filePath = path.join(dir, 'cue.yaml');
 	fs.writeFileSync(filePath, contents, 'utf-8');
@@ -25,7 +25,7 @@ function writeConfig(projectRoot: string, contents: string): string {
 }
 
 function readSubs(projectRoot: string): Record<string, unknown>[] {
-	const raw = fs.readFileSync(path.join(projectRoot, '.maestro', 'cue.yaml'), 'utf-8');
+	const raw = fs.readFileSync(path.join(projectRoot, '.cldex', 'cue.yaml'), 'utf-8');
 	const parsed = yaml.load(raw) as Record<string, unknown>;
 	return (parsed.subscriptions ?? []) as Record<string, unknown>[];
 }
@@ -115,7 +115,7 @@ describe('cue-pipeline-suspend', () => {
 			enabled: false,
 			knownAgentIds: known,
 		});
-		const raw = fs.readFileSync(path.join(root, '.maestro', 'cue.yaml'), 'utf-8');
+		const raw = fs.readFileSync(path.join(root, '.cldex', 'cue.yaml'), 'utf-8');
 		expect(raw.startsWith('# Pipeline: Alpha (color: #06b6d4)\n')).toBe(true);
 	});
 

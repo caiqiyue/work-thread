@@ -53,7 +53,7 @@ let wizardHandlersPromptsLoaded = false;
 export async function loadWizardHandlersPrompts(force = false): Promise<void> {
 	if (wizardHandlersPromptsLoaded && !force) return;
 
-	const result = await window.maestro.prompts.get('autorun-synopsis');
+	const result = await window.cldex.prompts.get('autorun-synopsis');
 	if (!result.success) {
 		throw new Error(`Failed to load autorun-synopsis prompt: ${result.error}`);
 	}
@@ -69,7 +69,7 @@ function getAutorunSynopsisPrompt(): string {
 }
 import { formatRelativeTime } from '../../../shared/formatters';
 import { gitService } from '../../services/git';
-import { PLAYBOOKS_DIR } from '../../../shared/maestro-paths';
+import { PLAYBOOKS_DIR } from '../../../shared/cldex-paths';
 import { isAdaptiveModeDefaultOn } from '../../../shared/agentConstants';
 import { normalizeAdditionalDirectories } from '../../../shared/additionalDirectories';
 import { getHomeDir } from '../../utils/homeDir';
@@ -253,7 +253,7 @@ export function useWizardHandlers(deps: UseWizardHandlersDeps): UseWizardHandler
 
 		const fetchCustomCommands = async () => {
 			try {
-				const customClaudeCommands = await (window as any).maestro.claude.getCommands(projectRoot);
+				const customClaudeCommands = await (window as any).cldex.claude.getCommands(projectRoot);
 				if (cancelled) return;
 
 				const customCommandObjects = (customClaudeCommands || []).map(
@@ -285,7 +285,7 @@ export function useWizardHandlers(deps: UseWizardHandlersDeps): UseWizardHandler
 
 		const discoverAgentCommands = async () => {
 			try {
-				const agentSlashCommands = await window.maestro.agents.discoverSlashCommands(
+				const agentSlashCommands = await window.cldex.agents.discoverSlashCommands(
 					currentSession.toolType,
 					currentSession.cwd,
 					currentSession.customPath,
@@ -751,7 +751,7 @@ export function useWizardHandlers(deps: UseWizardHandlersDeps): UseWizardHandler
 			};
 			addLogToTab(currentSession.id, userLog);
 
-			const skills = await (window as any).maestro.claude.getSkills(currentSession.projectRoot);
+			const skills = await (window as any).cldex.claude.getSkills(currentSession.projectRoot);
 
 			let skillsMessage: string;
 			if (skills.length === 0) {
@@ -1192,9 +1192,9 @@ export function useWizardHandlers(deps: UseWizardHandlersDeps): UseWizardHandler
 				customPath,
 				customArgs,
 				customEnvVars,
-				enableMaestroP,
-				maestroPMode,
-				maestroPPath,
+				enableCldexP,
+				cldexPMode,
+				cldexPPath,
 				sessionSshRemoteConfig,
 				autoRunMode,
 			} = wizardState;
@@ -1225,7 +1225,7 @@ export function useWizardHandlers(deps: UseWizardHandlersDeps): UseWizardHandler
 				throw new Error(validation.error || 'Session validation failed');
 			}
 
-			const agent = await (window as any).maestro.agents.get(selectedAgent);
+			const agent = await (window as any).cldex.agents.get(selectedAgent);
 			if (!agent) {
 				throw new Error(`Agent not found: ${selectedAgent}`);
 			}
@@ -1265,11 +1265,11 @@ export function useWizardHandlers(deps: UseWizardHandlersDeps): UseWizardHandler
 			const autoRunSelectedFile = firstDoc ? firstDoc.filename.replace(/\.md$/, '') : undefined;
 
 			// Claude Token Source: honor the wizard's explicit pick when the user
-			// touched the selector (enableMaestroP defined), otherwise fall back to
-			// the per-agent default. maestroPMode/maestroPPath only matter when the
+			// touched the selector (enableCldexP defined), otherwise fall back to
+			// the per-agent default. cldexPMode/cldexPPath only matter when the
 			// source isn't pure API, mirroring EditAgentModal's save logic.
-			const resolvedEnableMaestroP =
-				enableMaestroP ?? (isAdaptiveModeDefaultOn(selectedAgent) || undefined);
+			const resolvedEnableCldexP =
+				enableCldexP ?? (isAdaptiveModeDefaultOn(selectedAgent) || undefined);
 
 			const newSession: Session = {
 				id: newId,
@@ -1332,17 +1332,16 @@ export function useWizardHandlers(deps: UseWizardHandlersDeps): UseWizardHandler
 				customArgs,
 				customEnvVars,
 				sessionSshRemoteConfig,
-				enableMaestroP: resolvedEnableMaestroP,
-				maestroPMode: resolvedEnableMaestroP ? maestroPMode : undefined,
-				maestroPPath:
-					resolvedEnableMaestroP && maestroPPath?.trim() ? maestroPPath.trim() : undefined,
+				enableCldexP: resolvedEnableCldexP,
+				cldexPMode: resolvedEnableCldexP ? cldexPMode : undefined,
+				cldexPPath: resolvedEnableCldexP && cldexPPath?.trim() ? cldexPPath.trim() : undefined,
 				claudeInteractive:
 					selectedAgent === 'claude-code' ? { mode: 'api', modeReason: 'auto' } : undefined,
 			};
 
 			setSessions((prev) => [...prev, newSession]);
 			setActiveSessionId(newId);
-			(window as any).maestro.stats.recordSessionCreated({
+			(window as any).cldex.stats.recordSessionCreated({
 				sessionId: newId,
 				agentType: selectedAgent,
 				projectPath: directoryPath,

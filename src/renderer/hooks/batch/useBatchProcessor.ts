@@ -221,7 +221,7 @@ export function useBatchProcessor({
 	const { broadcastAutoRunState, updateBatchStateAndBroadcast, flushDebouncedUpdate } =
 		useBatchBroadcast({ dispatch });
 
-	// The inbound half of that same bridge: render runs OWNED by another Maestro
+	// The inbound half of that same bridge: render runs OWNED by another Cldex
 	// client (web-desktop watching the desktop app). No-op in the Electron build.
 	useAutoRunStateMirror();
 

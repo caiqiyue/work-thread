@@ -1,6 +1,6 @@
 // Cue list command - list all Cue subscriptions across agents
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { formatCueTurnSettings, type CueTurnSettings } from '../../shared/cue/turn-settings';
 import {
 	describeFailureStreak,
@@ -41,7 +41,7 @@ interface CueSubscription {
 
 export async function cueList(options: CueListOptions): Promise<void> {
 	try {
-		const result = await withMaestroClient(async (client) => {
+		const result = await withCldexClient(async (client) => {
 			return client.sendCommand<{
 				type: string;
 				subscriptions: CueSubscription[];

@@ -845,7 +845,7 @@ describe('useAtMentionCompletion', () => {
 		it('searches the whole tree, not just the first 50k entries', () => {
 			// Regression: a 50k flatten cap (counting folders, walked depth-first)
 			// hid files the Files panel showed. Mirror the real failure: a big
-			// `.maestro` subtree first, whose paths fuzzy-match the query, then the
+			// `.cldex` subtree first, whose paths fuzzy-match the query, then the
 			// real file far past entry 50,000.
 			const shots: FileNode[] = [];
 			for (let i = 0; i < 200; i++) {
@@ -856,7 +856,7 @@ describe('useAtMentionCompletion', () => {
 				shots.push(createFolder(`strata-usage-console-${i}`, children));
 			}
 			const tree: FileNode[] = [
-				createFolder('.maestro', [createFolder('playbooks', shots)]),
+				createFolder('.cldex', [createFolder('playbooks', shots)]),
 				createFolder('brand', [createFolder('Mark', [createFile('mark-color.png')])]),
 			];
 

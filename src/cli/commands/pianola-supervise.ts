@@ -2,7 +2,7 @@
  * Pianola supervise CLI commands.
  *
  * These register, list, and remove supervised background targets in the SHARED
- * supervisor store (the same maestro-pianola-supervisor.json the desktop reads).
+ * supervisor store (the same cldex-pianola-supervisor.json the desktop reads).
  * They do not spawn anything themselves: the desktop supervisor watches that file
  * and reconciles within ~1s, spawning/killing the actual watch/orchestrate child
  * processes with restart + health. That is the whole point of "supervised" - the

@@ -1,7 +1,7 @@
 /**
  * @file pianola-message-contract.test.ts
  * @description Compile-time drift guard: the WebSocket session-history message
- * shape (what `maestro-cli session show --json` returns) must remain assignable
+ * shape (what `cldex-cli session show --json` returns) must remain assignable
  * to PianolaMessage, so the watcher can feed it straight into the classifier.
  * If src/main/web-server/types.ts SessionHistoryMessage drifts, this stops
  * compiling under `npm run lint`.

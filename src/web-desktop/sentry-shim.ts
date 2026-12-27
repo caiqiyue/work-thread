@@ -3,8 +3,8 @@
  *
  * The Electron renderer SDK cannot run inside the web-desktop bundle because
  * it depends on Electron IPC internals. Keep the same surface, but route
- * captured failures through console + the Maestro logger bridge once preload
- * has exposed window.maestro.
+ * captured failures through console + the Cldex logger bridge once preload
+ * has exposed window.cldex.
  */
 
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
@@ -36,7 +36,7 @@ function report(level: LogLevel, message: string, extra?: unknown): void {
 		console.log(`[web-desktop] ${message}`, payload);
 	}
 	try {
-		void window.maestro?.logger?.log(level, message, 'WebDesktopSentryShim', payload);
+		void window.cldex?.logger?.log(level, message, 'WebDesktopSentryShim', payload);
 	} catch {
 		// The logger bridge is best-effort; never let reporting throw back into app code.
 	}

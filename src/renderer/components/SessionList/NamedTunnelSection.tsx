@@ -81,7 +81,7 @@ const NamedTunnelForm = memo(function NamedTunnelForm({
 				type="text"
 				value={hostname}
 				onChange={(e) => setHostname(e.target.value)}
-				placeholder="maestro.example.com"
+				placeholder="cldex.example.com"
 				aria-label="Public hostname"
 				autoFocus
 				spellCheck={false}

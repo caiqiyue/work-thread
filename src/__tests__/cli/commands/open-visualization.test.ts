@@ -1,6 +1,6 @@
 /**
  * @file open-visualization.test.ts
- * @description Tests for `maestro-cli open-visualization`: paths cross the
+ * @description Tests for `cldex-cli open-visualization`: paths cross the
  * bridge absolute, the resolved agent picks the CODEX_HOME, `--no-open` only
  * writes, and a page that was written but not opened still exits non-zero.
  */
@@ -8,22 +8,22 @@
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 import * as path from 'path';
 
-vi.mock('../../../cli/services/maestro-client', async (importOriginal) => ({
-	...(await importOriginal<typeof import('../../../cli/services/maestro-client')>()),
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../../../cli/services/cldex-client')>()),
+	withCldexClient: vi.fn(),
 }));
 vi.mock('../../../cli/utils/owning-agent', () => ({
 	resolveTargetAgent: vi.fn(),
 }));
 
 import { openVisualization } from '../../../cli/commands/open-visualization';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { resolveTargetAgent } from '../../../cli/utils/owning-agent';
 import { ExitCode } from '../../../cli/exit-codes';
 
 function mockSend(result: Record<string, unknown>) {
 	const captured: { payload?: Record<string, unknown>; responseType?: string } = {};
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>, rt: string) => {
 				captured.payload = payload;
@@ -92,7 +92,7 @@ describe('open-visualization command', () => {
 		vi.mocked(resolveTargetAgent).mockReturnValue({ error: 'Agent not found: nope' } as never);
 		mockSend({ ok: true, path: '/tmp/page.html', opened: true });
 		await expect(openVisualization('/a/chart.html', { agent: 'nope' })).rejects.toThrow('__exit__');
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 
 	it('exits non-zero when the app cannot build the page', async () => {

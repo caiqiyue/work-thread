@@ -54,9 +54,9 @@ export interface GroupChatHandlersReturn {
 			customArgs?: string;
 			customEnvVars?: Record<string, string>;
 			customModel?: string;
-			enableMaestroP?: boolean;
-			maestroPMode?: 'interactive' | 'dynamic';
-			maestroPPath?: string;
+			enableCldexP?: boolean;
+			cldexPMode?: 'interactive' | 'dynamic';
+			cldexPPath?: string;
 		}
 	) => Promise<void>;
 	handleDeleteGroupChat: (id: string) => Promise<void>;
@@ -70,9 +70,9 @@ export interface GroupChatHandlersReturn {
 			customPath?: string;
 			customArgs?: string;
 			customEnvVars?: Record<string, string>;
-			enableMaestroP?: boolean;
-			maestroPMode?: 'interactive' | 'dynamic';
-			maestroPPath?: string;
+			enableCldexP?: boolean;
+			cldexPMode?: 'interactive' | 'dynamic';
+			cldexPPath?: string;
 		}
 	) => Promise<void>;
 	deleteGroupChatWithConfirmation: (id: string) => void;
@@ -185,7 +185,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 			clearParticipantLiveOutput,
 		} = useGroupChatStore.getState();
 
-		const unsubState = window.maestro.groupChat.onStateChange((id, state) => {
+		const unsubState = window.cldex.groupChat.onStateChange((id, state) => {
 			// Track state for ALL group chats (for sidebar indicator when not active)
 			setGroupChatStates((prev) => {
 				const next = new Map(prev);
@@ -198,7 +198,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 			}
 		});
 
-		const unsubParticipants = window.maestro.groupChat.onParticipantsChanged((id, participants) => {
+		const unsubParticipants = window.cldex.groupChat.onParticipantsChanged((id, participants) => {
 			const participantNames = new Set(participants.map((participant) => participant.name));
 			const previousChat = useGroupChatStore.getState().groupChats.find((chat) => chat.id === id);
 			const removedNames =
@@ -244,13 +244,13 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 		// the rooms nobody is looking at, so it deliberately skips the active one.
 		// Echoes of what the conductor just sent are not news, hence the
 		// 'user' filter - a Cue-driven prompt can land in an inactive room.
-		const unsubUnread = window.maestro.groupChat.onMessage((id, message) => {
+		const unsubUnread = window.cldex.groupChat.onMessage((id, message) => {
 			if (message.from === 'user') return;
 			if (id === useGroupChatStore.getState().activeGroupChatId) return;
 			useGroupChatStore.getState().markGroupChatUnread(id);
 		});
 
-		const unsubParticipantState = window.maestro.groupChat.onParticipantState?.(
+		const unsubParticipantState = window.cldex.groupChat.onParticipantState?.(
 			(id, participantName, state) => {
 				// Track participant state for ALL group chats (for sidebar indicator)
 				setAllGroupChatParticipantStates((prev) => {
@@ -276,7 +276,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 			}
 		);
 
-		const unsubLiveOutput = window.maestro.groupChat.onParticipantLiveOutput?.(
+		const unsubLiveOutput = window.cldex.groupChat.onParticipantLiveOutput?.(
 			(id, participantName, chunk) => {
 				if (id === useGroupChatStore.getState().activeGroupChatId) {
 					appendParticipantLiveOutput(`${id}:${participantName}`, chunk);
@@ -284,7 +284,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 			}
 		);
 
-		const unsubModeratorSessionId = window.maestro.groupChat.onModeratorSessionIdChanged?.(
+		const unsubModeratorSessionId = window.cldex.groupChat.onModeratorSessionIdChanged?.(
 			(id, agentSessionId) => {
 				setGroupChats((prev) =>
 					prev.map((chat) =>
@@ -297,7 +297,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 		// Force-complete the batch run for an autorun participant.
 		// Fired by the main process on both normal completion (reportAutoRunComplete) and
 		// on the participant timeout, so the AUTO badge and progress bar always clear.
-		const unsubBatchComplete = window.maestro.groupChat.onAutoRunBatchComplete?.(
+		const unsubBatchComplete = window.cldex.groupChat.onAutoRunBatchComplete?.(
 			(groupChatId, participantName) => {
 				// Prefer group-chat-scoped autorun registry to avoid name collisions across chats.
 				// Only complete the specific participant's session, not all sessions for the chat.
@@ -345,13 +345,13 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 
 		const { setGroupChatMessages, setModeratorUsage } = useGroupChatStore.getState();
 
-		const unsubMessage = window.maestro.groupChat.onMessage((id, message) => {
+		const unsubMessage = window.cldex.groupChat.onMessage((id, message) => {
 			if (id === activeGroupChatId) {
 				setGroupChatMessages((prev) => [...prev, message]);
 			}
 		});
 
-		const unsubModeratorUsage = window.maestro.groupChat.onModeratorUsage?.((id, usage) => {
+		const unsubModeratorUsage = window.cldex.groupChat.onModeratorUsage?.((id, usage) => {
 			if (id === activeGroupChatId) {
 				// When contextUsage is -1, tokens were accumulated from multi-tool turns.
 				// Preserve previous context/token values; only update cost.
@@ -385,7 +385,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 	// to render what main broadcasts and to send changes back over IPC.
 
 	useEffect(() => {
-		const unsub = window.maestro.groupChat.onQueueState?.((id, state) => {
+		const unsub = window.cldex.groupChat.onQueueState?.((id, state) => {
 			useGroupChatStore.getState().setGroupChatQueue(id, state as GroupChatQueueState);
 		});
 		return () => unsub?.();
@@ -429,7 +429,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 		} = useGroupChatStore.getState();
 		const { setActiveFocus, closeLeftSidebarForNavigation } = useUIStore.getState();
 
-		const chat = await window.maestro.groupChat.load(id);
+		const chat = await window.cldex.groupChat.load(id);
 		if (chat) {
 			// Opening the room is reading it. Cleared before the transcript loads
 			// so a slow load can't leave the dot up on a room already on screen.
@@ -441,7 +441,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 			// Deferred until the room actually loads, so a chat that could not be
 			// opened does not dismiss the drawer for nothing.
 			closeLeftSidebarForNavigation();
-			const messages = await window.maestro.groupChat.getMessages(id);
+			const messages = await window.cldex.groupChat.getMessages(id);
 			setGroupChatMessages(messages);
 
 			// Restore the state for this specific chat from the per-chat state map.
@@ -463,7 +463,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 			// so the authoritative list is the one main hands back.
 			// Optional-chained: a web client can be running an older preload that has
 			// no queue verbs yet, and a missing queue must not stop the room opening.
-			void window.maestro.groupChat
+			void window.cldex.groupChat
 				.getQueue?.(id)
 				?.then((queueState) =>
 					useGroupChatStore.getState().setGroupChatQueue(id, queueState as GroupChatQueueState)
@@ -474,7 +474,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 			setParticipantStates(liveStore.allGroupChatParticipantStates.get(id) ?? new Map());
 
 			// Load saved right tab preference for this group chat
-			const savedTab = await window.maestro.settings.get(`groupChatRightTab:${id}`);
+			const savedTab = await window.cldex.settings.get(`groupChatRightTab:${id}`);
 			if (savedTab === 'participants' || savedTab === 'history') {
 				setGroupChatRightTab(savedTab);
 			} else {
@@ -482,9 +482,9 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 			}
 
 			// Start moderator if not running
-			// Fixes MAESTRO-B2: handle case where group chat was deleted between operations
+			// Fixes CLDEX-B2: handle case where group chat was deleted between operations
 			try {
-				const moderatorSessionId = await window.maestro.groupChat.startModerator(id);
+				const moderatorSessionId = await window.cldex.groupChat.startModerator(id);
 				if (moderatorSessionId) {
 					setGroupChats((prev) =>
 						prev.map((c) => (c.id === id ? { ...c, moderatorSessionId } : c))
@@ -570,16 +570,16 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 				customArgs?: string;
 				customEnvVars?: Record<string, string>;
 				customModel?: string;
-				enableMaestroP?: boolean;
-				maestroPMode?: 'interactive' | 'dynamic';
-				maestroPPath?: string;
+				enableCldexP?: boolean;
+				cldexPMode?: 'interactive' | 'dynamic';
+				cldexPPath?: string;
 			},
 			requireIdleParticipants?: boolean
 		) => {
 			const { setGroupChats } = useGroupChatStore.getState();
 			const { closeModal } = useModalStore.getState();
 			try {
-				const chat = await window.maestro.groupChat.create(
+				const chat = await window.cldex.groupChat.create(
 					name,
 					moderatorAgentId,
 					moderatorConfig,
@@ -611,7 +611,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 				useGroupChatStore.getState();
 			const { closeModal } = useModalStore.getState();
 			const priorChats = groupChats;
-			await window.maestro.groupChat.delete(id);
+			await window.cldex.groupChat.delete(id);
 			setGroupChats((prev) => prev.filter((c) => c.id !== id));
 			setGroupChatStagedImages([], id);
 			if (activeGroupChatId === id) {
@@ -636,7 +636,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 	const handleRenameGroupChat = useCallback(async (id: string, newName: string) => {
 		const { setGroupChats } = useGroupChatStore.getState();
 		const { closeModal } = useModalStore.getState();
-		await window.maestro.groupChat.rename(id, newName);
+		await window.cldex.groupChat.rename(id, newName);
 		setGroupChats((prev) => prev.map((c) => (c.id === id ? { ...c, name: newName } : c)));
 		closeModal('renameGroupChat');
 	}, []);
@@ -650,15 +650,15 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 				customPath?: string;
 				customArgs?: string;
 				customEnvVars?: Record<string, string>;
-				enableMaestroP?: boolean;
-				maestroPMode?: 'interactive' | 'dynamic';
-				maestroPPath?: string;
+				enableCldexP?: boolean;
+				cldexPMode?: 'interactive' | 'dynamic';
+				cldexPPath?: string;
 			},
 			requireIdleParticipants?: boolean
 		) => {
 			const { setGroupChats } = useGroupChatStore.getState();
 			const { closeModal } = useModalStore.getState();
-			const updated = await window.maestro.groupChat.update(id, {
+			const updated = await window.cldex.groupChat.update(id, {
 				name,
 				moderatorAgentId,
 				moderatorConfig,
@@ -685,7 +685,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 				const { activeGroupChatId, setGroupChats } = useGroupChatStore.getState();
 				const archivedIds = new Set(archivedChats.map((c) => c.id));
 				// Delete all archived chats
-				await Promise.all(archivedChats.map((c) => window.maestro.groupChat.delete(c.id)));
+				await Promise.all(archivedChats.map((c) => window.cldex.groupChat.delete(c.id)));
 				setGroupChats((prev) => prev.filter((c) => !archivedIds.has(c.id)));
 				if (activeGroupChatId && archivedIds.has(activeGroupChatId)) {
 					handleCloseGroupChat();
@@ -708,7 +708,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 				message: `Are you sure you want to delete the group chat "${chat.name}"? This action cannot be undone.`,
 				onConfirm: async () => {
 					const { groupChats: priorChats, setGroupChats } = useGroupChatStore.getState();
-					await window.maestro.groupChat.delete(id);
+					await window.cldex.groupChat.delete(id);
 					setGroupChats((prev) => prev.filter((c) => c.id !== id));
 					if (activeGroupChatId === id) {
 						await focusNextGroupChatAfterDelete(id, priorChats);
@@ -736,7 +736,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 			// one thing a queue exists to prevent. Main is the only party that knows
 			// both the real queue and the moderator's real state.
 			try {
-				await window.maestro.groupChat.submitMessage(activeGroupChatId, {
+				await window.cldex.groupChat.submitMessage(activeGroupChatId, {
 					id: generateId(),
 					timestamp: Date.now(),
 					text: content,
@@ -807,7 +807,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 		// in flight, and the composer already shows "Sending, cannot remove" for
 		// exactly that state. The broadcast that follows a successful removal is
 		// what updates every client.
-		await window.maestro.groupChat.queueRemove(activeGroupChatId, itemId);
+		await window.cldex.groupChat.queueRemove(activeGroupChatId, itemId);
 	}, []);
 
 	const handleReorderGroupChatQueueItems = useCallback(
@@ -818,7 +818,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 			// its list can have moved since this client rendered the row.
 			const moving = groupChatQueues[activeGroupChatId]?.items[fromIndex];
 			if (!moving) return;
-			await window.maestro.groupChat.queueReorder(activeGroupChatId, moving.id, toIndex);
+			await window.cldex.groupChat.queueReorder(activeGroupChatId, moving.id, toIndex);
 		},
 		[]
 	);
@@ -827,7 +827,7 @@ export function useGroupChatHandlers(): GroupChatHandlersReturn {
 	const handleResumeGroupChatQueue = useCallback(async () => {
 		const { activeGroupChatId } = useGroupChatStore.getState();
 		if (!activeGroupChatId) return;
-		await window.maestro.groupChat.queueResume(activeGroupChatId);
+		await window.cldex.groupChat.queueResume(activeGroupChatId);
 	}, []);
 
 	// =======================================================================

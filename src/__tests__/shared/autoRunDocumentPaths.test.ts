@@ -4,7 +4,7 @@ import {
 	resolveAutoRunDocumentNames,
 } from '../../shared/autoRunDocumentPaths';
 
-const FOLDER = '/repo/.maestro/playbooks';
+const FOLDER = '/repo/.cldex/playbooks';
 
 describe('resolveAutoRunDocumentName', () => {
 	it('strips the folder and .md from an absolute path under the folder', () => {

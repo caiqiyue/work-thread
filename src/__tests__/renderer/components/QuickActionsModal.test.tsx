@@ -26,12 +26,12 @@ function getActionRows(): HTMLElement[] {
 	);
 }
 
-// Add missing window.maestro.devtools and debug mocks
+// Add missing window.cldex.devtools and debug mocks
 beforeAll(() => {
-	(window.maestro as any).devtools = {
+	(window.cldex as any).devtools = {
 		toggle: vi.fn(),
 	};
-	(window.maestro as any).debug = {
+	(window.cldex as any).debug = {
 		createPackage: vi.fn().mockResolvedValue({ success: true, path: '/tmp/test.zip' }),
 		previewPackage: vi.fn().mockResolvedValue({ categories: [] }),
 	};
@@ -388,11 +388,11 @@ describe('QuickActionsModal', () => {
 			expect(screen.getByText('Settings')).toBeInTheDocument();
 		});
 
-		it('renders About Maestro action', () => {
+		it('renders About cldex action', () => {
 			const props = createDefaultProps();
 			render(<QuickActionsModal {...props} />);
 
-			expect(screen.getByText('About Maestro')).toBeInTheDocument();
+			expect(screen.getByText('About cldex')).toBeInTheDocument();
 		});
 
 		it('renders subtext for session state', () => {
@@ -697,11 +697,11 @@ describe('QuickActionsModal', () => {
 			expect(props.setQuickActionOpen).toHaveBeenCalledWith(false);
 		});
 
-		it('handles About Maestro action', () => {
+		it('handles About cldex action', () => {
 			const props = createDefaultProps();
 			render(<QuickActionsModal {...props} />);
 
-			fireEvent.click(screen.getByText('About Maestro'));
+			fireEvent.click(screen.getByText('About cldex'));
 
 			expect(props.setAboutModalOpen).toHaveBeenCalledWith(true);
 			expect(props.setQuickActionOpen).toHaveBeenCalledWith(false);
@@ -1005,7 +1005,7 @@ describe('QuickActionsModal', () => {
 
 			await waitFor(() => {
 				expect(gitService.getRemoteBrowserUrl).toHaveBeenCalledWith('/home/user/project');
-				expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(
+				expect(window.cldex.shell.openExternal).toHaveBeenCalledWith(
 					'https://github.com/test/repo'
 				);
 				expect(props.setQuickActionOpen).toHaveBeenCalledWith(false);
@@ -1035,7 +1035,7 @@ describe('QuickActionsModal', () => {
 
 			fireEvent.click(screen.getByText('Toggle JavaScript Console'));
 
-			expect(window.maestro.devtools.toggle).toHaveBeenCalled();
+			expect(window.cldex.devtools.toggle).toHaveBeenCalled();
 			expect(props.setQuickActionOpen).toHaveBeenCalledWith(false);
 		});
 	});
@@ -1049,7 +1049,7 @@ describe('QuickActionsModal', () => {
 			fireEvent.change(input, { target: { value: 'settings' } });
 
 			expect(screen.getByText('Settings')).toBeInTheDocument();
-			expect(screen.queryByText('About Maestro')).not.toBeInTheDocument();
+			expect(screen.queryByText('About cldex')).not.toBeInTheDocument();
 		});
 
 		it('shows no actions found message when no matches', () => {
@@ -1294,10 +1294,10 @@ describe('QuickActionsModal', () => {
 
 			const input = screen.getByPlaceholderText('Type a command or jump to agent...');
 
-			// Cmd+1 should trigger first visible action (which is 'About Maestro' after alphabetical sort)
+			// Cmd+1 should trigger first visible action (which is 'About cldex' after alphabetical sort)
 			fireEvent.keyDown(input, { key: '1', metaKey: true });
 
-			// First action is 'About Maestro' due to sorting
+			// First action is 'About cldex' due to sorting
 			expect(props.setAboutModalOpen).toHaveBeenCalledWith(true);
 			expect(props.setQuickActionOpen).toHaveBeenCalledWith(false);
 		});
@@ -1802,7 +1802,7 @@ describe('QuickActionsModal', () => {
 			fireEvent.click(screen.getByText('Git: Open Repository in Browser'));
 
 			await waitFor(() => {
-				expect(window.maestro.shell.openExternal).not.toHaveBeenCalled();
+				expect(window.cldex.shell.openExternal).not.toHaveBeenCalled();
 				expect(mockNotifyToast).toHaveBeenCalledWith({
 					type: 'error',
 					title: 'No Remote URL',
@@ -2046,22 +2046,22 @@ describe('QuickActionsModal', () => {
 		});
 	});
 
-	describe('Configure Maestro Cue action', () => {
-		it('shows Configure Maestro Cue command with agent name when onConfigureCue is provided', () => {
+	describe('Configure Cldex Cue action', () => {
+		it('shows Configure Cldex Cue command with agent name when onConfigureCue is provided', () => {
 			const onConfigureCue = vi.fn();
 			const props = createDefaultProps({ onConfigureCue });
 			render(<QuickActionsModal {...props} />);
 
-			expect(screen.getByText('Configure Maestro Cue: Test Session')).toBeInTheDocument();
+			expect(screen.getByText('Configure Cldex Cue: Test Session')).toBeInTheDocument();
 			expect(screen.getByText('Open YAML editor for event-driven automation')).toBeInTheDocument();
 		});
 
-		it('handles Configure Maestro Cue action - calls onConfigureCue with active session and closes modal', () => {
+		it('handles Configure Cldex Cue action - calls onConfigureCue with active session and closes modal', () => {
 			const onConfigureCue = vi.fn();
 			const props = createDefaultProps({ onConfigureCue });
 			render(<QuickActionsModal {...props} />);
 
-			fireEvent.click(screen.getByText('Configure Maestro Cue: Test Session'));
+			fireEvent.click(screen.getByText('Configure Cldex Cue: Test Session'));
 
 			expect(onConfigureCue).toHaveBeenCalledWith(
 				expect.objectContaining({ id: 'session-1', name: 'Test Session' })
@@ -2069,14 +2069,14 @@ describe('QuickActionsModal', () => {
 			expect(props.setQuickActionOpen).toHaveBeenCalledWith(false);
 		});
 
-		it('does not show Configure Maestro Cue when onConfigureCue is not provided', () => {
+		it('does not show Configure Cldex Cue when onConfigureCue is not provided', () => {
 			const props = createDefaultProps();
 			render(<QuickActionsModal {...props} />);
 
-			expect(screen.queryByText(/Configure Maestro Cue/)).not.toBeInTheDocument();
+			expect(screen.queryByText(/Configure Cldex Cue/)).not.toBeInTheDocument();
 		});
 
-		it('Configure Maestro Cue appears when searching for "cue"', () => {
+		it('Configure Cldex Cue appears when searching for "cue"', () => {
 			const onConfigureCue = vi.fn();
 			const props = createDefaultProps({ onConfigureCue });
 			render(<QuickActionsModal {...props} />);
@@ -2084,14 +2084,14 @@ describe('QuickActionsModal', () => {
 			const input = screen.getByPlaceholderText('Type a command or jump to agent...');
 			fireEvent.change(input, { target: { value: 'cue' } });
 
-			expect(screen.getByText('Configure Maestro Cue: Test Session')).toBeInTheDocument();
+			expect(screen.getByText('Configure Cldex Cue: Test Session')).toBeInTheDocument();
 		});
 	});
 
-	describe('Maestro Cue action', () => {
-		it('displays the openCue shortcut keys on the Maestro Cue command', () => {
+	describe('Cldex Cue action', () => {
+		it('displays the openCue shortcut keys on the Cldex Cue command', () => {
 			const props = createDefaultProps({
-				onOpenMaestroCue: vi.fn(),
+				onOpenCldexCue: vi.fn(),
 				shortcuts: {
 					...mockShortcuts,
 					openCue: { id: 'openCue', keys: ['Alt', 'q'], enabled: true },
@@ -2099,7 +2099,7 @@ describe('QuickActionsModal', () => {
 			});
 			render(<QuickActionsModal {...props} />);
 
-			expect(screen.getByText('Maestro Cue')).toBeInTheDocument();
+			expect(screen.getByText('Cldex Cue')).toBeInTheDocument();
 			expect(getChord(['Alt', 'q'])).toBeInTheDocument();
 		});
 	});

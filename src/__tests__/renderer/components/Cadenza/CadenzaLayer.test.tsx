@@ -7,14 +7,14 @@ import { mockTheme } from '../../../helpers/mockTheme';
 describe('CadenzaLayer', () => {
 	beforeEach(() => {
 		useCadenzaStore.setState({ cadenzas: [], hidden: false, flashedId: null });
-		vi.mocked(window.maestro.fs.readFile).mockReset();
-		vi.mocked(window.maestro.process.releaseConcertoHtmlDocument).mockClear();
+		vi.mocked(window.cldex.fs.readFile).mockReset();
+		vi.mocked(window.cldex.process.releaseConcertoHtmlDocument).mockClear();
 	});
 
 	it('loads an image cadenza through the shared local-image IPC path', async () => {
 		const path = 'C:\\workspace\\artifacts\\preview.png';
 		const dataUrl = 'data:image/png;base64,cHJldmlldw==';
-		vi.mocked(window.maestro.fs.readFile).mockResolvedValue(dataUrl);
+		vi.mocked(window.cldex.fs.readFile).mockResolvedValue(dataUrl);
 		applyCadenzaPayload({
 			op: 'open',
 			id: 'preview',
@@ -26,7 +26,7 @@ describe('CadenzaLayer', () => {
 		render(<CadenzaLayer theme={mockTheme} />);
 
 		const image = await screen.findByRole('img', { name: 'Build preview' });
-		expect(window.maestro.fs.readFile).toHaveBeenCalledWith(path, undefined);
+		expect(window.cldex.fs.readFile).toHaveBeenCalledWith(path, undefined);
 		expect(image).toHaveAttribute('src', dataUrl);
 		expect(image).toHaveAttribute('draggable', 'false');
 	});
@@ -88,11 +88,11 @@ describe('CadenzaLayer', () => {
 		const iframe = screen.getByTestId('concerto-html-iframe');
 		expect(iframe).toHaveAttribute('sandbox', 'allow-scripts');
 		expect(iframe.getAttribute('src')).toContain(
-			'maestro-concerto://render/?surface=cadenza&id=mini-mockup'
+			'cldex-concerto://render/?surface=cadenza&id=mini-mockup'
 		);
 
 		fireEvent.click(screen.getByRole('button', { name: 'Close cadenza' }));
-		expect(window.maestro.process.releaseConcertoHtmlDocument).toHaveBeenCalledWith(
+		expect(window.cldex.process.releaseConcertoHtmlDocument).toHaveBeenCalledWith(
 			'cadenza',
 			'mini-mockup'
 		);

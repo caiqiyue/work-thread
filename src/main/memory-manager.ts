@@ -1,7 +1,7 @@
 /**
  * Memory Manager - read/write a provider's persistent memory files.
  *
- * Two providers keep a memory store Maestro can browse, and they lay it out
+ * Two providers keep a memory store Cldex can browse, and they lay it out
  * differently, so every operation here runs against a `MemoryLayout` rather
  * than a hard-coded path:
  *

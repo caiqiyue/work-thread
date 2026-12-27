@@ -1,5 +1,5 @@
 /**
- * Updates WebSocket message handlers: `maestro-cli rollback`.
+ * Updates WebSocket message handlers: `cldex-cli rollback`.
  *
  * Handles `list_rollback_targets` (the Roll Back list) and `rollback_update`
  * (its Roll Back button). Both call the same main-process functions the Check
@@ -32,7 +32,7 @@ function refuseNonCli(
 	ctx.send(client, {
 		type,
 		success: false,
-		error: 'Rolling back Maestro is not available over the web interface',
+		error: 'Rolling back Cldex is not available over the web interface',
 		requestId: message.requestId,
 	});
 	return true;

@@ -22,7 +22,7 @@ vi.mock('../../../../renderer/utils/sentry', () => ({ captureException: vi.fn() 
 
 const theme = THEMES['dracula'];
 
-const stats = () => window.maestro.stats as unknown as Record<string, ReturnType<typeof vi.fn>>;
+const stats = () => window.cldex.stats as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 beforeEach(() => {
 	stats().getShortcutUsageByDay.mockReset().mockResolvedValue([]);

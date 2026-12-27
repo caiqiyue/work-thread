@@ -1,6 +1,6 @@
 /**
  * Answers group chat requests that arrive over the WebSocket bridge
- * (maestro-cli `group-chat`, the web/mobile client).
+ * (cldex-cli `group-chat`, the web/mobile client).
  *
  * Main relays these to the renderer rather than acting on its own because the
  * renderer's group chat store is what the Left Bar draws: a chat created behind
@@ -25,7 +25,7 @@ import { getAutoRunSessionsForGroupChat } from '../utils/groupChatAutoRunRegistr
 
 export interface RemoteStartGroupChatOptions {
 	moderatorAgentId?: string;
-	/** SSH remote the moderator runs on (`maestro-cli group-chat start --moderator-ssh-remote`). */
+	/** SSH remote the moderator runs on (`cldex-cli group-chat start --moderator-ssh-remote`). */
 	moderatorSshRemoteId?: string;
 	message?: string;
 }
@@ -49,7 +49,7 @@ function isChatUnread(chatId: string): boolean {
 }
 
 export async function listRemoteGroupChats(): Promise<RemoteGroupChatState[]> {
-	const chats = await window.maestro.groupChat.list();
+	const chats = await window.cldex.groupChat.list();
 	return chats.map((chat) =>
 		toRemoteGroupChatState(chat, chatState(chat.id), [], isChatUnread(chat.id))
 	);
@@ -58,9 +58,9 @@ export async function listRemoteGroupChats(): Promise<RemoteGroupChatState[]> {
 export async function getRemoteGroupChatState(
 	chatId: string
 ): Promise<RemoteGroupChatState | null> {
-	const chat = await window.maestro.groupChat.load(chatId);
+	const chat = await window.cldex.groupChat.load(chatId);
 	if (!chat) return null;
-	const messages = await window.maestro.groupChat.getMessages(chatId);
+	const messages = await window.cldex.groupChat.getMessages(chatId);
 	return toRemoteGroupChatState(chat, chatState(chatId), messages, isChatUnread(chatId));
 }
 
@@ -101,7 +101,7 @@ export async function startRemoteGroupChat(
 	const moderatorAgentId = options.moderatorAgentId ?? participants[0].toolType;
 	let chat;
 	try {
-		chat = await window.maestro.groupChat.create(
+		chat = await window.cldex.groupChat.create(
 			topic,
 			moderatorAgentId,
 			options.moderatorSshRemoteId
@@ -119,7 +119,7 @@ export async function startRemoteGroupChat(
 	);
 	setChatState(chat.id, 'moderator-thinking');
 	try {
-		await window.maestro.groupChat.sendToModerator(chat.id, opening);
+		await window.cldex.groupChat.sendToModerator(chat.id, opening);
 	} catch (err) {
 		setChatState(chat.id, 'idle');
 		const message = err instanceof Error ? err.message : String(err);
@@ -137,11 +137,11 @@ export async function sendRemoteGroupChatMessage(
 	chatId: string,
 	message: string
 ): Promise<boolean> {
-	const chat = await window.maestro.groupChat.load(chatId);
+	const chat = await window.cldex.groupChat.load(chatId);
 	if (!chat || chatState(chatId) !== 'idle') return false;
 	setChatState(chatId, 'moderator-thinking');
 	try {
-		await window.maestro.groupChat.sendToModerator(chatId, message);
+		await window.cldex.groupChat.sendToModerator(chatId, message);
 		return true;
 	} catch {
 		setChatState(chatId, 'idle');
@@ -158,7 +158,7 @@ export async function stopGroupChatWork(chatId: string): Promise<void> {
 	for (const sessionId of getAutoRunSessionsForGroupChat(chatId)) {
 		useBatchStore.getState().dispatchBatch({ type: 'COMPLETE_BATCH', sessionId });
 	}
-	await window.maestro.groupChat.stopAll(chatId);
+	await window.cldex.groupChat.stopAll(chatId);
 }
 
 /**
@@ -166,7 +166,7 @@ export async function stopGroupChatWork(chatId: string): Promise<void> {
  * participant before it flips the flag, so an archived chat holds no live
  * process; the store update is what moves the chat out of the Left Bar's
  * active list without a restart. Shared by the Left Bar menu and
- * `maestro-cli group-chat archive`, so both leave the same state behind.
+ * `cldex-cli group-chat archive`, so both leave the same state behind.
  */
 export async function archiveGroupChat(chatId: string, archived: boolean): Promise<void> {
 	if (archived) {
@@ -174,20 +174,20 @@ export async function archiveGroupChat(chatId: string, archived: boolean): Promi
 			useBatchStore.getState().dispatchBatch({ type: 'COMPLETE_BATCH', sessionId });
 		}
 	}
-	const updated = await window.maestro.groupChat.archive(chatId, archived);
+	const updated = await window.cldex.groupChat.archive(chatId, archived);
 	useGroupChatStore
 		.getState()
 		.setGroupChats((prev) => prev.map((c) => (c.id === chatId ? updated : c)));
 }
 
 /**
- * Set a room's unread dot (`maestro-cli group-chat unread|read`). The flag is
+ * Set a room's unread dot (`cldex-cli group-chat unread|read`). The flag is
  * renderer state, so this is the only place it can be written from outside the
  * window; it lands on the same store the Left Bar menu and Cmd+Shift+U toggle.
  * Returns false for a chat id that does not exist.
  */
 export async function setRemoteGroupChatUnread(chatId: string, unread: boolean): Promise<boolean> {
-	const chat = await window.maestro.groupChat.load(chatId);
+	const chat = await window.cldex.groupChat.load(chatId);
 	if (!chat) return false;
 	const { markGroupChatUnread, clearGroupChatUnread } = useGroupChatStore.getState();
 	if (unread) markGroupChatUnread(chatId);

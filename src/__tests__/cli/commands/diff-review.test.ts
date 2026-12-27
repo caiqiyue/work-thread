@@ -1,5 +1,5 @@
 /**
- * Tests for the `maestro-cli diff-review` verbs: the CLI's own half.
+ * Tests for the `cldex-cli diff-review` verbs: the CLI's own half.
  *
  *  - A span or side that cannot be valid fails BEFORE a round trip.
  *  - `send` is background by default (a new verb, called by agents), and
@@ -10,8 +10,8 @@
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 const mockSession = {
@@ -41,7 +41,7 @@ import {
 	fileReviewRemove,
 	fileReviewSend,
 } from '../../../cli/commands/diff-review';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import type { DiffReviewCommentSummary } from '../../../shared/diffReviewCommands';
 
 const COMMENTS: DiffReviewCommentSummary[] = [
@@ -71,7 +71,7 @@ let sent: Array<Record<string, unknown>>;
 let timeouts: unknown[];
 
 function stubDesktop(reply: (msg: Record<string, unknown>) => Record<string, unknown>): void {
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi
 				.fn()
@@ -89,7 +89,7 @@ function printed(spy: MockInstance): string {
 	return spy.mock.calls.map((call) => String(call[0])).join('\n');
 }
 
-describe('maestro-cli diff-review', () => {
+describe('cldex-cli diff-review', () => {
 	let exitSpy: MockInstance;
 	let logSpy: MockInstance;
 

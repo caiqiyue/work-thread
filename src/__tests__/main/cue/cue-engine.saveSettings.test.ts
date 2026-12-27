@@ -1,6 +1,6 @@
 /**
  * Tests for CueEngine.saveSettings() - the path used by Settings → Encore
- * Features → Maestro Cue to persist global settings to every known cue.yaml
+ * Features → Cldex Cue to persist global settings to every known cue.yaml
  * on disk and refresh in-memory engine state.
  *
  * Covers:
@@ -74,17 +74,17 @@ vi.mock('../../../main/cue/config/cue-config-repository', () => ({
 	// resolveCueConfigPath is consumed by cue-session-runtime-service to gate
 	// which sessions get a cue.yaml watcher set up. Return a synthetic path so
 	// every session passes the gate during engine.start().
-	resolveCueConfigPath: (root: string) => `${root}/.maestro/cue.yaml`,
+	resolveCueConfigPath: (root: string) => `${root}/.cldex/cue.yaml`,
 	watchCueConfigFile: vi.fn(() => () => {}),
 	writeCuePromptFile: vi.fn(),
 	deleteCueConfigFile: vi.fn(),
 	pruneOrphanedPromptFiles: vi.fn(() => []),
 	removeEmptyPromptsDir: vi.fn(() => false),
-	removeEmptyMaestroDir: vi.fn(() => false),
+	removeEmptyCldexDir: vi.fn(() => false),
 }));
 
 // The roots here are fake paths, so the cross-process lock under
-// `<root>/.maestro/` cannot be created. Run the guarded section without it; the
+// `<root>/.cldex/` cannot be created. Run the guarded section without it; the
 // lock itself is covered on a real filesystem in cue-yaml-coordination.test.ts.
 vi.mock('../../../shared/crossProcessLock', async (importOriginal) => ({
 	...(await importOriginal<typeof import('../../../shared/crossProcessLock')>()),
@@ -138,7 +138,7 @@ describe('CueEngine.saveSettings', () => {
 			agent_id: 'agent-on-another-mac',
 		};
 		mockReadCueConfigFile.mockImplementation((root: string) => ({
-			filePath: `${root}/.maestro/cue.yaml`,
+			filePath: `${root}/.cldex/cue.yaml`,
 			raw: yaml.dump({
 				settings: { max_concurrent: 2 },
 				subscriptions:
@@ -172,7 +172,7 @@ describe('CueEngine.saveSettings', () => {
 		]);
 
 		mockReadCueConfigFile.mockImplementation((root: string) => ({
-			filePath: `${root}/.maestro/cue.yaml`,
+			filePath: `${root}/.cldex/cue.yaml`,
 			raw: yaml.dump({
 				settings: {
 					timeout_minutes: 30,
@@ -204,7 +204,7 @@ describe('CueEngine.saveSettings', () => {
 		]);
 
 		mockReadCueConfigFile.mockReturnValue({
-			filePath: '/shared/.maestro/cue.yaml',
+			filePath: '/shared/.cldex/cue.yaml',
 			raw: yaml.dump({ settings: {}, subscriptions: [] }),
 		});
 
@@ -238,7 +238,7 @@ describe('CueEngine.saveSettings', () => {
 			const cfg = createMockConfig();
 			const engine = startEngineWithSessions([{ id: 's1', projectRoot: '/proj', config: cfg }]);
 			mockReadCueConfigFile.mockReturnValue({
-				filePath: '/proj/.maestro/cue.yaml',
+				filePath: '/proj/.cldex/cue.yaml',
 				raw: yaml.dump({ settings: base, subscriptions: [] }),
 			});
 
@@ -247,7 +247,7 @@ describe('CueEngine.saveSettings', () => {
 			expect(engine.getSettings().max_concurrent_commands).toBe(6);
 
 			mockReadCueConfigFile.mockReturnValue({
-				filePath: '/proj/.maestro/cue.yaml',
+				filePath: '/proj/.cldex/cue.yaml',
 				raw: yaml.dump({ settings: writtenSettings(0), subscriptions: [] }),
 			});
 			engine.saveSettings({ ...base, max_concurrent_commands: 0 });
@@ -262,7 +262,7 @@ describe('CueEngine.saveSettings', () => {
 			]);
 			// /proj1 has no lane (the panel reads this one); /proj2 opted in.
 			mockReadCueConfigFile.mockImplementation((root: string) => ({
-				filePath: `${root}/.maestro/cue.yaml`,
+				filePath: `${root}/.cldex/cue.yaml`,
 				raw: yaml.dump({
 					settings: root === '/proj2' ? { ...base, max_concurrent_commands: 4 } : base,
 					subscriptions: [],
@@ -285,7 +285,7 @@ describe('CueEngine.saveSettings', () => {
 				{ id: 's1', projectRoot: '/proj', config: createMockConfig() },
 			]);
 			mockReadCueConfigFile.mockReturnValue({
-				filePath: '/proj/.maestro/cue.yaml',
+				filePath: '/proj/.cldex/cue.yaml',
 				raw: yaml.dump({ settings: base, subscriptions: [] }),
 			});
 			const runManager = (engine as unknown as { runManager: { drainAllQueues: () => void } })
@@ -315,7 +315,7 @@ describe('CueEngine.saveSettings', () => {
 			no_ancestor_fallback: true,
 		});
 		mockReadCueConfigFile.mockReturnValue({
-			filePath: '/proj/.maestro/cue.yaml',
+			filePath: '/proj/.cldex/cue.yaml',
 			raw: existingYaml,
 		});
 
@@ -363,7 +363,7 @@ describe('CueEngine.saveSettings', () => {
 			],
 		});
 		mockReadCueConfigFile.mockReturnValue({
-			filePath: '/proj/.maestro/cue.yaml',
+			filePath: '/proj/.cldex/cue.yaml',
 			raw: existingYaml,
 		});
 
@@ -397,7 +397,7 @@ describe('CueEngine.saveSettings', () => {
 			'/unset': yaml.dump({ settings: { timeout_minutes: 30 } }),
 		};
 		mockReadCueConfigFile.mockImplementation((root: string) => ({
-			filePath: `${root}/.maestro/cue.yaml`,
+			filePath: `${root}/.cldex/cue.yaml`,
 			raw: files[root],
 		}));
 
@@ -435,7 +435,7 @@ describe('CueEngine.saveSettings', () => {
 		const engine = startEngineWithSessions([{ id: 's1', projectRoot: '/proj', config: cfg }]);
 
 		mockReadCueConfigFile.mockReturnValue({
-			filePath: '/proj/.maestro/cue.yaml',
+			filePath: '/proj/.cldex/cue.yaml',
 			raw: yaml.dump({ settings: {}, subscriptions: [] }),
 		});
 
@@ -469,7 +469,7 @@ describe('CueEngine.saveSettings', () => {
 		// re-read, so the guard refuses its write with a conflict.
 		let editedReads = 0;
 		mockReadCueConfigFile.mockImplementation((root: string) => ({
-			filePath: `${root}/.maestro/cue.yaml`,
+			filePath: `${root}/.cldex/cue.yaml`,
 			raw:
 				root === '/edited' && ++editedReads > 1
 					? yaml.dump({ settings: {}, subscriptions: [{ name: 'added-elsewhere' }] })
@@ -518,7 +518,7 @@ describe('CueEngine.saveSettings', () => {
 		mockReadCueConfigFile.mockImplementation((root: string) => {
 			if (root === '/no-yaml') return null;
 			return {
-				filePath: `${root}/.maestro/cue.yaml`,
+				filePath: `${root}/.cldex/cue.yaml`,
 				raw: yaml.dump({ settings: {}, subscriptions: [] }),
 			};
 		});
@@ -545,7 +545,7 @@ describe('CueEngine.saveSettings', () => {
 		mockReadCueConfigFile.mockImplementation((root: string) => {
 			if (root === '/bad') throw new Error('EACCES: permission denied');
 			return {
-				filePath: `${root}/.maestro/cue.yaml`,
+				filePath: `${root}/.cldex/cue.yaml`,
 				raw: yaml.dump({ settings: {}, subscriptions: [] }),
 			};
 		});

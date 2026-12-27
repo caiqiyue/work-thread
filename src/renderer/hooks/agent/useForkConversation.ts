@@ -4,7 +4,7 @@ import { createTabAtPosition, getTabDisplayName, getActiveTab } from '../../util
 import { notifyToast } from '../../stores/notificationStore';
 import { useSessionStore } from '../../stores/sessionStore';
 import { captureException } from '../../utils/sentry';
-import { prepareMaestroSystemPrompt } from '../../utils/spawnHelpers';
+import { prepareCldexSystemPrompt } from '../../utils/spawnHelpers';
 
 /**
  * Fork conversation at a log id into a new AI tab.
@@ -184,7 +184,7 @@ You are continuing this conversation from the fork point above. Briefly acknowle
 		// 7. Spawn agent async (follows Send-to-Agent pattern)
 		(async () => {
 			try {
-				const agent = await window.maestro.agents.get(session.toolType);
+				const agent = await window.cldex.agents.get(session.toolType);
 				if (!agent) throw new Error(`${session.toolType} agent not found`);
 
 				const baseArgs = agent.args ?? [];
@@ -195,13 +195,13 @@ You are continuing this conversation from the fork point above. Briefly acknowle
 
 				const effectivePrompt = contextMessage;
 
-				const appendSystemPrompt = await prepareMaestroSystemPrompt({
+				const appendSystemPrompt = await prepareCldexSystemPrompt({
 					session,
 					activeTabId: newTabId,
 				});
 
 				const spawnSessionId = `${session.id}-ai-${newTabId}`;
-				await window.maestro.process.spawn({
+				await window.cldex.process.spawn({
 					sessionId: spawnSessionId,
 					toolType: session.toolType,
 					cwd: session.cwd,

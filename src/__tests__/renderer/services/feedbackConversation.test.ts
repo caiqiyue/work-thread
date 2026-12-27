@@ -24,18 +24,18 @@ describe('FeedbackConversationManager provider startup errors', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 
-		const processMock = window.maestro.process as any;
+		const processMock = window.cldex.process as any;
 		processMock.spawn.mockResolvedValue({ pid: 12345, success: true });
 		processMock.onData = vi.fn(() => vi.fn());
 		processMock.onExit = vi.fn(() => vi.fn());
 		processMock.onThinkingChunk = vi.fn(() => vi.fn());
-		window.maestro.agents.get.mockResolvedValue(mockCodexAgent());
+		window.cldex.agents.get.mockResolvedValue(mockCodexAgent());
 	});
 
 	it('reports the resolved Codex binary and provider output on non-zero exit', async () => {
-		const processMock = window.maestro.process as any;
+		const processMock = window.cldex.process as any;
 		const codexBinary = '/Users/jeff/.nvm/versions/node/v25.3.0/bin/codex-multi-auth-codex';
-		window.maestro.agents.get.mockResolvedValue(
+		window.cldex.agents.get.mockResolvedValue(
 			mockCodexAgent({
 				path: codexBinary,
 			})
@@ -67,9 +67,9 @@ describe('FeedbackConversationManager provider startup errors', () => {
 	});
 
 	it('still names the binary when the failed provider printed nothing', async () => {
-		const processMock = window.maestro.process as any;
+		const processMock = window.cldex.process as any;
 		const codexBinary = '/opt/homebrew/bin/codex';
-		window.maestro.agents.get.mockResolvedValue(
+		window.cldex.agents.get.mockResolvedValue(
 			mockCodexAgent({
 				path: codexBinary,
 			})
@@ -92,9 +92,9 @@ describe('FeedbackConversationManager provider startup errors', () => {
 	});
 
 	it('fails the turn with the resolved binary path when the provider is detected but not runnable', async () => {
-		const processMock = window.maestro.process as any;
+		const processMock = window.cldex.process as any;
 		const codexBinary = '/Users/jeff/.nvm/versions/node/v24.15.0/bin/codex';
-		window.maestro.agents.get.mockResolvedValue(
+		window.cldex.agents.get.mockResolvedValue(
 			mockCodexAgent({
 				available: false,
 				path: codexBinary,
@@ -114,7 +114,7 @@ describe('FeedbackConversationManager provider startup errors', () => {
 	});
 
 	it('uses the provider id instead of undefined when no binary fields exist', async () => {
-		window.maestro.agents.get.mockResolvedValue({
+		window.cldex.agents.get.mockResolvedValue({
 			id: 'codex',
 			available: false,
 			args: [],
@@ -125,14 +125,14 @@ describe('FeedbackConversationManager provider startup errors', () => {
 
 		const result = await manager.sendTurn('hi', []);
 		expect(result.failed).toBe(true);
-		expect(result.error).toContain('Maestro resolved its binary to "codex"');
+		expect(result.error).toContain('Cldex resolved its binary to "codex"');
 	});
 
 	it('returns an actionable error when spawning the selected binary rejects', async () => {
-		const processMock = window.maestro.process as any;
+		const processMock = window.cldex.process as any;
 		const codexBinary = 'C:\\missing\\codex.exe';
 		processMock.spawn.mockRejectedValue(new Error('spawn ENOENT C:\\missing\\codex.exe'));
-		window.maestro.agents.get.mockResolvedValue(
+		window.cldex.agents.get.mockResolvedValue(
 			mockCodexAgent({
 				path: codexBinary,
 			})
@@ -151,10 +151,10 @@ describe('FeedbackConversationManager provider startup errors', () => {
 	});
 
 	it('returns an actionable error when spawning resolves with failure', async () => {
-		const processMock = window.maestro.process as any;
+		const processMock = window.cldex.process as any;
 		const codexBinary = 'C:\\missing\\codex.exe';
 		processMock.spawn.mockResolvedValue({ success: false, pid: -1 });
-		window.maestro.agents.get.mockResolvedValue(
+		window.cldex.agents.get.mockResolvedValue(
 			mockCodexAgent({
 				path: codexBinary,
 			})
@@ -173,9 +173,9 @@ describe('FeedbackConversationManager provider startup errors', () => {
 	});
 
 	it('notifies onComplete with a not-ready response when spawning fails', async () => {
-		const processMock = window.maestro.process as any;
+		const processMock = window.cldex.process as any;
 		processMock.spawn.mockResolvedValue({ success: false, pid: -1 });
-		window.maestro.agents.get.mockResolvedValue(mockCodexAgent({ path: 'C:\\missing\\codex.exe' }));
+		window.cldex.agents.get.mockResolvedValue(mockCodexAgent({ path: 'C:\\missing\\codex.exe' }));
 
 		const manager = new FeedbackConversationManager();
 		manager.start({ agentType: 'codex', systemPrompt: 'system prompt' });
@@ -190,7 +190,7 @@ describe('FeedbackConversationManager provider startup errors', () => {
 	});
 
 	it('redacts obvious secrets from provider output before surfacing failure details', async () => {
-		const processMock = window.maestro.process as any;
+		const processMock = window.cldex.process as any;
 		const manager = new FeedbackConversationManager();
 		const sessionId = manager.start({ agentType: 'codex', systemPrompt: 'system prompt' });
 		const onError = vi.fn();
@@ -238,7 +238,7 @@ describe('FeedbackConversationManager provider startup errors', () => {
 	});
 
 	it('redacts spawn rejection details before invoking onError', async () => {
-		const processMock = window.maestro.process as any;
+		const processMock = window.cldex.process as any;
 		processMock.spawn.mockRejectedValue(
 			new Error(
 				'failed with Authorization: Bearer bearer-secret-token and github_pat_1234567890abcdefghijklmnopqrstuvwxyz'
@@ -261,7 +261,7 @@ describe('FeedbackConversationManager provider startup errors', () => {
 	});
 
 	it("passes an SSH-remote account's remote through to the process spawn", async () => {
-		const processMock = window.maestro.process as any;
+		const processMock = window.cldex.process as any;
 		const manager = new FeedbackConversationManager();
 		const sessionId = manager.start({
 			agentType: 'codex',

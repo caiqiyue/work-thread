@@ -84,7 +84,7 @@ export function useAgentCapabilities(
 			setLoading(true);
 
 			try {
-				const result = await window.maestro.agents.getCapabilities(agentId);
+				const result = await window.cldex.agents.getCapabilities(agentId);
 				// Merge with defaults to ensure all optional fields are defined
 				const fullCapabilities: AgentCapabilities = { ...DEFAULT_CAPABILITIES, ...result };
 				capabilitiesCache.set(agentId, fullCapabilities);
@@ -187,7 +187,7 @@ export function setCapabilitiesCache(agentId: string, capabilities: AgentCapabil
  */
 export async function primeCapabilitiesCache(): Promise<number> {
 	try {
-		const all = await window.maestro.agents.getAllCapabilities();
+		const all = await window.cldex.agents.getAllCapabilities();
 		let primed = 0;
 		for (const [agentId, capabilities] of Object.entries(all ?? {})) {
 			capabilitiesCache.set(agentId, { ...DEFAULT_CAPABILITIES, ...capabilities });

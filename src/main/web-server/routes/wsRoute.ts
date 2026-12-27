@@ -14,7 +14,7 @@
  * 5. Server sends 'custom_commands' with available commands
  * 6. Client can send messages which are delegated to WebSocketMessageHandler
  *
- * Steps 3-5 are skipped for maestro-cli, which asks for what it needs.
+ * Steps 3-5 are skipped for cldex-cli, which asks for what it needs.
  */
 
 import { FastifyInstance } from 'fastify';
@@ -133,7 +133,7 @@ export class WsRoute {
 			// broadcast to. The dedicated close code is what tells the shim to go to
 			// the login page instead of reconnecting forever against a wall.
 			//
-			// maestro-cli is authorized by the per-boot secret in its upgrade
+			// cldex-cli is authorized by the per-boot secret in its upgrade
 			// headers, never by arriving over loopback: the tunnel arrives that
 			// way too.
 			const auth = resolveWebRequestAuth(request);
@@ -187,7 +187,7 @@ export class WsRoute {
 				JSON.stringify({
 					type: 'connected',
 					clientId,
-					message: 'Connected to Maestro Web Interface',
+					message: 'Connected to Cldex Web Interface',
 					subscribedSessionId: sessionId,
 					bridgeEpoch: this.callbacks.getBridgeEpoch?.(),
 					bridgeSeq: this.callbacks.getBridgeSeq?.(),
@@ -201,7 +201,7 @@ export class WsRoute {
 				for (const frame of replay) socket.send(frame);
 			}
 
-			// Every maestro-cli command opens its own socket and reads only the reply
+			// Every cldex-cli command opens its own socket and reads only the reply
 			// to the request it sends. Building the full session list for each one
 			// cost about 50ms of main thread with a large fleet, for a frame the CLI
 			// drops on arrival.

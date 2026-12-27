@@ -11,20 +11,25 @@ import { splitOnMatches } from '../../../renderer/utils/highlightMatches';
 
 describe('splitOnMatches', () => {
 	it('returns the whole string as one non-match when there is no query', () => {
-		expect(splitOnMatches('pedram', '')).toEqual([{ text: 'pedram', isMatch: false, start: 0 }]);
+		expect(splitOnMatches('developer', '')).toEqual([
+			{ text: 'developer', isMatch: false, start: 0 },
+		]);
 	});
 
 	it('splits a single hit into before / match / after', () => {
-		expect(splitOnMatches('ask pedram now', 'pedram')).toEqual([
+		expect(splitOnMatches('ask developer now', 'developer')).toEqual([
 			{ text: 'ask ', isMatch: false, start: 0 },
-			{ text: 'pedram', isMatch: true, start: 4 },
-			{ text: ' now', isMatch: false, start: 10 },
+			{ text: 'developer', isMatch: true, start: 4 },
+			{ text: ' now', isMatch: false, start: 13 },
 		]);
 	});
 
 	it('matches case-insensitively but keeps the original casing', () => {
-		const segments = splitOnMatches('Pedram and PEDRAM', 'pedram');
-		expect(segments.filter((s) => s.isMatch).map((s) => s.text)).toEqual(['Pedram', 'PEDRAM']);
+		const segments = splitOnMatches('Developer and DEVELOPER', 'developer');
+		expect(segments.filter((s) => s.isMatch).map((s) => s.text)).toEqual([
+			'Developer',
+			'DEVELOPER',
+		]);
 	});
 
 	it('finds every occurrence, not just the first', () => {

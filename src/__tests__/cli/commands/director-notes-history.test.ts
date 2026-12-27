@@ -1,5 +1,5 @@
 /**
- * `maestro-cli director-notes history --search` runs the same matcher as the
+ * `cldex-cli director-notes history --search` runs the same matcher as the
  * Director's Notes search box, over the whole lookback window, before --limit.
  */
 

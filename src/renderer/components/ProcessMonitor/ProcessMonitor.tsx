@@ -97,7 +97,7 @@ export function ProcessMonitor(props: ProcessMonitorProps) {
 			cueSessionName: process.cueSessionName,
 			tabName: row.tabName,
 			childProcesses: process.childProcesses,
-			maestroEnvVars: process.maestroEnvVars,
+			cldexEnvVars: process.cldexEnvVars,
 			sshRemoteCommand: process.sshRemoteCommand,
 		});
 	}, []);

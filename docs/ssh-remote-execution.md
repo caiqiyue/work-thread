@@ -8,7 +8,7 @@ Run AI agents on remote machines via SSH instead of locally. This enables you to
 
 ## Overview
 
-SSH Remote Execution wraps agent commands in SSH, executing them on a configured remote host while streaming output back to Maestro. Your local Maestro instance remains the control center, but the AI agent runs remotely.
+SSH Remote Execution wraps agent commands in SSH, executing them on a configured remote host while streaming output back to Cldex. Your local Cldex instance remains the control center, but the AI agent runs remotely.
 
 **Use cases:**
 
@@ -28,8 +28,6 @@ SSH Remote Execution wraps agent commands in SSH, executing them on a configured
 3. Click **Add SSH Remote**
 4. Configure the connection:
 
-![SSH Remote Hosts Settings](./screenshots/ssh-agents-servers.png)
-
 | Field                        | Description                                                               |
 | ---------------------------- | ------------------------------------------------------------------------- |
 | **Name**                     | Display name for this remote (e.g., "Dev Server", "GPU Box")              |
@@ -46,11 +44,11 @@ SSH Remote Execution wraps agent commands in SSH, executing them on a configured
 
 ### Using SSH Config File
 
-Maestro can import connection settings from your `~/.ssh/config` file, making setup faster and more consistent with your existing SSH workflow.
+Cldex can import connection settings from your `~/.ssh/config` file, making setup faster and more consistent with your existing SSH workflow.
 
 #### Importing from SSH Config
 
-When adding a new remote, Maestro automatically detects hosts defined in your SSH config:
+When adding a new remote, Cldex automatically detects hosts defined in your SSH config:
 
 1. Click **Add SSH Remote**
 2. If SSH config hosts are detected, you'll see an **Import from SSH Config** dropdown
@@ -106,7 +104,7 @@ To switch back to manual configuration:
 ### SSH Options (Advanced)
 
 The **SSH Options** section in the remote's dialog holds extra `ssh -o KEY=VALUE`
-pairs. Each one is passed straight to the `ssh` command Maestro runs, on top of
+pairs. Each one is passed straight to the `ssh` command Cldex runs, on top of
 its own defaults.
 
 Reach for it when the host is not reachable by a plain `ssh user@host`:
@@ -119,12 +117,12 @@ Reach for it when the host is not reachable by a plain `ssh user@host`:
 | `IdentityAgent`  | Point at a specific `ssh-agent` socket                                  |
 
 A command-line `-o` outranks `~/.ssh/config`, so this section is also the only
-place Maestro's own defaults can be changed. If a remote works from your
-terminal but fails in Maestro, a default is usually why - `ConnectTimeout=10`
+place Cldex's own defaults can be changed. If a remote works from your
+terminal but fails in Cldex, a default is usually why - `ConnectTimeout=10`
 in particular is short for a tunnel that has to bootstrap a relay before it can
 connect.
 
-`RequestTTY` is reserved and cannot be set here. Maestro derives it per command
+`RequestTTY` is reserved and cannot be set here. Cldex derives it per command
 from whether the agent speaks stream-json, and a forced TTY injects terminal
 control sequences that corrupt that stream.
 
@@ -151,21 +149,21 @@ The same options are reachable from the CLI, which is how an agent can set up a
 remote for you:
 
 ```bash
-maestro-cli create-ssh-remote "Tunnelled box" \
+cldex-cli create-ssh-remote "Tunnelled box" \
   --host tailcat-devbox \
   --ssh-option "ProxyCommand=/opt/homebrew/bin/tailcat tcXXXX 22" \
   --ssh-option HostKeyAlias=tailcat-devbox \
   --ssh-option ConnectTimeout=45
 
 # Adjust one option later without disturbing the rest
-maestro-cli update-ssh-remote tunnelled --ssh-option ConnectTimeout=60
+cldex-cli update-ssh-remote tunnelled --ssh-option ConnectTimeout=60
 
 # Switch one off, keeping its value, then switch it back on
-maestro-cli update-ssh-remote tunnelled --disable-ssh-option ProxyCommand
-maestro-cli update-ssh-remote tunnelled --enable-ssh-option ProxyCommand
+cldex-cli update-ssh-remote tunnelled --disable-ssh-option ProxyCommand
+cldex-cli update-ssh-remote tunnelled --enable-ssh-option ProxyCommand
 
 # See the full option set ssh will actually receive
-maestro-cli list ssh-remotes --json
+cldex-cli list ssh-remotes --json
 ```
 
 #### Example: a tailcat tunnel
@@ -179,7 +177,7 @@ setup. Two of its options are there on purpose:
   refuses the connection as a changed host key. A stable alias gives the tunnel
   its own entry.
 - **`ConnectTimeout=45`**. tailcat has to bootstrap a relay before it can
-  connect, which regularly takes longer than Maestro's default 10 seconds.
+  connect, which regularly takes longer than Cldex's default 10 seconds.
 
 On the server, generate a key once, then keep `tailcat serve` running under
 launchd or systemd with `KeepAlive` (or `Restart=always`). It proxies into the
@@ -195,7 +193,7 @@ tailcat serve --key=devbox 22
 
 <Warning>
 Since tailcat v0.6 the `tcXXXX` address includes a WireGuard pre-shared key by
-default, so treat it as a secret, not a hostname. Maestro stores it in plaintext
+default, so treat it as a secret, not a hostname. Cldex stores it in plaintext
 in its settings as part of the `ProxyCommand`. Never publish it in a DNS TXT
 record (or anywhere else public) for a server that relies on the PSK.
 </Warning>
@@ -236,8 +234,6 @@ Each session can have its own SSH remote setting configured when creating the se
 1. When creating a new agent session (via New Agent dialog or the wizard), find the **SSH Remote Execution** dropdown
 2. Select an option:
 
-![SSH Agent Mapping](./screenshots/ssh-agents-mapping.png)
-
 | Option              | Behavior                                        |
 | ------------------- | ----------------------------------------------- |
 | **Local Execution** | Runs the agent on your local machine (default)  |
@@ -256,8 +252,6 @@ SSH remote execution is configured at the **session level**:
 
 When a session is running via SSH remote, you can easily identify it:
 
-![SSH Agent Status](./screenshots/ssh-agents-status.png)
-
 - **REMOTE pill** - Appears in the Left Bar next to the session, indicating it's configured for remote execution
 - **Host name badge** - Displayed in the Main Panel header showing which SSH host the agent is running on (e.g., "PEDTOME")
 - **Agent type indicator** - Shows "claude-code (SSH)" to clarify the execution mode
@@ -266,16 +260,16 @@ When a session is running via SSH remote, you can easily identify it:
 
 ### When a Remote Stops Answering
 
-If a remote host goes down, or the tunnel to it breaks, Maestro tracks the outage for that remote. It shows a **Can't reach "&lt;remote&gt;" over SSH** dialog only when the outage affects your work:
+If a remote host goes down, or the tunnel to it breaks, Cldex tracks the outage for that remote. It shows a **Can't reach "&lt;remote&gt;" over SSH** dialog only when the outage affects your work:
 
 - You open an agent that runs on that remote.
 - A turn that is running on one of its agents loses the connection.
 
 Remotes that are down while you work elsewhere stay quiet. Background work on them, such as git status, the file tree, or Cue runs, records the outage without interrupting you. The dialog shows ssh's own error and lists the agents on that remote.
 
-Maestro tests the connection twice, a few seconds apart, before it records an outage, so one dropped connection or a short network blip does not count. While the remote is down, Maestro checks it every 30 seconds. When the remote answers, the dialog closes. The recovery is written to the System Log, not raised as a toast. **Check Now** runs the check at once. **Dismiss** hides the dialog until the next outage.
+Cldex tests the connection twice, a few seconds apart, before it records an outage, so one dropped connection or a short network blip does not count. While the remote is down, Cldex checks it every 30 seconds. When the remote answers, the dialog closes. The recovery is written to the System Log, not raised as a toast. **Check Now** runs the check at once. **Dismiss** hides the dialog until the next outage.
 
-From the CLI, `maestro-cli ssh-remote-status` lists the remotes that are down. `maestro-cli ssh-remote-status --check <remote-id>` does the same as **Check Now**.
+From the CLI, `cldex-cli ssh-remote-status` lists the remotes that are down. `cldex-cli ssh-remote-status --check <remote-id>` does the same as **Check Now**.
 
 ## Full Remote Capabilities
 
@@ -296,7 +290,7 @@ Run Auto Run playbooks on remote projects:
 
 - Auto Run documents can reference files on the remote host
 - Task execution happens on the remote machine
-- Progress and results stream back to Maestro in real-time
+- Progress and results stream back to Cldex in real-time
 
 ### Remote Git Worktrees
 
@@ -316,15 +310,13 @@ The Command Terminal executes commands on the remote host:
 
 ### Claude TUI Wrapper on Remote Hosts
 
-The TUI Wrapper and Dynamic [token sources](/provider-notes#token-source) rely on the **maestro-p** helper. It ships bundled with the desktop app for local agents, but over SSH the Claude TUI runs on the remote machine, so maestro-p must be on the **remote host's** PATH. If it is missing, Maestro disables those options for that agent and falls back to `claude -p`.
+The TUI Wrapper and Dynamic [token sources](/provider-notes#token-source) rely on the **cldex-p** helper. It ships bundled with the desktop app for local agents, but over SSH the Claude TUI runs on the remote machine, so cldex-p must be on the **remote host's** PATH. If it is missing, Cldex disables those options for that agent and falls back to `claude -p`.
 
-To enable the TUI Wrapper on a remote host, install maestro-p from the [maestro-p install page](https://runmaestro.ai/maestro-p/) on that host, then click **Re-check** in the agent's Claude Token Source panel.
+To enable the TUI Wrapper on a remote host, install cldex-p from the [cldex-p install page](https://github.com/caiqiyue/work-thread/cldex-p/) on that host, then click **Re-check** in the agent's Claude Token Source panel.
 
 ### Group Chat with Remote Agents
 
 Remote agents can participate in Group Chat alongside local agents. This enables powerful cross-machine collaboration:
-
-![Group Chat with SSH Agents](./screenshots/group-chat-over-ssh.png)
 
 - Mix local and remote agents in the same conversation
 - The moderator can be local or remote
@@ -339,7 +331,7 @@ This is especially useful for:
 
 ## Windows Remote Hosts
 
-Maestro drives a remote agent by piping a POSIX shell script into `/bin/bash`
+Cldex drives a remote agent by piping a POSIX shell script into `/bin/bash`
 on the remote: a PATH bootstrap, `export VAR=...`, then `cd <dir> && exec
 <agent>`. That means **the remote's default SSH shell must be a POSIX shell**.
 It does not have to be a Linux or macOS host; a Windows machine works fine once
@@ -347,20 +339,20 @@ it answers SSH with bash instead of PowerShell or cmd.exe.
 
 Out of the box it does not. Windows OpenSSH ships with `cmd.exe` as its
 `DefaultShell`, and most setup guides switch it to Windows PowerShell. Neither
-can run the script Maestro sends, so every turn fails:
+can run the script Cldex sends, so every turn fails:
 
 | Remote default shell   | What you see                                                                                                                         |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Windows PowerShell 5.1 | `The token '&&' is not a valid statement separator in this version.` PowerShell 5.1 has no `&&` operator; it arrived in PowerShell 7 |
 | cmd.exe                | `'/bin/bash' is not recognized as an internal or external command`                                                                   |
 
-Maestro recognizes both. **Test Connection** reports `Remote SSH shell is
+Cldex recognizes both. **Test Connection** reports `Remote SSH shell is
 Windows PowerShell` (or `cmd.exe`) with the fix command attached, rather than a
 raw parser dump, and a turn that hits this fails with the same guidance instead
 of a generic crash.
 
 <Note>
-Being able to `ssh` into the host by hand does not mean Maestro can use it. An
+Being able to `ssh` into the host by hand does not mean Cldex can use it. An
 interactive login and a piped non-interactive command are two different paths;
 `DefaultShell` governs both, but only the second one needs POSIX.
 </Note>
@@ -389,7 +381,7 @@ wsl --set-default Ubuntu
 ```
 
 WSL distributions are registered per Windows account. Install the distribution
-and run `wsl --set-default` while signed in as the user Maestro connects as,
+and run `wsl --set-default` while signed in as the user Cldex connects as,
 not as a different admin account. The agent runs as that distribution's
 default Linux user. To change that user, set `default=<name>` under `[user]`
 in the distribution's `/etc/wsl.conf`, then run `wsl --terminate Ubuntu`.
@@ -397,7 +389,7 @@ in the distribution's `/etc/wsl.conf`, then run `wsl --terminate Ubuntu`.
 <Warning>
 Do not launch WSL through `ForceCommand` in `sshd_config` (for example, a
 `Match User` block that runs a `.bat` file calling `wsl.exe -d Ubuntu`). This
-gives you a per-user shell, but it replaces every command Maestro sends.
+gives you a per-user shell, but it replaces every command Cldex sends.
 Starting an agent still works because that script arrives on stdin. The file
 tree, git status, and **Test Connection** send their commands as arguments, so
 they get an empty shell and come back with nothing. `DefaultShell` is a
@@ -411,7 +403,7 @@ Restart the SSH service so new connections pick up the change:
 Restart-Service sshd
 ```
 
-Verify from your Mac or Linux box before returning to Maestro:
+Verify from your Mac or Linux box before returning to Cldex:
 
 ```bash
 ssh windows-host 'echo "SSH_OK" && uname -s'
@@ -428,7 +420,7 @@ did not take effect - check that you ran it elevated and restarted `sshd`.
 | Filesystem the agent sees                                 | The real Windows drives (`/c/Users/...`) | The distro's Linux filesystem, with Windows drives under `/mnt/c` (slow for large repos) |
 | Windows tooling (MSBuild, Visual Studio, `.exe` binaries) | Available                                | Needs interop, often awkward                                                             |
 | Node and agent CLIs                                       | Install the Windows builds               | Install the Linux builds inside the distro                                               |
-| Working directory you configure in Maestro                | `/c/Users/you/project`                   | `/home/you/project`                                                                      |
+| Working directory you configure in Cldex                  | `/c/Users/you/project`                   | `/home/you/project`                                                                      |
 
 Pick Git Bash when the project is a Windows project. Pick WSL when the project
 is a Linux project that happens to live on a Windows machine. Do not mix: the
@@ -439,7 +431,7 @@ names.
 
 The rest of the setup is the same as any other remote:
 
-- Install the agent CLI so it is on the PATH of the shell you chose. Maestro
+- Install the agent CLI so it is on the PATH of the shell you chose. Cldex
   probes the usual Node version-manager locations (nvm, fnm, volta, mise, asdf,
   n) but cannot find a binary that is only on the PowerShell PATH.
 - Use forward-slash paths for the working directory (`/c/Users/you/project`,
@@ -449,15 +441,15 @@ The rest of the setup is the same as any other remote:
 
 ## Collaborating over SSH
 
-When multiple people (or the same person from multiple machines) work on a shared project via SSH, Maestro can synchronize history entries across all participants. This gives everyone visibility into what work has been done - regardless of which machine initiated it.
+When multiple people (or the same person from multiple machines) work on a shared project via SSH, Cldex can synchronize history entries across all participants. This gives everyone visibility into what work has been done - regardless of which machine initiated it.
 
 ### How Shared History Works
 
-Each Maestro instance writes a per-hostname history file to the project's `.maestro/history/` directory on the remote host:
+Each Cldex instance writes a per-hostname history file to the project's `.cldex/history/` directory on the remote host:
 
 ```
 project/
-  .maestro/
+  .cldex/
     history/
       history-pedbook.jsonl       # entries from pedbook
       history-pedopswat.jsonl     # entries from pedopswat
@@ -465,7 +457,7 @@ project/
 ```
 
 - Each machine writes **only its own file** - no conflicts between writers
-- When loading history, Maestro merges entries from all other hosts' files
+- When loading history, Cldex merges entries from all other hosts' files
 - Entries are deduplicated by ID and sorted by timestamp
 - Remote entries appear with a **☁ Remote** pill and the originating **hostname** in the History panel
 
@@ -476,35 +468,35 @@ Shared history is enabled per-session via the **Sync history to remote** toggle,
 1. Create or edit an agent session
 2. Select an SSH remote from the dropdown
 3. The **Sync history to remote** checkbox appears below the status indicator (disabled by default)
-4. When enabled, every history entry is written to both your local Maestro store and the remote project's `.maestro/history/` directory
+4. When enabled, every history entry is written to both your local Cldex store and the remote project's `.cldex/history/` directory
 
 ### Use Case: Same User, Multiple Machines
 
-You have Maestro on your laptop (`pedbook`) and desktop (`pedopswat`). Both machines have an agent pointed at the same project on `pedopswat`:
+You have Cldex on your laptop (`pedbook`) and desktop (`pedopswat`). Both machines have an agent pointed at the same project on `pedopswat`:
 
-- **pedopswat** runs the agent locally - history writes to its local store and `.maestro/history/history-pedopswat.jsonl`
-- **pedbook** runs the agent via SSH to pedopswat - history writes to its local store and `.maestro/history/history-pedbook.jsonl` on pedopswat
+- **pedopswat** runs the agent locally - history writes to its local store and `.cldex/history/history-pedopswat.jsonl`
+- **pedbook** runs the agent via SSH to pedopswat - history writes to its local store and `.cldex/history/history-pedbook.jsonl` on pedopswat
 - Both machines see each other's entries when loading the History panel
 
 ### Use Case: Team Collaboration on a Shared Server
 
-Multiple team members (`pedbook`, `stephan`, `mattj`) each have Maestro installed locally and SSH into a shared VPS where the project lives. No Maestro is installed on the VPS - just the agent CLI:
+Multiple team members (`pedbook`, `stephan`, `mattj`) each have Cldex installed locally and SSH into a shared VPS where the project lives. No Cldex is installed on the VPS - just the agent CLI:
 
-- Each person's Maestro writes to their own `history-<hostname>.jsonl` on the VPS
+- Each person's Cldex writes to their own `history-<hostname>.jsonl` on the VPS
 - Each person sees entries from all other team members
 - Entries display the originating hostname so you can tell who did what
 
 ### Entry Limits
 
-Shared history files respect the **Maximum Log Buffer** setting (Settings → Display). Each hostname's file retains up to this many entries (default: 10,000). When reading another host's file, Maestro reads only the most recent entries up to your own buffer limit.
+Shared history files respect the **Maximum Log Buffer** setting (Settings → Display). Each hostname's file retains up to this many entries (default: 10,000). When reading another host's file, Cldex reads only the most recent entries up to your own buffer limit.
 
 ### Notes
 
 - Shared history files use JSONL format (one JSON object per line) for safe concurrent appending
 - Malformed lines are skipped gracefully - a partial write won't corrupt the file
 - If the SSH connection is unavailable when reading, local history is shown without remote entries (no error displayed)
-- The `.maestro/history/` directory is created automatically on first write
-- Consider adding `.maestro/history/` to your `.gitignore` - history is operational data, not source code
+- The `.cldex/history/` directory is created automatically on first write
+- Consider adding `.cldex/history/` to your `.gitignore` - history is operational data, not source code
 
 ## Troubleshooting
 
@@ -527,27 +519,27 @@ Shared history files respect the **Maximum Log Buffer** setting (Settings → Di
 
 ### Remote Shell Errors
 
-| Error                                                      | Solution                                                                                                                                      |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| "Remote SSH shell is Windows PowerShell" / "...is cmd.exe" | The host answers SSH with a Windows shell, which cannot run the POSIX script Maestro sends. See [Windows Remote Hosts](#windows-remote-hosts) |
-| "The token '&&' is not a valid statement separator"        | Same cause, seen raw: PowerShell 5.1 has no `&&`. Repoint `DefaultShell` at Git Bash or WSL bash                                              |
-| "'/bin/bash' is not recognized"                            | Same cause, from cmd.exe or PowerShell during a turn rather than a test                                                                       |
-| "Shell profile syntax error on remote host"                | A `.bashrc` or `.zshrc` on the remote has a syntax error. Fix it there; Maestro sources login profiles to find the agent binary               |
+| Error                                                      | Solution                                                                                                                                    |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Remote SSH shell is Windows PowerShell" / "...is cmd.exe" | The host answers SSH with a Windows shell, which cannot run the POSIX script Cldex sends. See [Windows Remote Hosts](#windows-remote-hosts) |
+| "The token '&&' is not a valid statement separator"        | Same cause, seen raw: PowerShell 5.1 has no `&&`. Repoint `DefaultShell` at Git Bash or WSL bash                                            |
+| "'/bin/bash' is not recognized"                            | Same cause, from cmd.exe or PowerShell during a turn rather than a test                                                                     |
+| "Shell profile syntax error on remote host"                | A `.bashrc` or `.zshrc` on the remote has a syntax error. Fix it there; Cldex sources login profiles to find the agent binary               |
 
 ### Agent Errors
 
-| Error                                         | Solution                                                                                                                                                                                             |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "Command not found"                           | Install the AI agent on the remote host                                                                                                                                                              |
-| "Agent binary not found"                      | Ensure the agent is in the remote's PATH                                                                                                                                                             |
-| "the configured remote could not be resolved" | The agent has SSH switched on but points at a remote that no longer exists or is disabled. Re-pick the remote in Edit Agent. Maestro stops rather than quietly running the turn on your own machine. |
+| Error                                         | Solution                                                                                                                                                                                           |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Command not found"                           | Install the AI agent on the remote host                                                                                                                                                            |
+| "Agent binary not found"                      | Ensure the agent is in the remote's PATH                                                                                                                                                           |
+| "the configured remote could not be resolved" | The agent has SSH switched on but points at a remote that no longer exists or is disabled. Re-pick the remote in Edit Agent. Cldex stops rather than quietly running the turn on your own machine. |
 
 ### Tips
 
 - **Import from SSH config** - Use the dropdown when adding remotes to import from `~/.ssh/config`; saves time and keeps configuration consistent
-- **Bastion hosts** - Use `ProxyJump` in your SSH config for multi-hop connections; Maestro inherits this automatically
+- **Bastion hosts** - Use `ProxyJump` in your SSH config for multi-hop connections; Cldex inherits this automatically
 - **Key management** - Use `ssh-agent` to avoid passphrase prompts
-- **Connection multiplexing** - Maestro respects `ControlMaster`, `ControlPath`, and `ControlPersist` from your `~/.ssh/config`. This is highly recommended if you use hardware security keys (e.g., YubiKey) to avoid repeated touches per connection. Example config:
+- **Connection multiplexing** - Cldex respects `ControlMaster`, `ControlPath`, and `ControlPersist` from your `~/.ssh/config`. This is highly recommended if you use hardware security keys (e.g., YubiKey) to avoid repeated touches per connection. Example config:
   ```
   Host dev-server
       ControlMaster auto
@@ -556,12 +548,12 @@ Shared history files respect the **Maximum Log Buffer** setting (Settings → Di
   ```
   Make sure the socket directory exists (`mkdir -p ~/.ssh/sockets`). Use `%h`, `%p`, and `%r` tokens in `ControlPath` to keep sockets unique per host/port/user.
 - **Keep-alive** - Configure `ServerAliveInterval` in SSH config for long sessions
-- **Test manually first** - Verify `ssh host 'claude --version'` works before configuring in Maestro
+- **Test manually first** - Verify `ssh host 'claude --version'` works before configuring in Cldex
 
 ## Security Considerations
 
 - SSH keys should have appropriate permissions (`chmod 600`)
-- Use dedicated keys for Maestro if desired
+- Use dedicated keys for Cldex if desired
 - Remote working directories should have appropriate access controls
 - Environment variables may contain sensitive data; they're passed via SSH command line
 

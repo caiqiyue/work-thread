@@ -80,7 +80,7 @@ vi.mock('lucide-react', () => {
 });
 
 // Global mock for shortcutFormatter to ensure platform-independent test output.
-// Without this, shortcutFormatter detects the platform via window.maestro.platform, producing
+// Without this, shortcutFormatter detects the platform via window.cldex.platform, producing
 // different output on macOS vs Linux CI. This mock always uses the non-Mac format (Ctrl+, Shift+, etc.)
 // so tests are deterministic regardless of where they run. Individual test files can override
 // this with their own vi.mock() if they need custom behavior.
@@ -209,8 +209,8 @@ if (typeof window !== 'undefined') {
 	Element.prototype.scrollIntoView = vi.fn();
 }
 
-// Mock window.maestro API (Electron IPC bridge)
-const mockMaestro = {
+// Mock window.cldex API (Electron IPC bridge)
+const mockCldex = {
 	settings: {
 		get: vi.fn().mockResolvedValue(undefined),
 		set: vi.fn().mockResolvedValue(undefined),
@@ -275,7 +275,7 @@ const mockMaestro = {
 		}),
 		stopProfilingToFile: vi.fn().mockResolvedValue({
 			success: true,
-			path: '/tmp/maestro-profile-test.zip',
+			path: '/tmp/cldex-profile-test.zip',
 			bundleSizeBytes: 2048,
 			traceSizeBytes: 4096,
 			durationMs: 1000,
@@ -289,7 +289,7 @@ const mockMaestro = {
 		composePrompt: vi.fn().mockResolvedValue({ prompt: 'composed feedback prompt' }),
 		getConversationPrompt: vi.fn().mockResolvedValue({
 			prompt: 'system prompt',
-			environment: '- Maestro version: test',
+			environment: '- Cldex version: test',
 			cwd: '/home/test',
 		}),
 		submitConversation: vi.fn().mockResolvedValue({ success: true }),
@@ -422,8 +422,8 @@ const mockMaestro = {
 		}),
 		// Bulk capabilities used to prime the renderer capability cache
 		getAllCapabilities: vi.fn().mockResolvedValue({}),
-		getMaestroPDetectedPath: vi.fn().mockResolvedValue(null),
-		getRemoteMaestroPAvailable: vi.fn().mockResolvedValue(null),
+		getCldexPDetectedPath: vi.fn().mockResolvedValue(null),
+		getRemoteCldexPAvailable: vi.fn().mockResolvedValue(null),
 		getClaudeUsageSnapshots: vi.fn().mockResolvedValue({}),
 		getClaudeUsageAccountKeys: vi.fn().mockResolvedValue([]),
 		getCodexUsageSnapshots: vi.fn().mockResolvedValue({}),
@@ -760,7 +760,7 @@ const mockMaestro = {
 	crossAgent: {
 		// Cross-agent @mention dispatch bridge. `onChunk` returns an unsubscribe fn,
 		// mirroring the preload contract so useCrossAgentDispatch's mount effect
-		// (window.maestro.crossAgent.onChunk) doesn't throw under test.
+		// (window.cldex.crossAgent.onChunk) doesn't throw under test.
 		send: vi.fn().mockResolvedValue({ requestId: 'test-cross-agent-request' }),
 		// Stop calls this for every interrupt in AI mode, so it has to exist or
 		// handleInterrupt throws before it ever signals a process.
@@ -901,11 +901,11 @@ const mockMaestro = {
 	platform: 'darwin',
 };
 
-// Only mock window.maestro if window exists (jsdom environment)
+// Only mock window.cldex if window exists (jsdom environment)
 if (typeof window !== 'undefined') {
-	Object.defineProperty(window, 'maestro', {
+	Object.defineProperty(window, 'cldex', {
 		writable: true,
-		value: mockMaestro,
+		value: mockCldex,
 	});
 }
 

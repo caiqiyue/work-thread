@@ -1,5 +1,5 @@
 // Tab helper functions for AI multi-tab support
-// These helpers manage AITab state within Maestro sessions
+// These helpers manage AITab state within Cldex sessions
 
 import {
 	Session,
@@ -309,7 +309,7 @@ export function getRepairedUnifiedTabOrder(session: Session): UnifiedTabRef[] {
  * two tabs, no active tab is present in the order, or the active tab already sits at
  * the target edge.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param edge - 'start' moves the active tab to the first slot, 'end' to the last
  * @returns New session with the reordered unifiedTabOrder, or the original if it's a no-op
  */
@@ -355,7 +355,7 @@ export function moveActiveUnifiedTabToEdge(session: Session, edge: 'start' | 'en
  * Returns the session unchanged when either id is absent from the order or the
  * two are the same tab.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param sourceTabId - Id of the tab being dragged
  * @param targetTabId - Id of the tab it was dropped on
  * @returns New session with the reordered unifiedTabOrder, or the original if it's a no-op
@@ -669,7 +669,7 @@ export function flattenWizardIntoTab(tab: AITab, options?: { summary?: LogEntry 
  *
  * See {@link aiTabPassesUnreadFilter} and {@link nonAiTabPassesUnreadFilter} for the rules.
  *
- * @param session - The Maestro session supplying activeTabId / inputMode / aiTabs
+ * @param session - The Cldex session supplying activeTabId / inputMode / aiTabs
  * @param order   - Unified tab order to filter (typically getRepairedUnifiedTabOrder(session))
  * @returns Filtered UnifiedTabRef[] in the same relative order
  */
@@ -824,7 +824,7 @@ function collectGroupLeafRefs(group: TabGroup): UnifiedTabRef[] {
  *
  * This helper consolidates the tab filtering logic used by navigation functions.
  *
- * @param session - The Maestro session containing tabs
+ * @param session - The Cldex session containing tabs
  * @param showUnreadOnly - If true, filter to only unread tabs and tabs with drafts
  * @returns Array of navigable AITabs (may be empty if session has no tabs or filter excludes all)
  *
@@ -865,7 +865,7 @@ export function getNavigableTabs(session: Session, showUnreadOnly = false): AITa
  * Returns the tab matching activeTabId, or the first tab if not found.
  * Returns undefined if the session has no tabs.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @returns The active AITab or undefined if no tabs exist
  */
 export function getActiveTab(session: Session): AITab | undefined {
@@ -933,7 +933,7 @@ export function resolveQueuedItemTarget(
  * The agent process is keyed per tab (`${sessionId}-ai-${tabId}`), so an agent can
  * read idle - or a parallel `-batch-` Auto Run task can exit - while that exact tab
  * is still running its own turn. Dispatching onto it makes main refuse the spawn
- * ("Agent process already running for session ...-ai-<tabId>", MAESTRO-ZS). Every
+ * ("Agent process already running for session ...-ai-<tabId>", CLDEX-ZS). Every
  * drain path checks this first and leaves the item queued; the busy tab's own exit
  * drains it.
  */
@@ -1085,7 +1085,7 @@ export interface CreateTabResult {
  * Create a new AI tab for a session.
  * The new tab is appended to the session's aiTabs array and set as the active tab.
  *
- * @param session - The Maestro session to add the tab to
+ * @param session - The Cldex session to add the tab to
  * @param options - Optional tab configuration (agentSessionId, logs, name, starred)
  * @returns Object containing the new tab and updated session
  *
@@ -1233,7 +1233,7 @@ export interface CloseTabResult {
  * Closing the last AI tab creates a fresh replacement only when the agent has no
  * other tabs (terminal/file/browser) left, so an agent can sit at zero AI tabs.
  *
- * @param session - The Maestro session containing the tab
+ * @param session - The Cldex session containing the tab
  * @param tabId - The ID of the tab to close
  * @param showUnreadOnly - Override for the unread-filter state; omit to read the UI store
  * @param options - Optional close options (e.g., skipHistory for wizard tabs)
@@ -1497,7 +1497,7 @@ export function closeTab(
 	// is still running and the tab remains a valid dispatch target, so the real
 	// exit will fire the callback with a real status).
 	if (!options.preserveTabScopedWork && !shouldOrphanClosedTab) {
-		window.maestro?.tabs?.notifyAiTabClosed?.(session.id, tabId);
+		window.cldex?.tabs?.notifyAiTabClosed?.(session.id, tabId);
 	}
 
 	// Queued items targeting the just-closed tab are intentionally preserved. A
@@ -1566,7 +1566,7 @@ export interface ReopenTabResult {
  * The tab is restored at its original index position if possible, otherwise appended to the end.
  * The reopened tab becomes the active tab.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @returns Object containing the reopened tab and updated session, or null if no closed tabs exist
  *
  * @example
@@ -1679,7 +1679,7 @@ export interface CloseFileTabResult {
  * Closing the agent's last visible tab lands on a fresh AI chat
  * (see ensureAgentHasVisibleTab).
  *
- * @param session - The Maestro session containing the file tab
+ * @param session - The Cldex session containing the file tab
  * @param tabId - The ID of the file tab to close
  * @returns Object containing the closed tab entry and updated session, or null if tab not found
  *
@@ -1925,7 +1925,7 @@ export function closeBrowserTab(session: Session, tabId: string): CloseBrowserTa
  * Note: This only adds to the unified history - the existing closeTab function already
  * handles the legacy closedTabHistory for backwards compatibility.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param aiTab - The AI tab being closed
  * @param unifiedIndex - The tab's position in unifiedTabOrder
  * @returns Updated session with the tab added to unified history
@@ -1972,7 +1972,7 @@ export interface ReopenUnifiedClosedTabResult {
  * `reopenClosedAiTabById` (targeted, e.g. clicking a notification toast whose
  * tab was since closed).
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param tabToRestore - The closed AI tab to restore
  * @param unifiedIndex - Original position in the unified tab order
  */
@@ -2080,7 +2080,7 @@ function restoreClosedAiTab(
  * fired from, and if the user closed that tab before clicking the toast we
  * reopen it rather than silently landing on whatever tab happens to be active.
  *
- * @param session - The Maestro session that owned the tab
+ * @param session - The Cldex session that owned the tab
  * @param tabId - The original AITab.id recorded on the toast
  */
 export function reopenClosedAiTabById(
@@ -2132,7 +2132,7 @@ export function reopenClosedAiTabById(
  * The tab is restored at its original unified index position if possible.
  * The reopened tab becomes the active tab.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @returns Object containing the reopened tab info and updated session, or null if no closed tabs exist
  *
  * @example
@@ -2399,7 +2399,7 @@ export interface SetActiveTabResult {
  * Set the active AI tab for a session.
  * Changes which tab is currently displayed and receives input.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param tabId - The ID of the tab to make active
  * @returns Object containing the active tab and updated session, or null if tab not found
  *
@@ -2481,10 +2481,10 @@ export function setActiveTab(session: Session, tabId: string): SetActiveTabResul
 
 /**
  * Get the tab that is currently in write mode (busy state) for a session.
- * In write-mode locking, only one tab can be busy at a time per Maestro session
+ * In write-mode locking, only one tab can be busy at a time per Cldex session
  * to prevent file clobbering when multiple Claude sessions write to the same project.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @returns The busy AITab or undefined if no tab is in write mode
  *
  * @example
@@ -2516,7 +2516,7 @@ export function getWriteModeTab(session: Session): AITab | undefined {
  * them as live writers - excluding them lets a new write spawn concurrently with
  * an orphan, violating single-writer-per-agent.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param options.includeOrphans - Also include busy orphaned (closed) tabs
  * @returns Array of busy AITabs (empty if none are busy)
  *
@@ -2564,7 +2564,7 @@ export function getRunningJumpTab(session: Session): AITab | undefined {
  * Wraps around to the first tab if currently on the last tab.
  * When showUnreadOnly is true, only cycles through unread tabs and tabs with drafts.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param showUnreadOnly - If true, only navigate through unread tabs and tabs with drafts
  * @returns Object containing the new active tab and updated session, or null if less than 2 tabs
  *
@@ -2626,7 +2626,7 @@ export function navigateToNextTab(
  * Wraps around to the last tab if currently on the first tab.
  * When showUnreadOnly is true, only cycles through unread tabs and tabs with drafts.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param showUnreadOnly - If true, only navigate through unread tabs and tabs with drafts
  * @returns Object containing the new active tab and updated session, or null if less than 2 tabs
  *
@@ -2688,7 +2688,7 @@ export function navigateToPrevTab(
  * Used for Cmd+1 through Cmd+8 shortcuts.
  * When showUnreadOnly is true, navigates within the filtered list (unread + drafts).
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param index - The 0-based index of the tab to navigate to
  * @param showUnreadOnly - If true, navigate within unread tabs and tabs with drafts
  * @returns Object containing the new active tab and updated session, or null if index out of bounds
@@ -2740,7 +2740,7 @@ export function navigateToTabByIndex(
  * Used for Cmd+0 shortcut.
  * When showUnreadOnly is true, navigates to the last tab in the filtered list (unread + drafts).
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param showUnreadOnly - If true, navigate to last unread/draft tab
  * @returns Object containing the new active tab and updated session, or null if no tabs
  *
@@ -2778,7 +2778,7 @@ export interface NavigateToUnifiedTabResult {
  * Used for Cmd+1 through Cmd+9 shortcuts to jump to tabs by position.
  * Works with both AI tabs and file preview tabs in the unified tab system.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param index - The 0-based index in unifiedTabOrder
  * @returns Object with the tab type, id, and updated session, or null if index out of bounds
  *
@@ -3009,7 +3009,7 @@ export function navigateToUnifiedTabByIndex(
  * Used by breadcrumb navigation (back/forward) to restore a previously-visited
  * tab of any kind (ai, file, browser, terminal).
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param tabKind - The kind of tab to activate
  * @param tabId - The id of the tab to activate
  */
@@ -3034,7 +3034,7 @@ export function navigateToUnifiedTabById(
  * Navigate to the last tab in the unified tab order.
  * Used for Cmd+0 shortcut.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @returns Object with the tab type, id, and updated session, or null if no tabs
  */
 export function navigateToLastUnifiedTab(
@@ -3065,7 +3065,7 @@ export function navigateToLastUnifiedTab(
  * Get the current index in the unified tab order.
  * Returns the index of the currently active tab (file tab if active, otherwise AI tab).
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @returns The index in unifiedTabOrder, or -1 if not found
  */
 function getCurrentUnifiedTabIndex(session: Session, effectiveOrder?: UnifiedTabRef[]): number {
@@ -3081,7 +3081,7 @@ function getCurrentUnifiedTabIndex(session: Session, effectiveOrder?: UnifiedTab
  * When showUnreadOnly is true, walks within the same filtered list TabBar renders
  * (via filterUnifiedTabOrderForUnread) so keyboard navigation and display never diverge.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param showUnreadOnly - If true, cycle only through tabs visible under the unread filter
  * @returns Object with the tab type, id, and updated session, or null if no navigation possible
  */
@@ -3128,7 +3128,7 @@ export function navigateToNextUnifiedTab(
  * When showUnreadOnly is true, walks within the same filtered list TabBar renders
  * (via filterUnifiedTabOrderForUnread) so keyboard navigation and display never diverge.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @param showUnreadOnly - If true, cycle only through tabs visible under the unread filter
  * @returns Object with the tab type, id, and updated session, or null if no navigation possible
  */
@@ -3173,7 +3173,7 @@ export function navigateToPrevUnifiedTab(
  * Searches outward from the current position, alternating right then left.
  * If no current tab is found, returns the first terminal tab.
  *
- * @param session - The Maestro session
+ * @param session - The Cldex session
  * @returns Object with the tab type, id, and updated session, or null if no terminal tabs exist
  */
 export function navigateToClosestTerminalTab(session: Session): NavigateToUnifiedTabResult | null {
@@ -3230,7 +3230,7 @@ export interface CreateTabAtPositionOptions extends CreateTabOptions {
  * Create a new AI tab at a specific position in the session's tab list.
  * The new tab is inserted immediately after the specified tab.
  *
- * @param session - The Maestro session to add the tab to
+ * @param session - The Cldex session to add the tab to
  * @param options - Tab configuration including position (afterTabId)
  * @returns Object containing the new tab and updated session, or null on error
  *
@@ -3302,7 +3302,7 @@ export interface CreateMergedSessionResult {
 }
 
 /**
- * Create a new Maestro session pre-populated with merged context logs.
+ * Create a new Cldex session pre-populated with merged context logs.
  * This is used when merging multiple sessions/tabs into a unified context
  * or when transferring context to a different agent type.
  *

@@ -124,7 +124,7 @@ export async function maybeAutoResetCodexUsage(
 	// `effectiveAgentCustomEnvVars` treats absence as "fall through", and a null
 	// would instead be taken as an empty override.
 	const providerEnv =
-		(await window.maestro.agents.getCustomEnvVars('codex').catch(() => undefined)) ?? undefined;
+		(await window.cldex.agents.getCustomEnvVars('codex').catch(() => undefined)) ?? undefined;
 	const codexHomeKey = resolveAgentAccountKey(
 		'codex',
 		// Env vars REPLACE rather than layer, so the agent's own set wins outright

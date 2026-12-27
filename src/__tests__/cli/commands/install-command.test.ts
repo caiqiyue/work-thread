@@ -1,5 +1,5 @@
 /**
- * Tests for `maestro-cli install-command <provider>`.
+ * Tests for `cldex-cli install-command <provider>`.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';

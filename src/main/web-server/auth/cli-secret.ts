@@ -1,5 +1,5 @@
 /**
- * The credential that lets `maestro-cli` through the Web Login gate.
+ * The credential that lets `cldex-cli` through the Web Login gate.
  *
  * The gate cannot exempt "local" callers by peer address: the Cloudflare
  * tunnel (`cloudflared tunnel --url http://localhost:<port>`) and any reverse

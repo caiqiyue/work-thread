@@ -54,8 +54,8 @@ const renderPanel = (enabled: boolean, onEnabledChange = vi.fn()) =>
 
 describe('SpecKitCommandsPanel', () => {
 	beforeEach(() => {
-		(window as unknown as { maestro: Record<string, unknown> }).maestro = {
-			...(window as unknown as { maestro: Record<string, unknown> }).maestro,
+		(window as unknown as { cldex: Record<string, unknown> }).cldex = {
+			...(window as unknown as { cldex: Record<string, unknown> }).cldex,
 			speckit: {
 				getPrompts: vi.fn().mockResolvedValue({ success: true, commands: mockCommands }),
 				getMetadata: vi.fn().mockResolvedValue({

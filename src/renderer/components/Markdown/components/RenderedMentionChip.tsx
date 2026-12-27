@@ -6,7 +6,7 @@
  * It resolves the per-chip display data (extension tint for files, participant
  * color + jump target for agents) and wires the interactive click:
  *   - file  -> reuse the caller's `onFileClick` (opens a preview tab)
- *   - agent -> `maestro://` jump to the resolved agent
+ *   - agent -> `cldex://` jump to the resolved agent
  *
  * Keeping resolution here (not in `MentionChip`) preserves the primitive as a
  * pure, state-free component and confines the store access to actual chips.
@@ -19,7 +19,7 @@ import {
 	resolveAgentMention,
 	resolveFileMentionIconColor,
 } from '../../../utils/mentionChipResolve';
-import { openMaestroLink } from '../../../utils/openMaestroLink';
+import { openCldexLink } from '../../../utils/openCldexLink';
 import { buildSessionDeepLink } from '../../../../shared/deep-link-urls';
 
 export interface RenderedMentionChipProps {
@@ -67,7 +67,7 @@ export function RenderedMentionChip({
 			iconColor={agent.color}
 			onClick={
 				agent.sessionId
-					? () => openMaestroLink(buildSessionDeepLink(agent.sessionId as string))
+					? () => openCldexLink(buildSessionDeepLink(agent.sessionId as string))
 					: undefined
 			}
 		/>

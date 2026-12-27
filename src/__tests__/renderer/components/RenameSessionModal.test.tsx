@@ -12,7 +12,7 @@ import type { Theme, Session } from '../../../renderer/types';
 
 import { createMockTheme } from '../../helpers/mockTheme';
 
-// Mock the window.maestro API
+// Mock the window.cldex API
 vi.mock('../../../renderer/services/process', () => ({}));
 
 // Create mock sessions
@@ -81,8 +81,8 @@ describe('RenameSessionModal', () => {
 		});
 		mockSessions = createMockSessions();
 
-		// Setup window.maestro mock
-		(window as unknown as { maestro: Record<string, unknown> }).maestro = {
+		// Setup window.cldex mock
+		(window as unknown as { cldex: Record<string, unknown> }).cldex = {
 			claude: {
 				updateSessionName: vi.fn().mockResolvedValue(undefined),
 			},
@@ -582,8 +582,8 @@ describe('RenameSessionModal', () => {
 
 			fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
 
-			// For claude-code sessions, it uses window.maestro.claude.updateSessionName
-			expect((window as any).maestro.claude.updateSessionName).toHaveBeenCalledWith(
+			// For claude-code sessions, it uses window.cldex.claude.updateSessionName
+			expect((window as any).cldex.claude.updateSessionName).toHaveBeenCalledWith(
 				'/home/user/project',
 				'claude-123',
 				'New Name'
@@ -607,8 +607,8 @@ describe('RenameSessionModal', () => {
 
 			fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
 
-			expect((window as any).maestro.claude.updateSessionName).not.toHaveBeenCalled();
-			expect((window as any).maestro.agentSessions.setSessionName).not.toHaveBeenCalled();
+			expect((window as any).cldex.claude.updateSessionName).not.toHaveBeenCalled();
+			expect((window as any).cldex.agentSessions.setSessionName).not.toHaveBeenCalled();
 		});
 	});
 

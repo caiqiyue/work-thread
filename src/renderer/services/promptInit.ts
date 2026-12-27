@@ -52,7 +52,7 @@ async function loadAll(force = false): Promise<void> {
 }
 
 /**
- * Milliseconds to wait for the preload bridge (`window.maestro`) before giving
+ * Milliseconds to wait for the preload bridge (`window.cldex`) before giving
  * up. The bridge is typed as always present, but a renderer can run before it
  * is injected; a short poll closes that race without stalling the gated app
  * render when the bridge is genuinely absent (e.g. a window with no preload).
@@ -66,11 +66,11 @@ const PROMPT_BRIDGE_POLL_MS = 50;
  * Returns whether the bridge became ready.
  */
 function waitForPromptBridge(): Promise<boolean> {
-	if (window.maestro?.prompts !== undefined) return Promise.resolve(true);
+	if (window.cldex?.prompts !== undefined) return Promise.resolve(true);
 	return new Promise<boolean>((resolve) => {
 		const deadline = Date.now() + PROMPT_BRIDGE_WAIT_MS;
 		const timer = setInterval(() => {
-			if (window.maestro?.prompts !== undefined) {
+			if (window.cldex?.prompts !== undefined) {
 				clearInterval(timer);
 				resolve(true);
 			} else if (Date.now() >= deadline) {
@@ -95,14 +95,14 @@ export async function initializeRendererPrompts(): Promise<void> {
 	// Start initialization
 	initPromise = (async () => {
 		try {
-			// The preload bridge (`window.maestro`) is typed as always present,
+			// The preload bridge (`window.cldex`) is typed as always present,
 			// but the renderer can run before it is injected, or in a window
 			// without a preload. Treat that as expected and recoverable: skip
 			// prompt loading so the app still renders (features degrade) and
 			// leave `initialized` false so a later call retries once the bridge
 			// exists. Previously this surfaced as an opaque "reading 'prompts'"
 			// TypeError reported to Sentry on every bridge-less startup
-			// (MAESTRO-W6).
+			// (CLDEX-W6).
 			if (!(await waitForPromptBridge())) {
 				initPromise = null;
 				return;

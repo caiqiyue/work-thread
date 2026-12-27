@@ -1,5 +1,5 @@
 // Harness rules: parse one rule from the wire, prove its regexes safe, decide
-// whether it applies to this Claude Code and Maestro, and merge the downloaded
+// whether it applies to this Claude Code and Cldex, and merge the downloaded
 // rules over the built-in ones. See docs/agent-guides/HARNESS-RULES.md.
 
 import semver from 'semver';
@@ -13,7 +13,7 @@ import {
 
 /**
  * The rows that tell one dialog apart from a quote of it (see
- * src/maestro-p/dialog-shape.ts, which reads a screen with it). `heading`,
+ * src/cldex-p/dialog-shape.ts, which reads a screen with it). `heading`,
  * `option` and `target` map 1:1 onto a rule's fields.
  */
 export interface DialogShape {
@@ -31,8 +31,8 @@ export interface HarnessDialogRule {
 	kind: HarnessRuleKind;
 	shape: DialogShape;
 	claude?: string;
-	minMaestro?: string;
-	maxMaestro?: string;
+	minCldex?: string;
+	maxCldex?: string;
 	replaces?: string;
 	/** `built-in`, or `pack` for a rule from a downloaded pack. */
 	origin: 'built-in' | 'pack';
@@ -122,7 +122,7 @@ function optionalString(value: unknown): string | undefined {
 
 /**
  * One rule off the wire. Anything wrong with it skips this rule alone: an
- * unknown kind (a newer pack for a newer Maestro), a bad or unsafe regex, a bad
+ * unknown kind (a newer pack for a newer Cldex), a bad or unsafe regex, a bad
  * version range. Unknown fields are ignored.
  */
 export function parseHarnessRule(
@@ -159,13 +159,13 @@ export function parseHarnessRule(
 
 	const claude = optionalString(wire.claude);
 	if (claude !== undefined && semver.validRange(claude) === null) return skip('bad claude range');
-	const minMaestro = optionalString(wire.minMaestro);
-	if (minMaestro !== undefined && semver.valid(semver.coerce(minMaestro)) === null) {
-		return skip('bad minMaestro');
+	const minCldex = optionalString(wire.minCldex);
+	if (minCldex !== undefined && semver.valid(semver.coerce(minCldex)) === null) {
+		return skip('bad minCldex');
 	}
-	const maxMaestro = optionalString(wire.maxMaestro);
-	if (maxMaestro !== undefined && semver.valid(semver.coerce(maxMaestro)) === null) {
-		return skip('bad maxMaestro');
+	const maxCldex = optionalString(wire.maxCldex);
+	if (maxCldex !== undefined && semver.valid(semver.coerce(maxCldex)) === null) {
+		return skip('bad maxCldex');
 	}
 	const replaces = optionalString(wire.replaces);
 	if (replaces !== undefined && !RULE_ID_REGEX.test(replaces)) return skip('bad replaces');
@@ -176,8 +176,8 @@ export function parseHarnessRule(
 			kind: kind as HarnessRuleKind,
 			shape: compiled as DialogShape,
 			...(claude ? { claude } : {}),
-			...(minMaestro ? { minMaestro } : {}),
-			...(maxMaestro ? { maxMaestro } : {}),
+			...(minCldex ? { minCldex } : {}),
+			...(maxCldex ? { maxCldex } : {}),
 			...(replaces ? { replaces } : {}),
 			origin,
 		},
@@ -187,10 +187,10 @@ export function parseHarnessRule(
 /** The versions a rule is matched against. Null when unknown. */
 export interface HarnessRuleVersions {
 	claudeVersion: string | null;
-	maestroVersion: string | null;
+	cldexVersion: string | null;
 }
 
-// Maestro bounds compare release numbers only: a `1.1.4-RC` build is a 1.1.4
+// Cldex bounds compare release numbers only: a `1.1.4-RC` build is a 1.1.4
 // build for this purpose, since rc carries what 1.1.4 will ship.
 function releaseOf(version: string | null): string | null {
 	if (!version) return null;
@@ -207,13 +207,13 @@ export function ruleAppliesTo(rule: HarnessDialogRule, versions: HarnessRuleVers
 		if (!claude || !semver.satisfies(claude, rule.claude, { includePrerelease: true }))
 			return false;
 	}
-	if (rule.minMaestro || rule.maxMaestro) {
-		const maestro = releaseOf(versions.maestroVersion);
-		if (!maestro) return false;
-		const min = releaseOf(rule.minMaestro ?? null);
-		const max = releaseOf(rule.maxMaestro ?? null);
-		if (min && semver.lt(maestro, min)) return false;
-		if (max && semver.gt(maestro, max)) return false;
+	if (rule.minCldex || rule.maxCldex) {
+		const cldex = releaseOf(versions.cldexVersion);
+		if (!cldex) return false;
+		const min = releaseOf(rule.minCldex ?? null);
+		const max = releaseOf(rule.maxCldex ?? null);
+		if (min && semver.lt(cldex, min)) return false;
+		if (max && semver.gt(cldex, max)) return false;
 	}
 	return true;
 }
@@ -243,7 +243,7 @@ export function mergeHarnessRules(
 	const skipped: HarnessRuleSkip[] = [];
 	for (const rule of downloaded) {
 		if (!ruleAppliesTo(rule, versions)) {
-			skipped.push({ id: rule.id, reason: 'not for this Claude Code or Maestro version' });
+			skipped.push({ id: rule.id, reason: 'not for this Claude Code or Cldex version' });
 			continue;
 		}
 		if (rule.replaces) {

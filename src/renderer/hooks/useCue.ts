@@ -13,7 +13,7 @@ export interface UseCueReturn {
 	error: string | null;
 	/**
 	 * Why the engine is idle although Cue is switched on, normally another
-	 * Maestro process holding the engine lease. `null` while it is running.
+	 * Cldex process holding the engine lease. `null` while it is running.
 	 */
 	leaseBlockedReason: string | null;
 	enable: () => Promise<void>;
@@ -73,12 +73,12 @@ export function useCue(options?: UseCueOptions): UseCueReturn {
 			// discard the status data, which would leave the dashboard stale.
 			const [core, blocked] = await Promise.allSettled([
 				Promise.all([
-					window.maestro.cue.getStatus(),
-					window.maestro.cue.getActiveRuns(),
-					window.maestro.cue.getActivityLog(1000),
-					window.maestro.cue.getQueueStatus(),
+					window.cldex.cue.getStatus(),
+					window.cldex.cue.getActiveRuns(),
+					window.cldex.cue.getActivityLog(1000),
+					window.cldex.cue.getQueueStatus(),
 				]),
-				window.maestro.cue.getLeaseBlockedReason(),
+				window.cldex.cue.getLeaseBlockedReason(),
 			]);
 			if (!mountedRef.current) return;
 			if (epoch === leaseEpochRef.current) {

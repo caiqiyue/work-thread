@@ -1,5 +1,5 @@
 /**
- * Update checker for Maestro
+ * Update checker for Cldex
  * Fetches release information from GitHub API to check for updates
  */
 
@@ -14,8 +14,8 @@ import { logger } from './utils/logger';
 import { fetchWithTimeout } from './utils/fetchWithTimeout';
 
 // GitHub repository information
-const GITHUB_OWNER = 'RunMaestro';
-const GITHUB_REPO = 'Maestro';
+const GITHUB_OWNER = 'caiqiyue';
+const GITHUB_REPO = 'work-thread';
 const RELEASES_URL = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases`;
 const RELEASES_PAGE_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`;
 
@@ -42,7 +42,7 @@ const RELEASES_FETCH_TIMEOUT_MS = 15_000;
  */
 export function getReleaseDownloadFeedUrl(tag: string): string {
 	if (typeof tag !== 'string' || !isReleaseTag(tag)) {
-		throw new Error(`Not a Maestro release tag: ${JSON.stringify(tag)}`);
+		throw new Error(`Not a Cldex release tag: ${JSON.stringify(tag)}`);
 	}
 	return `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/${tag}/`;
 }
@@ -128,7 +128,7 @@ async function fetchReleases(includePrerelease: boolean = false): Promise<Releas
 		{
 			headers: {
 				Accept: 'application/vnd.github.v3+json',
-				'User-Agent': 'Maestro-Update-Checker',
+				'User-Agent': 'Cldex-Update-Checker',
 			},
 		},
 		RELEASES_FETCH_TIMEOUT_MS
@@ -284,7 +284,7 @@ export async function checkForUpdates(
  */
 /**
  * Why the release tagged `tag` cannot be rolled back to on this machine, or
- * null when it can. Looks the one release up so a tag typed into `maestro-cli
+ * null when it can. Looks the one release up so a tag typed into `cldex-cli
  * rollback` gets the same check as the rollback list, before anything
  * downloads. `tag` must already be a valid release tag (`isReleaseTag()`).
  */
@@ -300,7 +300,7 @@ export async function rollbackTargetRefusal(
 			{
 				headers: {
 					Accept: 'application/vnd.github.v3+json',
-					'User-Agent': 'Maestro-Update-Checker',
+					'User-Agent': 'Cldex-Update-Checker',
 				},
 			},
 			RELEASES_FETCH_TIMEOUT_MS

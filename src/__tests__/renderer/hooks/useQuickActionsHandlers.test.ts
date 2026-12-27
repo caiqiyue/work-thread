@@ -81,7 +81,7 @@ function createSession(overrides: Partial<Session> = {}): Session {
 		activeFileTabId: null,
 		unifiedTabOrder: [{ type: 'ai' as const, id: tab.id }],
 		unifiedClosedTabHistory: [],
-		autoRunFolderPath: '/test/project/.maestro/playbooks',
+		autoRunFolderPath: '/test/project/.cldex/playbooks',
 		terminalTabs: [],
 		activeTerminalTabId: null,
 		...overrides,
@@ -1126,7 +1126,7 @@ describe('useQuickActionsHandlers', () => {
 			expect(useSettingsStore.getState().markdownEditMode).toBe(false);
 		});
 
-		it('persists markdownEditMode via window.maestro.settings.set', () => {
+		it('persists markdownEditMode via window.cldex.settings.set', () => {
 			useSettingsStore.setState({ markdownEditMode: false } as any);
 			const session = createSession({ id: 'sess-1', activeFileTabId: 'file-tab-1' });
 			useSessionStore.setState({ sessions: [session], activeSessionId: 'sess-1' });
@@ -1138,10 +1138,10 @@ describe('useQuickActionsHandlers', () => {
 				result.current.handleQuickActionsToggleMarkdownEditMode();
 			});
 
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('markdownEditMode', true);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('markdownEditMode', true);
 		});
 
-		it('persists chatRawTextMode via window.maestro.settings.set', () => {
+		it('persists chatRawTextMode via window.cldex.settings.set', () => {
 			useSettingsStore.setState({ chatRawTextMode: false } as any);
 			const session = createSession({ id: 'sess-1', activeFileTabId: null });
 			useSessionStore.setState({ sessions: [session], activeSessionId: 'sess-1' });
@@ -1153,7 +1153,7 @@ describe('useQuickActionsHandlers', () => {
 				result.current.handleQuickActionsToggleMarkdownEditMode();
 			});
 
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('chatRawTextMode', true);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('chatRawTextMode', true);
 		});
 	});
 

@@ -556,7 +556,7 @@ describe('tabHelpers', () => {
 		// learns a tab went away (W1: an armed dispatch callback bound to a closed
 		// tab used to sit armed until its hour-long timeout).
 		describe('main-process tab-close notification', () => {
-			const notify = () => window.maestro.tabs.notifyAiTabClosed as ReturnType<typeof vi.fn>;
+			const notify = () => window.cldex.tabs.notifyAiTabClosed as ReturnType<typeof vi.fn>;
 
 			it('notifies main when a tab is really closed', () => {
 				const session = createMockSession({
@@ -3050,7 +3050,7 @@ describe('tabHelpers', () => {
 			expect(session.aiTabs).toHaveLength(1);
 			expect(session.activeTabId).toBe(tabId);
 			expect(tabId).toBe('mock-generated-id'); // Uses mocked generateId
-			expect(session.autoRunFolderPath).toBe('/path/to/project/.maestro/playbooks');
+			expect(session.autoRunFolderPath).toBe('/path/to/project/.cldex/playbooks');
 		});
 
 		it('creates a session with merged logs in the tab', () => {
@@ -3221,7 +3221,7 @@ describe('tabHelpers', () => {
 			expect(session.closedTabHistory).toEqual([]);
 			expect(session.shellCwd).toBe('/project');
 			expect(session.fileTreeAutoRefreshInterval).toBe(180);
-			expect(session.autoRunFolderPath).toBe('/project/.maestro/playbooks');
+			expect(session.autoRunFolderPath).toBe('/project/.cldex/playbooks');
 		});
 
 		it('creates shell log with merged context message', () => {
@@ -4801,14 +4801,14 @@ describe('tabHelpers', () => {
 	describe('extractQuickTabName', () => {
 		it('extracts PR number from GitHub PR URL', () => {
 			expect(
-				extractQuickTabName('https://github.com/RunMaestro/Maestro/pull/380 review this PR')
+				extractQuickTabName('https://github.com/caiqiyue/work-thread/pull/380 review this PR')
 			).toBe('PR #380');
 		});
 
 		it('extracts issue number from GitHub issue URL', () => {
 			expect(
 				extractQuickTabName(
-					'thoughts on this issue? https://github.com/RunMaestro/Maestro/issues/381'
+					'thoughts on this issue? https://github.com/caiqiyue/work-thread/issues/381'
 				)
 			).toBe('Issue #381');
 		});

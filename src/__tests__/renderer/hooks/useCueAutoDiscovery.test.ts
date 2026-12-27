@@ -1,7 +1,7 @@
 /**
  * Tests for useCueAutoDiscovery hook
  *
- * This hook auto-discovers .maestro/cue.yaml files when sessions are loaded,
+ * This hook auto-discovers .cldex/cue.yaml files when sessions are loaded,
  * created, or removed. Session discovery always runs so the Cue indicator
  * shows in the Left Bar. The encore feature flag only gates engine start/stop.
  */
@@ -28,10 +28,10 @@ beforeEach(() => {
 	mockEnable.mockResolvedValue(undefined);
 	mockDisable.mockResolvedValue(undefined);
 
-	(window as any).maestro = {
-		...(window as any).maestro,
+	(window as any).cldex = {
+		...(window as any).cldex,
 		cue: {
-			...(window as any).maestro?.cue,
+			...(window as any).cldex?.cue,
 			refreshSession: mockRefreshSession,
 			removeSession: mockRemoveSession,
 			enable: mockEnable,
@@ -49,8 +49,8 @@ function makeSession(id: string, projectRoot: string): Session {
 	} as unknown as Session;
 }
 
-function makeEncoreFeatures(maestroCue: boolean): EncoreFeatureFlags {
-	return { maestroCue } as EncoreFeatureFlags;
+function makeEncoreFeatures(cldexCue: boolean): EncoreFeatureFlags {
+	return { cldexCue } as EncoreFeatureFlags;
 }
 
 function seedSessions(sessions: Session[], sessionsLoaded = false) {
@@ -105,7 +105,7 @@ describe('useCueAutoDiscovery', () => {
 			expect(mockRefreshSession).toHaveBeenCalledWith('s2', '/project/b');
 		});
 
-		it('should scan sessions even if maestroCue is disabled (indicator always shows)', () => {
+		it('should scan sessions even if cldexCue is disabled (indicator always shows)', () => {
 			const sessions = [makeSession('s1', '/project/a')];
 			const encoreFeatures = makeEncoreFeatures(false);
 
@@ -216,7 +216,7 @@ describe('useCueAutoDiscovery', () => {
 	});
 
 	describe('encore feature toggle', () => {
-		it('should enable Cue and scan all sessions when maestroCue is toggled ON', async () => {
+		it('should enable Cue and scan all sessions when cldexCue is toggled ON', async () => {
 			const sessions = [makeSession('s1', '/project/a'), makeSession('s2', '/project/b')];
 
 			seedSessions(sessions, true);
@@ -228,7 +228,7 @@ describe('useCueAutoDiscovery', () => {
 			mockRefreshSession.mockClear();
 			mockEnable.mockClear();
 
-			// Toggle maestroCue ON
+			// Toggle cldexCue ON
 			rerender({ encore: makeEncoreFeatures(true) });
 			await act(async () => {});
 
@@ -238,7 +238,7 @@ describe('useCueAutoDiscovery', () => {
 			expect(mockRefreshSession).toHaveBeenCalledWith('s2', '/project/b');
 		});
 
-		it('should call disable when maestroCue is toggled OFF', async () => {
+		it('should call disable when cldexCue is toggled OFF', async () => {
 			const sessions = [makeSession('s1', '/project/a')];
 
 			seedSessions(sessions, true);
@@ -247,7 +247,7 @@ describe('useCueAutoDiscovery', () => {
 				initialProps: { encore: makeEncoreFeatures(true) },
 			});
 
-			// Toggle maestroCue OFF
+			// Toggle cldexCue OFF
 			rerender({ encore: makeEncoreFeatures(false) });
 			// Toggle calls are now serialized on a Promise chain, so the
 			// disable fires on the next microtask rather than synchronously.
@@ -277,7 +277,7 @@ describe('useCueAutoDiscovery', () => {
 	});
 
 	describe('discovery always runs', () => {
-		it('should refresh new sessions even when maestroCue is disabled', () => {
+		it('should refresh new sessions even when cldexCue is disabled', () => {
 			const initialSessions = [makeSession('s1', '/project/a')];
 			const encoreFeatures = makeEncoreFeatures(false);
 

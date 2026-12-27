@@ -23,7 +23,7 @@ export function buildStatsIndexingCommands({
 		{
 			id: 'show-usage-data-scan-progress',
 			label: 'Show Usage Data Scan Progress',
-			subtext: 'Maestro is reading your session history to rebuild usage totals',
+			subtext: 'Cldex is reading your session history to rebuild usage totals',
 			action: () => {
 				showScanProgress();
 				setQuickActionOpen(false);

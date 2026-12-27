@@ -47,7 +47,7 @@ import {
 	applyClaudeSpawnDecision,
 	buildRemoteInteractiveSpawn,
 	findPackagedAppHost,
-	isMaestroPBinaryPath,
+	isCldexPBinaryPath,
 	resolveConfigDirKeyFromEnv,
 	defaultSelectMode,
 	type ClaudeSpawnCoreDeps,
@@ -62,14 +62,14 @@ type SshSpawnWrapConfig = import('../../main/utils/ssh-spawn-wrapper').SshSpawnW
 type SshSpawnWrapResult = import('../../main/utils/ssh-spawn-wrapper').SshSpawnWrapResult;
 
 /**
- * Locate the maestro-p script shipped beside the bundled CLI. esbuild emits the
- * CLI as `dist/cli/maestro-cli.js` (CJS), so `__dirname` at runtime is
- * `dist/cli/`, where `maestro-p.js` is a sibling. Returns null when it isn't
+ * Locate the cldex-p script shipped beside the bundled CLI. esbuild emits the
+ * CLI as `dist/cli/cldex-cli.js` (CJS), so `__dirname` at runtime is
+ * `dist/cli/`, where `cldex-p.js` is a sibling. Returns null when it isn't
  * readable there - the resolver then falls the spawn back to API rather than
- * failing, so a CLI without maestro-p degrades safely.
+ * failing, so a CLI without cldex-p degrades safely.
  */
-function getCliMaestroPBinPath(): string | null {
-	const candidate = path.join(__dirname, 'maestro-p.js');
+function getCliCldexPBinPath(): string | null {
+	const candidate = path.join(__dirname, 'cldex-p.js');
 	try {
 		fs.accessSync(candidate, fs.constants.R_OK);
 		return candidate;
@@ -79,9 +79,9 @@ function getCliMaestroPBinPath(): string | null {
 }
 
 /**
- * The packaged app to run maestro-p under when this CLI was started by a plain
+ * The packaged app to run cldex-p under when this CLI was started by a plain
  * `node` rather than the app binary (#1770). Under the app binary (the shim
- * MaestroCliManager installs) `process.resourcesPath` is already set and the
+ * CldexCliManager installs) `process.resourcesPath` is already set and the
  * spawn core handles it, so this only fills the gap for a system `node`.
  */
 function getCliPackagedAppHost(): PackagedAppHost | null {
@@ -92,14 +92,14 @@ function getCliPackagedAppHost(): PackagedAppHost | null {
 /**
  * CLI-side collaborators for the shared Claude spawn-mode decision core. Mirrors
  * the desktop `defaultDeps` in `resolveClaudeSpawnMode.ts`, but with lightweight,
- * native-free implementations so the `maestro-cli` bundle (no electron-store, no
+ * native-free implementations so the `cldex-cli` bundle (no electron-store, no
  * SQLite) can run the SAME decision every desktop surface runs. This is what
  * makes the per-agent Claude token source honored for CLI Auto Run / playbooks /
  * `send` exactly as it is for the desktop chat.
  */
 const cliSpawnCoreDeps: ClaudeSpawnCoreDeps = {
-	getMaestroPBinPath: getCliMaestroPBinPath,
-	isMaestroPBinaryPath,
+	getCldexPBinPath: getCliCldexPBinPath,
+	isCldexPBinaryPath,
 	resolveConfigDirKey: resolveConfigDirKeyFromEnv,
 	// The standalone CLI has no SQLite usage store, so no dynamic usage snapshot
 	// exists. selectMode(null) resolves to interactive - i.e. Dynamic prefers the
@@ -113,10 +113,10 @@ const cliSpawnCoreDeps: ClaudeSpawnCoreDeps = {
 			return false;
 		}
 	},
-	// The CLI can't probe SSH remotes for maestro-p, so stay optimistic (undefined),
-	// matching the desktop cold-cache behavior. An absent remote maestro-p exits
-	// 127 on that turn; the user fixes it by installing maestro-p on the remote.
-	getRemoteMaestroPAvailable: () => undefined,
+	// The CLI can't probe SSH remotes for cldex-p, so stay optimistic (undefined),
+	// matching the desktop cold-cache behavior. An absent remote cldex-p exits
+	// 127 on that turn; the user fixes it by installing cldex-p on the remote.
+	getRemoteCldexPAvailable: () => undefined,
 	selectMode: defaultSelectMode,
 	logger: {
 		warn: (message, context, meta) =>
@@ -154,7 +154,7 @@ type SpawnOverrides = Pick<
 	| 'appendSystemPrompt'
 	| 'additionalDirectories'
 	| 'querySource'
-	| 'maestroPMaxWaitSeconds'
+	| 'cldexPMaxWaitSeconds'
 	| 'acceptWorkspaceTrust'
 	| 'sessionCustomPath'
 >;
@@ -257,7 +257,7 @@ function buildAppendSystemPromptArgs(
 		// `sanitizeSessionId` (shared with history file naming) collapses
 		// anything outside [A-Za-z0-9_-] to `_`.
 		const safeTag = sanitizeSessionId(sessionTag) || 'session';
-		const tempFile = path.join(os.tmpdir(), `maestro-sysprompt-${safeTag}-${Date.now()}.txt`);
+		const tempFile = path.join(os.tmpdir(), `cldex-sysprompt-${safeTag}-${Date.now()}.txt`);
 		try {
 			fs.writeFileSync(tempFile, content, 'utf-8');
 		} catch (writeErr) {
@@ -268,12 +268,12 @@ function buildAppendSystemPromptArgs(
 			// surface available here.
 			const reason = writeErr instanceof Error ? writeErr.message : String(writeErr);
 			console.error(
-				`[maestro-cli] system prompt tempfile write failed (${reason}); falling back to inline --append-system-prompt`
+				`[cldex-cli] system prompt tempfile write failed (${reason}); falling back to inline --append-system-prompt`
 			);
 			return ['--append-system-prompt', content];
 		}
 		// `.unref()` so the 30s cleanup timer doesn't keep the CLI alive after
-		// the agent already exited - without it, `maestro-cli send` would
+		// the agent already exited - without it, `cldex-cli send` would
 		// appear to hang on Windows until the timer fires.
 		const cleanupTimer = setTimeout(() => {
 			fs.promises.unlink(tempFile).catch((unlinkErr: NodeJS.ErrnoException) => {
@@ -283,7 +283,7 @@ function buildAppendSystemPromptArgs(
 				// on stderr so the user has a breadcrumb.
 				if (unlinkErr.code !== 'ENOENT') {
 					console.error(
-						`[maestro-cli] system prompt tempfile cleanup failed (${unlinkErr.message}) at ${tempFile}`
+						`[cldex-cli] system prompt tempfile cleanup failed (${unlinkErr.message}) at ${tempFile}`
 					);
 				}
 			});
@@ -423,7 +423,7 @@ export function getAgentCommand(toolType: ToolType): string {
  * `getAgentCommand()` answers from that cache and falls back to the bare
  * `binaryName` when nothing has populated it - which is every spawn that did
  * not run `detectAgent()` first, i.e. every playbook (`batch-processor.ts`),
- * every goal run (`goal-runner.ts`), and every `maestro-cli send`. A bare name
+ * every goal run (`goal-runner.ts`), and every `cldex-cli send`. A bare name
  * costs two things. The user's configured custom path is silently ignored,
  * because `detectAgent()` is the ONLY reader of `getAgentCustomPath()` - so a
  * CLI run executed whatever `claude` PATH happened to offer while the desktop
@@ -524,7 +524,7 @@ async function spawnClaudeAgent(
 		readOnlyMode
 	);
 
-	// Inject the Maestro system prompt via `--append-system-prompt(-file)`. The
+	// Inject the Cldex system prompt via `--append-system-prompt(-file)`. The
 	// flag rides through both the local args and the SSH-wrapped args because
 	// `wrapSpawnWithSsh` rebuilds the remote command from `baseArgs` below.
 	// Claude Code re-reads this flag every turn (not persisted in the session
@@ -560,7 +560,7 @@ async function spawnClaudeAgent(
 		? getAgentCommand('claude-code')
 		: (overrides.sessionCustomPath ?? (await resolveLocalAgentCommand('claude-code')));
 	const sshEnabled = !!sshRemoteConfig?.enabled;
-	// maestro-p drives the binary the turn runs: the agent's own when it has one.
+	// cldex-p drives the binary the turn runs: the agent's own when it has one.
 	const agentCustomPath = overrides.sessionCustomPath ?? getAgentCustomPath('claude-code');
 
 	// Resolve the per-agent Claude token source through the SAME shared decision
@@ -568,15 +568,15 @@ async function spawnClaudeAgent(
 	// Dynamic identically.
 	//
 	// Default is API (`claude --print`): an UNCONFIGURED agent must NOT be flipped
-	// to maestro-p. That's doubly important for SSH here - the CLI can't probe the
-	// remote, and maestro-p may not be installed there, so an optimistic TUI
+	// to cldex-p. That's doubly important for SSH here - the CLI can't probe the
+	// remote, and cldex-p may not be installed there, so an optimistic TUI
 	// default would try to exec a missing binary and fail the turn. We therefore
 	// do NOT pass the `{ sshEnabled }` default-flip option (which the desktop uses
-	// only because it has a live remote maestro-p probe as a safety net). Only an
-	// EXPLICIT TUI/Dynamic selection routes through maestro-p.
+	// only because it has a live remote cldex-p probe as a safety net). Only an
+	// EXPLICIT TUI/Dynamic selection routes through cldex-p.
 	const tokenMode = getClaudeTokenMode({
-		enableMaestroP: tokenSource.enableMaestroP,
-		maestroPMode: tokenSource.maestroPMode,
+		enableCldexP: tokenSource.enableCldexP,
+		cldexPMode: tokenSource.cldexPMode,
 	});
 	const spawnDecision = resolveClaudeSpawnModeCore(
 		{
@@ -593,7 +593,7 @@ async function spawnClaudeAgent(
 			command: claudeCommand,
 			sessionCustomPath: agentCustomPath,
 			sessionCustomEnvVars: userCustomEnvVars,
-			maestroPPath: tokenSource.maestroPPath,
+			cldexPPath: tokenSource.cldexPPath,
 			now: new Date(),
 		},
 		cliSpawnCoreDeps
@@ -601,7 +601,7 @@ async function spawnClaudeAgent(
 
 	// Beat WakaTime for the life of the run. CLI-spawned agents never reach the
 	// desktop's ProcessManager listener, so without this their time goes
-	// unrecorded under Maestro entirely.
+	// unrecorded under Cldex entirely.
 	const wakaHeartbeat = buildCliWakaTimeHeartbeat(
 		`cli:${cwd}`,
 		cwd,
@@ -617,8 +617,8 @@ async function spawnClaudeAgent(
 	let sshStdinScript: string | undefined;
 
 	if (sshRemoteConfig?.enabled) {
-		// Remote interactive (TUI): run maestro-p on the remote host instead of
-		// `claude`, prepend its interactive flags, and point MAESTRO_CLAUDE_BIN at
+		// Remote interactive (TUI): run cldex-p on the remote host instead of
+		// `claude`, prepend its interactive flags, and point CLDEX_CLAUDE_BIN at
 		// the remote claude when a custom path is set. Mirrors the desktop SSH
 		// remote-interactive path. API / Dynamic-over-SSH leave the command on
 		// `claude` (the resolver already collapses Dynamic→API for SSH).
@@ -626,7 +626,7 @@ async function spawnClaudeAgent(
 			decision: spawnDecision,
 			interactiveModeArgs: def?.interactiveModeArgs,
 			remoteClaudeBin: spawnDecision.claudeRealBinPath,
-			maxWaitSeconds: overrides.maestroPMaxWaitSeconds,
+			maxWaitSeconds: overrides.cldexPMaxWaitSeconds,
 			acceptWorkspaceTrust: overrides.acceptWorkspaceTrust,
 		});
 		const remoteEnv = buildSshEnvForRemote(def, readOnlyMode, userCustomEnvVars);
@@ -646,9 +646,9 @@ async function spawnClaudeAgent(
 			return sshUnresolvedFailure(sshRemoteConfig);
 		}
 		({ spawnCommand, spawnArgs, spawnCwd, spawnEnv, sshStdinScript } = applySshWrapResult(wrapped));
-	} else if (spawnDecision.mode === 'interactive' && spawnDecision.maestroPBinPath) {
-		// Local TUI: wrap the spawn with maestro-p via process.execPath (node),
-		// injecting MAESTRO_CLAUDE_BIN. maestro-p strips the headless-only flags,
+	} else if (spawnDecision.mode === 'interactive' && spawnDecision.cldexPBinPath) {
+		// Local TUI: wrap the spawn with cldex-p via process.execPath (node),
+		// injecting CLDEX_CLAUDE_BIN. cldex-p strips the headless-only flags,
 		// drives the real claude TUI on the Max plan, and reads the prompt after
 		// `--`. API / direct-binary decisions leave the local spawn untouched.
 		const packagedHost = getCliPackagedAppHost();
@@ -660,12 +660,12 @@ async function spawnClaudeAgent(
 			customEnvVars: userCustomEnvVars,
 			execPath: packagedHost?.execPath,
 			resourcesPath: packagedHost?.resourcesPath,
-			maxWaitSeconds: overrides.maestroPMaxWaitSeconds,
+			maxWaitSeconds: overrides.cldexPMaxWaitSeconds,
 			acceptWorkspaceTrust: overrides.acceptWorkspaceTrust,
 		});
 		spawnCommand = applied.command;
 		spawnArgs = applied.args;
-		// Merge the maestro-p env (MAESTRO_CLAUDE_BIN, ELECTRON_RUN_AS_NODE, NODE_PATH)
+		// Merge the cldex-p env (CLDEX_CLAUDE_BIN, ELECTRON_RUN_AS_NODE, NODE_PATH)
 		// over the already-layered local env so the child resolves correctly.
 		Object.assign(env, applied.customEnvVars);
 		spawnEnv = env;
@@ -944,7 +944,7 @@ async function spawnJsonLineAgent(
 	// `exec` subcommand (and therefore everything after it, including
 	// `resume <id>`). Placed later, Codex silently ignores it on fresh runs (#959)
 	// and HARD-FAILS on resume with "unexpected argument '-C' found", which broke
-	// Maestro Relay follow-up messages to Codex agents. Mirror the desktop path
+	// Cldex Relay follow-up messages to Codex agents. Mirror the desktop path
 	// (`src/main/utils/agent-args.ts`), which prepends workingDirArgs before the
 	// batchModePrefix. See #960.
 	if (toolType === 'codex' && def?.workingDirArgs) {
@@ -1001,7 +1001,7 @@ async function spawnJsonLineAgent(
 		readOnlyMode ? def?.readOnlyEnvOverrides : undefined
 	);
 	env[QUERY_SOURCE_ENV_VAR] = overrides.querySource ?? DEFAULT_QUERY_SOURCE;
-	// Keep the user's own OpenCode deny rules in force (#2265): Maestro's blanket
+	// Keep the user's own OpenCode deny rules in force (#2265): Cldex's blanket
 	// auto-approve would otherwise override every deny in their opencode.json.
 	// Local only: an SSH spawn's OpenCode reads the remote host's config.
 	if (toolType === 'opencode' && !sshRemoteConfig?.enabled) {
@@ -1226,7 +1226,7 @@ async function spawnJsonLineAgent(
  * Options for spawning an agent via CLI.
  *
  * Session-level overrides take precedence over the agent-level config read
- * from `maestro-agent-configs.json`. Pass the session values directly here -
+ * from `cldex-agent-configs.json`. Pass the session values directly here -
  * the spawner merges agent + session overrides via applyAgentConfigOverrides().
  */
 export interface SpawnAgentOptions {
@@ -1256,7 +1256,7 @@ export interface SpawnAgentOptions {
 	 * `supportsAdditionalDirectories` translate these into native grant flags via
 	 * the definition's `additionalDirArgs` (e.g. `--add-dir`); every agent also
 	 * receives them in the `{{ADDITIONAL_DIRECTORIES}}` system-prompt block built
-	 * by `prepareMaestroSystemPromptCli()`. Mirrors the desktop `process:spawn`
+	 * by `prepareCldexSystemPromptCli()`. Mirrors the desktop `process:spawn`
 	 * handler's `sessionAdditionalDirectories`.
 	 */
 	additionalDirectories?: AdditionalDirectory[];
@@ -1267,29 +1267,29 @@ export interface SpawnAgentOptions {
 	 */
 	sshRemoteConfig?: AgentSshRemoteConfig;
 	/**
-	 * Maestro system prompt to deliver alongside the user message. Mirrors the
+	 * Cldex system prompt to deliver alongside the user message. Mirrors the
 	 * desktop `process:spawn` handler's `appendSystemPrompt` field. For agents
 	 * with `supportsAppendSystemPrompt: true` (Claude Code today) this is
 	 * passed via `--append-system-prompt`; otherwise it's embedded into the
 	 * first user turn (skipped on resume so it's not repeated). Callers should
-	 * build this via `prepareMaestroSystemPromptCli()` in `./system-prompt.ts`.
+	 * build this via `prepareCldexSystemPromptCli()` in `./system-prompt.ts`.
 	 */
 	appendSystemPrompt?: string;
 	/**
 	 * Claude token source (Claude Code only), forwarded so CLI Auto Run / batch /
 	 * `send` honor the SAME per-agent selection the desktop chat does: API
-	 * (`claude --print`), TUI (maestro-p), or Dynamic. Absent collapses to API
+	 * (`claude --print`), TUI (cldex-p), or Dynamic. Absent collapses to API
 	 * via getClaudeTokenMode. See {@link ClaudeTokenSourceFields}.
 	 */
-	enableMaestroP?: boolean;
-	maestroPMode?: 'interactive' | 'dynamic';
-	maestroPPath?: string;
+	enableCldexP?: boolean;
+	cldexPMode?: 'interactive' | 'dynamic';
+	cldexPPath?: string;
 	/**
-	 * maestro-p idle cap (`--max-wait`) when the turn runs through the TUI.
-	 * Unset keeps maestro-p's 300s default; Auto Run passes its own inactivity
-	 * budget (see autoRunMaestroPMaxWaitSeconds) so a silent test run survives.
+	 * cldex-p idle cap (`--max-wait`) when the turn runs through the TUI.
+	 * Unset keeps cldex-p's 300s default; Auto Run passes its own inactivity
+	 * budget (see autoRunCldexPMaxWaitSeconds) so a silent test run survives.
 	 */
-	maestroPMaxWaitSeconds?: number;
+	cldexPMaxWaitSeconds?: number;
 	/**
 	 * `cwd` is the agent's own working directory, so a TUI turn may accept
 	 * claude's folder-trust prompt there (#1872). Leave unset for any other
@@ -1298,8 +1298,8 @@ export interface SpawnAgentOptions {
 	acceptWorkspaceTrust?: boolean;
 	/**
 	 * Who asked for this turn. Stamped into the agent's env as
-	 * MAESTRO_QUERY_SOURCE so tooling downstream of the spawn can tell a
-	 * playbook or Auto Run task apart from a `maestro send` the user typed -
+	 * CLDEX_QUERY_SOURCE so tooling downstream of the spawn can tell a
+	 * playbook or Auto Run task apart from a `cldex send` the user typed -
 	 * the processes are otherwise identical. Defaults to 'user'.
 	 */
 	querySource?: QuerySource;
@@ -1310,7 +1310,7 @@ export interface SpawnAgentOptions {
  *
  * When the provider refuses the effort level the turn asked for, the turn is
  * run once more with the effort left to the agent's own configuration. The
- * effort a CLI run sends usually came off Maestro's static ladder (a document
+ * effort a CLI run sends usually came off Cldex's static ladder (a document
  * hint, the synopsis pin), and a provider can retire a rung without notice;
  * failing every task of a playbook on a value nobody typed is the wrong
  * outcome. The refusal is noted, so later `resolveTurnSettings` calls in this
@@ -1331,7 +1331,7 @@ export async function spawnAgent(
 
 	noteEffortRejection(toolType, rejection);
 	console.error(
-		`[maestro] ${describeEffortRejection(toolType, rejection)} Retrying at the agent's configured effort.`
+		`[cldex] ${describeEffortRejection(toolType, rejection)} Retrying at the agent's configured effort.`
 	);
 	return spawnAgentOnce(toolType, cwd, prompt, agentSessionId, {
 		...options,
@@ -1364,7 +1364,7 @@ async function spawnAgentOnce(
 		appendSystemPrompt: options?.appendSystemPrompt,
 		additionalDirectories: options?.additionalDirectories,
 		querySource: options?.querySource,
-		maestroPMaxWaitSeconds: options?.maestroPMaxWaitSeconds,
+		cldexPMaxWaitSeconds: options?.cldexPMaxWaitSeconds,
 		acceptWorkspaceTrust: options?.acceptWorkspaceTrust,
 	};
 	// Single source of truth for the token-source triple (never a partial forward).

@@ -1,8 +1,8 @@
 /**
  * @file handoff.test.ts
- * @description How the stored, verified pack reaches maestro-p: the path for a
+ * @description How the stored, verified pack reaches cldex-p: the path for a
  * local spawn, the pack itself (base64) for an SSH remote, nothing when the
- * handoff is off or no pack is stored, and maestro-p's read of either.
+ * handoff is off or no pack is stored, and cldex-p's read of either.
  */
 
 import fs from 'fs';
@@ -62,11 +62,11 @@ describe('harnessRulesDir / setHarnessRulesDir', () => {
 	});
 
 	it('`default` resolves under the data directory at each call', () => {
-		vi.stubEnv('MAESTRO_USER_DATA', tmp);
+		vi.stubEnv('CLDEX_USER_DATA', tmp);
 		setHarnessRulesDir('default');
 		expect(harnessRulesDir()).toBe(path.join(path.resolve(tmp), HARNESS_RULES_DIR_NAME));
 		const other = path.join(tmp, 'other');
-		vi.stubEnv('MAESTRO_USER_DATA', other);
+		vi.stubEnv('CLDEX_USER_DATA', other);
 		expect(harnessRulesDir()).toBe(path.join(path.resolve(other), HARNESS_RULES_DIR_NAME));
 	});
 
@@ -135,7 +135,7 @@ describe('harnessRulesSpawnEnv', () => {
 	});
 
 	it('`default` reads the data directory the env names', () => {
-		vi.stubEnv('MAESTRO_USER_DATA', tmp);
+		vi.stubEnv('CLDEX_USER_DATA', tmp);
 		storePack(path.join(tmp, HARNESS_RULES_DIR_NAME));
 		setHarnessRulesDir('default');
 		expect(harnessRulesSpawnEnv('local')).toEqual({

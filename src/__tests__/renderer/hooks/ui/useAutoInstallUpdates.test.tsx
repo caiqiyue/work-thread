@@ -30,7 +30,7 @@ function enable(enabled = true): void {
 		settingsLoaded: true,
 		autoInstallUpdates: enabled,
 		autoInstallUpdatesMaxWaitHours: 6,
-		encoreFeatures: { ...useSettingsStore.getState().encoreFeatures, maestroCue: false },
+		encoreFeatures: { ...useSettingsStore.getState().encoreFeatures, cldexCue: false },
 	});
 }
 
@@ -42,7 +42,7 @@ beforeEach(() => {
 		.mockReset()
 		.mockResolvedValue({ status: 'downloaded', info: { version: '1.1.0' } });
 	updates.onStatus.mockClear();
-	Object.assign(window.maestro, { updates });
+	Object.assign(window.cldex, { updates });
 	useBatchStore.setState({ batchRunStates: {} });
 	useSessionStore.setState({ sessions: [] });
 	enable();

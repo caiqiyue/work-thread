@@ -667,12 +667,12 @@ describe('process-manager.ts', () => {
 				Object.assign(processes.get('ssh-session'), {
 					command: '/usr/bin/ssh',
 					args: sshArgs,
-					sshRemotePidFile: '/tmp/maestro-agent-1.pid',
+					sshRemotePidFile: '/tmp/cldex-agent-1.pid',
 				});
 				const target = {
 					sshCommand: '/usr/bin/ssh',
 					sshArgs,
-					pidFile: '/tmp/maestro-agent-1.pid',
+					pidFile: '/tmp/cldex-agent-1.pid',
 					sessionId: 'ssh-session',
 				};
 

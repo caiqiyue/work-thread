@@ -46,10 +46,10 @@ export function isForwardUpdate(version: string | undefined, currentVersion: str
  * tries again.
  */
 export async function downloadUpdateForAutoInstall(targetTag: string): Promise<void> {
-	const status = await window.maestro.updates.getStatus();
+	const status = await window.cldex.updates.getStatus();
 	if (status.status === 'downloading' || status.status === 'downloaded') return;
 	logger.info(`${LOG_CONTEXT} Downloading update for automatic install`, undefined, { targetTag });
-	const result = await window.maestro.updates.download(targetTag);
+	const result = await window.cldex.updates.download(targetTag);
 	if (!result.success) {
 		logger.warn(`${LOG_CONTEXT} Automatic update download failed`, undefined, {
 			targetTag,
@@ -105,9 +105,9 @@ export function buildAutoUpdateRestartInput(now: number = Date.now()): AutoUpdat
  * guess that nothing is running.
  */
 async function isCueRunActive(): Promise<boolean> {
-	if (!useSettingsStore.getState().encoreFeatures.maestroCue) return false;
+	if (!useSettingsStore.getState().encoreFeatures.cldexCue) return false;
 	try {
-		const runs = await window.maestro.cue.getActiveRuns();
+		const runs = await window.cldex.cue.getActiveRuns();
 		return runs.length > 0;
 	} catch (error) {
 		logger.warn(`${LOG_CONTEXT} Could not read active Cue runs; waiting`, undefined, {
@@ -149,6 +149,6 @@ export async function performAutoUpdateRestart(
 	logger.info(`${LOG_CONTEXT} Restarting into the downloaded update`, undefined, {
 		resumedAutoRuns: decision.resumeSessionIds,
 	});
-	await window.maestro.updates.install();
+	await window.cldex.updates.install();
 	return true;
 }

@@ -131,7 +131,7 @@ export function wireProcessListeners(deps: ProcessListenersWiringDependencies): 
 		getCueEngine: deps.getCueEngine,
 		isCueEnabled: () => {
 			const ef = deps.settingsStore.get('encoreFeatures', {}) as Record<string, boolean>;
-			return !!ef.maestroCue;
+			return !!ef.cldexCue;
 		},
 		getSshRemoteByName: (name: string) => {
 			const remotes = deps.settingsStore.get('sshRemotes', []);

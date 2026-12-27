@@ -3,7 +3,7 @@
  * shows what the agent is OFFERING rather than the wire format it arrived in.
  *
  * Codex writes structured annotations straight into its assistant markdown, so
- * a suggested next action reaches Maestro looking like this:
+ * a suggested next action reaches Cldex looking like this:
  *
  *     - :codex-followup[Design the schema]{prompt="Design the canonical schema."}
  *
@@ -15,7 +15,7 @@
  *
  * This runs on the CHAT preset only. A document surface renders an authored
  * file, where a directive-looking string is the author's content and not an
- * offer anybody made - the same line `remarkMaestroMarkers` draws in the other
+ * offer anybody made - the same line `remarkCldexMarkers` draws in the other
  * direction. See `Markdown.tsx` for where that gate is.
  *
  * The one non-obvious thing here: remark has ALREADY tokenized the directive by
@@ -23,7 +23,7 @@
  * moment the message also carries a matching link definition, which splits one
  * directive across three sibling nodes. So the rewrite works from the ORIGINAL
  * source and the nodes' `position` offsets rather than from node text, exactly
- * the way `remarkMaestroMarkers` re-scans the document - stitching the
+ * the way `remarkCldexMarkers` re-scans the document - stitching the
  * fragments back together from their values would mean re-deriving the very
  * syntax remark just consumed.
  *
@@ -149,7 +149,7 @@ function overlaps(a: Span, b: Span): boolean {
 /**
  * Drop every directive that touches a code span.
  *
- * A message explaining the syntax has to keep rendering as prose - Maestro's
+ * A message explaining the syntax has to keep rendering as prose - Cldex's
  * own docs quote it - and the same filter keeps a rebuilt run from ever
  * crossing a fence, where the source and the node's value diverge.
  */
@@ -170,7 +170,7 @@ function withoutCodeSpans(tree: Root, directives: CodexDirectiveMatch[]): CodexD
  *
  * `codex-inline-vis` carries a whole HTML document as an attribute value,
  * external `<script src="https://unpkg.com/...">` tags included. Rendering it
- * would mean two things Maestro does not do on a chat surface: raw HTML
+ * would mean two things Cldex does not do on a chat surface: raw HTML
  * passthrough for agent-authored markup, and third-party script pulled off the
  * network at read time. Neither is a trade worth a chart.
  *

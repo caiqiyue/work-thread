@@ -4,7 +4,7 @@
 // WS message. Pair with `auto-run` (which launches) for full lifecycle control.
 
 import * as path from 'path';
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import {
 	runAgentCommand,
 	failCommand,
@@ -106,7 +106,7 @@ export async function autoRunStatus(
 	const sessionId = resolveAgentOrFail(agentId, options.json);
 	let reply: { state?: AutoRunStatusState | null } & Record<string, unknown>;
 	try {
-		reply = await withMaestroClient((client) =>
+		reply = await withCldexClient((client) =>
 			client.sendCommand({ type: 'get_auto_run_state', sessionId }, 'auto_run_state')
 		);
 	} catch (error) {

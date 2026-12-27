@@ -15,7 +15,7 @@ import type { QueuedItem, Session } from '../../../../renderer/types';
  * would actually run. `busy` alone is only true while a turn is in flight, and
  * the dequeue is atomic, so a draining queue leaves the agent genuinely `idle`
  * in the gap between two queued turns - which is where it used to announce
- * "Maestro is idle" once per gap.
+ * "Cldex is idle" once per gap.
  */
 
 const speak = vi.fn().mockResolvedValue(undefined);
@@ -38,11 +38,11 @@ function setSessions(sessions: Session[]): void {
 describe('useIdleNotification', () => {
 	beforeEach(() => {
 		speak.mockClear();
-		(globalThis as unknown as { window: Record<string, unknown> }).window.maestro = {
+		(globalThis as unknown as { window: Record<string, unknown> }).window.cldex = {
 			notification: { speak },
 		};
 		useBatchStore.setState({ batchRunStates: {} });
-		useNotificationStore.getState().setIdleNotification(true, 'say Maestro is idle');
+		useNotificationStore.getState().setIdleNotification(true, 'say Cldex is idle');
 		setSessions([]);
 	});
 
@@ -132,7 +132,7 @@ describe('useIdleNotification', () => {
 		rerender();
 
 		expect(speak).toHaveBeenCalledTimes(1);
-		expect(speak).toHaveBeenCalledWith('Maestro is idle', 'say Maestro is idle');
+		expect(speak).toHaveBeenCalledWith('Cldex is idle', 'say Cldex is idle');
 
 		// Still idle on a later render - the edge already fired, so it must not repeat.
 		rerender();
@@ -189,7 +189,7 @@ describe('useIdleNotification', () => {
 	});
 
 	it('stays silent when the notification is disabled', () => {
-		useNotificationStore.getState().setIdleNotification(false, 'say Maestro is idle');
+		useNotificationStore.getState().setIdleNotification(false, 'say Cldex is idle');
 		setSessions([createMockSession({ state: 'busy', executionQueue: [] })]);
 		const { rerender } = renderHook(() => useIdleNotification());
 

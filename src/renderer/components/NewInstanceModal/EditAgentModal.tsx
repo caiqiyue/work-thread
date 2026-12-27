@@ -95,14 +95,14 @@ export function EditAgentModal({
 	const [customEnvVarsDisabled, setCustomEnvVarsDisabled] = useState<Record<string, string>>({});
 	// Tri-state, NOT coerced to a boolean: undefined = never configured (so the
 	// SSH default - TUI - applies), false = explicit API, true = explicit
-	// maestro-p. Coercing undefined->false here (or false->undefined on save)
+	// cldex-p. Coercing undefined->false here (or false->undefined on save)
 	// erases the distinction, and over SSH that silently reverts an explicit API
-	// choice to the TUI default (which spawns maestro-p on the remote and exits
+	// choice to the TUI default (which spawns cldex-p on the remote and exits
 	// 127 when it isn't installed there).
-	const [enableMaestroP, setEnableMaestroP] = useState<boolean | undefined>(undefined);
-	const [maestroPMode, setMaestroPMode] = useState<'interactive' | 'dynamic'>('dynamic');
-	const [maestroPPath, setMaestroPPath] = useState('');
-	const [detectedMaestroPPath, setDetectedMaestroPPath] = useState<string | undefined>(undefined);
+	const [enableCldexP, setEnableCldexP] = useState<boolean | undefined>(undefined);
+	const [cldexPMode, setCldexPMode] = useState<'interactive' | 'dynamic'>('dynamic');
+	const [cldexPPath, setCldexPPath] = useState('');
+	const [detectedCldexPPath, setDetectedCldexPPath] = useState<string | undefined>(undefined);
 	// Agent Resilience (auto-retry) toggles. Both default ON; read with `?? true`.
 	const [retryOnAvailabilityErrors, setRetryOnAvailabilityErrors] = useState(true);
 	const [retryOnTokenExhaustion, setRetryOnTokenExhaustion] = useState(true);
@@ -157,13 +157,13 @@ export function EditAgentModal({
 	// Track whether provider has been changed from the original
 	const providerChanged = session ? selectedToolType !== session.toolType : false;
 
-	// Resolve the auto-detected maestro-p path so the Batch Mode toggle can show
+	// Resolve the auto-detected cldex-p path so the Batch Mode toggle can show
 	// it as helper text in the path-override input.
 	useEffect(() => {
-		void window.maestro.agents
-			.getMaestroPDetectedPath()
-			.then((p) => setDetectedMaestroPPath(p ?? undefined))
-			.catch(() => setDetectedMaestroPPath(undefined));
+		void window.cldex.agents
+			.getCldexPDetectedPath()
+			.then((p) => setDetectedCldexPPath(p ?? undefined))
+			.catch(() => setDetectedCldexPPath(undefined));
 	}, []);
 
 	// Load agent info, config, custom settings, and models when modal opens or provider changes
@@ -178,8 +178,8 @@ export function EditAgentModal({
 		// seeding the config panel needs the agent's effort key, which only the
 		// definition knows, so resolving them in two independent chains would race.
 		Promise.all([
-			window.maestro.agents.detect(),
-			window.maestro.agents.getConfig(activeToolType).catch((err) => {
+			window.cldex.agents.detect(),
+			window.cldex.agents.getConfig(activeToolType).catch((err) => {
 				logger.error('Failed to load agent config:', undefined, err);
 				return {} as Record<string, any>;
 			}),
@@ -192,7 +192,7 @@ export function EditAgentModal({
 				// Load models if agent supports model selection
 				if (foundAgent?.capabilities?.supportsModelSelection) {
 					setLoadingModels(true);
-					window.maestro.agents
+					window.cldex.agents
 						.getModels(activeToolType)
 						.then((models) => {
 							if (!stale) setAvailableModels(models);
@@ -216,7 +216,7 @@ export function EditAgentModal({
 							try {
 								return {
 									key: opt.key,
-									options: await window.maestro.agents.getConfigOptions(activeToolType, opt.key),
+									options: await window.cldex.agents.getConfigOptions(activeToolType, opt.key),
 								};
 							} catch {
 								return { key: opt.key, options: [] as string[] };
@@ -289,7 +289,7 @@ export function EditAgentModal({
 		// Load SSH remote config from session (per-session, not global).
 		// Always surface the `shareHistoryToProjectDir` flag even when SSH is
 		// disabled, so the checkbox can stay toggled on for locally-executed
-		// agents that are controlled by another Maestro instance over SSH.
+		// agents that are controlled by another Cldex instance over SSH.
 		const persisted = session.sessionSshRemoteConfig;
 		if (persisted?.enabled && persisted.remoteId) {
 			setSshRemoteConfig({
@@ -310,7 +310,7 @@ export function EditAgentModal({
 		}
 
 		// Load SSH remote configurations
-		window.maestro.sshRemote
+		window.cldex.sshRemote
 			.getConfigs()
 			.then((result) => {
 				if (stale) return;
@@ -327,9 +327,9 @@ export function EditAgentModal({
 			setCustomArgs('');
 			setCustomEnvVars({});
 			setCustomEnvVarsDisabled({});
-			setEnableMaestroP(undefined);
-			setMaestroPMode('dynamic');
-			setMaestroPPath('');
+			setEnableCldexP(undefined);
+			setCldexPMode('dynamic');
+			setCldexPPath('');
 			setRetryOnAvailabilityErrors(true);
 			setRetryOnTokenExhaustion(true);
 			setCyberAccessProgram('');
@@ -348,9 +348,9 @@ export function EditAgentModal({
 			setCustomEnvVarsDisabled(session.customEnvVarsDisabled ?? {});
 			// Preserve the tri-state (undefined stays undefined) so an unconfigured
 			// SSH agent keeps its "unset" signal instead of looking like explicit API.
-			setEnableMaestroP(session.enableMaestroP);
-			setMaestroPMode(session.maestroPMode ?? 'dynamic');
-			setMaestroPPath(session.maestroPPath ?? '');
+			setEnableCldexP(session.enableCldexP);
+			setCldexPMode(session.cldexPMode ?? 'dynamic');
+			setCldexPPath(session.cldexPPath ?? '');
 			// Both default ON; `undefined` (never configured) reads as enabled.
 			setRetryOnAvailabilityErrors(resilienceEnabled(session.retryOnAvailabilityErrors));
 			setRetryOnTokenExhaustion(resilienceEnabled(session.retryOnTokenExhaustion));
@@ -455,7 +455,7 @@ export function EditAgentModal({
 			setShowDirectoryBrowser(true);
 			return;
 		}
-		const folder = await window.maestro.dialog.selectFolder();
+		const folder = await window.cldex.dialog.selectFolder();
 		if (folder) setWorkingDir(folder);
 	}, [isSshEnabled, sshRemoteConfig?.remoteId]);
 
@@ -584,9 +584,9 @@ export function EditAgentModal({
 			sessionSshRemoteConfig,
 			// Preserve the explicit tri-state: an explicit `false` (API) must NOT
 			// collapse to `undefined`, or over SSH it reverts to the TUI default.
-			enableMaestroP,
-			enableMaestroP && maestroPPath.trim() ? maestroPPath.trim() : undefined,
-			enableMaestroP ? maestroPMode : undefined,
+			enableCldexP,
+			enableCldexP && cldexPPath.trim() ? cldexPPath.trim() : undefined,
+			enableCldexP ? cldexPMode : undefined,
 			retryOnAvailabilityErrors,
 			retryOnTokenExhaustion,
 			normalizeAdditionalDirectories(additionalDirectories, homeDir),
@@ -612,9 +612,9 @@ export function EditAgentModal({
 		customArgs,
 		customEnvVars,
 		customEnvVarsDisabled,
-		enableMaestroP,
-		maestroPMode,
-		maestroPPath,
+		enableCldexP,
+		cldexPMode,
+		cldexPPath,
 		retryOnAvailabilityErrors,
 		retryOnTokenExhaustion,
 		codexAutoReset,
@@ -634,7 +634,7 @@ export function EditAgentModal({
 		if (!agent?.capabilities?.supportsModelSelection) return;
 		setLoadingModels(true);
 		try {
-			const models = await window.maestro.agents.getModels(selectedToolType, true);
+			const models = await window.cldex.agents.getModels(selectedToolType, true);
 			setAvailableModels(models);
 		} catch (err) {
 			logger.error('Failed to refresh models:', undefined, err);
@@ -647,7 +647,7 @@ export function EditAgentModal({
 	const handleRefreshAgent = useCallback(async () => {
 		setRefreshingAgent(true);
 		try {
-			const result = await window.maestro.agents.refresh(selectedToolType);
+			const result = await window.cldex.agents.refresh(selectedToolType);
 			const foundAgent = result.agents.find((a: AgentConfig) => a.id === selectedToolType);
 			setAgent(foundAgent || null);
 		} catch (error) {
@@ -981,7 +981,7 @@ export function EditAgentModal({
 									[effortKey]: _effort,
 									...otherConfig
 								} = { ...agentConfig, [key]: value };
-								void window.maestro.agents
+								void window.cldex.agents
 									.setConfig(selectedToolType, { ...globalConfigRef.current, ...otherConfig })
 									.catch((error) => {
 										logger.error(
@@ -1001,16 +1001,16 @@ export function EditAgentModal({
 							showBuiltInEnvVars
 							isSshEnabled={isSshEnabled}
 							sshRemoteId={sshRemoteConfig?.remoteId ?? undefined}
-							enableMaestroP={enableMaestroP}
-							onEnableMaestroPChange={setEnableMaestroP}
-							maestroPMode={maestroPMode}
-							onMaestroPModeChange={setMaestroPMode}
-							maestroPPath={maestroPPath}
-							onMaestroPPathChange={setMaestroPPath}
-							onMaestroPPathBlur={() => {
+							enableCldexP={enableCldexP}
+							onEnableCldexPChange={setEnableCldexP}
+							cldexPMode={cldexPMode}
+							onCldexPModeChange={setCldexPMode}
+							cldexPPath={cldexPPath}
+							onCldexPPathChange={setCldexPPath}
+							onCldexPPathBlur={() => {
 								/* Saved on modal save */
 							}}
-							detectedMaestroPPath={detectedMaestroPPath}
+							detectedCldexPPath={detectedCldexPPath}
 							codexAutoResetOnExhaustion={codexAutoReset}
 							onCodexAutoResetChange={setCodexAutoReset}
 							cyberAccessProgram={cyberAccessProgram}
@@ -1023,7 +1023,7 @@ export function EditAgentModal({
 				{/* SSH Remote Execution - Top Level.
 				    Always rendered (not gated on sshRemotes.length) because the
 				    "remote-controlled" toggle inside is meaningful even when no
-				    local remotes exist - it lets a Maestro SSH'd into this
+				    local remotes exist - it lets a Cldex SSH'd into this
 				    machine see mirrored history for this agent. */}
 				<SshRemoteSelector
 					theme={theme}

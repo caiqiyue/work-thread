@@ -11,7 +11,7 @@ import * as path from 'path';
 import {
 	FIRST_PARTY_PLUGIN_DEFINITIONS,
 	FIRST_PARTY_PLUGINS,
-	MAESTRO_CUE_FIRST_PARTY_PLUGIN,
+	CLDEX_CUE_FIRST_PARTY_PLUGIN,
 	PIANOLA_FIRST_PARTY_PLUGIN,
 	type FirstPartyPluginDefinition,
 } from '../../../shared/plugins/first-party';
@@ -131,8 +131,8 @@ describe('createFirstPartyGrantMinter (real sealed ledger)', () => {
 			readGrants: () => [],
 		};
 		const mint = createFirstPartyGrantMinter(rejecting);
-		expect(() => mint(MAESTRO_CUE_FIRST_PARTY_PLUGIN)).toThrow(
-			/Authorization ledger rejected first-party grants for "com\.maestro\.cue"/
+		expect(() => mint(CLDEX_CUE_FIRST_PARTY_PLUGIN)).toThrow(
+			/Authorization ledger rejected first-party grants for "com\.cldex\.cue"/
 		);
 		expect(rejecting.mint).toHaveBeenCalledTimes(1);
 	});
@@ -188,15 +188,15 @@ describe('FirstPartyPluginBridge over the real ledger (every definition)', () =>
 
 	it('service-less definitions enable without supervisor hooks (no throw on undefined)', () => {
 		const ledger = makeLedger();
-		const bridge = makeBridge(MAESTRO_CUE_FIRST_PARTY_PLUGIN, ledger);
+		const bridge = makeBridge(CLDEX_CUE_FIRST_PARTY_PLUGIN, ledger);
 		expect(bridge.setEnabled(true)).toEqual({ enabled: true, authorized: true });
 		expect(bridge.reconcileBackgroundService()).toEqual({ enabled: true, authorized: true });
 		expect(bridge.revoke()).toEqual({ enabled: false, authorized: false });
 	});
 
 	it('firstPartyAuthIdentity marks provenance per definition id', () => {
-		expect(firstPartyAuthIdentity(MAESTRO_CUE_FIRST_PARTY_PLUGIN)).toEqual({
-			contentHash: 'first-party:com.maestro.cue',
+		expect(firstPartyAuthIdentity(CLDEX_CUE_FIRST_PARTY_PLUGIN)).toEqual({
+			contentHash: 'first-party:com.cldex.cue',
 			signatureStatus: 'trusted',
 			signerKey: null,
 		});

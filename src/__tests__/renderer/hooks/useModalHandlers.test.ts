@@ -92,8 +92,8 @@ beforeEach(() => {
 	});
 	useQuitWhenIdleStore.setState({ armed: false, resumeAutoRuns: false });
 
-	// Ensure window.maestro.app mock is present
-	(window.maestro as any).app = {
+	// Ensure window.cldex.app mock is present
+	(window.cldex as any).app = {
 		confirmQuit: vi.fn(),
 		cancelQuit: vi.fn(),
 	};
@@ -347,7 +347,7 @@ describe('useModalHandlers', () => {
 			});
 
 			expect(useModalStore.getState().isOpen('quitConfirm')).toBe(false);
-			expect(window.maestro.app.confirmQuit).toHaveBeenCalledOnce();
+			expect(window.cldex.app.confirmQuit).toHaveBeenCalledOnce();
 		});
 
 		it('handleConfirmQuit saves running Auto Runs before quitting', async () => {
@@ -356,7 +356,7 @@ describe('useModalHandlers', () => {
 				order.push('save');
 				return 1;
 			});
-			vi.mocked(window.maestro.app.confirmQuit).mockImplementationOnce(() => {
+			vi.mocked(window.cldex.app.confirmQuit).mockImplementationOnce(() => {
 				order.push('quit');
 			});
 			const { result } = renderHook(() =>
@@ -379,7 +379,7 @@ describe('useModalHandlers', () => {
 			});
 
 			expect(saveAutoRunsForRestart).not.toHaveBeenCalled();
-			expect(window.maestro.app.confirmQuit).toHaveBeenCalledOnce();
+			expect(window.cldex.app.confirmQuit).toHaveBeenCalledOnce();
 		});
 
 		it('handleConfirmQuit still quits when the Auto Run save fails', async () => {
@@ -391,7 +391,7 @@ describe('useModalHandlers', () => {
 				await result.current.handleConfirmQuit();
 			});
 
-			expect(window.maestro.app.confirmQuit).toHaveBeenCalledOnce();
+			expect(window.cldex.app.confirmQuit).toHaveBeenCalledOnce();
 		});
 
 		it('handleCancelQuit closes quit modal and calls cancelQuit', () => {
@@ -406,7 +406,7 @@ describe('useModalHandlers', () => {
 			});
 
 			expect(useModalStore.getState().isOpen('quitConfirm')).toBe(false);
-			expect(window.maestro.app.cancelQuit).toHaveBeenCalledOnce();
+			expect(window.cldex.app.cancelQuit).toHaveBeenCalledOnce();
 		});
 
 		it('handleQuitWhenIdle arms the watcher with the resume choice and keeps the app open', () => {
@@ -420,8 +420,8 @@ describe('useModalHandlers', () => {
 
 			expect(useModalStore.getState().isOpen('quitConfirm')).toBe(false);
 			expect(useQuitWhenIdleStore.getState()).toMatchObject({ armed: true, resumeAutoRuns: true });
-			expect(window.maestro.app.cancelQuit).toHaveBeenCalledOnce();
-			expect(window.maestro.app.confirmQuit).not.toHaveBeenCalled();
+			expect(window.cldex.app.cancelQuit).toHaveBeenCalledOnce();
+			expect(window.cldex.app.confirmQuit).not.toHaveBeenCalled();
 		});
 
 		it('handleQuitWhenIdle waits for Auto Runs when resume is off', () => {
@@ -900,7 +900,7 @@ describe('useModalHandlers', () => {
 
 			expect(mockAuth).toHaveBeenCalledWith('session-1');
 			expect(useModalStore.getState().isOpen('agentError')).toBe(false);
-			// The login now happens inside Maestro, so the error modal hands off to the
+			// The login now happens inside Cldex, so the error modal hands off to the
 			// re-authentication terminal instead of returning focus to the composer.
 			expect(useModalStore.getState().isOpen('reauth')).toBe(true);
 			expect(useModalStore.getState().getData('reauth')).toMatchObject({

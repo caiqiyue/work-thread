@@ -1,7 +1,7 @@
 /**
  * macOS application menu.
  *
- * Maestro is keyboard-first and every shortcut is matched in the renderer's
+ * Cldex is keyboard-first and every shortcut is matched in the renderer's
  * window keydown handler (`useMainKeyboardHandler`). That makes the native menu
  * a discovery surface rather than a dispatch surface: it exists so users can
  * *find* features and *learn* the keystroke, not so macOS can own the keystroke.
@@ -55,7 +55,7 @@ export const MENU_COMMAND_CHANNEL = 'menu:command';
  * IPC channel for menu items that open a registered UI surface (see
  * `shared/uiSurfaces.ts`) rather than replay a keystroke. Used by surfaces with
  * no shortcut to replay, such as About; the renderer opens them through
- * `openUiSurface`, the same path `maestro-cli open` takes.
+ * `openUiSurface`, the same path `cldex-cli open` takes.
  */
 export const MENU_OPEN_SURFACE_CHANNEL = 'menu:openSurface';
 
@@ -68,7 +68,7 @@ interface MenuCommand {
 type MenuEntry = MenuCommand | 'separator';
 
 /**
- * Items appended to the app (Maestro) menu, after About. macOS users expect
+ * Items appended to the app (Cldex) menu, after About. macOS users expect
  * Preferences to live here, and it is the one place nobody thinks to look for
  * an in-app button.
  */
@@ -199,14 +199,14 @@ function buildTemplate(): Electron.MenuItemConstructorOptions[] {
 			// Explicit appMenu - uses a custom Quit item instead of `role: 'quit'`
 			// so we can swallow Opt+Cmd+Q. macOS auto-binds Opt+Cmd+Q to any
 			// quit role (as "Quit and Keep Windows"), and that keystroke sits
-			// one modifier away from Opt+Q (Maestro Cue), causing accidental
+			// one modifier away from Opt+Q (Cldex Cue), causing accidental
 			// quits. Click events from accelerators carry modifier flags, so
 			// we can detect Option held and ignore the keystroke entirely.
 			role: 'appMenu',
 			submenu: [
 				{
 					// Not `role: 'about'`: that opens Electron's stock About panel.
-					// Maestro has its own About window (version, build, lifetime
+					// Cldex has its own About window (version, build, lifetime
 					// stats), opened as the 'about' UI surface.
 					label: 'About cldex',
 					click: (_item, window) => sendToMenuTarget(window, MENU_OPEN_SURFACE_CHANNEL, 'about'),
@@ -226,7 +226,7 @@ function buildTemplate(): Electron.MenuItemConstructorOptions[] {
 					click: (_item, _window, event) => {
 						if (event?.altKey) {
 							logger.info(
-								'Ignoring Opt+Cmd+Q to prevent accidental quit (too close to Opt+Q for Maestro Cue)',
+								'Ignoring Opt+Cmd+Q to prevent accidental quit (too close to Opt+Q for Cldex Cue)',
 								'Menu'
 							);
 							return;
@@ -292,7 +292,7 @@ function buildTemplate(): Electron.MenuItemConstructorOptions[] {
  * menu - without a custom menu those are intercepted at the NSMenu level and
  * never reach the renderer.
  *
- * On Windows/Linux the menu bar is removed entirely; Maestro uses its own UI.
+ * On Windows/Linux the menu bar is removed entirely; Cldex uses its own UI.
  */
 export function installApplicationMenu(): void {
 	if (!isMacOS()) {

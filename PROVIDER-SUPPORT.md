@@ -1,6 +1,6 @@
 # Adding Agent Support
 
-This guide explains how to add support for a new AI coding agent (provider) in Maestro. It covers the architecture, required implementations, and step-by-step instructions.
+This guide explains how to add support for a new AI coding agent (provider) in Cldex. It covers the architecture, required implementations, and step-by-step instructions.
 
 ## Multi-Provider Architecture Status
 
@@ -15,7 +15,7 @@ The multi-provider refactoring has established the pluggable architecture for su
 | Session Storage     | ✅ Complete | `AgentSessionStorage` interface, Claude + OpenCode implementations |
 | Output Parsers      | ✅ Complete | `AgentOutputParser` interface, Claude + OpenCode parsers           |
 | Error Handling      | ✅ Complete | `AgentError` types, detection patterns, recovery UI                |
-| IPC API             | ✅ Complete | `window.maestro.agentSessions.*` replaces `claude.*`               |
+| IPC API             | ✅ Complete | `window.cldex.agentSessions.*` replaces `claude.*`                 |
 | UI Capability Gates | ✅ Complete | Features hidden/shown based on agent capabilities                  |
 
 ### Adding a New Agent
@@ -79,28 +79,28 @@ Use these terms consistently throughout the codebase:
 
 | Term                 | Definition                                                                   |
 | -------------------- | ---------------------------------------------------------------------------- |
-| **Maestro Agent**    | A configured AI assistant in Maestro (e.g., "My Claude Assistant")           |
+| **Cldex Agent**      | A configured AI assistant in Cldex (e.g., "My Claude Assistant")             |
 | **Provider**         | The underlying AI service (Claude Code, OpenCode, Codex, Gemini CLI)         |
 | **Provider Session** | A conversation session managed by the provider (e.g., Claude's `session_id`) |
-| **Tab**              | A Maestro UI tab that maps 1:1 to a Provider Session                         |
+| **Tab**              | A Cldex UI tab that maps 1:1 to a Provider Session                           |
 
-**Hierarchy:** `Maestro Agent → Provider → Provider Sessions → Tabs`
+**Hierarchy:** `Cldex Agent → Provider → Provider Sessions → Tabs`
 
 ---
 
 ## Architecture Overview
 
-Maestro uses a pluggable architecture for AI agents. Each agent integrates through:
+Cldex uses a pluggable architecture for AI agents. Each agent integrates through:
 
 1. **Agent Definition** (`src/main/agents/definitions.ts`) - CLI binary, arguments, detection
 2. **Capabilities** (`src/main/agents/capabilities.ts`) - Feature flags controlling UI
-3. **Output Parser** (`src/main/parsers/`) - Translates agent JSON to Maestro events
+3. **Output Parser** (`src/main/parsers/`) - Translates agent JSON to Cldex events
 4. **Session Storage** (`src/main/storage/`) - Optional browsing of past sessions
 5. **Error Patterns** (`src/main/parsers/error-patterns.ts`) - Error detection and recovery
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                        Maestro UI                           │
+│                        Cldex UI                           │
 │  (InputArea, MainPanel, AgentSessionsBrowser, etc.)        │
 └─────────────────────────────────────────────────────────────┘
                               │
@@ -222,7 +222,7 @@ interface AgentCapabilities {
 
 ### Context Window Configuration
 
-For agents where context window size varies by model (like OpenCode or Codex), Maestro provides a user-configurable setting:
+For agents where context window size varies by model (like OpenCode or Codex), Cldex provides a user-configurable setting:
 
 **Configuration Location:** Settings → Agent Configuration → Context Window Size
 
@@ -382,7 +382,7 @@ const BETA_AGENTS: ReadonlySet<AgentId> = new Set([
 ### Step 2.6: Register the Provider in the Pickers
 
 A provider that is defined, capable, and detected is still invisible until it is
-registered for the pickers. Maestro asks the user to choose a provider in three
+registered for the pickers. Cldex asks the user to choose a provider in three
 places - the New Agent modal, the New Agent Wizard's tile strip, and the Group
 Chat moderator dropdown - and all three read one registry.
 
@@ -475,7 +475,7 @@ const AGENT_CAPABILITIES: Record<string, AgentCapabilities> = {
 
 ### Step 3.5: Additional Directories
 
-Maestro lets the user grant an agent extra directories beyond its working directory,
+Cldex lets the user grant an agent extra directories beyond its working directory,
 each with independent **read** and **write** toggles (`AdditionalDirectory` in
 `src/shared/types.ts`). Every agent gets these grants in its system prompt via the
 `{{ADDITIONAL_DIRECTORIES}}` block, whether or not its CLI knows anything about
@@ -578,7 +578,7 @@ Current support:
 
 Stream timing starts the day a provider gains it and covers runs that go through
 the desktop app's process manager (interactive turns, Auto Run, Cue, group chat).
-Agents that `maestro-cli` spawns in its own process are not timed from the stream.
+Agents that `cldex-cli` spawns in its own process are not timed from the stream.
 
 ### Step 4: Create Output Parser
 
@@ -594,7 +594,7 @@ export class YourAgentOutputParser implements AgentOutputParser {
 		try {
 			const event = JSON.parse(line);
 
-			// Map your agent's event types to Maestro's ParsedEvent
+			// Map your agent's event types to Cldex's ParsedEvent
 			switch (event.type) {
 				case 'your_text_event':
 					return {
@@ -722,7 +722,7 @@ export class YourAgentSessionStorage implements AgentSessionStorage {
 npm run dev
 
 # Create a session with your agent
-# 1. Open Maestro
+# 1. Open Cldex
 # 2. Create new session, select your agent
 # 3. Send a message
 # 4. Verify output displays correctly
@@ -790,7 +790,7 @@ import { type ParsedEvent } from './agent-output-parser';
 
 ## Error Handling
 
-Maestro has unified error handling for agent failures. Your agent should integrate with this system.
+Cldex has unified error handling for agent failures. Your agent should integrate with this system.
 
 ### Error Types
 
@@ -932,7 +932,7 @@ OpenCode automatically approves all tool operations in batch mode (`opencode run
 - **Configurable permissions:** Advanced users can customize via `opencode.json` with granular tool-level controls (`allow`, `ask`, `deny`)
 - **Read-only operations:** Tools like `view`, `glob`, `grep`, `ls`, and `diagnostics` never require approval
 
-This makes OpenCode suitable for Maestro's batch processing use case without additional configuration.
+This makes OpenCode suitable for Cldex's batch processing use case without additional configuration.
 
 **Session Storage Details:**
 
@@ -1062,9 +1062,9 @@ Then reference the custom model name in OpenCode config.
 
 Model ID format: `provider_id/model_id` (e.g., `ollama/llama2`, `anthropic/claude-sonnet-4-5`)
 
-**Maestro Integration Considerations:**
+**Cldex Integration Considerations:**
 
-Since OpenCode supports multiple providers/models, Maestro should consider:
+Since OpenCode supports multiple providers/models, Cldex should consider:
 
 1. **Model selection UI:** Add model dropdown when OpenCode is selected, populated from config or `opencode models` command
 2. **Default config generation:** Optionally generate `~/.config/opencode/opencode.json` for Ollama on first use
@@ -1126,7 +1126,7 @@ the shipping integration.
 - **Reasoning Tokens:** Reports `reasoning_output_tokens` separately from `output_tokens`, displayed in UI
 - **Three Sandbox Levels:** `read-only`, `workspace-write`, `danger-full-access`
 - **Cached Input Discount:** 75% discount on cached input tokens ($0.275/million)
-- **YOLO Mode Default:** Full system access enabled by default in Maestro
+- **YOLO Mode Default:** Full system access enabled by default in Cldex
 
 **Command Line Pattern:**
 
@@ -1134,7 +1134,7 @@ the shipping integration.
 # Basic execution
 codex exec --json -C /path/to/project "prompt"
 
-# With YOLO mode (default in Maestro)
+# With YOLO mode (default in Cldex)
 codex exec --json --dangerously-bypass-approvals-and-sandbox -C /path/to/project "prompt"
 
 # Resume session
@@ -1201,17 +1201,17 @@ Exactly four event types appear on stdout with `--output-format streaming-json`:
 
 - **No tool events on stdout:** tool activity is recorded only in the on-disk session files (`events.jsonl` / `chat_history.jsonl`), so live tool display is not possible from the stream
 - **No token usage or cost anywhere in the stream:** the context usage widget shows nothing for Grok until xAI adds usage fields
-- **Interactive PTY mode is not wired:** Maestro drives Grok in batch mode only, like Codex
+- **Interactive PTY mode is not wired:** Cldex drives Grok in batch mode only, like Codex
 - **No image input:** no image flag observed in `grok --help`
 - **No `noToolsArgs` / all-tools-off flag:** verified on v0.2.93 - `--tools ""` is treated as unset, and a hard-coded `--disallowed-tools` list would rot. Tab naming uses plan mode (`readOnlyArgs`) only. Do not add `noToolsArgs` until Grok ships a verified all-off flag.
 - **Wizard discovery is always-approve (not plan):** discovery needs read/fetch (package.json, GitHub). Spawns use `--always-approve --max-turns 8 --no-subagents` via `GROK_WIZARD_DISCOVERY_ARGS` in `src/renderer/utils/grokWizard.ts`. Residual: the model can still write under cwd within the turn budget (no Claude-style tool allowlist on Grok CLI yet). Prefer a tool allowlist if/when the CLI supports one.
-- **History is not a scrubbed vault:** transcripts under `$GROK_HOME/sessions/` (default `~/.grok/sessions/`) are plain JSONL. Maestro reads them for History without redacting user-pasted secrets - same OS-user confidentiality model as Claude/Codex.
+- **History is not a scrubbed vault:** transcripts under `$GROK_HOME/sessions/` (default `~/.grok/sessions/`) are plain JSONL. Cldex reads them for History without redacting user-pasted secrets - same OS-user confidentiality model as Claude/Codex.
 - **Auth/rate error patterns are multi-token only:** bare `401`/`429` are intentionally not matched (false positives on recovery UX). Tighten further when live unauthenticated/rate-limit CLI strings are captured.
 
 **Command Line Pattern:**
 
 ```bash
-# Basic batch execution (Maestro's default composition)
+# Basic batch execution (Cldex's default composition)
 grok --cwd /path/to/project --always-approve --output-format streaming-json -p "prompt"
 
 # Resume a session
@@ -1243,7 +1243,7 @@ Google's terminal coding agent, and the successor to the Gemini CLI effort above
 | Reasoning Effort   | `--effort low\|medium\|high`                                 |
 | Auto-approve tools | `--dangerously-skip-permissions`                             |
 | Terminal sandbox   | `--sandbox`                                                  |
-| Headless timeout   | `--print-timeout` (CLI default 5m; Maestro defaults to 30m)  |
+| Headless timeout   | `--print-timeout` (CLI default 5m; Cldex defaults to 30m)    |
 | Session Storage    | ❌ On-disk conversation format is undocumented               |
 
 **Implementation Status:**

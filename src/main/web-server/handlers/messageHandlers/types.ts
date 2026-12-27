@@ -106,7 +106,7 @@ export interface WebClient {
 	connectedAt: number;
 	subscribedSessionId?: string;
 	/**
-	 * True when the upgrade presented this boot's CLI secret (`maestro-cli`).
+	 * True when the upgrade presented this boot's CLI secret (`cldex-cli`).
 	 * A browser cannot set custom headers on a WebSocket upgrade, so this is
 	 * how a handler tells the CLI from a web client. Handlers a browser must
 	 * never reach (switching Live mode or its tunnel) refuse sockets without it.
@@ -123,7 +123,7 @@ export interface SessionDetailForHandler {
 	agentSessionId?: string;
 	cwd?: string;
 	/** Currently active AI tab id; surfaced in send_command responses so callers
-	 *  (`maestro-cli dispatch`) can address the same tab on follow-up calls. */
+	 *  (`cldex-cli dispatch`) can address the same tab on follow-up calls. */
 	activeTabId?: string;
 }
 
@@ -172,21 +172,21 @@ export interface MessageHandlerCallbacks {
 		newName: string
 	) => Promise<boolean | RenameTabResult>;
 	starTab: StarTabCallback;
-	/** `maestro-cli tab reopen` - restore an agent's most recently closed tab. */
+	/** `cldex-cli tab reopen` - restore an agent's most recently closed tab. */
 	reopenClosedTab: ReopenClosedTabCallback;
-	/** `maestro-cli snooze` - park, list, wake, dismiss, reschedule, history. */
+	/** `cldex-cli snooze` - park, list, wake, dismiss, reschedule, history. */
 	snoozeCommand: SnoozeCommandCallback;
-	/** `maestro-cli drafts` - list, edit, send, delete unsent composer drafts. */
+	/** `cldex-cli drafts` - list, edit, send, delete unsent composer drafts. */
 	draftCommand: DraftCommandCallback;
-	/** `maestro-cli account` - list provider accounts, switch the agent to one. */
+	/** `cldex-cli account` - list provider accounts, switch the agent to one. */
 	accountCommand: AccountCommandCallback;
-	/** `maestro-cli dispatch --shell` / `shell` - run, read, or stop a chat shell command. */
+	/** `cldex-cli dispatch --shell` / `shell` - run, read, or stop a chat shell command. */
 	chatShellCommand: ChatShellCommandCallback;
-	/** `maestro-cli steer-auto-run` - send a note, list notes and replies, cancel. */
+	/** `cldex-cli steer-auto-run` - send a note, list notes and replies, cancel. */
 	autoRunSteeringCommand: AutoRunSteeringCommandCallback;
-	/** `maestro-cli diff-review` - list, add, remove, clear, send Git Diff review comments. */
+	/** `cldex-cli diff-review` - list, add, remove, clear, send Git Diff review comments. */
 	diffReviewCommand: DiffReviewCommandCallback;
-	/** `maestro-cli window` - list windows, move an agent or a group between them. */
+	/** `cldex-cli window` - list windows, move an agent or a group between them. */
 	windowCommand: WindowCommandCallback;
 	reorderTab: ReorderTabCallback;
 	toggleBookmark: (sessionId: string) => Promise<boolean>;
@@ -204,9 +204,9 @@ export interface MessageHandlerCallbacks {
 	closeBrowserTab: (tabId: string) => Promise<boolean>;
 	/** Design Mode by selector or region (`browser-pick`). See `PickBrowserElementCallback`. */
 	pickBrowserElement?: (request: PickBrowserElementRequest) => Promise<PickBrowserElementResult>;
-	/** `maestro-cli browser-viewport` - set or read a browser tab's viewport preset. */
+	/** `cldex-cli browser-viewport` - set or read a browser tab's viewport preset. */
 	browserViewport?: BrowserViewportCallback;
-	/** `maestro-cli browser-picks` - list the Design Mode chips in a composer, or remove one. */
+	/** `cldex-cli browser-picks` - list the Design Mode chips in a composer, or remove one. */
 	designPickCommand?: DesignPickCommandCallback;
 	/** Open a modal/dashboard by `UiSurface.id`, optionally on a validated tab id. */
 	notificationInbox?: (request: NotificationInboxRequest) => Promise<NotificationInboxResult>;
@@ -237,7 +237,7 @@ export interface MessageHandlerCallbacks {
 		prompt: string,
 		background?: boolean
 	) => Promise<{ success: boolean; tabId?: string; queued?: boolean; error?: string }>;
-	/** Consult another agent and return its answer (`maestro-cli ask`). */
+	/** Consult another agent and return its answer (`cldex-cli ask`). */
 	consultAgent: (params: ConsultAgentParams) => Promise<ConsultAgentResult>;
 	/** Mark a delivered CLI dispatch in the calling agent's transcript. Fire-and-forget. */
 	noteAgentDelegation: (notice: AgentDelegationNotice) => void;
@@ -453,11 +453,11 @@ export interface MessageHandlerCallbacks {
 		playbookId: string,
 		targetFolderName: string
 	) => Promise<MarketplaceImportResult>;
-	/** External-pickup primitive used by `maestro-cli session list`. Surfaces every
-	 *  open AI tab across all desktop agents so consumers (Maestro-Discord, Cue)
+	/** External-pickup primitive used by `cldex-cli session list`. Surfaces every
+	 *  open AI tab across all desktop agents so consumers (Cldex-Discord, Cue)
 	 *  can address tabs by id without owning a persistent channel. */
 	listDesktopSessions: () => ReturnType<import('../../types').ListDesktopSessionsCallback>;
-	/** Read-only conversation history fetch used by `maestro-cli session show
+	/** Read-only conversation history fetch used by `cldex-cli session show
 	 *  <tabId>`. Filters (`sinceMs`, `tail`) live alongside the read so we don't
 	 *  ship the full transcript over the wire on every poll. */
 	getSessionHistory: (

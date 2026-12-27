@@ -1,6 +1,6 @@
 /**
  * Cross-process file primitives for small JSON files that the desktop app and
- * `maestro-cli` both write (CLI discovery, CLI activity, the Cue engine lease).
+ * `cldex-cli` both write (CLI discovery, CLI activity, the Cue engine lease).
  *
  * Two failure modes, two helpers:
  *
@@ -22,7 +22,7 @@
  * (`registerCliActivity`, the quit path, `process.kill`-based probes) and the
  * critical sections are a few milliseconds of JSON.
  *
- * Main-process code that writes Maestro's OWN stores should keep using
+ * Main-process code that writes Cldex's OWN stores should keep using
  * `src/main/utils/atomic-json-store.ts` / `src/main/stores/deferred-writes.ts`;
  * this module exists for files shared across process boundaries, and lives in
  * `shared/` because the CLI cannot import main-process modules that pull in

@@ -9,7 +9,7 @@
  *   `will-attach-webview`): no Node, contextIsolation ON, OS sandbox ON,
  *   renderer-supplied preload stripped and replaced with the broker-only
  *   panel preload (`plugin-panel-preload.js`) whose entire surface is a
- *   one-way forward of the panel's `maestro:invokeCommand` postMessage to the
+ *   one-way forward of the panel's `cldex:invokeCommand` postMessage to the
  *   embedder - the message contract of the old srcdoc iframe, unchanged.
  * - **Session** (`hardenPluginPanelSession`): a per-session protocol handler
  *   serves ONLY that plugin's own panel documents (grant-gated via the

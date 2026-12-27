@@ -98,27 +98,27 @@ export const createFileExplorerSlice: StateCreator<SettingsStore, [], [], FileEx
 
 	setShowHiddenFiles: (value) => {
 		set({ showHiddenFiles: value });
-		window.maestro.settings.set('showHiddenFiles', value);
+		window.cldex.settings.set('showHiddenFiles', value);
 	},
 
 	setFileExplorerIconTheme: (value) => {
 		set({ fileExplorerIconTheme: value });
-		window.maestro.settings.set('fileExplorerIconTheme', value);
+		window.cldex.settings.set('fileExplorerIconTheme', value);
 	},
 
 	setFileTreeBranchConnectors: (value) => {
 		set({ fileTreeBranchConnectors: value });
-		window.maestro.settings.set('fileTreeBranchConnectors', value);
+		window.cldex.settings.set('fileTreeBranchConnectors', value);
 	},
 
 	setLocalIgnorePatterns: (value) => {
 		set({ localIgnorePatterns: value });
-		window.maestro.settings.set('localIgnorePatterns', value);
+		window.cldex.settings.set('localIgnorePatterns', value);
 	},
 
 	setLocalHonorGitignore: (value) => {
 		set({ localHonorGitignore: value });
-		window.maestro.settings.set('localHonorGitignore', value);
+		window.cldex.settings.set('localHonorGitignore', value);
 	},
 
 	setFileExplorerMaxDepth: (value) => {
@@ -127,7 +127,7 @@ export const createFileExplorerSlice: StateCreator<SettingsStore, [], [], FileEx
 			Math.min(FILE_EXPLORER_MAX_DEPTH_CAP, Math.floor(value))
 		);
 		set({ fileExplorerMaxDepth: clamped });
-		window.maestro.settings.set('fileExplorerMaxDepth', clamped);
+		window.cldex.settings.set('fileExplorerMaxDepth', clamped);
 	},
 
 	setFileExplorerMaxEntries: (value) => {
@@ -136,12 +136,12 @@ export const createFileExplorerSlice: StateCreator<SettingsStore, [], [], FileEx
 			Math.min(FILE_EXPLORER_MAX_ENTRIES_CAP, Math.floor(value))
 		);
 		set({ fileExplorerMaxEntries: clamped });
-		window.maestro.settings.set('fileExplorerMaxEntries', clamped);
+		window.cldex.settings.set('fileExplorerMaxEntries', clamped);
 	},
 
 	setSshReduceEntryCapEnabled: (value) => {
 		set({ sshReduceEntryCapEnabled: value });
-		window.maestro.settings.set('sshReduceEntryCapEnabled', value);
+		window.cldex.settings.set('sshReduceEntryCapEnabled', value);
 	},
 
 	setSshReduceEntryCapFraction: (value) => {
@@ -154,17 +154,17 @@ export const createFileExplorerSlice: StateCreator<SettingsStore, [], [], FileEx
 			Math.min(SSH_REDUCE_ENTRY_CAP_MAX_FRACTION, snapped)
 		);
 		set({ sshReduceEntryCapFraction: clamped });
-		window.maestro.settings.set('sshReduceEntryCapFraction', clamped);
+		window.cldex.settings.set('sshReduceEntryCapFraction', clamped);
 	},
 
 	setSshRemoteIgnorePatterns: (value) => {
 		set({ sshRemoteIgnorePatterns: value });
-		window.maestro.settings.set('sshRemoteIgnorePatterns', value);
+		window.cldex.settings.set('sshRemoteIgnorePatterns', value);
 	},
 
 	setSshRemoteHonorGitignore: (value) => {
 		set({ sshRemoteHonorGitignore: value });
-		window.maestro.settings.set('sshRemoteHonorGitignore', value);
+		window.cldex.settings.set('sshRemoteHonorGitignore', value);
 	},
 });
 

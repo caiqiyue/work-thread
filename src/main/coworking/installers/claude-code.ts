@@ -1,5 +1,5 @@
 /**
- * Claude Code installer - writes the `maestro-coworking` MCP entry into the
+ * Claude Code installer - writes the `cldex-coworking` MCP entry into the
  * user-level `~/.claude.json`. Uses `comment-json` so existing user comments
  * round-trip unchanged.
  */

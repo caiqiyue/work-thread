@@ -23,7 +23,7 @@ export function ConductorProfileSection({
 		<div data-setting-id="general-conductor-profile">
 			<SettingsSectionHeading icon={User}>Conductor Profile (aka, About Me)</SettingsSectionHeading>
 			<p className="text-xs opacity-70 mb-2">
-				Tell us a little about yourself so that agents created under Maestro know how to work and
+				Tell us a little about yourself so that agents created under Cldex know how to work and
 				communicate with you. As the conductor, you orchestrate the symphony of AI agents.
 				(Optional, max 5000 characters)
 			</p>

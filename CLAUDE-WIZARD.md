@@ -1,6 +1,6 @@
 # CLAUDE-WIZARD.md
 
-Wizard documentation for the Maestro codebase. For the main guide, see [[CLAUDE.md]].
+Wizard documentation for the Cldex codebase. For the main guide, see [[CLAUDE.md]].
 
 ## Onboarding Wizard
 
@@ -10,7 +10,7 @@ The wizard (`src/renderer/components/Wizard/`) guides new users through first-ru
 
 ```
 src/renderer/components/Wizard/
-├── MaestroWizard.tsx           # Main orchestrator, screen transitions
+├── CldexWizard.tsx           # Main orchestrator, screen transitions
 ├── WizardContext.tsx           # Provider + hook; re-exports the constants below
 ├── WizardContext/              # reducer.ts, types.ts, constants.ts (WIZARD_TOTAL_STEPS, STEP_INDEX), persistence.ts, navigation.ts, messageIds.ts
 ├── WizardResumeModal.tsx       # Resume incomplete wizard dialog
@@ -28,7 +28,7 @@ src/renderer/components/Wizard/
 │   ├── wizardPrompts.ts           # System prompts, response parser
 │   ├── conversationManager.ts     # AI conversation handling
 │   ├── phaseGenerator.ts          # Document generation
-│   └── austinFacts.ts, fillerPhrases.ts, shuffle.ts, wizardErrorDetection.ts
+│   └── workflowFacts.ts, fillerPhrases.ts, shuffle.ts, wizardErrorDetection.ts
 └── tour/                       # Post-setup walkthrough
     ├── TourOverlay.tsx            # Spotlight overlay
     ├── TourStep.tsx               # Step tooltip
@@ -45,12 +45,12 @@ src/renderer/components/Wizard/
 4. **Preparing Plan** → Generates the Auto Run documents (`usePreparingPlanGeneration`)
 5. **Phase Review** → View/edit generated Phase 1 document, choose to start tour
 
-When confidence reaches 80+ and agent signals "ready", user proceeds to Preparing Plan, where Auto Run documents are generated and saved to `.maestro/playbooks/Initiation/`. The `Initiation/` subfolder keeps wizard-generated documents separate from user-created playbooks.
+When confidence reaches 80+ and agent signals "ready", user proceeds to Preparing Plan, where Auto Run documents are generated and saved to `.cldex/playbooks/Initiation/`. The `Initiation/` subfolder keeps wizard-generated documents separate from user-created playbooks.
 
 #### Agent name vs project name (issue #1225)
 
 They used to be one string, so naming an agent put that name in the discovery
-prompt as `{{PROJECT_NAME}}` ("Hello Maestro" for a project called something
+prompt as `{{PROJECT_NAME}}` ("Hello Cldex" for a project called something
 else). `shared/projectIdentity.ts` splits them:
 
 - `projectNameFromPath()` - the PROJECT, always the folder. Every
@@ -134,7 +134,7 @@ The Wizard maintains two types of state:
    - Must be reset when opening wizard after completion
 
 2. **Persisted State** (Settings)
-   - Stored in `wizardResumeState` via `window.maestro.settings`
+   - Stored in `wizardResumeState` via `window.cldex.settings`
    - Enables resume functionality across app restarts
    - Automatically saved when advancing past step 1
    - Cleared on completion or when user chooses "Just Quit"
@@ -142,12 +142,12 @@ The Wizard maintains two types of state:
 **State Save Triggers:**
 
 - Auto-save: When `currentStep` changes (step > 1) - `WizardContext.tsx` useEffect calling `setWizardResumeStateAsync(...)`
-- Manual save: User clicks "Exit & Save Progress" - `saveStateForResume()` via `MaestroWizard.tsx` `handleConfirmExit()`
+- Manual save: User clicks "Exit & Save Progress" - `saveStateForResume()` via `CldexWizard.tsx` `handleConfirmExit()`
 
 **State Clear Triggers:**
 
 - Wizard completion: `completeWizard()` in `WizardContext.tsx` clears the resume state, then dispatches `SET_COMPLETE` (the reducer never touches persistence). The completion handler is `handleWizardComplete` in `hooks/wizard/useWizardHandlers.ts`
-- User quits: "Just Quit" button - `MaestroWizard.tsx` `handleQuitWithoutSaving()`
+- User quits: "Just Quit" button - `CldexWizard.tsx` `handleQuitWithoutSaving()`
 - User starts fresh: "Start Fresh" in resume modal - `handleWizardStartFresh` in `useWizardHandlers.ts` (only `openWizardModal` lives in `App.tsx`)
 
 **Opening Wizard Logic:**
@@ -220,20 +220,20 @@ The Inline Wizard creates Auto Run Playbook documents from within an existing ag
 ### Prerequisites
 
 - An active agent with an active AI tab (`handleWizardCommand` checks nothing else)
-- An Auto Run folder is not required: when none is configured it falls back to `<project>/.maestro/playbooks` (`resolveAutoRunFolderPath` in `hooks/batch/inlineWizard/documents.ts`)
+- An Auto Run folder is not required: when none is configured it falls back to `<project>/.cldex/playbooks` (`resolveAutoRunFolderPath` in `hooks/batch/inlineWizard/documents.ts`)
 
 ### User Flow
 
 1. **Start**: Type `/wizard` in any AI tab → tab enters wizard mode
 2. **Conversation**: Back-and-forth with agent, confidence gauge builds (0-100%)
-3. **Generation**: At 80%+ confidence, generates docs (Austin Facts shown, cancellable)
+3. **Generation**: At 80%+ confidence, generates docs (Workflow Facts shown, cancellable)
 4. **Completion**: Tab returns to normal with preserved context, docs in unique subfolder
 
 ### Key Behaviors
 
 - Multiple wizards can run in different tabs simultaneously
 - Wizard state is **per-tab** (`AITab.wizardState`), not per-agent
-- Documents written to unique subfolder under playbooks folder (e.g., `.maestro/playbooks/project-name/`)
+- Documents written to unique subfolder under playbooks folder (e.g., `.cldex/playbooks/project-name/`)
 - Tab starts on the `Wizard` placeholder, then auto-names itself `wizard: {Topic}`
   from the `/wizard <input>` argument or the first message typed into it
   (`requestWizardTabAutoName` in `src/renderer/services/tabAutoNaming.ts`). The
@@ -318,7 +318,7 @@ src/renderer/components/InlineWizard/
 ├── WizardInputPanel.tsx        # Input with confidence gauge
 ├── WizardExitConfirmDialog.tsx # Exit confirmation (takes willCloseTab)
 ├── DocumentGenerationView/     # Generation phase: DocumentGenerationView.tsx + components/, hooks/, utils/
-├── AustinFactsDisplay.tsx      # Austin Facts shown while generating; StreamingDocumentPreview, GenerationCompleteOverlay beside it
+├── WorkflowFactsDisplay.tsx      # Workflow Facts shown while generating; StreamingDocumentPreview, GenerationCompleteOverlay beside it
 └── index.ts
 
 src/renderer/hooks/batch/useInlineWizard.ts    # Thin composer over hooks/batch/inlineWizard/
@@ -333,4 +333,4 @@ src/renderer/utils/wizardActivity.ts           # Live per-tab activity + agent r
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Modify inline wizard prompts | `src/prompts/wizard-*.md`                                                                                                                                    |
 | Change confidence threshold  | `READY_CONFIDENCE_THRESHOLD` in `src/renderer/services/inlineWizardConversation.ts` (a duplicate copy sits in `WizardConversationView.tsx`; keep them equal) |
-| Modify generation UI         | `DocumentGenerationView/`, `AustinFactsDisplay.tsx`                                                                                                          |
+| Modify generation UI         | `DocumentGenerationView/`, `WorkflowFactsDisplay.tsx`                                                                                                        |

@@ -139,7 +139,7 @@ describe('Leaderboard IPC Handlers', () => {
 			expect(result.message).toBe('Submission received');
 			expect(result.ranking).toBeDefined();
 			expect(mockFetch).toHaveBeenCalledWith(
-				'https://runmaestro.ai/api/m4estr0/submit',
+				'https://cldex.invalid/api/ranking/submit',
 				expect.objectContaining({
 					method: 'POST',
 					headers: expect.objectContaining({
@@ -566,7 +566,7 @@ describe('Leaderboard IPC Handlers', () => {
 			expect(result.success).toBe(true);
 			expect(result.entries).toEqual(mockEntries);
 			expect(mockFetch).toHaveBeenCalledWith(
-				'https://runmaestro.ai/api/leaderboard?limit=10',
+				'https://cldex.invalid/api/leaderboard?limit=10',
 				expect.any(Object)
 			);
 		});
@@ -581,7 +581,7 @@ describe('Leaderboard IPC Handlers', () => {
 			await handler({});
 
 			expect(mockFetch).toHaveBeenCalledWith(
-				'https://runmaestro.ai/api/leaderboard?limit=50',
+				'https://cldex.invalid/api/leaderboard?limit=50',
 				expect.any(Object)
 			);
 		});
@@ -627,7 +627,7 @@ describe('Leaderboard IPC Handlers', () => {
 			expect(result.success).toBe(true);
 			expect(result.entries).toEqual(mockEntries);
 			expect(mockFetch).toHaveBeenCalledWith(
-				'https://runmaestro.ai/api/longest-runs?limit=10',
+				'https://cldex.invalid/api/longest-runs?limit=10',
 				expect.any(Object)
 			);
 		});
@@ -642,7 +642,7 @@ describe('Leaderboard IPC Handlers', () => {
 			await handler({});
 
 			expect(mockFetch).toHaveBeenCalledWith(
-				'https://runmaestro.ai/api/longest-runs?limit=50',
+				'https://cldex.invalid/api/longest-runs?limit=50',
 				expect.any(Object)
 			);
 		});

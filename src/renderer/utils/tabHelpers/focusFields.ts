@@ -104,7 +104,7 @@ export function nextPermissionMode(
  * shortcut's non-wizard branch. The keyboard wizard branch is separate: it
  * flips `wizardState.showWizardThinking` and must not go through this helper.
  *
- * `tabStore.cycleThinkingMode` and `maestro-cli tab thinking <id> cycle`
+ * `tabStore.cycleThinkingMode` and `cldex-cli tab thinking <id> cycle`
  * already share {@link nextThinkingMode} for the step order, but they still
  * only write `showThinking` and do not clear thinking logs. That split is
  * pre-existing; do not assume this helper closed it.

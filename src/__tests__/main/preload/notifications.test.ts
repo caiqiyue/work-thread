@@ -119,7 +119,7 @@ describe('Notification Preload API', () => {
 
 			// Full paths to custom binaries are allowed
 			const fullPathCommand =
-				'/Users/pedram/go/bin/fabric --pattern ped_summarize_conversational --model gpt-5-mini';
+				'/Users/developer/go/bin/fabric --pattern ped_summarize_conversational --model gpt-5-mini';
 			const result = await api.speak('Test', fullPathCommand);
 
 			expect(mockInvoke).toHaveBeenCalledWith('notification:speak', 'Test', fullPathCommand);
@@ -135,7 +135,7 @@ describe('Notification Preload API', () => {
 			expect(mockInvoke).toHaveBeenCalledWith('notification:speak', 'Hi', 'say');
 		});
 
-		it('should forward Maestro context vars as a 4th arg when provided', async () => {
+		it('should forward Cldex context vars as a 4th arg when provided', async () => {
 			mockInvoke.mockResolvedValue({ success: true, notificationId: 901 });
 
 			const vars = { agent: 'refactor-auth', tab: 'main', group: 'Backend', task: 'Fix login' };

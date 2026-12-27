@@ -2,7 +2,7 @@
  * @file sidebarNavContract.test.ts
  * @description The arrow-keys-vs-Cmd+[] divergence, written down.
  *
- * Pedram's ruling, verbatim: "arrow keys (when the agent panel is in focus) will
+ * the default ruling, verbatim: "arrow keys (when the agent panel is in focus) will
  * expand hidden elements, different behavior than cmd+[] that's by design!"
  *
  * So the two paths are deliberately NOT the same, and the difference is the

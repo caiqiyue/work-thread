@@ -437,7 +437,7 @@ export function ModelEffortModal({ theme, tabId, onClose }: ModelEffortModalProp
 				onDoubleClick={() => handleConfirm({ model })}
 				tabIndex={-1}
 				aria-current={isSelected || undefined}
-				className="maestro-wheel-row absolute left-0 right-0 top-1/2 flex items-center justify-center gap-2 px-6 font-mono cursor-pointer"
+				className="cldex-wheel-row absolute left-0 right-0 top-1/2 flex items-center justify-center gap-2 px-6 font-mono cursor-pointer"
 				style={{
 					height: ROW_HEIGHT,
 					// Positioning by transform (rather than by document flow) is what
@@ -493,7 +493,7 @@ export function ModelEffortModal({ theme, tabId, onClose }: ModelEffortModalProp
 					onDoubleClick={() => handleConfirm({ effort })}
 					tabIndex={-1}
 					aria-current={isSelected || undefined}
-					className="maestro-effort-stop px-3 py-1 rounded-full text-xs cursor-pointer whitespace-nowrap"
+					className="cldex-effort-stop px-3 py-1 rounded-full text-xs cursor-pointer whitespace-nowrap"
 					style={{
 						backgroundColor: isSelected ? theme.colors.warning : `${theme.colors.warning}10`,
 						color: isSelected ? effortFillText : theme.colors.textDim,
@@ -524,7 +524,7 @@ export function ModelEffortModal({ theme, tabId, onClose }: ModelEffortModalProp
 
 	return createPortal(
 		<div
-			className="fixed inset-0 z-[1000] flex items-center justify-center maestro-console-scrim"
+			className="fixed inset-0 z-[1000] flex items-center justify-center cldex-console-scrim"
 			style={{ backgroundColor: 'rgba(0, 0, 0, 0.62)' }}
 			onMouseDown={onClose}
 			data-testid="model-effort-modal"
@@ -538,7 +538,7 @@ export function ModelEffortModal({ theme, tabId, onClose }: ModelEffortModalProp
 				onKeyDown={handleKeyDown}
 				onMouseDown={(e) => e.stopPropagation()}
 				data-testid="model-effort-surface"
-				className="maestro-console-enter relative flex flex-col items-center gap-7 outline-none select-none px-10"
+				className="cldex-console-enter relative flex flex-col items-center gap-7 outline-none select-none px-10"
 				style={{ width: 'min(560px, 92vw)' }}
 			>
 				{/* A soft wash behind the composition so it lifts off the scrim

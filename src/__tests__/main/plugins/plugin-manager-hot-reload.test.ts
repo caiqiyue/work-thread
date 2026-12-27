@@ -3,7 +3,7 @@
  * @description Refresh-driven plugin hot reload. Editing a runnable plugin's
  * manifest or code must rebuild the registry and restart only that plugin's
  * sandbox; removing the plugin must stop the stale sandbox and remove the
- * record. Real temp dir + real fs; MAESTRO_USER_DATA redirects plugin storage.
+ * record. Real temp dir + real fs; CLDEX_USER_DATA redirects plugin storage.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -37,7 +37,7 @@ function writeCodePlugin(
 		version: options.version ?? '1.0.0',
 		tier: 1,
 		entry,
-		maestro: { minHostApi: '1.0.0' },
+		cldex: { minHostApi: '1.0.0' },
 	};
 	fs.writeFileSync(path.join(dir, 'plugin.json'), JSON.stringify(manifest));
 	fs.writeFileSync(path.join(dir, entry), options.code ?? 'module.exports = "v1";');
@@ -76,14 +76,14 @@ let workDir: string;
 let prevUserData: string | undefined;
 
 beforeEach(() => {
-	prevUserData = process.env.MAESTRO_USER_DATA;
+	prevUserData = process.env.CLDEX_USER_DATA;
 	workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-hot-reload-'));
-	process.env.MAESTRO_USER_DATA = path.join(workDir, 'userData');
+	process.env.CLDEX_USER_DATA = path.join(workDir, 'userData');
 });
 
 afterEach(() => {
-	if (prevUserData === undefined) delete process.env.MAESTRO_USER_DATA;
-	else process.env.MAESTRO_USER_DATA = prevUserData;
+	if (prevUserData === undefined) delete process.env.CLDEX_USER_DATA;
+	else process.env.CLDEX_USER_DATA = prevUserData;
 	fs.rmSync(workDir, { recursive: true, force: true });
 });
 

@@ -1,5 +1,5 @@
-// Harness rules: how the verified pack reaches maestro-p. The main process
-// stores it under the data directory; every spawn of maestro-p (desktop, CLI
+// Harness rules: how the verified pack reaches cldex-p. The main process
+// stores it under the data directory; every spawn of cldex-p (desktop, CLI
 // spawner, Cue, group chat) names it in the environment, through
 // applyClaudeSpawnDecision / buildRemoteInteractiveSpawn. An SSH remote cannot
 // read this machine's files, so a remote spawn carries the pack itself.
@@ -29,7 +29,7 @@ let configuredDir: string | 'default' | null = null;
  * userData folder (a dev build's isolated data differs from what
  * resolveUserDataDir() would guess); the CLI passes `default`, resolved at
  * each spawn so `--data-dir` is honored. Off (null, the default) hands nothing
- * over, which keeps tests and maestro-lib's outside users off the real data dir.
+ * over, which keeps tests and cldex-lib's outside users off the real data dir.
  */
 export function setHarnessRulesDir(dir: string | 'default' | null): void {
 	configuredDir = dir;
@@ -61,10 +61,10 @@ export function readStoredHarnessRulesPack(dir: string): HarnessRulesPackSource 
 }
 
 /**
- * The env a maestro-p spawn needs to read the stored pack: its path for a
+ * The env a cldex-p spawn needs to read the stored pack: its path for a
  * local spawn, the pack itself for an SSH remote. Empty when no pack is stored
  * (the setting is off, nothing was ever downloaded, or this process never
- * turned the handoff on), so maestro-p answers
+ * turned the handoff on), so cldex-p answers
  * with its built-in rules.
  */
 export function harnessRulesSpawnEnv(target: 'local' | 'remote'): Record<string, string> {
@@ -87,9 +87,9 @@ export function encodeHarnessRulesPackEnv(source: HarnessRulesPackSource): strin
 }
 
 /**
- * The pack a maestro-p process was handed: the inline one (SSH) first, then
+ * The pack a cldex-p process was handed: the inline one (SSH) first, then
  * the file. Null when the env names none. Throws with a reason when it names
- * one that cannot be read, so maestro-p can say why it fell back to built-ins.
+ * one that cannot be read, so cldex-p can say why it fell back to built-ins.
  */
 export function readHarnessRulesPackFromEnv(
 	env: NodeJS.ProcessEnv,

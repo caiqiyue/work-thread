@@ -1,7 +1,7 @@
 /**
- * How long the running Maestro desktop app has been up, described the same way
+ * How long the running Cldex desktop app has been up, described the same way
  * on every surface that shows it: the About modal, the command palette, and
- * `maestro-cli version` / `status`.
+ * `cldex-cli version` / `status`.
  *
  * The start time itself comes from the main process (`getAppStartedAt()` in
  * `src/main/utils/app-uptime.ts`), served to the renderer over

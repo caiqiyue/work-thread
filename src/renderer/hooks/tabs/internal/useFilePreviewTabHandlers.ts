@@ -237,7 +237,7 @@ export function useFilePreviewTabHandlers(): FilePreviewTabHandlersReturn {
 			.sessions.find((s: Session) => s.id === activeSessionId);
 		const closingTab = activeSession?.filePreviewTabs.find((t) => t.id === tabId);
 		if (closingTab?.isLoading && closingTab.loadRequestId) {
-			void window.maestro.fs.cancelReadFile(closingTab.loadRequestId);
+			void window.cldex.fs.cancelReadFile(closingTab.loadRequestId);
 		}
 
 		updateSessionWith(activeSessionId, (s) => {
@@ -335,8 +335,8 @@ export function useFilePreviewTabHandlers(): FilePreviewTabHandlersReturn {
 
 		try {
 			const [content, stat] = await Promise.all([
-				window.maestro.fs.readFile(fileTab.path, fileTab.sshRemoteId),
-				window.maestro.fs.stat(fileTab.path, fileTab.sshRemoteId),
+				window.cldex.fs.readFile(fileTab.path, fileTab.sshRemoteId),
+				window.cldex.fs.stat(fileTab.path, fileTab.sshRemoteId),
 			]);
 			if (content === null) return;
 			const newMtime = stat?.modifiedAt ? new Date(stat.modifiedAt).getTime() : Date.now();
@@ -372,13 +372,13 @@ export function useFilePreviewTabHandlers(): FilePreviewTabHandlersReturn {
 		const { fileTabAutoRefreshEnabled } = useSettingsStore.getState();
 		if (fileTabAutoRefreshEnabled && !fileTab.editContent) {
 			try {
-				const stat = await window.maestro.fs.stat(fileTab.path, fileTab.sshRemoteId);
+				const stat = await window.cldex.fs.stat(fileTab.path, fileTab.sshRemoteId);
 				if (!stat || !stat.modifiedAt) return;
 
 				const currentMtime = new Date(stat.modifiedAt).getTime();
 
 				if (currentMtime > fileTab.lastModified) {
-					const content = await window.maestro.fs.readFile(fileTab.path, fileTab.sshRemoteId);
+					const content = await window.cldex.fs.readFile(fileTab.path, fileTab.sshRemoteId);
 					if (content === null) return;
 					updateFileTab(useSessionStore.getState().activeSessionId, tabId, (tab) => ({
 						...tab,
@@ -456,7 +456,7 @@ export function useFilePreviewTabHandlers(): FilePreviewTabHandlersReturn {
 		const historyEntry = history[index];
 
 		try {
-			const content = await window.maestro.fs.readFile(historyEntry.path, currentTab.sshRemoteId);
+			const content = await window.cldex.fs.readFile(historyEntry.path, currentTab.sshRemoteId);
 			if (content === null) return;
 
 			// The extension decides the renderer (markdown vs plain text), so it must

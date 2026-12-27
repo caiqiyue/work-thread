@@ -25,11 +25,11 @@ export function isUnreadableLeaseReason(reason: string): boolean {
 
 const START_FAILURE_PREFIX = 'Cue is not running';
 
-/** The SQLite user functions newer builds register on cue.db, e.g. `maestro_cue_receipt_reader`. */
-const NEWER_BUILD_UDF_PATTERN = /no such function: maestro_cue_\w+/i;
+/** The SQLite user functions newer builds register on cue.db, e.g. `cldex_cue_receipt_reader`. */
+const NEWER_BUILD_UDF_PATTERN = /no such function: cldex_cue_\w+/i;
 
 /**
- * Whether opening cue.db failed because a newer Maestro build (a Release
+ * Whether opening cue.db failed because a newer Cldex build (a Release
  * Candidate) upgraded it past what this build can read. Newer builds fence the
  * database with views over a SQLite function only they register, so an older
  * build fails on purpose instead of misreading the newer data.
@@ -46,9 +46,9 @@ export function isCueDbFromNewerBuildError(error: unknown): boolean {
 export function formatCueStartFailureReason(error: unknown): string {
 	if (isCueDbFromNewerBuildError(error)) {
 		return (
-			`${START_FAILURE_PREFIX}: its database (cue.db) was upgraded by a newer Maestro build, ` +
+			`${START_FAILURE_PREFIX}: its database (cue.db) was upgraded by a newer Cldex build, ` +
 			'such as a Release Candidate, and this version cannot read it. Install that newer build ' +
-			'again to bring Cue back, or quit Maestro and move cue.db out of the Maestro data folder ' +
+			'again to bring Cue back, or quit Cldex and move cue.db out of the Cldex data folder ' +
 			'to start Cue fresh without its past activity'
 		);
 	}

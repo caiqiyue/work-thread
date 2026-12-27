@@ -20,10 +20,10 @@ import type { ChildProcess } from 'child_process';
 vi.mock('../../../main/pianola/pianola-store-main', () => ({
 	readSupervisorTargets: vi.fn(() => []),
 	removeSupervisorTarget: vi.fn(() => []),
-	supervisorFilePath: vi.fn(() => '/fake/maestro-pianola-supervisor.json'),
+	supervisorFilePath: vi.fn(() => '/fake/cldex-pianola-supervisor.json'),
 }));
 vi.mock('../../../main/cue/cue-cli-executor', () => ({
-	resolveMaestroCliScriptPath: () => '/fake/maestro-cli.js',
+	resolveCldexCliScriptPath: () => '/fake/cldex-cli.js',
 }));
 vi.mock('../../../main/utils/sentry', () => ({ captureException: vi.fn() }));
 vi.mock('../../../main/utils/logger', () => ({

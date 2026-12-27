@@ -1,5 +1,5 @@
 /**
- * Main-process registry of worktree paths Maestro itself just created.
+ * Main-process registry of worktree paths Cldex itself just created.
  *
  * The renderer already keeps a "recently created" set so its own chokidar
  * listener doesn't build a second child session for a worktree it created a
@@ -13,7 +13,7 @@
  * same parent, same worktree path, same provider, different ids (issue #1506).
  *
  * Marking here instead means the discovery event is never emitted for a
- * Maestro-created worktree at all, so no renderer can race to claim it. The
+ * Cldex-created worktree at all, so no renderer can race to claim it. The
  * creating renderer builds the child directly (it already does), and any other
  * agent that should also adopt the worktree picks it up on the next
  * startup/visibility rescan - exactly what the renderer-local mark already
@@ -40,10 +40,10 @@ function sweep(now: number): void {
 }
 
 /**
- * Record that Maestro is creating (or has just created) a worktree at `p`, so
+ * Record that Cldex is creating (or has just created) a worktree at `p`, so
  * the directory watcher suppresses the discovery event for it.
  */
-export function markWorktreeCreatedByMaestro(
+export function markWorktreeCreatedByCldex(
 	p: string,
 	ttlMs: number = WORKTREE_CREATION_MARK_TTL_MS
 ): void {
@@ -54,13 +54,13 @@ export function markWorktreeCreatedByMaestro(
 }
 
 /** Release a creation mark when setup exits without producing a usable worktree. */
-export function clearWorktreeCreatedByMaestro(p: string): void {
+export function clearWorktreeCreatedByCldex(p: string): void {
 	if (!p) return;
 	marks.delete(normalizeWorktreePath(p));
 }
 
-/** Whether `p` was marked by {@link markWorktreeCreatedByMaestro} and is still live. */
-export function isWorktreeCreatedByMaestro(p: string): boolean {
+/** Whether `p` was marked by {@link markWorktreeCreatedByCldex} and is still live. */
+export function isWorktreeCreatedByCldex(p: string): boolean {
 	if (!p) return false;
 	const key = normalizeWorktreePath(p);
 	const expiry = marks.get(key);

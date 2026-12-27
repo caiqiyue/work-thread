@@ -81,7 +81,7 @@ describe('annotateTreeLines', () => {
 	});
 
 	it('runs a folder guide past an expanded sibling subtree', () => {
-		//   .maestro/
+		//   .cldex/
 		//     history/
 		//     playbooks/      <- has siblings below, so column 0 passes through
 		//       2026-a/          every row of its subtree
@@ -90,7 +90,7 @@ describe('annotateTreeLines', () => {
 		//     tools/
 		//     cue.yaml
 		const tree = rows([
-			'0:.maestro',
+			'0:.cldex',
 			'1:history',
 			'1:playbooks',
 			'2:2026-a',

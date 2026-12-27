@@ -60,7 +60,7 @@ export function buildUnixBasePath(): string {
  * // With global environment variables from Settings
  * const globalEnvVars = {
  *   'ANTHROPIC_API_KEY': 'sk-proj-xxxxx',
- *   'DEBUG': 'maestro:*',
+ *   'DEBUG': 'cldex:*',
  *   'WORKSPACE': '~/projects'
  * };
  * const env = buildPtyTerminalEnv(globalEnvVars);
@@ -101,7 +101,7 @@ export function buildPtyTerminalEnv(shellEnvVars?: Record<string, string>): Node
 	}
 
 	// A Command Terminal is a shell the USER drives, not an agent turn, so it
-	// must never carry the query-source marker. It can arrive two ways: Maestro
+	// must never carry the query-source marker. It can arrive two ways: Cldex
 	// itself launched from an agent shell that had it set (the normal case in
 	// development), or the Windows branch above, which inherits process.env
 	// wholesale and strips nothing. Deleted unconditionally rather than added to
@@ -109,7 +109,7 @@ export function buildPtyTerminalEnv(shellEnvVars?: Record<string, string>): Node
 	// purpose and must keep doing so.
 	delete env[QUERY_SOURCE_ENV_VAR];
 	// Same for the caller identity: a dispatch typed into a terminal is the user's,
-	// and attributing it to whichever agent launched Maestro would be a lie.
+	// and attributing it to whichever agent launched Cldex would be a lie.
 	delete env[CALLER_AGENT_ID_ENV_VAR];
 	delete env[CALLER_TAB_ID_ENV_VAR];
 
@@ -142,7 +142,7 @@ export function buildPtyTerminalEnv(shellEnvVars?: Record<string, string>): Node
  *   running inside Electron instead of standalone)
  * - **CLAUDECODE** and related: VSCode extension markers that can cause agents
  *   to use IDE-specific credentials or API endpoints instead of their configured ones
- * - **NODE_ENV**: Maestro's own NODE_ENV should not leak to agent processes,
+ * - **NODE_ENV**: Cldex's own NODE_ENV should not leak to agent processes,
  *   which may have different NODE_ENV requirements (e.g., agent needs NODE_ENV=production)
  *
  * @see buildChildProcessEnv() for where these are applied
@@ -159,22 +159,22 @@ const STRIPPED_ENV_VARS = [
 	'CLAUDE_CODE_ENTRYPOINT',
 	'CLAUDE_AGENT_SDK_VERSION',
 	'CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING',
-	// Claude session-identity markers. If Maestro itself was launched from
+	// Claude session-identity markers. If Cldex itself was launched from
 	// within a Claude session (e.g. `claude` spawned the app, or a dev shell
 	// inherited them), these leak into spawned claude-code turns and the
-	// maestro-p TUI it drives, making that child claude run as a NESTED session
-	// that never writes its own JSONL transcript. maestro-p reads only the
+	// cldex-p TUI it drives, making that child claude run as a NESTED session
+	// that never writes its own JSONL transcript. cldex-p reads only the
 	// JSONL, so the run times out with an empty result and no History entry is
-	// recorded. Strip them here so no spawn surface forwards them; maestro-p
+	// recorded. Strip them here so no spawn surface forwards them; cldex-p
 	// also strips them itself as a second line of defense.
 	'CLAUDE_CODE_SESSION_ID',
 	'CLAUDE_CODE_CHILD_SESSION',
-	// Caller identity inherited from whatever launched Maestro (an agent shell, in
+	// Caller identity inherited from whatever launched Cldex (an agent shell, in
 	// development). The real identity is re-applied from the session layer, which
 	// is merged after this list is stripped, so only a stale inherited copy dies.
 	CALLER_AGENT_ID_ENV_VAR,
 	CALLER_TAB_ID_ENV_VAR,
-	// Maestro's own NODE_ENV should not leak to agents
+	// Cldex's own NODE_ENV should not leak to agents
 	'NODE_ENV',
 ];
 
@@ -203,16 +203,16 @@ const STRIPPED_ENV_VARS = [
  * **Safety Features**:
  * - Strips Electron internals (ELECTRON_RUN_AS_NODE, etc.)
  * - Strips IDE markers (CLAUDECODE, etc.)
- * - Strips Maestro's NODE_ENV to avoid conflicts
+ * - Strips Cldex's NODE_ENV to avoid conflicts
  * - Applies path expansion for `~/` syntax
- * - Sets MAESTRO_SESSION_RESUMED flag when resuming sessions
+ * - Sets CLDEX_SESSION_RESUMED flag when resuming sessions
  *
  * @param {Record<string, string>} [customEnvVars] - Session-level environment variables that
  *        override global and defaults. These are typically set per-spawn for session-specific
  *        needs. Supports `~/` path expansion. Optional - if not provided, only global vars are used.
  *
  * @param {boolean} [isResuming] - Whether this process is being resumed (vs. fresh spawn).
- *        When true, sets MAESTRO_SESSION_RESUMED=1 in environment so agents can detect resumption.
+ *        When true, sets CLDEX_SESSION_RESUMED=1 in environment so agents can detect resumption.
  *        Optional, defaults to false.
  *
  * @param {Record<string, string>} [globalShellEnvVars] - Global environment variables from
@@ -227,7 +227,7 @@ const STRIPPED_ENV_VARS = [
  * // Spawn agent with only global vars (typical use)
  * const globalVars = {
  *   'ANTHROPIC_API_KEY': 'sk-proj-xxxxx',
- *   'DEBUG': 'maestro:*'
+ *   'DEBUG': 'cldex:*'
  * };
  * const env = buildChildProcessEnv(undefined, false, globalVars);
  * spawn('claude-code', [], { env });
@@ -241,7 +241,7 @@ const STRIPPED_ENV_VARS = [
  * @example
  * // Spawn agent on resume with session-specific tracking
  * const env = buildChildProcessEnv(undefined, true, globalVars);
- * // Sets MAESTRO_SESSION_RESUMED=1 so agent knows session was resumed
+ * // Sets CLDEX_SESSION_RESUMED=1 so agent knows session was resumed
  *
  * @note Path expansion is applied to all values at all levels (e.g., ~/workspace → /home/user/workspace)
  * @note Variables at higher precedence levels completely replace lower levels (no merging for same key)
@@ -251,16 +251,16 @@ const STRIPPED_ENV_VARS = [
  * @see buildPtyTerminalEnv() - Similar function for PTY terminal environments
  */
 /**
- * Collect the environment variables that Maestro is explicitly setting on a
+ * Collect the environment variables that Cldex is explicitly setting on a
  * spawned process, in the same precedence order as the build* helpers below
- * (global → session-level, with session overriding global). The MAESTRO_SESSION_RESUMED
+ * (global → session-level, with session overriding global). The CLDEX_SESSION_RESUMED
  * marker is included when applicable. Inherited system env vars are deliberately
  * excluded - this is the set the user can act on (Settings → Shell Configuration
  * and per-agent / per-session overrides), surfaced in the Process Details modal.
  *
  * Applies `~/` path expansion the same way the build helpers do.
  */
-export function collectMaestroEnvVars(
+export function collectCldexEnvVars(
 	globalShellEnvVars?: Record<string, string>,
 	customEnvVars?: Record<string, string>,
 	isResuming?: boolean,
@@ -283,7 +283,7 @@ export function collectMaestroEnvVars(
 		result[key] = expand(value);
 	}
 	if (isResuming) {
-		result.MAESTRO_SESSION_RESUMED = '1';
+		result.CLDEX_SESSION_RESUMED = '1';
 	}
 	// Only present when the caller resolved one. Terminal PTYs build their env
 	// through buildPtyTerminalEnv(), which does not stamp the marker, and this
@@ -311,18 +311,18 @@ export function buildChildProcessEnv(
 		delete env[key];
 	}
 
-	// Build PATH that merges Maestro's hardcoded paths with the user's cached
+	// Build PATH that merges Cldex's hardcoded paths with the user's cached
 	// login-shell PATH and any caller-supplied dirs (typically the parent dir
 	// of the detected agent binary, so its shebang's interpreter resolves).
 	env.PATH = buildSpawnPath(extraPathDirs);
 
-	// Never let a Maestro-spawned agent hijack the user's browser. When an
-	// interactive claude (the maestro-p TUI) finds its OAuth token needs a
+	// Never let a Cldex-spawned agent hijack the user's browser. When an
+	// interactive claude (the cldex-p TUI) finds its OAuth token needs a
 	// refresh, its URL opener execs `$BROWSER <authorize-url>` - and if BROWSER
 	// is unset it falls back to the OS default opener - popping a real browser
 	// tab mid-turn even though the turn itself still succeeds on the current
 	// access token. Force BROWSER to a no-op so that self-heal can never open a
-	// tab; a genuinely dead token then surfaces as Maestro's normal auth-expired
+	// tab; a genuinely dead token then surfaces as Cldex's normal auth-expired
 	// error instead. Set BEFORE the global/session loops so a user who *wants*
 	// an explicit BROWSER (Settings → Shell Configuration or a per-session
 	// override) still wins. Mirrors the guard in claude-usage-sampler.ts; a
@@ -330,9 +330,9 @@ export function buildChildProcessEnv(
 	env.BROWSER = '/usr/bin/true';
 
 	if (isResuming) {
-		env.MAESTRO_SESSION_RESUMED = '1';
+		env.CLDEX_SESSION_RESUMED = '1';
 	} else {
-		delete env.MAESTRO_SESSION_RESUMED;
+		delete env.CLDEX_SESSION_RESUMED;
 	}
 
 	// Apply the user-editable layers: global shell vars first, then session-level
@@ -359,7 +359,7 @@ export function buildChildProcessEnv(
 	}
 
 	// Who asked for this turn. Stamped after the user-editable layers rather than
-	// before them: this is Maestro stating a fact about the spawn, not a default
+	// before them: this is Cldex stating a fact about the spawn, not a default
 	// the user is offering an opinion on, and a stray global var of the same name
 	// would otherwise silently mislabel every turn on the machine.
 	env[QUERY_SOURCE_ENV_VAR] = querySource ?? DEFAULT_QUERY_SOURCE;

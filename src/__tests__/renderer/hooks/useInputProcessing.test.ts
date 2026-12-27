@@ -120,8 +120,8 @@ describe('useInputProcessing', () => {
 	const mockInputRef = { current: null } as React.RefObject<HTMLTextAreaElement | null>;
 	const realSetSessions = useSessionStore.getState().setSessions;
 
-	// Store original window.maestro
-	const originalMaestro = { ...window.maestro };
+	// Store original window.cldex
+	const originalCldex = { ...window.cldex };
 
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -134,11 +134,11 @@ describe('useInputProcessing', () => {
 		// describes below switch it back on for themselves.
 		useSettingsStore.setState({ automaticTabNamingEnabled: false } as any);
 
-		// Mock window.maestro.process.spawn
-		window.maestro = {
-			...window.maestro,
+		// Mock window.cldex.process.spawn
+		window.cldex = {
+			...window.cldex,
 			process: {
-				...window.maestro?.process,
+				...window.cldex?.process,
 				spawn: vi.fn().mockResolvedValue(undefined),
 				write: vi.fn().mockResolvedValue(undefined),
 				runCommand: vi.fn().mockResolvedValue(undefined),
@@ -147,7 +147,7 @@ describe('useInputProcessing', () => {
 				onUserInput: vi.fn().mockReturnValue(() => {}),
 			},
 			agents: {
-				...window.maestro?.agents,
+				...window.cldex?.agents,
 				get: vi.fn().mockResolvedValue({
 					id: 'claude-code',
 					command: 'claude',
@@ -156,14 +156,14 @@ describe('useInputProcessing', () => {
 				}),
 			},
 			web: {
-				...window.maestro?.web,
+				...window.cldex?.web,
 				broadcastUserInput: vi.fn().mockResolvedValue(undefined),
 			},
-		} as typeof window.maestro;
+		} as typeof window.cldex;
 	});
 
 	afterEach(() => {
-		Object.assign(window.maestro, originalMaestro);
+		Object.assign(window.cldex, originalCldex);
 		useSessionStore.setState({ setSessions: realSetSessions });
 	});
 
@@ -255,7 +255,7 @@ describe('useInputProcessing', () => {
 				tabId: deps.activeSession!.activeTabId,
 			});
 			expect(mockSetInputValue).toHaveBeenCalledWith('');
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 		});
 
 		it('runs a command containing bangs verbatim', async () => {
@@ -299,7 +299,7 @@ describe('useInputProcessing', () => {
 			});
 
 			expect(dispatchShellCommand).not.toHaveBeenCalled();
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 		});
 
 		it('does not intercept in terminal mode', async () => {
@@ -346,7 +346,7 @@ describe('useInputProcessing', () => {
 				});
 
 				expect(dispatchShellCommand).not.toHaveBeenCalled();
-				expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+				expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 				expect(requestAiCommand).toHaveBeenCalledTimes(1);
 				expect(vi.mocked(requestAiCommand).mock.calls[0][0]).toMatchObject({
 					request: 'what is eating disk space',
@@ -383,7 +383,7 @@ describe('useInputProcessing', () => {
 				});
 
 				expect(requestAiCommand).not.toHaveBeenCalled();
-				expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+				expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			});
 
 			it('does not intercept while the wizard is active', async () => {
@@ -1216,8 +1216,8 @@ describe('useInputProcessing', () => {
 				});
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
-			const spawnArg = vi.mocked(window.maestro.process.spawn).mock.calls[0][0];
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
+			const spawnArg = vi.mocked(window.cldex.process.spawn).mock.calls[0][0];
 			expect(spawnArg.prompt).toContain('replayed message');
 			expect(spawnArg.prompt).not.toContain('my unsent draft');
 			expect(spawnArg.images ?? []).toEqual([]);
@@ -1238,7 +1238,7 @@ describe('useInputProcessing', () => {
 				await result.current.processInput('macro prompt');
 			});
 
-			const spawnArg = vi.mocked(window.maestro.process.spawn).mock.calls[0][0];
+			const spawnArg = vi.mocked(window.cldex.process.spawn).mock.calls[0][0];
 			expect(spawnArg.images ?? []).toEqual([]);
 			expect(mockSetStagedImages).not.toHaveBeenCalled();
 		});
@@ -1255,7 +1255,7 @@ describe('useInputProcessing', () => {
 			});
 
 			expect(dispatchShellCommand).not.toHaveBeenCalled();
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
 			expect(mockSetInputValue).not.toHaveBeenCalled();
 		});
 	});
@@ -1263,7 +1263,7 @@ describe('useInputProcessing', () => {
 	describe('Design Mode chips', () => {
 		// A chip owns its screenshot; the staged images strip never holds it.
 		const SHOT_A = 'data:image/png;base64,CHIPA';
-		const SHOT_B = 'maestro-image://store/chip-b.png';
+		const SHOT_B = 'cldex-image://store/chip-b.png';
 		const PASTED = 'data:image/png;base64,PASTED';
 
 		/** An idle session whose active tab has `picks` staged. */
@@ -1279,7 +1279,7 @@ describe('useInputProcessing', () => {
 		const liveTab = () => useSessionStore.getState().sessions[0].aiTabs[0];
 		const liveChipIds = () => (liveTab().stagedDesignPicks ?? []).map((pick) => pick.id);
 		const userLogs = () => liveTab().logs.filter((log) => log.source === 'user');
-		const spawnArg = () => vi.mocked(window.maestro.process.spawn).mock.calls[0][0];
+		const spawnArg = () => vi.mocked(window.cldex.process.spawn).mock.calls[0][0];
 
 		it('sends a draft that holds only chips, as their blocks and screenshots', async () => {
 			const session = sessionWithChips([
@@ -1298,7 +1298,7 @@ describe('useInputProcessing', () => {
 			});
 
 			const message = 'BLOCK a\n\nMake it blue\n\nBLOCK b';
-			expect(window.maestro.process.spawn).toHaveBeenCalledTimes(1);
+			expect(window.cldex.process.spawn).toHaveBeenCalledTimes(1);
 			expect(spawnArg().prompt).toContain(message);
 			expect(spawnArg().images).toEqual([SHOT_A]);
 			// The transcript shows what the agent received.
@@ -1348,7 +1348,7 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			const [live] = useSessionStore.getState().sessions;
 			expect(live.executionQueue).toHaveLength(1);
 			expect(live.executionQueue[0]).toMatchObject({
@@ -1453,7 +1453,7 @@ describe('useInputProcessing', () => {
 			expect(liveChipIds()).toEqual([]);
 		});
 
-		it('leaves the chips staged for a Maestro slash command, as it does staged images', async () => {
+		it('leaves the chips staged for a Cldex slash command, as it does staged images', async () => {
 			const session = sessionWithChips([chip('a')]);
 			const deps = createDeps({
 				activeSession: session,
@@ -1467,7 +1467,7 @@ describe('useInputProcessing', () => {
 			});
 
 			expect(mockOnHistoryCommand).toHaveBeenCalledTimes(1);
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			expect(mockSetStagedImages).not.toHaveBeenCalled();
 			expect(liveChipIds()).toEqual(['a']);
 		});
@@ -1504,7 +1504,7 @@ describe('useInputProcessing', () => {
 				await second.result.current.processInput();
 			});
 			expect(dispatchShellCommand).not.toHaveBeenCalled();
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			expect(liveChipIds()).toEqual(['a']);
 		});
 
@@ -1549,7 +1549,7 @@ describe('useInputProcessing', () => {
 
 		it('sends a chip staged while the first send was in flight, instead of taking it for a repeat', async () => {
 			let resolveProbe!: (value: []) => void;
-			vi.mocked(window.maestro.process.getActiveProcesses).mockReturnValue(
+			vi.mocked(window.cldex.process.getActiveProcesses).mockReturnValue(
 				new Promise((resolve) => {
 					resolveProbe = resolve;
 				})
@@ -1585,7 +1585,7 @@ describe('useInputProcessing', () => {
 				await Promise.all([first, second]);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledTimes(1);
+			expect(window.cldex.process.spawn).toHaveBeenCalledTimes(1);
 			expect(userLogs().map((log) => log.text)).toEqual(['BLOCK a\n\nfirst']);
 			const [live] = useSessionStore.getState().sessions;
 			expect(live.executionQueue.map((queued) => queued.text)).toEqual(['BLOCK b']);
@@ -1596,7 +1596,7 @@ describe('useInputProcessing', () => {
 	describe('active process reconciliation', () => {
 		it('queues instead of replacing a live process when renderer state is stale idle', async () => {
 			const session = createMockSession({ state: 'idle' });
-			vi.mocked(window.maestro.process.getActiveProcesses).mockResolvedValue([
+			vi.mocked(window.cldex.process.getActiveProcesses).mockResolvedValue([
 				{
 					sessionId: `${session.id}-ai-${session.activeTabId}`,
 					toolType: session.toolType,
@@ -1618,8 +1618,8 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
-			expect(window.maestro.process.getActiveProcesses).toHaveBeenCalledWith({
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.getActiveProcesses).toHaveBeenCalledWith({
 				includeChildProcesses: false,
 			});
 			const updateSessions = mockSetSessions.mock.calls[0][0];
@@ -1637,7 +1637,7 @@ describe('useInputProcessing', () => {
 				aiTabs: [readOnlyTab],
 				activeTabId: readOnlyTab.id,
 			});
-			vi.mocked(window.maestro.process.getActiveProcesses).mockRejectedValue(
+			vi.mocked(window.cldex.process.getActiveProcesses).mockRejectedValue(
 				new Error('process IPC unavailable')
 			);
 			const deps = createDeps({
@@ -1651,7 +1651,7 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			const updateSessions = mockSetSessions.mock.calls[0][0];
 			const [updatedSession] = updateSessions([session]);
 			expect(updatedSession.state).toBe('idle');
@@ -1687,7 +1687,7 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			const [updated] = useSessionStore.getState().sessions;
 			expect(updated.executionQueue.map((queued) => queued.text)).toEqual(['A', 'B']);
 			expect(updated.executionQueue.every((queued) => queued.waitingForConnection)).toBe(true);
@@ -1700,7 +1700,7 @@ describe('useInputProcessing', () => {
 
 		it('keeps queue order when reconciliation releases the hold during a new send', async () => {
 			let resolveProbe!: (value: []) => void;
-			vi.mocked(window.maestro.process.getActiveProcesses).mockReturnValue(
+			vi.mocked(window.cldex.process.getActiveProcesses).mockReturnValue(
 				new Promise((resolve) => {
 					resolveProbe = resolve;
 				})
@@ -1743,7 +1743,7 @@ describe('useInputProcessing', () => {
 				await send;
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			const [updated] = useSessionStore.getState().sessions;
 			expect(updated.executionQueue.map((queued) => queued.text)).toEqual(['A', 'B']);
 			const first = takeNextRunnableQueueItem(updated.executionQueue);
@@ -1757,7 +1757,7 @@ describe('useInputProcessing', () => {
 			// how one stalled phone socket destroyed 34 of 35 messages and left
 			// nothing but red system lines behind.
 			const session = createMockSession({ state: 'idle' });
-			vi.mocked(window.maestro.process.spawn).mockRejectedValue(
+			vi.mocked(window.cldex.process.spawn).mockRejectedValue(
 				new Error(agentAlreadyRunningMessage(`${session.id}-ai-${session.activeTabId}`))
 			);
 			const deps = createDeps({
@@ -1791,7 +1791,7 @@ describe('useInputProcessing', () => {
 			// The other half of the branch: nothing is running, so the tab must be
 			// released and the user told, rather than silently re-queued forever.
 			const session = createMockSession({ state: 'idle' });
-			vi.mocked(window.maestro.process.spawn).mockRejectedValue(new Error('ENOENT: claude'));
+			vi.mocked(window.cldex.process.spawn).mockRejectedValue(new Error('ENOENT: claude'));
 			const deps = createDeps({
 				activeSession: session,
 				sessionsRef: { current: [session] },
@@ -1834,7 +1834,7 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledTimes(1);
+			expect(window.cldex.process.spawn).toHaveBeenCalledTimes(1);
 			const [live] = useSessionStore.getState().sessions;
 			expect(live.executionQueue).toHaveLength(1);
 			expect(live.executionQueue[0].text).toBe('first');
@@ -1846,7 +1846,7 @@ describe('useInputProcessing', () => {
 			// second re-read the store, saw busy, and queued a copy.
 			const pendingProbe = () => {
 				let resolveProbe!: (value: []) => void;
-				vi.mocked(window.maestro.process.getActiveProcesses).mockReturnValue(
+				vi.mocked(window.cldex.process.getActiveProcesses).mockReturnValue(
 					new Promise((resolve) => {
 						resolveProbe = resolve;
 					})
@@ -1896,7 +1896,7 @@ describe('useInputProcessing', () => {
 					await Promise.all([first, second]);
 				});
 
-				expect(window.maestro.process.spawn).toHaveBeenCalledTimes(1);
+				expect(window.cldex.process.spawn).toHaveBeenCalledTimes(1);
 				const [live] = useSessionStore.getState().sessions;
 				expect(live.executionQueue).toHaveLength(0);
 				expect(userLogs()).toEqual(['only once']);
@@ -1929,7 +1929,7 @@ describe('useInputProcessing', () => {
 					await Promise.all([first, second]);
 				});
 
-				expect(window.maestro.process.spawn).toHaveBeenCalledTimes(1);
+				expect(window.cldex.process.spawn).toHaveBeenCalledTimes(1);
 				const [live] = useSessionStore.getState().sessions;
 				expect(live.executionQueue).toHaveLength(0);
 				expect(userLogs()).toEqual(['look at this']);
@@ -1961,7 +1961,7 @@ describe('useInputProcessing', () => {
 					await Promise.all([first, second]);
 				});
 
-				expect(window.maestro.process.spawn).toHaveBeenCalledTimes(1);
+				expect(window.cldex.process.spawn).toHaveBeenCalledTimes(1);
 				expect(userLogs()).toEqual(['A']);
 				const [live] = useSessionStore.getState().sessions;
 				expect(live.executionQueue.map((queued) => queued.text)).toEqual(['B']);
@@ -2035,7 +2035,7 @@ describe('useInputProcessing', () => {
 				activeTabId: submittedTab.id,
 			});
 			const sessionsRef = { current: [session] };
-			vi.mocked(window.maestro.process.getActiveProcesses).mockImplementation(async () => {
+			vi.mocked(window.cldex.process.getActiveProcesses).mockImplementation(async () => {
 				sessionsRef.current = [{ ...session, activeTabId: switchedTab.id }];
 				return [];
 			});
@@ -2050,7 +2050,7 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({
 					sessionId: `${session.id}-ai-${submittedTab.id}`,
 					agentSessionId: submittedTab.agentSessionId,
@@ -2155,7 +2155,7 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			const updatedSessions = mockSetSessions.mock.calls[0][0]([session]);
 			expect(updatedSessions[0].state).toBe('idle');
 			expect(updatedSessions[0].executionQueue.length).toBe(1);
@@ -2186,7 +2186,7 @@ describe('useInputProcessing', () => {
 				await result.current.processInput(undefined, { forceParallel: true });
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			const updatedSessions = mockSetSessions.mock.calls[0][0]([session]);
 			expect(updatedSessions[0].executionQueue.length).toBe(1);
 			expect(updatedSessions[0].executionQueue[0].text).toBe('forced message');
@@ -2279,7 +2279,7 @@ describe('useInputProcessing', () => {
 			});
 
 			// Must queue, not spawn a concurrent writer.
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			expect(mockSetSessions).toHaveBeenCalled();
 			const setSessionsCall = mockSetSessions.mock.calls[0][0];
 			const updatedSessions = setSessionsCall([session]);
@@ -2310,7 +2310,7 @@ describe('useInputProcessing', () => {
 			});
 
 			// Bypass allowed: the write spawns immediately, nothing queued.
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
 		});
 	});
 
@@ -2365,7 +2365,7 @@ describe('useInputProcessing', () => {
 			});
 
 			// Tab is idle - should send immediately, skipping cross-tab wait
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
 		});
 
 		it('sends immediately when forceParallel and AutoRun is active but tab is idle', async () => {
@@ -2391,7 +2391,7 @@ describe('useInputProcessing', () => {
 			});
 
 			// Tab is idle - should send immediately, skipping AutoRun wait
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
 		});
 
 		it('still queues when forceParallel is true but setting is disabled', async () => {
@@ -2451,7 +2451,7 @@ describe('useInputProcessing', () => {
 					await result.current.processInput();
 				});
 
-				expect(window.maestro.process.spawn).toHaveBeenCalled();
+				expect(window.cldex.process.spawn).toHaveBeenCalled();
 			});
 
 			it('does not force-send when the master forcedParallelExecution gate is off', async () => {
@@ -2479,7 +2479,7 @@ describe('useInputProcessing', () => {
 					await result.current.processInput();
 				});
 
-				expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+				expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			});
 		});
 
@@ -2540,9 +2540,8 @@ describe('useInputProcessing', () => {
 					});
 				});
 
-				expect(window.maestro.process.spawn).toHaveBeenCalled();
-				const spawnArg = (window.maestro.process.spawn as ReturnType<typeof vi.fn>).mock
-					.calls[0][0];
+				expect(window.cldex.process.spawn).toHaveBeenCalled();
+				const spawnArg = (window.cldex.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
 				expect(spawnArg.images).toEqual([queuedImage]);
 				expect(spawnArg.prompt).toBe('look at this');
 			});
@@ -2576,9 +2575,8 @@ describe('useInputProcessing', () => {
 					});
 				});
 
-				expect(window.maestro.process.spawn).toHaveBeenCalled();
-				const spawnArg = (window.maestro.process.spawn as ReturnType<typeof vi.fn>).mock
-					.calls[0][0];
+				expect(window.cldex.process.spawn).toHaveBeenCalled();
+				const spawnArg = (window.cldex.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
 				expect(spawnArg.images).toEqual([queuedImage]);
 			});
 
@@ -2612,8 +2610,7 @@ describe('useInputProcessing', () => {
 					});
 				});
 
-				const spawnArg = (window.maestro.process.spawn as ReturnType<typeof vi.fn>).mock
-					.calls[0][0];
+				const spawnArg = (window.cldex.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
 				expect(spawnArg.images).toEqual([queuedImage]);
 				expect(spawnArg.images).not.toContain('data:image/png;base64,STAGED');
 			});
@@ -2686,8 +2683,8 @@ describe('useInputProcessing', () => {
 			});
 
 			// Verify spawn was called with the read-only suffix appended
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = (window.maestro.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = (window.cldex.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
 			expect(spawnCall.prompt).toContain('explain this code');
 			expect(spawnCall.prompt).toContain(
 				'IMPORTANT: You are in read-only/plan mode. Do NOT write a plan file. Instead, return your plan directly to the user in beautiful markdown formatting.'
@@ -2722,8 +2719,8 @@ describe('useInputProcessing', () => {
 			});
 
 			// Verify spawn was called with read-only suffix (Auto Run without worktree forces read-only)
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = (window.maestro.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = (window.cldex.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
 			expect(spawnCall.prompt).toContain('what does this function do');
 			expect(spawnCall.prompt).toContain('IMPORTANT: You are in read-only/plan mode');
 			expect(spawnCall.readOnlyMode).toBe(true);
@@ -2763,8 +2760,8 @@ describe('useInputProcessing', () => {
 			});
 
 			// Auto Run normally forces read-only; Force Send must override that.
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = (window.maestro.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = (window.cldex.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
 			expect(spawnCall.prompt).toBe('fix the migration');
 			expect(spawnCall.prompt).not.toContain('read-only/plan mode');
 			expect(spawnCall.readOnlyMode).toBeFalsy();
@@ -2800,8 +2797,8 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = (window.maestro.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = (window.cldex.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
 			expect(spawnCall.readOnlyMode).toBe(true);
 			expect(spawnCall.permissionMode).toBe('readonly');
 		});
@@ -2828,8 +2825,8 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = (window.maestro.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = (window.cldex.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
 			expect(spawnCall.permissionMode).toBe('full');
 		});
 
@@ -2857,8 +2854,8 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = vi.mocked(window.maestro.process.spawn).mock.calls[0][0];
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = vi.mocked(window.cldex.process.spawn).mock.calls[0][0];
 			expect(spawnCall.permissionMode).toBe('full');
 			expect(spawnCall.readOnlyMode).toBeFalsy();
 		});
@@ -2886,8 +2883,8 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = (window.maestro.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = (window.cldex.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
 			expect(spawnCall.permissionMode).toBe('standard');
 		});
 
@@ -2913,8 +2910,8 @@ describe('useInputProcessing', () => {
 			});
 
 			// Verify spawn was called WITHOUT the read-only suffix
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = (window.maestro.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = (window.cldex.process.spawn as ReturnType<typeof vi.fn>).mock.calls[0][0];
 			expect(spawnCall.prompt).toBe('fix this bug');
 			expect(spawnCall.prompt).not.toContain('read-only/plan mode');
 			expect(spawnCall.readOnlyMode).toBeFalsy();
@@ -2956,13 +2953,13 @@ describe('useInputProcessing', () => {
 			mockGenerateTabName.mockResolvedValue('Generated Tab Name');
 			useSettingsStore.setState({ automaticTabNamingEnabled: true } as any);
 
-			// Add tabNaming mock to window.maestro
-			window.maestro = {
-				...window.maestro,
+			// Add tabNaming mock to window.cldex
+			window.cldex = {
+				...window.cldex,
 				tabNaming: {
 					generateTabName: mockGenerateTabName,
 				},
-			} as typeof window.maestro;
+			} as typeof window.cldex;
 		});
 
 		it('triggers tab naming for new AI session with text message', async () => {
@@ -3243,7 +3240,7 @@ describe('useInputProcessing', () => {
 			const deps = createDeps({
 				activeSession: session,
 				sessionsRef: { current: [session] },
-				inputValue: 'https://github.com/RunMaestro/Maestro/pull/380 review this PR',
+				inputValue: 'https://github.com/caiqiyue/work-thread/pull/380 review this PR',
 			});
 			const { result } = renderHook(() => useInputProcessing(deps));
 
@@ -3270,7 +3267,7 @@ describe('useInputProcessing', () => {
 			const deps = createDeps({
 				activeSession: session,
 				sessionsRef: { current: [session] },
-				inputValue: 'thoughts on this issue? https://github.com/RunMaestro/Maestro/issues/381',
+				inputValue: 'thoughts on this issue? https://github.com/caiqiyue/work-thread/issues/381',
 			});
 			const { result } = renderHook(() => useInputProcessing(deps));
 
@@ -3413,8 +3410,8 @@ describe('useInputProcessing', () => {
 			);
 
 			// Local dispatch is suppressed: no spawn/write to the source agent.
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
-			expect(window.maestro.process.write).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.write).not.toHaveBeenCalled();
 
 			// The user's bubble is still recorded (anchor for the streamed replies).
 			expect(mockSetSessions).toHaveBeenCalled();
@@ -3427,7 +3424,7 @@ describe('useInputProcessing', () => {
 			expect(updated.aiCommandHistory).toContain('@Backend does this look right?');
 
 			// The bubble is mirrored to other windows.
-			expect(window.maestro.process.broadcastUserInput).toHaveBeenCalledWith(
+			expect(window.cldex.process.broadcastUserInput).toHaveBeenCalledWith(
 				expect.objectContaining({
 					sessionId: session.id,
 					inputMode: 'ai',
@@ -3465,7 +3462,7 @@ describe('useInputProcessing', () => {
 			// The agent is idle, so this message dispatches now - and so does the consult.
 			expect(onDispatchCrossAgentMentions).toHaveBeenCalledTimes(1);
 			// Not suppressed: the message dispatches to the source agent as usual.
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
 		});
 
 		it('defers the consult when the message is queued behind a busy agent', async () => {
@@ -3495,7 +3492,7 @@ describe('useInputProcessing', () => {
 			// Resolved, but NOT consulted: that happens when the item is dispatched.
 			expect(onPlanCrossAgentMentions).toHaveBeenCalledTimes(1);
 			expect(onDispatchCrossAgentMentions).not.toHaveBeenCalled();
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 
 			// The queued item carries the pending consult so the dequeue can fire it.
 			const [updated] = mockSetSessions.mock.calls[0][0]([session]);
@@ -3540,7 +3537,7 @@ describe('useInputProcessing', () => {
 			// Resolved, but nobody consulted: /commit is still ahead of it.
 			expect(onPlanCrossAgentMentions).toHaveBeenCalledTimes(1);
 			expect(onDispatchCrossAgentMentions).not.toHaveBeenCalled();
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 
 			const [updated] = mockSetSessions.mock.calls[0][0]([session]);
 			// Queued AFTER the commit, flagged as consult-only so the drain fires the
@@ -3595,7 +3592,7 @@ describe('useInputProcessing', () => {
 				.mockReturnValue({ targetSessionIds: ['rc'], suppressLocal: true });
 			const onDispatchCrossAgentMentions = vi.fn();
 			const session = createMockSession({ state: 'idle' });
-			vi.mocked(window.maestro.process.getActiveProcesses).mockResolvedValue([
+			vi.mocked(window.cldex.process.getActiveProcesses).mockResolvedValue([
 				{
 					sessionId: `${session.id}-ai-${session.activeTabId}`,
 					toolType: session.toolType,
@@ -3631,7 +3628,7 @@ describe('useInputProcessing', () => {
 				.mockReturnValue({ targetSessionIds: ['rc'], suppressLocal: true });
 			const onDispatchCrossAgentMentions = vi.fn();
 			const session = createMockSession({ state: 'idle' });
-			vi.mocked(window.maestro.process.getActiveProcesses).mockRejectedValue(
+			vi.mocked(window.cldex.process.getActiveProcesses).mockRejectedValue(
 				new Error('bridge down')
 			);
 			const deps = createDeps({
@@ -3722,7 +3719,7 @@ describe('useInputProcessing', () => {
 			expect(onPlanCrossAgentMentions).not.toHaveBeenCalled();
 			expect(onDispatchCrossAgentMentions).not.toHaveBeenCalled();
 			// The override message dispatches normally (not suppressed).
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
 		});
 	});
 
@@ -3734,11 +3731,11 @@ describe('useInputProcessing', () => {
 		beforeEach(() => {
 			mockGenerateTabName.mockClear();
 			useSettingsStore.setState({ automaticTabNamingEnabled: true } as any);
-			window.maestro = {
-				...window.maestro,
+			window.cldex = {
+				...window.cldex,
 				tabNaming: { generateTabName: mockGenerateTabName },
-				logger: { ...window.maestro?.logger, log: vi.fn().mockResolvedValue(undefined) },
-			} as typeof window.maestro;
+				logger: { ...window.cldex?.logger, log: vi.fn().mockResolvedValue(undefined) },
+			} as typeof window.cldex;
 		});
 
 		it('names the tab even when the message is queued behind another busy tab', async () => {
@@ -3865,7 +3862,7 @@ describe('useInputProcessing', () => {
 			// the spawn: the limit error can arrive before the spawn promise settles,
 			// so a snapshot taken after the await would already be too late.
 			let wouldRetry: boolean | undefined;
-			vi.mocked(window.maestro.process.spawn).mockImplementation(async () => {
+			vi.mocked(window.cldex.process.spawn).mockImplementation(async () => {
 				wouldRetry = scheduleRetryForError(session.id, tab.id, weeklyLimit);
 				return undefined as never;
 			});
@@ -3881,7 +3878,7 @@ describe('useInputProcessing', () => {
 				await result.current.processInput();
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledTimes(1);
+			expect(window.cldex.process.spawn).toHaveBeenCalledTimes(1);
 			expect(wouldRetry).toBe(true);
 			expect(useRetryStore.getState().retries[`${session.id}:${tab.id}`]?.strategy).toBe(
 				'token-exhaustion'

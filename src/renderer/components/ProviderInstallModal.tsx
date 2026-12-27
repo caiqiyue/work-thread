@@ -3,7 +3,7 @@
  *
  * Opened from the agent error dialog when a turn failed with
  * `agent_not_installed`: the CLI was not on PATH, or the runtime its shebang
- * names (Node.js) was not. The fix lives entirely outside Maestro, so instead of
+ * names (Node.js) was not. The fix lives entirely outside Cldex, so instead of
  * telling the user to go find a terminal, this runs the install command for
  * their platform in an embedded PTY they can watch and answer prompts in.
  *
@@ -91,7 +91,7 @@ export function ProviderInstallModal({
 		(code: number) => {
 			if (code === 0) {
 				// Start refreshing cached agent detection right away so Retry sees the new binary.
-				void window.maestro?.agents?.reprobe?.(session.toolType)?.catch(() => undefined);
+				void window.cldex?.agents?.reprobe?.(session.toolType)?.catch(() => undefined);
 				setPhase({ kind: 'installed' });
 			} else {
 				setPhase({ kind: 'failed', message: `The install ended with exit code ${code}.` });
@@ -112,7 +112,7 @@ export function ProviderInstallModal({
 	}, [session.id]);
 
 	const handleOpenDocs = useCallback(() => {
-		if (info) void window.maestro.shell.openExternal(info.docsUrl);
+		if (info) void window.cldex.shell.openExternal(info.docsUrl);
 	}, [info]);
 
 	const statusLine =
@@ -122,7 +122,7 @@ export function ProviderInstallModal({
 				? `${agentCliLabel(session.toolType)} installed. Retry to resend the message that failed.`
 				: phase.kind === 'failed'
 					? phase.message
-					: `Maestro has no one-line install for ${agentName} on this platform. Follow the install guide, then close and resend.`;
+					: `Cldex has no one-line install for ${agentName} on this platform. Follow the install guide, then close and resend.`;
 	const statusColor =
 		phase.kind === 'installed'
 			? theme.colors.success

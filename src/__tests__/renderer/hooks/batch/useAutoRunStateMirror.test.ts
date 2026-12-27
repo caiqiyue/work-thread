@@ -228,7 +228,7 @@ describe('control actions refuse a mirrored run', () => {
 	// stop that never happens.
 	it('stopBatchRun leaves the mirror untouched and broadcasts nothing', async () => {
 		const broadcastMock = vi.fn();
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			web: { broadcastAutoRunState: broadcastMock },
 			logger: { autorun: vi.fn() },
 		};
@@ -265,7 +265,7 @@ describe('control actions refuse a mirrored run', () => {
 
 	it('still acts on a run this client owns', async () => {
 		const broadcastMock = vi.fn();
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			web: { broadcastAutoRunState: broadcastMock },
 			logger: { autorun: vi.fn() },
 		};
@@ -308,7 +308,7 @@ describe('reapStaleMirrors', () => {
 	const STALE = 5 * 60_000 + 1_000;
 
 	const setActiveProcesses = (processes: Array<{ sessionId: string }>) => {
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			process: { getActiveProcesses: vi.fn().mockResolvedValue(processes) },
 		};
 	};
@@ -341,7 +341,7 @@ describe('reapStaleMirrors', () => {
 		await reapStaleMirrors(Date.now() + STALE);
 
 		expect(useBatchStore.getState().batchRunStates['agent-1']?.mirrored).toBe(true);
-		expect(window.maestro.process.getActiveProcesses).not.toHaveBeenCalled();
+		expect(window.cldex.process.getActiveProcesses).not.toHaveBeenCalled();
 	});
 
 	it('keeps a mirror that is still receiving frames', async () => {
@@ -354,7 +354,7 @@ describe('reapStaleMirrors', () => {
 	});
 
 	it('keeps every mirror when the probe fails - that is "could not find out", not "nothing is running"', async () => {
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			process: { getActiveProcesses: vi.fn().mockRejectedValue(new Error('bridge down')) },
 		};
 		applyAutoRunMirrorFrame('agent-1', mkFrame());
@@ -391,7 +391,7 @@ describe('reapStaleMirrors', () => {
 					finishProbe = resolve;
 				})
 		);
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			process: { getActiveProcesses },
 		};
 		const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000);

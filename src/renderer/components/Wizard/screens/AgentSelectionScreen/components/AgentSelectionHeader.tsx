@@ -43,7 +43,7 @@ export function AgentSelectionHeader({
 	return (
 		<div className="flex flex-col items-center gap-4">
 			<h3 className="text-2xl font-semibold" style={{ color: theme.colors.textMain }}>
-				Create a Maestro Agent
+				Create a Cldex Agent
 			</h3>
 
 			{/* Wraps on a narrow screen: the 256px name input plus the "on <host>"

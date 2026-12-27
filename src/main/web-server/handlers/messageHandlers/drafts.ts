@@ -2,7 +2,7 @@
  * Draft domain WebSocket message handler.
  *
  * Handles `draft_command` - the CLI half of the Draft Messages review
- * (`maestro-cli drafts`): list, edit, send, delete. One message carrying an
+ * (`cldex-cli drafts`): list, edit, send, delete. One message carrying an
  * `action`, like `snooze_command`.
  *
  * Nothing is decided here: the drafts live in the renderer's session store, so

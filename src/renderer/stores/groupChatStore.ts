@@ -47,13 +47,13 @@ export type GroupChatRightTab = 'participants' | 'history';
 // activity and reorder the room list. The cost is that these are per device.
 //
 // Deliberately NOT here: the History lookback window. It is already persisted
-// per chat through `window.maestro.settings` under
+// per chat through `window.cldex.settings` under
 // `groupChatHistoryLookback:<id>` (see `GroupChatHistoryPanel`). Folding it in
 // would reset every lookback a user has already chosen, to no benefit.
 
 /** The legacy single-value key, still read once as the default for chats with no entry. */
-const MODERATOR_ONLY_VIEW_KEY = 'maestro.groupChat.moderatorOnlyView';
-const VIEW_PREFS_KEY = 'maestro.groupChat.viewPrefs';
+const MODERATOR_ONLY_VIEW_KEY = 'cldex.groupChat.moderatorOnlyView';
+const VIEW_PREFS_KEY = 'cldex.groupChat.viewPrefs';
 
 /** What one chat remembers about how it is being read. */
 export interface GroupChatViewPrefs {
@@ -307,7 +307,7 @@ export interface GroupChatStoreActions {
 	clearGroupChatUnread: (groupChatId?: string) => void;
 	/**
 	 * Flip a room's unread flag by hand (Left Bar menu, Cmd+Shift+U, palette,
-	 * `maestro-cli group-chat unread|read`). Marking the room on screen keeps the
+	 * `cldex-cli group-chat unread|read`). Marking the room on screen keeps the
 	 * dot up until the room is opened again, the same as a tab marked unread.
 	 */
 	toggleGroupChatUnread: (groupChatId: string) => void;

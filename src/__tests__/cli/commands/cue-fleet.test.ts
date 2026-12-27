@@ -7,13 +7,13 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', async (importOriginal) => ({
-	...(await importOriginal<typeof import('../../../cli/services/maestro-client')>()),
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../../../cli/services/cldex-client')>()),
+	withCldexClient: vi.fn(),
 }));
 
 import { cueFleet, resolveFleetHourStart } from '../../../cli/commands/cue-fleet';
-import { UnsupportedCommandError, withMaestroClient } from '../../../cli/services/maestro-client';
+import { UnsupportedCommandError, withCldexClient } from '../../../cli/services/cldex-client';
 import { ExitCode } from '../../../cli/exit-codes';
 import type { CueFlowStep } from '../../../shared/cue/fleet-flows';
 import type { CueFleetRunGroup, CueFleetSummary } from '../../../shared/cue/fleet-summary';
@@ -304,7 +304,7 @@ const hourRuns: CueFleetRunGroup[] = [
 
 function mockBridge(reply: unknown) {
 	const sent: Record<string, unknown>[] = [];
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>) => {
 				sent.push(payload);
@@ -548,7 +548,7 @@ describe('cue fleet', () => {
 			await expect(cueFleet({ hour: '24' })).rejects.toThrow('__exit__');
 
 			expect(sent).toHaveLength(0);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 			expect(exitSpy).toHaveBeenCalledWith(1);
 			expect(String(errorSpy.mock.calls[0][0])).toContain(
 				'--hour expects an hour 0-23 or a timestamp, got "24"'
@@ -585,7 +585,7 @@ describe('cue fleet', () => {
 		});
 
 		it('maps a bridge failure to its exit code', async () => {
-			vi.mocked(withMaestroClient).mockRejectedValue(new UnsupportedCommandError('get_cue_fleet'));
+			vi.mocked(withCldexClient).mockRejectedValue(new UnsupportedCommandError('get_cue_fleet'));
 			await expect(cueFleet({ json: true })).rejects.toThrow('__exit__');
 
 			expect(exitSpy).toHaveBeenCalledWith(ExitCode.Unsupported);
@@ -595,7 +595,7 @@ describe('cue fleet', () => {
 		});
 
 		it('prints a plain bridge failure to stderr and exits 1', async () => {
-			vi.mocked(withMaestroClient).mockRejectedValue(new Error('connect ECONNREFUSED'));
+			vi.mocked(withCldexClient).mockRejectedValue(new Error('connect ECONNREFUSED'));
 			await expect(cueFleet({})).rejects.toThrow('__exit__');
 
 			expect(exitSpy).toHaveBeenCalledWith(ExitCode.GeneralError);

@@ -127,7 +127,7 @@ describe('production host-handler deps wiring (FC2 - wired and gated)', () => {
 		// DEMO_MODE flag and the harness env var. Adding a second call site (or
 		// removing the gate) is a security review, not a refactor.
 		expect(registryRegisterCallCount()).toBe(1);
-		expect(source).toMatch(/DEMO_MODE && process\.env\.MAESTRO_E2E_SPAWN_BINARY/);
+		expect(source).toMatch(/DEMO_MODE && process\.env\.CLDEX_E2E_SPAWN_BINARY/);
 	});
 
 	it('the spawn sink never uses a shell', () => {

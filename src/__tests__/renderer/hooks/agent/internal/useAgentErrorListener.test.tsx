@@ -65,7 +65,7 @@ beforeEach(() => {
 	useModalStore.getState().closeAll();
 	useAuthOutageStore.setState({ outages: {} });
 	useRetryStore.setState({ retries: {}, outages: {} });
-	(window as any).maestro = { ...((window as any).maestro || {}), process: mockProcess };
+	(window as any).cldex = { ...((window as any).cldex || {}), process: mockProcess };
 });
 
 const overloadError = {
@@ -377,7 +377,7 @@ describe('useAgentErrorListener', () => {
 
 	it('seeds auto-resume metadata and stashes the last prompt on a limit error', async () => {
 		const getLimitResetAt = vi.fn().mockResolvedValue(1700000123456);
-		(window as any).maestro.agents = { getLimitResetAt };
+		(window as any).cldex.agents = { getLimitResetAt };
 
 		const userLog = {
 			id: 'log-user',
@@ -415,7 +415,7 @@ describe('useAgentErrorListener', () => {
 
 	it('does not stamp a local reset estimate on an SSH-backed session', async () => {
 		const getLimitResetAt = vi.fn().mockResolvedValue(1700000123456);
-		(window as any).maestro.agents = { getLimitResetAt };
+		(window as any).cldex.agents = { getLimitResetAt };
 
 		const tab = createMockAITab({ id: 'tab-1' });
 		// SSH-backed: the local usage snapshot reflects the wrong account, so the
@@ -742,9 +742,9 @@ describe('useAgentErrorListener - SSH transport errors', () => {
 						since: 1,
 					},
 		});
-		(window as any).maestro = {
-			...(window as any).maestro,
-			sshRemote: { ...((window as any).maestro?.sshRemote || {}), checkReachability },
+		(window as any).cldex = {
+			...(window as any).cldex,
+			sshRemote: { ...((window as any).cldex?.sshRemote || {}), checkReachability },
 		};
 		return checkReachability;
 	}

@@ -1,5 +1,5 @@
 /**
- * Write-side helpers for Maestro Cue configuration files (sibling to the
+ * Write-side helpers for Cldex Cue configuration files (sibling to the
  * read-side `cue-yaml-loader`). These are shared by every surface that rewrites
  * `cue.yaml` - the engine's self-destruct path (`cue-self-destruct.ts`) and the
  * CLI scheduler (`cli/commands/cue-schedule.ts`) - so the comment-preservation
@@ -11,11 +11,11 @@
  * - {@link guardedCueYamlWriteSync}: every synchronous writer re-reads the file
  *   and refuses with {@link CueYamlConflictError} when the text is no longer what
  *   it read. The check and the write run under a cross-process lock file, so a
- *   `maestro-cli` process (desktop app open) cannot slip between them either.
+ *   `cldex-cli` process (desktop app open) cannot slip between them either.
  *   The check detects changes completed before it runs. An unchecked
  *   `cue:writeYaml` save (no `baseContent`) skips the check but takes the same
  *   lock, so it cannot land between a check and its rename. Only an edit made
- *   outside Maestro skips the lock and can still do that.
+ *   outside Cldex skips the lock and can still do that.
  * - {@link updateCueYaml}: an async read-modify-write runs under one per-root
  *   lock ({@link withCueYamlLock}) and is re-run on fresh text when the check
  *   refuses, so a synchronous writer that lands between its read and its write
@@ -90,7 +90,7 @@ export class CueYamlConflictError extends Error {
 
 /**
  * The text of the Cue config Cue reads for `projectRoot` (canonical
- * `.maestro/cue.yaml` first, then legacy `maestro-cue.yaml`), or `null` when
+ * `.cldex/cue.yaml` first, then legacy `cldex-cue.yaml`), or `null` when
  * neither exists. The same file and text `readCueConfigFile` returns.
  */
 export function readCurrentCueYaml(projectRoot: string): string | null {
@@ -129,12 +129,12 @@ export class CueYamlLockBusyError extends Error {
 
 /** Path of the cross-process lock file guarding a project's `cue.yaml`. */
 export function cueYamlLockPath(projectRoot: string): string {
-	return path.join(projectRoot, '.maestro', 'cue.yaml.lock');
+	return path.join(projectRoot, '.cldex', 'cue.yaml.lock');
 }
 
 /**
  * Run one synchronous `cue.yaml` write under the cross-process file lock
- * (`.maestro/cue.yaml.lock`, taken with {@link withFileLockSync}) with no
+ * (`.cldex/cue.yaml.lock`, taken with {@link withFileLockSync}) with no
  * conflict check. For a save that has no base text to compare (the pipeline
  * editor); every checked writer goes through {@link guardedCueYamlWriteSync}.
  * Throws {@link CueYamlLockBusyError} when the lock cannot be taken in time.
@@ -153,13 +153,13 @@ export function lockedCueYamlWriteSync(projectRoot: string, write: () => void): 
 
 /**
  * Run one synchronous `cue.yaml` write under the cross-process file lock
- * (`.maestro/cue.yaml.lock`, taken with {@link withFileLockSync}): refuse with
+ * (`.cldex/cue.yaml.lock`, taken with {@link withFileLockSync}): refuse with
  * {@link CueYamlConflictError} when the file no longer holds `expectedRaw`,
  * otherwise call `write`. Every writer that rewrites `cue.yaml` must use this
  * rather than pairing {@link assertCueYamlUnchanged} with a write, because a
- * `maestro-cli` process can change the file between those two calls.
+ * `cldex-cli` process can change the file between those two calls.
  *
- * The lock is always taken, so the `.maestro` folder is created first when it
+ * The lock is always taken, so the `.cldex` folder is created first when it
  * does not exist yet: two first saves (both `expectedRaw === null`) then run
  * one after the other, and the second is refused. A lock held by a dead
  * process, or for longer than the stale window, is reclaimed by owner id, and

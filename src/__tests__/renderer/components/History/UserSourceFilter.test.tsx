@@ -15,10 +15,10 @@ import { mockTheme } from '../../../helpers/mockTheme';
 
 const counts = new Map<string, number>([
 	[DESKTOP_USER_KEY, 3],
-	['pedram', 2],
+	['developer', 2],
 ]);
 
-const labels = new Map<string, string>([['pedram', 'Pedram A']]);
+const labels = new Map<string, string>([['developer', 'Developer A']]);
 
 describe('UserSourceFilter', () => {
 	it('shows "All Senders" with no count when nothing is selected', () => {
@@ -65,22 +65,22 @@ describe('UserSourceFilter', () => {
 		);
 
 		fireEvent.click(screen.getByText('All Senders'));
-		fireEvent.click(screen.getByText('Pedram A (2)'));
+		fireEvent.click(screen.getByText('Developer A (2)'));
 
-		expect(onSelect).toHaveBeenCalledWith('pedram');
+		expect(onSelect).toHaveBeenCalledWith('developer');
 	});
 
 	it('falls back to the username when the account has no display label', () => {
 		render(
 			<UserSourceFilter
 				userCounts={counts}
-				selectedUser="pedram"
+				selectedUser="developer"
 				onSelect={vi.fn()}
 				theme={mockTheme}
 			/>
 		);
 
-		expect(screen.getByText('pedram (2)')).toBeInTheDocument();
+		expect(screen.getByText('developer (2)')).toBeInTheDocument();
 	});
 
 	it('clears the filter from the "All Senders" row', () => {
@@ -89,13 +89,13 @@ describe('UserSourceFilter', () => {
 			<UserSourceFilter
 				userCounts={counts}
 				userLabels={labels}
-				selectedUser="pedram"
+				selectedUser="developer"
 				onSelect={onSelect}
 				theme={mockTheme}
 			/>
 		);
 
-		fireEvent.click(screen.getByText('Pedram A (2)'));
+		fireEvent.click(screen.getByText('Developer A (2)'));
 		fireEvent.click(screen.getByText('All Senders'));
 
 		expect(onSelect).toHaveBeenCalledWith(null);

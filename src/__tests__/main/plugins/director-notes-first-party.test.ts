@@ -46,7 +46,7 @@ function makeStore(initial = false): {
 describe("Director's Notes first-party plugin definition", () => {
 	it('declares the plan-stable identity and registry slot', () => {
 		expect(DN).toMatchObject({
-			id: 'com.maestro.director-notes',
+			id: 'com.cldex.director-notes',
 			name: "Director's Notes",
 			firstParty: true,
 			category: 'insights',

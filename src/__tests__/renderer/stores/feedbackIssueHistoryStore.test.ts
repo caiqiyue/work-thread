@@ -6,7 +6,7 @@ import {
 
 const makeIssue = (overrides: Partial<SubmittedIssue> = {}): SubmittedIssue => ({
 	number: 101,
-	url: 'https://github.com/RunMaestro/Maestro/issues/101',
+	url: 'https://github.com/caiqiyue/work-thread/issues/101',
 	title: 'Feedback modal crashes',
 	category: 'bug_report',
 	submittedAt: 1,
@@ -19,25 +19,25 @@ describe('feedbackIssueHistoryStore', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		useFeedbackIssueHistoryStore.setState({ issues: [], isRefreshing: false });
-		window.maestro.feedback.issues.list.mockResolvedValue({ issues: [] });
-		window.maestro.feedback.issues.delete.mockResolvedValue({});
-		window.maestro.feedback.issues.refreshStates.mockResolvedValue({ issues: [] });
+		window.cldex.feedback.issues.list.mockResolvedValue({ issues: [] });
+		window.cldex.feedback.issues.delete.mockResolvedValue({});
+		window.cldex.feedback.issues.refreshStates.mockResolvedValue({ issues: [] });
 	});
 
 	it('loadIssues populates the list from the IPC bridge', async () => {
 		const issue = makeIssue();
-		window.maestro.feedback.issues.list.mockResolvedValue({ issues: [issue] });
+		window.cldex.feedback.issues.list.mockResolvedValue({ issues: [issue] });
 
 		await useFeedbackIssueHistoryStore.getState().loadIssues();
 
-		expect(window.maestro.feedback.issues.list).toHaveBeenCalled();
+		expect(window.cldex.feedback.issues.list).toHaveBeenCalled();
 		expect(useFeedbackIssueHistoryStore.getState().issues).toEqual([issue]);
 	});
 
 	it('loadIssues keeps the existing list when the read fails', async () => {
 		const cached = [makeIssue()];
 		useFeedbackIssueHistoryStore.setState({ issues: cached });
-		window.maestro.feedback.issues.list.mockRejectedValue(new Error('offline'));
+		window.cldex.feedback.issues.list.mockRejectedValue(new Error('offline'));
 
 		await useFeedbackIssueHistoryStore.getState().loadIssues();
 
@@ -47,7 +47,7 @@ describe('feedbackIssueHistoryStore', () => {
 	it('refreshStates swaps in refreshed states and toggles isRefreshing', async () => {
 		const refreshed = [makeIssue({ state: 'closed', lastCheckedAt: 5 })];
 		let seenDuringRefresh = false;
-		window.maestro.feedback.issues.refreshStates.mockImplementation(async () => {
+		window.cldex.feedback.issues.refreshStates.mockImplementation(async () => {
 			seenDuringRefresh = useFeedbackIssueHistoryStore.getState().isRefreshing;
 			return { issues: refreshed };
 		});
@@ -62,7 +62,7 @@ describe('feedbackIssueHistoryStore', () => {
 	it('refreshStates keeps the cached list and clears the flag on failure', async () => {
 		const cached = [makeIssue()];
 		useFeedbackIssueHistoryStore.setState({ issues: cached });
-		window.maestro.feedback.issues.refreshStates.mockRejectedValue(new Error('gh missing'));
+		window.cldex.feedback.issues.refreshStates.mockRejectedValue(new Error('gh missing'));
 
 		await useFeedbackIssueHistoryStore.getState().refreshStates();
 
@@ -71,12 +71,12 @@ describe('feedbackIssueHistoryStore', () => {
 	});
 
 	it('deleteIssue removes via IPC then reloads', async () => {
-		window.maestro.feedback.issues.list.mockResolvedValue({ issues: [] });
+		window.cldex.feedback.issues.list.mockResolvedValue({ issues: [] });
 
 		await useFeedbackIssueHistoryStore.getState().deleteIssue(101);
 
-		expect(window.maestro.feedback.issues.delete).toHaveBeenCalledWith(101);
-		expect(window.maestro.feedback.issues.list).toHaveBeenCalled();
+		expect(window.cldex.feedback.issues.delete).toHaveBeenCalledWith(101);
+		expect(window.cldex.feedback.issues.list).toHaveBeenCalled();
 		expect(useFeedbackIssueHistoryStore.getState().issues).toEqual([]);
 	});
 });

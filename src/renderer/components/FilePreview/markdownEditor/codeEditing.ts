@@ -45,7 +45,7 @@ export type CompletionActivation = 'typing' | 'request' | 'off';
 export const CODE_COMPLETION_MAX_CHARS = 8 * 1024 * 1024;
 
 /**
- * Ids of the editor chords that Maestro tracks for keyboard mastery. They are
+ * Ids of the editor chords that Cldex tracks for keyboard mastery. They are
  * registered in `FIXED_SHORTCUTS` (`src/renderer/constants/shortcuts.ts`) so the
  * Shortcuts Help modal lists them and the mastery denominator counts them.
  */
@@ -65,7 +65,7 @@ export type CodeEditorShortcutId =
 	(typeof CODE_EDITOR_SHORTCUT_IDS)[keyof typeof CODE_EDITOR_SHORTCUT_IDS];
 
 /**
- * CodeMirror's default keymap binds chords that Maestro already owns at the
+ * CodeMirror's default keymap binds chords that Cldex already owns at the
  * window level. The window handler listens in the bubble phase and does not
  * check `defaultPrevented`, so without this list one keystroke runs BOTH:
  * Cmd+[ outdents the line and switches to the previous agent.
@@ -78,14 +78,14 @@ export type CodeEditorShortcutId =
 export const APP_OWNED_EDITOR_CHORDS: readonly string[] = ['Mod-[', 'Mod-]', 'Shift-Mod-k'];
 
 /**
- * Chords the code editor claims from Maestro while it has focus. `Mod-/` is
+ * Chords the code editor claims from Cldex while it has focus. `Mod-/` is
  * Show Shortcuts everywhere else; in a code editor it is Toggle Comment, which
  * is what anyone typing it there means. The keydown stops propagating so the
  * window handler never sees it; the editor's own keymap still runs.
  */
 export const EDITOR_OWNED_CHORDS: readonly string[] = ['Mod-/'];
 
-/** Drop the bindings Maestro owns from a CodeMirror keymap. */
+/** Drop the bindings Cldex owns from a CodeMirror keymap. */
 export function withoutAppOwnedChords(bindings: readonly KeyBinding[]): KeyBinding[] {
 	return bindings.filter(
 		(b) =>

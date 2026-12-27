@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * Sweep every Mermaid diagram agents have written on THIS machine through
- * Maestro's repair layer and the real mermaid parser, and report what still
+ * Cldex's repair layer and the real mermaid parser, and report what still
  * fails. This is how the cases in
  * `src/__tests__/renderer/utils/mermaidCorpus.test.ts` were found.
  *
- * Reads provider transcripts and Maestro history locally and prints a summary.
+ * Reads provider transcripts and Cldex history locally and prints a summary.
  * It writes nothing into the repo, and transcripts are private: reduce any
  * failure to a synthetic repro before it goes into the corpus test.
  *
@@ -45,7 +45,7 @@ function defaultRoots() {
 			: process.platform === 'win32'
 				? (process.env.APPDATA ?? path.join(home, 'AppData', 'Roaming'))
 				: (process.env.XDG_CONFIG_HOME ?? path.join(home, '.config'));
-	roots.push(path.join(appData, 'maestro', 'history'));
+	roots.push(path.join(appData, 'cldex', 'history'));
 	return roots.filter((root) => fs.existsSync(root));
 }
 
@@ -105,7 +105,7 @@ function harvest() {
 }
 
 async function loadRepairLayer() {
-	const outfile = path.join(os.tmpdir(), `maestro-mermaid-sweep-${process.pid}.mjs`);
+	const outfile = path.join(os.tmpdir(), `cldex-mermaid-sweep-${process.pid}.mjs`);
 	await build({
 		entryPoints: [path.join(repo, 'src/shared/mermaidSource.ts')],
 		bundle: true,

@@ -23,7 +23,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	simulateAuthExpiry.mockResolvedValue({ success: true });
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	(window as any).maestro = { ...((window as any).maestro ?? {}), debug: { simulateAuthExpiry } };
+	(window as any).cldex = { ...((window as any).cldex ?? {}), debug: { simulateAuthExpiry } };
 });
 
 function build(activeSession: Session | undefined) {

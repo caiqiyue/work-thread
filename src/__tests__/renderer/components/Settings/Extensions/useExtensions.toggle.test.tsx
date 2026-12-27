@@ -27,7 +27,7 @@ const DEFAULT_FEATURES: EncoreFeatureFlags = {
 	directorNotes: false,
 	usageStats: false,
 	symphony: false,
-	maestroCue: false,
+	cldexCue: false,
 	pianola: false,
 	plugins: true,
 };
@@ -48,7 +48,7 @@ const FIRST_PARTY_FLAGS = [
 	'directorNotes',
 	'usageStats',
 	'symphony',
-	'maestroCue',
+	'cldexCue',
 	'pianola',
 ] as const;
 
@@ -70,7 +70,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	Object.assign(encoreFeatures, DEFAULT_FEATURES);
 	setFirstPartyEnabled.mockResolvedValue({ enabled: true, authorized: true });
-	(window as unknown as { maestro: unknown }).maestro = {
+	(window as unknown as { cldex: unknown }).cldex = {
 		plugins: {
 			list: vi.fn().mockResolvedValue({ hostApiVersion: '1.0.0', plugins: [] }),
 			contributions: vi.fn().mockResolvedValue({
@@ -92,7 +92,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-	(window as unknown as { maestro: unknown }).maestro = undefined;
+	(window as unknown as { cldex: unknown }).cldex = undefined;
 });
 
 describe('useExtensions.toggleBuiltin - the pre-enable permission gate', () => {
@@ -212,7 +212,7 @@ describe('confirmPendingEnable - bridge routing & failure semantics', () => {
 		const { result } = renderHook(() => useExtensions());
 
 		act(() => {
-			result.current.toggleBuiltin('maestroCue');
+			result.current.toggleBuiltin('cldexCue');
 		});
 		act(() => {
 			result.current.confirmPendingEnable();
@@ -220,10 +220,10 @@ describe('confirmPendingEnable - bridge routing & failure semantics', () => {
 
 		// Fallback writes the optimistic value so the toggle still works.
 		await waitFor(() => {
-			expect(setEncoreFeatures).toHaveBeenCalledWith({ ...encoreFeatures, maestroCue: true });
+			expect(setEncoreFeatures).toHaveBeenCalledWith({ ...encoreFeatures, cldexCue: true });
 		});
 		expect(consoleError).toHaveBeenCalledWith(
-			expect.stringContaining('maestroCue'),
+			expect.stringContaining('cldexCue'),
 			expect.any(Error)
 		);
 		consoleError.mockRestore();

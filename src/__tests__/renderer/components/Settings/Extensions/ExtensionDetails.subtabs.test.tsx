@@ -51,7 +51,7 @@ const flags = (overrides: Partial<EncoreFeatureFlags> = {}): EncoreFeatureFlags 
 	directorNotes: false,
 	usageStats: false,
 	symphony: false,
-	maestroCue: false,
+	cldexCue: false,
 	pianola: false,
 	plugins: false,
 	...overrides,
@@ -93,7 +93,7 @@ function pluginRecord(id: string): PluginRecord {
 			name: 'Demo Plugin',
 			version: '1.0.0',
 			tier: 1,
-			maestro: { minHostApi: '1.0.0' },
+			cldex: { minHostApi: '1.0.0' },
 			entry: 'main.js',
 		},
 	};
@@ -261,8 +261,8 @@ describe('ExtensionDetails sub-tabs - plugin Configure (grant + edit)', () => {
 	};
 
 	it('shows Configure in the Settings tab, then renders setting inputs after granting', async () => {
-		vi.mocked(window.maestro.plugins.requestConsent).mockResolvedValue({ opened: true });
-		vi.mocked(window.maestro.settings.get).mockResolvedValue(undefined);
+		vi.mocked(window.cldex.plugins.requestConsent).mockResolvedValue({ opened: true });
+		vi.mocked(window.cldex.settings.get).mockResolvedValue(undefined);
 
 		renderDetails({ ext: pluginTile(pluginId), contributions: contributionsWith(setting) });
 
@@ -279,7 +279,7 @@ describe('ExtensionDetails sub-tabs - plugin Configure (grant + edit)', () => {
 		});
 
 		// requestConsent runs, then the contributed settings render as inputs.
-		expect(window.maestro.plugins.requestConsent).toHaveBeenCalledWith(pluginId);
+		expect(window.cldex.plugins.requestConsent).toHaveBeenCalledWith(pluginId);
 		await waitFor(() => {
 			expect(screen.getByTestId('extension-setting-input')).toBeInTheDocument();
 		});

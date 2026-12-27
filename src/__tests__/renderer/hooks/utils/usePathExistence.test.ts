@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePathExistence } from '../../../../renderer/hooks/utils/usePathExistence';
 import { resetPathExistenceCache } from '../../../../renderer/utils/fileLinks/pathExistence';
 
-const stat = () => vi.mocked(window.maestro.fs.stat);
+const stat = () => vi.mocked(window.cldex.fs.stat);
 
 describe('usePathExistence', () => {
 	beforeEach(() => {

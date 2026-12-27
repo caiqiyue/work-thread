@@ -27,9 +27,9 @@ describe('MovementStage', () => {
 			viewportHeight: 0,
 			flashedId: null,
 		});
-		vi.mocked(window.maestro.process.releaseConcertoHtmlDocument).mockClear();
-		vi.mocked(window.maestro.process.restoreConcertoHtmlDocument).mockReset();
-		vi.mocked(window.maestro.process.restoreConcertoHtmlDocument).mockResolvedValue(44);
+		vi.mocked(window.cldex.process.releaseConcertoHtmlDocument).mockClear();
+		vi.mocked(window.cldex.process.restoreConcertoHtmlDocument).mockReset();
+		vi.mocked(window.cldex.process.restoreConcertoHtmlDocument).mockResolvedValue(44);
 	});
 
 	it('reopens a user-closed HTML movement from its chat chip as a fresh frame', async () => {
@@ -48,13 +48,13 @@ describe('MovementStage', () => {
 		expect(screen.queryByTestId('concerto-html-iframe')).not.toBeInTheDocument();
 
 		await act(async () => {
-			await expect(flashConcertoTarget('maestro://concerto/movement/mockup')).resolves.toBe(true);
+			await expect(flashConcertoTarget('cldex://concerto/movement/mockup')).resolves.toBe(true);
 		});
 
 		const restoredFrame = screen.getByTestId('concerto-html-iframe');
 		expect(restoredFrame).not.toBe(originalFrame);
 		expect(restoredFrame.getAttribute('src')).toContain('revision=44');
-		expect(window.maestro.process.restoreConcertoHtmlDocument).toHaveBeenCalledWith(
+		expect(window.cldex.process.restoreConcertoHtmlDocument).toHaveBeenCalledWith(
 			'movement',
 			'mockup',
 			'<button>Buy</button>'
@@ -89,11 +89,11 @@ describe('MovementStage', () => {
 		const iframe = screen.getByTestId('concerto-html-iframe');
 		expect(iframe).toHaveAttribute('sandbox', 'allow-scripts');
 		expect(iframe.getAttribute('src')).toContain(
-			'maestro-concerto://render/?surface=movement&id=mockup'
+			'cldex-concerto://render/?surface=movement&id=mockup'
 		);
 
 		fireEvent.click(screen.getByRole('button', { name: 'Close movement panel' }));
-		expect(window.maestro.process.releaseConcertoHtmlDocument).toHaveBeenCalledWith(
+		expect(window.cldex.process.releaseConcertoHtmlDocument).toHaveBeenCalledWith(
 			'movement',
 			'mockup'
 		);

@@ -5,7 +5,7 @@
  * and the hook behavior with mocked IPC.
  *
  * Note: The hook itself (useBatchProcessor) has complex async state management
- * that requires careful mocking of the window.maestro IPC bridge.
+ * that requires careful mocking of the window.cldex IPC bridge.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -604,7 +604,7 @@ describe('useBatchProcessor hook', () => {
 	let mockOnComplete: ReturnType<typeof vi.fn>;
 	let mockOnPRResult: ReturnType<typeof vi.fn>;
 
-	// Mock window.maestro methods
+	// Mock window.cldex methods
 	let mockReadDoc: ReturnType<typeof vi.fn>;
 	let mockWriteDoc: ReturnType<typeof vi.fn>;
 	let mockCreateWorkingCopy: ReturnType<typeof vi.fn>;
@@ -638,7 +638,7 @@ describe('useBatchProcessor hook', () => {
 		mockOnComplete = vi.fn();
 		mockOnPRResult = vi.fn();
 
-		// Set up window.maestro mocks
+		// Set up window.cldex mocks
 		mockReadDoc = vi
 			.fn()
 			.mockResolvedValue({ success: true, content: '# Tasks\n- [ ] Task 1\n- [ ] Task 2' });
@@ -655,9 +655,9 @@ describe('useBatchProcessor hook', () => {
 			.fn()
 			.mockResolvedValue({ success: true, prUrl: 'https://github.com/test/test/pull/1' });
 
-		// Configure window.maestro
-		window.maestro = {
-			...window.maestro,
+		// Configure window.cldex
+		window.cldex = {
+			...window.cldex,
 			autorun: {
 				readDoc: mockReadDoc,
 				writeDoc: mockWriteDoc,
@@ -667,7 +667,7 @@ describe('useBatchProcessor hook', () => {
 				readFolder: vi.fn(),
 			},
 			git: {
-				...window.maestro.git,
+				...window.cldex.git,
 				status: mockStatus,
 				branch: mockBranch,
 				worktreeSetup: mockWorktreeSetup,
@@ -676,11 +676,11 @@ describe('useBatchProcessor hook', () => {
 				createPR: mockCreatePR,
 			},
 			web: {
-				...window.maestro.web,
+				...window.cldex.web,
 				broadcastAutoRunState: mockBroadcastAutoRunState,
 			},
 			agentSessions: {
-				...window.maestro.agentSessions,
+				...window.cldex.agentSessions,
 				registerSessionOrigin: mockRegisterSessionOrigin,
 			},
 			power: {
@@ -1030,7 +1030,7 @@ describe('useBatchProcessor hook', () => {
 			});
 
 			expect(mockOnSpawnAgent).not.toHaveBeenCalled();
-			expect(window.maestro.web.releaseAutoRunStartClaim).toHaveBeenCalledWith('test-session-id');
+			expect(window.cldex.web.releaseAutoRunStartClaim).toHaveBeenCalledWith('test-session-id');
 		});
 
 		it('should not start over a halt marker an earlier run left in a document', async () => {
@@ -1039,7 +1039,7 @@ describe('useBatchProcessor hook', () => {
 			// marker is still in the document (#1588).
 			mockReadDoc.mockResolvedValue({
 				success: true,
-				content: '# Review\n- [ ] Review the queue\n\n<!-- maestro:halt: queue already empty -->',
+				content: '# Review\n- [ ] Review the queue\n\n<!-- cldex:halt: queue already empty -->',
 			});
 
 			useSessionStore.setState({ sessions, activeSessionId: sessions[0]?.id ?? '' });
@@ -1068,7 +1068,7 @@ describe('useBatchProcessor hook', () => {
 			expect(mockOnSpawnAgent).not.toHaveBeenCalled();
 			expect(mockBroadcastAutoRunState).not.toHaveBeenCalled();
 			expect(mockOnAddHistoryEntry).not.toHaveBeenCalled();
-			expect(window.maestro.web.releaseAutoRunStartClaim).toHaveBeenCalledWith('test-session-id');
+			expect(window.cldex.web.releaseAutoRunStartClaim).toHaveBeenCalledWith('test-session-id');
 			expect(mockNotifyToast).toHaveBeenCalledWith(
 				expect.objectContaining({
 					title: 'Auto Run Not Started',
@@ -1082,7 +1082,7 @@ describe('useBatchProcessor hook', () => {
 		it('should not start when another client wins the main-process claim', async () => {
 			const sessions = [createMockSession()];
 			useSessionStore.setState({ sessions, activeSessionId: sessions[0]?.id ?? '' });
-			vi.mocked(window.maestro.web.claimAutoRunStart).mockResolvedValueOnce(false);
+			vi.mocked(window.cldex.web.claimAutoRunStart).mockResolvedValueOnce(false);
 			const { result } = renderHook(() =>
 				useBatchProcessor({
 					groups: [createMockGroup()],
@@ -1411,7 +1411,7 @@ describe('useBatchProcessor hook', () => {
 
 			// Wait for startAutoRun to fire (flush state ref is populated right after)
 			await waitFor(() => {
-				expect(window.maestro.stats.startAutoRun).toHaveBeenCalled();
+				expect(window.cldex.stats.startAutoRun).toHaveBeenCalled();
 			});
 			// Wait for the agent to be spawned (batch is mid-task)
 			await waitFor(() => {
@@ -1429,8 +1429,8 @@ describe('useBatchProcessor hook', () => {
 			// endAutoRun must have been called with a non-zero duration so the recorded Auto Run
 			// time isn't lost. Previously this was called after timeTracking.stopTracking() had
 			// already zeroed the tracker, producing a 0ms duration.
-			expect(window.maestro.stats.endAutoRun).toHaveBeenCalledTimes(1);
-			const endCall = (window.maestro.stats.endAutoRun as ReturnType<typeof vi.fn>).mock.calls[0];
+			expect(window.cldex.stats.endAutoRun).toHaveBeenCalledTimes(1);
+			const endCall = (window.cldex.stats.endAutoRun as ReturnType<typeof vi.fn>).mock.calls[0];
 			expect(endCall[0]).toBe('auto-run-id'); // statsAutoRunId from setup mock
 			expect(endCall[1]).toBeGreaterThan(0); // elapsed duration in ms
 			expect(endCall[2]).toBe(0); // completedTasks - nothing finished before kill
@@ -1561,7 +1561,7 @@ describe('useBatchProcessor hook', () => {
 			});
 
 			await waitFor(() => {
-				expect(window.maestro.stats.startAutoRun).toHaveBeenCalled();
+				expect(window.cldex.stats.startAutoRun).toHaveBeenCalled();
 			});
 			await waitFor(() => {
 				expect(mockOnSpawnAgent).toHaveBeenCalled();
@@ -1681,8 +1681,8 @@ describe('useBatchProcessor hook', () => {
 
 			// Should not have spawned agent due to worktree failure
 			expect(mockOnSpawnAgent).not.toHaveBeenCalled();
-			expect(window.maestro.web.claimAutoRunStart).toHaveBeenCalledWith('test-session-id');
-			expect(window.maestro.web.releaseAutoRunStartClaim).toHaveBeenCalledWith('test-session-id');
+			expect(window.cldex.web.claimAutoRunStart).toHaveBeenCalledWith('test-session-id');
+			expect(window.cldex.web.releaseAutoRunStartClaim).toHaveBeenCalledWith('test-session-id');
 		});
 
 		it('should checkout different branch when worktree exists with branch mismatch', async () => {
@@ -2138,8 +2138,8 @@ describe('useBatchProcessor hook', () => {
 			const groups = [createMockGroup()];
 
 			const mockSpeak = vi.fn().mockResolvedValue(undefined);
-			window.maestro.notification = {
-				...window.maestro.notification,
+			window.cldex.notification = {
+				...window.cldex.notification,
 				speak: mockSpeak,
 			};
 
@@ -4202,7 +4202,7 @@ describe('useBatchProcessor hook', () => {
 				success: false,
 				error: 'Failed to create worktree',
 			});
-			window.maestro.git.worktreeSetup = mockWorktreeSetup;
+			window.cldex.git.worktreeSetup = mockWorktreeSetup;
 
 			useSessionStore.setState({ sessions: sessions, activeSessionId: sessions[0]?.id ?? '' });
 			const { result } = renderHook(() =>
@@ -4253,12 +4253,12 @@ describe('useBatchProcessor hook', () => {
 				success: true,
 				branchMismatch: true,
 			});
-			window.maestro.git.worktreeSetup = mockWorktreeSetup;
+			window.cldex.git.worktreeSetup = mockWorktreeSetup;
 
 			const mockWorktreeCheckout = vi.fn().mockResolvedValue({
 				success: true,
 			});
-			window.maestro.git.worktreeCheckout = mockWorktreeCheckout;
+			window.cldex.git.worktreeCheckout = mockWorktreeCheckout;
 
 			useSessionStore.setState({ sessions: sessions, activeSessionId: sessions[0]?.id ?? '' });
 			const { result } = renderHook(() =>
@@ -4317,14 +4317,14 @@ describe('useBatchProcessor hook', () => {
 				success: true,
 				branchMismatch: true,
 			});
-			window.maestro.git.worktreeSetup = mockWorktreeSetup;
+			window.cldex.git.worktreeSetup = mockWorktreeSetup;
 
 			// Mock checkout failure due to uncommitted changes
 			const mockWorktreeCheckout = vi.fn().mockResolvedValue({
 				success: false,
 				hasUncommittedChanges: true,
 			});
-			window.maestro.git.worktreeCheckout = mockWorktreeCheckout;
+			window.cldex.git.worktreeCheckout = mockWorktreeCheckout;
 
 			useSessionStore.setState({ sessions: sessions, activeSessionId: sessions[0]?.id ?? '' });
 			const { result } = renderHook(() =>
@@ -4374,21 +4374,21 @@ describe('useBatchProcessor hook', () => {
 
 			// Mock worktree setup
 			const mockWorktreeSetup = vi.fn().mockResolvedValue({ success: true });
-			window.maestro.git.worktreeSetup = mockWorktreeSetup;
+			window.cldex.git.worktreeSetup = mockWorktreeSetup;
 
 			// Mock PR creation
 			const mockCreatePR = vi.fn().mockResolvedValue({
 				success: true,
 				prUrl: 'https://github.com/test/repo/pull/123',
 			});
-			window.maestro.git.createPR = mockCreatePR;
+			window.cldex.git.createPR = mockCreatePR;
 
 			// Mock default branch detection
 			const mockGetDefaultBranch = vi.fn().mockResolvedValue({
 				success: true,
 				branch: 'main',
 			});
-			window.maestro.git.getDefaultBranch = mockGetDefaultBranch;
+			window.cldex.git.getDefaultBranch = mockGetDefaultBranch;
 
 			const mockOnPRResult = vi.fn();
 
@@ -4445,20 +4445,20 @@ describe('useBatchProcessor hook', () => {
 
 			// Mock worktree setup
 			const mockWorktreeSetup = vi.fn().mockResolvedValue({ success: true });
-			window.maestro.git.worktreeSetup = mockWorktreeSetup;
+			window.cldex.git.worktreeSetup = mockWorktreeSetup;
 
 			// Mock PR creation failure
 			const mockCreatePR = vi.fn().mockResolvedValue({
 				success: false,
 				error: 'No upstream configured',
 			});
-			window.maestro.git.createPR = mockCreatePR;
+			window.cldex.git.createPR = mockCreatePR;
 
 			const mockGetDefaultBranch = vi.fn().mockResolvedValue({
 				success: true,
 				branch: 'main',
 			});
-			window.maestro.git.getDefaultBranch = mockGetDefaultBranch;
+			window.cldex.git.getDefaultBranch = mockGetDefaultBranch;
 
 			const mockOnPRResult = vi.fn();
 
@@ -4515,14 +4515,14 @@ describe('useBatchProcessor hook', () => {
 
 			// Mock worktree setup
 			const mockWorktreeSetup = vi.fn().mockResolvedValue({ success: true });
-			window.maestro.git.worktreeSetup = mockWorktreeSetup;
+			window.cldex.git.worktreeSetup = mockWorktreeSetup;
 
 			// Mock PR creation
 			const mockCreatePR = vi.fn().mockResolvedValue({
 				success: true,
 				prUrl: 'https://github.com/test/repo/pull/456',
 			});
-			window.maestro.git.createPR = mockCreatePR;
+			window.cldex.git.createPR = mockCreatePR;
 
 			useSessionStore.setState({ sessions: sessions, activeSessionId: sessions[0]?.id ?? '' });
 			const { result } = renderHook(() =>
@@ -4593,7 +4593,7 @@ describe('useBatchProcessor hook', () => {
 			});
 
 			const mockSpeak = vi.fn().mockResolvedValue(undefined);
-			window.maestro.notification.speak = mockSpeak;
+			window.cldex.notification.speak = mockSpeak;
 
 			useSessionStore.setState({ sessions: sessions, activeSessionId: sessions[0]?.id ?? '' });
 			const { result } = renderHook(() =>
@@ -5568,7 +5568,7 @@ describe('useBatchProcessor hook', () => {
 			const groups = [createMockGroup()];
 
 			const mockSpeak = vi.fn().mockResolvedValue(undefined);
-			window.maestro.notification.speak = mockSpeak;
+			window.cldex.notification.speak = mockSpeak;
 
 			let callCount = 0;
 			mockReadDoc.mockImplementation(async () => {
@@ -5614,7 +5614,7 @@ describe('useBatchProcessor hook', () => {
 			const groups = [createMockGroup()];
 
 			const mockSpeak = vi.fn().mockRejectedValue(new Error('TTS not available'));
-			window.maestro.notification.speak = mockSpeak;
+			window.cldex.notification.speak = mockSpeak;
 
 			let callCount = 0;
 			mockReadDoc.mockImplementation(async () => {
@@ -6256,7 +6256,7 @@ describe('useBatchProcessor hook', () => {
 			expect(mockCreatePR).toHaveBeenCalled();
 			const createPRCallArgs = mockCreatePR.mock.calls[0];
 			// The worktreeManager.createPR gets an options object, but it's the
-			// internal createPR mock on window.maestro.git. The worktreeManager wrapper
+			// internal createPR mock on window.cldex.git. The worktreeManager wrapper
 			// passes worktreePath as the first arg to git.createPR
 			expect(createPRCallArgs[0]).toBe('/projects/main-repo/worktrees/my-feature');
 		});
@@ -6747,7 +6747,7 @@ describe('useBatchProcessor hook', () => {
 		});
 
 		it('lets a document marker win over the run model by default', async () => {
-			await startRun({ model: 'sonnet' }, '<!-- MAESTRO:MODEL tier="high" -->\n\n- [ ] Task');
+			await startRun({ model: 'sonnet' }, '<!-- CLDEX:MODEL tier="high" -->\n\n- [ ] Task');
 
 			expect(mockOnSpawnAgent).toHaveBeenCalledWith('test-session-id', 'Test', undefined, {
 				modelOverride: 'opus',
@@ -6758,7 +6758,7 @@ describe('useBatchProcessor hook', () => {
 		it('runs at the run model when ignoreModelHints is set, whatever the document asks', async () => {
 			await startRun(
 				{ model: 'sonnet', ignoreModelHints: true },
-				'<!-- MAESTRO:MODEL tier="high" effort="high" -->\n\n- [ ] Task'
+				'<!-- CLDEX:MODEL tier="high" effort="high" -->\n\n- [ ] Task'
 			);
 
 			expect(mockOnSpawnAgent).toHaveBeenCalledWith('test-session-id', 'Test', undefined, {
@@ -6768,10 +6768,7 @@ describe('useBatchProcessor hook', () => {
 		});
 
 		it('falls back to the agent settings when hints are ignored and no model was picked', async () => {
-			await startRun(
-				{ ignoreModelHints: true },
-				'<!-- MAESTRO:MODEL tier="high" -->\n\n- [ ] Task'
-			);
+			await startRun({ ignoreModelHints: true }, '<!-- CLDEX:MODEL tier="high" -->\n\n- [ ] Task');
 
 			expect(mockOnSpawnAgent).toHaveBeenCalledWith('test-session-id', 'Test', undefined, {
 				modelOverride: undefined,

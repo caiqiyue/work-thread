@@ -14,7 +14,7 @@ import {
 
 describe('Pianola first-party plugin definition', () => {
 	it('declares Pianola as a first-party plugin-backed agents extension', () => {
-		expect(PIANOLA_FIRST_PARTY_PLUGIN_ID).toBe('com.maestro.pianola');
+		expect(PIANOLA_FIRST_PARTY_PLUGIN_ID).toBe('com.cldex.pianola');
 		expect(PIANOLA_FIRST_PARTY_PLUGIN).toMatchObject({
 			id: PIANOLA_FIRST_PARTY_PLUGIN_ID,
 			name: 'Pianola',
@@ -53,7 +53,7 @@ describe('Pianola first-party plugin definition', () => {
  * The usage guide the Extensions details pane renders. It lives on the
  * definition (not inline in the view), so these guard what the pane assumes:
  * a non-empty overview, a walkthrough whose steps say something, and agent
- * commands that name real `maestro pianola` verbs rather than an invented
+ * commands that name real `cldex pianola` verbs rather than an invented
  * binary.
  */
 describe('Pianola usage guide', () => {
@@ -88,11 +88,11 @@ describe('Pianola usage guide', () => {
 		expect(notes).toContain('escalate');
 	});
 
-	it('documents agent commands under the maestro pianola namespace', () => {
+	it('documents agent commands under the cldex pianola namespace', () => {
 		const commands = usage!.agentCommands ?? [];
 		expect(commands.length).toBeGreaterThan(0);
 		for (const entry of commands) {
-			expect(entry.command.startsWith('maestro pianola ')).toBe(true);
+			expect(entry.command.startsWith('cldex pianola ')).toBe(true);
 			expect(entry.label.trim()).not.toBe('');
 		}
 	});
@@ -111,7 +111,7 @@ describe('Pianola usage guide', () => {
 
 describe('Groups+ first-party plugin definition', () => {
 	it('declares Groups+ as an opt-in first-party UI extension', () => {
-		expect(GROUPS_PLUS_FIRST_PARTY_PLUGIN_ID).toBe('com.maestro.groups-plus');
+		expect(GROUPS_PLUS_FIRST_PARTY_PLUGIN_ID).toBe('com.cldex.groups-plus');
 		expect(GROUPS_PLUS_FIRST_PARTY_PLUGIN).toMatchObject({
 			id: GROUPS_PLUS_FIRST_PARTY_PLUGIN_ID,
 			name: 'Groups+',
@@ -138,17 +138,17 @@ describe('Groups+ first-party plugin definition', () => {
 describe('first-party plugin registry', () => {
 	it('registers every Encore feature under its plan-stable plugin id', () => {
 		expect(FIRST_PARTY_PLUGIN_DEFINITIONS.map((def) => [def.encoreFlag, def.id])).toEqual([
-			['usageStats', 'com.maestro.usage-stats'],
-			['symphony', 'com.maestro.symphony'],
-			['maestroCue', 'com.maestro.cue'],
-			['directorNotes', 'com.maestro.director-notes'],
-			['pianola', 'com.maestro.pianola'],
-			['coworking', 'com.maestro.coworking'],
-			['opencodeServer', 'com.maestro.opencode-server'],
-			['concerto', 'com.maestro.concerto'],
-			['groupsPlus', 'com.maestro.groups-plus'],
-			['webLogin', 'com.maestro.web-login'],
-			['promptLinks', 'com.maestro.prompt-links'],
+			['usageStats', 'com.cldex.usage-stats'],
+			['symphony', 'com.cldex.symphony'],
+			['cldexCue', 'com.cldex.cue'],
+			['directorNotes', 'com.cldex.director-notes'],
+			['pianola', 'com.cldex.pianola'],
+			['coworking', 'com.cldex.coworking'],
+			['opencodeServer', 'com.cldex.opencode-server'],
+			['concerto', 'com.cldex.concerto'],
+			['groupsPlus', 'com.cldex.groups-plus'],
+			['webLogin', 'com.cldex.web-login'],
+			['promptLinks', 'com.cldex.prompt-links'],
 		]);
 	});
 

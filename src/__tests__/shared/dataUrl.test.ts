@@ -20,7 +20,7 @@ describe('parseBase64DataUrl', () => {
 		expect(parseBase64DataUrl('data:image/png;base64,')).toBeNull();
 		expect(parseBase64DataUrl('data:image/png,rawtext')).toBeNull();
 		expect(parseBase64DataUrl('data:;base64,AAAA')).toBeNull();
-		expect(parseBase64DataUrl('maestro-image://store/abc.png')).toBeNull();
+		expect(parseBase64DataUrl('cldex-image://store/abc.png')).toBeNull();
 		expect(parseBase64DataUrl('')).toBeNull();
 		expect(parseBase64DataUrl(undefined as unknown as string)).toBeNull();
 	});

@@ -89,7 +89,7 @@ export async function readTaskCountsAndContent(
 		return { counts, capturedContent: undefined, captureInList };
 	}
 
-	const result = await window.maestro.autorun.countTasks(
+	const result = await window.cldex.autorun.countTasks(
 		folderPath,
 		documents,
 		sshRemoteId,
@@ -202,7 +202,7 @@ export function useAutoRunDocumentLoader(): UseAutoRunDocumentLoaderReturn {
 				setAutoRunDocumentTaskCounts(new Map());
 				setAutoRunDocumentListTruncation(null);
 				try {
-					const listResult = await window.maestro.autorun.listDocs(folderPath, sshRemoteId);
+					const listResult = await window.cldex.autorun.listDocs(folderPath, sshRemoteId);
 					if (currentLoadSequence !== loadSequenceRef.current) return;
 					if (listResult.success) {
 						const files = listResult.files || [];
@@ -225,7 +225,7 @@ export function useAutoRunDocumentLoader(): UseAutoRunDocumentLoaderReturn {
 								content = capturedContent ?? '';
 							} else {
 								// Selected file isn't in the listing (stale ref); read explicitly.
-								const contentResult = await window.maestro.autorun.readDoc(
+								const contentResult = await window.cldex.autorun.readDoc(
 									folderPath,
 									selectedFile + '.md',
 									sshRemoteId
@@ -253,7 +253,7 @@ export function useAutoRunDocumentLoader(): UseAutoRunDocumentLoaderReturn {
 				}
 			} else if (selectedFile) {
 				// Only the selected file changed - read just that file.
-				const contentResult = await window.maestro.autorun.readDoc(
+				const contentResult = await window.cldex.autorun.readDoc(
 					folderPath,
 					selectedFile + '.md',
 					sshRemoteId
@@ -303,7 +303,7 @@ export function useAutoRunDocumentLoader(): UseAutoRunDocumentLoaderReturn {
 		const renamedDocsQueued = new Set<string>();
 
 		const refreshAutoRunData = async () => {
-			const listResult = await window.maestro.autorun.listDocs(folderPath, sshRemoteId);
+			const listResult = await window.cldex.autorun.listDocs(folderPath, sshRemoteId);
 			if (disposed) return;
 			if (!listResult.success) return;
 
@@ -330,7 +330,7 @@ export function useAutoRunDocumentLoader(): UseAutoRunDocumentLoaderReturn {
 				if (captureInList) {
 					nextContent = capturedContent ?? '';
 				} else {
-					const contentResult = await window.maestro.autorun.readDoc(
+					const contentResult = await window.cldex.autorun.readDoc(
 						folderPath,
 						currentSelected + '.md',
 						sshRemoteId
@@ -355,7 +355,7 @@ export function useAutoRunDocumentLoader(): UseAutoRunDocumentLoaderReturn {
 				.sessions.find((s) => s.id === sessionId)?.autoRunSelectedFile;
 			const selectedChanged = !!currentSelected && filenames.includes(currentSelected);
 
-			const result = await window.maestro.autorun.countTasks(
+			const result = await window.cldex.autorun.countTasks(
 				folderPath,
 				filenames,
 				sshRemoteId,
@@ -385,7 +385,7 @@ export function useAutoRunDocumentLoader(): UseAutoRunDocumentLoaderReturn {
 		// the folder again, drop the counts of documents that left it, and read
 		// only the documents the events named.
 		const refreshDocumentList = async (touched: string[]) => {
-			const listResult = await window.maestro.autorun.listDocs(folderPath, sshRemoteId);
+			const listResult = await window.cldex.autorun.listDocs(folderPath, sshRemoteId);
 			if (disposed) return;
 			if (!listResult.success) return;
 
@@ -422,7 +422,7 @@ export function useAutoRunDocumentLoader(): UseAutoRunDocumentLoaderReturn {
 		};
 
 		(async () => {
-			const watchResult = await window.maestro.autorun.watchFolder(folderPath, sshRemoteId);
+			const watchResult = await window.cldex.autorun.watchFolder(folderPath, sshRemoteId);
 			if (disposed) return;
 
 			// SSH remote sessions don't support file watchers; fall back to polling.
@@ -493,7 +493,7 @@ export function useAutoRunDocumentLoader(): UseAutoRunDocumentLoaderReturn {
 				}
 				if (failed) throw firstError;
 			};
-			unsubscribe = window.maestro.autorun.onFileChanged(async (data) => {
+			unsubscribe = window.cldex.autorun.onFileChanged(async (data) => {
 				if (disposed) return;
 				if (data.folderPath !== folderPath) return;
 
@@ -527,7 +527,7 @@ export function useAutoRunDocumentLoader(): UseAutoRunDocumentLoaderReturn {
 				clearTimeout(remotePollTimeout);
 				remotePollTimeout = null;
 			}
-			window.maestro.autorun.unwatchFolder(folderPath);
+			window.cldex.autorun.unwatchFolder(folderPath);
 			unsubscribe();
 		};
 		// Intentionally NOT depending on autoRunSelectedFile - the watcher reads

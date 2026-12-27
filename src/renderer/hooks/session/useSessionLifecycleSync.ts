@@ -70,7 +70,7 @@ export function useSessionLifecycleSync(
 	reattachLiveTurns?: () => void | Promise<void>
 ): void {
 	useEffect(() => {
-		const api = window.maestro?.sessions;
+		const api = window.cldex?.sessions;
 		if (!api?.onLifecycleSync) return;
 
 		let disposed = false;

@@ -6,8 +6,6 @@ icon: clock
 
 The History panel provides a timestamped log of all agent activity - both automated (Auto Run) and manual (user interactions). Use it to review past work, resume sessions, and validate completed tasks.
 
-![History Panel](./screenshots/history-1.png)
-
 ## Entry Types
 
 History entries are categorized by source:
@@ -59,7 +57,7 @@ Use the filter buttons at the top of the History panel to show or hide each entr
 - Click **AUTO** to toggle Auto Run entries
 - Click **USER** to toggle user-created entries
 - Click **AGENT** to toggle questions proxied in from other agents
-- Click **CUE** to toggle Cue-triggered entries (shown only when Maestro Cue is enabled)
+- Click **CUE** to toggle Cue-triggered entries (shown only when Cldex Cue is enabled)
 - Any combination can be active simultaneously
 
 Your selection is remembered per agent across restarts.
@@ -91,8 +89,6 @@ The graph bars are clickable - click a time period to jump to entries from that 
 
 Click any history entry to open the **Detail View**:
 
-![History Detail View](./screenshots/history-2.png)
-
 The detail view shows:
 
 - **Full entry header** with type badge, session ID, timestamp, and validation status
@@ -100,7 +96,7 @@ The detail view shows:
 - **Token breakdown** - input tokens, output tokens
 - **Duration** and **cost**
 - **Full summary text** of what was accomplished
-- **RESUME button** - Jump directly to the AI session to continue from where Maestro left off
+- **RESUME button** - Jump directly to the AI session to continue from where Cldex left off
 
 ### Navigation
 
@@ -114,14 +110,10 @@ The **Validated** flag is a bookmark for your own review pass: it records which 
 
 It is entirely optional, and it does nothing beyond marking. Toggling it does not re-run the task, change the entry, gate anything downstream, or tell the agent anything. If you never want to review your history entry by entry, you can ignore the flag completely. It exists for the case where you do: an overnight Auto Run leaves a stack of entries, and this is how you keep your place while working through them.
 
-![Toggling Validated Status](./screenshots/history-3.png)
-
 **To mark an entry as validated:**
 
 1. Open the entry detail view
 2. Click the **VALIDATED** toggle in the header
-
-![Validated Icon in List](./screenshots/history-4.png)
 
 Validated entries show a **checkmark icon** (✓✓) in the list view, making it easy to see at a glance which tasks have been reviewed.
 
@@ -187,11 +179,11 @@ Enable this per-session via the **Sync history to remote** toggle in the SSH Rem
 
 ## Storage
 
-History is stored per-session in JSON files within the `history/` subdirectory of your Maestro data folder:
+History is stored per-session in JSON files within the `history/` subdirectory of your Cldex data folder:
 
-- **macOS**: `~/Library/Application Support/maestro/history/<sessionId>.json`
-- **Windows**: `%APPDATA%/maestro/history/<sessionId>.json`
-- **Linux**: `~/.config/maestro/history/<sessionId>.json`
+- **macOS**: `~/Library/Application Support/cldex/history/<sessionId>.json`
+- **Windows**: `%APPDATA%/cldex/history/<sessionId>.json`
+- **Linux**: `~/.config/cldex/history/<sessionId>.json`
 
 The maximum number of entries per session is controlled by the **Maximum Log Buffer** setting in Settings → Display (default: 10,000). History files can be passed to AI agents as context for understanding past work patterns.
 

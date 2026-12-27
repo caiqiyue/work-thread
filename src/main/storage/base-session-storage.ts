@@ -40,7 +40,7 @@ import type {
  * transcript pushes every message in file order; everything older than that
  * window is dropped as it falls out, and only the count survives. Memory then
  * tracks the page size instead of the transcript size, which is what keeps a
- * resume or scroll-back of a multi-hundred-MB transcript from exhausting the
+ * resume or scroll-back of a multi-hundred-MB transcript from exhworkflowg the
  * main-process heap (#1862).
  *
  * Messages are addressed by their position in the whole transcript, so a

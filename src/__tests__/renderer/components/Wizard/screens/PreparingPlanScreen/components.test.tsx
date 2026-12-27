@@ -2,11 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { mockTheme } from '../../../../../helpers/mockTheme';
 import {
-	AustinFactTypewriter,
+	WorkflowFactTypewriter,
 	CreatedFilesList,
 	ErrorDisplay,
 	LoadingIndicator,
-	TexasFlag,
+	ProjectMark,
 } from '../../../../../../renderer/components/Wizard/screens/PreparingPlanScreen/components';
 
 const mocks = vi.hoisted(() => ({
@@ -19,10 +19,10 @@ vi.mock('../../../../../../renderer/components/Wizard/services/phaseGenerator', 
 	},
 }));
 
-vi.mock('../../../../../../renderer/components/Wizard/services/austinFacts', () => ({
-	getNextAustinFact: vi.fn(() => 'Austin has [bats](https://example.com).'),
+vi.mock('../../../../../../renderer/components/Wizard/services/workflowFacts', () => ({
+	getNextWorkflowFact: vi.fn(() => 'Workflow has [bats](https://example.com).'),
 	parseFactWithLinks: vi.fn(() => [
-		{ type: 'text', content: 'Austin has ' },
+		{ type: 'text', content: 'Workflow has ' },
 		{ type: 'link', text: 'bats', url: 'https://example.com' },
 		{ type: 'text', content: '.' },
 	]),
@@ -38,15 +38,15 @@ describe('PreparingPlanScreen components', () => {
 		vi.useRealTimers();
 	});
 
-	it('renders Texas flag and Austin fact label', () => {
+	it('renders Texas flag and Workflow fact label', () => {
 		render(
 			<>
-				<TexasFlag />
-				<AustinFactTypewriter theme={mockTheme} />
+				<ProjectMark />
+				<WorkflowFactTypewriter theme={mockTheme} />
 			</>
 		);
 
-		expect(screen.getByText('Austin Facts')).toBeInTheDocument();
+		expect(screen.getByText('Workflow Facts')).toBeInTheDocument();
 	});
 
 	it('renders created files, task count, expansion, and size', () => {
@@ -72,7 +72,7 @@ describe('PreparingPlanScreen components', () => {
 		expect(screen.getByText('First plan')).toBeInTheDocument();
 	});
 
-	it('renders loading message, elapsed time, tasks, created files, and Austin facts', () => {
+	it('renders loading message, elapsed time, tasks, created files, and Workflow facts', () => {
 		vi.setSystemTime(10_000);
 
 		render(
@@ -94,7 +94,7 @@ describe('PreparingPlanScreen components', () => {
 		expect(screen.getByText('Saving documents...')).toBeInTheDocument();
 		expect(screen.getByText('1')).toBeInTheDocument();
 		expect(screen.getByText('Task Planned')).toBeInTheDocument();
-		expect(screen.getByText('Austin Facts')).toBeInTheDocument();
+		expect(screen.getByText('Workflow Facts')).toBeInTheDocument();
 	});
 
 	it('renders error actions and debug log download', () => {

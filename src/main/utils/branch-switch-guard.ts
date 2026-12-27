@@ -6,7 +6,7 @@
  * of work read those files while they run, and break when the files change under
  * them:
  *
- * - A push or pull Maestro started. The pre-push hook validates the WORKING TREE,
+ * - A push or pull Cldex started. The pre-push hook validates the WORKING TREE,
  *   not the commit it pushes. On 2026-10-03 a branch switch mid-push deleted ~130
  *   files that only main had, Prettier hit ENOENT on each, and the push failed.
  *   A switch that happens to pass is worse: it validates the other branch's files.
@@ -16,7 +16,7 @@
  * Scope is the git working tree, not the agent. Worktrees have their own trees, so
  * an agent busy in a worktree does not block a switch in the main checkout.
  *
- * This guards branch switches Maestro performs. A `git checkout` typed in a shell
+ * This guards branch switches Cldex performs. A `git checkout` typed in a shell
  * does not pass through here.
  */
 

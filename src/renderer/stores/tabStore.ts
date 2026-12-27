@@ -242,7 +242,7 @@ export interface TabStoreActions {
 	 *
 	 * `sessionId` defaults to the active agent, which is what every click path
 	 * means - the user is snoozing the tab in front of them. It is explicit for
-	 * a caller that is not the user at the keyboard (`maestro-cli snooze`), where
+	 * a caller that is not the user at the keyboard (`cldex-cli snooze`), where
 	 * "active" is whatever agent the human happens to be looking at and would
 	 * park the wrong tab.
 	 *
@@ -812,7 +812,7 @@ export const useTabStore = create<TabStore>()((set) => ({
 			ageMs: tab ? Date.now() - tab.createdAt : undefined,
 		});
 		// Kill the PTY process after confirming the tab will be removed
-		window.maestro.process.kill(getTerminalSessionId(session.id, tabId));
+		window.cldex.process.kill(getTerminalSessionId(session.id, tabId));
 		updateActiveSession(updatedSession);
 	},
 
@@ -831,7 +831,7 @@ export const useTabStore = create<TabStore>()((set) => ({
 		// Defensive: kill any lingering PTY for this tab before the spawn effects
 		// re-create it. On a clean exit the process map entry is already gone, so
 		// this is a no-op (and emits no exit event) in the common case.
-		window.maestro.process.kill(getTerminalSessionId(session.id, tabId));
+		window.cldex.process.kill(getTerminalSessionId(session.id, tabId));
 		updateActiveSession({ ...updatedSession, inputMode: 'terminal' });
 	},
 

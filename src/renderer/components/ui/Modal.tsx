@@ -295,7 +295,7 @@ export function Modal({
 	// modal registers nothing: it is on screen for nobody, so it must not eat
 	// Escape or trap focus away from the app behind it. A floating one registers
 	// passively: it sits BESIDE the app rather than over it, so blocking the
-	// app's shortcuts or trapping focus would make the rest of Maestro go dead
+	// app's shortcuts or trapping focus would make the rest of Cldex go dead
 	// while the window is merely open.
 	useModalLayer(priority, title, onClose, {
 		...layerOptions,

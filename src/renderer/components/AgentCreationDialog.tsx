@@ -62,11 +62,11 @@ export interface AgentCreationConfig {
 	/** Agent-specific configuration options */
 	agentConfig?: Record<string, any>;
 	/** Opt the session into Batch Mode (Claude Code only). */
-	enableMaestroP?: boolean;
+	enableCldexP?: boolean;
 	/** Token-source refinement when opted in: TUI-only or dynamic auto-switch. */
-	maestroPMode?: 'interactive' | 'dynamic';
-	/** Optional override for the maestro-p binary path. */
-	maestroPPath?: string;
+	cldexPMode?: 'interactive' | 'dynamic';
+	/** Optional override for the cldex-p binary path. */
+	cldexPPath?: string;
 }
 
 // ============================================================================
@@ -123,13 +123,13 @@ export function AgentCreationDialog({
 	const [customAgentEnvVars, setCustomAgentEnvVars] = useState<
 		Record<string, Record<string, string>>
 	>({});
-	// Batch Mode (Claude Code only): per-agent opt-in + optional maestro-p path override.
-	const [enableMaestroPByAgent, setEnableMaestroPByAgent] = useState<Record<string, boolean>>({});
-	const [maestroPModeByAgent, setMaestroPModeByAgent] = useState<
+	// Batch Mode (Claude Code only): per-agent opt-in + optional cldex-p path override.
+	const [enableCldexPByAgent, setEnableCldexPByAgent] = useState<Record<string, boolean>>({});
+	const [cldexPModeByAgent, setCldexPModeByAgent] = useState<
 		Record<string, 'interactive' | 'dynamic'>
 	>({});
-	const [maestroPPathByAgent, setMaestroPPathByAgent] = useState<Record<string, string>>({});
-	const [detectedMaestroPPath, setDetectedMaestroPPath] = useState<string | undefined>(undefined);
+	const [cldexPPathByAgent, setCldexPPathByAgent] = useState<Record<string, string>>({});
+	const [detectedCldexPPath, setDetectedCldexPPath] = useState<string | undefined>(undefined);
 	const [agentConfigs, setAgentConfigs] = useState<Record<string, Record<string, any>>>({});
 	const [availableModels, setAvailableModels] = useState<Record<string, string[]>>({});
 	const [loadingModels, setLoadingModels] = useState<Record<string, boolean>>({});
@@ -138,13 +138,13 @@ export function AgentCreationDialog({
 	);
 	const [loadingDynamicOptions, setLoadingDynamicOptions] = useState<Record<string, boolean>>({});
 
-	// Resolve the bundled maestro-p path once so the Batch Mode toggle can show
+	// Resolve the bundled cldex-p path once so the Batch Mode toggle can show
 	// it as helper text in the path-override input.
 	useEffect(() => {
-		void window.maestro.agents
-			.getMaestroPDetectedPath()
-			.then((p) => setDetectedMaestroPPath(p ?? undefined))
-			.catch(() => setDetectedMaestroPPath(undefined));
+		void window.cldex.agents
+			.getCldexPDetectedPath()
+			.then((p) => setDetectedCldexPPath(p ?? undefined))
+			.catch(() => setDetectedCldexPPath(undefined));
 	}, []);
 
 	// Reset all state when dialog opens
@@ -161,14 +161,14 @@ export function AgentCreationDialog({
 				// Include issue number in directory name to avoid collisions across contributions
 				const dirName = `${owner}-${repoName}-${issue.number}`;
 				// Get actual home directory from main process to avoid tilde expansion issues
-				window.maestro.fs
+				window.cldex.fs
 					.homeDir()
 					.then((homeDir) => {
-						setWorkingDirectory(`${homeDir}/Maestro-Symphony/${dirName}`);
+						setWorkingDirectory(`${homeDir}/Cldex-Symphony/${dirName}`);
 					})
 					.catch(() => {
 						// Fallback to tilde (will be expanded in process-manager)
-						setWorkingDirectory(`~/Maestro-Symphony/${dirName}`);
+						setWorkingDirectory(`~/Cldex-Symphony/${dirName}`);
 					});
 			}
 		}
@@ -194,7 +194,7 @@ export function AgentCreationDialog({
 
 			setLoadingModels((prev) => ({ ...prev, [agentId]: true }));
 			try {
-				const models = await window.maestro.agents.getModels(agentId, force);
+				const models = await window.cldex.agents.getModels(agentId, force);
 				setAvailableModels((prev) => ({ ...prev, [agentId]: models || [] }));
 			} catch (err) {
 				logger.error('Failed to load models for', undefined, [agentId, err]);
@@ -221,7 +221,7 @@ export function AgentCreationDialog({
 				await Promise.all(
 					dynamicSelects.map(async (opt: any) => {
 						try {
-							results[opt.key] = await window.maestro.agents.getConfigOptions(agentId, opt.key);
+							results[opt.key] = await window.cldex.agents.getConfigOptions(agentId, opt.key);
 						} catch {
 							/* fall back to static */
 						}
@@ -252,7 +252,7 @@ export function AgentCreationDialog({
 
 	// Handle folder selection
 	const handleSelectFolder = useCallback(async () => {
-		const folder = await window.maestro.dialog.selectFolder();
+		const folder = await window.cldex.dialog.selectFolder();
 		if (folder) {
 			setWorkingDirectory(folder);
 		}
@@ -293,14 +293,14 @@ export function AgentCreationDialog({
 				customArgs: customAgentArgs[selectedAgent] || undefined,
 				customEnvVars: customAgentEnvVars[selectedAgent] || undefined,
 				agentConfig: agentConfigs[selectedAgent] || undefined,
-				enableMaestroP:
-					(enableMaestroPByAgent[selectedAgent] ?? isAdaptiveModeDefaultOn(selectedAgent)) ||
+				enableCldexP:
+					(enableCldexPByAgent[selectedAgent] ?? isAdaptiveModeDefaultOn(selectedAgent)) ||
 					undefined,
-				maestroPMode:
-					(enableMaestroPByAgent[selectedAgent] ?? isAdaptiveModeDefaultOn(selectedAgent))
-						? (maestroPModeByAgent[selectedAgent] ?? 'dynamic')
+				cldexPMode:
+					(enableCldexPByAgent[selectedAgent] ?? isAdaptiveModeDefaultOn(selectedAgent))
+						? (cldexPModeByAgent[selectedAgent] ?? 'dynamic')
 						: undefined,
-				maestroPPath: maestroPPathByAgent[selectedAgent] || undefined,
+				cldexPPath: cldexPPathByAgent[selectedAgent] || undefined,
 			});
 
 			if (!result.success) {
@@ -322,9 +322,9 @@ export function AgentCreationDialog({
 		customAgentArgs,
 		customAgentEnvVars,
 		agentConfigs,
-		enableMaestroPByAgent,
-		maestroPModeByAgent,
-		maestroPPathByAgent,
+		enableCldexPByAgent,
+		cldexPModeByAgent,
+		cldexPPathByAgent,
 		onCreateAgent,
 	]);
 	const resizableModal = useResizableModal({
@@ -592,22 +592,22 @@ export function AgentCreationDialog({
 														refreshingAgent={refreshingAgent === agent.id}
 														compact
 														showBuiltInEnvVars
-														enableMaestroP={
-															enableMaestroPByAgent[agent.id] ?? isAdaptiveModeDefaultOn(agent.id)
+														enableCldexP={
+															enableCldexPByAgent[agent.id] ?? isAdaptiveModeDefaultOn(agent.id)
 														}
-														onEnableMaestroPChange={(value) =>
-															setEnableMaestroPByAgent((prev) => ({ ...prev, [agent.id]: value }))
+														onEnableCldexPChange={(value) =>
+															setEnableCldexPByAgent((prev) => ({ ...prev, [agent.id]: value }))
 														}
-														maestroPMode={maestroPModeByAgent[agent.id] ?? 'dynamic'}
-														onMaestroPModeChange={(value) =>
-															setMaestroPModeByAgent((prev) => ({ ...prev, [agent.id]: value }))
+														cldexPMode={cldexPModeByAgent[agent.id] ?? 'dynamic'}
+														onCldexPModeChange={(value) =>
+															setCldexPModeByAgent((prev) => ({ ...prev, [agent.id]: value }))
 														}
-														maestroPPath={maestroPPathByAgent[agent.id] ?? ''}
-														onMaestroPPathChange={(value) =>
-															setMaestroPPathByAgent((prev) => ({ ...prev, [agent.id]: value }))
+														cldexPPath={cldexPPathByAgent[agent.id] ?? ''}
+														onCldexPPathChange={(value) =>
+															setCldexPPathByAgent((prev) => ({ ...prev, [agent.id]: value }))
 														}
-														onMaestroPPathBlur={() => {}}
-														detectedMaestroPPath={detectedMaestroPPath}
+														onCldexPPathBlur={() => {}}
+														detectedCldexPPath={detectedCldexPPath}
 													/>
 												</div>
 											)}
@@ -653,7 +653,7 @@ export function AgentCreationDialog({
 								onChange={(e) => setWorkingDirectory(e.target.value)}
 								className="flex-1 px-3 py-2 rounded border bg-transparent outline-none text-sm focus:ring-1"
 								style={{ borderColor: theme.colors.border, color: theme.colors.textMain }}
-								placeholder="~/Maestro-Symphony/owner-repo"
+								placeholder="~/Cldex-Symphony/owner-repo"
 							/>
 							<button
 								onClick={handleSelectFolder}

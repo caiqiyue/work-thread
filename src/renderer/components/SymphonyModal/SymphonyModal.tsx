@@ -1,8 +1,8 @@
 /**
  * SymphonyModal
  *
- * Unified modal for Maestro Symphony feature with four tabs:
- * - Projects: Browse repositories with runmaestro.ai labeled issues
+ * Unified modal for Cldex Symphony feature with four tabs:
+ * - Projects: Browse repositories with cldex.invalid labeled issues
  * - Active: Manage in-progress contributions
  * - History: View completed contributions
  * - Stats: View achievements and contributor statistics
@@ -91,14 +91,14 @@ export function SymphonyModal({
 	const [showHelp, setShowHelp] = useState(false);
 
 	// Hook-managed state
-	const ghPreflight = useGhCliPreflight(() => window.maestro.git.checkGhCli());
+	const ghPreflight = useGhCliPreflight(() => window.cldex.git.checkGhCli());
 	const prStatusSync = usePrStatusSync({
-		checkPRStatuses: () => window.maestro.symphony.checkPRStatuses(),
-		syncContribution: (id) => window.maestro.symphony.syncContribution(id),
+		checkPRStatuses: () => window.cldex.symphony.checkPRStatuses(),
+		syncContribution: (id) => window.cldex.symphony.syncContribution(id),
 	});
 	const docPreview = useDocumentPreview({
 		selectedRepo,
-		fetchDocumentContent: (path) => window.maestro.symphony.fetchDocumentContent(path),
+		fetchDocumentContent: (path) => window.cldex.symphony.fetchDocumentContent(path),
 	});
 
 	const searchInputRef = useRef<HTMLInputElement>(null);
@@ -139,7 +139,7 @@ export function SymphonyModal({
 	// Layer stack
 	useModalLayer(
 		MODAL_PRIORITIES.SYMPHONY ?? 710,
-		'Maestro Symphony',
+		'Cldex Symphony',
 		() => {
 			if (showHelpRef.current) {
 				setShowHelp(false);

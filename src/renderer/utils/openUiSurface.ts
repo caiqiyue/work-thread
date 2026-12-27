@@ -1,6 +1,6 @@
 /**
  * Open one of the app's registered UI surfaces by id (see
- * `shared/uiSurfaces.ts`). This is the renderer end of `maestro-cli open`,
+ * `shared/uiSurfaces.ts`). This is the renderer end of `cldex-cli open`,
  * and the single place that knows how a surface id becomes a modal-store call.
  *
  * Everything routes through `getModalActions()`, so a surface opened from the
@@ -106,7 +106,7 @@ export function openUiSurface(surfaceId: string, tabId?: string): OpenUiSurfaceR
 
 /** Why the dashboard has no such tab. It would open on Overview instead, without a word. */
 function describeMissingDashboardTab(mode: UsageDashboardViewMode, label: string): string {
-	if (mode === 'cue') return 'The Cue tab needs Maestro Cue, which is currently off';
+	if (mode === 'cue') return 'The Cue tab needs Cldex Cue, which is currently off';
 	return `The ${label} tab has no plan usage to show yet. Open the Usage Dashboard without a tab to take a reading`;
 }
 

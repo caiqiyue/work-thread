@@ -1,5 +1,5 @@
 /**
- * `maestro-cli marketplace list|show|import` - the Playbook Exchange, for an
+ * `cldex-cli marketplace list|show|import` - the Playbook Exchange, for an
  * agent: browse the official + local catalog, read a playbook's README, and
  * install one into an agent's Auto Run folder.
  *
@@ -8,7 +8,7 @@
  * plus assets, into `<Auto Run folder>/<folder>`) are the ones the modal uses.
  */
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { failCommand, resolveAgentOrFail } from '../services/session-command';
 import { exitCodeForError, exitWith } from '../exit-codes';
 import { generateDefaultFolderName } from '../../shared/marketplaceFolderName';
@@ -41,7 +41,7 @@ function failFromError(error: unknown, json?: boolean): never {
 }
 
 async function fetchManifest(refresh: boolean): Promise<MarketplaceManifest> {
-	const reply = await withMaestroClient((client) =>
+	const reply = await withCldexClient((client) =>
 		client.sendCommand<{ success: boolean; manifest?: MarketplaceManifest; error?: string }>(
 			{ type: 'marketplace_get_manifest', refresh },
 			'marketplace_get_manifest_result',
@@ -104,7 +104,7 @@ export async function marketplaceShow(id: string, options: JsonOption): Promise<
 	let readme: string | null = null;
 	try {
 		playbook = findPlaybook(await fetchManifest(false), id);
-		const reply = await withMaestroClient((client) =>
+		const reply = await withCldexClient((client) =>
 			client.sendCommand<{ success: boolean; content?: string | null; error?: string }>(
 				{ type: 'marketplace_get_readme', playbookPath: playbook.path },
 				'marketplace_get_readme_result',
@@ -152,7 +152,7 @@ export async function marketplaceImport(id: string, options: ImportOptions): Pro
 			);
 		}
 		const folder = targetFolderName;
-		reply = await withMaestroClient((client) =>
+		reply = await withCldexClient((client) =>
 			client.sendCommand(
 				{
 					type: 'marketplace_import_playbook',
@@ -185,5 +185,5 @@ export async function marketplaceImport(id: string, options: ImportOptions): Pro
 	console.log(
 		`Imported ${id} into ${targetFolderName}/ on ${sessionId} (${docs.length} documents).`
 	);
-	console.log(`Run it with: maestro-cli auto-run <docs...> -a ${sessionId}`);
+	console.log(`Run it with: cldex-cli auto-run <docs...> -a ${sessionId}`);
 }

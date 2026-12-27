@@ -1,5 +1,5 @@
 /**
- * A playbook saved by `maestro-cli auto-run --save-as` must run in the CLI
+ * A playbook saved by `cldex-cli auto-run --save-as` must run in the CLI
  * runner. The CLI sends absolute `.md` paths; the desktop converts them with
  * `resolveAutoRunDocumentNames()` before saving. This drives that output
  * through `runPlaybook()` against real files, with the real document readers.
@@ -22,7 +22,7 @@ vi.mock('../../../cli/services/agent-spawner', async (importOriginal) => ({
 	spawnAgent: vi.fn(),
 }));
 vi.mock('../../../cli/services/system-prompt', () => ({
-	prepareMaestroSystemPromptCli: vi.fn().mockResolvedValue(undefined),
+	prepareCldexSystemPromptCli: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../../../cli/services/prompt-loader', () => ({
 	getCliPrompt: vi.fn().mockResolvedValue('Default Auto Run prompt'),
@@ -76,7 +76,7 @@ describe('saved playbook round trip', () => {
 	let absolutePaths: string[];
 
 	beforeEach(() => {
-		folder = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-playbook-'));
+		folder = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-playbook-'));
 		fs.mkdirSync(path.join(folder, 'some-folder'));
 		absolutePaths = [
 			path.join(folder, 'some-folder', 'DOC-01.md'),

@@ -3,9 +3,9 @@
  *
  * When Claude Code runs in `standard` permission mode on the API/print path,
  * it aborts the entire run on the first non-allowed tool call unless a
- * `--permission-prompt-tool` MCP tool answers the request. Maestro supplies
+ * `--permission-prompt-tool` MCP tool answers the request. Cldex supplies
  * that tool via a tiny stdio MCP bridge (`bridge.ts`) that Claude spawns; the
- * bridge dials back to a Maestro-owned unix-domain socket
+ * bridge dials back to a Cldex-owned unix-domain socket
  * (`PermissionRelayServer`) which surfaces the request to the user and returns
  * their decision.
  *
@@ -29,7 +29,7 @@ export type PermissionDecision =
  * delivered back as a `{ behavior: 'deny', message }` decision (empirically the
  * only reply shape claude-code reads as the user's answer on the headless path -
  * see the Findings in the Tool Display Phase 3 playbook doc). The tool's input
- * shape lives in `src/shared/askUserQuestion.ts`, which maestro-p reads too.
+ * shape lives in `src/shared/askUserQuestion.ts`, which cldex-p reads too.
  */
 import type { ParsedQuestion } from '../../shared/askUserQuestion';
 
@@ -70,10 +70,10 @@ export interface RelaySpawnBinding {
 	tabId?: string;
 }
 
-// --- Wire protocol: bridge (client) <-> Maestro (server) over the UDS. ---
+// --- Wire protocol: bridge (client) <-> Cldex (server) over the UDS. ---
 // Newline-delimited JSON. Each line is one message object below.
 
-/** Messages sent from the bridge to Maestro. */
+/** Messages sent from the bridge to Cldex. */
 export type BridgeToServerMessage =
 	| { type: 'hello'; token: string }
 	| {
@@ -84,13 +84,13 @@ export type BridgeToServerMessage =
 			input: Record<string, unknown>;
 	  };
 
-/** Messages sent from Maestro to the bridge. */
+/** Messages sent from Cldex to the bridge. */
 export type ServerToBridgeMessage =
 	| { type: 'hello-ack'; ok: boolean; error?: string }
 	| { type: 'permission-response'; requestId: string; decision: PermissionDecision };
 
-/** The MCP server name Maestro registers for the relay. */
-export const RELAY_MCP_SERVER_NAME = 'maestro_permissions';
+/** The MCP server name Cldex registers for the relay. */
+export const RELAY_MCP_SERVER_NAME = 'cldex_permissions';
 
 /** The MCP tool name (unprefixed) the bridge exposes for approvals. */
 export const RELAY_MCP_TOOL_NAME = 'approve';
@@ -102,8 +102,8 @@ export const RELAY_MCP_TOOL_NAME = 'approve';
 export const RELAY_PERMISSION_PROMPT_TOOL = `mcp__${RELAY_MCP_SERVER_NAME}__${RELAY_MCP_TOOL_NAME}`;
 
 /** Env var names the bridge reads to find + authenticate to the socket. */
-export const RELAY_SOCKET_ENV = 'MAESTRO_RELAY_SOCKET';
-export const RELAY_TOKEN_ENV = 'MAESTRO_RELAY_TOKEN';
+export const RELAY_SOCKET_ENV = 'CLDEX_RELAY_SOCKET';
+export const RELAY_TOKEN_ENV = 'CLDEX_RELAY_TOKEN';
 
 /** How long a request waits for a user decision before auto-denying (ms). */
 export const RELAY_DECISION_TIMEOUT_MS = 300_000;

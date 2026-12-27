@@ -1,13 +1,13 @@
 /**
  * @file browser-picks.test.ts
- * @description Tests for `maestro-cli browser-picks` (the Design Mode chips
+ * @description Tests for `cldex-cli browser-picks` (the Design Mode chips
  * waiting in an agent's composer: list them, or remove one).
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 	resolveSessionId: vi.fn(() => 'active-session'),
 }));
 
@@ -17,7 +17,7 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { browserPicks } from '../../../cli/commands/open-browser';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { readActiveAgentId, resolveAgentId } from '../../../cli/services/storage';
 import type { DesignPickSummary } from '../../../shared/designPickCommands';
 
@@ -26,7 +26,7 @@ type SentMessage = Record<string, unknown>;
 /** Stub the desktop: record what the CLI sent and answer with `reply`. */
 function stubDesktop(reply: Record<string, unknown>) {
 	const sent: Array<{ message: SentMessage; responseType: string }> = [];
-	vi.mocked(withMaestroClient).mockImplementation(async (fn) => {
+	vi.mocked(withCldexClient).mockImplementation(async (fn) => {
 		const client = {
 			sendCommand: vi.fn(async (message: SentMessage, responseType: string) => {
 				sent.push({ message, responseType });
@@ -185,7 +185,7 @@ describe('browser-picks command', () => {
 
 			await browserPicks({ remove: '   ', json: true });
 
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 			expect(JSON.parse(printed(logSpy)[0])).toEqual({
 				success: false,
 				error: '--remove needs a chip id (from browser-picks or browser-pick)',
@@ -257,7 +257,7 @@ describe('browser-picks command', () => {
 
 			await browserPicks({ ...options, json: true });
 
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 			expect(JSON.parse(printed(logSpy)[0])).toEqual({ success: false, error });
 			expect(exitSpy).toHaveBeenCalledWith(1);
 		});
@@ -269,7 +269,7 @@ describe('browser-picks command', () => {
 
 		await browserPicks({});
 
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 		expect(errorSpy).toHaveBeenCalledWith(
 			expect.stringContaining(
 				'No active agent recorded. Pass --agent <id> to say whose composer you mean.'
@@ -286,19 +286,19 @@ describe('browser-picks command', () => {
 
 		await browserPicks({ agent: 'ghost' });
 
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 		expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Agent not found: ghost'));
 		expect(exitSpy).toHaveBeenCalledWith(1);
 	});
 
 	it('reports the app being unreachable', async () => {
-		vi.mocked(withMaestroClient).mockRejectedValueOnce(new Error('Maestro is not running'));
+		vi.mocked(withCldexClient).mockRejectedValueOnce(new Error('Cldex is not running'));
 
 		await browserPicks({ json: true });
 
 		expect(JSON.parse(printed(logSpy)[0])).toEqual({
 			success: false,
-			error: 'Maestro is not running',
+			error: 'Cldex is not running',
 		});
 		expect(exitSpy).toHaveBeenCalledWith(1);
 	});

@@ -18,7 +18,7 @@
  * ## How it works
  *
  * The launch script records the agent's pid (and its start time, so a recycled
- * pid is never signalled) in a file named by Maestro before it `exec`s the
+ * pid is never signalled) in a file named by Cldex before it `exec`s the
  * agent. `exec` keeps the pid, so the file names the agent itself. Stop then
  * runs a one-shot ssh with the SAME connection arguments (so it reuses the
  * mux when there is one) that signals that pid's process group: the agent is
@@ -44,7 +44,7 @@ const PID_FILE_MAX_AGE_MIN = 24 * 60;
 
 /** A fresh remote pid-file path for one SSH agent spawn. */
 export function newRemotePidFilePath(): string {
-	return `/tmp/maestro-agent-${randomUUID()}.pid`;
+	return `/tmp/cldex-agent-${randomUUID()}.pid`;
 }
 
 /**
@@ -59,7 +59,7 @@ export function withRemotePidRecord(script: string, pidFile: string): string {
 	// `exec` leaves nothing behind to delete the file when the agent exits, so
 	// each launch sweeps records older than a day. A turn that has run that long
 	// loses only its remote Stop; the local kill still works.
-	const sweep = `find /tmp -maxdepth 1 -name 'maestro-agent-*.pid' -mmin +${PID_FILE_MAX_AGE_MIN} -delete 2>/dev/null`;
+	const sweep = `find /tmp -maxdepth 1 -name 'cldex-agent-*.pid' -mmin +${PID_FILE_MAX_AGE_MIN} -delete 2>/dev/null`;
 	return `${sweep}\nprintf '%s %s\\n' "$$" "$(ps -o lstart= -p $$ 2>/dev/null)" > ${f} 2>/dev/null\n${script}`;
 }
 

@@ -11,7 +11,7 @@ import type { ThemeId, ThemeColors } from '../types';
 import { DEFAULT_CUSTOM_THEME_COLORS } from '../constants/themes';
 import { resolveThemeId } from '../../shared/theme-types';
 import { TYPOGRAPHY_PRESETS, type TypographyPresetId } from '../../shared/typographyPresets';
-import { MAESTRO_FONT_STACK } from '../../shared/fontStack';
+import { CLDEX_FONT_STACK } from '../../shared/fontStack';
 import type { GlossLevel } from '../../shared/themeGloss';
 import { DEFAULT_GLOSS_LEVEL, asGlossLevel } from '../../shared/themeGloss';
 import { resolveAppLanguage, type AppLanguage } from '../../shared/appLanguage';
@@ -99,7 +99,7 @@ export interface ThemeState {
 	themePromptSeen: boolean;
 	/** Whether the release channel / crash reports / CLI step has been shown. */
 	updatesPromptSeen: boolean;
-	/** Whether the "your agents can drive Maestro" step has been shown. */
+	/** Whether the "your agents can drive Cldex" step has been shown. */
 	agentPowersPromptSeen: boolean;
 }
 
@@ -146,7 +146,7 @@ export type ThemeSlice = ThemeState & ThemeActions;
 
 export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> = (set, get) => ({
 	appLanguage: 'en',
-	fontFamily: MAESTRO_FONT_STACK,
+	fontFamily: CLDEX_FONT_STACK,
 	terminalFontFamily: '',
 	chatFontFamily: '',
 	filePreviewFontFamily: '',
@@ -176,37 +176,37 @@ export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> =
 	setAppLanguage: (value) => {
 		const language = resolveAppLanguage(value);
 		set({ appLanguage: language });
-		window.maestro.settings.set('appLanguage', language);
+		window.cldex.settings.set('appLanguage', language);
 	},
 
 	setFontFamily: (value) => {
 		set({ fontFamily: value });
-		window.maestro.settings.set('fontFamily', value);
+		window.cldex.settings.set('fontFamily', value);
 	},
 
 	setTerminalFontFamily: (value) => {
 		set({ terminalFontFamily: value });
-		window.maestro.settings.set('terminalFontFamily', value);
+		window.cldex.settings.set('terminalFontFamily', value);
 	},
 
 	setChatFontFamily: (value) => {
 		set({ chatFontFamily: value });
-		window.maestro.settings.set('chatFontFamily', value);
+		window.cldex.settings.set('chatFontFamily', value);
 	},
 
 	setFilePreviewFontFamily: (value) => {
 		set({ filePreviewFontFamily: value });
-		window.maestro.settings.set('filePreviewFontFamily', value);
+		window.cldex.settings.set('filePreviewFontFamily', value);
 	},
 
 	setFileEditorFontFamily: (value) => {
 		set({ fileEditorFontFamily: value });
-		window.maestro.settings.set('fileEditorFontFamily', value);
+		window.cldex.settings.set('fileEditorFontFamily', value);
 	},
 
 	setFontSize: (value) => {
 		set({ fontSize: value });
-		window.maestro.settings.set('fontSize', value);
+		window.cldex.settings.set('fontSize', value);
 	},
 
 	setSurfaceFontFamily: (surface, value) => {
@@ -214,7 +214,7 @@ export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> =
 		// settable the moment it is registered.
 		const spec = TYPOGRAPHY_SURFACE_SPECS[surface];
 		set({ [spec.fontKey]: value } as Partial<ThemeState>);
-		window.maestro.settings.set(spec.fontKey, value);
+		window.cldex.settings.set(spec.fontKey, value);
 	},
 
 	setSurfaceFontSize: (surface, value) => {
@@ -228,30 +228,30 @@ export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> =
 				Math.min(SURFACE_FONT_SIZE_MAX, Math.round(value) || BASE_FONT_SIZE_DEFAULT)
 			);
 			set({ fontSize: clamped });
-			window.maestro.settings.set('fontSize', clamped);
+			window.cldex.settings.set('fontSize', clamped);
 			return;
 		}
 		const clamped = clampSurfaceFontSize(value);
 		set({ [spec.sizeKey]: clamped } as Partial<ThemeState>);
-		window.maestro.settings.set(spec.sizeKey, clamped);
+		window.cldex.settings.set(spec.sizeKey, clamped);
 	},
 
 	setFontZoom: (value) => {
 		const zoom = clampFontZoom(value);
 		set({ fontZoom: zoom });
-		window.maestro.settings.set('fontZoom', zoom);
+		window.cldex.settings.set('fontZoom', zoom);
 	},
 
 	setHeadingFontFamily: (level, value) => {
 		const next = withHeadingStyle(get().headingTypography, level, { fontFamily: value });
 		set({ headingTypography: next });
-		window.maestro.settings.set(HEADING_TYPOGRAPHY_KEY, next);
+		window.cldex.settings.set(HEADING_TYPOGRAPHY_KEY, next);
 	},
 
 	setHeadingFontSize: (level, value) => {
 		const next = withHeadingStyle(get().headingTypography, level, { fontSize: value });
 		set({ headingTypography: next });
-		window.maestro.settings.set(HEADING_TYPOGRAPHY_KEY, next);
+		window.cldex.settings.set(HEADING_TYPOGRAPHY_KEY, next);
 	},
 
 	resetHeadingTypography: (level) => {
@@ -261,7 +261,7 @@ export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> =
 			delete next[level];
 		}
 		set({ headingTypography: next });
-		window.maestro.settings.set(HEADING_TYPOGRAPHY_KEY, next);
+		window.cldex.settings.set(HEADING_TYPOGRAPHY_KEY, next);
 	},
 
 	resetTypography: (id) => {
@@ -276,7 +276,7 @@ export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> =
 		// intermediate states.
 		set(patch);
 		for (const [key, value] of Object.entries(patch)) {
-			window.maestro.settings.set(key, value);
+			window.cldex.settings.set(key, value);
 		}
 	},
 
@@ -285,7 +285,7 @@ export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> =
 		// the save can never disagree with what the app is currently rendering.
 		const snapshot = captureTypographySnapshot(get() as unknown as Record<string, unknown>);
 		set({ typographySnapshot: snapshot });
-		window.maestro.settings.set('typographySnapshot', snapshot);
+		window.cldex.settings.set('typographySnapshot', snapshot);
 	},
 
 	restoreTypographySnapshot: () => {
@@ -296,43 +296,43 @@ export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> =
 		// dozen intermediate mixes of the preset and the saved setup.
 		set(patch as Partial<ThemeState>);
 		for (const [key, value] of Object.entries(patch)) {
-			window.maestro.settings.set(key, value);
+			window.cldex.settings.set(key, value);
 		}
 	},
 
 	setActiveThemeId: (value) => {
 		set({ activeThemeId: value });
-		window.maestro.settings.set('activeThemeId', value);
+		window.cldex.settings.set('activeThemeId', value);
 	},
 
 	setThemeFollowSystem: (value) => {
 		set({ themeFollowSystem: value });
-		window.maestro.settings.set('themeFollowSystem', value);
+		window.cldex.settings.set('themeFollowSystem', value);
 	},
 
 	setLightThemeId: (value) => {
 		set({ lightThemeId: value });
-		window.maestro.settings.set('lightThemeId', value);
+		window.cldex.settings.set('lightThemeId', value);
 	},
 
 	setDarkThemeId: (value) => {
 		set({ darkThemeId: value });
-		window.maestro.settings.set('darkThemeId', value);
+		window.cldex.settings.set('darkThemeId', value);
 	},
 
 	setCustomThemeColors: (value) => {
 		set({ customThemeColors: value });
-		window.maestro.settings.set('customThemeColors', value);
+		window.cldex.settings.set('customThemeColors', value);
 	},
 
 	setCustomThemeBaseId: (value) => {
 		set({ customThemeBaseId: value });
-		window.maestro.settings.set('customThemeBaseId', value);
+		window.cldex.settings.set('customThemeBaseId', value);
 	},
 
 	setColorBlindMode: (value) => {
 		set({ colorBlindMode: value });
-		window.maestro.settings.set('colorBlindMode', value);
+		window.cldex.settings.set('colorBlindMode', value);
 	},
 
 	setThemeGloss: (value) => {
@@ -342,27 +342,27 @@ export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> =
 		// no rule, so the user sees the control silently do nothing.
 		const level = asGlossLevel(value);
 		set({ themeGloss: level });
-		window.maestro.settings.set('themeGloss', level);
+		window.cldex.settings.set('themeGloss', level);
 	},
 
 	setTypographyPromptSeen: (value) => {
 		set({ typographyPromptSeen: value });
-		window.maestro.settings.set('typographyPromptSeen', value);
+		window.cldex.settings.set('typographyPromptSeen', value);
 	},
 
 	setThemePromptSeen: (value) => {
 		set({ themePromptSeen: value });
-		window.maestro.settings.set('themePromptSeen', value);
+		window.cldex.settings.set('themePromptSeen', value);
 	},
 
 	setUpdatesPromptSeen: (value) => {
 		set({ updatesPromptSeen: value });
-		window.maestro.settings.set('updatesPromptSeen', value);
+		window.cldex.settings.set('updatesPromptSeen', value);
 	},
 
 	setAgentPowersPromptSeen: (value) => {
 		set({ agentPowersPromptSeen: value });
-		window.maestro.settings.set('agentPowersPromptSeen', value);
+		window.cldex.settings.set('agentPowersPromptSeen', value);
 	},
 
 	applyTypographyPreset: (id) => {
@@ -371,7 +371,7 @@ export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> =
 		// through four intermediate mixes of the old and new preset.
 		set(fonts);
 		for (const [key, value] of Object.entries(fonts)) {
-			window.maestro.settings.set(key, value);
+			window.cldex.settings.set(key, value);
 		}
 	},
 });
@@ -476,7 +476,7 @@ export function hydrateThemeSettings(
 	}
 
 	// Narrowed rather than cast: this value can arrive from an older build, a
-	// hand-edited settings file, or `maestro-cli settings set`, and an
+	// hand-edited settings file, or `cldex-cli settings set`, and an
 	// unrecognized level would render as permanently-off with no error.
 	if (allSettings['themeGloss'] !== undefined)
 		patch.themeGloss = asGlossLevel(allSettings['themeGloss']);

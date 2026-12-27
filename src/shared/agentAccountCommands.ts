@@ -1,6 +1,6 @@
 /**
  * Wire shape for the `account_command` message - the CLI half of the Switch
- * Account modal (`maestro-cli account`). One message with an `action`, for the
+ * Account modal (`cldex-cli account`). One message with an `action`, for the
  * same reason `snoozeCommands.ts` gives: the verbs differ only in their fields.
  *
  * Nothing is decided here. The renderer owns the account context and the

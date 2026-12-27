@@ -2,7 +2,7 @@
 /**
  * Tests for src/shared/cli-activity.ts
  *
- * This module tracks which agents a `maestro-cli` run is driving, in a JSON
+ * This module tracks which agents a `cldex-cli` run is driving, in a JSON
  * file shared by every CLI process and the desktop app. Tests run against a
  * real temp directory (only `os.platform` / `os.homedir` are stubbed to steer
  * the config path), because the behaviors that matter - atomic replacement,
@@ -97,11 +97,11 @@ describe('cli-activity', () => {
 	};
 
 	beforeEach(() => {
-		root = fs.mkdtempSync(path.join(realTmp, 'maestro-activity-'));
+		root = fs.mkdtempSync(path.join(realTmp, 'cldex-activity-'));
 		mockOs.platform.mockReturnValue('linux');
 		mockOs.homedir.mockReturnValue(root);
 		process.env.XDG_CONFIG_HOME = path.join(root, 'config');
-		activityFile = path.join(root, 'config', 'maestro', 'cli-activity.json');
+		activityFile = path.join(root, 'config', 'cldex', 'cli-activity.json');
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		vi.spyOn(console, 'warn').mockImplementation(() => {});
 	});
@@ -127,7 +127,7 @@ describe('cli-activity', () => {
 			registerCliActivity(sampleActivity);
 			expect(
 				fs.existsSync(
-					path.join(root, 'Library', 'Application Support', 'maestro', 'cli-activity.json')
+					path.join(root, 'Library', 'Application Support', 'cldex', 'cli-activity.json')
 				)
 			).toBe(true);
 		});
@@ -136,7 +136,7 @@ describe('cli-activity', () => {
 			mockOs.platform.mockReturnValue('win32');
 			process.env.APPDATA = path.join(root, 'Roaming');
 			registerCliActivity(sampleActivity);
-			expect(fs.existsSync(path.join(root, 'Roaming', 'maestro', 'cli-activity.json'))).toBe(true);
+			expect(fs.existsSync(path.join(root, 'Roaming', 'cldex', 'cli-activity.json'))).toBe(true);
 		});
 
 		it('falls back to AppData/Roaming under home on Windows without APPDATA', () => {
@@ -144,7 +144,7 @@ describe('cli-activity', () => {
 			delete process.env.APPDATA;
 			registerCliActivity(sampleActivity);
 			expect(
-				fs.existsSync(path.join(root, 'AppData', 'Roaming', 'maestro', 'cli-activity.json'))
+				fs.existsSync(path.join(root, 'AppData', 'Roaming', 'cldex', 'cli-activity.json'))
 			).toBe(true);
 		});
 
@@ -157,7 +157,7 @@ describe('cli-activity', () => {
 			mockOs.platform.mockReturnValue(p);
 			delete process.env.XDG_CONFIG_HOME;
 			registerCliActivity(sampleActivity);
-			expect(fs.existsSync(path.join(root, '.config', 'maestro', 'cli-activity.json'))).toBe(true);
+			expect(fs.existsSync(path.join(root, '.config', 'cldex', 'cli-activity.json'))).toBe(true);
 		});
 	});
 

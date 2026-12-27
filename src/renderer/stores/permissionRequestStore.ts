@@ -4,9 +4,9 @@
  *
  * When Claude Code runs in `standard` permission mode (API/print path), the
  * main-process relay forwards each tool-permission request here via
- * `window.maestro.process.onPermissionRequest`. The PermissionPrompt modal
+ * `window.cldex.process.onPermissionRequest`. The PermissionPrompt modal
  * renders the head of the queue; the user's decision is sent back through
- * `window.maestro.process.respondPermission`.
+ * `window.cldex.process.respondPermission`.
  *
  * Requests are queued (one prompt shown at a time) and answered FIFO.
  */
@@ -60,7 +60,7 @@ interface PermissionRequestState {
  * relay's ~300s auto-deny timeout is the backstop if a decision never lands.
  */
 function sendDecision(requestId: string, decision: PermissionDecision): void {
-	void window.maestro?.process?.respondPermission?.(requestId, decision)?.catch((err: unknown) => {
+	void window.cldex?.process?.respondPermission?.(requestId, decision)?.catch((err: unknown) => {
 		console.error('[permissionRequestStore] respondPermission failed', requestId, err);
 	});
 }

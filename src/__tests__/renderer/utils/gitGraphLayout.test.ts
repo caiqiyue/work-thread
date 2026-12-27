@@ -71,7 +71,7 @@ describe('pickBranchFromRefs', () => {
 describe('buildGitGraphTemplate (issue #1278)', () => {
 	const template = buildGitGraphTemplate(theme);
 
-	it('uses the Maestro monospace stack for message, branch label, and tag fonts', () => {
+	it('uses the Cldex monospace stack for message, branch label, and tag fonts', () => {
 		expect(template.commit.message.font).toContain('JetBrains Mono');
 		expect(template.commit.message.font).toContain('monospace');
 		expect(template.branch.label.font).toContain('monospace');

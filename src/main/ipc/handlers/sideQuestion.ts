@@ -7,7 +7,7 @@
  * is still working and nothing it says lands in the tab's history.
  *
  * Usage:
- * - window.maestro.sideQuestion.ask(request)
+ * - window.cldex.sideQuestion.ask(request)
  */
 
 import { ipcMain } from 'electron';
@@ -24,7 +24,7 @@ import { buildSideQuestionPrompt, SIDE_QUESTION_TIMEOUT_MS } from '../../../shar
 import type { AgentConfigsData } from '../../stores/types';
 import type { ProcessManager } from '../../process-manager';
 import type { AgentDetector } from '../../agents';
-import type { MaestroSettings } from './persistence';
+import type { CldexSettings } from './persistence';
 
 const LOG_CONTEXT = '[SideQuestion]';
 
@@ -42,7 +42,7 @@ export interface SideQuestionHandlerDependencies {
 	getProcessManager: () => ProcessManager | null;
 	getAgentDetector: () => AgentDetector | null;
 	agentConfigsStore: Store<AgentConfigsData>;
-	settingsStore: Store<MaestroSettings>;
+	settingsStore: Store<CldexSettings>;
 }
 
 /** What the renderer sends. Mirrors the agent config a chat spawn would use. */
@@ -141,7 +141,7 @@ export function registerSideQuestionHandlers(deps: SideQuestionHandlerDependenci
 							sessionCustomModel: config.customModel,
 							sessionCustomEffort: config.customEffort,
 							sessionCyberAccessProgram: config.cyberAccessProgram,
-							// No `claudeTokenSource` on purpose: maestro-p tails the transcript
+							// No `claudeTokenSource` on purpose: cldex-p tails the transcript
 							// it resumed, and a fork never writes to it, so the TUI path would
 							// wait out the timeout. Side questions always run `claude --print`.
 							agentConfigValues,

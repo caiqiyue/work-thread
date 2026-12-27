@@ -29,7 +29,7 @@ describe('profilingCapture service', () => {
 		useNotificationStore.setState({ toasts: [] });
 		useUIStore.getState().setProfilingActive(true);
 		debug.stopProfiling.mockReturnValue(new Promise((r) => (resolveStop = r)));
-		(window as any).maestro = { debug, logger: {} };
+		(window as any).cldex = { debug, logger: {} };
 		dismissCenterFlash();
 	});
 
@@ -83,14 +83,12 @@ describe('profilingCapture service', () => {
 			cancelled: false,
 			path: '/Desktop/p.zip',
 			bundleSizeBytes: 5,
-			handoff: { agentId: 'a1', agentName: 'Maestro', delivered: true },
+			handoff: { agentId: 'a1', agentName: 'Cldex', delivered: true },
 		});
 		await vi.waitFor(() => expect(useProfilingCaptureStore.getState().phase).toBe('done'));
 		const [toast] = useNotificationStore.getState().toasts;
 		expect(toast.color).toBe('green');
-		expect(toast.message).toBe(
-			'Saved to /Desktop/p.zip Sent to Maestro for analysis in a new tab.'
-		);
+		expect(toast.message).toBe('Saved to /Desktop/p.zip Sent to Cldex for analysis in a new tab.');
 	});
 
 	it('says so, and keeps the file, when the target agent is gone', async () => {
@@ -103,7 +101,7 @@ describe('profilingCapture service', () => {
 			bundleSizeBytes: 5,
 			handoff: {
 				agentId: 'a1',
-				agentName: 'Maestro',
+				agentName: 'Cldex',
 				delivered: false,
 				error: 'Agent not found: a1',
 			},
@@ -111,7 +109,7 @@ describe('profilingCapture service', () => {
 		await vi.waitFor(() => expect(useProfilingCaptureStore.getState().phase).toBe('done'));
 		const [toast] = useNotificationStore.getState().toasts;
 		expect(toast.color).toBe('yellow');
-		expect(toast.message).toContain('Not sent to Maestro: Agent not found: a1. The file is kept.');
+		expect(toast.message).toContain('Not sent to Cldex: Agent not found: a1. The file is kept.');
 		expect(toast.actions).toHaveLength(2);
 	});
 
@@ -124,7 +122,7 @@ describe('profilingCapture service', () => {
 			});
 			useUIStore.getState().setProfilingActive(false);
 			debug.startProfiling.mockResolvedValue({ success: true, active: true });
-			const options = { maxDurationMs: 60_000, sendTo: { agentId: 'a1', agentName: 'Maestro' } };
+			const options = { maxDurationMs: 60_000, sendTo: { agentId: 'a1', agentName: 'Cldex' } };
 
 			await expect(startProfilingRecording(options)).resolves.toBe(true);
 
@@ -132,7 +130,7 @@ describe('profilingCapture service', () => {
 			expect(useUIStore.getState().profilingActive).toBe(true);
 			expect(useProfilingCaptureStore.getState().phase).toBe('idle');
 			expect(useCenterFlashStore.getState().active?.detail).toBe(
-				'Reproduce the lag. Ends after 1m, or sooner if the trace buffer fills. The result goes to Maestro.'
+				'Reproduce the lag. Ends after 1m, or sooner if the trace buffer fills. The result goes to Cldex.'
 			);
 		});
 
@@ -190,7 +188,7 @@ describe('profilingCapture service', () => {
 			resolveStop({
 				success: true,
 				cancelled: false,
-				path: '/Users/me/Desktop/maestro-profile-2026-12-19T21-50-35.zip',
+				path: '/Users/me/Desktop/cldex-profile-2026-12-19T21-50-35.zip',
 				bundleSizeBytes: 5,
 			});
 			await vi.waitFor(() => expect(useProfilingCaptureStore.getState().phase).toBe('done'));
@@ -198,7 +196,7 @@ describe('profilingCapture service', () => {
 			expect(toasts).toHaveLength(1);
 			expect(toasts[0]).toMatchObject({
 				title: 'Performance profile saved',
-				message: 'Saved to /Users/me/Desktop/maestro-profile-2026-12-19T21-50-35.zip',
+				message: 'Saved to /Users/me/Desktop/cldex-profile-2026-12-19T21-50-35.zip',
 				dismissible: true,
 			});
 			expect(toasts[0].actions?.map((a) => a.label)).toEqual(['Copy path', 'Reveal']);

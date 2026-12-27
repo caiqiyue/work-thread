@@ -120,7 +120,7 @@ export function ReauthModal({ theme, outage, session, onClose }: ReauthModalProp
 	// the spawner merges it, so this is what the login shell below actually got.
 	useEffect(() => {
 		let cancelled = false;
-		void window.maestro.agents
+		void window.cldex.agents
 			.getCustomEnvVars(session.toolType)
 			.then((vars) => {
 				if (!cancelled) setProviderEnv(vars ?? {});
@@ -299,7 +299,7 @@ export function ReauthModal({ theme, outage, session, onClose }: ReauthModalProp
 		if (!checksSignIn || !envReady) return;
 		let cancelled = false;
 		const { profileEnv: env, sshRemote } = signInInputsRef.current;
-		void window.maestro.agents
+		void window.cldex.agents
 			.checkCodexSignIn({ customEnvVars: env, sshRemote })
 			.then((result) => {
 				if (cancelled) return;
@@ -590,8 +590,8 @@ export function ReauthModal({ theme, outage, session, onClose }: ReauthModalProp
 					</p>
 				) : (
 					<p className="text-sm" style={{ color: theme.colors.error }}>
-						{agentName} has no login command Maestro can run. Re-authenticate it from a terminal,
-						then resume.
+						{agentName} has no login command Cldex can run. Re-authenticate it from a terminal, then
+						resume.
 					</p>
 				)}
 

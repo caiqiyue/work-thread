@@ -1,5 +1,5 @@
 /**
- * Live Mode WebSocket message handlers: `maestro-cli live`.
+ * Live Mode WebSocket message handlers: `cldex-cli live`.
  *
  * Handles: live_status, live_start, live_stop, live_tunnel_start,
  * live_tunnel_stop, live_tunnel_config_get, live_tunnel_config_set,
@@ -289,7 +289,7 @@ export async function handleLiveTunnelConfigSet(
 	}
 }
 
-/** live_stable_link_get - the stable link through runmaestro.ai (never its write key). */
+/** live_stable_link_get - the stable link through cldex.invalid (never its write key). */
 export function handleLiveStableLinkGet(
 	ctx: MessageHandlerContext,
 	client: WebClient,

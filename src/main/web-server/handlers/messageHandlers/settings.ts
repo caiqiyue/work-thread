@@ -79,7 +79,7 @@ export function handleSetSetting(
 		return;
 	}
 
-	// `maestro-cli encore` writes Encore flags through this message and counts as
+	// `cldex-cli encore` writes Encore flags through this message and counts as
 	// the desktop. A browser may not switch desktop-only flags (Web Login).
 	if (!client.cli) {
 		const screened = screenWebSettingWrite(key, value, () =>

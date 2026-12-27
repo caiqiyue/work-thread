@@ -1,7 +1,7 @@
 /**
  * Toast width presets - controls how wide toast notifications render.
  *
- * 'small' preserves Maestro's original fixed sizing (320-400px). 'medium' and
+ * 'small' preserves Cldex's original fixed sizing (320-400px). 'medium' and
  * 'large' scale the min/max pair up for users who want roomier notifications.
  * 'dynamic' has no fixed pixels: it matches the width of the side bar on the
  * toast's side (the Right Bar for a right corner, the Left Bar for a left one) so

@@ -1,5 +1,5 @@
 /**
- * Factory Droid installer - writes the `maestro-coworking` MCP entry into
+ * Factory Droid installer - writes the `cldex-coworking` MCP entry into
  * `~/.factory/mcp.json`. Droid's stdio MCP shape uses `type: "stdio"` plus
  * the standard `command / args / env` triple.
  */

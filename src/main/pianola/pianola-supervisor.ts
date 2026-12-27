@@ -4,12 +4,12 @@
  * Replaces the unmanaged `nohup ... &` model for Pianola's background processes
  * (tab watchers and plan orchestrations) with a desktop-owned supervisor:
  *
- * - Persists active targets in a shared store file (maestro-pianola-supervisor.json)
+ * - Persists active targets in a shared store file (cldex-pianola-supervisor.json)
  *   so both the CLI and the renderer can control what runs by editing one file.
  * - Spawns each enabled target as a supervised child process (NOT detached, so
  *   the children die with the app) with exponential-backoff restart + health.
  * - Watches the store file and reconciles on change (the CLI writes the same
- *   file, so `maestro-cli pianola supervise ...` takes effect within ~1s).
+ *   file, so `cldex-cli pianola supervise ...` takes effect within ~1s).
  * - Relaunches enabled targets on app start and stops everything on quit.
  *
  * The whole subsystem is gated on `encoreFeatures.pianola`: when the flag is off
@@ -19,7 +19,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { spawn, execFile, execFileSync, type ChildProcess, type SpawnOptions } from 'child_process';
-import { resolveMaestroCliScriptPath } from '../cue/cue-cli-executor';
+import { resolveCldexCliScriptPath } from '../cue/cue-cli-executor';
 import { watchLimitErrorCode } from '../cue/cue-file-watcher';
 import { captureException } from '../utils/sentry';
 import { logger } from '../utils/logger';
@@ -99,7 +99,7 @@ export type PianolaChildSpawner = (
 export interface PianolaSupervisorDeps {
 	/** Reads `encoreFeatures.pianola`; checked on every reconcile and restart. */
 	isEnabled: () => boolean;
-	/** Resolves the isPianola session id, injected as MAESTRO_AGENT_ID for handoffs. */
+	/** Resolves the isPianola session id, injected as CLDEX_AGENT_ID for handoffs. */
 	getPianolaAgentId: () => string | undefined;
 	/** Spawns a supervised child; defaults to node:child_process spawn. Injectable for tests. */
 	spawnChild?: PianolaChildSpawner;
@@ -333,7 +333,7 @@ export class PianolaSupervisor {
 		}, WATCH_DEBOUNCE_MS);
 	}
 
-	/** Build the maestro-cli argv for a target, or null if it cannot spawn. */
+	/** Build the cldex-cli argv for a target, or null if it cannot spawn. */
 	private buildArgs(target: PianolaSupervisedTarget): string[] | null {
 		if (target.kind === 'watch') {
 			if (!target.tabId || !target.agentId) return null;
@@ -363,7 +363,7 @@ export class PianolaSupervisor {
 
 	/** Spawn (or respawn) one target's supervised child process. */
 	private spawn(target: PianolaSupervisedTarget): void {
-		const cliScriptPath = resolveMaestroCliScriptPath();
+		const cliScriptPath = resolveCldexCliScriptPath();
 		const args = this.buildArgs(target);
 		if (!args) {
 			// The validator should have dropped these, but never spawn a bad command.
@@ -397,8 +397,8 @@ export class PianolaSupervisor {
 					// Tell the watch/orchestrate process which agent IS Pianola (so it
 					// never acts on itself and can route decision handoffs) and where the
 					// bundled CLI is for any sub-invocations.
-					MAESTRO_AGENT_ID: this.deps.getPianolaAgentId() ?? '',
-					MAESTRO_CLI_JS: cliScriptPath,
+					CLDEX_AGENT_ID: this.deps.getPianolaAgentId() ?? '',
+					CLDEX_CLI_JS: cliScriptPath,
 				},
 				stdio: ['ignore', 'pipe', 'pipe'],
 				// Not detached: supervised children must die with the desktop app.

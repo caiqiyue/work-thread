@@ -11,7 +11,7 @@ import { execFileNoThrow } from '../utils/execFile';
 import { ensureForkSetup } from '../utils/symphony-fork';
 import { resolveGhPath } from '../utils/cliDetection';
 import type { DocumentReference } from '../../shared/symphony-types';
-import { PLAYBOOKS_DIR } from '../../shared/maestro-paths';
+import { PLAYBOOKS_DIR } from '../../shared/cldex-paths';
 import { captureException } from '../utils/sentry';
 import { fetchWithTimeout } from '../utils/fetchWithTimeout';
 import {
@@ -75,7 +75,7 @@ async function createBranch(localPath: string, branchName: string): Promise<bool
 async function configureGitUser(localPath: string): Promise<boolean> {
 	const nameResult = await execFileNoThrow(
 		'git',
-		['config', 'user.name', 'Maestro Symphony'],
+		['config', 'user.name', 'Cldex Symphony'],
 		localPath
 	);
 	if (nameResult.exitCode !== 0) {
@@ -84,7 +84,7 @@ async function configureGitUser(localPath: string): Promise<boolean> {
 	}
 	const emailResult = await execFileNoThrow(
 		'git',
-		['config', 'user.email', 'symphony@runmaestro.ai'],
+		['config', 'user.email', 'symphony@cldex.invalid'],
 		localPath
 	);
 	if (emailResult.exitCode !== 0) {
@@ -127,7 +127,7 @@ async function createDraftPR(
 	const title = `[WIP] Symphony: ${issueTitle}`;
 	const body = `## Symphony Contribution
 
-This draft PR was created via Maestro Symphony.
+This draft PR was created via Cldex Symphony.
 
 Closes #${issueNumber}
 
@@ -419,7 +419,7 @@ Processed all Auto Run documents for: ${issueTitle}`;
 	// Update PR body with completion summary
 	const body = `## Symphony Contribution
 
-This PR was created via Maestro Symphony.
+This PR was created via Cldex Symphony.
 
 Closes #${issueNumber}
 
@@ -427,7 +427,7 @@ Closes #${issueNumber}
 
 **Task:** ${issueTitle}
 
-*Contributed by the Maestro Symphony community* 🎵`;
+*Contributed by the Cldex Symphony community* 🎵`;
 
 	const editArgs = ['pr', 'edit', prNumber.toString(), '--body', body];
 	if (upstreamSlug) editArgs.push('--repo', upstreamSlug);

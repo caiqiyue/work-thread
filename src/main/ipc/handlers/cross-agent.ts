@@ -114,9 +114,9 @@ export function registerCrossAgentHandlers(deps: CrossAgentHandlerDependencies):
 			customEffort: s.customEffort,
 			cyberAccessProgram: s.cyberAccessProgram,
 			customContextWindow: s.customContextWindow,
-			enableMaestroP: s.enableMaestroP,
-			maestroPMode: s.maestroPMode,
-			maestroPPath: s.maestroPPath,
+			enableCldexP: s.enableCldexP,
+			cldexPMode: s.cldexPMode,
+			cldexPPath: s.cldexPPath,
 			sshRemoteConfig: s.sessionSshRemoteConfig ?? null,
 		};
 	};
@@ -169,7 +169,7 @@ export function registerCrossAgentHandlers(deps: CrossAgentHandlerDependencies):
 				});
 
 				// Lifetime consult count (leaderboard delegation stats). Every
-				// consult, typed `@mention` or `maestro-cli ask`, passes here once.
+				// consult, typed `@mention` or `cldex-cli ask`, passes here once.
 				recordActivityCounter('consults');
 
 				// Fire-and-forget: startCrossAgentRequest resolves once the spawn is

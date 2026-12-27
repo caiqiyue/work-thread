@@ -1,5 +1,5 @@
 /**
- * The Cue fleet summary: what the Dashboard tab and `maestro-cli cue fleet`
+ * The Cue fleet summary: what the Dashboard tab and `cldex-cli cue fleet`
  * show about the whole fleet at once. When it runs (24 hours of real runs plus
  * the next 8 hours of scheduled fires), what triggers what (chains, and the
  * flows built from them), and what needs attention. The Dashboard draws no
@@ -160,7 +160,7 @@ export interface CueFleetSummary {
 	attention: CueAttentionGroup[];
 }
 
-/** `maestro-cli cue fleet` request: the summary, plus one hour's runs when asked. */
+/** `cldex-cli cue fleet` request: the summary, plus one hour's runs when asked. */
 export interface CueFleetRequest {
 	/** Start of a local hour to list the runs of. */
 	hourStartMs?: number;

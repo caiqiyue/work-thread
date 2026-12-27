@@ -1,6 +1,6 @@
 /**
- * Covers `maestro:openFileTab` in useAppRemoteEventListeners - the renderer
- * side of `maestro-cli open-file`.
+ * Covers `cldex:openFileTab` in useAppRemoteEventListeners - the renderer
+ * side of `cldex-cli open-file`.
  *
  * The case under test is `--queue`: audio/video handed to the floating player
  * WITHOUT starting it, so an agent can put media on screen and leave pressing
@@ -38,7 +38,7 @@ vi.mock('../../../../renderer/services/fileTreeReveal', async (importActual) => 
 	revealPathInFileTree: (...args: unknown[]) => mockRevealPathInFileTree(...args),
 }));
 
-const STREAM_URL = 'maestro-media://stream/token/abc';
+const STREAM_URL = 'cldex-media://stream/token/abc';
 
 function setup() {
 	const setActiveSessionId = vi.fn();
@@ -64,7 +64,7 @@ function setup() {
 
 function dispatchOpen(detail: Record<string, unknown>) {
 	window.dispatchEvent(
-		new CustomEvent('maestro:openFileTab', {
+		new CustomEvent('cldex:openFileTab', {
 			detail: { sessionId: 'session-1', filePath: '/projects/pod/ep1.mp3', ...detail },
 		})
 	);
@@ -72,7 +72,7 @@ function dispatchOpen(detail: Record<string, unknown>) {
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	(window as any).maestro = {
+	(window as any).cldex = {
 		fs: {
 			readFile: vi.fn().mockResolvedValue(STREAM_URL),
 			stat: vi.fn().mockResolvedValue(null),
@@ -80,7 +80,7 @@ beforeEach(() => {
 	};
 });
 
-describe('maestro:openFileTab', () => {
+describe('cldex:openFileTab', () => {
 	it('forwards mediaMode queue and does not switch agents', async () => {
 		const { setActiveSessionId, handleOpenFileTab } = setup();
 
@@ -105,8 +105,8 @@ describe('maestro:openFileTab', () => {
 	});
 
 	it('reveals a folder in the Files panel instead of opening a tab', async () => {
-		(window.maestro.fs.stat as ReturnType<typeof vi.fn>).mockResolvedValue({ isDirectory: true });
-		(window.maestro.fs.readFile as ReturnType<typeof vi.fn>).mockRejectedValue(
+		(window.cldex.fs.stat as ReturnType<typeof vi.fn>).mockResolvedValue({ isDirectory: true });
+		(window.cldex.fs.readFile as ReturnType<typeof vi.fn>).mockRejectedValue(
 			Object.assign(new Error('EISDIR'), { code: 'EISDIR' })
 		);
 		const { handleOpenFileTab } = setup();
@@ -121,7 +121,7 @@ describe('maestro:openFileTab', () => {
 	});
 
 	it('reveals a folder without focus for a background open', async () => {
-		(window.maestro.fs.stat as ReturnType<typeof vi.fn>).mockResolvedValue({ isDirectory: true });
+		(window.cldex.fs.stat as ReturnType<typeof vi.fn>).mockResolvedValue({ isDirectory: true });
 		setup();
 
 		dispatchOpen({ filePath: '/projects/pod/episodes', background: true });

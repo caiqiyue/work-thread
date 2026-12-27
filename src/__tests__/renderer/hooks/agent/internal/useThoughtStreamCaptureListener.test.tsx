@@ -24,10 +24,10 @@ beforeEach(() => {
 	vi.useFakeTimers();
 	thinkingHandler = undefined;
 
-	(window as any).maestro = {
-		...((window as any).maestro || {}),
+	(window as any).cldex = {
+		...((window as any).cldex || {}),
 		process: {
-			...((window as any).maestro?.process || {}),
+			...((window as any).cldex?.process || {}),
 			onThinkingChunk: vi.fn((h: (sessionId: string, content: string) => void) => {
 				thinkingHandler = h;
 				return mockUnsubscribe;

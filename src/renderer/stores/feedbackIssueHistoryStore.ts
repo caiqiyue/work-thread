@@ -35,7 +35,7 @@ export const useFeedbackIssueHistoryStore = create<FeedbackIssueHistoryState>((s
 	isRefreshing: false,
 	loadIssues: async () => {
 		try {
-			const { issues } = await window.maestro.feedback.issues.list();
+			const { issues } = await window.cldex.feedback.issues.list();
 			set({ issues });
 		} catch {
 			// Leave the existing list in place if the read fails.
@@ -44,7 +44,7 @@ export const useFeedbackIssueHistoryStore = create<FeedbackIssueHistoryState>((s
 	refreshStates: async () => {
 		set({ isRefreshing: true });
 		try {
-			const { issues } = await window.maestro.feedback.issues.refreshStates();
+			const { issues } = await window.cldex.feedback.issues.refreshStates();
 			set({ issues });
 		} catch {
 			// Keep the cached list; pills stay at last-known state.
@@ -54,7 +54,7 @@ export const useFeedbackIssueHistoryStore = create<FeedbackIssueHistoryState>((s
 	},
 	deleteIssue: async (issueNumber) => {
 		try {
-			await window.maestro.feedback.issues.delete(issueNumber);
+			await window.cldex.feedback.issues.delete(issueNumber);
 		} catch {
 			// Refresh below regardless so the list reflects reality.
 		}

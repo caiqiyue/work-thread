@@ -6,7 +6,7 @@ import {
 	resolveTurnActor,
 } from '../../../../main/web-server/auth/turn-attribution';
 
-const user = { id: 'u1', username: 'pedram', displayName: 'Pedram' };
+const user = { id: 'u1', username: 'developer', displayName: 'Developer' };
 
 describe('turn attribution', () => {
 	beforeEach(() => resetTurnActors());

@@ -2,13 +2,13 @@
 
 # State Patterns Reference
 
-Complete reference for Maestro's frontend state management: all Zustand stores, the Session data model, common patterns, and hook conventions.
+Complete reference for Cldex's frontend state management: all Zustand stores, the Session data model, common patterns, and hook conventions.
 
 ---
 
 ## Store Architecture
 
-Maestro uses Zustand stores to replace React Context providers. Each store:
+Cldex uses Zustand stores to replace React Context providers. Each store:
 
 - Uses **selector-based subscriptions** (components only re-render when their slice changes)
 - Supports **non-React access** via `useStore.getState()` and `getState()/getActions()` helpers
@@ -305,7 +305,7 @@ dead keystroke.
 
 **When you add a modal, decide which kind it is.** Membership test: does it fill the window,
 own its own header/tabs, and is it reachable on its own from a hotkey, the command palette,
-the Left Bar footer, or `maestro-cli open`? Dialogs that answer a question _about_ the
+the Left Bar footer, or `cldex-cli open`? Dialogs that answer a question _about_ the
 surface beneath them are not members and are meant to layer - confirmations, rename prompts,
 `cueYamlEditor`, the Usage Dashboard's per-agent detail, the Symphony agent picker.
 
@@ -675,7 +675,7 @@ Each AI tab within a session:
 
 ## Auto-Resume On Limit
 
-When an agent pauses on a provider limit (a rate / token / credit limit - `isLimitError(err)` in `src/shared/types.ts`, true for `rate_limited` and `token_exhaustion`), Maestro can auto-resume it once the window reopens. The coordinator is a renderer singleton, `useAutoResumeCoordinator` (`src/renderer/hooks/agent/useAutoResumeCoordinator.ts`), mounted once in `App.tsx` beside the other agent listeners.
+When an agent pauses on a provider limit (a rate / token / credit limit - `isLimitError(err)` in `src/shared/types.ts`, true for `rate_limited` and `token_exhaustion`), Cldex can auto-resume it once the window reopens. The coordinator is a renderer singleton, `useAutoResumeCoordinator` (`src/renderer/hooks/agent/useAutoResumeCoordinator.ts`), mounted once in `App.tsx` beside the other agent listeners.
 
 **Settings** (General tab → "Auto-Resume on Limit"; metadata in `settingsMetadata.ts`, defaults in `main/stores/defaults.ts`):
 
@@ -690,7 +690,7 @@ When an agent pauses on a provider limit (a rate / token / credit limit - `isLim
 1. **Pause** (Phase 2): `useAgentErrorListener` sets `agentError` + `agentErrorPaused: true` + `state: 'error'`, seeds `resumeAttemptCount`, and best-effort stamps `limitResetAt` (when the provider window reopens, via `agents:getLimitResetAt`).
 2. **Probe** (on the interval; a kickoff tick fires ~10s after mount so a restart probes fast). The coordinator selects sessions matching `isLimitPausedSession` and past their `limitResetAt`, then calls `probeAvailability`:
    - **Claude** (local): reads a freshly re-sampled usage snapshot and returns available only when both the session and weekly windows are below `LIMIT_THRESHOLD`. Missing/unauthenticated snapshot → stay paused.
-   - **All other providers** (and **SSH-backed Claude**): no trustworthy usage signal, so availability is **unknown** and the coordinator falls back to **resume-as-probe** - the resume attempt itself is the probe; if it re-hits the limit, Phase 2 re-pauses it and the next interval retries. (The usage sampler `maestro-p --status` runs locally only and does not honor `sessionSshRemoteConfig`, so it can't describe a remote account - see `claude-usage-sampler.ts`.)
+   - **All other providers** (and **SSH-backed Claude**): no trustworthy usage signal, so availability is **unknown** and the coordinator falls back to **resume-as-probe** - the resume attempt itself is the probe; if it re-hits the limit, Phase 2 re-pauses it and the next interval retries. (The usage sampler `cldex-p --status` runs locally only and does not honor `sessionSshRemoteConfig`, so it can't describe a remote account - see `claude-usage-sampler.ts`.)
 3. **Resume**: dispatched by run kind. Spec-/goal-driven Auto Runs resolve the shared `errorResolution` promise both runners await (`resumeAfterError`); a standard query clears the error so the persisted `executionQueue` drains (re-firing any captured in-flight direct send). A green "Resumed" toast fires.
 
 **Restart behavior**: a limit pause is the ONE error state that survives an app restart. `prepareSessionForPersistence` (`useDebouncedPersistence.ts`) and `restoreSession` (`useSessionRestoration.ts`) preserve `agentError`/`agentErrorPaused`/`agentErrorTabId`/`state: 'error'` only for limit pauses (every other error stays stripped). On a cold start the coordinator re-finds the session with no extra wiring and resumes the **agent conversation** (the agent re-spawns with its native `--resume <agentSessionId>` and the persisted queue drains). The in-memory **Auto Run / goal-run orchestration loop is NOT reconstructed** (`batchStore` is in-memory by design), so even a formerly Auto-Run session resumes via the standard queue-drain path - the agent continues from its own transcript, the loop controller does not resume.

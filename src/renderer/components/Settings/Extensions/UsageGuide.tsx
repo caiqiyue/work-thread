@@ -24,7 +24,7 @@ import type { Theme } from '../../../types';
 import type { FirstPartyUsageGuide } from '../../../../shared/plugins/first-party';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { DEFAULT_SHORTCUTS } from '../../../constants/shortcuts';
-import { buildMaestroUrl } from '../../../utils/buildMaestroUrl';
+import { buildCldexUrl } from '../../../utils/buildCldexUrl';
 import { openUrl } from '../../../utils/openUrl';
 import { ShortcutKeys } from '../../ui/ShortcutKeys';
 
@@ -198,7 +198,13 @@ export function UsageGuide({ theme, usage }: UsageGuideProps) {
 			{usage.docsSlug && (
 				<button
 					type="button"
-					onClick={() => openUrl(buildMaestroUrl(`https://docs.runmaestro.ai/${usage.docsSlug}`))}
+					onClick={() =>
+						openUrl(
+							buildCldexUrl(
+								`https://github.com/caiqiyue/work-thread/blob/main/docs/${usage.docsSlug}`
+							)
+						)
+					}
 					className="mt-3 text-xs underline underline-offset-2 hover:opacity-80 transition-opacity"
 					style={{ color: theme.colors.accent }}
 					data-testid="extension-usage-docs"

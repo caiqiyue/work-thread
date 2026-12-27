@@ -1,7 +1,7 @@
 /**
  * Preload API for process management
  *
- * Provides the window.maestro.process namespace for:
+ * Provides the window.cldex.process namespace for:
  * - Spawning and managing agent/terminal processes
  * - Writing to processes
  * - Handling process events (data, exit, errors)

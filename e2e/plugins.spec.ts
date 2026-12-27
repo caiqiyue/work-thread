@@ -1,6 +1,6 @@
 /**
  * Plugin-system E2E - exercises the ENTIRE plugin interface end-to-end against
- * a real isolated Maestro (demo mode) with a seeded full-surface self-test
+ * a real isolated Cldex (demo mode) with a seeded full-surface self-test
  * plugin and its real utilityProcess sandbox, under the FC1..FC8 contracts:
  *
  *  - FC1 Option-B trust gate: only a TRUSTED (signed by a trusted key) plugin
@@ -79,7 +79,7 @@ test.describe('plugin system e2e', () => {
 		await expect
 			.poll(
 				async () => {
-					const snap = await launched.window.evaluate(() => window.maestro.plugins.list());
+					const snap = await launched.window.evaluate(() => window.cldex.plugins.list());
 					return (snap?.plugins ?? []).some((p) => p.id === PLUGIN_ID);
 				},
 				{ timeout: 30_000, message: 'seeded plugin never appeared in plugins.list()' }
@@ -100,7 +100,7 @@ test.describe('plugin system e2e', () => {
 			.poll(
 				async () => {
 					await launched.window.evaluate(
-						(id) => window.maestro.plugins.invokeCommand(`${id}/selftest`).catch(() => undefined),
+						(id) => window.cldex.plugins.invokeCommand(`${id}/selftest`).catch(() => undefined),
 						PLUGIN_ID
 					);
 					summary = parseSelfTestSummary(launched.output(), runId);
@@ -121,7 +121,7 @@ test.describe('plugin system e2e', () => {
 	 * assertions are made on captured output, not the RPC ack). */
 	async function invokePluginCommand(launched: LaunchedApp, local: string): Promise<void> {
 		await launched.window.evaluate(
-			({ id, cmd }) => window.maestro.plugins.invokeCommand(`${id}/${cmd}`).catch(() => undefined),
+			({ id, cmd }) => window.cldex.plugins.invokeCommand(`${id}/${cmd}`).catch(() => undefined),
 			{ id: PLUGIN_ID, cmd: local }
 		);
 	}
@@ -132,11 +132,11 @@ test.describe('plugin system e2e', () => {
 		// attach can never fire on the very failure it exists for. Write the
 		// captured main-process output to the test's output dir UNCONDITIONALLY -
 		// Playwright cleans outputDir per run, and a failure always carries the
-		// sandbox log at e2e-results/<test>/maestro-output.txt.
+		// sandbox log at e2e-results/<test>/cldex-output.txt.
 		const info = test.info();
-		const outPath = info.outputPath('maestro-output.txt');
+		const outPath = info.outputPath('cldex-output.txt');
 		fs.writeFileSync(outPath, launched.output(), 'utf8');
-		await info.attach('maestro-output', { path: outPath, contentType: 'text/plain' });
+		await info.attach('cldex-output', { path: outPath, contentType: 'text/plain' });
 		await launched.app.close();
 		cleanup(seeded);
 	}
@@ -151,7 +151,7 @@ test.describe('plugin system e2e', () => {
 			// Boot invariant: the seeded enabled:true did NOT survive the refresh -
 			// verifyRecord force-disables an enabled code plugin without a ledger
 			// mint, however the on-disk enable-state was produced.
-			const before = await launched.window.evaluate(() => window.maestro.plugins.list());
+			const before = await launched.window.evaluate(() => window.cldex.plugins.list());
 			expect(
 				(before?.plugins ?? []).find((p) => p.id === PLUGIN_ID)?.enabled,
 				'un-minted enabled state is force-disabled at refresh'
@@ -164,7 +164,7 @@ test.describe('plugin system e2e', () => {
 			expect(launched.output()).toContain(`[Plugins] consent minted for "${PLUGIN_ID}": (none)`);
 			await expect
 				.poll(async () => {
-					const snap = await launched.window.evaluate(() => window.maestro.plugins.list());
+					const snap = await launched.window.evaluate(() => window.cldex.plugins.list());
 					return (snap?.plugins ?? []).find((p) => p.id === PLUGIN_ID)?.enabled;
 				})
 				.toBe(true);
@@ -332,7 +332,7 @@ test.describe('plugin system e2e', () => {
 			const secret = `SECRET-SUMMARY-${seeded.runId}`;
 			await launched.window.evaluate(
 				({ id, sessionId, scope, sum }) =>
-					window.maestro.history.add({
+					window.cldex.history.add({
 						id,
 						type: 'USER',
 						timestamp: Date.now(),
@@ -365,7 +365,7 @@ test.describe('plugin system e2e', () => {
 			const entryId2 = `e2e-hist2-${seeded.runId}`;
 			await launched.window.evaluate(
 				({ id, sessionId, scope }) =>
-					window.maestro.history.add({
+					window.cldex.history.add({
 						id,
 						type: 'USER',
 						timestamp: Date.now(),
@@ -424,7 +424,7 @@ test.describe('plugin system e2e', () => {
 			const doneSession = `e2e-agent-done-${seeded.runId}`;
 			await launched.window.evaluate(
 				({ sessionId, cwd, shell }) =>
-					window.maestro.process.spawnTerminalTab({ sessionId, cwd, shell }).catch(() => undefined),
+					window.cldex.process.spawnTerminalTab({ sessionId, cwd, shell }).catch(() => undefined),
 				{ sessionId: doneSession, cwd: seeded.scopeDir, shell: SPAWN_BINARY }
 			);
 
@@ -465,14 +465,14 @@ test.describe('plugin system e2e', () => {
 			await approveConsent(launched, { withhold: [...WITHHOLD_SAFE, 'transcripts:read'] });
 			await expect
 				.poll(async () => {
-					const snap = await launched.window.evaluate(() => window.maestro.plugins.list());
+					const snap = await launched.window.evaluate(() => window.cldex.plugins.list());
 					return (snap?.plugins ?? []).find((p) => p.id === PLUGIN_ID)?.enabled;
 				})
 				.toBe(true);
 
 			// Tier-0 (declarative) contributions aggregate for the enabled plugin...
 			const contrib = (await launched.window.evaluate(() =>
-				window.maestro.plugins.contributions()
+				window.cldex.plugins.contributions()
 			)) as unknown as Record<string, Array<{ pluginId?: string }>>;
 			for (const bucket of ['themes', 'prompts', 'settings', 'commands', 'keybindings']) {
 				expect(
@@ -484,7 +484,7 @@ test.describe('plugin system e2e', () => {
 			// ...but the sandbox NEVER starts: invokeCommand reports not-dispatched
 			// and no self-test SUMMARY for this run ever appears.
 			const res = await launched.window.evaluate(
-				(id) => window.maestro.plugins.invokeCommand(`${id}/selftest`),
+				(id) => window.cldex.plugins.invokeCommand(`${id}/selftest`),
 				PLUGIN_ID
 			);
 			expect(res.dispatched, 'untrusted plugin has no running sandbox').toBe(false);
@@ -529,11 +529,11 @@ test.describe('plugin system e2e', () => {
 			await selfTestUntil(launched, seeded.runId, (x) => x['fs:write'] === 'PASS');
 
 			// Revoke: drops the sealed grants (tombstone) AND disables the plugin.
-			await launched.window.evaluate((id) => window.maestro.plugins.revokeGrants(id), PLUGIN_ID);
+			await launched.window.evaluate((id) => window.cldex.plugins.revokeGrants(id), PLUGIN_ID);
 			await expect
 				.poll(async () => {
 					const g = await launched.window.evaluate(
-						(id) => window.maestro.plugins.getGrants(id),
+						(id) => window.cldex.plugins.getGrants(id),
 						PLUGIN_ID
 					);
 					return g.granted.length;
@@ -547,7 +547,7 @@ test.describe('plugin system e2e', () => {
 			launched = await launch(seeded.env);
 			await waitListed(launched);
 			expect(
-				(await launched.window.evaluate(() => window.maestro.plugins.list())).plugins.find(
+				(await launched.window.evaluate(() => window.cldex.plugins.list())).plugins.find(
 					(p) => p.id === PLUGIN_ID
 				)?.enabled,
 				'forged enable-state is force-disabled against the tombstoned ledger'
@@ -556,7 +556,7 @@ test.describe('plugin system e2e', () => {
 			// The renderer cannot flip it back on either: no ledger authorization.
 			const err = await launched.window.evaluate(
 				(id) =>
-					window.maestro.plugins
+					window.cldex.plugins
 						.setEnabled(id, true)
 						.then(() => null)
 						.catch((e: Error) => String(e)),
@@ -595,13 +595,13 @@ test.describe('plugin system e2e', () => {
 			// Unprovable ledger -> grants dropped -> force-disabled; the renderer
 			// cannot re-enable without a fresh mint.
 			expect(
-				(await launched.window.evaluate(() => window.maestro.plugins.list())).plugins.find(
+				(await launched.window.evaluate(() => window.cldex.plugins.list())).plugins.find(
 					(p) => p.id === PLUGIN_ID
 				)?.enabled,
 				'plugin is force-disabled when the ledger freshness anchor is gone'
 			).toBe(false);
 			const grants = await launched.window.evaluate(
-				(id) => window.maestro.plugins.getGrants(id),
+				(id) => window.cldex.plugins.getGrants(id),
 				PLUGIN_ID
 			);
 			expect(grants.granted, 'grants are dropped, not partially trusted').toEqual([]);
@@ -699,13 +699,10 @@ test.describe('plugin system e2e', () => {
 			// window comfortably past the 1s restart backoff.
 			const crashesBefore = countMarker(launched.output(), crashMarker);
 			const summariesBefore = countMarker(launched.output(), summaryMarker);
-			await launched.window.evaluate(
-				(id) => window.maestro.plugins.setEnabled(id, false),
-				PLUGIN_ID
-			);
+			await launched.window.evaluate((id) => window.cldex.plugins.setEnabled(id, false), PLUGIN_ID);
 			await expect
 				.poll(async () => {
-					const snap = await launched.window.evaluate(() => window.maestro.plugins.list());
+					const snap = await launched.window.evaluate(() => window.cldex.plugins.list());
 					return (snap?.plugins ?? []).find((p) => p.id === PLUGIN_ID)?.enabled;
 				})
 				.toBe(false);
@@ -732,7 +729,7 @@ test.describe('plugin system e2e', () => {
 
 			const readContrib = async (): Promise<Record<string, Array<{ pluginId?: string }>>> =>
 				(await launched.window.evaluate(() =>
-					window.maestro.plugins.contributions()
+					window.cldex.plugins.contributions()
 				)) as unknown as Record<string, Array<{ pluginId?: string }>>;
 			const hasOurs = (c: Record<string, Array<{ pluginId?: string }>>, bucket: string): boolean =>
 				(c[bucket] ?? []).some((i) => i.pluginId === PLUGIN_ID);
@@ -819,7 +816,7 @@ test.describe('plugin system e2e', () => {
 	test('ui:command invokes a real palette command', async () => {
 		// The renderer command registry is the SINGLE source for both the command
 		// palette and the `ui:command` host verb: invoking
-		// `maestro.commandPalette.open` reaches the exact entry the palette lists.
+		// `cldex.commandPalette.open` reaches the exact entry the palette lists.
 		const seeded = createSeededEnv();
 		await seedAll(seeded, { enabled: true, trusted: true });
 		const launched = await launch(seeded.env);
@@ -912,7 +909,7 @@ test.describe('plugin system e2e', () => {
 			// mint enables it, which is the state the management assertions expect.
 			await approveConsent(launched, { withhold: WITHHOLD_SAFE });
 			const isEnabled = async (): Promise<boolean | undefined> => {
-				const snap = await page.evaluate(() => window.maestro.plugins.list());
+				const snap = await page.evaluate(() => window.cldex.plugins.list());
 				return (snap?.plugins ?? []).find((p) => p.id === PLUGIN_ID)?.enabled;
 			};
 			await expect.poll(isEnabled, { timeout: 30_000 }).toBe(true);
@@ -977,7 +974,7 @@ test.describe('plugin system e2e', () => {
 			}> = [
 				{ flag: 'usageStats', category: 'Insights', state: 'Enabled' },
 				{ flag: 'symphony', category: 'Agents', state: 'Enabled' },
-				{ flag: 'maestroCue', category: 'Automation', state: 'Not installed' },
+				{ flag: 'cldexCue', category: 'Automation', state: 'Not installed' },
 				{ flag: 'directorNotes', category: 'Insights', state: 'Not installed' },
 				{ flag: 'pianola', category: 'Agents', state: 'Not installed' },
 			];
@@ -993,9 +990,7 @@ test.describe('plugin system e2e', () => {
 			// capabilities, "Granted on enable") + the supervised background
 			// service row for a feature that has one (cue.engine), Stopped while
 			// the feature is off.
-			const cueCard = view.locator(
-				'[data-testid="extension-card"][data-extension-id="maestroCue"]'
-			);
+			const cueCard = view.locator('[data-testid="extension-card"][data-extension-id="cldexCue"]');
 			await cueCard.click();
 			const fpDetails = view.locator('[data-testid="extension-details"]');
 			await expect(fpDetails).toBeVisible();
@@ -1022,12 +1017,12 @@ test.describe('plugin system e2e', () => {
 			// could flip the flag but never mint).
 			const readCueState = async (): Promise<{ flag: unknown; grants: number }> =>
 				page.evaluate(async () => {
-					const encore = (await window.maestro.settings.get('encoreFeatures')) as Record<
+					const encore = (await window.cldex.settings.get('encoreFeatures')) as Record<
 						string,
 						unknown
 					> | null;
-					const grants = await window.maestro.plugins.getGrants('com.maestro.cue');
-					return { flag: encore?.maestroCue, grants: grants.granted.length };
+					const grants = await window.cldex.plugins.getGrants('com.cldex.cue');
+					return { flag: encore?.cldexCue, grants: grants.granted.length };
 				});
 			const before = await readCueState();
 			expect(before.flag === false || before.flag === undefined).toBe(true);
@@ -1036,7 +1031,7 @@ test.describe('plugin system e2e', () => {
 			await expect
 				.poll(async () => (await readCueState()).flag, {
 					timeout: 15_000,
-					message: 'maestroCue flag never flipped on through the bridge',
+					message: 'cldexCue flag never flipped on through the bridge',
 				})
 				.toBe(true);
 			expect((await readCueState()).grants).toBeGreaterThan(0);
@@ -1051,7 +1046,7 @@ test.describe('plugin system e2e', () => {
 			await expect
 				.poll(async () => (await readCueState()).flag, {
 					timeout: 15_000,
-					message: 'maestroCue flag never flipped back off',
+					message: 'cldexCue flag never flipped back off',
 				})
 				.toBe(false);
 			await expect(
@@ -1074,7 +1069,7 @@ test.describe('plugin system e2e', () => {
 			// the plugin-owned settings namespace. Re-opening the details editor reads
 			// the persisted value back instead of the manifest default.
 			const readDemoSetting = async (): Promise<unknown> =>
-				page.evaluate((id) => window.maestro.settings.get(`plugins.${id}.demoFlag`), PLUGIN_ID);
+				page.evaluate((id) => window.cldex.settings.get(`plugins.${id}.demoFlag`), PLUGIN_ID);
 			await details.locator('[data-testid="extension-configure"]').click();
 			const settingInput = details.locator(
 				'[data-testid="extension-setting-input"][data-key="demoFlag"]'

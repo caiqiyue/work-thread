@@ -82,7 +82,7 @@ describe('FeedbackChatView', () => {
 	});
 
 	it('shows GH CLI error when gh is not available', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({
 			authenticated: false,
 			message: 'GitHub CLI (gh) is not installed.',
 		});
@@ -102,14 +102,14 @@ describe('FeedbackChatView', () => {
 	});
 
 	it('auto-starts chat as the first usable account when gh is authenticated', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK, DEFAULT],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.getConversationPrompt.mockResolvedValue({
+		window.cldex.feedback.getConversationPrompt.mockResolvedValue({
 			prompt: 'system prompt',
-			environment: '- Maestro version: 1.0.0',
+			environment: '- Cldex version: 1.0.0',
 		});
 
 		render(
@@ -131,7 +131,7 @@ describe('FeedbackChatView', () => {
 		expect(screen.queryByText('AI Provider')).toBeNull();
 
 		// The conversation prompt was fetched (chat actually started).
-		expect(window.maestro.feedback.getConversationPrompt).toHaveBeenCalled();
+		expect(window.cldex.feedback.getConversationPrompt).toHaveBeenCalled();
 
 		// The picker names the account it chose, so the user can override it.
 		const picker = screen.getByTestId('feedback-account-picker') as HTMLSelectElement;
@@ -139,14 +139,14 @@ describe('FeedbackChatView', () => {
 	});
 
 	it('attaches a pasted clipboard image as a screenshot, and leaves text pastes alone', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.getConversationPrompt.mockResolvedValue({
+		window.cldex.feedback.getConversationPrompt.mockResolvedValue({
 			prompt: 'system prompt',
-			environment: '- Maestro version: 1.0.0',
+			environment: '- Cldex version: 1.0.0',
 		});
 
 		render(
@@ -192,12 +192,12 @@ describe('FeedbackChatView', () => {
 			label: 'Claude Code - home',
 			env: { CLAUDE_CONFIG_DIR: '/home/me/.claude-home' },
 		});
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK, OTHER],
 			lastWorkingKey: null,
 		});
-		window.maestro.agents.get.mockResolvedValue({
+		window.cldex.agents.get.mockResolvedValue({
 			id: 'claude-code',
 			available: true,
 			command: 'claude',
@@ -206,19 +206,17 @@ describe('FeedbackChatView', () => {
 
 		let onExit: ((sid: string, code: number) => void) | undefined;
 		let onData: ((sid: string, data: string) => void) | undefined;
-		window.maestro.process.onExit.mockImplementation((cb: typeof onExit) => {
+		window.cldex.process.onExit.mockImplementation((cb: typeof onExit) => {
 			onExit = cb;
 			return () => {};
 		});
 		// The shared setup mock has no onData; give this test its own.
-		(window.maestro.process as unknown as { onData: unknown }).onData = vi.fn(
-			(cb: typeof onData) => {
-				onData = cb;
-				return () => {};
-			}
-		);
+		(window.cldex.process as unknown as { onData: unknown }).onData = vi.fn((cb: typeof onData) => {
+			onData = cb;
+			return () => {};
+		});
 		const spawned: Array<{ sessionId: string; sessionCustomEnvVars?: Record<string, string> }> = [];
-		window.maestro.process.spawn.mockImplementation(
+		window.cldex.process.spawn.mockImplementation(
 			(config: { sessionId: string; sessionCustomEnvVars?: Record<string, string> }) => {
 				spawned.push(config);
 				const attempt = spawned.length;
@@ -251,7 +249,7 @@ describe('FeedbackChatView', () => {
 
 		await screen.findByText('Tell me more');
 		expect(spawned.map((c) => c.sessionCustomEnvVars)).toEqual([WORK.env, OTHER.env]);
-		expect(window.maestro.feedback.rememberAccount).toHaveBeenCalledWith(OTHER.key);
+		expect(window.cldex.feedback.rememberAccount).toHaveBeenCalledWith(OTHER.key);
 		expect((screen.getByTestId('feedback-account-picker') as HTMLSelectElement).value).toBe(
 			OTHER.key
 		);
@@ -263,19 +261,19 @@ describe('FeedbackChatView', () => {
 			label: 'Claude Code - home',
 			env: { CLAUDE_CONFIG_DIR: '/home/me/.claude-home' },
 		});
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK, OTHER],
 			lastWorkingKey: null,
 		});
-		window.maestro.agents.get.mockResolvedValue({
+		window.cldex.agents.get.mockResolvedValue({
 			id: 'claude-code',
 			available: true,
 			command: 'claude',
 			args: [],
 		});
 		// The turn never exits, so the chat stays mid-turn for the whole test.
-		window.maestro.process.spawn.mockResolvedValue({ pid: 1, success: true });
+		window.cldex.process.spawn.mockResolvedValue({ pid: 1, success: true });
 
 		render(
 			<FeedbackChatView
@@ -291,7 +289,7 @@ describe('FeedbackChatView', () => {
 		await act(async () => {
 			fireEvent.keyDown(input, { key: 'Enter' });
 		});
-		await waitFor(() => expect(window.maestro.process.spawn).toHaveBeenCalled());
+		await waitFor(() => expect(window.cldex.process.spawn).toHaveBeenCalled());
 
 		const picker = screen.getByTestId('feedback-account-picker') as HTMLSelectElement;
 		expect(picker.disabled).toBe(false);
@@ -300,7 +298,7 @@ describe('FeedbackChatView', () => {
 	});
 
 	it('shows loading spinner during GH auth check', () => {
-		window.maestro.feedback.checkGhAuth.mockReturnValue(new Promise(() => {})); // Never resolves
+		window.cldex.feedback.checkGhAuth.mockReturnValue(new Promise(() => {})); // Never resolves
 
 		render(
 			<FeedbackChatView
@@ -315,8 +313,8 @@ describe('FeedbackChatView', () => {
 	});
 
 	it('shows the no-providers screen when gh is authenticated but no supported agents are detected', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [account({ key: 'codex::/home/me/.codex', status: 'not-installed' })],
 			lastWorkingKey: null,
 		});
@@ -335,16 +333,16 @@ describe('FeedbackChatView', () => {
 		});
 
 		// The chat should not have been started.
-		expect(window.maestro.feedback.getConversationPrompt).not.toHaveBeenCalled();
+		expect(window.cldex.feedback.getConversationPrompt).not.toHaveBeenCalled();
 	});
 
 	it('offers an embedded GitHub login when gh is not signed in, then continues into the chat', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({
 			authenticated: false,
 			reason: 'not-authenticated',
 			message: 'GitHub CLI (gh) is not signed in to GitHub, so feedback cannot be filed.',
 		});
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK],
 			lastWorkingKey: null,
 		});
@@ -366,7 +364,7 @@ describe('FeedbackChatView', () => {
 	});
 
 	it('links to the install page instead of a login when gh is not installed', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({
 			authenticated: false,
 			reason: 'not-installed',
 			message: 'GitHub CLI (gh) is not installed.',
@@ -389,7 +387,7 @@ describe('FeedbackChatView', () => {
 	// screen says so up front and names the account, instead of letting the user
 	// write a report that fails at submit.
 	it('names a refused account and offers the login only when it can fix the refusal', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({
 			authenticated: false,
 			reason: 'no-repo-access',
 			needsGhLogin: true,
@@ -411,11 +409,11 @@ describe('FeedbackChatView', () => {
 		expect(screen.getByTestId('feedback-gh-login')).toBeTruthy();
 		unmount();
 
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({
 			authenticated: false,
 			reason: 'no-repo-access',
 			needsGhLogin: false,
-			message: 'GitHub refused this account an issue on RunMaestro/Maestro.',
+			message: 'GitHub refused this account an issue on caiqiyue/work-thread.',
 		});
 		render(
 			<FeedbackChatView
@@ -432,10 +430,10 @@ describe('FeedbackChatView', () => {
 	});
 
 	it('Check Again re-asks gh past the cache', async () => {
-		window.maestro.feedback.checkGhAuth
+		window.cldex.feedback.checkGhAuth
 			.mockResolvedValueOnce({ authenticated: false, reason: 'not-authenticated' })
 			.mockResolvedValueOnce({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK],
 			lastWorkingKey: null,
 		});
@@ -451,24 +449,24 @@ describe('FeedbackChatView', () => {
 
 		fireEvent.click(await screen.findByTestId('feedback-gh-recheck'));
 		expect(await screen.findByPlaceholderText('Describe your issue or idea...')).toBeTruthy();
-		expect(window.maestro.feedback.checkGhAuth).toHaveBeenLastCalledWith({ fresh: true });
+		expect(window.cldex.feedback.checkGhAuth).toHaveBeenLastCalledWith({ fresh: true });
 	});
 
 	it('offers the GitHub login when gh refuses the submit, then files again once signed in', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.searchIssues.mockResolvedValue({ issues: [] });
-		window.maestro.feedback.submitConversation
+		window.cldex.feedback.searchIssues.mockResolvedValue({ issues: [] });
+		window.cldex.feedback.submitConversation
 			.mockResolvedValueOnce({
 				success: false,
 				error: 'Your GitHub CLI login has expired or was revoked.',
 				needsGhLogin: true,
 			})
 			.mockResolvedValueOnce({ success: true, issueUrl: 'https://github.com/x/y/issues/7' });
-		window.maestro.agents.get.mockResolvedValue({
+		window.cldex.agents.get.mockResolvedValue({
 			id: 'claude-code',
 			available: true,
 			command: 'claude',
@@ -476,17 +474,15 @@ describe('FeedbackChatView', () => {
 		});
 		let onExit: ((sid: string, code: number) => void) | undefined;
 		let onData: ((sid: string, data: string) => void) | undefined;
-		window.maestro.process.onExit.mockImplementation((cb: typeof onExit) => {
+		window.cldex.process.onExit.mockImplementation((cb: typeof onExit) => {
 			onExit = cb;
 			return () => {};
 		});
-		(window.maestro.process as unknown as { onData: unknown }).onData = vi.fn(
-			(cb: typeof onData) => {
-				onData = cb;
-				return () => {};
-			}
-		);
-		window.maestro.process.spawn.mockImplementation((config: { sessionId: string }) => {
+		(window.cldex.process as unknown as { onData: unknown }).onData = vi.fn((cb: typeof onData) => {
+			onData = cb;
+			return () => {};
+		});
+		window.cldex.process.spawn.mockImplementation((config: { sessionId: string }) => {
 			queueMicrotask(() => {
 				onData?.(
 					config.sessionId,
@@ -526,21 +522,21 @@ describe('FeedbackChatView', () => {
 		fireEvent.click(screen.getByText('stub-signed-in'));
 
 		expect(await screen.findByText('Feedback Submitted')).toBeTruthy();
-		expect(window.maestro.feedback.submitConversation).toHaveBeenCalledTimes(2);
+		expect(window.cldex.feedback.submitConversation).toHaveBeenCalledTimes(2);
 	});
 
 	it('lets the user submit early with what has been gathered, and keeps the account row last', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.searchIssues.mockResolvedValue({ issues: [] });
-		window.maestro.feedback.submitConversation.mockResolvedValue({
+		window.cldex.feedback.searchIssues.mockResolvedValue({ issues: [] });
+		window.cldex.feedback.submitConversation.mockResolvedValue({
 			success: true,
 			issueUrl: 'https://github.com/x/y/issues/9',
 		});
-		window.maestro.agents.get.mockResolvedValue({
+		window.cldex.agents.get.mockResolvedValue({
 			id: 'claude-code',
 			available: true,
 			command: 'claude',
@@ -548,18 +544,16 @@ describe('FeedbackChatView', () => {
 		});
 		let onExit: ((sid: string, code: number) => void) | undefined;
 		let onData: ((sid: string, data: string) => void) | undefined;
-		window.maestro.process.onExit.mockImplementation((cb: typeof onExit) => {
+		window.cldex.process.onExit.mockImplementation((cb: typeof onExit) => {
 			onExit = cb;
 			return () => {};
 		});
-		(window.maestro.process as unknown as { onData: unknown }).onData = vi.fn(
-			(cb: typeof onData) => {
-				onData = cb;
-				return () => {};
-			}
-		);
+		(window.cldex.process as unknown as { onData: unknown }).onData = vi.fn((cb: typeof onData) => {
+			onData = cb;
+			return () => {};
+		});
 		// The agent is nowhere near ready and has filled nothing in.
-		window.maestro.process.spawn.mockImplementation((config: { sessionId: string }) => {
+		window.cldex.process.spawn.mockImplementation((config: { sessionId: string }) => {
 			queueMicrotask(() => {
 				onData?.(
 					config.sessionId,
@@ -606,7 +600,7 @@ describe('FeedbackChatView', () => {
 		fireEvent.click(submit);
 
 		expect(await screen.findByText('Feedback Submitted')).toBeTruthy();
-		const payload = window.maestro.feedback.submitConversation.mock.calls[0][0];
+		const payload = window.cldex.feedback.submitConversation.mock.calls[0][0];
 		expect(payload.category).toBe('bug_report');
 		expect(payload.summary).toBe('Auto Run did not resume after the limit reset');
 		expect(payload.actualBehavior).toBe('Auto Run did not resume after the limit reset');
@@ -615,18 +609,18 @@ describe('FeedbackChatView', () => {
 	});
 
 	it('shows what was left out of a filed issue, and sends the reviewed fingerprint', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.searchIssues.mockResolvedValue({ issues: [] });
-		window.maestro.feedback.submitConversation.mockResolvedValue({
+		window.cldex.feedback.searchIssues.mockResolvedValue({ issues: [] });
+		window.cldex.feedback.submitConversation.mockResolvedValue({
 			success: true,
 			issueUrl: 'https://github.com/x/y/issues/11',
 			warnings: ['Screenshot "shot.png" could not be uploaded, so the issue was filed without it.'],
 		});
-		window.maestro.agents.get.mockResolvedValue({
+		window.cldex.agents.get.mockResolvedValue({
 			id: 'claude-code',
 			available: true,
 			command: 'claude',
@@ -634,17 +628,15 @@ describe('FeedbackChatView', () => {
 		});
 		let onExit: ((sid: string, code: number) => void) | undefined;
 		let onData: ((sid: string, data: string) => void) | undefined;
-		window.maestro.process.onExit.mockImplementation((cb: typeof onExit) => {
+		window.cldex.process.onExit.mockImplementation((cb: typeof onExit) => {
 			onExit = cb;
 			return () => {};
 		});
-		(window.maestro.process as unknown as { onData: unknown }).onData = vi.fn(
-			(cb: typeof onData) => {
-				onData = cb;
-				return () => {};
-			}
-		);
-		window.maestro.process.spawn.mockImplementation((config: { sessionId: string }) => {
+		(window.cldex.process as unknown as { onData: unknown }).onData = vi.fn((cb: typeof onData) => {
+			onData = cb;
+			return () => {};
+		});
+		window.cldex.process.spawn.mockImplementation((config: { sessionId: string }) => {
 			queueMicrotask(() => {
 				onData?.(
 					config.sessionId,
@@ -680,14 +672,14 @@ describe('FeedbackChatView', () => {
 		expect(await screen.findByText('Feedback Submitted')).toBeTruthy();
 		expect(screen.getByTestId('feedback-submit-warnings').textContent).toContain('shot.png');
 
-		const payload = window.maestro.feedback.submitConversation.mock.calls[0][0];
+		const payload = window.cldex.feedback.submitConversation.mock.calls[0][0];
 		expect(typeof payload.reviewedFingerprint).toBe('string');
 		expect(payload.reviewedFingerprint).toBe(feedbackReportFingerprint(payload));
 	});
 
 	it('calls onCancel when Close button is clicked on GH error', async () => {
 		const onCancel = vi.fn();
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({
 			authenticated: false,
 			message: 'Not installed.',
 		});
@@ -709,8 +701,8 @@ describe('FeedbackChatView', () => {
 	});
 
 	it('shows a distinct error screen when account discovery itself throws', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockRejectedValue(new Error('IPC channel closed'));
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockRejectedValue(new Error('IPC channel closed'));
 
 		render(
 			<FeedbackChatView
@@ -731,19 +723,17 @@ describe('FeedbackChatView', () => {
 		expect(screen.getByText('IPC channel closed')).toBeTruthy();
 
 		// Chat must not have been started.
-		expect(window.maestro.feedback.getConversationPrompt).not.toHaveBeenCalled();
+		expect(window.cldex.feedback.getConversationPrompt).not.toHaveBeenCalled();
 	});
 
 	it('lets the user dismiss the boot screen if conversation start fails', async () => {
 		const onCancel = vi.fn();
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK, DEFAULT],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.getConversationPrompt.mockRejectedValue(
-			new Error('Prompt fetch failed')
-		);
+		window.cldex.feedback.getConversationPrompt.mockRejectedValue(new Error('Prompt fetch failed'));
 
 		render(
 			<FeedbackChatView
@@ -783,14 +773,14 @@ describe('FeedbackChatView', () => {
 		};
 		useFeedbackDraftStore.setState({ drafts: [draft], activeDraftId: null, resumeDraftId: null });
 
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK, DEFAULT],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.getConversationPrompt.mockResolvedValue({
+		window.cldex.feedback.getConversationPrompt.mockResolvedValue({
 			prompt: 'system prompt',
-			environment: '- Maestro version: 1.0.0',
+			environment: '- Cldex version: 1.0.0',
 		});
 
 		render(
@@ -810,19 +800,19 @@ describe('FeedbackChatView', () => {
 	});
 
 	it('shows why a performance trace was refused, and does not act as if it is recording', async () => {
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK, DEFAULT],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.getConversationPrompt.mockResolvedValue({
+		window.cldex.feedback.getConversationPrompt.mockResolvedValue({
 			prompt: 'system prompt',
-			environment: '- Maestro version: 1.0.0',
+			environment: '- Cldex version: 1.0.0',
 		});
-		vi.mocked(window.maestro.debug.startProfiling).mockResolvedValueOnce({
+		vi.mocked(window.cldex.debug.startProfiling).mockResolvedValueOnce({
 			success: false,
-			error: 'Performance capture is unavailable until Maestro restarts',
-		} as Awaited<ReturnType<typeof window.maestro.debug.startProfiling>>);
+			error: 'Performance capture is unavailable until Cldex restarts',
+		} as Awaited<ReturnType<typeof window.cldex.debug.startProfiling>>);
 		const onRequestMinimize = vi.fn();
 
 		render(
@@ -838,7 +828,7 @@ describe('FeedbackChatView', () => {
 		fireEvent.click(await screen.findByText('Record performance trace'));
 
 		expect(
-			await screen.findByText('Performance capture is unavailable until Maestro restarts')
+			await screen.findByText('Performance capture is unavailable until Cldex restarts')
 		).toBeTruthy();
 		expect(screen.queryByText('Stop recording')).toBeNull();
 		expect(onRequestMinimize).not.toHaveBeenCalled();
@@ -863,14 +853,14 @@ describe('FeedbackChatView', () => {
 		};
 		useFeedbackDraftStore.setState({ drafts: [draft], activeDraftId: null, resumeDraftId: null });
 
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK, DEFAULT],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.getConversationPrompt.mockResolvedValue({
+		window.cldex.feedback.getConversationPrompt.mockResolvedValue({
 			prompt: 'system prompt',
-			environment: '- Maestro version: 1.0.0',
+			environment: '- Cldex version: 1.0.0',
 		});
 
 		render(
@@ -887,9 +877,9 @@ describe('FeedbackChatView', () => {
 		saveButton.click();
 
 		await waitFor(() => {
-			expect(window.maestro.feedback.drafts.save).toHaveBeenCalled();
+			expect(window.cldex.feedback.drafts.save).toHaveBeenCalled();
 		});
-		const payload = window.maestro.feedback.drafts.save.mock.calls[0][0];
+		const payload = window.cldex.feedback.drafts.save.mock.calls[0][0];
 		expect(payload.messages[0].content).toBe('Steps to reproduce the crash');
 		expect(payload.attachments[0].name).toBe('crash.png');
 	});
@@ -911,18 +901,18 @@ describe('FeedbackChatView', () => {
 		};
 		useFeedbackDraftStore.setState({ drafts: [draft], activeDraftId: null, resumeDraftId: null });
 
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
 		// The only codex account cannot run, so the saved provider is gone.
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [
 				WORK,
 				account({ key: 'codex::/home/me/.codex', toolType: 'codex', status: 'not-installed' }),
 			],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.getConversationPrompt.mockResolvedValue({
+		window.cldex.feedback.getConversationPrompt.mockResolvedValue({
 			prompt: 'system prompt',
-			environment: '- Maestro version: 1.0.0',
+			environment: '- Cldex version: 1.0.0',
 		});
 
 		const startSpy = vi.spyOn(FeedbackConversationManager.prototype, 'start');
@@ -963,15 +953,15 @@ describe('FeedbackChatView', () => {
 		};
 		useFeedbackDraftStore.setState({ drafts: [draft], activeDraftId: null, resumeDraftId: null });
 
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
 		const codex = account({ key: 'codex::/home/me/.codex', toolType: 'codex' });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK, codex],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.getConversationPrompt.mockResolvedValue({
+		window.cldex.feedback.getConversationPrompt.mockResolvedValue({
 			prompt: 'system prompt',
-			environment: '- Maestro version: 1.0.0',
+			environment: '- Cldex version: 1.0.0',
 		});
 
 		const startSpy = vi.spyOn(FeedbackConversationManager.prototype, 'start');
@@ -1028,16 +1018,16 @@ describe('FeedbackChatView', () => {
 		};
 		useFeedbackDraftStore.setState({ drafts: [draft], activeDraftId: null, resumeDraftId: null });
 
-		window.maestro.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
-		window.maestro.feedback.listAccounts.mockResolvedValue({
+		window.cldex.feedback.checkGhAuth.mockResolvedValue({ authenticated: true });
+		window.cldex.feedback.listAccounts.mockResolvedValue({
 			accounts: [WORK, DEFAULT],
 			lastWorkingKey: null,
 		});
-		window.maestro.feedback.getConversationPrompt.mockResolvedValue({
+		window.cldex.feedback.getConversationPrompt.mockResolvedValue({
 			prompt: 'system prompt',
-			environment: '- Maestro version: 1.0.0',
+			environment: '- Cldex version: 1.0.0',
 		});
-		window.maestro.feedback.searchIssues.mockResolvedValue({ issues: [] });
+		window.cldex.feedback.searchIssues.mockResolvedValue({ issues: [] });
 
 		render(
 			<FeedbackChatView

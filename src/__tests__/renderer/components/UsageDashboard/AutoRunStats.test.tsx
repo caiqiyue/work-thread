@@ -54,7 +54,7 @@ const sessions: AutoRunSession[] = [
 	run({ id: 'open-1', duration: 0, tasksTotal: 10, tasksCompleted: undefined }),
 ];
 
-const stats = () => window.maestro.stats as unknown as Record<string, ReturnType<typeof vi.fn>>;
+const stats = () => window.cldex.stats as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 beforeEach(() => {
 	vi.clearAllMocks();

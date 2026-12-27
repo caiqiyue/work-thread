@@ -193,7 +193,7 @@ describe('buildWorktreeSession', () => {
 
 describe('recordWorktreeAgentsCreated', () => {
 	beforeEach(() => {
-		vi.mocked(window.maestro.stats.recordSessionCreated).mockClear();
+		vi.mocked(window.cldex.stats.recordSessionCreated).mockClear();
 	});
 
 	it('records one worktree lifecycle row per added agent', () => {
@@ -208,8 +208,8 @@ describe('recordWorktreeAgentsCreated', () => {
 			{ id: 'wt-2', toolType: 'claude-code', cwd: '/repo/wt-2', createdAt: 5678 } as Session,
 		]);
 
-		expect(window.maestro.stats.recordSessionCreated).toHaveBeenCalledTimes(2);
-		expect(window.maestro.stats.recordSessionCreated).toHaveBeenCalledWith({
+		expect(window.cldex.stats.recordSessionCreated).toHaveBeenCalledTimes(2);
+		expect(window.cldex.stats.recordSessionCreated).toHaveBeenCalledWith({
 			sessionId: 'wt-1',
 			agentType: 'codex',
 			projectPath: '/repo/wt-1',
@@ -217,13 +217,13 @@ describe('recordWorktreeAgentsCreated', () => {
 			isRemote: true,
 			isWorktree: true,
 		});
-		expect(window.maestro.stats.recordSessionCreated).toHaveBeenCalledWith(
+		expect(window.cldex.stats.recordSessionCreated).toHaveBeenCalledWith(
 			expect.objectContaining({ sessionId: 'wt-2', isRemote: false, isWorktree: true })
 		);
 	});
 
 	it('records nothing for an empty list', () => {
 		recordWorktreeAgentsCreated([]);
-		expect(window.maestro.stats.recordSessionCreated).not.toHaveBeenCalled();
+		expect(window.cldex.stats.recordSessionCreated).not.toHaveBeenCalled();
 	});
 });

@@ -8,7 +8,7 @@
  * - Search sessions
  * - Get project and global stats
  * - Session timestamps for activity graphs
- * - Session origins tracking (Maestro vs CLI)
+ * - Session origins tracking (Cldex vs CLI)
  * - Get available slash commands
  *
  * Extracted from main/index.ts to improve code organization.
@@ -312,7 +312,7 @@ export function registerClaudeHandlers(deps: ClaudeHandlerDependencies): void {
 				.filter((s) => s.sizeBytes > 0)
 				.sort((a, b) => new Date(b.modifiedAt).getTime() - new Date(a.modifiedAt).getTime());
 
-			// Get Maestro session origins
+			// Get Cldex session origins
 			const origins = claudeSessionOriginsStore.get('origins', {});
 			const projectOrigins = origins[projectPath] || {};
 
@@ -398,7 +398,7 @@ export function registerClaudeHandlers(deps: ClaudeHandlerDependencies): void {
 				const hasMore = startIndex + limit < totalCount;
 				const nextCursor = hasMore ? pageFiles[pageFiles.length - 1]?.sessionId : null;
 
-				// Get Maestro session origins
+				// Get Cldex session origins
 				const origins = claudeSessionOriginsStore.get('origins', {});
 				const projectOrigins = origins[projectPath] || {};
 
@@ -757,8 +757,8 @@ export function registerClaudeHandlers(deps: ClaudeHandlerDependencies): void {
 									} catch (error) {
 										// A transcript we merely discovered under `~/.claude/projects` can be
 										// unreadable or gone by the time we read it - environmental, not a
-										// Maestro fault, so warn locally and keep it out of Sentry
-										// (MAESTRO-YJ). Everything else still reports.
+										// Cldex fault, so warn locally and keep it out of Sentry
+										// (CLDEX-YJ). Everything else still reports.
 										if (isExpectedSessionReadError(error)) {
 											logger.warn(`Session file not readable: ${filename}`, LOG_CONTEXT, { error });
 										} else {
@@ -1064,7 +1064,7 @@ export function registerClaudeHandlers(deps: ClaudeHandlerDependencies): void {
 					const currentTotals = calculateGlobalTotals(newCache);
 					sendUpdate({ ...currentTotals, isComplete: processedCount >= sessionsToProcess.length });
 				} catch (error) {
-					// See the per-project loop above (MAESTRO-YJ).
+					// See the per-project loop above (CLDEX-YJ).
 					if (isExpectedSessionReadError(error)) {
 						logger.warn(`Global session file not readable: ${sessionKey}`, LOG_CONTEXT, { error });
 					} else {

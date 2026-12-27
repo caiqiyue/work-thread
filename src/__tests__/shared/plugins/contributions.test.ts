@@ -23,7 +23,7 @@ function manifest(
 		name: id,
 		version: '1.0.0',
 		tier,
-		maestro: { minHostApi: '1.0.0' },
+		cldex: { minHostApi: '1.0.0' },
 		...(contributes ? { contributes } : {}),
 	};
 }

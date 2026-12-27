@@ -89,7 +89,7 @@ beforeEach(() => {
 	clearCachedResources();
 	jumpToAgent.mockReturnValue(true);
 	useSettingsStore.setState({ modalSizes: {} });
-	(window as unknown as Record<string, unknown>).maestro = {
+	(window as unknown as Record<string, unknown>).cldex = {
 		stats: {
 			getStats: vi.fn().mockResolvedValue([]),
 			getAutoRunSessions: vi.fn().mockResolvedValue([]),
@@ -266,7 +266,7 @@ describe('AgentDetailModal tokens and cost', () => {
 	it("fetches the query events for the dashboard's range, not all time", async () => {
 		renderModal();
 		await waitFor(() =>
-			expect(window.maestro.stats.getStats).toHaveBeenCalledWith('month', {
+			expect(window.cldex.stats.getStats).toHaveBeenCalledWith('month', {
 				sessionId: 'session-1',
 			})
 		);
@@ -325,7 +325,7 @@ describe('AgentDetailModal tokens and cost', () => {
 
 describe('AgentDetailModal range scoping', () => {
 	it('fetches Auto Runs for the selected range and counts only this agent', async () => {
-		(window.maestro.stats.getAutoRunSessions as ReturnType<typeof vi.fn>).mockResolvedValue([
+		(window.cldex.stats.getAutoRunSessions as ReturnType<typeof vi.fn>).mockResolvedValue([
 			{ id: 'r1', sessionId: 'session-1', startTime: 1, duration: 60_000, tasksCompleted: 2 },
 			{ id: 'r2', sessionId: 'session-1', startTime: 2, duration: 30_000, tasksCompleted: 1 },
 			{ id: 'r3', sessionId: 'someone-else', startTime: 3, duration: 10_000 },
@@ -335,7 +335,7 @@ describe('AgentDetailModal range scoping', () => {
 		await waitFor(() =>
 			expect(screen.getByTestId('agent-detail-autorun-runs')).toHaveTextContent('2')
 		);
-		expect(window.maestro.stats.getAutoRunSessions).toHaveBeenCalledWith('month');
+		expect(window.cldex.stats.getAutoRunSessions).toHaveBeenCalledWith('month');
 		expect(screen.getByText('Runs')).toBeInTheDocument();
 		expect(screen.queryByText('Sessions')).not.toBeInTheDocument();
 	});
@@ -367,7 +367,7 @@ describe('AgentDetailModal range scoping', () => {
 	});
 
 	it('shows a failed events fetch as an error, not as no data', async () => {
-		(window.maestro.stats.getStats as ReturnType<typeof vi.fn>).mockRejectedValue(
+		(window.cldex.stats.getStats as ReturnType<typeof vi.fn>).mockRejectedValue(
 			new Error('db locked')
 		);
 		renderModal();

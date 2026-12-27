@@ -3,7 +3,7 @@ import type { Theme } from '../types';
 import { openUrl } from './openUrl';
 import { URL_ROUTING_HINT_PREFIX_SOURCE } from '../../shared/urlRoutingHint';
 
-// Matches http(s) URLs, with an optional routing hint (`maestro+https://`).
+// Matches http(s) URLs, with an optional routing hint (`cldex+https://`).
 // Excludes whitespace and a few characters that almost never belong inside a
 // URL but commonly bracket one in prose.
 const URL_REGEX = new RegExp(

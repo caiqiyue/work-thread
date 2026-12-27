@@ -26,16 +26,12 @@ vi.mock('../../../renderer/utils/unifiedTabOrderUtils', () => ({
 	insertAfterActiveInUnifiedTabOrder: () => [],
 }));
 
-import {
-	openUrl,
-	openInMaestroBrowser,
-	openInSystemBrowser,
-} from '../../../renderer/utils/openUrl';
+import { openUrl, openInCldexBrowser, openInSystemBrowser } from '../../../renderer/utils/openUrl';
 
 let openExternal: ReturnType<typeof vi.fn>;
 
 /** URL of the browser tab the last setSessions call added, if any. */
-function openedMaestroUrl(): string | undefined {
+function openedCldexUrl(): string | undefined {
 	const calls = setSessions.mock.calls;
 	const updater = calls[calls.length - 1]?.[0];
 	if (!updater) return undefined;
@@ -48,13 +44,13 @@ beforeEach(() => {
 	settingsState.useSystemBrowser = false;
 	sessionState.activeSession = { id: 'agent-1' };
 	openExternal = vi.fn();
-	(window as any).maestro = { ...(window as any).maestro, shell: { openExternal } };
+	(window as any).cldex = { ...(window as any).cldex, shell: { openExternal } };
 });
 
 describe('openUrl - default routing', () => {
-	it('opens http(s) in a Maestro tab when the setting says Maestro', () => {
+	it('opens http(s) in a Cldex tab when the setting says Cldex', () => {
 		openUrl('https://example.com');
-		expect(openedMaestroUrl()).toBe('https://example.com');
+		expect(openedCldexUrl()).toBe('https://example.com');
 		expect(openExternal).not.toHaveBeenCalled();
 	});
 
@@ -68,15 +64,15 @@ describe('openUrl - default routing', () => {
 	it('inverts the setting when the modifier is held', () => {
 		settingsState.useSystemBrowser = true;
 		openUrl('https://example.com', { ctrlKey: true });
-		expect(openedMaestroUrl()).toBe('https://example.com');
+		expect(openedCldexUrl()).toBe('https://example.com');
 	});
 });
 
 describe('openUrl - routing hints', () => {
-	it('maestro+ always opens a Maestro tab, stripped, whatever the setting or modifier', () => {
+	it('cldex+ always opens a Cldex tab, stripped, whatever the setting or modifier', () => {
 		settingsState.useSystemBrowser = true;
-		openUrl('maestro+http://localhost:8000/x', { ctrlKey: true });
-		expect(openedMaestroUrl()).toBe('http://localhost:8000/x');
+		openUrl('cldex+http://localhost:8000/x', { ctrlKey: true });
+		expect(openedCldexUrl()).toBe('http://localhost:8000/x');
 		expect(openExternal).not.toHaveBeenCalled();
 	});
 
@@ -87,7 +83,7 @@ describe('openUrl - routing hints', () => {
 		expect(setSessions).not.toHaveBeenCalled();
 	});
 
-	it.each(['maestro+file:///tmp/x', 'maestro+javascript:void(0)', 'system+ssh://host'])(
+	it.each(['cldex+file:///tmp/x', 'cldex+javascript:void(0)', 'system+ssh://host'])(
 		'opens nothing for %s',
 		(url) => {
 			openUrl(url);
@@ -98,25 +94,25 @@ describe('openUrl - routing hints', () => {
 
 	it('falls back to the system browser, stripped, when there is no active agent', () => {
 		sessionState.activeSession = null;
-		openUrl('maestro+http://localhost:8000/x');
+		openUrl('cldex+http://localhost:8000/x');
 		expect(openExternal).toHaveBeenCalledWith('http://localhost:8000/x');
 	});
 });
 
 describe('explicit openers strip hints too', () => {
 	it('openInSystemBrowser strips a hint and refuses an invalid one', () => {
-		openInSystemBrowser('maestro+https://x.com');
+		openInSystemBrowser('cldex+https://x.com');
 		expect(openExternal).toHaveBeenCalledWith('https://x.com');
 		openExternal.mockClear();
 		openInSystemBrowser('system+ssh://host');
 		expect(openExternal).not.toHaveBeenCalled();
 	});
 
-	it('openInMaestroBrowser strips a hint and refuses an invalid one', () => {
-		openInMaestroBrowser('system+https://x.com');
-		expect(openedMaestroUrl()).toBe('https://x.com');
+	it('openInCldexBrowser strips a hint and refuses an invalid one', () => {
+		openInCldexBrowser('system+https://x.com');
+		expect(openedCldexUrl()).toBe('https://x.com');
 		setSessions.mockClear();
-		openInMaestroBrowser('maestro+file:///tmp/x');
+		openInCldexBrowser('cldex+file:///tmp/x');
 		expect(setSessions).not.toHaveBeenCalled();
 	});
 });

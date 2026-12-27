@@ -12,7 +12,7 @@ import * as path from 'path';
 // The accessor imports the cache, which imports electron.app at module load.
 vi.mock('electron', () => ({
 	app: {
-		getPath: vi.fn(() => path.join(os.tmpdir(), 'maestro-token-usage-accessor-test')),
+		getPath: vi.fn(() => path.join(os.tmpdir(), 'cldex-token-usage-accessor-test')),
 	},
 }));
 

@@ -272,7 +272,7 @@ describe('AgentSelectionScreen components', () => {
 		expect(input).toHaveClass('max-w-full');
 	});
 
-	it('flags a name another agent already has (MAESTRO-199)', () => {
+	it('flags a name another agent already has (CLDEX-199)', () => {
 		const props = {
 			theme: mockTheme,
 			agentName: 'Intranet',

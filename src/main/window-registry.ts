@@ -15,7 +15,7 @@ export type WindowKind = 'app' | 'cadenza-hud';
 
 /**
  * A single window tracked by the registry. `sessionIds` are agent IDs (what
- * Maestro surfaces to users as "sessions") owned by this window. Exactly one
+ * Cldex surfaces to users as "sessions") owned by this window. Exactly one
  * registered window is the primary one (`isMain`).
  *
  * `leftPanelCollapsed` / `rightPanelCollapsed` are the window's per-window UI

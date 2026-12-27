@@ -1,7 +1,7 @@
 /**
- * `maestro-cli cue schedule` - author, inspect, edit, and cancel Scheduled
+ * `cldex-cli cue schedule` - author, inspect, edit, and cancel Scheduled
  * Tasks: the clock-driven Cue subscriptions (`time.once`, `time.scheduled`,
- * `time.heartbeat`) in an agent's `.maestro/cue.yaml`.
+ * `time.heartbeat`) in an agent's `.cldex/cue.yaml`.
  *
  * This is the primary agent surface whenever a user asks for a delayed prompt,
  * a reminder, or a repeating job ("in 20 minutes do X", "remind me at 4pm to
@@ -75,7 +75,7 @@ export interface CueScheduleOptions {
 	effort?: string;
 	/** Deliver the prompt into this existing AI tab of `--agent`. */
 	tab?: string;
-	/** Deliver into the AI tab this command runs from (`MAESTRO_CALLER_TAB_ID`). */
+	/** Deliver into the AI tab this command runs from (`CLDEX_CALLER_TAB_ID`). */
 	here?: boolean;
 	json?: boolean;
 }
@@ -565,7 +565,7 @@ function resolveTargetTab(options: CueScheduleOptions): {
 		const caller = readCallerIdentity(process.env);
 		if (!caller?.tabId) {
 			errorOut(
-				'--here only works from inside a Maestro AI tab (no caller tab id in the environment); pass --tab <tab-id> instead',
+				'--here only works from inside a Cldex AI tab (no caller tab id in the environment); pass --tab <tab-id> instead',
 				options,
 				'NOT_IN_TAB'
 			);
@@ -615,7 +615,7 @@ async function runCreate(options: CueScheduleOptions): Promise<void> {
 		}
 		if (!resolvedTab) {
 			errorOut(
-				`agent ${agent.name || agent.id} has no AI tab "${tabId}" (list them with: maestro-cli session list)`,
+				`agent ${agent.name || agent.id} has no AI tab "${tabId}" (list them with: cldex-cli session list)`,
 				options,
 				'TAB_NOT_FOUND'
 			);

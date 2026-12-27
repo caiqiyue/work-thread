@@ -20,13 +20,13 @@ cldex spawns AI agents and terminal processes with the same privileges as the us
 
 ### Local Web Server
 
-cldex always runs a local web server so `maestro-cli` can control the app. Every route requires a random token in the URL, and that token grants full control, including terminals.
+cldex always runs a local web server so `cldex-cli` can control the app. Every route requires a random token in the URL, and that token grants full control, including terminals.
 
 - While Live Mode is off, the server listens on `127.0.0.1` only. The token is in `cli-server.json` in the app data directory, readable only by your user.
 - Turning Live Mode on restarts the server on every interface so a phone on your LAN can connect. The LAN URL is plain HTTP, so anyone who can watch your network traffic while Live Mode is on can read the token.
 - Browser requests from a page the server did not serve are refused, so a web page that learns the URL cannot use it.
 - The Cloudflare tunnel feature publishes the same server on a public HTTPS URL.
-- Web Login (an Encore Feature) adds a sign-in on top of the token. A signed-in account has the same full control, so give accounts only to people you would trust at your keyboard. Only the desktop app or `maestro-cli` can manage accounts or switch Web Login on or off.
+- Web Login (an Encore Feature) adds a sign-in on top of the token. A signed-in account has the same full control, so give accounts only to people you would trust at your keyboard. Only the desktop app or `cldex-cli` can manage accounts or switch Web Login on or off.
 
 Users should:
 

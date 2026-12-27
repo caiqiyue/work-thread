@@ -3,11 +3,11 @@
 /**
  * @file plugin-panel.test.ts
  * @description The broker-only panel guest preload forwards EXACTLY the
- * legacy postMessage bridge shape ({ type: 'maestro:invokeCommand',
+ * legacy postMessage bridge shape ({ type: 'cldex:invokeCommand',
  * commandId, args }) to the embedder via ipcRenderer.sendToHost, and ignores
  * everything else: wrong source (not the panel's own window), wrong type,
  * non-string commandId, and non-object data. It also relays EXACTLY the one
- * inbound channel (maestro:panelData) into the page as a window message.
+ * inbound channel (cldex:panelData) into the page as a window message.
  * Nothing is exposed on window.
  */
 
@@ -32,41 +32,41 @@ beforeEach(() => sendToHost.mockClear());
 
 describe('plugin-panel preload bridge', () => {
 	it('forwards the bridge shape from the panel document to the embedder', () => {
-		dispatchMessage({ type: 'maestro:invokeCommand', commandId: 'open', args: { n: 1 } });
+		dispatchMessage({ type: 'cldex:invokeCommand', commandId: 'open', args: { n: 1 } });
 		expect(sendToHost).toHaveBeenCalledTimes(1);
-		expect(sendToHost).toHaveBeenCalledWith('maestro:invokeCommand', {
+		expect(sendToHost).toHaveBeenCalledWith('cldex:invokeCommand', {
 			commandId: 'open',
 			args: { n: 1 },
 		});
 	});
 
 	it('forwards a commandId without args (args undefined)', () => {
-		dispatchMessage({ type: 'maestro:invokeCommand', commandId: 'ping' });
-		expect(sendToHost).toHaveBeenCalledWith('maestro:invokeCommand', {
+		dispatchMessage({ type: 'cldex:invokeCommand', commandId: 'ping' });
+		expect(sendToHost).toHaveBeenCalledWith('cldex:invokeCommand', {
 			commandId: 'ping',
 			args: undefined,
 		});
 	});
 
 	it('ignores messages whose source is not the panel window itself', () => {
-		dispatchMessage({ type: 'maestro:invokeCommand', commandId: 'open' }, null);
-		dispatchMessage({ type: 'maestro:invokeCommand', commandId: 'open' }, {});
+		dispatchMessage({ type: 'cldex:invokeCommand', commandId: 'open' }, null);
+		dispatchMessage({ type: 'cldex:invokeCommand', commandId: 'open' }, {});
 		expect(sendToHost).not.toHaveBeenCalled();
 	});
 
 	it('ignores wrong type, missing/non-string commandId, and non-object data', () => {
 		dispatchMessage({ type: 'other', commandId: 'open' });
-		dispatchMessage({ type: 'maestro:invokeCommand' });
-		dispatchMessage({ type: 'maestro:invokeCommand', commandId: 42 });
-		dispatchMessage('maestro:invokeCommand');
+		dispatchMessage({ type: 'cldex:invokeCommand' });
+		dispatchMessage({ type: 'cldex:invokeCommand', commandId: 42 });
+		dispatchMessage('cldex:invokeCommand');
 		dispatchMessage(null);
 		expect(sendToHost).not.toHaveBeenCalled();
 	});
 
-	it('relays only the maestro:panelData channel into the page as a window message', async () => {
+	it('relays only the cldex:panelData channel into the page as a window message', async () => {
 		// Importing the module registered exactly one inbound ipcRenderer.on for the
 		// panel-data channel; nothing else is relayed and no reply channel exists.
-		const dataCalls = ipcOn.mock.calls.filter((c) => c[0] === 'maestro:panelData');
+		const dataCalls = ipcOn.mock.calls.filter((c) => c[0] === 'cldex:panelData');
 		expect(dataCalls).toHaveLength(1);
 		const handler = dataCalls[0][1] as (event: unknown, data: unknown) => void;
 
@@ -81,7 +81,7 @@ describe('plugin-panel preload bridge', () => {
 			window.removeEventListener('message', onMessage);
 		}
 
-		expect(posted).toContainEqual({ type: 'maestro:panelData', data: { nodes: [1, 2, 3] } });
+		expect(posted).toContainEqual({ type: 'cldex:panelData', data: { nodes: [1, 2, 3] } });
 		// The inbound relay must never turn into an outbound call.
 		expect(sendToHost).not.toHaveBeenCalled();
 	});

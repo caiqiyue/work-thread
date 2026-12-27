@@ -1,4 +1,4 @@
-// Harness rules: whether this Maestro checks for new packs, and what it reports.
+// Harness rules: whether this Cldex checks for new packs, and what it reports.
 // Node-free, so the Settings panel and the CLI read the same rule the main
 // process applies. See docs/agent-guides/HARNESS-RULES.md.
 
@@ -15,7 +15,7 @@ export type HarnessRulesAgentFields = ClaudeTokenModeSource & {
 	sessionSshRemoteConfig?: { enabled?: boolean } | null;
 };
 
-/** Whether any Claude Code agent's turns can run through the claude TUI (maestro-p). */
+/** Whether any Claude Code agent's turns can run through the claude TUI (cldex-p). */
 export function anyClaudeAgentUsesTui(agents: readonly HarnessRulesAgentFields[]): boolean {
 	return agents.some(
 		(agent) =>
@@ -48,13 +48,13 @@ export function harnessRulesEffectiveState(
 export function harnessRulesInactiveText(reason: HarnessRulesInactiveReason): string {
 	return reason === 'disabled'
 		? 'Off: harness rule updates are turned off.'
-		: 'Off for now: no Claude Code agent runs in TUI (maestro-p) mode, so no dialog fix would be used. It turns on by itself when one does.';
+		: 'Off for now: no Claude Code agent runs in TUI (cldex-p) mode, so no dialog fix would be used. It turns on by itself when one does.';
 }
 
 /** How the last check for a pack went. */
 export interface HarnessRulesFetchResult {
 	at: number;
-	/** A forced check (a failed TUI turn, the canary, `maestro-cli harness-rules check`). */
+	/** A forced check (a failed TUI turn, the canary, `cldex-cli harness-rules check`). */
 	forced: boolean;
 	outcome: 'updated' | 'unchanged' | 'rejected' | 'error' | 'throttled';
 	/** The serial in force after the check. */
@@ -70,7 +70,7 @@ export interface HarnessRulesPackInfo {
 	keyId: string;
 }
 
-/** What `maestro-cli harness-rules status` and the Settings panel show. */
+/** What `cldex-cli harness-rules status` and the Settings panel show. */
 export interface HarnessRulesStatus {
 	setting: boolean;
 	effective: HarnessRulesEffectiveState;
@@ -96,7 +96,7 @@ export type HarnessRulesCheckOutcome =
 	| { ran: false; reason: string; effective: HarnessRulesEffectiveState };
 
 /**
- * maestro-p failure codes that a dialog rule can cause or cure: Claude never
+ * cldex-p failure codes that a dialog rule can cause or cure: Claude never
  * reached its input prompt (`ready_timeout`), quit under an unanswered dialog
  * (`tui_exited`), or held a blocking dialog no rule answered
  * (`startup_dialog_blocked`). A turn that ends on one of these forces a pack
@@ -108,7 +108,7 @@ export const HARNESS_RULES_RECOVERY_FAILURES: ReadonlySet<string> = new Set([
 	'startup_dialog_blocked',
 ]);
 
-/** A TUI failure a newer pack may cure, read off maestro-p's failed `result` envelope. */
+/** A TUI failure a newer pack may cure, read off cldex-p's failed `result` envelope. */
 export interface HarnessRulesFailure {
 	code: string;
 	/** The pack serial the failed turn ran with; null when it ran on built-ins only. */
@@ -117,7 +117,7 @@ export interface HarnessRulesFailure {
 
 /**
  * The harness-rules failure in an agent error's `parsedJson`, or null when the
- * error is anything else. maestro-p stamps `harness_rules_serial` on the
+ * error is anything else. cldex-p stamps `harness_rules_serial` on the
  * envelope when a downloaded pack was in use.
  */
 export function harnessRulesFailureOf(parsedJson: unknown): HarnessRulesFailure | null {

@@ -568,7 +568,7 @@ export function wakeSnoozedTab(
 
 /**
  * Drop a snooze without restoring its tab - the user no longer cares about it.
- * The conversation itself is untouched on disk; only Maestro's tab is discarded.
+ * The conversation itself is untouched on disk; only Cldex's tab is discarded.
  *
  * @param session - Session owning the snooze
  * @param snoozeId - Snooze entry to discard
@@ -745,7 +745,7 @@ export function getSnoozedTabLabel(entry: SnoozedTabEntry): string {
 
 /**
  * Flatten a snooze for anything outside the renderer - today, the
- * `snooze_command` wire and so `maestro-cli snooze list`.
+ * `snooze_command` wire and so `cldex-cli snooze list`.
  *
  * Flat by necessity: the stored entry carries the whole parked tab, transcript
  * included, so handing five of them to a socket would put megabytes on the wire
@@ -1041,7 +1041,7 @@ export function wakeSnoozedTabGroup(
 export async function isSnoozeRestorable(entry: SnoozedTabEntry): Promise<boolean> {
 	if (entry.type !== 'file') return true;
 	try {
-		const stat = await window.maestro.fs.stat(entry.tab.path, entry.tab.sshRemoteId);
+		const stat = await window.cldex.fs.stat(entry.tab.path, entry.tab.sshRemoteId);
 		return !!stat?.isFile;
 	} catch {
 		// A failed check is not proof the file is gone - the remote could be

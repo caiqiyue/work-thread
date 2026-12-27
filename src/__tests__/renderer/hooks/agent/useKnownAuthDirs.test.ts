@@ -5,7 +5,7 @@ import { useKnownAuthDirs } from '../../../../renderer/hooks/agent/useKnownAuthD
 
 describe('useKnownAuthDirs', () => {
 	beforeEach(() => {
-		vi.mocked(window.maestro.agents.getKnownAuthDirs).mockReset();
+		vi.mocked(window.cldex.agents.getKnownAuthDirs).mockReset();
 	});
 
 	it('clears local suggestions when disabled after loading them', async () => {
@@ -13,7 +13,7 @@ describe('useKnownAuthDirs', () => {
 			claudeConfigDirs: ['/Users/me/.claude'],
 			codexHomes: ['/Users/me/.codex'],
 		};
-		vi.mocked(window.maestro.agents.getKnownAuthDirs).mockResolvedValue(knownAuthDirs);
+		vi.mocked(window.cldex.agents.getKnownAuthDirs).mockResolvedValue(knownAuthDirs);
 
 		const { result, rerender } = renderHook((enabled: boolean) => useKnownAuthDirs(enabled), {
 			initialProps: true,
@@ -28,6 +28,6 @@ describe('useKnownAuthDirs', () => {
 		await waitFor(() => {
 			expect(result.current).toEqual(EMPTY_KNOWN_AUTH_DIRS);
 		});
-		expect(window.maestro.agents.getKnownAuthDirs).toHaveBeenCalledTimes(1);
+		expect(window.cldex.agents.getKnownAuthDirs).toHaveBeenCalledTimes(1);
 	});
 });

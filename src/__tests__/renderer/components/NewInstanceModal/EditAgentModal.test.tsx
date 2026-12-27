@@ -90,7 +90,7 @@ describe('EditAgentModal', () => {
 		mockUnregisterLayer.mockClear();
 		mockUpdateLayerHandler.mockClear();
 
-		vi.mocked(window.maestro.agents.detect).mockResolvedValue([
+		vi.mocked(window.cldex.agents.detect).mockResolvedValue([
 			{
 				id: 'claude-code',
 				name: 'Claude Code',
@@ -100,16 +100,16 @@ describe('EditAgentModal', () => {
 				hidden: false,
 			} as AgentConfig,
 		]);
-		vi.mocked(window.maestro.agents.getConfig).mockResolvedValue({
+		vi.mocked(window.cldex.agents.getConfig).mockResolvedValue({
 			model: 'claude-sonnet',
 			contextWindow: 200000,
 		});
-		vi.mocked(window.maestro.agents.getModels).mockResolvedValue(['claude-sonnet', 'claude-opus']);
-		vi.mocked(window.maestro.sshRemote.getConfigs).mockResolvedValue({
+		vi.mocked(window.cldex.agents.getModels).mockResolvedValue(['claude-sonnet', 'claude-opus']);
+		vi.mocked(window.cldex.sshRemote.getConfigs).mockResolvedValue({
 			success: true,
 			configs: [],
 		});
-		vi.mocked(window.maestro.fs.stat).mockResolvedValue({
+		vi.mocked(window.cldex.fs.stat).mockResolvedValue({
 			isDirectory: true,
 			isFile: false,
 			size: 0,
@@ -218,7 +218,7 @@ describe('EditAgentModal', () => {
 
 		// Save waits for the directory to be confirmed on disk.
 		await waitFor(() => {
-			expect(window.maestro.fs.stat).toHaveBeenCalledWith('/home/user/moved-project', undefined);
+			expect(window.cldex.fs.stat).toHaveBeenCalledWith('/home/user/moved-project', undefined);
 		});
 		await waitFor(() => {
 			expect(screen.getByText('Save Changes').closest('button')).not.toBeDisabled();
@@ -233,7 +233,7 @@ describe('EditAgentModal', () => {
 	});
 
 	it('should refuse a local working directory that does not exist', async () => {
-		vi.mocked(window.maestro.fs.stat).mockResolvedValue(null);
+		vi.mocked(window.cldex.fs.stat).mockResolvedValue(null);
 
 		render(
 			<EditAgentModal
@@ -256,7 +256,7 @@ describe('EditAgentModal', () => {
 
 	it('should fill the working directory from the folder picker', async () => {
 		const selectFolder = vi.fn().mockResolvedValue('/picked/folder');
-		(window.maestro as any).dialog = { ...(window.maestro as any).dialog, selectFolder };
+		(window.cldex as any).dialog = { ...(window.cldex as any).dialog, selectFolder };
 
 		render(
 			<EditAgentModal
@@ -320,7 +320,7 @@ describe('EditAgentModal', () => {
 	});
 
 	it('should refuse a new SSH working directory the remote reports is not a directory', async () => {
-		vi.mocked(window.maestro.sshRemote.getConfigs).mockResolvedValue({
+		vi.mocked(window.cldex.sshRemote.getConfigs).mockResolvedValue({
 			success: true,
 			configs: [
 				{
@@ -334,7 +334,7 @@ describe('EditAgentModal', () => {
 				},
 			],
 		});
-		vi.mocked(window.maestro.fs.stat).mockResolvedValue({
+		vi.mocked(window.cldex.fs.stat).mockResolvedValue({
 			isDirectory: false,
 			isFile: true,
 			size: 0,
@@ -474,14 +474,14 @@ describe('EditAgentModal', () => {
 		} as unknown as AgentConfig;
 
 		beforeEach(() => {
-			vi.mocked(window.maestro.agents.detect).mockResolvedValue([agentWithEffort]);
-			vi.mocked(window.maestro.agents.getConfig).mockResolvedValue({
+			vi.mocked(window.cldex.agents.detect).mockResolvedValue([agentWithEffort]);
+			vi.mocked(window.cldex.agents.getConfig).mockResolvedValue({
 				model: 'claude-sonnet',
 				contextWindow: 200000,
 				effort: 'high',
 				yoloMode: false,
 			});
-			vi.mocked(window.maestro.agents.setConfig).mockResolvedValue(true);
+			vi.mocked(window.cldex.agents.setConfig).mockResolvedValue(true);
 		});
 
 		it("shows the agent's own effort override, not the agent-level default", async () => {
@@ -548,7 +548,7 @@ describe('EditAgentModal', () => {
 			expect(onSave.mock.calls[0][9]).toBe('low');
 			// Effort belongs to the session; it must not be written into the
 			// agent-level config, which only seeds newly created agents.
-			expect(window.maestro.agents.setConfig).not.toHaveBeenCalled();
+			expect(window.cldex.agents.setConfig).not.toHaveBeenCalled();
 		});
 
 		it('preserves the agent-level model/effort defaults when an agent-level option is edited', async () => {
@@ -568,7 +568,7 @@ describe('EditAgentModal', () => {
 			const yolo = await screen.findByLabelText('Enabled');
 			fireEvent.click(yolo);
 
-			expect(window.maestro.agents.setConfig).toHaveBeenCalledWith('claude-code', {
+			expect(window.cldex.agents.setConfig).toHaveBeenCalledWith('claude-code', {
 				model: 'claude-sonnet', // agent-level default preserved, not the session's opus
 				contextWindow: 200000,
 				effort: 'high', // agent-level default preserved, not the session's max
@@ -615,9 +615,9 @@ describe('EditAgentModal', () => {
 			expect.anything(), // effort
 			expect.anything(), // contextWindow
 			expect.objectContaining({ enabled: false }), // SSH disabled
-			undefined, // enableMaestroP
-			undefined, // maestroPPath
-			undefined, // maestroPMode
+			undefined, // enableCldexP
+			undefined, // cldexPPath
+			undefined, // cldexPMode
 			true, // retryOnAvailabilityErrors
 			true, // retryOnTokenExhaustion
 			undefined, // additionalDirectories
@@ -838,7 +838,7 @@ describe('EditAgentModal', () => {
 			},
 		});
 
-		vi.mocked(window.maestro.sshRemote.getConfigs).mockResolvedValue({
+		vi.mocked(window.cldex.sshRemote.getConfigs).mockResolvedValue({
 			success: true,
 			configs: [
 				{
@@ -888,9 +888,9 @@ describe('EditAgentModal', () => {
 				remoteId: 'remote-1',
 				workingDirOverride: '/home/devuser/my-project',
 			}),
-			undefined, // enableMaestroP
-			undefined, // maestroPPath
-			undefined, // maestroPMode
+			undefined, // enableCldexP
+			undefined, // cldexPPath
+			undefined, // cldexPMode
 			true, // retryOnAvailabilityErrors
 			true, // retryOnTokenExhaustion
 			undefined, // additionalDirectories
@@ -916,7 +916,7 @@ describe('EditAgentModal', () => {
 			},
 		});
 
-		vi.mocked(window.maestro.sshRemote.getConfigs).mockResolvedValue({
+		vi.mocked(window.cldex.sshRemote.getConfigs).mockResolvedValue({
 			success: true,
 			configs: [
 				{
@@ -966,9 +966,9 @@ describe('EditAgentModal', () => {
 				remoteId: 'remote-1',
 				workingDirOverride: '/explicit/remote/path',
 			}),
-			undefined, // enableMaestroP
-			undefined, // maestroPPath
-			undefined, // maestroPMode
+			undefined, // enableCldexP
+			undefined, // cldexPPath
+			undefined, // cldexPMode
 			true, // retryOnAvailabilityErrors
 			true, // retryOnTokenExhaustion
 			undefined, // additionalDirectories
@@ -997,7 +997,7 @@ describe('EditAgentModal', () => {
 			},
 		});
 
-		vi.mocked(window.maestro.sshRemote.getConfigs).mockResolvedValue({
+		vi.mocked(window.cldex.sshRemote.getConfigs).mockResolvedValue({
 			success: true,
 			configs: [
 				{
@@ -1050,9 +1050,9 @@ describe('EditAgentModal', () => {
 				remoteId: null,
 				shareHistoryToProjectDir: true,
 			}),
-			undefined, // enableMaestroP
-			undefined, // maestroPPath
-			undefined, // maestroPMode
+			undefined, // enableCldexP
+			undefined, // cldexPPath
+			undefined, // cldexPMode
 			true, // retryOnAvailabilityErrors
 			true, // retryOnTokenExhaustion
 			undefined, // additionalDirectories
@@ -1066,7 +1066,7 @@ describe('EditAgentModal', () => {
 	});
 
 	it('should render SSH remote selector when remotes exist', async () => {
-		vi.mocked(window.maestro.sshRemote.getConfigs).mockResolvedValue({
+		vi.mocked(window.cldex.sshRemote.getConfigs).mockResolvedValue({
 			success: true,
 			configs: [
 				{
@@ -1120,8 +1120,8 @@ describe('EditAgentModal', () => {
 			// Seeded store entries must not leak between cases: the note reads the
 			// live store, so a leftover session would silently satisfy another test.
 			useSessionStore.setState({ sessions: [] } as never);
-			vi.mocked(window.maestro.agents.detect).mockResolvedValue([agentWithWindow]);
-			vi.mocked(window.maestro.agents.getConfig).mockResolvedValue({
+			vi.mocked(window.cldex.agents.detect).mockResolvedValue([agentWithWindow]);
+			vi.mocked(window.cldex.agents.getConfig).mockResolvedValue({
 				model: 'claude-sonnet',
 				contextWindow: 200000,
 			});
@@ -1278,7 +1278,7 @@ describe('EditAgentModal', () => {
 				// codex MUST be in the detect mock: without it `agent` resolves to null
 				// after the switch and the whole config panel unmounts, so the note
 				// would be absent for a reason that has nothing to do with the guard.
-				vi.mocked(window.maestro.agents.detect).mockResolvedValue([
+				vi.mocked(window.cldex.agents.detect).mockResolvedValue([
 					agentWithWindow,
 					{ ...agentWithWindow, id: 'codex', name: 'Codex' } as unknown as AgentConfig,
 				]);
@@ -1448,7 +1448,7 @@ describe('EditAgentModal', () => {
 			});
 
 		function renderCodex(session: Session) {
-			vi.mocked(window.maestro.agents.detect).mockResolvedValue([codexAgent]);
+			vi.mocked(window.cldex.agents.detect).mockResolvedValue([codexAgent]);
 			return render(
 				<EditAgentModal
 					isOpen={true}
@@ -1544,7 +1544,7 @@ describe('EditAgentModal', () => {
 			});
 
 			it('sets the form to Standard when the picked model has no Daybreak', async () => {
-				const agents = window.maestro.agents as unknown as Record<string, unknown>;
+				const agents = window.cldex.agents as unknown as Record<string, unknown>;
 				agents.getCodexModelAccess = vi.fn().mockResolvedValue({
 					models: [
 						{ slug: 'gpt-6-sol', hidden: false, cyberPrograms: ['standard', 'daybreak_blue'] },
@@ -1554,11 +1554,11 @@ describe('EditAgentModal', () => {
 					defaultModel: 'gpt-6-sol',
 				});
 				try {
-					vi.mocked(window.maestro.agents.getModels).mockResolvedValue([
+					vi.mocked(window.cldex.agents.getModels).mockResolvedValue([
 						'gpt-6-sol',
 						'gpt-6.3-astra',
 					]);
-					vi.mocked(window.maestro.agents.detect).mockResolvedValue([
+					vi.mocked(window.cldex.agents.detect).mockResolvedValue([
 						{
 							...codexAgent,
 							capabilities: { supportsModelSelection: true },
@@ -1596,7 +1596,7 @@ describe('EditAgentModal', () => {
 			});
 
 			it("warns when the saved model is not in the agent's Codex cache", async () => {
-				(window.maestro.agents as Record<string, unknown>).getCodexModelAccess = vi
+				(window.cldex.agents as Record<string, unknown>).getCodexModelAccess = vi
 					.fn()
 					.mockResolvedValue({
 						models: [
@@ -1612,7 +1612,7 @@ describe('EditAgentModal', () => {
 						defaultModel: 'gpt-6-sol',
 					});
 				try {
-					vi.mocked(window.maestro.agents.detect).mockResolvedValue([
+					vi.mocked(window.cldex.agents.detect).mockResolvedValue([
 						{
 							...codexAgent,
 							configOptions: [
@@ -1638,7 +1638,7 @@ describe('EditAgentModal', () => {
 						'gpt-daybreak-blue-latest is not in this account'
 					);
 				} finally {
-					delete (window.maestro.agents as Record<string, unknown>).getCodexModelAccess;
+					delete (window.cldex.agents as Record<string, unknown>).getCodexModelAccess;
 				}
 			});
 		});

@@ -817,7 +817,7 @@ describe('resolveAndRun session-scoped ops (newTab / closeTab)', () => {
 		const created = target?.browserTabs[0];
 		expect(created?.url).toBe('https://example.com/');
 		expect(created?.ephemeral).toBe(true);
-		expect(created?.partition).toMatch(/^maestro-ephemeral-/);
+		expect(created?.partition).toMatch(/^cldex-ephemeral-/);
 		expect(target?.unifiedTabOrder).toContainEqual({ type: 'browser', id: created?.id });
 		// No-hijack: the session was NOT already on a browser tab, so its active
 		// surface is left untouched (activeBrowserTabId stays null).
@@ -897,7 +897,7 @@ describe('resolveAndRun session-scoped ops (newTab / closeTab)', () => {
 		expect(res.ok).toBe(true);
 		const created = sessions[0].browserTabs[0];
 		expect(created?.url).toBe('about:blank');
-		expect(created?.partition).toMatch(/^persist:maestro-browser-session-/);
+		expect(created?.partition).toMatch(/^persist:cldex-browser-session-/);
 		expect(created?.ephemeral).toBeUndefined();
 	});
 

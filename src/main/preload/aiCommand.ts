@@ -1,9 +1,9 @@
 /**
  * Preload API for AI command mode
  *
- * Provides the window.maestro.aiCommand namespace for turning a plain-English
+ * Provides the window.cldex.aiCommand namespace for turning a plain-English
  * request into one shell command line. This is only the suggestion round trip -
- * running the accepted command still goes through window.maestro.process, so a
+ * running the accepted command still goes through window.cldex.process, so a
  * suggested command and a typed `!` command execute through the same path.
  */
 
@@ -33,7 +33,7 @@ export interface AiCommandSuggestRequest {
 	customEffort?: string;
 	/** The agent's Codex Cyber access program (Daybreak); unset is Off. */
 	cyberAccessProgram?: string;
-	/** The agent's Claude token source, so a TUI agent suggests through maestro-p. */
+	/** The agent's Claude token source, so a TUI agent suggests through cldex-p. */
 	claudeTokenSource?: ClaudeTokenSourceFields;
 	/** Commands already run in this tab, oldest first, so follow-ups can refine. */
 	recentCommands?: AiCommandHistoryEntry[];

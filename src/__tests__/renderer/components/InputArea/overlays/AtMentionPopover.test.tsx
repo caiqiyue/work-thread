@@ -159,7 +159,7 @@ describe('AtMentionPopover', () => {
 		}
 
 		it('labels an SSH agent with its resolved remote name and leaves local rows bare', async () => {
-			vi.mocked(window.maestro.sshRemote.getConfigs).mockResolvedValueOnce({
+			vi.mocked(window.cldex.sshRemote.getConfigs).mockResolvedValueOnce({
 				success: true,
 				configs: [{ id: 'remote-1', name: 'build-box' }],
 			} as never);
@@ -176,7 +176,7 @@ describe('AtMentionPopover', () => {
 		});
 
 		it('falls back to a generic SSH label when the remote name cannot be resolved', async () => {
-			vi.mocked(window.maestro.sshRemote.getConfigs).mockResolvedValueOnce({
+			vi.mocked(window.cldex.sshRemote.getConfigs).mockResolvedValueOnce({
 				success: true,
 				configs: [],
 			} as never);

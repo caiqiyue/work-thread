@@ -1,10 +1,10 @@
 # CLAUDE-IPC.md
 
-IPC API surface documentation for the Maestro codebase. For the main guide, see [[CLAUDE.md]].
+IPC API surface documentation for the Cldex codebase. For the main guide, see [[CLAUDE.md]].
 
 ## Overview
 
-The `window.maestro` API exposes the following namespaces:
+The `window.cldex` API exposes the following namespaces:
 
 ## Core APIs
 
@@ -16,12 +16,12 @@ The `window.maestro` API exposes the following namespaces:
 - `dialog` - selectFolder, saveFile
 - `shells` - Detect available shells
 - `platform` - Synchronous `process.platform` string (the real one, not the renderer shim); prefer `isWindowsPlatform()` etc. in `src/renderer/utils/platformUtils.ts`
-- `maestroCliPath` - Resolved path to the bundled `maestro-cli` binary, for template resolution
+- `cldexCliPath` - Resolved path to the bundled `cldex-cli` binary, for template resolution
 - `app` - App lifecycle events: quit confirmation, system resume, deep links, menu commands, browser-tab shortcut forwarding
 - `windows` - Multi-window system: create, close, list, moveSession, focusWindow, getBounds, drop-zone highlight, remote command relay
 - `updates` - Auto-updater: check, download, install, getStatus, onStatus, setAllowPrerelease
 - `sync` - Storage Location (custom sync folder): getSettings, getCurrentStoragePath, selectSyncFolder, setCustomPath
-- `images` - `resolve` a `maestro-image://` session-image reference to its on-disk file
+- `images` - `resolve` a `cldex-image://` session-image reference to its on-disk file
 - `shell` - OS shell integration: openExternal, openPath, trashItem, showItemInFolder, clipboard image read/write, and `capturePage(rect?)`. `capturePage` screenshots the CALLING window as a PNG data URL (`window:capturePage` shoots `event.sender`, so a surface opened in a second window captures itself); pass a viewport-relative CSS-pixel rect to narrow the shot to one region, omit it for the whole page. Resolves null when there is nothing to capture.
 - `logger` - System logging
 
@@ -68,12 +68,12 @@ The `window.maestro` API exposes the following namespaces:
 - `history` - Per-agent execution history (see History API below)
 - `cli` - CLI activity detection for playbook runs
 - `tempfile` - Temporary file management for batch processing
-- `cue` - Maestro Cue event-driven automation (see Cue API below)
-- `cueBackup` - Snapshot/restore of every workspace's `.maestro/cue.yaml` + `.maestro/prompts/` as a zip in `userData/cue-backups/` (Cue modal Backup tab)
+- `cue` - Cldex Cue event-driven automation (see Cue API below)
+- `cueBackup` - Snapshot/restore of every workspace's `.cldex/cue.yaml` + `.cldex/prompts/` as a zip in `userData/cue-backups/` (Cue modal Backup tab)
 - `marketplace` - Playbook marketplace: getManifest, refreshManifest, getDocument, getReadme, importPlaybook, onManifestChanged
 - `speckit` / `openspec` / `bmad` - Slash-command prompt sets, same shape each: getMetadata, getPrompts, getCommand, savePrompt, resetPrompt, refresh
-- `prompts` - Core prompts (Settings -> Maestro Prompts): get, getAll, save, reset, getBundledDefault, getPath, listFiles
-- `maestroCli` - Bundled CLI install: checkStatus, installOrUpdate
+- `prompts` - Core prompts (Settings -> Cldex Prompts): get, getAll, save, reset, getBundledDefault, getPath, listFiles
+- `cldexCli` - Bundled CLI install: checkStatus, installOrUpdate
 - `plugins` - Plugin subsystem: list, setEnabled, install / update / uninstall, contributions, consent grants, invokeCommand / invokeTool, panel and grouping events
 - `feedback` - GitHub feedback flow: checkGhAuth, submit / submitConversation, searchIssues, subscribeIssue, drafts, account memory
 
@@ -94,7 +94,7 @@ The `window.maestro` API exposes the following namespaces:
 Per-agent history storage, capped at `MAX_ENTRIES_PER_SESSION` (10000, `src/shared/history.ts`) by default; the `maxLogBuffer` setting overrides it through `resolveHistoryEntryLimit()`. Each agent's history is a JSONL file at `userData/history/{sessionId}.jsonl` (one entry per line); `.json` is the legacy single-object format, migrated automatically by `HistoryManager` (`src/main/history-manager.ts`).
 
 ```typescript
-window.maestro.history = {
+window.cldex.history = {
   getAll: (projectPath?, sessionId?, sharedContext?) => Promise<HistoryEntry[]>,
   getAllPaginated: (options?) => Promise<PaginatedResult<HistoryEntry>>,
   getCueGroupRuns: (options) => Promise<...>,
@@ -116,7 +116,7 @@ window.maestro.history = {
   // External change detection:
   // The handler gets the id of the agent whose history file changed.
   onExternalChange: (handler: (sessionId?) => void) => () => void,
-  // Whether the project's .maestro/history/ holds entries from other hosts.
+  // Whether the project's .cldex/history/ holds entries from other hosts.
   hasLocalShared: (projectPath) => Promise<boolean>,
   reload: () => Promise<boolean>,
 };
@@ -126,14 +126,14 @@ window.maestro.history = {
 
 **AI Context Integration**: Use `getFilePath(sessionId)` to get the path to an agent's history file. This file can be passed directly to AI agents as context, giving them visibility into past completed tasks, decisions, and work patterns.
 
-**Activity Graph (cached)**: `getGraphData` returns pre-aggregated buckets for the requested lookback (or the full session history when `lookbackHours` is null). Cached to `userData/history-cache/` keyed by source-file fingerprint plus the (bucketCount, lookback) pair, so the graph does not recompute across thousands of entries on every interaction. The unified-history equivalent is `window.maestro.directorNotes.getGraphData(bucketCount, lookbackHours)`.
+**Activity Graph (cached)**: `getGraphData` returns pre-aggregated buckets for the requested lookback (or the full session history when `lookbackHours` is null). Cached to `userData/history-cache/` keyed by source-file fingerprint plus the (bucketCount, lookback) pair, so the graph does not recompute across thousands of entries on every interaction. The unified-history equivalent is `window.cldex.directorNotes.getGraphData(bucketCount, lookbackHours)`.
 
 ## Cue API
 
-Maestro Cue event-driven automation engine. Gated behind the `maestroCue` Encore Feature flag (defaults to ON, `src/shared/encoreFeatureDefaults.ts`).
+Cldex Cue event-driven automation engine. Gated behind the `cldexCue` Encore Feature flag (defaults to ON, `src/shared/encoreFeatureDefaults.ts`).
 
 ```typescript
-window.maestro.cue = {
+window.cldex.cue = {
   // Query engine state
   getStatus: () => Promise<CueSessionStatus[]>,
   getActiveRuns: () => Promise<CueRunResult[]>,
@@ -166,10 +166,10 @@ Also on `cue` (see `src/main/preload/cue.ts` for signatures): getSettings / save
 
 ## Cue Backup API
 
-Snapshot/restore of every workspace's `.maestro/cue.yaml` + `.maestro/prompts/` as a single zip in `userData/cue-backups/`. Used by the Cue modal's Backup tab. Restore is **additive only** - files in the live workspace that are not in the backup are left alone (deletion is too easy to regret).
+Snapshot/restore of every workspace's `.cldex/cue.yaml` + `.cldex/prompts/` as a single zip in `userData/cue-backups/`. Used by the Cue modal's Backup tab. Restore is **additive only** - files in the live workspace that are not in the backup are left alone (deletion is too easy to regret).
 
 ```typescript
-window.maestro.cueBackup = {
+window.cldex.cueBackup = {
 	create: () => Promise<CueBackupSummary>,
 	list: () => Promise<CueBackupSummary[]>,
 	inspect: (filePath) => Promise<CueBackupManifest>,
@@ -187,7 +187,7 @@ Every write path validates the backup zip lives inside `userData/cue-backups/` t
 ## Parquet API
 
 ```typescript
-window.maestro.parquet = {
+window.cldex.parquet = {
 	open(filePath, sshRemoteId?): Promise<ParquetFileInfo>;   // footer + schema only
 	query(request: ParquetQueryRequest): Promise<ParquetQueryResult>;
 	export(options): Promise<{ path; rows; truncated }>;      // CSV / JSON Lines

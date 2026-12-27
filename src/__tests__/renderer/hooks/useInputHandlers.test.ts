@@ -1992,7 +1992,7 @@ describe('useInputHandlers', () => {
 					result.current.handleDrop(dropEvent);
 				});
 
-				expect(window.maestro.attachments.save).toHaveBeenCalledWith(
+				expect(window.cldex.attachments.save).toHaveBeenCalledWith(
 					'session-1',
 					'cGRmLWJ5dGVz',
 					// Uniquified so a second `doc.pdf` cannot overwrite this one.
@@ -2021,7 +2021,7 @@ describe('useInputHandlers', () => {
 				} as any);
 
 				let landTheUpload: () => void = () => {};
-				vi.mocked(window.maestro.attachments.save).mockImplementationOnce(
+				vi.mocked(window.cldex.attachments.save).mockImplementationOnce(
 					(sessionId: string, _b64: string, filename: string) =>
 						new Promise((resolve) => {
 							landTheUpload = () =>
@@ -2067,11 +2067,11 @@ describe('useInputHandlers', () => {
 			});
 
 			it('normalises a Windows host path into the mention', async () => {
-				// The host is whichever machine runs Maestro, so a browser drop can
+				// The host is whichever machine runs Cldex, so a browser drop can
 				// land on a Windows path even when the browser is elsewhere.
-				vi.mocked(window.maestro.attachments.save).mockResolvedValueOnce({
+				vi.mocked(window.cldex.attachments.save).mockResolvedValueOnce({
 					success: true,
-					path: 'C:\\Users\\dev\\AppData\\maestro\\attachments\\session-1\\doc-abc123.pdf',
+					path: 'C:\\Users\\dev\\AppData\\cldex\\attachments\\session-1\\doc-abc123.pdf',
 				});
 
 				const deps = createMockDeps();
@@ -2082,12 +2082,12 @@ describe('useInputHandlers', () => {
 				});
 
 				expect(inputVal()).toBe(
-					'@C:/Users/dev/AppData/maestro/attachments/session-1/doc-abc123.pdf '
+					'@C:/Users/dev/AppData/cldex/attachments/session-1/doc-abc123.pdf '
 				);
 			});
 
 			it('raises a toast when the upload fails', async () => {
-				vi.mocked(window.maestro.attachments.save).mockResolvedValueOnce({
+				vi.mocked(window.cldex.attachments.save).mockResolvedValueOnce({
 					success: false,
 					error: 'disk full',
 				});
@@ -2166,7 +2166,7 @@ describe('useInputHandlers', () => {
 				preventDefault: vi.fn(),
 				dataTransfer: {
 					getData: (type: string) =>
-						type === 'application/x-maestro-file-path' ? 'src/main/index.ts' : '',
+						type === 'application/x-cldex-file-path' ? 'src/main/index.ts' : '',
 					files: { length: 0 } as any,
 				},
 			} as unknown as React.DragEvent;
@@ -2187,10 +2187,10 @@ describe('useInputHandlers', () => {
 				preventDefault: vi.fn(),
 				dataTransfer: {
 					getData: (type: string) => {
-						if (type === 'application/x-maestro-file-paths') return JSON.stringify(paths);
+						if (type === 'application/x-cldex-file-paths') return JSON.stringify(paths);
 						// Drag start also packs the grabbed row in the single MIME; the
 						// multi MIME must take precedence so every selected path lands.
-						if (type === 'application/x-maestro-file-path') return 'src/a.ts';
+						if (type === 'application/x-cldex-file-path') return 'src/a.ts';
 						return '';
 					},
 					files: { length: 0 } as any,
@@ -2215,8 +2215,7 @@ describe('useInputHandlers', () => {
 			const dropEvent = {
 				preventDefault: vi.fn(),
 				dataTransfer: {
-					getData: (type: string) =>
-						type === 'application/x-maestro-file-path' ? 'README.md' : '',
+					getData: (type: string) => (type === 'application/x-cldex-file-path' ? 'README.md' : ''),
 					files: { length: 0 } as any,
 				},
 			} as unknown as React.DragEvent;
@@ -2241,7 +2240,7 @@ describe('useInputHandlers', () => {
 				preventDefault: vi.fn(),
 				dataTransfer: {
 					getData: (type: string) =>
-						type === 'application/x-maestro-file-path' ? 'src/main/index.ts' : '',
+						type === 'application/x-cldex-file-path' ? 'src/main/index.ts' : '',
 					files: { length: 0 } as any,
 				},
 			} as unknown as React.DragEvent;
@@ -2430,7 +2429,7 @@ describe('useInputHandlers', () => {
 
 		it('stages an image when an image path is dragged from the Files panel', async () => {
 			const dataUrl = 'data:image/png;base64,FAKEPNG';
-			vi.mocked(window.maestro.fs.readFile).mockResolvedValueOnce(dataUrl);
+			vi.mocked(window.cldex.fs.readFile).mockResolvedValueOnce(dataUrl);
 
 			const deps = createMockDeps();
 			const { result } = renderHook(() => useInputHandlers(deps));
@@ -2439,7 +2438,7 @@ describe('useInputHandlers', () => {
 				preventDefault: vi.fn(),
 				dataTransfer: {
 					getData: (type: string) =>
-						type === 'application/x-maestro-file-path' ? 'assets/logo.png' : '',
+						type === 'application/x-cldex-file-path' ? 'assets/logo.png' : '',
 					files: { length: 0 } as any,
 				},
 			} as unknown as React.DragEvent;
@@ -2450,7 +2449,7 @@ describe('useInputHandlers', () => {
 				await Promise.resolve();
 			});
 
-			expect(window.maestro.fs.readFile).toHaveBeenCalledWith('/test/assets/logo.png', undefined);
+			expect(window.cldex.fs.readFile).toHaveBeenCalledWith('/test/assets/logo.png', undefined);
 			const sessions = useSessionStore.getState().sessions;
 			const tab = sessions[0].aiTabs.find((t: any) => t.id === 'tab-1');
 			expect(tab?.stagedImages).toEqual([dataUrl]);
@@ -2459,7 +2458,7 @@ describe('useInputHandlers', () => {
 		});
 
 		it('does not stage anything when the IPC returns a non-data-url string for an image path', async () => {
-			vi.mocked(window.maestro.fs.readFile).mockResolvedValueOnce('not a data url');
+			vi.mocked(window.cldex.fs.readFile).mockResolvedValueOnce('not a data url');
 
 			const deps = createMockDeps();
 			const { result } = renderHook(() => useInputHandlers(deps));
@@ -2468,7 +2467,7 @@ describe('useInputHandlers', () => {
 				preventDefault: vi.fn(),
 				dataTransfer: {
 					getData: (type: string) =>
-						type === 'application/x-maestro-file-path' ? 'assets/logo.png' : '',
+						type === 'application/x-cldex-file-path' ? 'assets/logo.png' : '',
 					files: { length: 0 } as any,
 				},
 			} as unknown as React.DragEvent;
@@ -2493,7 +2492,7 @@ describe('useInputHandlers', () => {
 				preventDefault: vi.fn(),
 				dataTransfer: {
 					getData: (type: string) =>
-						type === 'application/x-maestro-file-path' ? 'src/util.ts' : '',
+						type === 'application/x-cldex-file-path' ? 'src/util.ts' : '',
 					files: { length: 0 } as any,
 				},
 			} as unknown as React.DragEvent;
@@ -2503,7 +2502,7 @@ describe('useInputHandlers', () => {
 			});
 
 			expect(inputVal()).toBe('@src/util.ts ');
-			expect(window.maestro.fs.readFile).not.toHaveBeenCalled();
+			expect(window.cldex.fs.readFile).not.toHaveBeenCalled();
 		});
 
 		it('relativizes a Windows-style backslash path inside a Windows-style project root', () => {

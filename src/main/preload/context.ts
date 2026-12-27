@@ -1,7 +1,7 @@
 /**
  * Preload API for context operations
  *
- * Provides the window.maestro.context namespace for:
+ * Provides the window.cldex.context namespace for:
  * - Session context transfer and grooming
  * - Context retrieval from stored sessions
  */
@@ -67,7 +67,7 @@ export function createContextApi() {
 				// silently. The caller decides because only the caller knows which of
 				// the three it is - the handler just sees a prompt string.
 				cheapTurn?: boolean;
-				// The agent's Claude token source: a TUI agent runs this turn through maestro-p.
+				// The agent's Claude token source: a TUI agent runs this turn through cldex-p.
 				claudeTokenSource?: ClaudeTokenSourceFields;
 			}
 		): Promise<string> =>

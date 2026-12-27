@@ -24,7 +24,7 @@ export const CONNECTIVITY_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	audioFeedbackCommand: {
 		description:
-			'Shell command run when a task completes; the summary is piped to stdin. Runs in a shell (pipes/chains work). Maestro context is exposed via env vars: MAESTRO_NOTIFY_AGENT, MAESTRO_NOTIFY_TAB, MAESTRO_NOTIFY_GROUP, MAESTRO_NOTIFY_TASK. Examples: say on macOS, espeak on Linux.',
+			'Shell command run when a task completes; the summary is piped to stdin. Runs in a shell (pipes/chains work). Cldex context is exposed via env vars: CLDEX_NOTIFY_AGENT, CLDEX_NOTIFY_TAB, CLDEX_NOTIFY_GROUP, CLDEX_NOTIFY_TASK. Examples: say on macOS, espeak on Linux.',
 		type: 'string',
 		default: 'say',
 		category: 'notifications',
@@ -76,30 +76,30 @@ export const CONNECTIVITY_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	idleNotificationEnabled: {
 		description:
-			'Run a custom command when all agents and Auto Runs finish and Maestro becomes idle.',
+			'Run a custom command when all agents and Auto Runs finish and Cldex becomes idle.',
 		type: 'boolean',
 		default: false,
 		category: 'notifications',
 	},
 	idleNotificationCommand: {
 		description:
-			'Shell command to execute when Maestro becomes idle (no agents or Auto Runs running).',
+			'Shell command to execute when Cldex becomes idle (no agents or Auto Runs running).',
 		type: 'string',
-		default: 'say Maestro is idle',
+		default: 'say Cldex is idle',
 		category: 'notifications',
 	},
 
 	// --- Updates & Crash Reporting ---
 	checkForUpdatesOnStartup: {
 		description:
-			'Automatically check for Maestro updates on launch and once per day while running. Also sends an anonymous check-in (a random install ID, app version, OS, and theme) so we can count active installs. Turning this off disables both.',
+			'Automatically check for Cldex updates on launch and once per day while running. Also sends an anonymous check-in (a random install ID, app version, OS, and theme) so we can count active installs. Turning this off disables both.',
 		type: 'boolean',
 		default: true,
 		category: 'updates',
 	},
 	autoInstallUpdates: {
 		description:
-			'Install a downloaded update and restart Maestro on its own, once nothing would be lost: interactive turns and Cue runs finish first, Auto Runs projected to finish within autoInstallUpdatesMaxWaitHours finish first, and longer Auto Runs resume after the restart with their elapsed time and stats row. Needs checkForUpdatesOnStartup.',
+			'Install a downloaded update and restart Cldex on its own, once nothing would be lost: interactive turns and Cue runs finish first, Auto Runs projected to finish within autoInstallUpdatesMaxWaitHours finish first, and longer Auto Runs resume after the restart with their elapsed time and stats row. Needs checkForUpdatesOnStartup.',
 		type: 'boolean',
 		default: false,
 		category: 'updates',
@@ -138,7 +138,7 @@ export const CONNECTIVITY_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 		category: 'updates',
 	},
 	crashReportingEnabled: {
-		description: 'Send anonymous crash reports to help improve Maestro (via Sentry).',
+		description: 'Send anonymous crash reports to help improve Cldex (via Sentry).',
 		type: 'boolean',
 		default: true,
 		category: 'updates',
@@ -167,7 +167,7 @@ export const CONNECTIVITY_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	webInterfaceWasLive: {
 		description:
-			'Whether Live Mode was on when Maestro last ran. With a persistent web link, launch turns it back on.',
+			'Whether Live Mode was on when Cldex last ran. With a persistent web link, launch turns it back on.',
 		type: 'boolean',
 		default: false,
 		category: 'internal',
@@ -180,7 +180,7 @@ export const CONNECTIVITY_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 		category: 'internal',
 	},
 	webInterfaceAutoStart: {
-		description: 'Turn on the full web interface automatically when Maestro starts.',
+		description: 'Turn on the full web interface automatically when Cldex starts.',
 		type: 'boolean',
 		default: false,
 		category: 'web',

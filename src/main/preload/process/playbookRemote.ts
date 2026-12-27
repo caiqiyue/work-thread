@@ -2,7 +2,7 @@ import { ipcRenderer } from 'electron';
 
 /**
  * Subscribe to remote playbook CRUD from web interface (request-response).
- * Renderer forwards to window.maestro.playbooks.* IPC and replies on the channel.
+ * Renderer forwards to window.cldex.playbooks.* IPC and replies on the channel.
  *
  * Failure handling: each handler acks the IPC channel with a neutral
  * fallback (`[]` / `null` / `false`) so the web client doesn't hang on a

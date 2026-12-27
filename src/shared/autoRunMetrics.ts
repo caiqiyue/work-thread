@@ -5,7 +5,7 @@ import { fillDaySeries } from './daySeries';
 import { usageReadWindow } from './statsTimeRange';
 
 /**
- * Auto Run figures for the Usage Dashboard and `maestro-cli stats-activity`.
+ * Auto Run figures for the Usage Dashboard and `cldex-cli stats-activity`.
  * One implementation, so the CLI's run and task totals match the Auto Run tab.
  *
  * Two kinds of row need keeping out of the task math:

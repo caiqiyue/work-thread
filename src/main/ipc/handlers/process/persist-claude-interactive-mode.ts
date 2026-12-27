@@ -31,13 +31,13 @@ export function persistClaudeInteractiveMode(
 	// Persist the resolved Claude headless-mode state back to the session
 	// record and notify the renderer. Fires when:
 	//   - Adaptive Mode's auto-resolver ran (toggle on), OR
-	//   - The user wired `Path` directly at maestro-p (resolved-interactive
+	//   - The user wired `Path` directly at cldex-p (resolved-interactive
 	//     without the toggle), OR
 	//   - We need to clear stale `mode === 'interactive'` from a prior
 	//     turn (both `resolvedConfigDirKey` above branches resolve it,
 	//     gate on `!== undefined`).
 	// When none of those apply we leave `claudeInteractive` alone - the
-	// popover hides itself anyway when `enableMaestroP` is false.
+	// popover hides itself anyway when `enableCldexP` is false.
 	if (!isClaudeCode || !resolvedConfigDirKey) return;
 
 	try {

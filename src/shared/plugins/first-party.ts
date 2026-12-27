@@ -34,7 +34,7 @@ export type FirstPartyEncoreFlag =
 	| 'directorNotes'
 	| 'usageStats'
 	| 'symphony'
-	| 'maestroCue'
+	| 'cldexCue'
 	| 'pianola'
 	| 'coworking'
 	| 'opencodeServer'
@@ -109,12 +109,12 @@ export interface FirstPartyUsageGuide {
 	 * what the feature will never do on its own, and what turning it off costs.
 	 */
 	notes?: readonly string[];
-	/** Docs page slug on docs.runmaestro.ai (e.g. "concerto"). */
+	/** Docs page slug on docs.cldex.invalid (e.g. "concerto"). */
 	docsSlug?: string;
 }
 
 export interface FirstPartyPluginDefinition {
-	/** Stable, reverse-DNS plugin identity (`com.maestro.*`). */
+	/** Stable, reverse-DNS plugin identity (`com.cldex.*`). */
 	id: string;
 	name: string;
 	description: string;
@@ -130,7 +130,7 @@ export interface FirstPartyPluginDefinition {
 	/**
 	 * The day this feature first shipped, as `YYYY-MM-DD`. Required, because the
 	 * marketplace sorts by it: a feature with no date would sort to the end of
-	 * "Newest" forever and read as the oldest thing Maestro has.
+	 * "Newest" forever and read as the oldest thing Cldex has.
 	 */
 	releaseDate: string;
 	/** Supervised background services the feature runs (empty when none). */
@@ -140,7 +140,7 @@ export interface FirstPartyPluginDefinition {
 }
 
 /** Stable first-party plugin identity for Pianola's plugin-backed Encore surface. */
-export const PIANOLA_FIRST_PARTY_PLUGIN_ID = 'com.maestro.pianola';
+export const PIANOLA_FIRST_PARTY_PLUGIN_ID = 'com.cldex.pianola';
 
 /** Broker capabilities Pianola's supervised manager flow actually depends on. */
 export const PIANOLA_FIRST_PARTY_PLUGIN_PERMISSIONS: readonly PermissionRequest[] = [
@@ -182,7 +182,7 @@ export const PIANOLA_FIRST_PARTY_PLUGIN_PERMISSIONS: readonly PermissionRequest[
  * Pianola's usage guide. Written against what the code actually does: the
  * classifier (`shared/pianola/pianola-classifier.ts`), the policy engine
  * (`pianola-policy.ts`, whose precedence the notes mirror), the supervisor
- * (`main/pianola/pianola-supervisor.ts`), and the `maestro pianola` CLI verbs.
+ * (`main/pianola/pianola-supervisor.ts`), and the `cldex pianola` CLI verbs.
  * Keep it in sync when that behaviour changes.
  */
 export const PIANOLA_FIRST_PARTY_PLUGIN_USAGE: FirstPartyUsageGuide = {
@@ -235,25 +235,25 @@ export const PIANOLA_FIRST_PARTY_PLUGIN_USAGE: FirstPartyUsageGuide = {
 	agentCommands: [
 		{
 			label: 'Watch one tab from the terminal (add --dry-run to classify without replying)',
-			command: 'maestro pianola watch <tab-id>',
+			command: 'cldex pianola watch <tab-id>',
 		},
-		{ label: 'List the configured rules (--json for scripting)', command: 'maestro pianola rules' },
+		{ label: 'List the configured rules (--json for scripting)', command: 'cldex pianola rules' },
 		{
 			label: 'Add a rule without opening the app',
-			command: 'maestro pianola add-rule --action auto_answer --answer "yes"',
+			command: 'cldex pianola add-rule --action auto_answer --answer "yes"',
 		},
-		{ label: 'Show the recent decision audit log', command: 'maestro pianola log' },
+		{ label: 'Show the recent decision audit log', command: 'cldex pianola log' },
 		{
 			label: 'Crawl your installed CLI transcripts into a labeled decision corpus',
-			command: 'maestro pianola learn',
+			command: 'cldex pianola learn',
 		},
 		{
 			label: 'Inspect the watchers the desktop app keeps alive',
-			command: 'maestro pianola supervise list',
+			command: 'cldex pianola supervise list',
 		},
 		{
 			label: 'Run a saved task plan, dispatching each task as its dependencies finish',
-			command: 'maestro pianola orchestrate <plan-id>',
+			command: 'cldex pianola orchestrate <plan-id>',
 		},
 	],
 };
@@ -287,7 +287,7 @@ export const PIANOLA_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
  * main/index, NOT gated by the Encore flag). Grepped from `src/main/coworking/*`
  * (installers, bridge, registry) and `src/renderer/components/Settings/CoworkingSetup.tsx`. */
 export const COWORKING_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
-	id: 'com.maestro.coworking',
+	id: 'com.cldex.coworking',
 	name: 'Coworking',
 	description:
 		'Let agents read terminal scrollback and inspect/drive browser tabs on demand, via a per-agent MCP server.',
@@ -302,30 +302,30 @@ export const COWORKING_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 		{
 			capability: 'agents:read',
 			reason:
-				'List installed agent CLIs and their config paths for the Coworking Setup install status, and resolve the owning Maestro session at bridge handshake.',
+				'List installed agent CLIs and their config paths for the Coworking Setup install status, and resolve the owning Cldex session at bridge handshake.',
 		},
 		{
 			capability: 'fs:write',
 			scope: '~/.claude.json',
 			reason:
-				'Install or remove the maestro-coworking MCP server entry in the Claude Code user config.',
+				'Install or remove the cldex-coworking MCP server entry in the Claude Code user config.',
 		},
 		{
 			capability: 'fs:write',
 			scope: '~/.codex/config.toml',
-			reason: 'Install or remove the maestro-coworking MCP server block in the Codex user config.',
+			reason: 'Install or remove the cldex-coworking MCP server block in the Codex user config.',
 		},
 		{
 			capability: 'fs:write',
 			scope: '~/.config/opencode/opencode.json',
 			reason:
-				'Install or remove the maestro-coworking MCP server entry in the OpenCode user config (XDG-aware).',
+				'Install or remove the cldex-coworking MCP server entry in the OpenCode user config (XDG-aware).',
 		},
 		{
 			capability: 'fs:write',
 			scope: '~/.factory/mcp.json',
 			reason:
-				'Install or remove the maestro-coworking MCP server entry in the Factory Droid user config.',
+				'Install or remove the cldex-coworking MCP server entry in the Factory Droid user config.',
 		},
 		// NOTE: reading terminal scrollback and driving browser webviews happen
 		// over the HOST-OWNED socket/named-pipe bridge to the agent's own MCP
@@ -352,7 +352,7 @@ export const COWORKING_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
  * path) and is app-scoped via OpencodeServerManager (lazy start, torn down on
  * quit), so there is no broker verb and no flag-supervised background service. */
 export const OPENCODE_SERVER_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
-	id: 'com.maestro.opencode-server',
+	id: 'com.cldex.opencode-server',
 	name: 'OpenCode Server',
 	description:
 		'Run local, interactive OpenCode through a shared `opencode serve` process (SDK) instead of a per-prompt CLI spawn - the foundation for live permission prompts. Known limitation: the Coworking MCP is unavailable on this path (tracked follow-up).',
@@ -386,7 +386,7 @@ export const OPENCODE_SERVER_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
  * `src/main/utils/director-notes-prompt.ts`, `src/main/preload/directorNotes.ts`,
  * and `src/renderer/components/DirectorNotes/`. */
 export const DIRECTOR_NOTES_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
-	id: 'com.maestro.director-notes',
+	id: 'com.cldex.director-notes',
 	name: "Director's Notes",
 	description: 'Unified history view and AI-generated synopsis across all sessions.',
 	firstParty: true,
@@ -410,7 +410,7 @@ export const DIRECTOR_NOTES_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 		{
 			capability: 'sessions:read',
 			reason:
-				'Resolve Maestro session IDs to display names (sessions store) for unified-history labels and the synopsis file manifest.',
+				'Resolve Cldex session IDs to display names (sessions store) for unified-history labels and the synopsis file manifest.',
 		},
 		// NOTE: the AI synopsis is generated by a one-shot, READ-ONLY batch
 		// agent spawn (groomContext), not a broker `agents:dispatch` - the
@@ -445,7 +445,7 @@ export const DIRECTOR_NOTES_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
  * `src/main/agents/usage-refresh-scheduler.ts` (+ the Claude/Codex samplers),
  * `src/main/wakatime-manager.ts`, and `src/renderer/components/UsageDashboard/`. */
 export const USAGE_STATS_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
-	id: 'com.maestro.usage-stats',
+	id: 'com.cldex.usage-stats',
 	name: 'Usage & Stats',
 	description: 'Track queries, Auto Run sessions, and view the Usage Dashboard.',
 	firstParty: true,
@@ -479,12 +479,6 @@ export const USAGE_STATS_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 				'Follow the GitHub release-asset redirect to the CDN when auto-installing the WakaTime CLI.',
 		},
 		{
-			capability: 'net:fetch',
-			scope: 'runmaestro.ai',
-			reason:
-				'Submit anonymized Cue telemetry batches - gated on BOTH the Usage & Stats and Maestro Cue Encore flags (shared opt-out).',
-		},
-		{
 			capability: 'background:service',
 			reason:
 				'Run the background provider-quota sampling loop (Usage Dashboard auto-refresh) with host lifecycle control.',
@@ -500,7 +494,7 @@ export const USAGE_STATS_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 	// the history store.
 	// NOTE: `process:spawn` is deliberately ABSENT (same doctrine as
 	// Pianola/Symphony): the quota samplers and WakaTime heartbeats spawn
-	// host-blessed binaries (`maestro-p --status`, codex, wakatime-cli) as
+	// host-blessed binaries (`cldex-p --status`, codex, wakatime-cli) as
 	// HOST-OWNED supervised calls with fixed argv. Act verbs are
 	// HIGH_RISK_ACT_CAPABILITIES and never ride the bundled first-party
 	// mint; spawn authority stays host-owned.
@@ -544,7 +538,7 @@ export const SYMPHONY_FIRST_PARTY_PLUGIN_PERMISSIONS: readonly PermissionRequest
 	{
 		capability: 'sessions:create',
 		reason:
-			'Starting a contribution opens a new Maestro session on the cloned repository for the Auto Run work.',
+			'Starting a contribution opens a new Cldex session on the cloned repository for the Auto Run work.',
 	},
 	{
 		capability: 'notifications:toast',
@@ -581,8 +575,8 @@ export const SYMPHONY_FIRST_PARTY_PLUGIN_PERMISSIONS: readonly PermissionRequest
 ] as const;
 
 export const SYMPHONY_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
-	id: 'com.maestro.symphony',
-	name: 'Maestro Symphony',
+	id: 'com.cldex.symphony',
+	name: 'Cldex Symphony',
 	description: 'Contribute to open-source projects through curated repositories.',
 	firstParty: true,
 	category: 'agents',
@@ -604,10 +598,10 @@ export const SYMPHONY_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
  * time-based subscriptions, the engine's own SQLite store, and the
  * supervised engine itself.
  */
-export const MAESTRO_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS: readonly PermissionRequest[] = [
+export const CLDEX_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS: readonly PermissionRequest[] = [
 	{
 		capability: 'settings:read',
-		reason: 'Re-read the Maestro Cue Encore flag and global Cue settings.',
+		reason: 'Re-read the Cldex Cue Encore flag and global Cue settings.',
 	},
 	{
 		// Unscoped by necessity: watch globs live in per-project cue.yaml files,
@@ -652,16 +646,16 @@ export const MAESTRO_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS: readonly PermissionRequ
 	},
 ] as const;
 
-export const MAESTRO_CUE_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
-	id: 'com.maestro.cue',
-	name: 'Maestro Cue',
+export const CLDEX_CUE_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
+	id: 'com.cldex.cue',
+	name: 'Cldex Cue',
 	description:
 		'Event-driven automation - trigger agent prompts on timers, file changes, and completions.',
 	firstParty: true,
 	category: 'automation',
-	permissions: MAESTRO_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS,
-	settingsNamespace: 'maestroCue',
-	encoreFlag: 'maestroCue',
+	permissions: CLDEX_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS,
+	settingsNamespace: 'cldexCue',
+	encoreFlag: 'cldexCue',
 	releaseDate: '2026-03-01',
 	backgroundServices: [
 		{
@@ -680,7 +674,7 @@ export const MAESTRO_CUE_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
  * cadenza/movement bridge callbacks), `src/cli/commands/{cadenza,movement}.ts`, and
  * `src/renderer/components/{Movement,Cadenza,BlockView}/`. */
 export const CONCERTO_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
-	id: 'com.maestro.concerto',
+	id: 'com.cldex.concerto',
 	name: 'Concerto',
 	description:
 		'Let agents answer with something you can look at and click: interactive views on the Concerto stage, plus always-on-top cadenza HUD cards.',
@@ -719,7 +713,7 @@ export const CONCERTO_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 		overview: [
 			'Concerto lets an agent answer with something you can look at and click, instead of a wall of text. Ask for a chessboard, a dashboard, a mockup, a simulator, or a comparison, and the agent composes it as a real, interactive view.',
 			'Views land on the CONCERTO STAGE: one window holding every panel the agent has composed. Drag panels around it, resize them from any edge, or minimize one to the stage taskbar in the bottom right. The stage itself is centered by default; the pop-out button in its header floats it as a free-positioned window so you can keep typing to the agent beside it. Its size, position, and which mode you chose are all remembered.',
-			'CADENZAS are the second surface: small cards that float above every application, not just Maestro. Use them for the one number or the one question you want in view while you work somewhere else. A cadenza can also ask you to decide, and your answer goes straight back to the agent.',
+			'CADENZAS are the second surface: small cards that float above every application, not just Cldex. Use them for the one number or the one question you want in view while you work somewhere else. A cadenza can also ask you to decide, and your answer goes straight back to the agent.',
 			'Closing the stage parks it, it never tears it down. A game keeps its position and a live tracker keeps tracking, so reopening puts you back exactly where you were.',
 		],
 		access: [
@@ -744,13 +738,13 @@ export const CONCERTO_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 			{ label: 'Ask for one in plain language', command: 'Show me a playable chessboard' },
 			{
 				label: 'Compose an interactive view',
-				command: 'maestro-cli movement add <id> --title "<title>" --html-file <file.html>',
+				command: 'cldex-cli movement add <id> --title "<title>" --html-file <file.html>',
 			},
 			{
 				label: 'Keep a live status card on top of everything',
-				command: 'maestro-cli cadenza open <id> --type tracker --title "Tests" --body "0/10"',
+				command: 'cldex-cli cadenza open <id> --type tracker --title "Tests" --body "0/10"',
 			},
-			{ label: 'See what is already on the stage', command: 'maestro-cli movement state --json' },
+			{ label: 'See what is already on the stage', command: 'cldex-cli movement state --json' },
 		],
 		docsSlug: 'concerto',
 	},
@@ -758,7 +752,7 @@ export const CONCERTO_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 
 /** Groups+ uses the host-owned group model and renderer; it only needs to
  * re-read its Encore setting before surfacing optional hierarchy and appearance UI. */
-export const GROUPS_PLUS_FIRST_PARTY_PLUGIN_ID = 'com.maestro.groups-plus';
+export const GROUPS_PLUS_FIRST_PARTY_PLUGIN_ID = 'com.cldex.groups-plus';
 
 export const GROUPS_PLUS_FIRST_PARTY_PLUGIN_PERMISSIONS: readonly PermissionRequest[] = [
 	{
@@ -790,7 +784,7 @@ export const GROUPS_PLUS_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
  * channels the bridge refuses. No broker verb could model "decide who may
  * connect at all", so that authority stays host-owned; the tile only re-reads
  * its own flag. */
-export const WEB_LOGIN_FIRST_PARTY_PLUGIN_ID = 'com.maestro.web-login';
+export const WEB_LOGIN_FIRST_PARTY_PLUGIN_ID = 'com.cldex.web-login';
 
 export const WEB_LOGIN_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 	id: WEB_LOGIN_FIRST_PARTY_PLUGIN_ID,
@@ -814,9 +808,9 @@ export const WEB_LOGIN_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 	backgroundServices: [],
 	usage: {
 		overview: [
-			'With Web Login on, anyone opening the web interface sees a login page before Maestro loads. Each person signs in with their own account, and every message they send is attributed to them: a pill on the History entry, a filter in the History panel, and a column in the Usage Dashboard data.',
+			'With Web Login on, anyone opening the web interface sees a login page before Cldex loads. Each person signs in with their own account, and every message they send is attributed to them: a pill on the History entry, a filter in the History panel, and a column in the Usage Dashboard data.',
 			'Accounts are created and managed right here, on this tile. There are no roles: every account is an equal operator, and this desktop is the administrator. A browser can never create, remove, or reset an account.',
-			'The URL token is still required. Login is a second factor on top of it, not a replacement, and maestro-cli on this machine keeps working without one.',
+			'The URL token is still required. Login is a second factor on top of it, not a replacement, and cldex-cli on this machine keeps working without one.',
 			'The web interface is served over plain HTTP on your network. A password typed on the LAN travels in the clear; use the Remote Control tunnel or a private network you trust.',
 		],
 		access: [
@@ -834,18 +828,18 @@ export const WEB_LOGIN_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 };
 
 /** Prompt Links is host-owned like Web Login: the token store, the
- * `maestro://run` handler and the `promptLinks:*` channels (refused over the
+ * `cldex://run` handler and the `promptLinks:*` channels (refused over the
  * bridge) all live in the main process, and the only thing the tile does is
  * manage links. Disabling it stops every link from firing at once; the links
  * themselves are kept so re-enabling restores them, and they can still be
  * revoked while the feature is off. */
-export const PROMPT_LINKS_FIRST_PARTY_PLUGIN_ID = 'com.maestro.prompt-links';
+export const PROMPT_LINKS_FIRST_PARTY_PLUGIN_ID = 'com.cldex.prompt-links';
 
 export const PROMPT_LINKS_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 	id: PROMPT_LINKS_FIRST_PARTY_PLUGIN_ID,
 	name: 'Prompt Links',
 	description:
-		'Make maestro://run links that open a new tab in an agent and send a prompt you wrote. Paste one into a calendar event, a note, or a script. One-shot by default.',
+		'Make cldex://run links that open a new tab in an agent and send a prompt you wrote. Paste one into a calendar event, a note, or a script. One-shot by default.',
 	firstParty: true,
 	category: 'automation',
 	permissions: [
@@ -862,10 +856,10 @@ export const PROMPT_LINKS_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 	backgroundServices: [],
 	usage: {
 		overview: [
-			'A prompt link is a maestro://run URL. Clicking it, from a calendar event, a browser, a note, or `open` in a script, opens a new tab in the agent you chose and sends the prompt you wrote.',
-			'The URL carries only a random token. The agent and the prompt stay in Maestro, so a forged link does nothing and a leaked link can only run the prompt you wrote. Maestro stores a hash of the token, which is why the URL is shown once, when you create it.',
+			'A prompt link is a cldex://run URL. Clicking it, from a calendar event, a browser, a note, or `open` in a script, opens a new tab in the agent you chose and sends the prompt you wrote.',
+			'The URL carries only a random token. The agent and the prompt stay in Cldex, so a forged link does nothing and a leaked link can only run the prompt you wrote. Cldex stores a hash of the token, which is why the URL is shown once, when you create it.',
 			'Links are one-shot by default: after one run they stop working. Raise the use count, or choose unlimited, for a link you mean to reuse, such as a recurring calendar event. Any link can expire on a date and can be revoked on its own.',
-			'Each link opens its tab in the background (your view stays put and a toast reports the run) or in the foreground (Maestro comes forward on the new tab).',
+			'Each link opens its tab in the background (your view stays put and a toast reports the run) or in the foreground (Cldex comes forward on the new tab).',
 			'Links run only on this computer, and only when Prompt Links is on. A browser on the web interface cannot create, list, or revoke them.',
 		],
 		access: [
@@ -884,17 +878,17 @@ export const PROMPT_LINKS_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 		agentCommands: [
 			{
 				label: 'Create a one-shot link and print its URL',
-				command: 'maestro-cli prompt-link create <agent> "<prompt>"',
+				command: 'cldex-cli prompt-link create <agent> "<prompt>"',
 			},
 			{
 				label: 'A reusable link that expires',
-				command: 'maestro-cli prompt-link create <agent> "<prompt>" --uses unlimited --expires 30d',
+				command: 'cldex-cli prompt-link create <agent> "<prompt>" --uses unlimited --expires 30d',
 			},
-			{ label: 'List and revoke', command: 'maestro-cli prompt-link list / revoke <id>' },
+			{ label: 'List and revoke', command: 'cldex-cli prompt-link list / revoke <id>' },
 		],
 		notes: [
 			'Turning Prompt Links off stops every link at once. The links are kept, and can still be revoked.',
-			'A link clicked inside Maestro does nothing: links run from outside the app, so a link in an agent reply cannot run by accident.',
+			'A link clicked inside Cldex does nothing: links run from outside the app, so a link in an agent reply cannot run by accident.',
 		],
 		docsSlug: 'deep-links',
 	},
@@ -907,7 +901,7 @@ export const PROMPT_LINKS_FIRST_PARTY_PLUGIN: FirstPartyPluginDefinition = {
 export const FIRST_PARTY_PLUGIN_DEFINITIONS: readonly FirstPartyPluginDefinition[] = [
 	USAGE_STATS_FIRST_PARTY_PLUGIN,
 	SYMPHONY_FIRST_PARTY_PLUGIN,
-	MAESTRO_CUE_FIRST_PARTY_PLUGIN,
+	CLDEX_CUE_FIRST_PARTY_PLUGIN,
 	DIRECTOR_NOTES_FIRST_PARTY_PLUGIN,
 	PIANOLA_FIRST_PARTY_PLUGIN,
 	COWORKING_FIRST_PARTY_PLUGIN,
@@ -930,7 +924,7 @@ export const FIRST_PARTY_PLUGINS: Readonly<
 	directorNotes: DIRECTOR_NOTES_FIRST_PARTY_PLUGIN,
 	usageStats: USAGE_STATS_FIRST_PARTY_PLUGIN,
 	symphony: SYMPHONY_FIRST_PARTY_PLUGIN,
-	maestroCue: MAESTRO_CUE_FIRST_PARTY_PLUGIN,
+	cldexCue: CLDEX_CUE_FIRST_PARTY_PLUGIN,
 	pianola: PIANOLA_FIRST_PARTY_PLUGIN,
 	coworking: COWORKING_FIRST_PARTY_PLUGIN,
 	opencodeServer: OPENCODE_SERVER_FIRST_PARTY_PLUGIN,

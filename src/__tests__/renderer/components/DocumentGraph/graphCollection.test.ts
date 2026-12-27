@@ -188,7 +188,7 @@ describe('loadGraphCollection', () => {
 	beforeEach(() => {
 		clearGraphDataCache();
 		vi.stubGlobal('window', {
-			maestro: {
+			cldex: {
 				fs: {
 					readDir: vi.fn().mockImplementation(mockReadDir),
 					readFile: vi

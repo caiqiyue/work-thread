@@ -8,7 +8,7 @@
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 import type { Group } from '../../../shared/types';
 
-vi.mock('../../../cli/services/maestro-client', () => ({ withMaestroClient: vi.fn() }));
+vi.mock('../../../cli/services/cldex-client', () => ({ withCldexClient: vi.fn() }));
 vi.mock('../../../cli/services/storage', () => ({
 	resolveGroupId: vi.fn((id: string) => id),
 	resolveAgentId: vi.fn((id: string) => id),
@@ -21,13 +21,13 @@ vi.mock('../../../cli/output/formatter', () => ({
 }));
 
 import { updateGroup } from '../../../cli/commands/update-group';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { readGroups, resolveGroupId } from '../../../cli/services/storage';
 import { formatError, formatSuccess } from '../../../cli/output/formatter';
 
 function mockSend(result: Record<string, unknown>) {
 	let captured: Record<string, unknown> = {};
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>) => {
 				captured = payload;
@@ -155,7 +155,7 @@ describe('update-group command', () => {
 
 			expect(formatError).toHaveBeenCalledWith('Nothing to update');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('should reject --emoji together with --icon', async () => {
@@ -163,7 +163,7 @@ describe('update-group command', () => {
 
 			expect(formatError).toHaveBeenCalledWith(expect.stringContaining('not both'));
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('should reject setting and clearing the same field', async () => {
@@ -171,7 +171,7 @@ describe('update-group command', () => {
 
 			expect(formatError).toHaveBeenCalledWith('Cannot both set and clear color');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('should reject an unknown icon before sending anything', async () => {
@@ -179,7 +179,7 @@ describe('update-group command', () => {
 
 			expect(formatError).toHaveBeenCalledWith(expect.stringContaining('Unknown icon'));
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('should fail when the group ID cannot be resolved', async () => {
@@ -191,7 +191,7 @@ describe('update-group command', () => {
 
 			expect(formatError).toHaveBeenCalledWith('Group not found: zz');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 	});
 
@@ -265,7 +265,7 @@ describe('update-group command', () => {
 		});
 
 		it('should report a connection failure in JSON mode', async () => {
-			vi.mocked(withMaestroClient).mockRejectedValue(new Error('Connection refused'));
+			vi.mocked(withCldexClient).mockRejectedValue(new Error('Connection refused'));
 
 			await updateGroup('g1', { name: 'X', json: true });
 

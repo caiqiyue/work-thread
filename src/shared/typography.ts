@@ -87,7 +87,7 @@ export interface TypographySurfaceSpec {
 	inheritsFrom: readonly TypographyRoot[];
 	/** CLI alias accepted in addition to the id (`preview` for `filePreview`). */
 	aliases: string[];
-	/** One-line description for `maestro-cli display font --list` and Settings. */
+	/** One-line description for `cldex-cli display font --list` and Settings. */
 	description: string;
 }
 
@@ -97,8 +97,8 @@ export const TYPOGRAPHY_SURFACE_SPECS: Record<TypographySurface, TypographySurfa
 		label: 'Interface',
 		fontKey: 'fontFamily',
 		sizeKey: 'fontSize',
-		fontVar: '--maestro-font-interface',
-		sizeVar: '--maestro-size-interface',
+		fontVar: '--cldex-font-interface',
+		sizeVar: '--cldex-size-interface',
 		inheritsFrom: [],
 		aliases: ['ui', 'app'],
 		description: 'The whole app, and the proportional face other surfaces can follow.',
@@ -108,8 +108,8 @@ export const TYPOGRAPHY_SURFACE_SPECS: Record<TypographySurface, TypographySurfa
 		label: 'AI Chat',
 		fontKey: 'chatFontFamily',
 		sizeKey: 'chatFontSize',
-		fontVar: '--maestro-font-chat',
-		sizeVar: '--maestro-size-chat',
+		fontVar: '--cldex-font-chat',
+		sizeVar: '--cldex-size-chat',
 		inheritsFrom: ['interface', 'terminal'],
 		aliases: ['ai', 'transcript'],
 		description: 'The AI transcript, in the main panel and in tiled panes.',
@@ -119,8 +119,8 @@ export const TYPOGRAPHY_SURFACE_SPECS: Record<TypographySurface, TypographySurfa
 		label: 'Terminal',
 		fontKey: 'terminalFontFamily',
 		sizeKey: 'terminalFontSize',
-		fontVar: '--maestro-font-terminal',
-		sizeVar: '--maestro-size-terminal',
+		fontVar: '--cldex-font-terminal',
+		sizeVar: '--cldex-size-terminal',
 		// Only the interface. Terminal is itself a root, so letting it follow
 		// another surface is what would open the door to a cycle.
 		inheritsFrom: ['interface'],
@@ -133,8 +133,8 @@ export const TYPOGRAPHY_SURFACE_SPECS: Record<TypographySurface, TypographySurfa
 		label: 'File Preview',
 		fontKey: 'filePreviewFontFamily',
 		sizeKey: 'filePreviewFontSize',
-		fontVar: '--maestro-font-file-preview',
-		sizeVar: '--maestro-size-file-preview',
+		fontVar: '--cldex-font-file-preview',
+		sizeVar: '--cldex-size-file-preview',
 		inheritsFrom: ['interface', 'terminal'],
 		aliases: ['preview', 'reader'],
 		description: 'A file being read.',
@@ -144,8 +144,8 @@ export const TYPOGRAPHY_SURFACE_SPECS: Record<TypographySurface, TypographySurfa
 		label: 'Document Graph',
 		fontKey: 'documentGraphFontFamily',
 		sizeKey: 'documentGraphFontSize',
-		fontVar: '--maestro-font-document-graph',
-		sizeVar: '--maestro-size-document-graph',
+		fontVar: '--cldex-font-document-graph',
+		sizeVar: '--cldex-size-document-graph',
 		inheritsFrom: ['interface', 'terminal'],
 		aliases: ['graph', 'mindmap', 'docgraph'],
 		description: 'Node titles and previews in the document graph.',
@@ -155,8 +155,8 @@ export const TYPOGRAPHY_SURFACE_SPECS: Record<TypographySurface, TypographySurfa
 		label: 'File Editor',
 		fontKey: 'fileEditorFontFamily',
 		sizeKey: 'fileEditorFontSize',
-		fontVar: '--maestro-font-file-editor',
-		sizeVar: '--maestro-size-file-editor',
+		fontVar: '--cldex-font-file-editor',
+		sizeVar: '--cldex-size-file-editor',
 		inheritsFrom: ['interface', 'terminal'],
 		aliases: ['editor', 'edit'],
 		description: 'A file being edited. Monospace keeps the gutter aligned with the text.',
@@ -174,7 +174,7 @@ export const TYPOGRAPHY_SURFACE_LIST: TypographySurfaceSpec[] = TYPOGRAPHY_SURFA
  * hashes, paths, inline code. Pinning it to a hard-coded stack meant none of
  * them followed the user's chosen monospace font.
  */
-export const MONO_ACCENT_VAR = '--maestro-font-mono';
+export const MONO_ACCENT_VAR = '--cldex-font-mono';
 
 /** Zoom multiplier bounds. Matches the old FONT_SIZE_MIN/MAX range at 14px base. */
 export const FONT_ZOOM_MIN = 0.6;
@@ -366,12 +366,12 @@ export const HEADING_DEFAULT_SCALE: Record<HeadingLevel, number> = {
 
 /** CSS custom property carrying a level's resolved family, when overridden. */
 export function headingFontVar(level: HeadingLevel): string {
-	return `--maestro-heading-${level}-font`;
+	return `--cldex-heading-${level}-font`;
 }
 
 /** CSS custom property carrying a level's resolved size in px, when overridden. */
 export function headingSizeVar(level: HeadingLevel): string {
-	return `--maestro-heading-${level}-size`;
+	return `--cldex-heading-${level}-size`;
 }
 
 /**
@@ -382,7 +382,7 @@ export const PANE_FONT_SCALE_VAR = '--fp-font-scale';
 
 /** Per-element helper property: the override size times the pane zoom. */
 function headingScaledSizeVar(level: HeadingLevel): string {
-	return `--maestro-heading-${level}-scaled-size`;
+	return `--cldex-heading-${level}-scaled-size`;
 }
 
 /**
@@ -420,7 +420,7 @@ export function resolveHeadingLevel(name: string): HeadingLevel | null {
 
 /**
  * Narrow a persisted value into a clean map. The value can come from an older
- * build, a hand-edited settings file, or `maestro-cli settings set`, so every
+ * build, a hand-edited settings file, or `cldex-cli settings set`, so every
  * field is checked; levels that end up with nothing overridden are dropped so
  * "is anything customized" is just "is the map empty".
  */

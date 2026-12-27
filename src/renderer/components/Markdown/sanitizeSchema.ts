@@ -8,9 +8,9 @@
  *
  * Because the chat preset defaults `allowRawHtml` on, this schema also runs over
  * ALL chat markdown - not just raw HTML - so it must be a superset of what
- * Maestro's own transforms emit: the `data-maestro-*` attributes that drive file
+ * Cldex's own transforms emit: the `data-cldex-*` attributes that drive file
  * links / previews (remarkFileLinks), the `markdown-alert-*` classes (remarkAlert),
- * and Maestro's internal URL schemes (`maestro:`, `maestro-file:`, `file:`, `tel:`).
+ * and Cldex's internal URL schemes (`cldex:`, `cldex-file:`, `file:`, `tel:`).
  * The GitHub default strips all of these, which silently breaks file links,
  * images, and callouts - so they are re-allowed below.
  *
@@ -22,7 +22,7 @@
  *
  * SVG/data attribute names use their hast (camelCased) forms because rehype-raw
  * parses markup through property-information's schema (e.g. `viewBox`,
- * `strokeWidth`, `stopColor`, `dataMaestroFile`). Adding the lowercase/dashed
+ * `strokeWidth`, `stopColor`, `dataCldexFile`). Adding the lowercase/dashed
  * HTML spellings would be a no-op.
  */
 
@@ -71,7 +71,7 @@ const SVG_TAG_NAMES = [
 ];
 
 /**
- * Data attributes (hast camelCase form) that Maestro's own remark transforms
+ * Data attributes (hast camelCase form) that Cldex's own remark transforms
  * emit to drive behavior: file links / previews, image loading, inline-width
  * hints, and Codex's assistant directives. The GitHub default schema strips ALL
  * data attributes, so without these a transform still produces its element and
@@ -81,11 +81,11 @@ const SVG_TAG_NAMES = [
  * The directive names are read off the plugin rather than restated, so adding a
  * field there cannot leave it stripped here.
  */
-const MAESTRO_DATA_ATTRIBUTES = [
-	'dataMaestroFile',
-	'dataMaestroFromTree',
-	'dataMaestroImage',
-	'dataMaestroWidth',
+const CLDEX_DATA_ATTRIBUTES = [
+	'dataCldexFile',
+	'dataCldexFromTree',
+	'dataCldexImage',
+	'dataCldexWidth',
 	...Object.values(CODEX_DIRECTIVE_DATA_ATTRIBUTES),
 ];
 
@@ -180,11 +180,7 @@ export const svgSanitizeSchema: Schema = {
 	tagNames: [...(defaultSchema.tagNames ?? []), ...SVG_TAG_NAMES],
 	attributes: {
 		...defaultSchema.attributes,
-		'*': [
-			...(defaultSchema.attributes?.['*'] ?? []),
-			...SVG_ATTRIBUTES,
-			...MAESTRO_DATA_ATTRIBUTES,
-		],
+		'*': [...(defaultSchema.attributes?.['*'] ?? []), ...SVG_ATTRIBUTES, ...CLDEX_DATA_ATTRIBUTES],
 	},
 	// Do not clobber (prefix) `id`. The GitHub default rewrites `id="g"` to
 	// `id="user-content-g"` to prevent DOM clobbering, but it does NOT rewrite the
@@ -194,26 +190,26 @@ export const svgSanitizeSchema: Schema = {
 	// that trusts user-content element ids, so the DOM-clobbering risk is moot.
 	clobber: (defaultSchema.clobber ?? []).filter((name) => name !== 'id'),
 	// Restrict SVG `<a>`/`<use>` linkable attributes to safe protocols (no
-	// `javascript:`), while re-allowing Maestro's internal URL schemes on `href`/
-	// `src` so `maestro:`, `maestro-file:`, `file:`, and `tel:` links + local
-	// images survive (matching urlTransformAllowingMaestro). `#` keeps
+	// `javascript:`), while re-allowing Cldex's internal URL schemes on `href`/
+	// `src` so `cldex:`, `cldex-file:`, `file:`, and `tel:` links + local
+	// images survive (matching urlTransformAllowingCldex). `#` keeps
 	// `fill="url(#grad)"` targets and same-document anchors working.
 	protocols: {
 		...defaultSchema.protocols,
 		href: [
 			...(defaultSchema.protocols?.href ?? []),
-			'maestro',
-			'maestro-file',
+			'cldex',
+			'cldex-file',
 			'file',
 			'tel',
 			'#',
 			// Per-link browser routing hints (src/shared/urlRoutingHint.ts).
-			'maestro+http',
-			'maestro+https',
+			'cldex+http',
+			'cldex+https',
 			'system+http',
 			'system+https',
 		],
-		src: [...(defaultSchema.protocols?.src ?? []), 'maestro', 'maestro-file', 'file'],
+		src: [...(defaultSchema.protocols?.src ?? []), 'cldex', 'cldex-file', 'file'],
 		xlinkHref: ['http', 'https', '#'],
 	},
 };

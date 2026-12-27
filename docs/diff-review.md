@@ -6,8 +6,6 @@ icon: code-compare
 
 The Git Diff viewer shows what an agent changed in its working tree. You can review those changes the way you would review a colleague's pull request: pin a comment to a line or a range of lines, collect several comments across files, and send them back to the agent as one review.
 
-![The Git Diff viewer with a comment pinned to lines 12-14 and two comments in the Review tray](./screenshots/diff-review.png)
-
 Each comment the agent receives names the file and lines it is about (for example `src/app.ts:12-14`) and quotes the diff hunk it was left on. The agent can find the code without guessing, even after the file has moved on.
 
 ## Open the diff
@@ -49,25 +47,25 @@ Comments stay until you send or discard them:
 
 - Switching between file tabs in the viewer keeps them, including a comment you are still typing.
 - Closing the viewer keeps them, and a comment you were still typing. Open the diff for the same repository again and they are back, with the unfinished comment open on its lines. If those lines changed in the meantime, its text is kept in the tray as an outdated comment.
-- Quitting Maestro clears them.
+- Quitting Cldex clears them.
 
 Each repository has its own review. For an agent on an SSH remote, the repository is the remote host plus the path, so the same path on two hosts never shares one.
 
 ### Outdated comments
 
-The agent may change the code while your review is pending. When you reopen the diff, Maestro checks each comment against it. If the lines a comment covers moved, changed, or left the diff, the comment is marked **Outdated** in the tray and is no longer drawn on a line. An outdated comment is never sent, because its `path:lines` would point the agent at the wrong code. It stays in the tray so you can read it, remove it, or write it again on the new lines. The tray header counts them, and when every comment is outdated the send actions are turned off.
+The agent may change the code while your review is pending. When you reopen the diff, Cldex checks each comment against it. If the lines a comment covers moved, changed, or left the diff, the comment is marked **Outdated** in the tray and is no longer drawn on a line. An outdated comment is never sent, because its `path:lines` would point the agent at the wrong code. It stays in the tray so you can read it, remove it, or write it again on the new lines. The tray header counts them, and when every comment is outdated the send actions are turned off.
 
 ## Send the review
 
 The tray has three actions:
 
-| Action                     | What it does                                                                                                                                                                                             |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Send Review to (agent)** | Sends every current comment as one message (`Cmd+Shift+Enter` / `Ctrl+Shift+Enter`). The review is queued, so a busy agent picks it up when its current turn ends. Maestro takes you to the agent's tab. |
-| **Edit in Composer**       | Puts the review in the agent's message box instead, so you can reword it or add a note before you press Enter.                                                                                           |
-| **Discard**                | Throws the review away. Click twice to confirm.                                                                                                                                                          |
+| Action                     | What it does                                                                                                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Send Review to (agent)** | Sends every current comment as one message (`Cmd+Shift+Enter` / `Ctrl+Shift+Enter`). The review is queued, so a busy agent picks it up when its current turn ends. Cldex takes you to the agent's tab. |
+| **Edit in Composer**       | Puts the review in the agent's message box instead, so you can reword it or add a note before you press Enter.                                                                                         |
+| **Discard**                | Throws the review away. Click twice to confirm.                                                                                                                                                        |
 
-If the review can't be delivered (the agent was removed, or has no AI tab), Maestro says so and keeps your comments. After a send, only outdated comments stay behind.
+If the review can't be delivered (the agent was removed, or has no AI tab), Cldex says so and keeps your comments. After a send, only outdated comments stay behind.
 
 ## What the agent receives
 
@@ -128,16 +126,16 @@ The viewer's other keys still apply: `Enter` switches between unified and side-b
 
 ## For agents and scripts
 
-Every action in the tray has a `maestro-cli` verb, working on the same pending comments the viewer shows: add, edit, remove, discard (`clear`), send, and edit in composer (`send --compose`). A comment added or edited from the CLI appears in an open viewer's tray, and `send` runs the same code as **Send Review**. As in the tray, an outdated comment cannot be edited; remove it and add a new one.
+Every action in the tray has a `cldex-cli` verb, working on the same pending comments the viewer shows: add, edit, remove, discard (`clear`), send, and edit in composer (`send --compose`). A comment added or edited from the CLI appears in an open viewer's tray, and `send` runs the same code as **Send Review**. As in the tray, an outdated comment cannot be edited; remove it and add a new one.
 
 ```bash
-maestro-cli diff-review add src/app.ts 12-14 "Parse RETRIES as a number" -a <agent-id>
-maestro-cli diff-review add src/app.ts 7 "Why remove this?" --side old -a <agent-id>
-maestro-cli diff-review list -a <agent-id>
-maestro-cli diff-review edit <comment-id> "Parse RETRIES with parseInt" -a <agent-id>
-maestro-cli diff-review remove <comment-id> -a <agent-id>
-maestro-cli diff-review clear -a <agent-id>
-maestro-cli diff-review send -a <agent-id> [--compose] [--focus]
+cldex-cli diff-review add src/app.ts 12-14 "Parse RETRIES as a number" -a <agent-id>
+cldex-cli diff-review add src/app.ts 7 "Why remove this?" --side old -a <agent-id>
+cldex-cli diff-review list -a <agent-id>
+cldex-cli diff-review edit <comment-id> "Parse RETRIES with parseInt" -a <agent-id>
+cldex-cli diff-review remove <comment-id> -a <agent-id>
+cldex-cli diff-review clear -a <agent-id>
+cldex-cli diff-review send -a <agent-id> [--compose] [--focus]
 ```
 
 `send` delivers without moving your view unless you pass `--focus`. See [CLI: Reviewing an Agent's Diff](cli.md#reviewing-an-agents-diff).

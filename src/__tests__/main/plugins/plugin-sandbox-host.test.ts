@@ -32,7 +32,7 @@ describe('PluginSandboxHost.invokeCommand payload cap', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-sbx-'));
+		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-sbx-'));
 		fs.writeFileSync(path.join(dir, 'entry.js'), '// entry', 'utf-8');
 		host = new PluginSandboxHost({ broker: {} as unknown as PermissionBroker, handlers: {} });
 		host.start('p', dir, 'entry.js');
@@ -76,7 +76,7 @@ describe('PluginSandboxHost.stop onStop hook', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-sbx-'));
+		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-sbx-'));
 		fs.writeFileSync(path.join(dir, 'entry.js'), '// entry', 'utf-8');
 	});
 

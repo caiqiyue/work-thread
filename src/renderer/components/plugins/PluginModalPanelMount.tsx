@@ -31,7 +31,7 @@ export function PluginModalPanelMount({ theme }: { theme: Theme }) {
 	const toggleOpenPluginPanelId = useUIStore((s) => s.toggleOpenPluginPanelId);
 
 	useEffect(() => {
-		const plugins = window.maestro?.plugins;
+		const plugins = window.cldex?.plugins;
 		if (!plugins?.onPanelVisibility) return;
 		return plugins.onPanelVisibility(({ panelId, action }) => {
 			if (action === 'open') setOpenPluginPanelId(panelId);

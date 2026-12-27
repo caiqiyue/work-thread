@@ -51,8 +51,8 @@ const DAMAGED_PARTITIONS: Array<[string, string | undefined]> = [
 	['a whitespace partition', '   '],
 	['the default session', 'default'],
 	['a foreign persist: partition', 'persist:evil'],
-	['a persist: partition with no key', 'persist:maestro-browser-session-'],
-	['a persist: partition with a bad key', 'persist:maestro-browser-session-has space'],
+	['a persist: partition with no key', 'persist:cldex-browser-session-'],
+	['a persist: partition with a bad key', 'persist:cldex-browser-session-has space'],
 ];
 
 /** The tab's partition, failing loudly if a tab ever comes back without one. */

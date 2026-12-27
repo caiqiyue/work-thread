@@ -39,32 +39,32 @@ describe('measureTextWidth', () => {
 
 	it('measures a string in the given font', () => {
 		installCanvasStub(10);
-		expect(measureTextWidth('MAESTRO', 'bold 14px Inter')).toBe(70);
+		expect(measureTextWidth('CLDEX', 'bold 14px Inter')).toBe(50);
 	});
 
 	it('adds letter-spacing, which measureText ignores', () => {
 		// tracking-widest is real width on screen; leaving it out would
 		// under-reserve for exactly the wordmark this exists to measure.
 		installCanvasStub(10);
-		expect(measureTextWidth('MAESTRO', 'bold 14px Inter', 2)).toBe(70 + 7 * 2);
+		expect(measureTextWidth('CLDEX', 'bold 14px Inter', 2)).toBe(50 + 5 * 2);
 	});
 
 	it('caches by font, so a different font re-measures', () => {
 		const { measureText } = installCanvasStub(10);
 
-		measureTextWidth('MAESTRO', 'bold 14px Inter');
-		measureTextWidth('MAESTRO', 'bold 14px Inter');
+		measureTextWidth('CLDEX', 'bold 14px Inter');
+		measureTextWidth('CLDEX', 'bold 14px Inter');
 		expect(measureText).toHaveBeenCalledTimes(1);
 
-		measureTextWidth('MAESTRO', 'bold 14px Roboto Mono');
+		measureTextWidth('CLDEX', 'bold 14px Roboto Mono');
 		expect(measureText).toHaveBeenCalledTimes(2);
 	});
 
 	it('caches by letter-spacing too', () => {
 		const { measureText } = installCanvasStub(10);
 
-		measureTextWidth('MAESTRO', 'bold 14px Inter', 0);
-		measureTextWidth('MAESTRO', 'bold 14px Inter', 2);
+		measureTextWidth('CLDEX', 'bold 14px Inter', 0);
+		measureTextWidth('CLDEX', 'bold 14px Inter', 2);
 		expect(measureText).toHaveBeenCalledTimes(2);
 	});
 
@@ -74,7 +74,7 @@ describe('measureTextWidth', () => {
 		vi.spyOn(document, 'createElement').mockImplementation((() => ({
 			getContext: () => null,
 		})) as unknown as typeof document.createElement);
-		expect(measureTextWidth('MAESTRO', 'bold 14px Inter')).toBe(0);
+		expect(measureTextWidth('CLDEX', 'bold 14px Inter')).toBe(0);
 	});
 
 	it('only tries to acquire a context once', () => {
@@ -92,7 +92,7 @@ describe('measureTextWidth', () => {
 		vi.spyOn(document, 'createElement').mockImplementation(() => {
 			throw new Error('no canvas');
 		});
-		expect(() => measureTextWidth('MAESTRO', 'bold 14px Inter')).not.toThrow();
-		expect(measureTextWidth('MAESTRO', 'bold 14px Inter')).toBe(0);
+		expect(() => measureTextWidth('CLDEX', 'bold 14px Inter')).not.toThrow();
+		expect(measureTextWidth('CLDEX', 'bold 14px Inter')).toBe(0);
 	});
 });

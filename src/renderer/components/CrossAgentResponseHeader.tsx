@@ -15,8 +15,8 @@
  *   - the session id (click to copy),
  *   - an explicit jump button.
  *
- * Both the name and the jump button resolve to the same `maestro://session/<id>`
- * deep link the rendered `@mention` chips use (openMaestroLink +
+ * Both the name and the jump button resolve to the same `cldex://session/<id>`
+ * deep link the rendered `@mention` chips use (openCldexLink +
  * buildSessionDeepLink), so clicking selects that agent in the Left Bar.
  */
 

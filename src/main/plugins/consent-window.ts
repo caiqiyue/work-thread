@@ -7,7 +7,7 @@
  *
  * - It loads its OWN minimal page (`consent.html`) with its OWN minimal preload
  *   (`consent-preload.js`) that exposes nothing but the consent bridge - never
- *   the main Maestro SPA or its full preload, so a plugin can neither render into
+ *   the main Cldex SPA or its full preload, so a plugin can neither render into
  *   it nor reach a richer IPC surface through it.
  * - It is a modal, non-resizable, menu-less child window - not an in-page modal a
  *   plugin-controlled surface could overlay or spoof.

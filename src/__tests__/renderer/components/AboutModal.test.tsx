@@ -190,16 +190,16 @@ describe('AboutModal', () => {
 		statsCallback = null;
 
 		// Mock onGlobalStatsUpdate to capture the callback (now uses agentSessions API)
-		vi.mocked(window.maestro.agentSessions.onGlobalStatsUpdate).mockImplementation((callback) => {
+		vi.mocked(window.cldex.agentSessions.onGlobalStatsUpdate).mockImplementation((callback) => {
 			statsCallback = callback;
 			return unsubscribeMock;
 		});
 
 		// Mock getGlobalStats (now uses agentSessions API)
-		vi.mocked(window.maestro.agentSessions.getGlobalStats).mockResolvedValue(createGlobalStats());
+		vi.mocked(window.cldex.agentSessions.getGlobalStats).mockResolvedValue(createGlobalStats());
 
 		// Mock shell.openExternal
-		vi.mocked(window.maestro.shell.openExternal).mockResolvedValue(undefined);
+		vi.mocked(window.cldex.shell.openExternal).mockResolvedValue(undefined);
 
 		// Reset layer stack mocks
 		mockRegisterLayer.mockClear().mockReturnValue('layer-about-123');
@@ -271,7 +271,7 @@ describe('AboutModal', () => {
 
 		it('should render how long the app has been up, with the start time on hover', async () => {
 			clearCachedResources();
-			vi.mocked(window.maestro.app.getStartedAt).mockResolvedValue(
+			vi.mocked(window.cldex.app.getStartedAt).mockResolvedValue(
 				Date.now() - (2 * 60 + 15) * 60 * 1000
 			);
 			render(
@@ -333,7 +333,7 @@ describe('AboutModal', () => {
 			const githubLink = screen.getByText('GitHub');
 			fireEvent.click(githubLink);
 
-			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(
+			expect(window.cldex.shell.openExternal).toHaveBeenCalledWith(
 				'https://github.com/caiqiyue/work-thread'
 			);
 		});
@@ -456,7 +456,7 @@ describe('AboutModal', () => {
 				/>
 			);
 
-			expect(window.maestro.agentSessions.onGlobalStatsUpdate).toHaveBeenCalledTimes(1);
+			expect(window.cldex.agentSessions.onGlobalStatsUpdate).toHaveBeenCalledTimes(1);
 		});
 
 		it('should call getGlobalStats on mount', () => {
@@ -469,7 +469,7 @@ describe('AboutModal', () => {
 				/>
 			);
 
-			expect(window.maestro.agentSessions.getGlobalStats).toHaveBeenCalledTimes(1);
+			expect(window.cldex.agentSessions.getGlobalStats).toHaveBeenCalledTimes(1);
 		});
 
 		it('should unsubscribe from stats updates on unmount', () => {
@@ -520,7 +520,7 @@ describe('AboutModal', () => {
 
 		it('should show spinner when stats are not complete', async () => {
 			// Mock getGlobalStats to return incomplete stats
-			vi.mocked(window.maestro.agentSessions.getGlobalStats).mockResolvedValue(
+			vi.mocked(window.cldex.agentSessions.getGlobalStats).mockResolvedValue(
 				createGlobalStats({ isComplete: false })
 			);
 
@@ -546,7 +546,7 @@ describe('AboutModal', () => {
 
 		it('should handle stats loading error gracefully', async () => {
 			const consoleErrorSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
-			vi.mocked(window.maestro.agentSessions.getGlobalStats).mockRejectedValue(new Error('Failed'));
+			vi.mocked(window.cldex.agentSessions.getGlobalStats).mockRejectedValue(new Error('Failed'));
 
 			render(
 				<AboutModal
@@ -572,7 +572,7 @@ describe('AboutModal', () => {
 		it('should display "No sessions found" when no stats', async () => {
 			const consoleErrorSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
 			// Setup the mock to reject BEFORE rendering
-			vi.mocked(window.maestro.agentSessions.getGlobalStats).mockRejectedValue(new Error('Failed'));
+			vi.mocked(window.cldex.agentSessions.getGlobalStats).mockRejectedValue(new Error('Failed'));
 
 			render(
 				<AboutModal
@@ -847,7 +847,7 @@ describe('AboutModal', () => {
 
 		it('should show cost with pulse animation when incomplete', async () => {
 			// Mock getGlobalStats to return incomplete stats
-			vi.mocked(window.maestro.agentSessions.getGlobalStats).mockResolvedValue(
+			vi.mocked(window.cldex.agentSessions.getGlobalStats).mockResolvedValue(
 				createGlobalStats({ totalCostUsd: 25.5, isComplete: false })
 			);
 

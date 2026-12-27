@@ -69,9 +69,9 @@ function queueOf(sessionId = SOURCE_ID): QueuedItem[] {
 }
 
 function stubPrompts(content: Record<string, string>): void {
-	const w = window as unknown as { maestro: Record<string, unknown> };
-	w.maestro = {
-		...w.maestro,
+	const w = window as unknown as { cldex: Record<string, unknown> };
+	w.cldex = {
+		...w.cldex,
 		prompts: {
 			get: async (id: string) => ({ success: true, content: content[id] }),
 		},
@@ -207,7 +207,7 @@ describe('settleConsultInQueue', () => {
 
 	it('is a no-op for a consult nothing is holding for', () => {
 		const queue = [hold([BACKEND])];
-		// Different tab (a `maestro-cli ask`, a different conversation).
+		// Different tab (a `cldex-cli ask`, a different conversation).
 		expect(
 			settleConsultInQueue(
 				queue,

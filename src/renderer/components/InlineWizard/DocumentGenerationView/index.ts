@@ -5,6 +5,6 @@ export type {
 	DocumentSelectorProps,
 } from './types';
 export { DocumentEditor, DocumentSelector } from './components';
-export { AustinFactsDisplay } from '../AustinFactsDisplay';
+export { WorkflowFactsDisplay } from '../WorkflowFactsDisplay';
 export { StreamingDocumentPreview } from '../StreamingDocumentPreview';
 export { GenerationCompleteOverlay } from '../GenerationCompleteOverlay';

@@ -271,7 +271,7 @@ describe('InputArea', () => {
 			const { container } = render(<InputArea {...props} />);
 			const textarea = screen.getByRole('textbox');
 
-			expect(container.querySelector('.maestro-input-text-overlay')).not.toBeInTheDocument();
+			expect(container.querySelector('.cldex-input-text-overlay')).not.toBeInTheDocument();
 			expect(textarea).toHaveStyle({ color: mockTheme.colors.textMain });
 		});
 
@@ -283,7 +283,7 @@ describe('InputArea', () => {
 			const { container } = render(<InputArea {...props} />);
 			const textarea = screen.getByRole('textbox');
 
-			const overlay = container.querySelector('.maestro-input-text-overlay');
+			const overlay = container.querySelector('.cldex-input-text-overlay');
 			const mentionDecoration = Array.from(overlay?.querySelectorAll('span') ?? []).find(
 				(element) => element.textContent === '@reviewer'
 			);
@@ -296,7 +296,7 @@ describe('InputArea', () => {
 
 		it('keeps long wrapped text and an agent mention on the native textarea glyph run', () => {
 			const session = createMockSession({ id: 'session-1', inputMode: 'ai' });
-			const peer = createMockSession({ id: 'session-2', name: 'maestro-omp' });
+			const peer = createMockSession({ id: 'session-2', name: 'cldex-omp' });
 			const longDraft = [
 				'Olhasó',
 				'',
@@ -304,7 +304,7 @@ describe('InputArea', () => {
 				'apokfpaoefpokaepofkapokfopkaopkefoakepfokapoekfpoakeopfkaopk',
 				'kAPOKFPAKEOPFKAPOKFOKA',
 				'',
-				'@maestro-omp ',
+				'@cldex-omp ',
 				'amoma',
 				'oakkkkkkkefae',
 			].join('\n');
@@ -314,9 +314,9 @@ describe('InputArea', () => {
 				<InputArea {...createDefaultProps({ session, inputValue: longDraft })} />
 			);
 			const textarea = screen.getByRole('textbox');
-			const overlay = container.querySelector('.maestro-input-text-overlay') as HTMLDivElement;
+			const overlay = container.querySelector('.cldex-input-text-overlay') as HTMLDivElement;
 			const mentionDecoration = Array.from(overlay.querySelectorAll('span')).find(
-				(element) => element.textContent === '@maestro-omp'
+				(element) => element.textContent === '@cldex-omp'
 			);
 
 			expect(textarea).toHaveValue(longDraft);
@@ -330,13 +330,13 @@ describe('InputArea', () => {
 
 		it('preserves a trailing empty caret line in the mention overlay', () => {
 			const session = createMockSession({ id: 'session-1', inputMode: 'ai' });
-			const peer = createMockSession({ id: 'session-2', name: 'Maestro' });
+			const peer = createMockSession({ id: 'session-2', name: 'Cldex' });
 			const draft = [
 				'Mas agora, foi corrigido.',
 				'',
 				'Acho que é só s',
 				'',
-				'@Maestro  o que acha?',
+				'@Cldex  o que acha?',
 				'',
 			].join('\n');
 			useSessionStore.setState({ sessions: [session, peer], groups: [] });
@@ -344,8 +344,8 @@ describe('InputArea', () => {
 			const { container } = render(
 				<InputArea {...createDefaultProps({ session, inputValue: draft })} />
 			);
-			const overlay = container.querySelector('.maestro-input-text-overlay') as HTMLDivElement;
-			const trailingLine = screen.getByTestId('maestro-input-overlay-trailing-line');
+			const overlay = container.querySelector('.cldex-input-text-overlay') as HTMLDivElement;
+			const trailingLine = screen.getByTestId('cldex-input-overlay-trailing-line');
 
 			expect(overlay.textContent).toBe(`${draft}\u200b`);
 			expect(trailingLine).toHaveTextContent('\u200b');
@@ -355,7 +355,7 @@ describe('InputArea', () => {
 			const props = createDefaultProps({ inputValue: 'check @src/index.ts now' });
 			const { container } = render(<InputArea {...props} />);
 			const textarea = screen.getByRole('textbox') as HTMLTextAreaElement;
-			const overlay = container.querySelector('.maestro-input-text-overlay');
+			const overlay = container.querySelector('.cldex-input-text-overlay');
 
 			expect(overlay).toBeInTheDocument();
 

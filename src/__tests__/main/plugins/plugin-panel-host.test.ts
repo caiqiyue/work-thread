@@ -97,7 +97,7 @@ describe('hardenPluginPanelSession', () => {
 	it('does nothing for a non-panel partition', () => {
 		const ses = fakeSession();
 		const factory = vi.fn(() => ses);
-		hardenPluginPanelSession('persist:maestro-browser-session-1', factory);
+		hardenPluginPanelSession('persist:cldex-browser-session-1', factory);
 		expect(factory).not.toHaveBeenCalled();
 	});
 

@@ -76,8 +76,8 @@ export interface ClaudeUsageSnapshot {
 }
 
 export const useClaudeUsageStore = createQuotaSnapshotStore<ClaudeUsageSnapshot>({
-	fetchSnapshots: () => window.maestro.agents.getClaudeUsageSnapshots(),
-	sampleOnMain: () => window.maestro.agents.refreshClaudeUsageSnapshots(),
+	fetchSnapshots: () => window.cldex.agents.getClaudeUsageSnapshots(),
+	sampleOnMain: () => window.cldex.agents.refreshClaudeUsageSnapshots(),
 });
 
 /**
@@ -188,7 +188,7 @@ let claudeAgentEnvPromise: Promise<Record<string, string>> | undefined;
 
 function fetchClaudeAgentEnv(): Promise<Record<string, string>> {
 	if (claudeAgentEnvPromise) return claudeAgentEnvPromise;
-	const bridge = (window as any)?.maestro?.agents?.getCustomEnvVars;
+	const bridge = (window as any)?.cldex?.agents?.getCustomEnvVars;
 	if (typeof bridge !== 'function') {
 		claudeAgentEnvPromise = Promise.resolve({});
 		return claudeAgentEnvPromise;

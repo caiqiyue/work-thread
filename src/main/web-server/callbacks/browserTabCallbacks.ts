@@ -53,7 +53,7 @@ function resolveBrowserTabRef(
 }
 
 /**
- * Design Mode by selector or by region (`maestro-cli browser-pick`). Resolves
+ * Design Mode by selector or by region (`cldex-cli browser-pick`). Resolves
  * the tab the caller named, then runs the host-only `pick` op through the
  * Coworking browser resolver, so the CLI reaches the same renderer code (handle
  * resolution, mounting a kept-alive tab, the composer delivery) as a click or a
@@ -113,7 +113,7 @@ export async function pickBrowserElement(
 }
 
 /**
- * Set or read a browser tab's viewport preset (`maestro-cli browser-viewport`).
+ * Set or read a browser tab's viewport preset (`cldex-cli browser-viewport`).
  * Resolves the tab the caller named, then runs the host-only `viewport` op
  * through the Coworking browser resolver, so the CLI reaches the same store
  * write the toolbar's viewport control ends in. The renderer needs no live
@@ -151,7 +151,7 @@ export async function browserViewport(
 		return {
 			success: false,
 			error: result.ok
-				? "Maestro did not report the tab's viewport"
+				? "Cldex did not report the tab's viewport"
 				: result.content || 'Browser viewport failed',
 			tabId,
 		};
@@ -268,10 +268,10 @@ export function registerBrowserTabCallbacks(
 		const targetWindow = getWindowForSession?.(request.sessionId) ?? getMainWindow();
 		if (!targetWindow || !isWebContentsAvailable(targetWindow)) {
 			logger.warn('No window is available for designPickCommand', 'WebServer');
-			return { success: false, error: 'Maestro window is not available' };
+			return { success: false, error: 'Cldex window is not available' };
 		}
 		return requestFromRenderer<DesignPickCommandResult>(targetWindow, 'remote:designPickCommand', {
-			fallback: { success: false, error: 'Maestro did not answer the Design Mode chip request' },
+			fallback: { success: false, error: 'Cldex did not answer the Design Mode chip request' },
 			parse: normalizeDesignPickCommandResult,
 			args: [request],
 		});

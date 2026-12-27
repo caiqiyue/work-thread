@@ -1441,7 +1441,7 @@ describe('agent-detector', () => {
 
 			// path.resolve, not path.join: the detector resolves CLAUDE_CONFIG_DIR, which
 			// prefixes a drive letter on Windows, so a bare rooted path never matches.
-			const configDir = path.resolve(path.sep, 'tmp', 'maestro-test-claude-account-b');
+			const configDir = path.resolve(path.sep, 'tmp', 'cldex-test-claude-account-b');
 			const previous = process.env.CLAUDE_CONFIG_DIR;
 			process.env.CLAUDE_CONFIG_DIR = configDir;
 
@@ -2246,7 +2246,7 @@ describe('agent-detector', () => {
 					return {
 						stdout: '',
 						stderr:
-							"error: option '--effort <level>' argument '__maestro_probe__' is invalid. It must be one of: low, medium, high, xhigh, max\n",
+							"error: option '--effort <level>' argument '__cldex_probe__' is invalid. It must be one of: low, medium, high, xhigh, max\n",
 						exitCode: 1,
 					};
 				}
@@ -2287,7 +2287,7 @@ describe('agent-detector', () => {
 					return {
 						stdout: 'claude-code/2.0.0\n',
 						stderr:
-							"Warning: Unknown --effort value '__maestro_probe__' - ignoring it and using the default effort. Valid values: low, medium, high, xhigh, max.\n",
+							"Warning: Unknown --effort value '__cldex_probe__' - ignoring it and using the default effort. Valid values: low, medium, high, xhigh, max.\n",
 						exitCode: 0,
 					};
 				}
@@ -2327,7 +2327,7 @@ describe('agent-detector', () => {
 					// Probe output the regex can't parse (hypothetical future phrasing).
 					return {
 						stdout: 'claude-code/3.0.0\n',
-						stderr: "Ignoring unrecognized --effort '__maestro_probe__'.\n",
+						stderr: "Ignoring unrecognized --effort '__cldex_probe__'.\n",
 						exitCode: 0,
 					};
 				}

@@ -1,7 +1,7 @@
 /**
  * Preload API for cross-agent `@mention` dispatch (Phase 03).
  *
- * Exposes `window.maestro.crossAgent`:
+ * Exposes `window.cldex.crossAgent`:
  * - `send(request)`  -> invoke `cross-agent:send`, returns `{ requestId }`.
  * - `cancel(sourceSessionId)` -> invoke `cross-agent:cancel`, stopping every
  *   consult that agent still has in flight (Stop).

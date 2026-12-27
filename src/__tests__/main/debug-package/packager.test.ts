@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 const fs = nodeFs;
 
 // Create a temporary directory for test output
-const TEST_OUTPUT_DIR = '/tmp/maestro-debug-package-tests';
+const TEST_OUTPUT_DIR = '/tmp/cldex-debug-package-tests';
 
 function extractWithCli(zipPath: string, outputDir: string): void {
 	try {
@@ -85,9 +85,9 @@ describe('Debug Package Packager', () => {
 			expect(result.sizeBytes).toBeGreaterThan(0);
 			expect(fs.existsSync(result.path)).toBe(true);
 
-			// Verify filename format: maestro-debug-YYYY-MM-DDTHHMMSS.zip
+			// Verify filename format: cldex-debug-YYYY-MM-DDTHHMMSS.zip
 			const filename = path.basename(result.path);
-			expect(filename).toMatch(/^maestro-debug-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.zip$/);
+			expect(filename).toMatch(/^cldex-debug-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.zip$/);
 		});
 
 		it('should include all expected files in the zip', async () => {
@@ -273,13 +273,13 @@ describe('Debug Package Packager', () => {
 
 			const readme = getFileContent(extractDir, 'README.md');
 			if (readme) {
-				expect(readme).toContain('# Maestro Debug Package');
+				expect(readme).toContain('# Cldex Debug Package');
 				expect(readme).toContain('Privacy');
 				expect(readme).toContain('system-info.json');
 				expect(readme).toContain('settings.json');
 				expect(readme).toContain('does NOT contain');
 				expect(readme).toContain('GitHub issue');
-				expect(readme).toContain('https://github.com/RunMaestro/Maestro/issues');
+				expect(readme).toContain('https://github.com/caiqiyue/work-thread/issues');
 			}
 		});
 
@@ -370,7 +370,7 @@ describe('Debug Package Packager', () => {
 			await expect(createZipPackage(invalidPath, contents)).rejects.toThrow();
 		});
 
-		it('should reject when the output file cannot be opened (MAESTRO-18B)', async () => {
+		it('should reject when the output file cannot be opened (CLDEX-18B)', async () => {
 			// The directory exists when the packager checks it, so it is not created,
 			// but the zip cannot be opened inside it. Before the fix the write
 			// stream's ENOENT had no listener: it escaped as an uncaught exception

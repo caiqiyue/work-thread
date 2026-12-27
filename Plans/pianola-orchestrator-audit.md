@@ -1,4 +1,4 @@
-# Pianola Orchestrator + Maestro Plugin-System Audit
+# Pianola Orchestrator + Cldex Plugin-System Audit
 
 > Source: multi-agent audit workflow (run `wf_a944e2e4-942`), 2026-06-25. 6 mappers,
 > 3 assessors, 2 designers, 1 synthesizer. One mapper (pianola-brain) failed to
@@ -10,7 +10,7 @@
 - The decision core is genuinely well-built (pure, DI, audit-before-dispatch, high-risk-always-escalates, bounded retry). Scores: orchestrator-completeness 3/10, robustness 6/10.
 - The orchestration spine does not exist in code: no task model, no dependency DAG, no ordering, no completion/failure detection, no concurrency control, no coordinator. Decomposition/sequencing is offloaded to LLM prose in `pianola-system.md` with zero structured backing. Against 30 interdependent tasks it fires them all at once and never notices completion or failure.
 - It is also fragile as a long-running actor (see Sprint 0).
-- **Maestro is NOT plugin-ready** (plugin-readiness 3/10). Zero runtime plugin infra: every extension point is registered at startup from hardcoded import lists. Renderer is deliberately hardened (contextIsolation, sandbox, preload-only); main runs with unrestricted Node. No in-between sandbox. But mature extension _patterns_ exist (DI handler registration, contextBridge factories, Encore flags, data-driven marketplace/prompts/Cue, Pianola as a full vertical slice) plus a real distribution channel (GitHub playbook marketplace).
+- **Cldex is NOT plugin-ready** (plugin-readiness 3/10). Zero runtime plugin infra: every extension point is registered at startup from hardcoded import lists. Renderer is deliberately hardened (contextIsolation, sandbox, preload-only); main runs with unrestricted Node. No in-between sandbox. But mature extension _patterns_ exist (DI handler registration, contextBridge factories, Encore flags, data-driven marketplace/prompts/Cue, Pianola as a full vertical slice) plus a real distribution channel (GitHub playbook marketplace).
 
 ## Sprint 0 - Pianola consent + correctness hardening (P0, unambiguous, build regardless)
 
@@ -52,16 +52,16 @@ Phase 1 shipped `pianola-tasks.ts`, `pianola-completion-detector.ts`,
 
 ## Track B - Community plugin system (tiered; design-first, then Tier 0)
 
-**Recommendation: design-first now, build Tier 0 (data-only) next, do NOT build an executable-code SDK yet.** Two non-negotiable commitments before Tier 0 ships: (1) `window.maestro.plugins` + `hostApi` become a permanent semver-managed public contract; (2) add settings schema versioning/migration (electron-store has none).
+**Recommendation: design-first now, build Tier 0 (data-only) next, do NOT build an executable-code SDK yet.** Two non-negotiable commitments before Tier 0 ships: (1) `window.cldex.plugins` + `hostApi` become a permanent semver-managed public contract; (2) add settings schema versioning/migration (electron-store has none).
 
-**Extension points (each maps to a real existing seam):** IPC host actions (registerAllHandlers DI), `window.maestro.plugins` (contextBridge factories), commands (QuickActions + shortcuts), panels/tabs/modals (useModalLayer + modalPriorities), themes (THEMES array), settings (settingsMetadata), agents (AGENT_IDS as-const tuple), Cue triggers (TriggerSource pollNow), background tasks (scheduler wiring), prompts (CORE_PROMPTS override loader), distribution (marketplace-service GitHub fetch/cache).
+**Extension points (each maps to a real existing seam):** IPC host actions (registerAllHandlers DI), `window.cldex.plugins` (contextBridge factories), commands (QuickActions + shortcuts), panels/tabs/modals (useModalLayer + modalPriorities), themes (THEMES array), settings (settingsMetadata), agents (AGENT_IDS as-const tuple), Cue triggers (TriggerSource pollNow), background tasks (scheduler wiring), prompts (CORE_PROMPTS override loader), distribution (marketplace-service GitHub fetch/cache).
 
 **Phased rollout:**
 
 - **Phase 0 - Foundations** (no user-facing plugins): freeze `plugin.json` schema (Zod) + versioned hostApi contract; stand up `PluginRegistry`/`PluginManager` behind `encoreFeatures.plugins`; FIRST consolidate two debts that double the blast radius - the CLI-vs-desktop pianola-store split and the 4-way-duplicated `AgentCapabilities`; add `registerPluginHandlers(deps)` + `createPluginsApi()` (list-only).
 - **Phase 1 - Tier 0 data plugins** (ship first, lowest risk, nothing executes): wire `contributes.prompts/themes/settings/command-macros` into existing registries; generalize `marketplace-service.ts` into a plugin index (6h TTL cache, local-manifest override, `assertSafeTargetFolderName` guard, hot-reload broadcast, content-hash pinning); Plugins settings panel (install/enable/disable/uninstall).
 - **Phase 2 - Declarative Cue + background contributions**: runtime Cue trigger registration; supervised plugin scheduler (the same primitive that fixes Pianola's unsupervised-watcher bug class); activationEvents.
-- **Phase 3 - Tier 1 sandboxed compute + permission broker**: per-plugin Electron `utilityProcess` + MessagePort RPC (`@maestro/plugin-sdk`); `PermissionBroker` with capability-scoped grants replacing boolean Encore flags; install-time consent UI; ed25519 signing; SSH-aware brokered spawn via `wrapSpawnWithSsh`; instant teardown on disable. Red-team the broker before shipping.
+- **Phase 3 - Tier 1 sandboxed compute + permission broker**: per-plugin Electron `utilityProcess` + MessagePort RPC (`@cldex/plugin-sdk`); `PermissionBroker` with capability-scoped grants replacing boolean Encore flags; install-time consent UI; ed25519 signing; SSH-aware brokered spawn via `wrapSpawnWithSsh`; instant teardown on disable. Red-team the broker before shipping.
 - **Phase 4 - Tier 2 UI contributions**: auto-allocated modal-priority plugin band, reserved theme/settings namespaces, sandboxed-iframe panels/modals, command dispatch into plugin RPC.
 - **Phase 5 - Runtime agents** (heaviest, last): convert `AGENT_IDS` from compile-time tuple to a runtime `AgentRegistry`; runtime parser/storage registration; relax `agent-completeness.test.ts`.
 

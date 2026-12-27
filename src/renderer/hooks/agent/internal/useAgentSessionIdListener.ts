@@ -1,5 +1,5 @@
 /**
- * useAgentSessionIdListener - registers `window.maestro.process.onSessionId`
+ * useAgentSessionIdListener - registers `window.cldex.process.onSessionId`
  *
  * Captures provider session IDs at tab and (for non-claude-code agents)
  * session level. Detects resume failure when an existing tab receives a
@@ -30,7 +30,7 @@ export interface UseAgentSessionIdListenerDeps {
 export function useAgentSessionIdListener(deps: UseAgentSessionIdListenerDeps): void {
 	const ownedGate = useOwnedSessionGate();
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onSessionId(
+		const unsubscribe = window.cldex.process.onSessionId(
 			async (sessionId: string, agentSessionId: string, copiedFromSessionId?: string) => {
 				// Window scoping: ignore agents this window doesn't own (broadcast events).
 				if (!ownedGate.current?.(sessionId)) return;
@@ -44,7 +44,7 @@ export function useAgentSessionIdListener(deps: UseAgentSessionIdListenerDeps): 
 
 				const session = useSessionStore.getState().sessions.find((s) => s.id === actualSessionId);
 				if (session) {
-					window.maestro.agentSessions
+					window.cldex.agentSessions
 						.registerSessionOrigin(session.projectRoot, agentSessionId, 'user')
 						.catch((err) =>
 							logger.error('[onSessionId] Failed to register session origin:', undefined, err)
@@ -118,7 +118,7 @@ export function useAgentSessionIdListener(deps: UseAgentSessionIdListenerDeps): 
 						}
 
 						if (targetTab.agentSessionId && targetTab.agentSessionId !== agentSessionId) {
-							// The one claude id change that IS a conversation: maestro-p followed
+							// The one claude id change that IS a conversation: cldex-p followed
 							// the copy claude made of this tab's session when the agent's account
 							// changed (the account-switch dialog on resume). The copy has a
 							// transcript and holds the turn just run; keeping the old id would

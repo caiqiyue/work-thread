@@ -1,6 +1,6 @@
 /**
  * Tests for shared/chatShellCommands - the wire contract behind
- * `maestro-cli dispatch --shell` and `maestro-cli shell`.
+ * `cldex-cli dispatch --shell` and `cldex-cli shell`.
  */
 
 import { describe, it, expect } from 'vitest';

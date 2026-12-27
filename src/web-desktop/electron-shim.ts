@@ -10,11 +10,11 @@
  *
  *   • contextBridge - exposeInMainWorld writes directly to globalThis. This
  *     lets src/main/preload/index.ts execute in the browser and populate
- *     window.maestro with the same factory output the desktop gets.
+ *     window.cldex with the same factory output the desktop gets.
  */
 
 import { captureException } from './sentry-shim';
-// Also a side-effect import: the module declares `window.__MAESTRO_CONFIG__`
+// Also a side-effect import: the module declares `window.__CLDEX_CONFIG__`
 // once for every bundle that reads it. See the note in that file about the two
 // rival shapes this replaced.
 import { WEB_BRIDGE_RECONCILE_EVENT } from '../shared/webClientConfig';
@@ -58,7 +58,7 @@ interface BridgeConfig {
  * first segment IS the token for every URL the server serves.
  */
 function currentToken(): string {
-	const fromConfig = window.__MAESTRO_CONFIG__?.securityToken;
+	const fromConfig = window.__CLDEX_CONFIG__?.securityToken;
 	if (typeof fromConfig === 'string' && fromConfig) return fromConfig;
 	const parts = String(window.location?.pathname ?? '')
 		.split('/')
@@ -67,7 +67,7 @@ function currentToken(): string {
 }
 
 function getWsUrl(): string {
-	const cfg = window.__MAESTRO_CONFIG__;
+	const cfg = window.__CLDEX_CONFIG__;
 	if (cfg && typeof cfg.wsUrl === 'string') {
 		const u = cfg.wsUrl;
 		if (u.startsWith('ws://') || u.startsWith('wss://')) return u;

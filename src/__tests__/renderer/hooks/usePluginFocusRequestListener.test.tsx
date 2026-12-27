@@ -23,7 +23,7 @@ describe('usePluginFocusRequestListener', () => {
 		handler = null;
 		unsubscribe = vi.fn();
 		// Add to the existing jsdom window rather than replacing it.
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			sessions: {
 				onFocusRequest: (cb: (payload: FocusPayload) => void) => {
 					handler = cb;

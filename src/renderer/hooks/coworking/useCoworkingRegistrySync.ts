@@ -1,5 +1,5 @@
 /**
- * Mirrors *every* Maestro session's terminal-tab state to the main-process
+ * Mirrors *every* Cldex session's terminal-tab state to the main-process
  * coworking registry - not just the focused session.
  *
  * This is what makes the coworking MCP server safe in the privacy sense: each
@@ -116,10 +116,10 @@ export function useCoworkingRegistrySync(): void {
 	useEffect(() => {
 		const runId = ++runIdRef.current;
 		// Bail out cleanly when the coworking bridge isn't exposed (e.g. in test
-		// harnesses that mock `window.maestro` without the namespace, or in older
+		// harnesses that mock `window.cldex` without the namespace, or in older
 		// preload bundles before this PR shipped). The hook is best-effort -
 		// without the bridge there's nothing to sync to.
-		const bridge = window.maestro?.coworking;
+		const bridge = window.cldex?.coworking;
 		if (!bridge) {
 			lastPayloadRef.current = '';
 			lastSessionIdsRef.current = new Set();

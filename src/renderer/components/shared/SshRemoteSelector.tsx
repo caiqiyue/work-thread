@@ -202,7 +202,7 @@ function SshRemoteDropdown({
 						</span>
 						<span className="text-2xs" style={{ color: theme.colors.textDim }}>
 							{t(
-								'Share history entries via .maestro/history/ on the remote host for cross-machine visibility.'
+								'Share history entries via .cldex/history/ on the remote host for cross-machine visibility.'
 							)}
 						</span>
 					</div>
@@ -244,7 +244,7 @@ function SshRemoteDropdown({
 						</span>
 						<span className="text-2xs" style={{ color: theme.colors.textDim }}>
 							{t(
-								"Mirror history entries to this project's local .maestro/history/ so another Maestro (SSH'd into this machine) can see what was done here."
+								"Mirror history entries to this project's local .cldex/history/ so another Cldex (SSH'd into this machine) can see what was done here."
 							)}
 						</span>
 					</div>

@@ -6,7 +6,7 @@
  * and `routeAgentResponse` throws `Group chat not found: <id>`. The listener
  * already recovers (participant marked done, buffer cleared), and it retries
  * once through the fallback path, so a single deleted chat produced two Sentry
- * events per participant (MAESTRO-M4).
+ * events per participant (CLDEX-M4).
  *
  * The predicate must stay narrow: any other routing failure is still a defect
  * worth reporting.
@@ -57,7 +57,7 @@ describe('isDeletedGroupChatFailure', () => {
 
 describe('isRemovedParticipantFailure', () => {
 	// removeParticipant kills the participant and drops it from the chat, so the
-	// exit that follows routes into a chat that no longer lists it (MAESTRO-WJ).
+	// exit that follows routes into a chat that no longer lists it (CLDEX-WJ).
 	it('matches the error routeAgentResponse throws for a removed participant', () => {
 		expect(
 			isRemovedParticipantFailure(

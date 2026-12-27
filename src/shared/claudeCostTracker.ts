@@ -9,10 +9,10 @@
  *    tracker on `--resume` and reports the running total. Three turns costing
  *    0.117, 0.098 and 0.020 reported 0.117, 0.215 and 0.235.
  *
- * Maestro records one row per turn, so it added those running totals turn
+ * Cldex records one row per turn, so it added those running totals turn
  * after turn: a session's recorded cost grew with the SQUARE of its turn count
- * (one Maestro tab recorded $48.86 for three turns that cost $27.55). The
- * TUI that maestro-p drives keeps the same tracker, so both token sources
+ * (one Cldex tab recorded $48.86 for three turns that cost $27.55). The
+ * TUI that cldex-p drives keeps the same tracker, so both token sources
  * over-counted the same way.
  *
  * The tracker is written to the session transcript as a `cost-state` row each
@@ -21,7 +21,7 @@
  * row in the transcript before the turn spawned, and this turn's spend is the
  * reported total minus that baseline.
  *
- * No Electron imports: the desktop parser, the CLI spawner, and maestro-p all
+ * No Electron imports: the desktop parser, the CLI spawner, and cldex-p all
  * use this module.
  */
 
@@ -253,7 +253,7 @@ function asModelUsage(raw: unknown): Record<string, ClaudeModelCost> | undefined
  * Whether `reported` can be a running total that started from `baseline`.
  * A running total never shrinks, so any counter below the baseline means the
  * report is not one (a claude that does not restore its tracker, or a
- * maestro-p estimate), and subtracting would destroy it.
+ * cldex-p estimate), and subtracting would destroy it.
  */
 function continuesBaseline(
 	reported: Record<string, ClaudeModelCost> | undefined,
@@ -387,7 +387,7 @@ export function costStateFromResult(result: ClaudeReportedCost): ClaudeCostState
 }
 
 /**
- * Add one turn's spend onto a session's tracker. maestro-p uses it to report a
+ * Add one turn's spend onto a session's tracker. cldex-p uses it to report a
  * running total, as `claude -p` does, when claude wrote no `cost-state` row
  * and only this turn's spend is known.
  */

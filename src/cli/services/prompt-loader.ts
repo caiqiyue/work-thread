@@ -24,7 +24,7 @@ export function _getBundledPromptCandidatesForTests(
 	moduleDirectory = __dirname
 ): string[] {
 	// The CLI runs in three contexts: dev (ts-node from src), packaged Electron
-	// (process.resourcesPath), and standalone bundled CLI (Resources/maestro-cli.js).
+	// (process.resourcesPath), and standalone bundled CLI (Resources/cldex-cli.js).
 	// Source modules live at src/cli/services, while the development bundle lives
 	// at dist/cli. Probe both possible project-root depths so each can find the
 	// checkout's src/prompts directory.
@@ -79,7 +79,7 @@ function getBundledPromptsDir(): string | null {
  * Expand `{{REF:name}}` directives to the absolute on-disk path of the bundled
  * `.md` for that prompt id. Matches the renderer-facing behavior in
  * `src/main/prompt-manager.ts:resolveRefs` so agents launched via the CLI see
- * the same paths Settings → Maestro Prompts hands to desktop-spawned agents.
+ * the same paths Settings → Cldex Prompts hands to desktop-spawned agents.
  * Unresolvable refs (unknown id or no bundled dir found) are left as-is so the
  * agent at least has a chance to surface the problem rather than seeing an
  * empty path.

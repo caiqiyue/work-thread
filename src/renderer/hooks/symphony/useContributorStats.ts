@@ -159,8 +159,8 @@ export function useContributorStats(): UseContributorStatsReturn {
 		setIsLoading(true);
 		try {
 			const [statsResponse, completedResponse] = await Promise.all([
-				window.maestro.symphony.getStats(),
-				window.maestro.symphony.getCompleted(10), // Last 10 contributions
+				window.cldex.symphony.getStats(),
+				window.cldex.symphony.getCompleted(10), // Last 10 contributions
 			]);
 
 			if (statsResponse.stats) {

@@ -65,7 +65,7 @@ describe('atomicWriteFile', () => {
 		await fs.rm(dir, { recursive: true, force: true });
 	});
 
-	// MAESTRO-15K: two overlapping history migrations wrote the same session's
+	// CLDEX-15K: two overlapping history migrations wrote the same session's
 	// JSONL at once. With a shared `${file}.tmp`, the first rename consumed the
 	// temp file and the second threw ENOENT.
 	it('lets concurrent writers to the same target all succeed', async () => {

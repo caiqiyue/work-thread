@@ -3,7 +3,7 @@
  * ANOTHER install.
  *
  * One repository can be an agent on several machines (a synced vault, a git
- * checkout on two Macs). Its `.maestro/cue.yaml` then carries subscriptions
+ * checkout on two Macs). Its `.cldex/cue.yaml` then carries subscriptions
  * whose `agent_id` names an agent that exists only on the other machine. Those
  * subscriptions are valid there and meaningless here. This install must:
  *
@@ -71,7 +71,7 @@ export function partitionForeignSubscriptions<T>(
  * Every project-relative prompt file the subscriptions reference
  * (`prompt_file`, `output_prompt_file`, each `fan_out_prompt_files` entry).
  * This is the keep-set for prompt pruning: a file in it must survive.
- * Absolute paths are skipped; they live outside `.maestro/prompts/`.
+ * Absolute paths are skipped; they live outside `.cldex/prompts/`.
  */
 export function collectPromptFileRefs(subscriptions: Iterable<unknown>): Set<string> {
 	const refs = new Set<string>();

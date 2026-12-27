@@ -17,9 +17,9 @@ function fleet(pipelineCount: number): CueFleetSummary {
 }
 
 const getFleetSummary = () =>
-	window.maestro.cue.getFleetSummary as unknown as ReturnType<typeof vi.fn>;
+	window.cldex.cue.getFleetSummary as unknown as ReturnType<typeof vi.fn>;
 const onActivityUpdate = () =>
-	window.maestro.cue.onActivityUpdate as unknown as ReturnType<typeof vi.fn>;
+	window.cldex.cue.onActivityUpdate as unknown as ReturnType<typeof vi.fn>;
 
 /** Let the pending fetch promise settle inside act. */
 async function flush() {

@@ -315,7 +315,7 @@ export function handleConfigureAutoRun(
 
 /**
  * Handle auto_run_queue message - read and manage the document Auto Runs queued
- * behind an agent's current run (`maestro-cli auto-run-queue`).
+ * behind an agent's current run (`cldex-cli auto-run-queue`).
  *
  * Actions: `list` (one agent, or every agent with a queue when no sessionId),
  * `remove` (one run by `queueId`), `clear`, and `resume` (release a held queue
@@ -395,7 +395,7 @@ export function handleAutoRunQueue(
 
 /**
  * Handle launch_goal_run message - start a desktop-owned Goal-Driven Auto Run
- * (`maestro-cli goal-run --visible`).
+ * (`cldex-cli goal-run --visible`).
  *
  * Unlike `configure_auto_run` this carries no documents: goal mode is
  * document-less, and the renderer routes it to the same `startBatchRun({

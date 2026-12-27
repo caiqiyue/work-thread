@@ -31,7 +31,7 @@ describe('app-lifecycle/app-icon', () => {
 		mockExistsSync.mockReset();
 		mockExistsSync.mockReturnValue(false);
 		Object.defineProperty(process, 'resourcesPath', {
-			value: '/opt/Maestro/resources',
+			value: '/opt/Cldex/resources',
 			configurable: true,
 			writable: true,
 		});
@@ -52,7 +52,7 @@ describe('app-lifecycle/app-icon', () => {
 	});
 
 	it('prefers the packaged icon in resources', () => {
-		const packaged = path.join('/opt/Maestro/resources', 'icon.png');
+		const packaged = path.join('/opt/Cldex/resources', 'icon.png');
 		mockExistsSync.mockImplementation((p: string) => p === packaged || p === DEV_ICON);
 		expect(resolveLinuxWindowIconPath()).toBe(packaged);
 	});

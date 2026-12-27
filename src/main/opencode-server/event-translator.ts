@@ -4,7 +4,7 @@
  * OpenCode SSE -> CLI JSONL translator.
  *
  * The OpenCode SDK server streams a rich SSE event union (`message.part.updated`,
- * `session.idle`, `session.error`, ...). Maestro's existing OpenCode pipeline -
+ * `session.idle`, `session.error`, ...). Cldex's existing OpenCode pipeline -
  * the main-process `OpenCodeOutputParser`, the renderer peek/wizard parsers, and
  * everything downstream - was built against the JSONL that `opencode run --format
  * json` writes to stdout, i.e. lines shaped like:

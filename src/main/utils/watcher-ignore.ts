@@ -3,9 +3,9 @@
  *
  * Windows places a handful of always-locked system files at drive roots
  * (pagefile.sys, hiberfil.sys, swapfile.sys, DumpStack.log.tmp, System
- * Volume Information). When a user points Maestro at a drive root - or
+ * Volume Information). When a user points Cldex at a drive root - or
  * a path that transitively symlinks to one - chokidar's initial walk
- * hits `EBUSY: resource busy or locked` on each lstat. See MAESTRO-G5/G6.
+ * hits `EBUSY: resource busy or locked` on each lstat. See CLDEX-G5/G6.
  *
  * These files can never be meaningfully watched, so skip them everywhere
  * that builds a recursive watch tree.
@@ -26,9 +26,9 @@ const DOTFILE_SEGMENT = /(^|[/\\])\./;
  *
  * chokidar tests `ignored` against the ABSOLUTE path, so the bare
  * `/(^|[/\\])\../` regex also matches every file under a watched root that
- * itself sits inside a dot-directory: `/repo/.maestro/playbooks/a.md` matches
- * on `.maestro`, and the watcher silently reports nothing. The Auto Run folder
- * lives at `.maestro/playbooks` by default, so its live updates never arrived.
+ * itself sits inside a dot-directory: `/repo/.cldex/playbooks/a.md` matches
+ * on `.cldex`, and the watcher silently reports nothing. The Auto Run folder
+ * lives at `.cldex/playbooks` by default, so its live updates never arrived.
  * Only the part of the path under `root` decides; the root and its ancestors
  * never count.
  */

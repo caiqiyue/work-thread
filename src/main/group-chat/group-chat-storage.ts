@@ -2,7 +2,7 @@
  * @file group-chat-storage.ts
  * @description Storage utilities for Group Chat feature.
  *
- * Group chats are stored in the Maestro config directory under 'group-chats/'.
+ * Group chats are stored in the Cldex config directory under 'group-chats/'.
  * Each group chat has its own directory containing:
  * - metadata.json: GroupChat metadata
  * - chat.log: Pipe-delimited message log
@@ -36,7 +36,7 @@ const enqueueWrite = <T>(chatId: string, fn: () => Promise<T>): Promise<T> =>
 import type { BootstrapSettings } from '../stores/types';
 
 const bootstrapStore = new Store<BootstrapSettings>({
-	name: 'maestro-bootstrap',
+	name: 'cldex-bootstrap',
 	defaults: {},
 });
 
@@ -46,9 +46,9 @@ const bootstrapStore = new Store<BootstrapSettings>({
  */
 export interface GroupChatParticipant {
 	name: string;
-	/** Provider type (e.g. `claude-code`), NOT the Maestro agent. See `sourceSessionId`. */
+	/** Provider type (e.g. `claude-code`), NOT the Cldex agent. See `sourceSessionId`. */
 	agentId: string;
-	/** GUID of the Maestro agent this participant was added from (survives a rename). */
+	/** GUID of the Cldex agent this participant was added from (survives a rename). */
 	sourceSessionId?: string;
 	/** Internal process session ID (used for routing) */
 	sessionId: string;
@@ -91,7 +91,7 @@ export interface GroupChat {
 	archived?: boolean;
 	/**
 	 * When true (the default), the moderator only hands work to an agent whose
-	 * Maestro agent is idle. Undefined means enabled - read it through
+	 * Cldex agent is idle. Undefined means enabled - read it through
 	 * `requiresIdleParticipants()` in shared/group-chat-types.
 	 */
 	requireIdleParticipants?: boolean;
@@ -121,7 +121,7 @@ export interface ParticipantRemovalResult {
 }
 
 /**
- * Get the Maestro config directory path.
+ * Get the Cldex config directory path.
  * Uses custom sync path if configured, otherwise falls back to Electron's userData.
  * This respects both the custom storage location setting and demo mode.
  */
@@ -269,7 +269,7 @@ export async function loadGroupChat(id: string): Promise<GroupChat | null> {
 		const chat = parsed as GroupChat;
 		// Both paths are a function of the id. Metadata that lacks them used to
 		// hand `undefined` to every reader, so the chat could never open again
-		// (MAESTRO-170/171). Fill them in; the next metadata write keeps them.
+		// (CLDEX-170/171). Fill them in; the next metadata write keeps them.
 		return {
 			...chat,
 			logPath: typeof chat.logPath === 'string' && chat.logPath ? chat.logPath : getLogPath(id),

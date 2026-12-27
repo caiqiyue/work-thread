@@ -11,7 +11,7 @@ import type { GoalLoopStats } from './goalDriven/types';
  * browser tab) learns that a run exists at all.
  *
  * It lives in `shared` because the same shape is spelled out at three
- * boundaries - the renderer's `window.maestro.web.broadcastAutoRunState`
+ * boundaries - the renderer's `window.cldex.web.broadcastAutoRunState`
  * signature, the main-process IPC handler that receives it, and the web
  * server's broadcast types. They were three hand-written copies and had
  * already drifted; a field added to one and not the others is silently

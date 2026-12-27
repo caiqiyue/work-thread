@@ -14,7 +14,7 @@
  *   the user wrote dies with the entry.
  *
  * Those sequences were written out per call site, and a fourth caller
- * (`maestro-cli snooze`) would have been a fourth copy. They live here instead
+ * (`cldex-cli snooze`) would have been a fourth copy. They live here instead
  * so a snooze driven from the CLI is indistinguishable from a clicked one.
  *
  * Every function resolves the session and entry from the LIVE store rather than
@@ -134,7 +134,7 @@ export function dismissSnoozeNow(
 
 	useTabStore.getState().dismissSnoozedTab(sessionId, snoozeId);
 
-	// Dismiss discards Maestro's tab, not the conversation - rehydrate the
+	// Dismiss discards Cldex's tab, not the conversation - rehydrate the
 	// provider file before releasing so it stays reachable from the Session
 	// Explorer, as the docs promise.
 	releaseSnoozedTranscript(found.session, found.entry);
@@ -176,7 +176,7 @@ function agentNameFor(sessionId: string): string {
 }
 
 /**
- * Run one `maestro-cli snooze` verb.
+ * Run one `cldex-cli snooze` verb.
  *
  * The renderer is where snooze state actually lives, so this is the far end of
  * the `snooze_command` round trip. It answers rather than throws for every

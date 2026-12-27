@@ -3,13 +3,13 @@
  * `command.mode` is `'cli'`.
  *
  * Delivers a message to a target session via
- * `maestro-cli dispatch <target> <message>`. Both `target` and `message`
+ * `cldex-cli dispatch <target> <message>`. Both `target` and `message`
  * (default: `{{CUE_SOURCE_OUTPUT}}`) go through Cue template substitution
- * before spawning. The same low-level {@link runMaestroCliSend} helper
+ * before spawning. The same low-level {@link runCldexCliSend} helper
  * backs the legacy `cli_output` Phase 3 post-completion side effect in
  * `cue-run-manager.ts` so both paths share one implementation.
  *
- * Historically this called `maestro-cli send <target> <message> --live`;
+ * Historically this called `cldex-cli send <target> <message> --live`;
  * `--live` was renamed to the dedicated `dispatch` verb in PR1 of the CLI
  * surface refactor. The desktop `send_command` WebSocket message that
  * underlies the dispatch is unchanged, so behavior is identical.
@@ -26,12 +26,12 @@ import { captureException } from '../utils/sentry';
 import { isWindows } from '../../shared/platformDetection';
 import { killCueProcess, trackCueProcess } from './cue-process-lifecycle';
 
-/** Timeout for a single maestro-cli send invocation. */
+/** Timeout for a single cldex-cli send invocation. */
 const CLI_SEND_TIMEOUT_MS = 30_000;
 /**
  * Cap on how much of the source output we forward - protects the CLI argv.
  *
- * Platform-aware because `maestro-cli send <agent-id> <message>` takes the
+ * Platform-aware because `cldex-cli send <agent-id> <message>` takes the
  * message as a positional argv. On Windows, `CreateProcessW` imposes a hard
  * 32,767-char ceiling on the entire command line (process path + script
  * path + all argv + quoting), so a 100K message would fail with
@@ -96,7 +96,7 @@ function deliveryArgs(delivery: CliSendDelivery | undefined): string[] {
 }
 
 /**
- * The `{ code, agentId, tabId }` a `maestro-cli dispatch` run printed. Dispatch writes
+ * The `{ code, agentId, tabId }` a `cldex-cli dispatch` run printed. Dispatch writes
  * one JSON object to stdout on success and on failure alike, so this is how a
  * caller tells "tab gone" from any other refusal. `null` when stdout is not
  * that JSON (spawn failure, a crash before output).
@@ -119,21 +119,21 @@ export function parseDispatchOutput(
 }
 
 /**
- * Resolve the bundled `maestro-cli.js` script path. Mirrors the candidate list
- * in `maestro-cli-manager.ts` so dev/test environments (where
+ * Resolve the bundled `cldex-cli.js` script path. Mirrors the candidate list
+ * in `cldex-cli-manager.ts` so dev/test environments (where
  * `process.resourcesPath` is undefined or points at electron's built-in
- * resources) still find the compiled script at `dist/cli/maestro-cli.js`.
+ * resources) still find the compiled script at `dist/cli/cldex-cli.js`.
  */
-export function resolveMaestroCliScriptPath(): string {
+export function resolveCldexCliScriptPath(): string {
 	const candidates: string[] = [];
 	if (process.resourcesPath) {
-		candidates.push(path.join(process.resourcesPath, 'maestro-cli.js'));
+		candidates.push(path.join(process.resourcesPath, 'cldex-cli.js'));
 	}
 	// Dev/preserved-layout: this file compiles to dist/main/cue/cue-cli-executor.js,
-	// while the CLI is built to dist/cli/maestro-cli.js - two levels up, then `cli`.
-	candidates.push(path.resolve(__dirname, '..', '..', 'cli', 'maestro-cli.js'));
+	// while the CLI is built to dist/cli/cldex-cli.js - two levels up, then `cli`.
+	candidates.push(path.resolve(__dirname, '..', '..', 'cli', 'cldex-cli.js'));
 	// Legacy single-level fallback (kept for any flattened/bundled layout).
-	candidates.push(path.resolve(__dirname, '..', 'cli', 'maestro-cli.js'));
+	candidates.push(path.resolve(__dirname, '..', 'cli', 'cldex-cli.js'));
 
 	for (const candidate of candidates) {
 		try {
@@ -145,25 +145,25 @@ export function resolveMaestroCliScriptPath(): string {
 	}
 	// Fall back to the first candidate so execFile surfaces a clear ENOENT
 	// with the attempted path rather than a bare filename.
-	return candidates[0] ?? path.resolve(__dirname, '..', 'cli', 'maestro-cli.js');
+	return candidates[0] ?? path.resolve(__dirname, '..', 'cli', 'cldex-cli.js');
 }
 
 /**
- * Spawn `node maestro-cli.js dispatch <target> <message> [delivery flags]`.
+ * Spawn `node cldex-cli.js dispatch <target> <message> [delivery flags]`.
  * Used by both the primary cli executor and the legacy cli_output Phase 3
  * path. When `runId` is provided, the child joins the shared Cue registry
  * ({@link trackCueProcess}) so the Process Monitor lists it and Stop reaches
  * it. The legacy cli_output Phase 3 path passes no runId: it is a side effect of
  * an already-completed run, so it stays untracked.
  */
-export async function runMaestroCliSend(
+export async function runCldexCliSend(
 	target: string,
 	message: string,
 	timeoutMs: number = CLI_SEND_TIMEOUT_MS,
 	runId?: string,
 	delivery?: CliSendDelivery
 ): Promise<CliSendResult> {
-	const cliScriptPath = resolveMaestroCliScriptPath();
+	const cliScriptPath = resolveCldexCliScriptPath();
 	const truncated = message.substring(0, CLI_SEND_OUTPUT_MAX_CHARS);
 	const effectiveTimeout = timeoutMs > 0 ? timeoutMs : CLI_SEND_TIMEOUT_MS;
 	const extraArgs = deliveryArgs(delivery);
@@ -178,8 +178,8 @@ export async function runMaestroCliSend(
 					stdio: ['ignore', 'pipe', 'pipe'],
 					// In packaged Electron, `process.execPath` is the app binary, not
 					// Node - without this flag the spawn would launch the app instead
-					// of running maestro-cli.js. Mirrors the shims emitted by
-					// maestro-cli-manager.ts for user-facing invocations.
+					// of running cldex-cli.js. Mirrors the shims emitted by
+					// cldex-cli-manager.ts for user-facing invocations.
 					env: {
 						...process.env,
 						ELECTRON_RUN_AS_NODE: '1',
@@ -286,7 +286,7 @@ export async function runMaestroCliSend(
 
 /**
  * Execute a Cue-triggered cli command (currently always `send`). Substitutes
- * `target` + `message` with template variables then invokes maestro-cli.
+ * `target` + `message` with template variables then invokes cldex-cli.
  */
 export async function executeCueCli(config: CueCliExecutionConfig): Promise<CueRunResult> {
 	const { runId, session, subscription, event, cli, templateContext, timeoutMs, onLog } = config;
@@ -348,7 +348,7 @@ export async function executeCueCli(config: CueCliExecutionConfig): Promise<CueR
 	const tabNote = resolvedTab ? ` --tab ${resolvedTab} --queue` : '';
 	onLog(
 		'cue',
-		`[CUE] Executing cli run ${runId}: "${subscription.name}" → maestro-cli dispatch ${resolvedTarget}${tabNote} (message length=${resolvedMessage.length})`
+		`[CUE] Executing cli run ${runId}: "${subscription.name}" → cldex-cli dispatch ${resolvedTarget}${tabNote} (message length=${resolvedMessage.length})`
 	);
 
 	try {
@@ -364,7 +364,7 @@ export async function executeCueCli(config: CueCliExecutionConfig): Promise<CueR
 		}
 		const clampedTimeout =
 			timeoutMs > 0 ? Math.min(timeoutMs, CLI_SEND_TIMEOUT_MS) : CLI_SEND_TIMEOUT_MS;
-		let result = await runMaestroCliSend(
+		let result = await runCldexCliSend(
 			resolvedTarget,
 			resolvedMessage,
 			clampedTimeout,
@@ -384,7 +384,7 @@ export async function executeCueCli(config: CueCliExecutionConfig): Promise<CueR
 				'warn',
 				`[CUE] "${subscription.name}" tab ${resolvedTab} no longer exists - delivering to a new tab`
 			);
-			result = await runMaestroCliSend(resolvedTarget, resolvedMessage, clampedTimeout, runId, {
+			result = await runCldexCliSend(resolvedTarget, resolvedMessage, clampedTimeout, runId, {
 				newTab: true,
 			});
 			const fallback = result.ok ? parseDispatchOutput(result.stdout) : null;

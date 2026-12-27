@@ -124,7 +124,7 @@ export function EnvVarsDotEnvInput({
 					value={text}
 					onChange={(e) => handleChange(e.target.value)}
 					// Drop the FocusEvent: hosts' blur handlers take optional arguments, and
-					// a forwarded event was once saved as a setting value (MAESTRO-11C).
+					// a forwarded event was once saved as a setting value (CLDEX-11C).
 					onBlur={() => onBlur?.()}
 					rows={rows}
 					spellCheck={false}

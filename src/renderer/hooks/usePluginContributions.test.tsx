@@ -34,7 +34,7 @@ function Probe() {
 }
 
 afterEach(() => {
-	window.maestro.plugins = undefined as unknown as typeof window.maestro.plugins;
+	window.cldex.plugins = undefined as unknown as typeof window.cldex.plugins;
 });
 
 describe('usePluginContributions', () => {
@@ -51,7 +51,7 @@ describe('usePluginContributions', () => {
 				return () => {};
 			}),
 		};
-		window.maestro.plugins = plugins as unknown as typeof window.maestro.plugins;
+		window.cldex.plugins = plugins as unknown as typeof window.cldex.plugins;
 
 		render(<Probe />);
 		await waitFor(() => expect(plugins.contributions).toHaveBeenCalledTimes(1));

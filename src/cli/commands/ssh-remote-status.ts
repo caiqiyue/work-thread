@@ -6,10 +6,10 @@
 // Now": the app probes that remote, settles its state, and closes the dialog in
 // every window when the host answers.
 //
-// Unlike `test-ssh-remote`, which dials on its own so it works with Maestro
+// Unlike `test-ssh-remote`, which dials on its own so it works with Cldex
 // closed, this asks the running app, because the outage state lives there.
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { resolveSshRemoteId } from '../services/storage';
 import { formatError, formatSuccess, colorize } from '../output/formatter';
 import { formatRelativeTime } from '../../shared/formatters';
@@ -52,7 +52,7 @@ export async function sshRemoteStatus(options: SshRemoteStatusOptions): Promise<
 			event?: SshReachabilityEvent;
 		};
 		try {
-			result = await withMaestroClient((client) =>
+			result = await withCldexClient((client) =>
 				client.sendCommand<typeof result & { type: string }>(
 					{ type: 'ssh_reachability_check', remoteId },
 					'ssh_reachability_check_result',
@@ -87,7 +87,7 @@ export async function sshRemoteStatus(options: SshRemoteStatusOptions): Promise<
 
 	let result: { success: boolean; error?: string; unreachable?: SshReachabilityEvent[] };
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand<typeof result & { type: string }>(
 				{ type: 'ssh_reachability_status' },
 				'ssh_reachability_status_result'

@@ -5,9 +5,9 @@
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-// Mock maestro-client
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+// Mock cldex-client
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 // Mock formatter
@@ -17,7 +17,7 @@ vi.mock('../../../cli/output/formatter', () => ({
 }));
 
 import { createAgent } from '../../../cli/commands/create-agent';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { formatError, formatSuccess } from '../../../cli/output/formatter';
 
 describe('create-agent command', () => {
@@ -34,7 +34,7 @@ describe('create-agent command', () => {
 
 	describe('successful creation', () => {
 		it('should create an agent with required options', async () => {
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = {
 					sendCommand: vi.fn().mockResolvedValue({
 						type: 'create_session_result',
@@ -54,7 +54,7 @@ describe('create-agent command', () => {
 
 		it('does not record provenance when --context-window is not passed', async () => {
 			let sentPayload: Record<string, unknown> = {};
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = {
 					sendCommand: vi.fn().mockImplementation((payload) => {
 						sentPayload = payload;
@@ -78,7 +78,7 @@ describe('create-agent command', () => {
 
 		it('should send config fields when provided', async () => {
 			let sentPayload: Record<string, unknown> = {};
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = {
 					sendCommand: vi.fn().mockImplementation((payload) => {
 						sentPayload = payload;
@@ -133,7 +133,7 @@ describe('create-agent command', () => {
 						sessionId: 'id-1',
 					});
 				});
-				vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+				vi.mocked(withCldexClient).mockImplementation(async (action) =>
 					action({ sendCommand } as never)
 				);
 				return { sent, sendCommand };
@@ -195,7 +195,7 @@ describe('create-agent command', () => {
 		describe('placement', () => {
 			function capture() {
 				const sent: Record<string, unknown> = {};
-				vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+				vi.mocked(withCldexClient).mockImplementation(async (action) => {
 					const mockClient = {
 						sendCommand: vi.fn().mockImplementation((payload) => {
 							Object.assign(sent, payload);
@@ -253,7 +253,7 @@ describe('create-agent command', () => {
 
 		it('should send SSH config when ssh-remote is provided', async () => {
 			let sentPayload: Record<string, unknown> = {};
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = {
 					sendCommand: vi.fn().mockImplementation((payload) => {
 						sentPayload = payload;
@@ -287,7 +287,7 @@ describe('create-agent command', () => {
 
 		it('uses --cwd as the remote directory when --ssh-cwd is absent', async () => {
 			let sentPayload: Record<string, unknown> = {};
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = {
 					sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>) => {
 						sentPayload = payload;
@@ -316,7 +316,7 @@ describe('create-agent command', () => {
 		});
 
 		it('should output JSON when --json flag is set', async () => {
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = {
 					sendCommand: vi.fn().mockResolvedValue({
 						type: 'create_session_result',
@@ -371,7 +371,7 @@ describe('create-agent command', () => {
 
 	describe('error handling', () => {
 		it('should handle server returning failure', async () => {
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = {
 					sendCommand: vi.fn().mockResolvedValue({
 						type: 'create_session_result',
@@ -389,7 +389,7 @@ describe('create-agent command', () => {
 		});
 
 		it('should handle connection error', async () => {
-			vi.mocked(withMaestroClient).mockRejectedValue(new Error('App not running'));
+			vi.mocked(withCldexClient).mockRejectedValue(new Error('App not running'));
 
 			await createAgent('No App', { cwd: '/tmp', type: 'claude-code' });
 
@@ -398,7 +398,7 @@ describe('create-agent command', () => {
 		});
 
 		it('should handle connection error in JSON mode', async () => {
-			vi.mocked(withMaestroClient).mockRejectedValue(new Error('Connection refused'));
+			vi.mocked(withCldexClient).mockRejectedValue(new Error('Connection refused'));
 
 			await createAgent('No App', { cwd: '/tmp', type: 'claude-code', json: true });
 

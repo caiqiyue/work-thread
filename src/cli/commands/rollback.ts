@@ -1,13 +1,13 @@
 // Rollback command - the CLI half of Check for Updates -> Roll Back.
 //
-// `maestro-cli rollback` lists the earlier releases this platform can install.
-// `maestro-cli rollback <version>` downloads one in the running app, through
+// `cldex-cli rollback` lists the earlier releases this platform can install.
+// `cldex-cli rollback <version>` downloads one in the running app, through
 // the same function the modal's Roll Back button calls, so an open modal shows
-// the progress. The download installs the next time Maestro restarts or quits,
+// the progress. The download installs the next time Cldex restarts or quits,
 // as a downloaded update does; the restart itself stays in the modal, which
 // owns the busy-agent warning.
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { failCommand } from '../services/session-command';
 import { releaseDisplayName, type RollbackRelease } from '../../shared/updateRollback';
 
@@ -36,7 +36,7 @@ interface DownloadResult {
 async function listTargets(options: RollbackOptions): Promise<void> {
 	let result: ListResult;
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand<ListResult>(
 				{
 					type: 'list_rollback_targets',
@@ -77,13 +77,13 @@ async function listTargets(options: RollbackOptions): Promise<void> {
 		const day = r.published_at ? r.published_at.slice(0, 10) : '';
 		console.log(`  ${r.tag_name.padEnd(14)} ${day}${name ? `  ${name}` : ''}`);
 	}
-	console.log('\nRoll back with: maestro-cli rollback <version>');
+	console.log('\nRoll back with: cldex-cli rollback <version>');
 }
 
 async function downloadTarget(version: string, options: RollbackOptions): Promise<void> {
 	let result: DownloadResult;
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand<DownloadResult>(
 				{ type: 'rollback_update', version },
 				'rollback_update_result',
@@ -107,7 +107,7 @@ async function downloadTarget(version: string, options: RollbackOptions): Promis
 		return;
 	}
 	console.log(
-		`Downloaded v${result.version ?? version}. It installs the next time Maestro restarts or quits ` +
+		`Downloaded v${result.version ?? version}. It installs the next time Cldex restarts or quits ` +
 			`(Check for Updates or Rollback -> Restart to Roll Back).`
 	);
 }

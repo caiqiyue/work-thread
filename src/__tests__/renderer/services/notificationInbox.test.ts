@@ -24,7 +24,7 @@ describe('notification inbox operations', () => {
 		// wired; an inert Storage marks every write failed and fails activation.
 		installLocalStorageMock();
 		vi.mocked(isWebDesktop).mockReturnValue(false);
-		delete (window.maestro.notification as Partial<typeof window.maestro.notification>)
+		delete (window.cldex.notification as Partial<typeof window.cldex.notification>)
 			.navigateToSource;
 		useSessionStore.setState(useSessionStore.getInitialState(), true);
 		useSettingsStore.setState({ notificationCenterDetails: false });
@@ -119,7 +119,7 @@ describe('notification inbox operations', () => {
 		vi.mocked(isWebDesktop).mockReturnValue(true);
 		useSessionStore.setState({ sessions: [createMockSession({ id: 'source', name: 'Source' })] });
 		const native = vi.fn().mockResolvedValue({ success: true });
-		window.maestro.notification.navigateToSource = native;
+		window.cldex.notification.navigateToSource = native;
 		const id = notifyToast({
 			title: 'Source',
 			message: '',
@@ -134,7 +134,7 @@ describe('notification inbox operations', () => {
 	it('routes desktop terminal actions through the owning window', async () => {
 		useSessionStore.setState({ sessions: [createMockSession({ id: 'source' })] });
 		const native = vi.fn().mockResolvedValue({ success: true });
-		window.maestro.notification.navigateToSource = native;
+		window.cldex.notification.navigateToSource = native;
 		const clickAction = {
 			kind: 'open-terminal' as const,
 			sessionId: 'source',
@@ -152,7 +152,7 @@ describe('notification inbox operations', () => {
 		'reports %s native source activation to CLI callers and keeps the inbox open',
 		async (failure) => {
 			useSessionStore.setState({ sessions: [createMockSession({ id: 'source' })] });
-			window.maestro.notification.navigateToSource =
+			window.cldex.notification.navigateToSource =
 				failure === 'rejected'
 					? vi.fn().mockRejectedValue(new Error('Window unavailable'))
 					: vi.fn().mockResolvedValue({ success: false });
@@ -221,9 +221,7 @@ describe('notification inbox operations', () => {
 				error: 'Notification activation failed',
 				open: true,
 			});
-			expect(dispatch.mock.calls.some(([event]) => event.type === 'maestro:openFileTab')).toBe(
-				false
-			);
+			expect(dispatch.mock.calls.some(([event]) => event.type === 'cldex:openFileTab')).toBe(false);
 			expect(useNotificationStore.getState().history[0].title).toBe('Agent not found');
 		} finally {
 			dispatch.mockRestore();

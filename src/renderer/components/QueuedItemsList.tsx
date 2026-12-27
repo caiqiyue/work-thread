@@ -225,7 +225,7 @@ export const QueuedItemsList = memo(
 		// most recent eligible queued item (matching the same visibility rules as
 		// the per-item Force Send button) and open the confirmation modal - the
 		// keyboard equivalent of clicking the button.
-		useEventListener('maestro:triggerForceSendQueued', () => {
+		useEventListener('cldex:triggerForceSendQueued', () => {
 			if (
 				!shortcutEnabled ||
 				!forcedParallelEnabled ||
@@ -602,7 +602,7 @@ function QueuedItemRow({
 								label="WAITING FOR CONNECTION"
 								theme={theme}
 								color={theme.colors.warning}
-								title="This message will run after Maestro reconnects"
+								title="This message will run after Cldex reconnects"
 							/>
 						)}
 						{isAwaitingConsult && (

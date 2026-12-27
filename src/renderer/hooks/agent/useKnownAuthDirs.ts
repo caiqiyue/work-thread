@@ -20,7 +20,7 @@ export function useKnownAuthDirs(enabled = true): KnownAuthDirs {
 			setKnownAuthDirs(EMPTY_KNOWN_AUTH_DIRS);
 			return;
 		}
-		const getKnownAuthDirs = window.maestro?.agents?.getKnownAuthDirs;
+		const getKnownAuthDirs = window.cldex?.agents?.getKnownAuthDirs;
 		if (!getKnownAuthDirs) return;
 
 		let cancelled = false;

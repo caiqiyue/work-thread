@@ -144,7 +144,7 @@ describe('OverviewTokenSpeed', () => {
 
 	it('does not read transcripts until the user asks, then remembers the choice', async () => {
 		const getTokenUsage = vi.fn().mockResolvedValue({ speed: summary() } as TokenUsageAggregate);
-		(window as unknown as { maestro: unknown }).maestro = { stats: { getTokenUsage } };
+		(window as unknown as { cldex: unknown }).cldex = { stats: { getTokenUsage } };
 
 		render(<OverviewTokenSpeed timeRange="week" theme={theme} />);
 
@@ -162,7 +162,7 @@ describe('OverviewTokenSpeed', () => {
 	it('fetches on mount once the user has opted in', async () => {
 		storage.set(OVERVIEW_TOKEN_SPEED_KEY, 'true');
 		const getTokenUsage = vi.fn().mockResolvedValue({ speed: summary() } as TokenUsageAggregate);
-		(window as unknown as { maestro: unknown }).maestro = { stats: { getTokenUsage } };
+		(window as unknown as { cldex: unknown }).cldex = { stats: { getTokenUsage } };
 
 		render(<OverviewTokenSpeed timeRange="week" theme={theme} />);
 
@@ -173,7 +173,7 @@ describe('OverviewTokenSpeed', () => {
 	it('reports a failed read when there is nothing to show', async () => {
 		storage.set(OVERVIEW_TOKEN_SPEED_KEY, 'true');
 		const getTokenUsage = vi.fn().mockRejectedValue(new Error('no transcripts'));
-		(window as unknown as { maestro: unknown }).maestro = { stats: { getTokenUsage } };
+		(window as unknown as { cldex: unknown }).cldex = { stats: { getTokenUsage } };
 
 		render(<OverviewTokenSpeed timeRange="day" theme={theme} />);
 

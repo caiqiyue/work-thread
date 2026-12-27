@@ -14,7 +14,7 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useSessionPagination } from '../../../renderer/hooks';
 
-// Mock the window.maestro API
+// Mock the window.cldex API
 const mockListPaginated = vi.fn();
 const mockGetSessionOrigins = vi.fn();
 const mockGetProjectStats = vi.fn();
@@ -26,8 +26,8 @@ beforeEach(() => {
 	clearRemoteSessionListCache();
 	vi.clearAllMocks();
 
-	// Setup window.maestro mock
-	(window as unknown as { maestro: unknown }).maestro = {
+	// Setup window.cldex mock
+	(window as unknown as { cldex: unknown }).cldex = {
 		agentSessions: {
 			listPaginated: mockListPaginated,
 			getOrigins: mockGetOrigins,

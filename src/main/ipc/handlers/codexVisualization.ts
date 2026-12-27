@@ -4,7 +4,7 @@
  * loads the document through the Concerto scheme (or the web route).
  *
  * `openInBrowser` writes the same visualization as a standalone page and opens
- * it in the system browser; `maestro-cli open-visualization` reaches the same
+ * it in the system browser; `cldex-cli open-visualization` reaches the same
  * `exportCodexVisualization()` over the WebSocket bridge.
  */
 

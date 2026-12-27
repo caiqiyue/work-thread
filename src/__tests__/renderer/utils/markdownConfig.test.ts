@@ -20,7 +20,7 @@ const { mockOpenUrl } = vi.hoisted(() => ({ mockOpenUrl: vi.fn() }));
 vi.mock('../../../renderer/utils/openUrl', () => ({
 	openUrl: mockOpenUrl,
 	openInSystemBrowser: vi.fn(),
-	openInMaestroBrowser: vi.fn(),
+	openInCldexBrowser: vi.fn(),
 }));
 
 import ReactMarkdown from 'react-markdown';
@@ -198,7 +198,7 @@ describe('generateProseStyles', () => {
 			const css = generateProseStyles({ theme: mockTheme, compactSpacing: true });
 			// Compact heading margin is 0.25em 0
 			expect(css).toContain(
-				`.prose h1 { color: ${mockTheme.colors.textMain}; --maestro-heading-h1-scaled-size: calc(var(--maestro-heading-h1-size) * var(--fp-font-scale, 1)); font-size: var(--maestro-heading-h1-scaled-size, 2em); font-family: var(--maestro-heading-h1-font); font-weight: bold; margin: 0.25em 0 !important`
+				`.prose h1 { color: ${mockTheme.colors.textMain}; --cldex-heading-h1-scaled-size: calc(var(--cldex-heading-h1-size) * var(--fp-font-scale, 1)); font-size: var(--cldex-heading-h1-scaled-size, 2em); font-family: var(--cldex-heading-h1-font); font-weight: bold; margin: 0.25em 0 !important`
 			);
 		});
 
@@ -738,7 +738,7 @@ describe('shared markdown presets', () => {
 });
 
 // ---------------------------------------------------------------------------
-// createMarkdownComponents - link handling (Fixes MAESTRO-F4, MAESTRO-E5, etc.)
+// createMarkdownComponents - link handling (Fixes CLDEX-F4, CLDEX-E5, etc.)
 // ---------------------------------------------------------------------------
 
 describe('createMarkdownComponents link handling', () => {
@@ -1100,15 +1100,15 @@ describe('heading typography variables', () => {
 
 	it.each(sheets)('%s reads the H1 variables with its own fallback size', (_name, css, size) => {
 		expect(css).toContain(
-			`font-size: var(--maestro-heading-h1-scaled-size, ${size}); font-family: var(--maestro-heading-h1-font);`
+			`font-size: var(--cldex-heading-h1-scaled-size, ${size}); font-family: var(--cldex-heading-h1-font);`
 		);
 	});
 
 	it('document and chat prose cover all six levels', () => {
 		for (const [, css] of sheets.slice(0, 2)) {
 			for (const level of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']) {
-				expect(css).toContain(`var(--maestro-heading-${level}-scaled-size,`);
-				expect(css).toContain(`var(--maestro-heading-${level}-font)`);
+				expect(css).toContain(`var(--cldex-heading-${level}-scaled-size,`);
+				expect(css).toContain(`var(--cldex-heading-${level}-font)`);
 			}
 		}
 	});

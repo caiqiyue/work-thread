@@ -1,9 +1,9 @@
 /**
  * Caller identity in spawned environments.
  *
- * `MAESTRO_CALLER_AGENT_ID` / `MAESTRO_CALLER_TAB_ID` tell an agent's shell which
- * agent and tab it runs under, so a `maestro-cli dispatch` it runs can be marked
- * in that agent's transcript. A copy inherited from whatever launched Maestro (an
+ * `CLDEX_CALLER_AGENT_ID` / `CLDEX_CALLER_TAB_ID` tell an agent's shell which
+ * agent and tab it runs under, so a `cldex-cli dispatch` it runs can be marked
+ * in that agent's transcript. A copy inherited from whatever launched Cldex (an
  * agent shell, in development) names some OTHER agent, so it must never reach a
  * child - while the identity the spawn stamps on purpose must survive.
  */
@@ -31,7 +31,7 @@ describe('envBuilder caller identity', () => {
 		for (const key of [CALLER_AGENT_ID_ENV_VAR, CALLER_TAB_ID_ENV_VAR]) {
 			saved.set(key, process.env[key]);
 		}
-		// What Maestro inherits when it was launched from inside another agent.
+		// What Cldex inherits when it was launched from inside another agent.
 		process.env[CALLER_AGENT_ID_ENV_VAR] = 'launcher-agent';
 		process.env[CALLER_TAB_ID_ENV_VAR] = 'launcher-tab';
 	});

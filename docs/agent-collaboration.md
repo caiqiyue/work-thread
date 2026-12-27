@@ -4,7 +4,7 @@ description: Two ways to put your agents on the same problem - a single-turn @me
 icon: users
 ---
 
-Maestro runs a roster of agents, each with its own project, provider, and machine. Agent Collaboration is how you get them working on the same question instead of side by side in separate windows.
+Cldex runs a roster of agents, each with its own project, provider, and machine. Agent Collaboration is how you get them working on the same question instead of side by side in separate windows.
 
 There are two ways to do it, and the difference between them is not syntax. It is **who moderates the conversation, and for how many turns**.
 
@@ -37,7 +37,7 @@ The short version: reach for a **mention** when you just need an answer and you 
 
 ## Cross-Agent Mentions
 
-Type `@` in any AI input, pick an agent, and send. Maestro forwards the relevant slice of your chat to that agent, runs it as a fresh background process, and streams the reply back into your conversation with an attribution header showing who answered.
+Type `@` in any AI input, pick an agent, and send. Cldex forwards the relevant slice of your chat to that agent, runs it as a fresh background process, and streams the reply back into your conversation with an attribution header showing who answered.
 
 It never blocks you: keep typing while the consult runs. Mention several agents in one message and they run in parallel, so a fan-out takes as long as the slowest one rather than the sum.
 
@@ -54,5 +54,5 @@ Participants are added automatically the moment they are mentioned, and they per
 ## Related
 
 - [Symphony](./symphony) - run a scripted multi-agent pipeline rather than a conversation
-- [Maestro Cue](./maestro-cue) - trigger agents automatically on events instead of by hand
+- [Cldex Cue](./cldex-cue) - trigger agents automatically on events instead of by hand
 - [SSH Remote Execution](./ssh-remote-execution) - put agents on other machines into the mix

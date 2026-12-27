@@ -1,5 +1,5 @@
 /**
- * OpenCode installer - writes the `maestro-coworking` MCP entry into
+ * OpenCode installer - writes the `cldex-coworking` MCP entry into
  * `~/.config/opencode/opencode.json` (XDG-style location). OpenCode's stdio
  * MCP shape uses `type: "local"` and a single combined `command` array.
  */

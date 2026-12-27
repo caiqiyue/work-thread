@@ -41,7 +41,7 @@ export function useSshRemotes({
 
 		async function loadSshRemotes() {
 			try {
-				const configsResult = await window.maestro.sshRemote.getConfigs();
+				const configsResult = await window.cldex.sshRemote.getConfigs();
 				if (!configsResult.success) {
 					if (mounted) {
 						setSshRemotes([]);

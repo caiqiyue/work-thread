@@ -1,7 +1,7 @@
 // Cue status command - report whether the Cue engine is running, blocked by a
 // lease, or failed to start (its database would not open)
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { isCueStartFailureReason } from '../../shared/cue/lease-reason';
 
 interface CueStatusOptions {
@@ -16,7 +16,7 @@ interface CueStatusResponse {
 
 export async function cueStatus(options: CueStatusOptions): Promise<void> {
 	try {
-		const result = await withMaestroClient(async (client) => {
+		const result = await withCldexClient(async (client) => {
 			return client.sendCommand<CueStatusResponse>(
 				{
 					type: 'get_cue_status',

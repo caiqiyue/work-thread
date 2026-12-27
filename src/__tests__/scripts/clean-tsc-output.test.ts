@@ -49,8 +49,8 @@ describe('clean-tsc-output', () => {
 
 	it('leaves the output of every other build step alone', () => {
 		const kept = [
-			'cli/maestro-cli.js',
-			'cli/maestro-p.js',
+			'cli/cldex-cli.js',
+			'cli/cldex-p.js',
 			'cli/permission-relay-bridge.js',
 			'renderer/index.html',
 			'web-desktop/index.html',

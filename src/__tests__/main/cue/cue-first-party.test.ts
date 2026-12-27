@@ -1,11 +1,11 @@
 /**
- * Maestro Cue as a managed first-party plugin (encore-lifts L3).
+ * Cldex Cue as a managed first-party plugin (encore-lifts L3).
  *
  * Covers:
- * - MAESTRO_CUE_FIRST_PARTY_PLUGIN definition validity: honest permission
+ * - CLDEX_CUE_FIRST_PARTY_PLUGIN definition validity: honest permission
  *   list from the engine's ACTUAL surface, no host-owned act verbs, the
  *   `cue.engine` supervised background service.
- * - createCueSupervisorHooks: the firstPartySupervisors.maestroCue hooks
+ * - createCueSupervisorHooks: the firstPartySupervisors.cldexCue hooks
  *   start/stop the engine (reason semantics match the cue:enable IPC path).
  * - Bridge integration: disabling the marketplace tile through the
  *   FirstPartyPluginBridge ACTUALLY halts file watchers / GitHub pollers /
@@ -72,8 +72,8 @@ import { parsePermissions, grantsFromRequests } from '../../../shared/plugins/pe
 import type { PermissionGrant } from '../../../shared/plugins/permissions';
 import {
 	FIRST_PARTY_PLUGINS,
-	MAESTRO_CUE_FIRST_PARTY_PLUGIN,
-	MAESTRO_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS,
+	CLDEX_CUE_FIRST_PARTY_PLUGIN,
+	CLDEX_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS,
 	type FirstPartyPluginDefinition,
 } from '../../../shared/plugins/first-party';
 import { FirstPartyPluginBridge } from '../../../main/plugins/first-party-bridge';
@@ -84,22 +84,22 @@ import {
 import { CueEngine } from '../../../main/cue/cue-engine';
 import { createMockSession, createMockConfig, createMockDeps } from './cue-test-helpers';
 
-describe('MAESTRO_CUE first-party plugin definition', () => {
-	it('declares Maestro Cue as a first-party automation plugin with the supervised cue.engine service', () => {
-		expect(MAESTRO_CUE_FIRST_PARTY_PLUGIN).toMatchObject({
-			id: 'com.maestro.cue',
-			name: 'Maestro Cue',
+describe('CLDEX_CUE first-party plugin definition', () => {
+	it('declares Cldex Cue as a first-party automation plugin with the supervised cue.engine service', () => {
+		expect(CLDEX_CUE_FIRST_PARTY_PLUGIN).toMatchObject({
+			id: 'com.cldex.cue',
+			name: 'Cldex Cue',
 			firstParty: true,
 			category: 'automation',
-			settingsNamespace: 'maestroCue',
-			encoreFlag: 'maestroCue',
+			settingsNamespace: 'cldexCue',
+			encoreFlag: 'cldexCue',
 			backgroundServices: [{ id: 'cue.engine', kind: 'supervised' }],
 		});
-		expect(FIRST_PARTY_PLUGINS.maestroCue).toBe(MAESTRO_CUE_FIRST_PARTY_PLUGIN);
+		expect(FIRST_PARTY_PLUGINS.cldexCue).toBe(CLDEX_CUE_FIRST_PARTY_PLUGIN);
 	});
 
 	it('requests exactly the broker capabilities the cue engine surface touches', () => {
-		const parsed = parsePermissions(MAESTRO_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS);
+		const parsed = parsePermissions(CLDEX_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS);
 		expect(parsed.errors).toEqual([]);
 		// Grepped from src/main/cue: chokidar watchers (cue-file-watcher,
 		// cue-config-repository), gh CLI polling (cue-github-poller), renderer
@@ -122,13 +122,13 @@ describe('MAESTRO_CUE first-party plugin definition', () => {
 	});
 
 	it('scopes GitHub polling to github.com and leaves fs:watch honestly unscoped', () => {
-		const netFetch = MAESTRO_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS.find(
+		const netFetch = CLDEX_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS.find(
 			(p) => p.capability === 'net:fetch'
 		);
 		expect(netFetch?.scope).toBe('github.com');
 		// Watch globs come from per-project cue.yaml files - a static path
 		// scope cannot name them, so the request is the (disclosed) broad form.
-		const fsWatch = MAESTRO_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS.find(
+		const fsWatch = CLDEX_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS.find(
 			(p) => p.capability === 'fs:watch'
 		);
 		expect(fsWatch?.scope).toBeUndefined();
@@ -139,7 +139,7 @@ describe('MAESTRO_CUE first-party plugin definition', () => {
 		// arbitrary user-authored `action: command` lines. FC2 allowlist scopes
 		// require exact static targets, so that authority stays host-owned
 		// (see the NOTE in first-party.ts).
-		const caps = MAESTRO_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS.map((p) => p.capability);
+		const caps = CLDEX_CUE_FIRST_PARTY_PLUGIN_PERMISSIONS.map((p) => p.capability);
 		expect(caps).not.toContain('agents:dispatch');
 		expect(caps).not.toContain('process:spawn');
 	});
@@ -290,7 +290,7 @@ describe('marketplace toggle → bridge → cue engine lifecycle', () => {
 		engine = new CueEngine(createMockDeps({ getSessions: () => [createMockSession()] }));
 		settings = makeSettings();
 		ledger = makeGrantLedger();
-		bridge = new FirstPartyPluginBridge(MAESTRO_CUE_FIRST_PARTY_PLUGIN, {
+		bridge = new FirstPartyPluginBridge(CLDEX_CUE_FIRST_PARTY_PLUGIN, {
 			settingsStore: settings,
 			readGrants: ledger.readGrants,
 			mintFirstPartyGrants: ledger.mint,
@@ -312,7 +312,7 @@ describe('marketplace toggle → bridge → cue engine lifecycle', () => {
 		expect(mockCreateCueFileWatcher).toHaveBeenCalledOnce();
 		expect(mockCreateCueGitHubPoller).toHaveBeenCalledOnce();
 		const encoreFeatures = settings.get('encoreFeatures') as Record<string, unknown>;
-		expect(encoreFeatures.maestroCue).toBe(true);
+		expect(encoreFeatures.cldexCue).toBe(true);
 	});
 
 	it('disable ACTUALLY halts watchers, pollers, and yaml watchers - not just UI', () => {
@@ -327,14 +327,14 @@ describe('marketplace toggle → bridge → cue engine lifecycle', () => {
 		expect(gitHubPollerCleanup).toHaveBeenCalled();
 		expect(yamlWatcherCleanup).toHaveBeenCalled();
 		const encoreFeatures = settings.get('encoreFeatures') as Record<string, unknown>;
-		expect(encoreFeatures.maestroCue).toBe(false);
+		expect(encoreFeatures.cldexCue).toBe(false);
 	});
 
 	it('revoked grants force the engine off through reconcileBackgroundService (fail closed)', () => {
 		bridge.setEnabled(true);
 		expect(engine.isEnabled()).toBe(true);
 
-		ledger.revoke(MAESTRO_CUE_FIRST_PARTY_PLUGIN.id);
+		ledger.revoke(CLDEX_CUE_FIRST_PARTY_PLUGIN.id);
 		const state = bridge.reconcileBackgroundService();
 
 		expect(state).toEqual({ enabled: false, authorized: false });

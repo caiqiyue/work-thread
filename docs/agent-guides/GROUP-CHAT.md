@@ -31,7 +31,7 @@ The group chat system enables multi-agent collaboration through a hub-and-spoke 
 
 1. User submits a message via the renderer
 2. The IPC handler (`groupChat:sendToModerator`) calls `routeUserMessage()`
-3. The router auto-adds any `@mentioned` agents not yet in the chat (matching against available Maestro sessions)
+3. The router auto-adds any `@mentioned` agents not yet in the chat (matching against available Cldex sessions)
 4. The message is appended to the pipe-delimited chat log
 5. A moderator batch process is spawned with the full system prompt, participant list, chat history, and user message
 6. The moderator responds with `@mentions` targeting specific participants
@@ -230,7 +230,7 @@ goes idle. Rules the implementation depends on:
   (`src/main/utils/agent-busy.ts`).** The persisted session record cannot answer
   this: `useDebouncedPersistence` rewrites every session and tab to `state: 'idle'`
   on the way to disk, so a stored record always reads idle.
-- **Unknown is not busy.** A participant with no matching Maestro agent cannot be
+- **Unknown is not busy.** A participant with no matching Cldex agent cannot be
   probed and is never blocked, or a participant whose agent was renamed becomes
   permanently unreachable. `waitForAgentToFree()` applies the same rule: a session
   that vanishes mid-wait counts as free.
@@ -259,7 +259,7 @@ goes idle. Rules the implementation depends on:
 
 Module-level callbacks set during initialization:
 
-- `setGetSessionsCallback()` - Looks up available Maestro sessions for auto-add
+- `setGetSessionsCallback()` - Looks up available Cldex sessions for auto-add
 - `setGetCustomEnvVarsCallback()` - Resolves per-agent env vars
 - `setGetAgentConfigCallback()` - Resolves per-agent config (custom args, model, etc.)
 - `setSshStore()` - Provides SSH store for remote execution
@@ -499,7 +499,7 @@ The `groupChatEmitters` object provides real-time event broadcasting to the rend
 
 ## Starting and Driving a Chat Remotely
 
-`maestro-cli group-chat start|send|status|list|stop` (and the web/mobile client)
+`cldex-cli group-chat start|send|status|list|stop` (and the web/mobile client)
 reach group chats over the WebSocket bridge. Main does not act on these
 requests itself: it relays `remote:startGroupChat` and friends to the renderer,
 because the renderer's `groupChatStore` is what the Left Bar draws and a chat
@@ -555,10 +555,10 @@ The renderer holds a MIRROR of each chat's pending sends and nothing more.
 
 ## Symphony System
 
-Symphony is a separate feature that connects Maestro users with open-source projects seeking contributions. It is not part of the group chat system, but shares some infrastructure:
+Symphony is a separate feature that connects Cldex users with open-source projects seeking contributions. It is not part of the group chat system, but shares some infrastructure:
 
-- **Registry**: Hosted at `symphony-registry.json` in the Maestro GitHub repo. Contains registered repositories with categories, maintainer info, and active status.
-- **Workflow**: Browse repositories, select an issue labeled `runmaestro.ai`, clone the repo, create a branch and draft PR, run Auto Run documents from the issue, then mark the PR as ready for review.
+- **Registry**: Hosted at `symphony-registry.json` in the Cldex GitHub repo. Contains registered repositories with categories, maintainer info, and active status.
+- **Workflow**: Browse repositories, select an issue labeled `cldex.invalid`, clone the repo, create a branch and draft PR, run Auto Run documents from the issue, then mark the PR as ready for review.
 - **Types**: Defined in `src/shared/symphony-types.ts` - includes `SymphonyRegistry`, `SymphonyIssue`, `ActiveContribution`, `ContributorStats`, and `SymphonyState`.
 - **Constants**: Defined in `src/shared/symphony-constants.ts` - registry URL, cache TTLs, branch/PR templates, category display info.
 - **Session metadata**: Symphony sessions attach `SymphonySessionMetadata` to the agent session for cross-referencing contributions.

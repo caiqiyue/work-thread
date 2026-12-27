@@ -12,8 +12,8 @@ vi.mock('../../../main/utils/logger', () => ({
 
 import { handOffProfileToAgent } from '../../../main/profiling/handoff';
 
-const target = { agentId: 'agent-1', agentName: 'Maestro' };
-const bundle = '/Users/me/Desktop/maestro-profile-2026-12-19T21-50-35.zip';
+const target = { agentId: 'agent-1', agentName: 'Cldex' };
+const bundle = '/Users/me/Desktop/cldex-profile-2026-12-19T21-50-35.zip';
 
 describe('handOffProfileToAgent', () => {
 	it('opens a background tab on the target with a prompt naming the bundle', async () => {
@@ -24,7 +24,7 @@ describe('handOffProfileToAgent', () => {
 		expect(result).toEqual({ ...target, delivered: true });
 		expect(send).toHaveBeenCalledWith('agent-1', expect.any(String), true);
 		const prompt = send.mock.calls[0][1] as string;
-		expect(prompt).toContain(`Analyze this Maestro performance profile: ${bundle}.`);
+		expect(prompt).toContain(`Analyze this Cldex performance profile: ${bundle}.`);
 		expect(prompt).toContain(`node scripts/analyze-perf-trace.mjs ${bundle}`);
 	});
 

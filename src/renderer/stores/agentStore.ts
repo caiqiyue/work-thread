@@ -36,7 +36,7 @@ import { prependNewSessionMessageOnFirstTurn } from '../../shared/newSessionMess
 import { isAgentAlreadyRunningError } from '../../shared/processErrors';
 import { createTab, getActiveTab } from '../utils/tabHelpers';
 import { codifyQueuedTurnSettings } from '../utils/providerTabSessions';
-import { prepareMaestroSystemPrompt } from '../utils/spawnHelpers';
+import { prepareCldexSystemPrompt } from '../utils/spawnHelpers';
 import { generateId } from '../utils/ids';
 import { withoutDesignPickPageText } from '../utils/designModePicker';
 import { useSessionStore, selectSessionById, takePendingMergedContext } from './sessionStore';
@@ -228,7 +228,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 		// Always flip `detected` true so the pickers never get stuck on "Loading…"
 		// when the IPC call rejects. Errors still bubble up for Sentry.
 		try {
-			const agents = await window.maestro.agents.detect(sshRemoteId);
+			const agents = await window.cldex.agents.detect(sshRemoteId);
 			set({ availableAgents: agents });
 		} finally {
 			set({ agentsDetected: true });
@@ -244,7 +244,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 		// when the IPC call rejects (renderer disposal, main-process crash).
 		// Errors still bubble up so Sentry / ErrorBoundary can record them.
 		try {
-			const snapshots = await window.maestro.agents.getAllSnapshots();
+			const snapshots = await window.cldex.agents.getAllSnapshots();
 			set({ capabilitySnapshots: snapshots, capabilitySnapshotsLoaded: true });
 		} catch (err) {
 			set({ capabilitySnapshotsLoaded: true });
@@ -258,7 +258,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 			snapshotUnsubscribe();
 			snapshotUnsubscribe = null;
 		}
-		snapshotUnsubscribe = window.maestro.agents.onSnapshotUpdated((payload) => {
+		snapshotUnsubscribe = window.cldex.agents.onSnapshotUpdated((payload) => {
 			const current = get().capabilitySnapshots;
 			const next = { ...current };
 			if (payload.snapshot === null) {
@@ -277,7 +277,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 	},
 
 	reprobeAgent: async (agentId, sshRemoteId) => {
-		return window.maestro.agents.reprobe(agentId, sshRemoteId);
+		return window.cldex.agents.reprobe(agentId, sshRemoteId);
 	},
 
 	clearAgentError: (sessionId, tabId?) => {
@@ -323,7 +323,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 			};
 		});
 		// Close the agent error modal if open
-		window.maestro.agentError.clearError(sessionId).catch((err) => {
+		window.cldex.agentError.clearError(sessionId).catch((err) => {
 			logger.error('Failed to clear agent error:', undefined, err);
 		});
 	},
@@ -359,7 +359,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 
 		// Kill any existing AI process
 		try {
-			await window.maestro.process.kill(`${sessionId}-ai`);
+			await window.cldex.process.kill(`${sessionId}-ai`);
 		} catch {
 			// Process may not exist
 		}
@@ -435,7 +435,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 		// guards, so composer-queued items cost nothing. Runs ahead of the mention
 		// dispatch so a leading-mention (`crossAgentOnly`) item names its tab the
 		// way the composer does. A released consult hold (`agentContext`) is
-		// skipped: its text is Maestro's own "X replied" note, not something the
+		// skipped: its text is Cldex's own "X replied" note, not something the
 		// user asked for, and the message it continues was named when it was sent.
 		if (
 			item.type === 'message' &&
@@ -502,7 +502,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 
 		try {
 			// Get agent configuration for this session's tool type
-			const agent = await window.maestro.agents.get(session.toolType);
+			const agent = await window.cldex.agents.get(session.toolType);
 			if (!agent) throw new Error(`Agent not found for toolType: ${session.toolType}`);
 
 			// Get the TARGET TAB's agentSessionId for session continuity
@@ -552,7 +552,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 				// handleQuickActionsDebugReleaseQueuedItem) so it lands atomically with
 				// the dequeue/state-busy transition. Adding it here too would duplicate.
 
-				const appendSystemPrompt = await prepareMaestroSystemPrompt({
+				const appendSystemPrompt = await prepareCldexSystemPrompt({
 					session,
 					activeTabId: targetTab.id,
 				});
@@ -570,7 +570,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 					args: spawnArgs,
 				});
 
-				await window.maestro.process.spawn({
+				await window.cldex.process.spawn({
 					sessionId: targetSessionId,
 					toolType: session.toolType,
 					cwd: session.cwd,
@@ -644,7 +644,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 						conductorProfile: deps.conductorProfile,
 					});
 
-					const appendSystemPromptForCommand = await prepareMaestroSystemPrompt({
+					const appendSystemPromptForCommand = await prepareCldexSystemPrompt({
 						session,
 						activeTabId: targetTab.id,
 					});
@@ -675,7 +675,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 					}));
 
 					// Spawn agent with the prompt
-					await window.maestro.process.spawn({
+					await window.cldex.process.spawn({
 						sessionId: targetSessionId,
 						toolType: session.toolType,
 						cwd: session.cwd,
@@ -816,7 +816,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 	killAgent: async (sessionId, suffix?) => {
 		const target = suffix ? `${sessionId}-${suffix}` : `${sessionId}-ai`;
 		try {
-			await window.maestro.process.kill(target);
+			await window.cldex.process.kill(target);
 		} catch {
 			// Process may not exist
 		}
@@ -824,7 +824,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 
 	interruptAgent: async (sessionId) => {
 		try {
-			await window.maestro.process.interrupt(sessionId);
+			await window.cldex.process.interrupt(sessionId);
 		} catch {
 			// Process may not exist
 		}

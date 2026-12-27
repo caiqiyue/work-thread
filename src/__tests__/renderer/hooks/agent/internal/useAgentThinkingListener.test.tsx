@@ -57,7 +57,7 @@ beforeEach(() => {
 		initialLoadComplete: false,
 		removedWorktreePaths: new Set(),
 	});
-	(window as any).maestro = { ...((window as any).maestro || {}), process: mockProcess };
+	(window as any).cldex = { ...((window as any).cldex || {}), process: mockProcess };
 });
 
 afterEach(() => {

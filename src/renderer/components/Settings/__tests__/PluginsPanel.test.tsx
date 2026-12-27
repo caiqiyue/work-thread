@@ -37,7 +37,7 @@ const bridge = {
 };
 
 beforeEach(() => {
-	window.maestro.plugins = bridge as unknown as typeof window.maestro.plugins;
+	window.cldex.plugins = bridge as unknown as typeof window.cldex.plugins;
 	onChangedCb = null;
 	vi.clearAllMocks();
 	bridge.list.mockResolvedValue({ plugins: [] });

@@ -199,9 +199,9 @@ const createMockTheme = (): Theme => ({
 	},
 });
 
-// Setup window.maestro mock
-const setupMaestroMock = () => {
-	const mockMaestro = {
+// Setup window.cldex mock
+const setupCldexMock = () => {
+	const mockCldex = {
 		fs: {
 			readFile: vi.fn().mockResolvedValue('data:image/png;base64,abc123'),
 			readDir: vi.fn().mockResolvedValue([]),
@@ -218,8 +218,8 @@ const setupMaestroMock = () => {
 		},
 	};
 
-	(window as any).maestro = mockMaestro;
-	return mockMaestro;
+	(window as any).cldex = mockCldex;
+	return mockCldex;
 };
 
 // Helper to create a valid BatchRunState with the new interface
@@ -263,10 +263,10 @@ const createDefaultProps = (overrides: Partial<React.ComponentProps<typeof AutoR
 });
 
 describe('AutoRun', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -395,7 +395,7 @@ describe('AutoRun', () => {
 		});
 	});
 
-	// A run parked on an agent error or a MAESTRO:HITL gate is waiting on the
+	// A run parked on an agent error or a CLDEX:HITL gate is waiting on the
 	// user, not driving the document. Holding the lock there makes the gate
 	// unanswerable: the user cannot tick the box the gate is asking about.
 	describe('Paused run releases the document', () => {
@@ -599,7 +599,7 @@ describe('AutoRun', () => {
 			// Click the Save button
 			fireEvent.click(screen.getByText('Save'));
 
-			expect(mockMaestro.autorun.writeDoc).toHaveBeenCalledWith(
+			expect(mockCldex.autorun.writeDoc).toHaveBeenCalledWith(
 				'/test/folder',
 				'test-doc.md',
 				'Updated content',
@@ -980,7 +980,7 @@ describe('AutoRun', () => {
 			fireEvent.click(screen.getByText('Run'));
 
 			// Should save the dirty content before opening batch runner
-			expect(mockMaestro.autorun.writeDoc).toHaveBeenCalledWith(
+			expect(mockCldex.autorun.writeDoc).toHaveBeenCalledWith(
 				'/test/folder',
 				'test-doc.md',
 				'new content',
@@ -1154,7 +1154,7 @@ describe('AutoRun', () => {
 
 	describe('Attachments', () => {
 		it('loads existing images on mount', async () => {
-			mockMaestro.autorun.listImages.mockResolvedValue({
+			mockCldex.autorun.listImages.mockResolvedValue({
 				success: true,
 				images: [{ filename: 'img1.png', relativePath: 'images/test-doc-123.png' }],
 			});
@@ -1163,7 +1163,7 @@ describe('AutoRun', () => {
 			renderWithProvider(<AutoRun {...props} />);
 
 			await waitFor(() => {
-				expect(mockMaestro.autorun.listImages).toHaveBeenCalledWith(
+				expect(mockCldex.autorun.listImages).toHaveBeenCalledWith(
 					'/test/folder',
 					'test-doc',
 					undefined
@@ -1172,7 +1172,7 @@ describe('AutoRun', () => {
 		});
 
 		it('shows attachments section when there are images in edit mode', async () => {
-			mockMaestro.autorun.listImages.mockResolvedValue({
+			mockCldex.autorun.listImages.mockResolvedValue({
 				success: true,
 				images: [{ filename: 'img1.png', relativePath: 'images/test-doc-123.png' }],
 			});
@@ -1236,7 +1236,7 @@ describe('AutoRun', () => {
 
 			fireEvent.paste(textarea, { clipboardData: mockClipboardData });
 
-			expect(mockMaestro.autorun.saveImage).not.toHaveBeenCalled();
+			expect(mockCldex.autorun.saveImage).not.toHaveBeenCalled();
 		});
 	});
 
@@ -1461,8 +1461,8 @@ describe('AutoRun.imageCache', () => {
 	// the caching behavior indirectly through repeated renders
 
 	it('component loads without throwing when images are present', async () => {
-		const mockMaestro = setupMaestroMock();
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		const mockCldex = setupCldexMock();
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [{ filename: 'test.png', relativePath: 'images/test.png' }],
 		});
@@ -1471,16 +1471,16 @@ describe('AutoRun.imageCache', () => {
 		expect(() => renderWithProvider(<AutoRun {...props} />)).not.toThrow();
 
 		await waitFor(() => {
-			expect(mockMaestro.autorun.listImages).toHaveBeenCalled();
+			expect(mockCldex.autorun.listImages).toHaveBeenCalled();
 		});
 	});
 });
 
 describe('Undo/Redo Functionality', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -1538,10 +1538,10 @@ describe('Undo/Redo Functionality', () => {
 });
 
 describe('Lightbox Functionality', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -1551,11 +1551,11 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('opens lightbox when clicking an image', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [{ filename: 'test.png', relativePath: 'images/test.png' }],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -1583,11 +1583,11 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('closes lightbox on Escape key', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [{ filename: 'test.png', relativePath: 'images/test.png' }],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -1618,14 +1618,14 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('shows navigation buttons when multiple images are present', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [
 				{ filename: 'img1.png', relativePath: 'images/img1.png' },
 				{ filename: 'img2.png', relativePath: 'images/img2.png' },
 			],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -1655,14 +1655,14 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('navigates to next image via button click', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [
 				{ filename: 'img1.png', relativePath: 'images/img1.png' },
 				{ filename: 'img2.png', relativePath: 'images/img2.png' },
 			],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -1695,14 +1695,14 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('navigates to previous image via button click', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [
 				{ filename: 'img1.png', relativePath: 'images/img1.png' },
 				{ filename: 'img2.png', relativePath: 'images/img2.png' },
 			],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -1735,14 +1735,14 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('navigates to next image via ArrowRight key', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [
 				{ filename: 'img1.png', relativePath: 'images/img1.png' },
 				{ filename: 'img2.png', relativePath: 'images/img2.png' },
 			],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -1774,14 +1774,14 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('navigates to previous image via ArrowLeft key', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [
 				{ filename: 'img1.png', relativePath: 'images/img1.png' },
 				{ filename: 'img2.png', relativePath: 'images/img2.png' },
 			],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -1813,11 +1813,11 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('closes lightbox via close button click', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [{ filename: 'test.png', relativePath: 'images/test.png' }],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -1850,12 +1850,12 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('deletes image via delete button in lightbox', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [{ filename: 'test.png', relativePath: 'images/test.png' }],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
-		mockMaestro.autorun.deleteImage.mockResolvedValue({ success: true });
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.autorun.deleteImage.mockResolvedValue({ success: true });
 
 		const content = '# Test\n![test.png](images/test.png)\n';
 		const props = createDefaultProps({ content, mode: 'edit' });
@@ -1891,7 +1891,7 @@ describe('Lightbox Functionality', () => {
 
 		// Verify delete was called
 		await waitFor(() => {
-			expect(mockMaestro.autorun.deleteImage).toHaveBeenCalledWith(
+			expect(mockCldex.autorun.deleteImage).toHaveBeenCalledWith(
 				'/test/folder',
 				'images/test.png',
 				undefined
@@ -1905,12 +1905,12 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('deletes image via Delete/Backspace key in lightbox', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [{ filename: 'test.png', relativePath: 'images/test.png' }],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
-		mockMaestro.autorun.deleteImage.mockResolvedValue({ success: true });
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.autorun.deleteImage.mockResolvedValue({ success: true });
 
 		const content = '# Test\n![test.png](images/test.png)\n';
 		const props = createDefaultProps({ content, mode: 'edit' });
@@ -1945,7 +1945,7 @@ describe('Lightbox Functionality', () => {
 
 		// Verify delete was called
 		await waitFor(() => {
-			expect(mockMaestro.autorun.deleteImage).toHaveBeenCalledWith(
+			expect(mockCldex.autorun.deleteImage).toHaveBeenCalledWith(
 				'/test/folder',
 				'images/test.png',
 				undefined
@@ -1954,11 +1954,11 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('renders copy button in lightbox and handles click', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [{ filename: 'test.png', relativePath: 'images/test.png' }],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -1997,11 +1997,11 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('closes lightbox when clicking overlay background', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [{ filename: 'test.png', relativePath: 'images/test.png' }],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -2037,11 +2037,11 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('does not close lightbox when clicking on the image itself', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [{ filename: 'test.png', relativePath: 'images/test.png' }],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -2077,7 +2077,7 @@ describe('Lightbox Functionality', () => {
 	});
 
 	it('navigates after deleting middle image in carousel', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [
 				{ filename: 'img1.png', relativePath: 'images/img1.png' },
@@ -2085,8 +2085,8 @@ describe('Lightbox Functionality', () => {
 				{ filename: 'img3.png', relativePath: 'images/img3.png' },
 			],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
-		mockMaestro.autorun.deleteImage.mockResolvedValue({ success: true });
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.autorun.deleteImage.mockResolvedValue({ success: true });
 
 		const content =
 			'# Test\n![img1.png](images/img1.png)\n![img2.png](images/img2.png)\n![img3.png](images/img3.png)\n';
@@ -2123,16 +2123,16 @@ describe('Lightbox Functionality', () => {
 
 		// Verify delete was called
 		await waitFor(() => {
-			expect(mockMaestro.autorun.deleteImage).toHaveBeenCalled();
+			expect(mockCldex.autorun.deleteImage).toHaveBeenCalled();
 		});
 	});
 });
 
 describe('Attachment Management', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2142,12 +2142,12 @@ describe('Attachment Management', () => {
 	});
 
 	it('removes attachment when clicking remove button', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [{ filename: 'test.png', relativePath: 'images/test.png' }],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
-		mockMaestro.autorun.deleteImage.mockResolvedValue({ success: true });
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.autorun.deleteImage.mockResolvedValue({ success: true });
 
 		const content = '# Test\n![test.png](images/test.png)\n';
 		const props = createDefaultProps({ content, mode: 'edit' });
@@ -2169,7 +2169,7 @@ describe('Attachment Management', () => {
 
 		// Verify delete was called
 		await waitFor(() => {
-			expect(mockMaestro.autorun.deleteImage).toHaveBeenCalledWith(
+			expect(mockCldex.autorun.deleteImage).toHaveBeenCalledWith(
 				'/test/folder',
 				'images/test.png',
 				undefined
@@ -2194,11 +2194,11 @@ describe('Attachment Management', () => {
 	});
 
 	it('expands and collapses attachments section', async () => {
-		mockMaestro.autorun.listImages.mockResolvedValue({
+		mockCldex.autorun.listImages.mockResolvedValue({
 			success: true,
 			images: [{ filename: 'test.png', relativePath: 'images/test.png' }],
 		});
-		mockMaestro.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
+		mockCldex.fs.readFile.mockResolvedValue('data:image/png;base64,abc123');
 
 		const props = createDefaultProps({ mode: 'edit' });
 		renderWithProvider(<AutoRun {...props} />);
@@ -2224,10 +2224,10 @@ describe('Attachment Management', () => {
 });
 
 describe('Mode Restoration After Batch Run', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2260,10 +2260,10 @@ describe('Mode Restoration After Batch Run', () => {
 });
 
 describe('Empty State Refresh', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2294,10 +2294,10 @@ describe('Empty State Refresh', () => {
 });
 
 describe('Search Bar Navigation Buttons', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2359,10 +2359,10 @@ describe('Search Bar Navigation Buttons', () => {
 });
 
 describe('Scroll Position Persistence', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2405,10 +2405,10 @@ describe('Focus via Imperative Handle', () => {
 });
 
 describe('Control Key Support (Windows/Linux)', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2457,10 +2457,10 @@ describe('Control Key Support (Windows/Linux)', () => {
 });
 
 describe('Preview Mode with Search', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2521,10 +2521,10 @@ describe('Preview Mode with Search', () => {
 });
 
 describe('Batch Run State UI', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2557,10 +2557,10 @@ describe('Batch Run State UI', () => {
 });
 
 describe('Content Sync Edge Cases', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2599,10 +2599,10 @@ describe('Content Sync Edge Cases', () => {
 });
 
 describe('Document Tree Support', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2625,10 +2625,10 @@ describe('Document Tree Support', () => {
 });
 
 describe('Document Switching', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2650,7 +2650,7 @@ describe('Document Switching', () => {
 		rerender(<AutoRun {...props} selectedFile="doc2" content="Doc 2 content" />);
 
 		// No automatic save should happen
-		expect(mockMaestro.autorun.writeDoc).not.toHaveBeenCalled();
+		expect(mockCldex.autorun.writeDoc).not.toHaveBeenCalled();
 
 		// Content should be doc2's content
 		expect(screen.getByRole('textbox')).toHaveValue('Doc 2 content');
@@ -2731,10 +2731,10 @@ describe('Document Switching', () => {
 // ============================================================================
 
 describe('Document Tree Prop Rendering', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2859,10 +2859,10 @@ describe('Document Tree Prop Rendering', () => {
 });
 
 describe('hideTopControls Prop Behavior', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -2982,10 +2982,10 @@ describe('hideTopControls Prop Behavior', () => {
 });
 
 describe('Template Autocomplete Integration', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -3112,10 +3112,10 @@ describe('Template Autocomplete Integration', () => {
 });
 
 describe('Mermaid Diagram Rendering in Preview', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -3283,10 +3283,10 @@ A --> B
 });
 
 describe('Content Versioning and External Changes', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -3402,10 +3402,10 @@ describe('Content Versioning and External Changes', () => {
 });
 
 describe('Task Count Display', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -3509,10 +3509,10 @@ describe('Task Count Display', () => {
 });
 
 describe('Expand Button Behavior', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -3619,7 +3619,7 @@ describe('Responsive Bottom Panel', () => {
 
 describe('Reset Tasks Flash Notification', () => {
 	beforeEach(() => {
-		setupMaestroMock();
+		setupCldexMock();
 	});
 
 	afterEach(() => {
@@ -3652,7 +3652,7 @@ describe('Reset Tasks Flash Notification', () => {
 	it('saves the reset without persisting unsaved edits', async () => {
 		const saved = '- [x] Done task\n- [ ] Pending task';
 		const draft = saved + '\nunsaved line';
-		const mockMaestro = setupMaestroMock();
+		const mockCldex = setupCldexMock();
 		const ref = React.createRef<AutoRunHandle>();
 		const props = createDefaultProps({
 			content: saved,
@@ -3668,7 +3668,7 @@ describe('Reset Tasks Flash Notification', () => {
 			fireEvent.click(screen.getByRole('button', { name: 'Reset Tasks' }));
 		});
 
-		expect(mockMaestro.autorun.writeDoc).toHaveBeenCalledWith(
+		expect(mockCldex.autorun.writeDoc).toHaveBeenCalledWith(
 			props.folderPath,
 			`${props.selectedFile}.md`,
 			'- [ ] Done task\n- [ ] Pending task',
@@ -3826,7 +3826,7 @@ describe('Reset Tasks Flash Notification', () => {
 
 describe('Document Selector Task Count Sync', () => {
 	beforeEach(() => {
-		setupMaestroMock();
+		setupCldexMock();
 		useBatchStore.setState({ documentTaskCounts: new Map() });
 	});
 

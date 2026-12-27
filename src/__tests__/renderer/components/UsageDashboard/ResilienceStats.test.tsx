@@ -38,8 +38,7 @@ function outage(overrides: Partial<ResilienceEvent> = {}): ResilienceEvent {
 	};
 }
 
-const getResilience = () =>
-	window.maestro.stats.getResilience as unknown as ReturnType<typeof vi.fn>;
+const getResilience = () => window.cldex.stats.getResilience as unknown as ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
 	getResilience().mockReset();

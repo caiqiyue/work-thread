@@ -645,7 +645,7 @@ describe('WsRoute bridge resume', () => {
  * upgrade must be closed before `onClientConnect`, or the client lands in
  * `webClients` and starts receiving every broadcast in the process.
  *
- * `maestro-cli` is admitted by the per-boot secret it presents as a header,
+ * `cldex-cli` is admitted by the per-boot secret it presents as a header,
  * NOT by arriving over loopback: the Cloudflare tunnel and any local reverse
  * proxy deliver every remote request over 127.0.0.1 too, so an address-based
  * exemption would wave the whole internet through the moment Remote Control
@@ -668,7 +668,7 @@ describe('WsRoute Web Login gate', () => {
 		webLogin.sessions.clear();
 	});
 
-	it('accepts a maestro-cli upgrade carrying the boot secret while the gate is on', () => {
+	it('accepts a cldex-cli upgrade carrying the boot secret while the gate is on', () => {
 		webLogin.enabled = true;
 		const { route, callbacks } = setup();
 		const connection = createMockConnection();
@@ -688,7 +688,7 @@ describe('WsRoute Web Login gate', () => {
 	});
 
 	it.each([true, false])(
-		'sends maestro-cli no unrequested app state (login required: %s)',
+		'sends cldex-cli no unrequested app state (login required: %s)',
 		(loginRequired) => {
 			webLogin.enabled = loginRequired;
 			const { route, callbacks } = setup();

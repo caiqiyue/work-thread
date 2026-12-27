@@ -117,7 +117,7 @@ const SLEEP_INTERRUPTION_RETRY_DELAY_MS = 2 * 1000;
  * transcript never shows it (it rides `QueuedItem.agentContext`).
  */
 export const SLEEP_CONTINUATION_NOTE =
-	'[Maestro] Your previous attempt at this request was cut off when the computer went to sleep and the connection to the model dropped. Any work it already did (tool calls, file edits) still stands. Check where it stopped and continue from there; do not start over or repeat completed steps. The original request follows.';
+	'[Cldex] Your previous attempt at this request was cut off when the computer went to sleep and the connection to the model dropped. Any work it already did (tool calls, file edits) still stands. Check where it stopped and continue from there; do not start over or repeat completed steps. The original request follows.';
 
 /**
  * Lifecycle of an outage as shown on its transcript status card.
@@ -217,7 +217,7 @@ const snapshots = new Map<string, DispatchSnapshot>();
 /**
  * Dispatch snapshots that must survive an app restart, keyed the same way.
  *
- * Re-authenticating means leaving Maestro - often to a terminal, often quitting
+ * Re-authenticating means leaving Cldex - often to a terminal, often quitting
  * on the way back - and the in-memory `snapshots` map dies with the process. So
  * "Resume Agent" found nothing to replay in exactly the flow it exists for.
  *
@@ -307,7 +307,7 @@ export function resetPersistedSnapshotsForTests(): void {
 async function loadPersistedSnapshots(): Promise<Record<string, PersistedSnapshot>> {
 	if (persistedSnapshots) return persistedSnapshots;
 	try {
-		const raw = (await window.maestro.settings.get(PERSISTED_SNAPSHOTS_KEY)) as
+		const raw = (await window.cldex.settings.get(PERSISTED_SNAPSHOTS_KEY)) as
 			| Record<string, PersistedSnapshot>
 			| undefined;
 		const cutoff = Date.now() - PERSISTED_SNAPSHOT_TTL_MS;
@@ -332,7 +332,7 @@ async function loadPersistedSnapshots(): Promise<Record<string, PersistedSnapsho
 function writePersistedSnapshots(next: Record<string, PersistedSnapshot>): void {
 	persistedSnapshots = next;
 	// The settings IPC has no delete, so an emptied set is written as `{}`.
-	void window.maestro.settings.set(PERSISTED_SNAPSHOTS_KEY, next);
+	void window.cldex.settings.set(PERSISTED_SNAPSHOTS_KEY, next);
 }
 
 /**
@@ -473,8 +473,8 @@ function providerSignature(sessionId: string): string {
 		session.toolType,
 		session.customModel ?? '',
 		session.customEffort ?? '',
-		session.enableMaestroP ? '1' : '0',
-		session.maestroPMode ?? '',
+		session.enableCldexP ? '1' : '0',
+		session.cldexPMode ?? '',
 		session.customPath ?? '',
 	].join('|');
 }
@@ -1328,7 +1328,7 @@ function resolveOutage(
 	// block or fail the resolution itself; optional-chained because unit tests
 	// (and headless spawns) run this store without the preload bridge.
 	const session = selectSessionById(record.sessionId)(useSessionStore.getState());
-	void window.maestro?.stats
+	void window.cldex?.stats
 		?.recordResilience({
 			id: record.outageId,
 			sessionId: record.sessionId,

@@ -32,7 +32,7 @@ function requireSuccess<T extends { success: boolean; error?: string }>(
 export const agentRunService = {
 	async list(options?: AgentRunListOptions): Promise<AgentRun[]> {
 		const response = await createIpcMethod({
-			call: () => window.maestro.agentRun.list(options),
+			call: () => window.cldex.agentRun.list(options),
 			errorContext: 'AgentRun list',
 			defaultValue: { success: false, runs: [], error: 'Failed to list agent runs' },
 		});
@@ -42,7 +42,7 @@ export const agentRunService = {
 
 	async record(run: AgentRun): Promise<AgentRun> {
 		const response = await createIpcMethod({
-			call: () => window.maestro.agentRun.record(run),
+			call: () => window.cldex.agentRun.record(run),
 			errorContext: 'AgentRun record',
 			defaultValue: { success: false, error: `Failed to record agent run ${run.id}` },
 		});
@@ -54,7 +54,7 @@ export const agentRunService = {
 
 	async show(runId: string): Promise<AgentRun | null> {
 		const response = await createIpcMethod({
-			call: () => window.maestro.agentRun.show(runId),
+			call: () => window.cldex.agentRun.show(runId),
 			errorContext: 'AgentRun show',
 			defaultValue: { success: false, error: `Failed to show agent run ${runId}` },
 		});
@@ -64,7 +64,7 @@ export const agentRunService = {
 
 	async events(runId: string): Promise<AgentRunEvent[]> {
 		const response = await createIpcMethod({
-			call: () => window.maestro.agentRun.events(runId),
+			call: () => window.cldex.agentRun.events(runId),
 			errorContext: 'AgentRun events',
 			defaultValue: { success: false, events: [], error: `Failed to read events for ${runId}` },
 		});
@@ -74,7 +74,7 @@ export const agentRunService = {
 
 	async appendEvent(event: AgentRunEvent): Promise<AgentRunEvent> {
 		const response = await createIpcMethod({
-			call: () => window.maestro.agentRun.appendEvent(event),
+			call: () => window.cldex.agentRun.appendEvent(event),
 			errorContext: 'AgentRun append event',
 			defaultValue: { success: false, error: `Failed to append event ${event.id}` },
 		});
@@ -86,7 +86,7 @@ export const agentRunService = {
 
 	async cancel(runId: string): Promise<AgentRun> {
 		const response = await createIpcMethod({
-			call: () => window.maestro.agentRun.cancel(runId),
+			call: () => window.cldex.agentRun.cancel(runId),
 			errorContext: 'AgentRun cancel',
 			defaultValue: { success: false, error: `Failed to cancel run ${runId}` },
 		});
@@ -97,7 +97,7 @@ export const agentRunService = {
 
 	async retry(runId: string): Promise<AgentRun> {
 		const response = await createIpcMethod({
-			call: () => window.maestro.agentRun.retry(runId),
+			call: () => window.cldex.agentRun.retry(runId),
 			errorContext: 'AgentRun retry',
 			defaultValue: { success: false, error: `Failed to retry run ${runId}` },
 		});
@@ -112,7 +112,7 @@ export const agentRunService = {
 		status: 'fixed' | 'dismissed'
 	): Promise<AgentRun> {
 		const response = await createIpcMethod({
-			call: () => window.maestro.agentRun.resolveFinding(runId, findingIndex, status),
+			call: () => window.cldex.agentRun.resolveFinding(runId, findingIndex, status),
 			errorContext: 'AgentRun resolve finding',
 			defaultValue: { success: false, error: `Failed to resolve finding on run ${runId}` },
 		});
@@ -123,7 +123,7 @@ export const agentRunService = {
 
 	async merge(runId: string): Promise<AgentRun> {
 		const response = await createIpcMethod({
-			call: () => window.maestro.agentRun.merge(runId),
+			call: () => window.cldex.agentRun.merge(runId),
 			errorContext: 'AgentRun merge',
 			defaultValue: { success: false, error: `Failed to merge run ${runId}` },
 		});
@@ -135,7 +135,7 @@ export const agentRunService = {
 	campaigns: {
 		async list(options?: CampaignListOptions): Promise<Campaign[]> {
 			const response = await createIpcMethod({
-				call: () => window.maestro.agentRun.campaigns.list(options),
+				call: () => window.cldex.agentRun.campaigns.list(options),
 				errorContext: 'Campaign list',
 				defaultValue: { success: false, campaigns: [], error: 'Failed to list campaigns' },
 			});
@@ -145,7 +145,7 @@ export const agentRunService = {
 
 		async record(campaign: Campaign): Promise<Campaign> {
 			const response = await createIpcMethod({
-				call: () => window.maestro.agentRun.campaigns.record(campaign),
+				call: () => window.cldex.agentRun.campaigns.record(campaign),
 				errorContext: 'Campaign record',
 				defaultValue: { success: false, error: `Failed to record campaign ${campaign.id}` },
 			});
@@ -160,7 +160,7 @@ export const agentRunService = {
 
 		async show(campaignId: string): Promise<Campaign | null> {
 			const response = await createIpcMethod({
-				call: () => window.maestro.agentRun.campaigns.show(campaignId),
+				call: () => window.cldex.agentRun.campaigns.show(campaignId),
 				errorContext: 'Campaign show',
 				defaultValue: { success: false, error: `Failed to show campaign ${campaignId}` },
 			});

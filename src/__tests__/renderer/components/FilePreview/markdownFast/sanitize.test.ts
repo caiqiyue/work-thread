@@ -34,14 +34,14 @@ describe('sanitizeBlock', () => {
 		);
 	});
 
-	it('preserves the maestro-file:// protocol', () => {
-		const out = sanitizeBlock('<a href="maestro-file://path/to/file.md">x</a>');
-		expect(out).toContain('href="maestro-file://path/to/file.md"');
+	it('preserves the cldex-file:// protocol', () => {
+		const out = sanitizeBlock('<a href="cldex-file://path/to/file.md">x</a>');
+		expect(out).toContain('href="cldex-file://path/to/file.md"');
 	});
 
-	it('preserves the maestro:// deep link protocol', () => {
-		const out = sanitizeBlock('<a href="maestro://session/abc/tab/xyz">x</a>');
-		expect(out).toContain('href="maestro://session/abc/tab/xyz"');
+	it('preserves the cldex:// deep link protocol', () => {
+		const out = sanitizeBlock('<a href="cldex://session/abc/tab/xyz">x</a>');
+		expect(out).toContain('href="cldex://session/abc/tab/xyz"');
 	});
 
 	it('preserves mailto: and tel: URIs', () => {
@@ -49,14 +49,14 @@ describe('sanitizeBlock', () => {
 		expect(sanitizeBlock('<a href="tel:+1234">x</a>')).toContain('tel:+1234');
 	});
 
-	it('preserves data-maestro-file data attributes', () => {
-		const out = sanitizeBlock('<a data-maestro-file="docs/readme.md">link</a>');
-		expect(out).toContain('data-maestro-file="docs/readme.md"');
+	it('preserves data-cldex-file data attributes', () => {
+		const out = sanitizeBlock('<a data-cldex-file="docs/readme.md">link</a>');
+		expect(out).toContain('data-cldex-file="docs/readme.md"');
 	});
 
-	it('preserves data-maestro-image data attributes', () => {
-		const out = sanitizeBlock('<img data-maestro-image="path.png" src="path.png" alt="x">');
-		expect(out).toContain('data-maestro-image="path.png"');
+	it('preserves data-cldex-image data attributes', () => {
+		const out = sanitizeBlock('<img data-cldex-image="path.png" src="path.png" alt="x">');
+		expect(out).toContain('data-cldex-image="path.png"');
 	});
 
 	it('preserves target attributes on anchors', () => {

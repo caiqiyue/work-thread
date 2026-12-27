@@ -370,15 +370,15 @@ describe('stats IPC handlers', () => {
 				it('stamps the account the spawn noted for this agent and tab', async () => {
 					noteTurnActor('session-1', 'tab-3', {
 						id: 'u1',
-						username: 'pedram',
-						displayName: 'Pedram A',
+						username: 'developer',
+						displayName: 'Developer A',
 					});
 
 					await handlers.get('stats:record-query')!({} as any, baseEvent);
 
 					expect(mockEnqueueQueryEvent).toHaveBeenCalledWith(
 						mockStatsDB.database,
-						expect.objectContaining({ userName: 'pedram' })
+						expect.objectContaining({ userName: 'developer' })
 					);
 				});
 
@@ -392,8 +392,8 @@ describe('stats IPC handlers', () => {
 				it('does not credit a turn from another tab of the same agent', async () => {
 					noteTurnActor('session-1', 'tab-3', {
 						id: 'u1',
-						username: 'pedram',
-						displayName: 'Pedram A',
+						username: 'developer',
+						displayName: 'Developer A',
 					});
 
 					await handlers.get('stats:record-query')!({} as any, { ...baseEvent, tabId: 'tab-9' });
@@ -405,8 +405,8 @@ describe('stats IPC handlers', () => {
 				it('prefers a live acting user over the noted actor', async () => {
 					noteTurnActor('session-1', 'tab-3', {
 						id: 'u1',
-						username: 'pedram',
-						displayName: 'Pedram A',
+						username: 'developer',
+						displayName: 'Developer A',
 					});
 
 					await runAsActingUser({ id: 'u2', username: 'raza', displayName: 'Raza' }, () =>
@@ -599,7 +599,7 @@ describe('stats IPC handlers', () => {
 				expect(mockStatsDB.incrementShortcutUsage).toHaveBeenLastCalledWith(firedAt, undefined);
 			});
 
-			// MAESTRO-SP: a shortcut can fire before the stats DB finishes
+			// CLDEX-SP: a shortcut can fire before the stats DB finishes
 			// initializing. The handler must skip silently rather than throw
 			// "Database not initialized" (which would otherwise propagate across
 			// the IPC bridge into the renderer and Sentry).

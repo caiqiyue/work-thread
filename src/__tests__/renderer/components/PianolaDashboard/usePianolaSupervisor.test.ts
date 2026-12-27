@@ -32,16 +32,16 @@ const emptySnap: PianolaSupervisorSnapshot = { targets: [], health: [] };
 // Behavior is steered per-test through these impl vars; the mocks just call them.
 let listImpl: () => Promise<PianolaSupervisorSnapshot>;
 let addImpl: () => Promise<PianolaSupervisorSnapshot>;
-let originalMaestro: typeof window.maestro;
+let originalCldex: typeof window.cldex;
 
 beforeEach(() => {
 	listImpl = () => Promise.resolve(emptySnap);
 	addImpl = () => Promise.resolve(watchSnap);
-	originalMaestro = window.maestro;
-	window.maestro = {
-		...window.maestro,
+	originalCldex = window.cldex;
+	window.cldex = {
+		...window.cldex,
 		pianola: {
-			...window.maestro?.pianola,
+			...window.cldex?.pianola,
 			supervisor: {
 				list: vi.fn(() => listImpl()),
 				add: vi.fn(() => addImpl()),
@@ -49,11 +49,11 @@ beforeEach(() => {
 				setEnabled: vi.fn(() => Promise.resolve(emptySnap)),
 			},
 		},
-	} as typeof window.maestro;
+	} as typeof window.cldex;
 });
 
 afterEach(() => {
-	window.maestro = originalMaestro;
+	window.cldex = originalCldex;
 	vi.clearAllMocks();
 });
 

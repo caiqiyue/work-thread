@@ -10,7 +10,7 @@ import {
 describe('inline wizard document helpers', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		(window.maestro as any).history = {
+		(window.cldex as any).history = {
 			getFilePath: vi.fn(),
 		};
 	});
@@ -20,27 +20,27 @@ describe('inline wizard document helpers', () => {
 	});
 
 	it('falls back to the default playbooks path', () => {
-		expect(resolveAutoRunFolderPath('/repo')).toBe('/repo/.maestro/playbooks');
+		expect(resolveAutoRunFolderPath('/repo')).toBe('/repo/.cldex/playbooks');
 	});
 
 	it('detects whether existing documents are present', async () => {
-		vi.mocked(window.maestro.autorun.listDocs).mockResolvedValueOnce({
+		vi.mocked(window.cldex.autorun.listDocs).mockResolvedValueOnce({
 			success: true,
 			files: ['phase-1'],
 		});
 
-		await expect(hasExistingDocuments('/repo/.maestro/playbooks')).resolves.toBe(true);
-		expect(window.maestro.autorun.listDocs).toHaveBeenCalledWith('/repo/.maestro/playbooks');
+		await expect(hasExistingDocuments('/repo/.cldex/playbooks')).resolves.toBe(true);
+		expect(window.cldex.autorun.listDocs).toHaveBeenCalledWith('/repo/.cldex/playbooks');
 	});
 
 	it('treats list errors as no existing documents', async () => {
-		vi.mocked(window.maestro.autorun.listDocs).mockRejectedValueOnce(new Error('missing'));
+		vi.mocked(window.cldex.autorun.listDocs).mockRejectedValueOnce(new Error('missing'));
 
 		await expect(hasExistingDocuments('/missing')).resolves.toBe(false);
 	});
 
 	it('maps existing document names to markdown paths', async () => {
-		vi.mocked(window.maestro.autorun.listDocs).mockResolvedValueOnce({
+		vi.mocked(window.cldex.autorun.listDocs).mockResolvedValueOnce({
 			success: true,
 			files: ['phase-1', 'phase-2'],
 		});
@@ -52,7 +52,7 @@ describe('inline wizard document helpers', () => {
 	});
 
 	it('loads document contents and preserves unreadable docs with placeholder content', async () => {
-		vi.mocked(window.maestro.autorun.readDoc)
+		vi.mocked(window.cldex.autorun.readDoc)
 			.mockResolvedValueOnce({ success: true, content: '# One' })
 			.mockRejectedValueOnce(new Error('read failed'));
 
@@ -76,16 +76,16 @@ describe('inline wizard document helpers', () => {
 	});
 
 	it('fetches local history file paths', async () => {
-		vi.mocked(window.maestro.history.getFilePath).mockResolvedValueOnce('/history/session.jsonl');
+		vi.mocked(window.cldex.history.getFilePath).mockResolvedValueOnce('/history/session.jsonl');
 
 		await expect(fetchHistoryFilePath('session-1')).resolves.toBe('/history/session.jsonl');
-		expect(window.maestro.history.getFilePath).toHaveBeenCalledWith('session-1');
+		expect(window.cldex.history.getFilePath).toHaveBeenCalledWith('session-1');
 	});
 
 	it('skips history file lookup for SSH sessions', async () => {
 		await expect(
 			fetchHistoryFilePath('session-1', { enabled: true, remoteId: 'remote-1' })
 		).resolves.toBeUndefined();
-		expect(window.maestro.history.getFilePath).not.toHaveBeenCalled();
+		expect(window.cldex.history.getFilePath).not.toHaveBeenCalled();
 	});
 });

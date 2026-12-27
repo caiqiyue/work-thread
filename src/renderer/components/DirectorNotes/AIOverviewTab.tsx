@@ -41,7 +41,7 @@ import {
 } from '../../../shared/directorNotesNarrative';
 
 type SynopsisStats = NonNullable<
-	Awaited<ReturnType<typeof window.maestro.directorNotes.generateSynopsis>>['stats']
+	Awaited<ReturnType<typeof window.cldex.directorNotes.generateSynopsis>>['stats']
 >;
 
 interface AIOverviewTabProps {
@@ -111,7 +111,7 @@ export function hasCachedSynopsis(): boolean {
 // Module-level: tracks the in-flight synopsis IPC promise.
 // Prevents duplicate generation when the modal is closed and reopened
 // while a generation is still running in the main process.
-type SynopsisResult = Awaited<ReturnType<typeof window.maestro.directorNotes.generateSynopsis>>;
+type SynopsisResult = Awaited<ReturnType<typeof window.cldex.directorNotes.generateSynopsis>>;
 let activeGenerationPromise: Promise<SynopsisResult> | null = null;
 
 /** Fire a toast when synopsis completes while the modal is closed */
@@ -351,7 +351,7 @@ export const AIOverviewTab = forwardRef<TabFocusHandle, AIOverviewTabProps>(func
 		// different binary is worse than sending nothing.
 		const providerChoice = synopsisProviderChoice(directorNotesSettings);
 		const useCustomConfig = !isAutoSynopsisProvider(providerChoice);
-		const ipcPromise = window.maestro.directorNotes.generateSynopsis({
+		const ipcPromise = window.cldex.directorNotes.generateSynopsis({
 			lookbackDays,
 			provider: providerChoice,
 			customPath: useCustomConfig ? directorNotesSettings.customPath : undefined,

@@ -9,7 +9,7 @@ vi.mock('../../../../renderer/utils/clipboard', () => ({
 }));
 
 const LINK: StableLinkSummary = {
-	url: 'https://runmaestro.ai/r/3f2a-slug#secret-token',
+	url: 'https://cldex.invalid/r/3f2a-slug#secret-token',
 	slug: '3f2a-slug',
 	blocker: null,
 	lastPublish: null,
@@ -38,7 +38,7 @@ describe('StableLinkSection', () => {
 		const { safeClipboardWrite } = await import('../../../../renderer/utils/clipboard');
 		const { setCopyFlash } = renderSection();
 
-		expect(screen.getByText('runmaestro.ai/r/3f2a-slug')).toBeInTheDocument();
+		expect(screen.getByText('cldex.invalid/r/3f2a-slug')).toBeInTheDocument();
 		expect(screen.queryByText(/secret-token/)).not.toBeInTheDocument();
 
 		fireEvent.click(screen.getByRole('button', { name: 'Copy stable link' }));
@@ -64,19 +64,19 @@ describe('StableLinkSection', () => {
 	});
 
 	it('shows the error a change returns', async () => {
-		renderSection({ changeStableLink: vi.fn().mockResolvedValue('Could not reach runmaestro.ai') });
+		renderSection({ changeStableLink: vi.fn().mockResolvedValue('Could not reach cldex.invalid') });
 		fireEvent.click(screen.getByRole('switch', { name: 'Stable Link' }));
-		expect(await screen.findByText('Could not reach runmaestro.ai')).toBeInTheDocument();
+		expect(await screen.findByText('Could not reach cldex.invalid')).toBeInTheDocument();
 	});
 
 	it.each([
 		[null, /updated when Remote Control connects/],
 		[
 			{ ok: true, origin: 'https://a.trycloudflare.com', at: 1, error: null },
-			/forwards to this Maestro/,
+			/forwards to this Cldex/,
 		],
 		[{ ok: true, origin: null, at: 1, error: null }, /shows "offline"/],
-		[{ ok: false, origin: null, at: 1, error: 'runmaestro.ai answered 500.' }, /answered 500/],
+		[{ ok: false, origin: null, at: 1, error: 'cldex.invalid answered 500.' }, /answered 500/],
 	])('reports the relay state %#', (lastPublish, text) => {
 		renderSection({ stableLink: { ...LINK, lastPublish } });
 		expect(screen.getByText(text)).toBeInTheDocument();

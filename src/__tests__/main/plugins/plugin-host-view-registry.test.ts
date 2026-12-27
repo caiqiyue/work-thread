@@ -17,7 +17,7 @@ function tierZeroManifest(): PluginManifest {
 		name: 'Static View',
 		version: '1.0.0',
 		tier: 0,
-		maestro: { minHostApi: '1.0.0' },
+		cldex: { minHostApi: '1.0.0' },
 		contributes: {
 			hostViews: [
 				{

@@ -58,7 +58,7 @@ describe('claudeResetGrantsStore', () => {
 		getGrants = vi.fn().mockResolvedValue({ ok: true, detail: detail([grant()]) });
 		consumeGrant = vi.fn().mockResolvedValue({ ok: true, result: 'reset', cleared: ['seven_day'] });
 		(globalThis as { window?: unknown }).window = {
-			maestro: {
+			cldex: {
 				agents: {
 					getClaudeResetGrants: getGrants,
 					consumeClaudeResetGrant: consumeGrant,

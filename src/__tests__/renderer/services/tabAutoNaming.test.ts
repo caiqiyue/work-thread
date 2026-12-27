@@ -36,10 +36,10 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 beforeEach(() => {
 	generateTabName.mockReset();
 	generateTabName.mockResolvedValue('Ingest Pipeline');
-	window.maestro = {
-		...window.maestro,
+	window.cldex = {
+		...window.cldex,
 		tabNaming: { generateTabName },
-	} as typeof window.maestro;
+	} as typeof window.cldex;
 	useSettingsStore.setState({ automaticTabNamingEnabled: true } as never);
 });
 
@@ -133,7 +133,7 @@ describe('requestTabAutoName', () => {
 		requestTabAutoName({
 			session,
 			tabId: tab.id,
-			prompt: 'look at https://github.com/RunMaestro/Maestro/pull/381',
+			prompt: 'look at https://github.com/caiqiyue/work-thread/pull/381',
 		});
 
 		expect(generateTabName).not.toHaveBeenCalled();
@@ -202,7 +202,7 @@ describe('requestWizardTabAutoName', () => {
 describe('requestTabAutoNameForMessage', () => {
 	// Issue #1531: every path that hands a message to an AI tab (composer, queue
 	// drain, remote dispatch) goes through this, so a tab fed only by
-	// `maestro-cli dispatch` gets named the same way a typed one does.
+	// `cldex-cli dispatch` gets named the same way a typed one does.
 	it('names an unnamed tab from its earlier user messages plus this one', async () => {
 		const tab = createMockAITab({
 			id: 'tab-1',
@@ -294,10 +294,10 @@ describe('requestTabAutoNameForMessage', () => {
 	it('never throws into the send path, and does not leave the tab stuck mid-naming', () => {
 		// The queue drain calls this right before spawning; a naming failure must
 		// not cost the user the message.
-		window.maestro = {
-			...window.maestro,
+		window.cldex = {
+			...window.cldex,
 			tabNaming: undefined,
-		} as unknown as typeof window.maestro;
+		} as unknown as typeof window.cldex;
 		const tab = createMockAITab({ id: 'tab-1', name: null });
 		const session = createMockSession({ aiTabs: [tab], activeTabId: tab.id });
 		seedStore(session);

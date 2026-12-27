@@ -407,7 +407,7 @@ describe('browserViewport (browser-viewport)', () => {
 		);
 		expect(result).toEqual({
 			success: false,
-			error: "Maestro did not report the tab's viewport",
+			error: "Cldex did not report the tab's viewport",
 			tabId: 'uuid-a',
 		});
 	});

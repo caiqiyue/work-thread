@@ -1,5 +1,5 @@
 /**
- * useAgentExitListener - registers `window.maestro.process.onExit`
+ * useAgentExitListener - registers `window.cldex.process.onExit`
  *
  * Orchestration only: pure logic lives in `helpers/exitDequeue`,
  * `helpers/exitTabCleanup`, `helpers/exitGitRefresh`, and
@@ -129,7 +129,7 @@ export function useAgentExitListener(deps: UseAgentExitListenerDeps): void {
 			timers.set(key, { timer, data, anyWork: true });
 		};
 
-		const unsubscribe = window.maestro.process.onExit(async (sessionId: string, code: number) => {
+		const unsubscribe = window.cldex.process.onExit(async (sessionId: string, code: number) => {
 			// Window scoping: only the window that owns the agent runs exit side
 			// effects (synopsis spawn, git refresh, history entry, queue dequeue).
 			// Events are broadcast to every window, so a non-owning window must bail
@@ -173,7 +173,7 @@ export function useAgentExitListener(deps: UseAgentExitListenerDeps): void {
 			// drop bookkeeping for a process that's still alive.
 			if (isFromAi) {
 				try {
-					const activeProcesses = await window.maestro.process.getActiveProcesses();
+					const activeProcesses = await window.cldex.process.getActiveProcesses();
 					const processStillRunning = activeProcesses.some((p) => p.sessionId === sessionId);
 					if (processStillRunning) {
 						logger.warn('[onExit] Process still running despite exit event, ignoring:', undefined, {
@@ -815,7 +815,7 @@ export function useAgentExitListener(deps: UseAgentExitListenerDeps): void {
 				// total, and writing it per row would re-count every earlier turn.
 				const turnUsage = drainTurnUsage(sessionId);
 
-				window.maestro.stats
+				window.cldex.stats
 					.recordQuery({
 						sessionId: sessionIdForStats,
 						agentType: toastData.agentType,
@@ -876,7 +876,7 @@ export function useAgentExitListener(deps: UseAgentExitListenerDeps): void {
 			) {
 				// Retry attempts have failed, so they must not announce a successful completion.
 				setTimeout(() => {
-					window.maestro.logger.log('info', 'Agent process completed', 'App', {
+					window.cldex.logger.log('info', 'Agent process completed', 'App', {
 						agentSessionId: toastData!.agentSessionId,
 						group: toastData!.groupName,
 						project: toastData!.projectName,

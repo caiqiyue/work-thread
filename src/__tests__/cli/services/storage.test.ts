@@ -96,10 +96,10 @@ describe('storage service', () => {
 		vi.clearAllMocks();
 		// Reset environment
 		process.env = { ...originalEnv };
-		// Strip MAESTRO_USER_DATA if set in the test runner's shell - getConfigDir()
+		// Strip CLDEX_USER_DATA if set in the test runner's shell - getConfigDir()
 		// honors it as an override, so leaving it set would shadow the mocked
 		// homedir/platform paths these tests assert against.
-		delete process.env.MAESTRO_USER_DATA;
+		delete process.env.CLDEX_USER_DATA;
 		// Default to macOS
 		vi.mocked(os.platform).mockReturnValue('darwin');
 		vi.mocked(os.homedir).mockReturnValue('/Users/testuser');
@@ -119,9 +119,7 @@ describe('storage service', () => {
 
 			const result = getConfigDirectory();
 
-			expect(result).toBe(
-				path.join('/Users/testuser', 'Library', 'Application Support', 'Maestro')
-			);
+			expect(result).toBe(path.join('/Users/testuser', 'Library', 'Application Support', 'Cldex'));
 		});
 
 		it('should return Windows config path with APPDATA', () => {
@@ -132,7 +130,7 @@ describe('storage service', () => {
 			const result = getConfigDirectory();
 
 			expect(result).toContain('Roaming');
-			expect(result).toContain('Maestro');
+			expect(result).toContain('Cldex');
 		});
 
 		it('should return Windows config path fallback without APPDATA', () => {
@@ -143,7 +141,7 @@ describe('storage service', () => {
 			const result = getConfigDirectory();
 
 			expect(result).toContain('testuser');
-			expect(result).toContain('Maestro');
+			expect(result).toContain('Cldex');
 		});
 
 		it('should return the lowercase Linux config path with XDG_CONFIG_HOME', () => {
@@ -153,7 +151,7 @@ describe('storage service', () => {
 
 			const result = getConfigDirectory();
 
-			expect(result).toBe(path.join('/home/testuser/.custom-config', 'maestro'));
+			expect(result).toBe(path.join('/home/testuser/.custom-config', 'cldex'));
 		});
 
 		it('should return Linux config path fallback without XDG_CONFIG_HOME', () => {
@@ -163,7 +161,7 @@ describe('storage service', () => {
 
 			const result = getConfigDirectory();
 
-			expect(result).toBe(path.join('/home/testuser', '.config', 'maestro'));
+			expect(result).toBe(path.join('/home/testuser', '.config', 'cldex'));
 		});
 
 		it('should use Linux path for unknown platforms', () => {
@@ -173,15 +171,15 @@ describe('storage service', () => {
 
 			const result = getConfigDirectory();
 
-			expect(result).toBe(path.join('/home/testuser', '.config', 'Maestro'));
+			expect(result).toBe(path.join('/home/testuser', '.config', 'Cldex'));
 		});
 	});
 
 	// Issue #1784: with a custom Storage Location the desktop keeps its synced
 	// stores somewhere else, and the CLI kept reading the copies left behind.
 	describe('custom sync path', () => {
-		const configDir = path.join('/Users/testuser', 'Library', 'Application Support', 'Maestro');
-		const syncDir = '/Users/testuser/Sync/Maestro';
+		const configDir = path.join('/Users/testuser', 'Library', 'Application Support', 'Cldex');
+		const syncDir = '/Users/testuser/Sync/Cldex';
 
 		function enoent(): NodeJS.ErrnoException {
 			const error = new Error('ENOENT') as NodeJS.ErrnoException;
@@ -199,7 +197,7 @@ describe('storage service', () => {
 		}
 
 		const bootstrap = {
-			[path.join(configDir, 'maestro-bootstrap.json')]: { customSyncPath: syncDir },
+			[path.join(configDir, 'cldex-bootstrap.json')]: { customSyncPath: syncDir },
 		};
 
 		beforeEach(() => {
@@ -218,10 +216,10 @@ describe('storage service', () => {
 		it('reads agents from the sync directory, not the stale copy beside the bootstrap store', () => {
 			mockFiles({
 				...bootstrap,
-				[path.join(configDir, 'maestro-sessions.json')]: {
+				[path.join(configDir, 'cldex-sessions.json')]: {
 					sessions: [mockSession({ id: 'stale' })],
 				},
-				[path.join(syncDir, 'maestro-sessions.json')]: {
+				[path.join(syncDir, 'cldex-sessions.json')]: {
 					sessions: [mockSession({ id: 'stale' }), mockSession({ id: 'created-after-move' })],
 				},
 			});
@@ -233,9 +231,9 @@ describe('storage service', () => {
 		it('reads groups and settings from the sync directory', () => {
 			mockFiles({
 				...bootstrap,
-				[path.join(syncDir, 'maestro-groups.json')]: { groups: [mockGroup({ id: 'synced' })] },
-				[path.join(syncDir, 'maestro-settings.json')]: { fontSize: 18 },
-				[path.join(configDir, 'maestro-settings.json')]: { fontSize: 12 },
+				[path.join(syncDir, 'cldex-groups.json')]: { groups: [mockGroup({ id: 'synced' })] },
+				[path.join(syncDir, 'cldex-settings.json')]: { fontSize: 18 },
+				[path.join(configDir, 'cldex-settings.json')]: { fontSize: 12 },
 			});
 
 			expect(readGroups().map((g) => g.id)).toEqual(['synced']);
@@ -243,23 +241,23 @@ describe('storage service', () => {
 		});
 
 		it('writes settings to the sync directory', () => {
-			mockFiles({ ...bootstrap, [path.join(syncDir, 'maestro-settings.json')]: { fontSize: 12 } });
+			mockFiles({ ...bootstrap, [path.join(syncDir, 'cldex-settings.json')]: { fontSize: 12 } });
 
 			writeSettingValue('fontSize', 18);
 
 			expect(fs.writeFileSync).toHaveBeenCalledTimes(1);
 			expect(vi.mocked(fs.writeFileSync).mock.calls[0][0]).toBe(
-				path.join(syncDir, 'maestro-settings.json')
+				path.join(syncDir, 'cldex-settings.json')
 			);
 		});
 
 		it('keeps reading agent configs from the config directory', () => {
 			mockFiles({
 				...bootstrap,
-				[path.join(configDir, 'maestro-agent-configs.json')]: {
+				[path.join(configDir, 'cldex-agent-configs.json')]: {
 					configs: { 'claude-code': { customPath: '/real/claude' } },
 				},
-				[path.join(syncDir, 'maestro-agent-configs.json')]: {
+				[path.join(syncDir, 'cldex-agent-configs.json')]: {
 					configs: { 'claude-code': { customPath: '/migrated/copy/claude' } },
 				},
 			});
@@ -271,7 +269,7 @@ describe('storage service', () => {
 			vi.mocked(fs.existsSync).mockReturnValue(false);
 			mockFiles({
 				...bootstrap,
-				[path.join(configDir, 'maestro-sessions.json')]: {
+				[path.join(configDir, 'cldex-sessions.json')]: {
 					sessions: [mockSession({ id: 'local' })],
 				},
 			});
@@ -286,7 +284,7 @@ describe('storage service', () => {
 			vi.mocked(fs.mkdirSync).mockClear();
 			mockFiles({
 				...bootstrap,
-				[path.join(configDir, 'maestro-settings.json')]: {
+				[path.join(configDir, 'cldex-settings.json')]: {
 					activeThemeId: 'old-theme',
 					fontSize: 12,
 				},
@@ -297,7 +295,7 @@ describe('storage service', () => {
 			expect(fs.mkdirSync).toHaveBeenCalledWith(syncDir, { recursive: true });
 			expect(fs.writeFileSync).toHaveBeenCalledTimes(1);
 			const [file, content] = vi.mocked(fs.writeFileSync).mock.calls[0];
-			expect(file).toBe(path.join(syncDir, 'maestro-settings.json'));
+			expect(file).toBe(path.join(syncDir, 'cldex-settings.json'));
 			// The merge starts from the (empty) store the desktop will read, not the stale local copy.
 			expect(JSON.parse(content as string)).toEqual({ activeThemeId: 'new-theme' });
 		});
@@ -306,7 +304,7 @@ describe('storage service', () => {
 			vi.mocked(fs.existsSync).mockReturnValue(false);
 			mockFiles({
 				...bootstrap,
-				[path.join(configDir, 'maestro-settings.json')]: {
+				[path.join(configDir, 'cldex-settings.json')]: {
 					sshRemotes: [{ id: 'stale', name: 'Stale' }],
 				},
 			});
@@ -326,7 +324,7 @@ describe('storage service', () => {
 			});
 			mockFiles({
 				...bootstrap,
-				[path.join(configDir, 'maestro-settings.json')]: {
+				[path.join(configDir, 'cldex-settings.json')]: {
 					sshRemotes: [{ id: 'local', name: 'Local' }],
 				},
 			});
@@ -337,7 +335,7 @@ describe('storage service', () => {
 
 			expect(fs.writeFileSync).toHaveBeenCalledTimes(1);
 			const [file, content] = vi.mocked(fs.writeFileSync).mock.calls[0];
-			expect(file).toBe(path.join(configDir, 'maestro-settings.json'));
+			expect(file).toBe(path.join(configDir, 'cldex-settings.json'));
 			expect(JSON.parse(content as string).sshRemotes.map((r: { id: string }) => r.id)).toEqual([
 				'local',
 				'added',
@@ -351,7 +349,7 @@ describe('storage service', () => {
 			});
 			mockFiles({
 				...bootstrap,
-				[path.join(configDir, 'maestro-settings.json')]: {
+				[path.join(configDir, 'cldex-settings.json')]: {
 					sshRemotes: [{ id: 'local', name: 'Local' }],
 					defaultSshRemoteId: 'local',
 				},
@@ -363,7 +361,7 @@ describe('storage service', () => {
 
 			expect(fs.writeFileSync).toHaveBeenCalledTimes(1);
 			const [file, content] = vi.mocked(fs.writeFileSync).mock.calls[0];
-			expect(file).toBe(path.join(configDir, 'maestro-settings.json'));
+			expect(file).toBe(path.join(configDir, 'cldex-settings.json'));
 			expect(JSON.parse(content as string).defaultSshRemoteId).toBeNull();
 		});
 	});
@@ -1188,9 +1186,9 @@ describe('storage service', () => {
 			addHistoryEntry(mockHistoryEntry());
 
 			const writeCall = vi.mocked(fs.writeFileSync).mock.calls[0];
-			expect(writeCall[0]).toContain('maestro-history.json');
+			expect(writeCall[0]).toContain('cldex-history.json');
 			expect(writeCall[0]).toContain(
-				path.join('/Users/testuser', 'Library', 'Application Support', 'Maestro')
+				path.join('/Users/testuser', 'Library', 'Application Support', 'Cldex')
 			);
 		});
 	});
@@ -1578,7 +1576,7 @@ describe('storage service', () => {
 
 			writeSettingValue('fontSize', 16);
 
-			expect(fs.mkdirSync).toHaveBeenCalledWith(expect.stringContaining('Maestro'), {
+			expect(fs.mkdirSync).toHaveBeenCalledWith(expect.stringContaining('Cldex'), {
 				recursive: true,
 			});
 		});
@@ -1803,7 +1801,7 @@ describe('storage service', () => {
 			writeSshRemotes(remotes);
 
 			expect(fs.writeFileSync).toHaveBeenCalledWith(
-				expect.stringContaining('maestro-settings.json'),
+				expect.stringContaining('cldex-settings.json'),
 				expect.stringContaining('"sshRemotes"'),
 				'utf-8'
 			);

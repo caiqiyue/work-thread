@@ -27,7 +27,7 @@ describe('useProfilingAutoStop', () => {
 		useNotificationStore.setState({ toasts: [] });
 		savedDuration = useNotificationStore.getState().config.defaultDuration;
 		dismissCenterFlash();
-		(window as any).maestro = {
+		(window as any).cldex = {
 			logger: {},
 			debug: {
 				stopProfiling: vi.fn(() => new Promise(() => {})),
@@ -85,7 +85,7 @@ describe('useProfilingAutoStop', () => {
 
 		fireAutoStop({ reason: 'time-limit', elapsedMs: 30_000 });
 
-		expect((window as any).maestro.debug.stopProfiling).toHaveBeenCalledTimes(1);
+		expect((window as any).cldex.debug.stopProfiling).toHaveBeenCalledTimes(1);
 		expect(useProfilingCaptureStore.getState().phase).toBe('stopping');
 	});
 });

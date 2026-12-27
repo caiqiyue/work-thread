@@ -34,7 +34,7 @@ const createMockRelease = (
 	tag_name: 'v1.0.0',
 	name: 'Version 1.0.0',
 	body: 'Release notes',
-	html_url: 'https://github.com/RunMaestro/Maestro/releases/tag/v1.0.0',
+	html_url: 'https://github.com/caiqiyue/work-thread/releases/tag/v1.0.0',
 	published_at: '2024-01-15T12:00:00Z',
 	prerelease: false,
 	draft: false,
@@ -53,7 +53,7 @@ describe('update-checker', () => {
 	describe('getReleaseDownloadFeedUrl', () => {
 		it('builds the per-tag CDN asset directory for a release tag', () => {
 			expect(getReleaseDownloadFeedUrl('v1.1.4-RC')).toBe(
-				'https://github.com/RunMaestro/Maestro/releases/download/v1.1.4-RC/'
+				'https://github.com/caiqiyue/work-thread/releases/download/v1.1.4-RC/'
 			);
 		});
 
@@ -67,7 +67,7 @@ describe('update-checker', () => {
 				'',
 				{} as unknown as string,
 			]) {
-				expect(() => getReleaseDownloadFeedUrl(tag)).toThrow(/Not a Maestro release tag/);
+				expect(() => getReleaseDownloadFeedUrl(tag)).toThrow(/Not a Cldex release tag/);
 			}
 		});
 	});
@@ -496,7 +496,7 @@ describe('update-checker', () => {
 
 			expect(await rollbackTargetRefusal('v0.9.0', '1.0.0')).toBeNull();
 			expect(mockFetch.mock.calls[0][0]).toBe(
-				'https://api.github.com/repos/RunMaestro/Maestro/releases/tags/v0.9.0'
+				'https://api.github.com/repos/caiqiyue/work-thread/releases/tags/v0.9.0'
 			);
 		});
 

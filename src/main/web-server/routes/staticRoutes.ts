@@ -29,7 +29,7 @@ import { WEB_LOGIN_PATHS } from '../../../shared/webLogin';
 const LOG_CONTEXT = 'WebServer:Static';
 
 // Redirect URL for invalid/missing token requests
-const REDIRECT_URL = 'https://runmaestro.ai';
+const REDIRECT_URL = 'https://github.com/caiqiyue/work-thread';
 
 /**
  * File cache for static assets that don't change at runtime.
@@ -97,7 +97,7 @@ export class StaticRoutes {
 	private webDesktopPath: string | null;
 	// Read-only token for the Concerto HTML document route, handed to the page so
 	// the renderer can point a Movement's iframe at an HTTP URL the browser can
-	// actually load (the desktop app uses the maestro-concerto:// scheme instead).
+	// actually load (the desktop app uses the cldex-concerto:// scheme instead).
 	private concertoToken: string;
 
 	constructor(
@@ -181,9 +181,9 @@ export class StaticRoutes {
 			// They are injected rather than fetched because the renderer needs the
 			// answer on its first paint, and the cookie is HttpOnly so the page
 			// cannot read it for itself. Keep these in step with
-			// `MaestroWebClientConfig` in src/shared/webClientConfig.ts.
+			// `CldexWebClientConfig` in src/shared/webClientConfig.ts.
 			const configScript = `<script>
-        window.__MAESTRO_CONFIG__ = {
+        window.__CLDEX_CONFIG__ = {
           securityToken: ${JSON.stringify(token)},
           sessionId: null,
           tabId: null,

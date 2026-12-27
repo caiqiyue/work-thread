@@ -3,7 +3,7 @@
  *
  * Wraps the module-level cache in `utils/homeDir` so the value is synchronous on
  * every render after the first IPC fetch, and components stop hand-rolling
- * `useState('') + useEffect(() => window.maestro.fs.homeDir().then(setHomeDir))`.
+ * `useState('') + useEffect(() => window.cldex.fs.homeDir().then(setHomeDir))`.
  *
  * Returns '' until the fetch resolves. Treat that as "cannot expand `~` yet"
  * rather than "home is empty" - the shared path helpers leave `~` untouched

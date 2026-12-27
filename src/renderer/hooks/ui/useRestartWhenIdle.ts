@@ -18,7 +18,7 @@ import { useRestartPendingStore } from '../../stores/restartPendingStore';
  * running. Cue tasks are intentionally excluded. Keep the two definitions
  * sharing `selectHasAnyRunnableQueuedWork` rather than restating the condition -
  * this hook restarts the app, so a definition that drifts from the notification's
- * would relaunch Maestro in the gap between two queued turns.
+ * would relaunch Cldex in the gap between two queued turns.
  *
  * If the flag is set while the app is *already* idle (user clicked the
  * deferred-restart button without anything running), we fire on the next
@@ -49,6 +49,6 @@ export function useRestartWhenIdle(): void {
 		// if the user requested deferred restart while already idle.
 		setPending(false);
 		wasActiveRef.current = false;
-		window.maestro.updates.install();
+		window.cldex.updates.install();
 	}, [isActive, pending, setPending]);
 }

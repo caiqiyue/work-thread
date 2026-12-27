@@ -1,7 +1,7 @@
 /**
  * Preload API for feedback submission
  *
- * Provides the window.maestro.feedback namespace for:
+ * Provides the window.cldex.feedback namespace for:
  * - Checking GitHub CLI auth status for feedback submission
  * - Submitting structured feedback to an active agent session
  */

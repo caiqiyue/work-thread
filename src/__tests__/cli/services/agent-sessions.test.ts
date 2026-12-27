@@ -351,7 +351,7 @@ describe('listClaudeSessions', () => {
 
 		vi.mocked(fs.readFileSync).mockImplementation((p) => {
 			const pStr = p.toString();
-			if (pStr.endsWith('maestro-claude-session-origins.json')) {
+			if (pStr.endsWith('cldex-claude-session-origins.json')) {
 				return JSON.stringify({
 					origins: {
 						[projectPath]: {
@@ -401,7 +401,7 @@ describe('listClaudeSessions', () => {
 
 		vi.mocked(fs.readFileSync).mockImplementation((p) => {
 			const pStr = p.toString();
-			if (pStr.endsWith('maestro-claude-session-origins.json')) {
+			if (pStr.endsWith('cldex-claude-session-origins.json')) {
 				return JSON.stringify({
 					origins: {
 						[projectPath]: {
@@ -432,14 +432,14 @@ describe('listClaudeSessions', () => {
 		expect(result.sessions[0].sessionName).toBe('Database migration');
 	});
 
-	// The desktop store is `maestro-claude-session-origins` and lives in the sync
+	// The desktop store is `cldex-claude-session-origins` and lives in the sync
 	// directory when a custom Storage Location is set. The CLI used to read
 	// `claude-session-origins.json` from the data directory, a file nothing
 	// writes, so every listing came back without names.
 	describe('origins store location', () => {
-		const dataDir = path.resolve('/data/Maestro');
-		const syncDir = path.resolve('/sync/Maestro');
-		const originalUserData = process.env.MAESTRO_USER_DATA;
+		const dataDir = path.resolve('/data/Cldex');
+		const syncDir = path.resolve('/sync/Cldex');
+		const originalUserData = process.env.CLDEX_USER_DATA;
 
 		const originsFor = (sessionName: string) =>
 			JSON.stringify({
@@ -464,17 +464,17 @@ describe('listClaudeSessions', () => {
 		}
 
 		beforeEach(() => {
-			process.env.MAESTRO_USER_DATA = dataDir;
+			process.env.CLDEX_USER_DATA = dataDir;
 		});
 
 		afterEach(() => {
-			if (originalUserData === undefined) delete process.env.MAESTRO_USER_DATA;
-			else process.env.MAESTRO_USER_DATA = originalUserData;
+			if (originalUserData === undefined) delete process.env.CLDEX_USER_DATA;
+			else process.env.CLDEX_USER_DATA = originalUserData;
 		});
 
 		it('reads the store from the data directory when no custom location is set', () => {
 			mockDisk({
-				[path.join(dataDir, 'maestro-claude-session-origins.json')]: originsFor('From data dir'),
+				[path.join(dataDir, 'cldex-claude-session-origins.json')]: originsFor('From data dir'),
 			});
 
 			expect(listClaudeSessions(projectPath).sessions[0].sessionName).toBe('From data dir');
@@ -483,11 +483,11 @@ describe('listClaudeSessions', () => {
 		it('reads the store from the sync directory when a custom location is set', () => {
 			mockDisk(
 				{
-					[path.join(dataDir, 'maestro-bootstrap.json')]: JSON.stringify({
+					[path.join(dataDir, 'cldex-bootstrap.json')]: JSON.stringify({
 						customSyncPath: syncDir,
 					}),
-					[path.join(dataDir, 'maestro-claude-session-origins.json')]: originsFor('Stale copy'),
-					[path.join(syncDir, 'maestro-claude-session-origins.json')]: originsFor('From sync dir'),
+					[path.join(dataDir, 'cldex-claude-session-origins.json')]: originsFor('Stale copy'),
+					[path.join(syncDir, 'cldex-claude-session-origins.json')]: originsFor('From sync dir'),
 				},
 				[syncDir]
 			);

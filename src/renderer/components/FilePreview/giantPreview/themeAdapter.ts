@@ -151,7 +151,7 @@ export function buildEditorTheme(
 			'&.cm-editor .cm-nonmatchingBracket': {
 				backgroundColor: c.error + '30',
 			},
-			// Completion popup: the same elevated surface every other Maestro
+			// Completion popup: the same elevated surface every other Cldex
 			// popover uses, so it reads as a menu rather than as editor text.
 			'&.cm-editor .cm-tooltip': {
 				backgroundColor: elevated.background,

@@ -1,11 +1,11 @@
 // Profiling commands - start/stop/status a Chromium performance capture in the
-// running Maestro desktop app, driven externally so scripts can capture ->
+// running Cldex desktop app, driven externally so scripts can capture ->
 // analyze -> loop while iterating on performance.
 //
 // contentTracing is an Electron main-process API; the CLI has no Electron, so
 // every subcommand routes through the desktop app over the WS bridge.
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { readSessions, resolveAgentId } from '../services/storage';
 import { resolveCliPath } from '../utils/parse';
 import {
@@ -85,7 +85,7 @@ export async function profilingStart(options: StartOptions): Promise<void> {
 	const appFinished = startOptions.maxDurationMs !== null || startOptions.sendTo !== null;
 
 	try {
-		const result = await withMaestroClient((client) =>
+		const result = await withCldexClient((client) =>
 			client.sendCommand<{
 				success: boolean;
 				active?: boolean;
@@ -125,16 +125,16 @@ export async function profilingStart(options: StartOptions): Promise<void> {
 				if (startOptions.sendTo) {
 					console.log(`  Then ${startOptions.sendTo.agentName} gets it in a new tab for analysis.`);
 				}
-				console.log('  Stop sooner with: maestro-cli profiling stop --output <path.zip>');
+				console.log('  Stop sooner with: cldex-cli profiling stop --output <path.zip>');
 			} else {
 				console.log('Performance profiling started. Reproduce the slowness, then run:');
-				console.log('  maestro-cli profiling stop --output <path.zip>');
+				console.log('  cldex-cli profiling stop --output <path.zip>');
 				// How long a capture can run is set by trace-buffer pressure, not by
 				// the clock: a busy app fills the buffer in a fraction of the time a
 				// quiet one takes, and everything past full is dropped without a word.
 				// Point at the one command that can actually answer "is it time yet".
 				console.log('');
-				console.log('Watch buffer pressure with `maestro-cli profiling status` and stop');
+				console.log('Watch buffer pressure with `cldex-cli profiling status` and stop');
 				console.log('before it reaches 85% - past that, events are dropped.');
 			}
 		} else {
@@ -160,7 +160,7 @@ export async function profilingStop(options: StopOptions): Promise<void> {
 	const outputPath = resolveCliPath(options.output);
 
 	try {
-		const result = await withMaestroClient((client) =>
+		const result = await withCldexClient((client) =>
 			client.sendCommand<{
 				success: boolean;
 				path?: string;
@@ -236,7 +236,7 @@ export async function profilingStop(options: StopOptions): Promise<void> {
 
 export async function profilingStatus(options: StatusOptions): Promise<void> {
 	try {
-		const result = await withMaestroClient((client) =>
+		const result = await withCldexClient((client) =>
 			client.sendCommand<{
 				success: boolean;
 				active?: boolean;

@@ -43,7 +43,7 @@ const cueRow = (overrides: Partial<HistoryEntry> = {}): HistoryEntry => ({
 	fullResponse: 'full output',
 	projectPath: '/test/project',
 	sessionId: 'agent-1',
-	sessionName: 'Maestro',
+	sessionName: 'Cldex',
 	success: true,
 	elapsedTimeMs: 4200,
 	cueTriggerName: 'lint-on-save',
@@ -178,8 +178,8 @@ describe('estimateHistoryRowHeight for DB-sourced CUE rows', () => {
 			timestamp: Date.now(),
 			summary: 'Asked from a phone',
 			projectPath: '/test/project',
-			userName: 'pedram',
-			userDisplayName: 'Pedram A',
+			userName: 'developer',
+			userDisplayName: 'Developer A',
 		};
 		expect(estimateHistoryRowHeight(entry)).toBe(renderedHeightTerms(entry));
 		expect(estimateHistoryRowHeight(entry)).toBe(

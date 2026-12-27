@@ -5,7 +5,7 @@
  * process so each window remembers its OWN collapsed panels. The behaviour that
  * matters: it hydrates the store from this window's persisted per-window state
  * on mount, persists later toggles (debounced) through
- * `window.maestro.windows.setPanelState`, and never writes the value it just
+ * `window.cldex.windows.setPanelState`, and never writes the value it just
  * hydrated straight back.
  */
 
@@ -15,7 +15,7 @@ import { useWindowState } from '../../../renderer/hooks/ui/useWindowState';
 import { useUIStore } from '../../../renderer/stores/uiStore';
 import type { WindowState } from '../../../shared/window-types';
 
-const windows = () => window.maestro.windows;
+const windows = () => window.cldex.windows;
 
 /** Build a full WindowState, overriding only the fields a test cares about. */
 function makeState(partial: Partial<WindowState>): WindowState {

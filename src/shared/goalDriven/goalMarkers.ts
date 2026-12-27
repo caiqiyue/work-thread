@@ -3,23 +3,23 @@
  *
  * At the end of each iteration the agent embeds structured HTML-comment markers
  * in its output. These mirror the existing halt marker style
- * (`<!-- maestro:halt: reason -->` in `src/prompts/autorun-default.md`) so the
+ * (`<!-- cldex:halt: reason -->` in `src/prompts/autorun-default.md`) so the
  * conventions stay visually consistent:
  *
- *   - Progress:   `<!-- maestro:progress 45 | short rationale here -->`
+ *   - Progress:   `<!-- cldex:progress 45 | short rationale here -->`
  *                 (the `| rationale` portion is optional)
- *   - Complete:   `<!-- maestro:goal-complete -->`
- *   - Deadlock:   `<!-- maestro:deadlock: reason here -->`  (reason optional)
+ *   - Complete:   `<!-- cldex:goal-complete -->`
+ *   - Deadlock:   `<!-- cldex:deadlock: reason here -->`  (reason optional)
  *
  * Parsing is deliberately regex-based and dependency-free - no markdown/HTML
  * parser is pulled in. Regexes are whitespace-tolerant and well-anchored to the
- * `<!-- maestro:... -->` comment shape.
+ * `<!-- cldex:... -->` comment shape.
  */
 
 import type { GoalMarkers } from './types';
 
 /**
- * Matches a progress marker: `<!-- maestro:progress <number>[%] [| rationale] -->`.
+ * Matches a progress marker: `<!-- cldex:progress <number>[%] [| rationale] -->`.
  *
  * - `[\s\S]*?` inside the rationale group is non-greedy so it stops at the first
  *   `-->`. The `g` flag lets us collect every match and keep the LAST one.
@@ -31,38 +31,37 @@ import type { GoalMarkers } from './types';
  *   backticks or sitting inside a fenced code block is found unchanged, and any
  *   curly/smart punctuation in the rationale is captured verbatim.
  */
-const PROGRESS_RE =
-	/<!--\s*maestro:progress\s+(-?\d+(?:\.\d+)?)\s*%?\s*(?:\|\s*([\s\S]*?))?\s*-->/g;
+const PROGRESS_RE = /<!--\s*cldex:progress\s+(-?\d+(?:\.\d+)?)\s*%?\s*(?:\|\s*([\s\S]*?))?\s*-->/g;
 
-/** Matches the bare completion marker: `<!-- maestro:goal-complete -->`. */
-const COMPLETE_RE = /<!--\s*maestro:goal-complete\s*-->/g;
+/** Matches the bare completion marker: `<!-- cldex:goal-complete -->`. */
+const COMPLETE_RE = /<!--\s*cldex:goal-complete\s*-->/g;
 
 /**
  * Matches a deadlock marker, with or without a reason:
- *   `<!-- maestro:deadlock -->` or `<!-- maestro:deadlock: reason here -->`.
+ *   `<!-- cldex:deadlock -->` or `<!-- cldex:deadlock: reason here -->`.
  *
  * The optional `:` + reason group is captured into `deadlockReason`.
  */
-const DEADLOCK_RE = /<!--\s*maestro:deadlock\s*(?::\s*([\s\S]*?))?\s*-->/g;
+const DEADLOCK_RE = /<!--\s*cldex:deadlock\s*(?::\s*([\s\S]*?))?\s*-->/g;
 
 /**
- * Matches ANY Maestro control marker comment: `<!-- maestro:<anything> -->`.
+ * Matches ANY Cldex control marker comment: `<!-- cldex:<anything> -->`.
  *
  * Covers every marker shape the agent embeds (`progress`, `goal-complete`,
  * `deadlock`, `halt`, ...). Non-greedy body so adjacent markers on one line are
  * each removed individually rather than collapsed into one span.
  */
-const ANY_MARKER_RE = /<!--\s*maestro:[\s\S]*?-->/g;
+const ANY_MARKER_RE = /<!--\s*cldex:[\s\S]*?-->/g;
 
 /**
- * Strip every Maestro control marker comment from `text` for display.
+ * Strip every Cldex control marker comment from `text` for display.
  *
- * These `<!-- maestro:... -->` comments are an internal control channel between
+ * These `<!-- cldex:... -->` comments are an internal control channel between
  * the agent and the Auto Run engine - users should never see them in history
  * details or any rendered surface. Collapses the blank lines a removed marker
  * leaves behind so a trailing marker doesn't produce a dangling gap.
  */
-export function stripMaestroMarkers(text: string): string {
+export function stripCldexMarkers(text: string): string {
 	if (!text.includes('<!--')) {
 		return text;
 	}

@@ -2,7 +2,7 @@
  * Correct the Left Bar header's width thresholds for the current interface font.
  *
  * Those thresholds ("show the wordmark at >= 232px", "show the OFFLINE label at
- * >= 256px") are pixel literals, measured when Maestro was always Roboto Mono at
+ * >= 256px") are pixel literals, measured when Cldex was always Roboto Mono at
  * a 14px root. The interface font is a user setting now, so a proportional face
  * at a larger root renders the same strings wider and the header's own labels
  * collide - which is what put the OFFLINE pill underneath the hamburger.
@@ -22,7 +22,7 @@ import { withMonoFallback, WORDMARK_FONT_STACK } from '../../../shared/fontStack
 import { resolveSurfaceFontSize } from '../../../shared/typography';
 
 /**
- * The font the header's width constants were calibrated against: Maestro's
+ * The font the header's width constants were calibrated against: Cldex's
  * original interface font, at the 14px root it shipped with. Deliberately a
  * literal rather than a reference to the current default - it records history,
  * so changing the default must not silently re-baseline every threshold.
@@ -31,7 +31,7 @@ const BASELINE_FONT_FAMILY = 'Roboto Mono, Menlo, "Courier New", monospace';
 const BASELINE_ROOT_PX = 14;
 
 /** The wordmark: `text-lg font-bold tracking-widest`. */
-const WORDMARK_TEXT = 'MAESTRO';
+const WORDMARK_TEXT = 'CLDEX';
 const WORDMARK_SIZE_EM = 1.125; // text-lg
 const WORDMARK_TRACKING_EM = 0.1; // tracking-widest
 

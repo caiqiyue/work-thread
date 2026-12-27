@@ -16,12 +16,12 @@ import type {
 import type { LogEntry } from '../../../renderer/types';
 import type { ToolType } from '../../../shared/types';
 
-// Mock window.maestro for IPC calls
+// Mock window.cldex for IPC calls
 const mockGroomContext = vi.fn();
 const mockCancelGrooming = vi.fn();
 
 vi.stubGlobal('window', {
-	maestro: {
+	cldex: {
 		context: {
 			groomContext: mockGroomContext,
 			cancelGrooming: mockCancelGrooming,

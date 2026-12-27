@@ -258,7 +258,7 @@ describe('buildExpandedPath', () => {
 			process.env.PATH = '/usr/bin';
 			const originalNvmDir = process.env.NVM_DIR;
 			const realTempParent = fs.realpathSync(process.env.TEMP ?? process.env.TMP ?? process.cwd());
-			const tempNvmDir = fs.mkdtempSync(path.join(realTempParent, 'maestro-nvm-'));
+			const tempNvmDir = fs.mkdtempSync(path.join(realTempParent, 'cldex-nvm-'));
 			process.env.NVM_DIR = tempNvmDir;
 			fs.mkdirSync(path.join(tempNvmDir, 'current', 'bin'), { recursive: true });
 			fs.mkdirSync(path.join(tempNvmDir, 'versions', 'node', 'v22.10.0', 'bin'), {

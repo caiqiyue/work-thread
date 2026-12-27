@@ -18,7 +18,7 @@ vi.mock('fs', async (importOriginal) => {
 	return {
 		...actual,
 		readFileSync: (...args: Parameters<typeof actual.readFileSync>) => {
-			const isConfig = String(args[0]).replace(/\\/g, '/').endsWith('/.maestro/cue.yaml');
+			const isConfig = String(args[0]).replace(/\\/g, '/').endsWith('/.cldex/cue.yaml');
 			if (isConfig && ioFaults.failedReads > 0) {
 				ioFaults.failedReads--;
 				throw Object.assign(new Error('transient config read failure'), { code: 'EIO' });
@@ -84,8 +84,8 @@ describe('CLI interval hot reload in a running desktop runtime', SUITE_OPTIONS, 
 		intervals = vi.spyOn(globalThis, 'setInterval');
 		fs.mkdirSync('.build', { recursive: true });
 		root = fs.mkdtempSync(path.resolve('.build/cue-reload-test-'));
-		fs.mkdirSync(path.join(root, '.maestro'));
-		fs.writeFileSync(path.join(root, '.maestro/cue.yaml'), 'subscriptions: []\n');
+		fs.mkdirSync(path.join(root, '.cldex'));
+		fs.writeFileSync(path.join(root, '.cldex/cue.yaml'), 'subscriptions: []\n');
 		// Shared-root topology: another agent precedes the explicitly targeted agent.
 		const other = createMockSession({ id: 'other', projectRoot: root });
 		const target = createMockSession({ id: 'target', name: 'Target', projectRoot: root });

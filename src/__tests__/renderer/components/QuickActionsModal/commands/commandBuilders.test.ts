@@ -718,7 +718,7 @@ describe('QuickActions command builders', () => {
 				onOpenPlaybookExchange: vi.fn(),
 				onOpenSymphony: vi.fn(),
 				onOpenDirectorNotes: vi.fn(),
-				onOpenMaestroCue: vi.fn(),
+				onOpenCldexCue: vi.fn(),
 				onConfigureCue: vi.fn(),
 				onOpenLastDocumentGraph: vi.fn(),
 				onPublishGist: vi.fn(),
@@ -732,7 +732,7 @@ describe('QuickActions command builders', () => {
 				setShowStarredSessionsSection: vi.fn(),
 				shortcuts: {},
 			}).map((a) => a.id)
-		).toContain('maestro-cue');
+		).toContain('cldex-cue');
 
 		// "View in Document Graph" appears only when an active markdown file is open,
 		// and its action focuses the graph on that file then closes the palette.
@@ -807,7 +807,8 @@ describe('QuickActions command builders', () => {
 		expect(supportIds).not.toContain('appUptime');
 		expect(supportIds).toContain('leaderboard');
 		expect(supportIds).toContain('privacy');
-		expect(supportIds).toContain('swag');
+		expect(supportIds).not.toContain('swag');
+		expect(supportIds).not.toContain('discord');
 
 		const debugCommandIds = buildDebugCommands({
 			activeSession: createMockSession({
@@ -856,14 +857,14 @@ describe('QuickActions command builders', () => {
 			shortcuts: {},
 		});
 		const uptime = commands.find((a) => a.id === 'appUptime');
-		expect(uptime?.label).toBe('Show Maestro Uptime');
+		expect(uptime?.label).toBe('Show cldex Uptime');
 		// The label is what the palette searches, so "uptime" must be in it.
 		expect(uptime?.label.toLowerCase()).toContain('uptime');
 		expect(uptime?.subtext).toMatch(/^Up 6d 7h, since /);
 
 		uptime?.action();
 		expect(notifyCenterFlash).toHaveBeenCalledWith(
-			expect.objectContaining({ message: 'Maestro up 6d 7h' })
+			expect.objectContaining({ message: 'cldex up 6d 7h' })
 		);
 		expect(setQuickActionOpen).toHaveBeenCalledWith(false);
 	});
@@ -981,7 +982,7 @@ describe('QuickActions command builders', () => {
 // yanking the agent into this one. Both the main-mode "Jump to: X" list and the
 // dedicated agents-mode switcher route through the shared makeAgentJumpAction.
 describe('agent-switch window scoping', () => {
-	const focusWindow = vi.mocked(window.maestro.windows.focusWindow);
+	const focusWindow = vi.mocked(window.cldex.windows.focusWindow);
 
 	beforeEach(() => {
 		focusWindow.mockClear();

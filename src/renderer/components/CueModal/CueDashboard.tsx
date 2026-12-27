@@ -31,7 +31,7 @@ export interface CueDashboardProps {
 	loading: boolean;
 	error: string | null;
 	graphError: string | null;
-	/** Set while another Maestro process holds the engine lease. */
+	/** Set while another Cldex process holds the engine lease. */
 	leaseBlockedReason: string | null;
 	onRetry: () => void;
 	activeRuns: CueRunResult[];

@@ -303,7 +303,7 @@ describe('AppAgentModals', () => {
 
 		it('reprobes and replays the original tab with reason install when still open', async () => {
 			const reprobe = vi.fn().mockResolvedValue({ status: 'ok' });
-			(window as any).maestro.agents = { ...(window as any).maestro.agents, reprobe };
+			(window as any).cldex.agents = { ...(window as any).cldex.agents, reprobe };
 			const session = createMockSession({
 				id: 'install-sess',
 				toolType: 'codex',
@@ -329,7 +329,7 @@ describe('AppAgentModals', () => {
 
 		it('never sends into another tab and notifies when the original tab was closed', async () => {
 			const reprobe = vi.fn().mockResolvedValue({ status: 'ok' });
-			(window as any).maestro.agents = { ...(window as any).maestro.agents, reprobe };
+			(window as any).cldex.agents = { ...(window as any).cldex.agents, reprobe };
 			const session = createMockSession({
 				id: 'install-sess',
 				toolType: 'codex',
@@ -365,7 +365,7 @@ describe('AppAgentModals', () => {
 						resolveReprobe = resolve;
 					})
 			);
-			(window as any).maestro.agents = { ...(window as any).maestro.agents, reprobe };
+			(window as any).cldex.agents = { ...(window as any).cldex.agents, reprobe };
 			const session = createMockSession({
 				id: 'install-sess',
 				toolType: 'codex',

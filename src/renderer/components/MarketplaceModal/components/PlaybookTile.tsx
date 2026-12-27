@@ -66,9 +66,9 @@ export function PlaybookTile({
 								backgroundColor: INCOMPAT_BADGE_BG,
 								color: BADGE_FG,
 							}}
-							title={`This playbook needs Maestro ${playbook.minMaestroVersion} or newer. You're running ${runningVersion}. Update Maestro to install this playbook.`}
+							title={`This playbook needs Cldex ${playbook.minCldexVersion} or newer. You're running ${runningVersion}. Update Cldex to install this playbook.`}
 						>
-							Requires Maestro {playbook.minMaestroVersion}+
+							Requires Cldex {playbook.minCldexVersion}+
 						</span>
 					)}
 				</div>

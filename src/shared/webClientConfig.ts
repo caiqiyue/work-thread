@@ -1,7 +1,7 @@
 /**
  * The config object the web server injects into every served page.
  *
- * `staticRoutes.ts` writes `window.__MAESTRO_CONFIG__` as one literal, and two
+ * `staticRoutes.ts` writes `window.__CLDEX_CONFIG__` as one literal, and two
  * different bundles read it back: the web-desktop shim (`src/web-desktop/
  * electron-shim.ts`, which needs `wsUrl` to reach the bridge) and the legacy
  * web client (`src/web/utils/config.ts`). Each used to `declare global` its own
@@ -18,7 +18,7 @@
 
 import type { WebActingUser } from './webLogin';
 
-export interface MaestroWebClientConfig {
+export interface CldexWebClientConfig {
 	/** Security token (UUID) - required in every API and WS URL. */
 	securityToken: string;
 	/** Session ID when the page targets one agent, else null. */
@@ -52,10 +52,10 @@ export interface MaestroWebClientConfig {
 }
 
 /** Reconcile browser-held work with the main process after bridge recovery. */
-export const WEB_BRIDGE_RECONCILE_EVENT = 'maestro:webBridgeReconcile';
+export const WEB_BRIDGE_RECONCILE_EVENT = 'cldex:webBridgeReconcile';
 
 declare global {
 	interface Window {
-		__MAESTRO_CONFIG__?: MaestroWebClientConfig;
+		__CLDEX_CONFIG__?: CldexWebClientConfig;
 	}
 }

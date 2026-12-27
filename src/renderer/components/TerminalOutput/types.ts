@@ -170,7 +170,7 @@ export interface TerminalOutputProps {
 	getForceSendContext?: (item: QueuedItem) => ForceSendEligibility | null;
 	/**
 	 * Whether this chat view answers the global Force Send keyboard shortcut
-	 * (`maestro:triggerForceSendQueued`). The single view is the only chat on
+	 * (`cldex:triggerForceSendQueued`). The single view is the only chat on
 	 * screen, so it defaults to true. A tiled group mounts one chat per AI pane,
 	 * and the event is global - without this gate every pane with a queue would
 	 * pop its own confirmation. Only the focused pane (the one the shared AI input

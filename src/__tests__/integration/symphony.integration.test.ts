@@ -88,7 +88,7 @@ import { execFileNoThrow } from '../../main/utils/execFile';
  * Each test gets its own directory to avoid interference.
  */
 async function createTempDir(): Promise<string> {
-	const tempBase = path.join(os.tmpdir(), 'maestro-symphony-tests');
+	const tempBase = path.join(os.tmpdir(), 'cldex-symphony-tests');
 	await fs.mkdir(tempBase, { recursive: true });
 	const testTempDir = await fs.mkdtemp(path.join(tempBase, 'test-'));
 	return testTempDir;
@@ -1990,7 +1990,7 @@ error: failed to push some refs to 'https://github.com/owner/protected-repo.git'
 			// Test paths with spaces - common in user-created directories
 			const pathsWithSpaces = [
 				'docs/my document.md',
-				'.maestro/playbooks/task 1.md',
+				'.cldex/playbooks/task 1.md',
 				'path with spaces/sub folder/file.md',
 				'  leading-spaces.md', // Leading spaces
 				'trailing-spaces.md  ', // Trailing spaces (may be trimmed)

@@ -42,7 +42,7 @@ export function createQueueRemoteApi() {
 
 		/**
 		 * Send response for remote "enqueue command". Carries the queue outcome
-		 * (queued vs dispatched now, position, item id) so `maestro-cli dispatch
+		 * (queued vs dispatched now, position, item id) so `cldex-cli dispatch
 		 * --queue` can report status to its caller.
 		 */
 		sendRemoteEnqueueCommandResponse: (

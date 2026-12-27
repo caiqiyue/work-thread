@@ -7,11 +7,11 @@ import type { AdditionalDirectory } from './types';
  *
  * Available variables (case-insensitive):
  *
- * Conductor Variables (the Maestro user):
+ * Conductor Variables (the Cldex user):
  *   {{CONDUCTOR_PROFILE}} - User's About Me profile (from Settings → General)
  *
  * Agent Variables:
- *   {{AGENT_ID}}          - Agent UUID (Maestro agent identifier, for CLI commands)
+ *   {{AGENT_ID}}          - Agent UUID (Cldex agent identifier, for CLI commands)
  *   {{AGENT_NAME}}        - Agent name
  *   {{AGENT_PATH}}        - Agent home directory path (full path to project)
  *   {{AGENT_GROUP}}       - Agent's group name (if grouped)
@@ -51,15 +51,15 @@ import type { AdditionalDirectory } from './types';
  *   {{IS_GIT_REPO}}       - "true" or "false"
  *
  * Deep Link Variables:
- *   {{AGENT_DEEP_LINK}}   - maestro:// deep link to this agent
- *   {{TAB_DEEP_LINK}}     - maestro:// deep link to this agent + active tab
- *   {{GROUP_DEEP_LINK}}   - maestro:// deep link to this agent's group (if grouped)
+ *   {{AGENT_DEEP_LINK}}   - cldex:// deep link to this agent
+ *   {{TAB_DEEP_LINK}}     - cldex:// deep link to this agent + active tab
+ *   {{GROUP_DEEP_LINK}}   - cldex:// deep link to this agent's group (if grouped)
  *
  * Context Variables:
  *   {{CONTEXT_USAGE}}     - Current context window usage percentage
  *
- * Maestro Variables:
- *   {{MAESTRO_CLI_PATH}}  - Platform-appropriate path to maestro-cli
+ * Cldex Variables:
+ *   {{CLDEX_CLI_PATH}}  - Platform-appropriate path to cldex-cli
  *
  * Cue Variables (Cue automation only):
  *   {{CUE_EVENT_TYPE}}      - Cue event type (app.startup, time.heartbeat, time.scheduled, file.changed, agent.completed, github.*, task.pending, cli.trigger, presence.*, webhook.received)
@@ -118,15 +118,15 @@ import type { AdditionalDirectory } from './types';
 /**
  * Detect the current platform in both Node.js (main process / CLI) and
  * renderer (browser) contexts.  The renderer has no `process` global -
- * platform is exposed via the preload bridge at `window.maestro.platform`.
+ * platform is exposed via the preload bridge at `window.cldex.platform`.
  */
 function getCurrentPlatform(): string {
 	// Renderer FIRST: the real OS platform arrives via the preload bridge. This
 	// must win over `process.platform`, because the renderer's `process` polyfill
 	// (process-shim.js) reports platform `'browser'`, which would otherwise mask
-	// the real OS and send agents a wrong (Linux) maestro-cli path on Windows/mac.
-	if (typeof globalThis !== 'undefined' && (globalThis as any).maestro?.platform) {
-		return (globalThis as any).maestro.platform;
+	// the real OS and send agents a wrong (Linux) cldex-cli path on Windows/mac.
+	if (typeof globalThis !== 'undefined' && (globalThis as any).cldex?.platform) {
+		return (globalThis as any).cldex.platform;
 	}
 
 	// Node (main process / CLI): the genuine process.platform. Guard against the
@@ -142,18 +142,18 @@ function getCurrentPlatform(): string {
 }
 
 /**
- * Returns the platform-appropriate command to run maestro-cli.
- * The CLI is bundled as a JS file inside the Maestro application package,
+ * Returns the platform-appropriate command to run cldex-cli.
+ * The CLI is bundled as a JS file inside the Cldex application package,
  * so the returned value includes the `node` invocation with the full path.
  */
-export function getMaestroCLIPath(): string {
+export function getCldexCLIPath(): string {
 	// Prefer the real, on-disk path the main process resolved and handed to the
-	// renderer via preload (`window.maestro.maestroCliPath`). This is correct in
-	// both dev (`dist/cli/maestro-cli.js`) and packaged builds, so it beats the
+	// renderer via preload (`window.cldex.cldexCliPath`). This is correct in
+	// both dev (`dist/cli/cldex-cli.js`) and packaged builds, so it beats the
 	// platform-default guesses below. Absent in pure Node contexts (CLI), which
 	// fall through to the platform default.
 	const resolved =
-		typeof globalThis !== 'undefined' ? (globalThis as any).maestro?.maestroCliPath : undefined;
+		typeof globalThis !== 'undefined' ? (globalThis as any).cldex?.cldexCliPath : undefined;
 	if (typeof resolved === 'string' && resolved) {
 		return `node "${resolved}"`;
 	}
@@ -161,15 +161,15 @@ export function getMaestroCLIPath(): string {
 	const platform = getCurrentPlatform();
 	switch (platform) {
 		case 'darwin':
-			return 'node "/Applications/Maestro.app/Contents/Resources/maestro-cli.js"';
+			return 'node "/Applications/Cldex.app/Contents/Resources/cldex-cli.js"';
 		case 'win32': {
 			const programFiles =
 				(typeof process !== 'undefined' && process.env?.ProgramFiles) || 'C:\\Program Files';
-			return `node "${programFiles}\\Maestro\\resources\\maestro-cli.js"`;
+			return `node "${programFiles}\\Cldex\\resources\\cldex-cli.js"`;
 		}
 		default:
 			// Linux (deb/rpm installs to /opt)
-			return 'node "/opt/Maestro/resources/maestro-cli.js"';
+			return 'node "/opt/Cldex/resources/cldex-cli.js"';
 	}
 }
 
@@ -308,7 +308,7 @@ export const TEMPLATE_VARIABLES = [
 		variable: '{{ADDITIONAL_DIRECTORIES}}',
 		description: 'Extra granted directories with read/write access (empty when none)',
 	},
-	{ variable: '{{AGENT_DEEP_LINK}}', description: 'Deep link to this agent (maestro://)' },
+	{ variable: '{{AGENT_DEEP_LINK}}', description: 'Deep link to this agent (cldex://)' },
 	{ variable: '{{AGENT_GROUP}}', description: 'Agent group name' },
 	{ variable: '{{AGENT_ID}}', description: 'Agent UUID (for CLI targeting)' },
 	{ variable: '{{CONDUCTOR_PROFILE}}', description: "Conductor's About Me profile" },
@@ -505,9 +505,9 @@ export const TEMPLATE_VARIABLES = [
 		description: "Goal-Driven Auto Run: previous iteration's handoff note (empty on the first)",
 		autoRunOnly: true,
 	},
-	{ variable: '{{GROUP_DEEP_LINK}}', description: 'Deep link to agent group (maestro://)' },
+	{ variable: '{{GROUP_DEEP_LINK}}', description: 'Deep link to agent group (cldex://)' },
 	{ variable: '{{IS_GIT_REPO}}', description: 'Is git repo (true/false)' },
-	{ variable: '{{MAESTRO_CLI_PATH}}', description: 'Path to maestro-cli' },
+	{ variable: '{{CLDEX_CLI_PATH}}', description: 'Path to cldex-cli' },
 	{
 		variable: '{{LOOP_NUMBER}}',
 		description: 'Loop iteration (00001, 00002...)',
@@ -519,7 +519,7 @@ export const TEMPLATE_VARIABLES = [
 		autoRunOnly: true,
 	},
 	{ variable: '{{MONTH}}', description: 'Month (01-12)' },
-	{ variable: '{{TAB_DEEP_LINK}}', description: 'Deep link to agent + active tab (maestro://)' },
+	{ variable: '{{TAB_DEEP_LINK}}', description: 'Deep link to agent + active tab (cldex://)' },
 	{ variable: '{{TIME}}', description: 'Time (HH:MM:SS)' },
 	{ variable: '{{TIMESTAMP}}', description: 'Unix timestamp (ms)' },
 	{ variable: '{{TIME_SHORT}}', description: 'Time (HH:MM)' },
@@ -557,7 +557,7 @@ export function substituteTemplateVariables(template: string, context: TemplateC
 
 	// Build replacements map
 	const replacements: Record<string, string> = {
-		// Conductor variables (the Maestro user)
+		// Conductor variables (the Cldex user)
 		CONDUCTOR_PROFILE: conductorProfile || '',
 
 		// Agent variables
@@ -581,7 +581,7 @@ export function substituteTemplateVariables(template: string, context: TemplateC
 		AUTORUN_FOLDER:
 			autoRunFolder ||
 			session.autoRunFolderPath ||
-			`${session.fullPath || session.projectRoot || session.cwd}/.maestro/playbooks`,
+			`${session.fullPath || session.projectRoot || session.cwd}/.cldex/playbooks`,
 		// Deliberately NOT defaulted: the desktop falls back to `<parent>/worktrees`
 		// only inside its own create flow. An agent told a guessed path would
 		// `git worktree add` there by hand, and that worktree is exactly the kind
@@ -638,8 +638,8 @@ export function substituteTemplateVariables(template: string, context: TemplateC
 		// Context variables
 		CONTEXT_USAGE: String(session.contextUsage || 0),
 
-		// Maestro variables
-		MAESTRO_CLI_PATH: getMaestroCLIPath(),
+		// Cldex variables
+		CLDEX_CLI_PATH: getCldexCLIPath(),
 
 		// Cue variables
 		CUE_EVENT_TYPE: context.cue?.eventType || '',

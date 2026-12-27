@@ -1,13 +1,13 @@
 /**
  * MCP bridge core (testable; transport + I/O injected).
  *
- * Backs `maestro-cli mcp serve` - the MCP stdio server an agent spawns to reach
- * the running Maestro app. This module owns the app-facing half: it turns the
+ * Backs `cldex-cli mcp serve` - the MCP stdio server an agent spawns to reach
+ * the running Cldex app. This module owns the app-facing half: it turns the
  * pure {@link createMcpToolServer}'s `listTools`/`callTool` callbacks into
  * `plugins_list_tools` / `plugins_call_tool` requests over the desktop
  * WebSocket, and maintains the MCP-name <-> namespaced-toolId map.
  *
- * The WS `request` fn is injected (the command supplies a real `MaestroClient`),
+ * The WS `request` fn is injected (the command supplies a real `CldexClient`),
  * so this is unit-testable with a fake transport. The newline-delimited stdio
  * loop + stdout/stderr discipline live in the command, not here.
  */
@@ -119,7 +119,7 @@ export function createMcpBridge(deps: McpBridgeDeps): McpBridge {
 		if (res.blocked) {
 			return {
 				content: [
-					{ type: 'text', text: `Blocked by Maestro risk gate: ${res.reason ?? 'high-risk'}` },
+					{ type: 'text', text: `Blocked by Cldex risk gate: ${res.reason ?? 'high-risk'}` },
 				],
 				isError: true,
 			};

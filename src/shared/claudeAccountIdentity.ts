@@ -31,11 +31,11 @@
 
 /** The subset of `.claude.json`'s `oauthAccount` the dashboard cares about. */
 export interface ClaudeAccountIdentity {
-	/** Login email, e.g. `pedram@smashlabs.com`. */
+	/** Login email, e.g. `developer@smashlabs.com`. */
 	email?: string;
 	/** Server-issued account id - the authoritative "same account?" answer. */
 	accountUuid?: string;
-	/** Org display name, e.g. `pedram@smashlabs.com's Organization`. */
+	/** Org display name, e.g. `developer@smashlabs.com's Organization`. */
 	organizationName?: string;
 	/** Org id, the path segment the reset-grant claim is addressed to. */
 	organizationUuid?: string;

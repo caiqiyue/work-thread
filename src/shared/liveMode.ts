@@ -1,7 +1,7 @@
 import type { StableLinkSummary } from './stableLink';
 
 /**
- * Live Mode state as main reports it: to `maestro-cli live status`, and to
+ * Live Mode state as main reports it: to `cldex-cli live status`, and to
  * every window through the `live:stateChanged` push.
  */
 export interface LiveModeState {
@@ -26,7 +26,7 @@ export interface LiveModeState {
 	 */
 	namedTunnel?: NamedTunnelSummary | null;
 	/**
-	 * The fixed link through runmaestro.ai, or null while it is off. Optional so
+	 * The fixed link through cldex.invalid, or null while it is off. Optional so
 	 * older pushes still parse.
 	 */
 	stableLink?: StableLinkSummary | null;
@@ -35,10 +35,10 @@ export interface LiveModeState {
 /**
  * Reachability of the running Cloudflare tunnel. cloudflared can stay alive
  * with zero edge connections while its quick-tunnel hostname stops resolving,
- * so a live process is not proof of a working tunnel. Maestro probes both
+ * so a live process is not proof of a working tunnel. Cldex probes both
  * sides and restarts the tunnel when it stays down.
  */
-/** How long the tunnel must stay unreachable before Maestro restarts it. */
+/** How long the tunnel must stay unreachable before Cldex restarts it. */
 export const TUNNEL_HEALTH_GRACE_MS = 60000;
 
 export interface TunnelHealth {
@@ -61,7 +61,7 @@ export interface TunnelHealth {
 	lastCheckedAt: number | null;
 	/** Epoch ms when the current run of `down` probes began, or null. */
 	downSince: number | null;
-	/** Restarts Maestro made because the tunnel was alive but unreachable. */
+	/** Restarts Cldex made because the tunnel was alive but unreachable. */
 	restarts: number;
 	/** Epoch ms of the last such restart, or null. */
 	lastRestartAt: number | null;
@@ -163,7 +163,7 @@ export function parseNamedTunnelInput(input: {
 	if (!hostname) {
 		return {
 			error:
-				'Enter the public hostname routed to the tunnel, such as maestro.example.com (a trycloudflare.com address cannot be kept).',
+				'Enter the public hostname routed to the tunnel, such as cldex.example.com (a trycloudflare.com address cannot be kept).',
 		};
 	}
 	const tunnel = (input.tunnel ?? '').trim();

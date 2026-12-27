@@ -35,7 +35,7 @@ const SSH_REMOTE = {
 	name: 'remote',
 	host: 'remote.example',
 	port: 22,
-	username: 'pedram',
+	username: 'developer',
 	privateKeyPath: '/tmp/key',
 } as never;
 
@@ -44,7 +44,7 @@ describe('CopilotShutdownWaiter', () => {
 	let eventsPath: string;
 
 	beforeEach(async () => {
-		configDir = await fs.mkdtemp(path.join(os.tmpdir(), 'maestro-cpshutdown-'));
+		configDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cldex-cpshutdown-'));
 		eventsPath = path.join(configDir, 'session-state', AGENT_SESSION_ID, 'events.jsonl');
 		await fs.mkdir(path.dirname(eventsPath), { recursive: true });
 	});

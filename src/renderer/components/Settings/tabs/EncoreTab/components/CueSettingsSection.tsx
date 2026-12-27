@@ -8,7 +8,7 @@ interface CueSettingsSectionProps {
 }
 
 /**
- * Maestro Cue config BODY (extension detail pane, Settings tab). Chromeless:
+ * Cldex Cue config BODY (extension detail pane, Settings tab). Chromeless:
  * the detail-pane header carries the title/beta badge/state/enable toggle.
  */
 export function CueSettingsSection({ theme, cueState }: CueSettingsSectionProps) {

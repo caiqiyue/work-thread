@@ -9,7 +9,7 @@
  *
  * This is the same wrapping, done the way the skill's `scripts/render.py` does
  * it: the assets are read from the user's OWN Codex install at render time,
- * never shipped with Maestro (they are OpenAI's, and they move with the plugin
+ * never shipped with Cldex (they are OpenAI's, and they move with the plugin
  * version the model was prompted against). The result is registered as a
  * Concerto document on the `visualization` surface, which serves it under its
  * own scheme and a CSP built from the origins that same install's `render.py`
@@ -60,7 +60,7 @@ const ASSETS_SUBDIR = path.join('skills', 'visualize', 'assets');
 /** `render.py`, relative to the assets dir. */
 const RENDER_SCRIPT = path.join('..', 'scripts', 'render.py');
 /** Where an exported page goes when the caller names no file. */
-const EXPORT_DIR_NAME = 'maestro-codex-visualizations';
+const EXPORT_DIR_NAME = 'cldex-codex-visualizations';
 
 export interface CodexVisualizationAssets {
 	stylesheet: string;
@@ -285,7 +285,7 @@ function buildFrameDocument(
 }
 
 /**
- * The frame document for the inline renderer. Maestro's renderer IS the shell,
+ * The frame document for the inline renderer. Cldex's renderer IS the shell,
  * so it answers the bridge's MessageChannel itself; the CSP travels as a
  * response header. Widget state is reported as non-persistent, which the
  * bridge treats as a normal mode rather than an error.
@@ -481,13 +481,13 @@ export function defaultCodexVisualizationExportPath(fragmentPath: string): strin
  * Write the visualization as a standalone page and, when asked, hand it to
  * `openPath` (Electron's `shell.openPath`: resolves to an error message, empty
  * on success). The one implementation behind the frame's "Open in browser"
- * button and `maestro-cli open-visualization`.
+ * button and `cldex-cli open-visualization`.
  */
 /**
  * Make the default export directory ours alone. On Linux `os.tmpdir()` is the
  * shared `/tmp` and the file names are predictable, so another user could
  * pre-create the directory or plant a symlink in it to read the page or have
- * Maestro write through it. Returns why it refused, or null.
+ * Cldex write through it. Returns why it refused, or null.
  */
 async function claimPrivateExportDir(dir: string): Promise<string | null> {
 	await fsp.mkdir(dir, { recursive: true, mode: 0o700 });

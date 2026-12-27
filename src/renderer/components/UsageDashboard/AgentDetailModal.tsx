@@ -99,7 +99,7 @@ export const AgentDetailModal = memo(function AgentDetailModal({
 	const eventsResource = useDashboardResource<QueryEvent[]>(
 		`agent-detail-events:${session.id}:${timeRange}`,
 		async () =>
-			(await window.maestro.stats.getStats(timeRange, { sessionId: session.id })) as QueryEvent[],
+			(await window.cldex.stats.getStats(timeRange, { sessionId: session.id })) as QueryEvent[],
 		'fetchAgentDetailEvents',
 		{ tables: ['query_events'] }
 	);
@@ -109,7 +109,7 @@ export const AgentDetailModal = memo(function AgentDetailModal({
 	// has no agent filter, so the range's runs are filtered client-side.
 	const autoRunResource = useDashboardResource<AutoRunSessionRow[]>(
 		`agent-detail-autoruns:${timeRange}`,
-		async () => (await window.maestro.stats.getAutoRunSessions(timeRange)) as AutoRunSessionRow[],
+		async () => (await window.cldex.stats.getAutoRunSessions(timeRange)) as AutoRunSessionRow[],
 		'fetchAgentDetailAutoRuns',
 		{ tables: ['auto_run'] }
 	);

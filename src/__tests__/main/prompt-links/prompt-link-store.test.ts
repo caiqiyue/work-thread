@@ -8,7 +8,7 @@ vi.mock('../../../main/utils/logger', () => ({
 }));
 
 import { PromptLinkStore, hashPromptLinkToken } from '../../../main/prompt-links/prompt-link-store';
-import { parseMaestroDeepLink } from '../../../shared/deep-link-urls';
+import { parseCldexDeepLink } from '../../../shared/deep-link-urls';
 
 let dir: string;
 let file: string;
@@ -33,7 +33,7 @@ function makeStore(): PromptLinkStore {
 
 /** The token inside a created URL. */
 function tokenOf(url: string): string {
-	const parsed = parseMaestroDeepLink(url);
+	const parsed = parseCldexDeepLink(url);
 	if (!parsed?.token) throw new Error(`not a run URL: ${url}`);
 	return parsed.token;
 }
@@ -48,7 +48,7 @@ describe('PromptLinkStore', () => {
 	it('creates a one-shot background link by default and returns its URL once', async () => {
 		const store = makeStore();
 		const { link, url } = await store.create(INPUT);
-		expect(url).toMatch(/^maestro:\/\/run\/[A-Za-z0-9_-]{43}$/);
+		expect(url).toMatch(/^cldex:\/\/run\/[A-Za-z0-9_-]{43}$/);
 		expect(link).toMatchObject({
 			agentId: 'agent-1',
 			prompt: 'Prep me for standup',

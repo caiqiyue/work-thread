@@ -1,4 +1,4 @@
-// Covers the get_token_usage WebSocket command that backs `maestro-cli
+// Covers the get_token_usage WebSocket command that backs `cldex-cli
 // stats-tokens`: it must validate the range, ask the shared token-usage
 // accessor for the same window the dashboard reads, pass `force` through, and
 // echo the request id. The accessor is mocked so no transcripts are read.

@@ -51,7 +51,7 @@ describe('useAgentCapabilities', () => {
 	});
 
 	it('loads capabilities and caches results', async () => {
-		vi.mocked(window.maestro.agents.getCapabilities).mockResolvedValueOnce(baseCapabilities);
+		vi.mocked(window.cldex.agents.getCapabilities).mockResolvedValueOnce(baseCapabilities);
 
 		const { result } = renderHook(() => useAgentCapabilities('claude-code'));
 
@@ -60,7 +60,7 @@ describe('useAgentCapabilities', () => {
 		});
 
 		expect(result.current.capabilities).toEqual(baseCapabilities);
-		expect(window.maestro.agents.getCapabilities).toHaveBeenCalledTimes(1);
+		expect(window.cldex.agents.getCapabilities).toHaveBeenCalledTimes(1);
 
 		const { result: result2 } = renderHook(() => useAgentCapabilities('claude-code'));
 
@@ -69,7 +69,7 @@ describe('useAgentCapabilities', () => {
 		});
 
 		expect(result2.current.capabilities).toEqual(baseCapabilities);
-		expect(window.maestro.agents.getCapabilities).toHaveBeenCalledTimes(1);
+		expect(window.cldex.agents.getCapabilities).toHaveBeenCalledTimes(1);
 	});
 
 	it('refreshes capabilities by bypassing cache', async () => {
@@ -78,7 +78,7 @@ describe('useAgentCapabilities', () => {
 			supportsImageInput: false,
 		};
 
-		vi.mocked(window.maestro.agents.getCapabilities)
+		vi.mocked(window.cldex.agents.getCapabilities)
 			.mockResolvedValueOnce(baseCapabilities)
 			.mockResolvedValueOnce(updatedCapabilities);
 
@@ -93,11 +93,11 @@ describe('useAgentCapabilities', () => {
 		});
 
 		expect(result.current.capabilities).toEqual(updatedCapabilities);
-		expect(window.maestro.agents.getCapabilities).toHaveBeenCalledTimes(2);
+		expect(window.cldex.agents.getCapabilities).toHaveBeenCalledTimes(2);
 	});
 
 	it('clears error state when agentId is unset', async () => {
-		vi.mocked(window.maestro.agents.getCapabilities).mockRejectedValue(new Error('boom'));
+		vi.mocked(window.cldex.agents.getCapabilities).mockRejectedValue(new Error('boom'));
 
 		const { result, rerender } = renderHook(
 			({ agentId }: { agentId?: string }) => useAgentCapabilities(agentId),
@@ -192,7 +192,7 @@ describe('primeCapabilitiesCache', () => {
 	});
 
 	it('populates the cache for every returned agent id', async () => {
-		vi.mocked(window.maestro.agents.getAllCapabilities).mockResolvedValueOnce({
+		vi.mocked(window.cldex.agents.getAllCapabilities).mockResolvedValueOnce({
 			opencode: { ...DEFAULT_CAPABILITIES, supportsBatchMode: true },
 			terminal: { ...DEFAULT_CAPABILITIES, supportsBatchMode: false },
 		});
@@ -206,7 +206,7 @@ describe('primeCapabilitiesCache', () => {
 	});
 
 	it('merges partial capability payloads over the defaults', async () => {
-		vi.mocked(window.maestro.agents.getAllCapabilities).mockResolvedValueOnce({
+		vi.mocked(window.cldex.agents.getAllCapabilities).mockResolvedValueOnce({
 			opencode: { supportsBatchMode: true } as any,
 		});
 
@@ -220,9 +220,7 @@ describe('primeCapabilitiesCache', () => {
 
 	it('returns 0 and leaves the cache untouched when the fetch fails', async () => {
 		setCapabilitiesCache('opencode', { ...DEFAULT_CAPABILITIES, supportsBatchMode: true });
-		vi.mocked(window.maestro.agents.getAllCapabilities).mockRejectedValueOnce(
-			new Error('IPC down')
-		);
+		vi.mocked(window.cldex.agents.getAllCapabilities).mockRejectedValueOnce(new Error('IPC down'));
 
 		await expect(primeCapabilitiesCache()).resolves.toBe(0);
 		expect(getCachedCapabilities('opencode')?.supportsBatchMode).toBe(true);
@@ -236,7 +234,7 @@ describe('useCapabilitiesPriming', () => {
 	});
 
 	it('primes the cache once on mount', async () => {
-		vi.mocked(window.maestro.agents.getAllCapabilities).mockResolvedValue({
+		vi.mocked(window.cldex.agents.getAllCapabilities).mockResolvedValue({
 			opencode: { ...DEFAULT_CAPABILITIES, supportsBatchMode: true },
 		});
 
@@ -246,16 +244,16 @@ describe('useCapabilitiesPriming', () => {
 		await waitFor(() => {
 			expect(getCachedCapabilities('opencode')?.supportsBatchMode).toBe(true);
 		});
-		expect(window.maestro.agents.getAllCapabilities).toHaveBeenCalledTimes(1);
+		expect(window.cldex.agents.getAllCapabilities).toHaveBeenCalledTimes(1);
 	});
 
 	it('does not throw when priming fails', async () => {
-		vi.mocked(window.maestro.agents.getAllCapabilities).mockRejectedValue(new Error('IPC down'));
+		vi.mocked(window.cldex.agents.getAllCapabilities).mockRejectedValue(new Error('IPC down'));
 
 		expect(() => renderHook(() => useCapabilitiesPriming())).not.toThrow();
 
 		await waitFor(() => {
-			expect(window.maestro.agents.getAllCapabilities).toHaveBeenCalled();
+			expect(window.cldex.agents.getAllCapabilities).toHaveBeenCalled();
 		});
 	});
 });

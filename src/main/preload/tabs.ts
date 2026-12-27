@@ -1,5 +1,5 @@
 /**
- * Preload API for tab lifecycle notifications (window.maestro.tabs).
+ * Preload API for tab lifecycle notifications (window.cldex.tabs).
  *
  * Renderer -> main only, and deliberately fire-and-forget: main keeps no tab
  * state of its own, it just retires tab-scoped promises (armed dispatch

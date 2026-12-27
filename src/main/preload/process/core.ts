@@ -369,7 +369,7 @@ export function createProcessCoreApi() {
 		/**
 		 * Subscribe to Claude headless-mode resolution.
 		 * Emitted after a Claude Code spawn succeeds, carrying the mode the spawner
-		 * actually picked (`api` vs `interactive`/maestro-p), the reason tag for
+		 * actually picked (`api` vs `interactive`/cldex-p), the reason tag for
 		 * persistence, and the canonical CLAUDE_CONFIG_DIR key the snapshot was
 		 * consulted under. Non-Claude agents and SSH Claude spawns don't fire this.
 		 */

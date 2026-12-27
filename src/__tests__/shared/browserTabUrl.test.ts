@@ -1,6 +1,6 @@
 /**
  * @file browserTabUrl.test.ts
- * @description Tests for the URL rules shared by `maestro-cli open-browser`
+ * @description Tests for the URL rules shared by `cldex-cli open-browser`
  * and the `open_browser_tab` WebSocket handler.
  *
  * The invariant that matters: `file:` passes only when the caller opts in, and

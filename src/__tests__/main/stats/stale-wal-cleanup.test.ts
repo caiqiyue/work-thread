@@ -1,5 +1,5 @@
 /**
- * Regression tests for stale WAL/SHM sidecar cleanup (MAESTRO-TX).
+ * Regression tests for stale WAL/SHM sidecar cleanup (CLDEX-TX).
  *
  * `removeStaleWalFiles` runs before the database is opened so a leftover WAL
  * from a crashed run can't trigger a false corruption verdict. It is
@@ -28,7 +28,7 @@ vi.mock('better-sqlite3', () => ({
 	},
 }));
 
-const mockUserDataPath = path.join(os.tmpdir(), 'maestro-test-stale-wal');
+const mockUserDataPath = path.join(os.tmpdir(), 'cldex-test-stale-wal');
 vi.mock('electron', () => ({
 	app: { getPath: vi.fn(() => mockUserDataPath) },
 }));

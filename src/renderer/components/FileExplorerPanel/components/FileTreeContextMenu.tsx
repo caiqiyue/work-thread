@@ -56,7 +56,7 @@ interface FileTreeContextMenuProps {
 	onCopyFileName: () => void;
 	onDownloadFile: () => void;
 	onOpenInDefaultApp: () => void;
-	onOpenInMaestroBrowser: () => void;
+	onOpenInCldexBrowser: () => void;
 	onOpenInExplorer: () => void;
 	onOpenNewFile: () => void;
 	onOpenNewFolder: () => void;
@@ -93,7 +93,7 @@ export function FileTreeContextMenu({
 	onCopyFileName,
 	onDownloadFile,
 	onOpenInDefaultApp,
-	onOpenInMaestroBrowser,
+	onOpenInCldexBrowser,
 	onOpenInExplorer,
 	onOpenNewFile,
 	onOpenNewFolder,
@@ -125,7 +125,7 @@ export function FileTreeContextMenu({
 			node && node.type === 'folder' ? collectPreviewableFiles(node, contextMenu.path).length : 0,
 		[node, contextMenu.path]
 	);
-	const platform = window.maestro?.platform ?? 'unknown';
+	const platform = window.cldex?.platform ?? 'unknown';
 	// The Document Graph is a pan-and-zoom canvas, so it needs room to be worth
 	// opening at all. On a phone it renders correctly and is still useless: the
 	// viewport holds a couple of nodes, which cannot show the shape of a document
@@ -395,15 +395,15 @@ export function FileTreeContextMenu({
 							</button>
 						)}
 
-						{/* Open in Maestro Browser - HTML files only, not over SSH */}
+						{/* Open in Cldex Browser - HTML files only, not over SSH */}
 						{isHtml && !sshRemoteId && onOpenBrowserTabAt && (
 							<button
-								onClick={onOpenInMaestroBrowser}
+								onClick={onOpenInCldexBrowser}
 								className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-white/10 transition-colors"
 								style={{ color: theme.colors.textMain }}
 							>
 								<Globe className="w-3.5 h-3.5" style={{ color: theme.colors.accent }} />
-								<span>Open in Maestro Browser</span>
+								<span>Open in Cldex Browser</span>
 							</button>
 						)}
 

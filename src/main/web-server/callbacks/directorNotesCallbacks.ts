@@ -51,7 +51,7 @@ export function registerDirectorNotesCallbacks(
 			}
 
 			// Same cross-host corpus the desktop path folds in, so a CLI-driven
-			// synopsis covers work done by peer Maestro instances too.
+			// synopsis covers work done by peer Cldex instances too.
 			const { prepareSharedHistoryForSynopsis } =
 				await import('../../utils/director-notes-shared-history');
 			const cutoffTime = lookbackDays > 0 ? Date.now() - lookbackDays * 24 * 60 * 60 * 1000 : 0;

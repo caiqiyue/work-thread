@@ -337,7 +337,7 @@ describe('cue-file-watcher', () => {
 				const onLog = vi.fn();
 				const onEvent = vi.fn();
 				createCueFileWatcher({
-					watchGlob: '.maestro/slack-monitor/events/*.json',
+					watchGlob: '.cldex/slack-monitor/events/*.json',
 					projectRoot: '/config/agent',
 					debounceMs: 100,
 					onEvent,
@@ -349,7 +349,7 @@ describe('cue-file-watcher', () => {
 
 				expect(mockClose).toHaveBeenCalledTimes(1);
 				expect(chokidar.watch).toHaveBeenCalledTimes(2);
-				expect(chokidar.watch).toHaveBeenLastCalledWith('.maestro/slack-monitor/events/*.json', {
+				expect(chokidar.watch).toHaveBeenLastCalledWith('.cldex/slack-monitor/events/*.json', {
 					cwd: '/config/agent',
 					ignoreInitial: true,
 					persistent: true,
@@ -364,12 +364,12 @@ describe('cue-file-watcher', () => {
 				);
 
 				// The polling watcher delivers events like the native one.
-				latestHandler('add')('.maestro/slack-monitor/events/evt_1.json');
+				latestHandler('add')('.cldex/slack-monitor/events/evt_1.json');
 				vi.advanceTimersByTime(100);
 				expect(onEvent).toHaveBeenCalledTimes(1);
 				// The watcher resolves with path.resolve, which adds a drive on Windows.
 				expect((onEvent.mock.calls[0][0] as CueEvent).payload.path).toBe(
-					path.resolve('/config/agent', '.maestro/slack-monitor/events/evt_1.json')
+					path.resolve('/config/agent', '.cldex/slack-monitor/events/evt_1.json')
 				);
 			}
 		);

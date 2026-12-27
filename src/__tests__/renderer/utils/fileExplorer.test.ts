@@ -7,7 +7,7 @@ import {
 	flattenTree,
 	compareFileTrees,
 	buildTreeFromPaths,
-	spliceMaestroIntoTree,
+	spliceCldexIntoTree,
 	loadFileTreeRemoteBatched,
 	findTreeNode,
 	isDepthCappedFolder,
@@ -101,17 +101,17 @@ describe('fileExplorer utils', () => {
 		});
 
 		describe('media files', () => {
-			// Maestro plays these itself, so returning true here would send the
+			// Cldex plays these itself, so returning true here would send the
 			// double-click into the "open externally?" modal and the built-in player
 			// would be unreachable.
-			it('returns false for video Maestro can play', () => {
+			it('returns false for video Cldex can play', () => {
 				expect(shouldOpenExternally('video.mp4')).toBe(false);
 				expect(shouldOpenExternally('video.mov')).toBe(false);
 				expect(shouldOpenExternally('video.webm')).toBe(false);
 				expect(shouldOpenExternally('video.m4v')).toBe(false);
 			});
 
-			it('returns false for audio Maestro can play', () => {
+			it('returns false for audio Cldex can play', () => {
 				expect(shouldOpenExternally('audio.mp3')).toBe(false);
 				expect(shouldOpenExternally('audio.wav')).toBe(false);
 				expect(shouldOpenExternally('audio.flac')).toBe(false);
@@ -234,7 +234,7 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('walks the tree in one round-trip instead of recursing with readDir', async () => {
-			vi.mocked(window.maestro.fs.readDirTree).mockResolvedValueOnce(
+			vi.mocked(window.cldex.fs.readDirTree).mockResolvedValueOnce(
 				scanResult([
 					{ name: 'src', type: 'folder', children: [{ name: 'index.ts', type: 'file' }] },
 					{ name: 'README.md', type: 'file' },
@@ -243,14 +243,14 @@ describe('fileExplorer utils', () => {
 
 			const result = await loadFileTree('/project');
 
-			expect(window.maestro.fs.readDir).not.toHaveBeenCalled();
-			expect(window.maestro.fs.readDirTree).toHaveBeenCalledTimes(1);
+			expect(window.cldex.fs.readDir).not.toHaveBeenCalled();
+			expect(window.cldex.fs.readDirTree).toHaveBeenCalledTimes(1);
 			expect(result).toHaveLength(2);
 			expect(result[0].children![0].name).toBe('index.ts');
 		});
 
 		it('forwards depth, entry cap, and local ignore options', async () => {
-			vi.mocked(window.maestro.fs.readDirTree).mockResolvedValueOnce(scanResult([]));
+			vi.mocked(window.cldex.fs.readDirTree).mockResolvedValueOnce(scanResult([]));
 
 			await loadFileTree(
 				'/project',
@@ -262,7 +262,7 @@ describe('fileExplorer utils', () => {
 				500
 			);
 
-			expect(window.maestro.fs.readDirTree).toHaveBeenCalledWith('/project', {
+			expect(window.cldex.fs.readDirTree).toHaveBeenCalledWith('/project', {
 				maxDepth: 7,
 				maxEntries: 500,
 				ignorePatterns: ['.git'],
@@ -271,29 +271,29 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('forwards the expanded folders so the walk reads them past the depth cap', async () => {
-			vi.mocked(window.maestro.fs.readDirTree).mockResolvedValueOnce(scanResult([]));
+			vi.mocked(window.cldex.fs.readDirTree).mockResolvedValueOnce(scanResult([]));
 
 			await loadFileTree('/project', 5, 0, undefined, undefined, { expandedPaths: ['a/b'] });
 
-			expect(window.maestro.fs.readDirTree).toHaveBeenCalledWith(
+			expect(window.cldex.fs.readDirTree).toHaveBeenCalledWith(
 				'/project',
 				expect.objectContaining({ expandedPaths: ['a/b'] })
 			);
 		});
 
 		it('sends an unlimited cap as undefined rather than Infinity', async () => {
-			vi.mocked(window.maestro.fs.readDirTree).mockResolvedValueOnce(scanResult([]));
+			vi.mocked(window.cldex.fs.readDirTree).mockResolvedValueOnce(scanResult([]));
 
 			await loadFileTree('/project');
 
-			expect(window.maestro.fs.readDirTree).toHaveBeenCalledWith(
+			expect(window.cldex.fs.readDirTree).toHaveBeenCalledWith(
 				'/project',
 				expect.objectContaining({ maxEntries: undefined })
 			);
 		});
 
 		it('passes the truncation flag and file count through', async () => {
-			vi.mocked(window.maestro.fs.readDirTree).mockResolvedValueOnce({
+			vi.mocked(window.cldex.fs.readDirTree).mockResolvedValueOnce({
 				tree: [{ name: 'a.txt', type: 'file' }],
 				truncated: true,
 				filesFound: 1,
@@ -307,7 +307,7 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('reports scan totals to onProgress', async () => {
-			vi.mocked(window.maestro.fs.readDirTree).mockResolvedValueOnce({
+			vi.mocked(window.cldex.fs.readDirTree).mockResolvedValueOnce({
 				tree: [],
 				truncated: false,
 				filesFound: 42,
@@ -331,12 +331,12 @@ describe('fileExplorer utils', () => {
 			await expect(
 				loadFileTree('/project', 5, 0, undefined, undefined, undefined, Infinity, controller.signal)
 			).rejects.toBeInstanceOf(FileTreeAbortError);
-			expect(window.maestro.fs.readDirTree).not.toHaveBeenCalled();
+			expect(window.cldex.fs.readDirTree).not.toHaveBeenCalled();
 		});
 
 		it('throws FileTreeAbortError when the load is cancelled mid-scan', async () => {
 			const controller = new AbortController();
-			vi.mocked(window.maestro.fs.readDirTree).mockImplementationOnce(async () => {
+			vi.mocked(window.cldex.fs.readDirTree).mockImplementationOnce(async () => {
 				controller.abort();
 				return scanResult([{ name: 'a.txt', type: 'file' }]);
 			});
@@ -347,9 +347,7 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('propagates a failure from the walker', async () => {
-			vi.mocked(window.maestro.fs.readDirTree).mockRejectedValueOnce(
-				new Error('Permission denied')
-			);
+			vi.mocked(window.cldex.fs.readDirTree).mockRejectedValueOnce(new Error('Permission denied'));
 
 			await expect(loadFileTree('/restricted')).rejects.toThrow('Permission denied');
 		});
@@ -369,11 +367,11 @@ describe('fileExplorer utils', () => {
 		it('returns empty array when maxDepth is reached', async () => {
 			const result = await loadFileTree('/some/path', 5, 5, SSH);
 			expect(result).toEqual([]);
-			expect(window.maestro.fs.readDir).not.toHaveBeenCalled();
+			expect(window.cldex.fs.readDir).not.toHaveBeenCalled();
 		});
 
 		it('loads files and folders from directory', async () => {
-			vi.mocked(window.maestro.fs.readDir)
+			vi.mocked(window.cldex.fs.readDir)
 				.mockResolvedValueOnce([
 					{ name: 'src', isFile: false, isDirectory: true },
 					{ name: 'README.md', isFile: true, isDirectory: false },
@@ -383,7 +381,7 @@ describe('fileExplorer utils', () => {
 
 			const result = await loadFileTree('/project', 5, 0, SSH);
 
-			expect(window.maestro.fs.readDir).toHaveBeenCalledWith('/project', 'remote-1');
+			expect(window.cldex.fs.readDir).toHaveBeenCalledWith('/project', 'remote-1');
 			expect(result).toHaveLength(3);
 			expect(result[0]).toEqual({ name: 'src', type: 'folder', children: [] });
 			expect(result[1]).toEqual({ name: 'package.json', type: 'file' });
@@ -391,7 +389,7 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('includes hidden files and directories (starting with .)', async () => {
-			vi.mocked(window.maestro.fs.readDir)
+			vi.mocked(window.cldex.fs.readDir)
 				.mockResolvedValueOnce([
 					{ name: '.git', isFile: false, isDirectory: true },
 					{ name: '.gitignore', isFile: true, isDirectory: false },
@@ -409,7 +407,7 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('applies the SSH ignore patterns', async () => {
-			vi.mocked(window.maestro.fs.readDir)
+			vi.mocked(window.cldex.fs.readDir)
 				.mockResolvedValueOnce([
 					{ name: 'node_modules', isFile: false, isDirectory: true },
 					{ name: 'src', isFile: false, isDirectory: true },
@@ -425,10 +423,10 @@ describe('fileExplorer utils', () => {
 			expect(result[0].name).toBe('src');
 		});
 
-		it('always shows .maestro even when it matches an ignore pattern', async () => {
-			vi.mocked(window.maestro.fs.readDir)
+		it('always shows .cldex even when it matches an ignore pattern', async () => {
+			vi.mocked(window.cldex.fs.readDir)
 				.mockResolvedValueOnce([
-					{ name: '.maestro', isFile: false, isDirectory: true },
+					{ name: '.cldex', isFile: false, isDirectory: true },
 					{ name: '.env', isFile: true, isDirectory: false },
 					{ name: 'src', isFile: false, isDirectory: true },
 				])
@@ -439,13 +437,13 @@ describe('fileExplorer utils', () => {
 				ignorePatterns: ['.*'],
 			});
 
-			expect(result.find((n) => n.name === '.maestro')).toBeDefined();
+			expect(result.find((n) => n.name === '.cldex')).toBeDefined();
 			expect(result.find((n) => n.name === '.env')).toBeUndefined();
 			expect(result.find((n) => n.name === 'src')).toBeDefined();
 		});
 
 		it('does not apply localOptions to SSH contexts', async () => {
-			vi.mocked(window.maestro.fs.readDir)
+			vi.mocked(window.cldex.fs.readDir)
 				.mockResolvedValueOnce([
 					{ name: '.git', isFile: false, isDirectory: true },
 					{ name: 'src', isFile: false, isDirectory: true },
@@ -467,7 +465,7 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('sorts folders before files, then alphabetically', async () => {
-			vi.mocked(window.maestro.fs.readDir)
+			vi.mocked(window.cldex.fs.readDir)
 				.mockResolvedValueOnce([
 					{ name: 'zebra.txt', isFile: true, isDirectory: false },
 					{ name: 'alpha', isFile: false, isDirectory: true },
@@ -482,7 +480,7 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('recursively loads children of folders', async () => {
-			vi.mocked(window.maestro.fs.readDir)
+			vi.mocked(window.cldex.fs.readDir)
 				.mockResolvedValueOnce([{ name: 'src', isFile: false, isDirectory: true }])
 				.mockResolvedValueOnce([
 					{ name: 'index.ts', isFile: true, isDirectory: false },
@@ -492,13 +490,13 @@ describe('fileExplorer utils', () => {
 
 			const result = await loadFileTree('/project', 5, 0, SSH);
 
-			expect(window.maestro.fs.readDir).toHaveBeenCalledTimes(3);
+			expect(window.cldex.fs.readDir).toHaveBeenCalledTimes(3);
 			expect(result[0].children![0].name).toBe('components');
 			expect(result[0].children![0].children![0].name).toBe('App.tsx');
 		});
 
 		it('propagates errors from readDir', async () => {
-			vi.mocked(window.maestro.fs.readDir).mockRejectedValue(new Error('Permission denied'));
+			vi.mocked(window.cldex.fs.readDir).mockRejectedValue(new Error('Permission denied'));
 
 			const consoleSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
 			await expect(loadFileTree('/restricted', 5, 0, SSH)).rejects.toThrow('Permission denied');
@@ -506,17 +504,17 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('respects the maxDepth argument', async () => {
-			vi.mocked(window.maestro.fs.readDir).mockResolvedValue([
+			vi.mocked(window.cldex.fs.readDir).mockResolvedValue([
 				{ name: 'deep', isFile: false, isDirectory: true },
 			]);
 
 			await loadFileTree('/project', 5, 0, SSH);
 
-			expect(window.maestro.fs.readDir).toHaveBeenCalledTimes(5);
+			expect(window.cldex.fs.readDir).toHaveBeenCalledTimes(5);
 		});
 
 		it('handles entries that are neither file nor directory', async () => {
-			vi.mocked(window.maestro.fs.readDir).mockResolvedValueOnce([
+			vi.mocked(window.cldex.fs.readDir).mockResolvedValueOnce([
 				{ name: 'regular.txt', isFile: true, isDirectory: false },
 				{ name: 'broken-link', isFile: false, isDirectory: false },
 			]);
@@ -528,13 +526,13 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('deduplicates entries returned by readDir', async () => {
-			vi.mocked(window.maestro.fs.readDir).mockResolvedValueOnce([
+			vi.mocked(window.cldex.fs.readDir).mockResolvedValueOnce([
 				{ name: 'src', isFile: false, isDirectory: true },
 				{ name: 'README.md', isFile: true, isDirectory: false },
 				{ name: 'src', isFile: false, isDirectory: true },
 				{ name: 'README.md', isFile: true, isDirectory: false },
 			]);
-			vi.mocked(window.maestro.fs.readDir).mockResolvedValue([]);
+			vi.mocked(window.cldex.fs.readDir).mockResolvedValue([]);
 
 			const consoleSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
 			const result = await loadFileTree('/project', 5, 0, SSH);
@@ -548,7 +546,7 @@ describe('fileExplorer utils', () => {
 			const nfcName = 'café'.normalize('NFC');
 			const nfdName = 'café'.normalize('NFD');
 
-			vi.mocked(window.maestro.fs.readDir).mockResolvedValueOnce([
+			vi.mocked(window.cldex.fs.readDir).mockResolvedValueOnce([
 				{ name: nfcName, isFile: true, isDirectory: false },
 				{ name: nfdName, isFile: true, isDirectory: false },
 			]);
@@ -563,7 +561,7 @@ describe('fileExplorer utils', () => {
 
 		describe('maxEntries cap', () => {
 			it('reports truncated=false when scan stays under cap', async () => {
-				vi.mocked(window.maestro.fs.readDir).mockResolvedValueOnce([
+				vi.mocked(window.cldex.fs.readDir).mockResolvedValueOnce([
 					{ name: 'a.txt', isFile: true, isDirectory: false },
 					{ name: 'b.txt', isFile: true, isDirectory: false },
 				]);
@@ -574,7 +572,7 @@ describe('fileExplorer utils', () => {
 			});
 
 			it('stops adding files and sets truncated=true when cap is hit', async () => {
-				vi.mocked(window.maestro.fs.readDir).mockResolvedValueOnce([
+				vi.mocked(window.cldex.fs.readDir).mockResolvedValueOnce([
 					{ name: 'a.txt', isFile: true, isDirectory: false },
 					{ name: 'b.txt', isFile: true, isDirectory: false },
 					{ name: 'c.txt', isFile: true, isDirectory: false },
@@ -588,7 +586,7 @@ describe('fileExplorer utils', () => {
 			});
 
 			it('skips recursion into sibling folders once cap is reached', async () => {
-				vi.mocked(window.maestro.fs.readDir)
+				vi.mocked(window.cldex.fs.readDir)
 					.mockResolvedValueOnce([
 						{ name: 'full', isFile: false, isDirectory: true },
 						{ name: 'skipped', isFile: false, isDirectory: true },
@@ -601,31 +599,31 @@ describe('fileExplorer utils', () => {
 
 				const result = await loadFileTreeRaw('/project', 5, 0, SSH, undefined, undefined, 3);
 				expect(result.truncated).toBe(true);
-				expect(window.maestro.fs.readDir).toHaveBeenCalledTimes(2);
+				expect(window.cldex.fs.readDir).toHaveBeenCalledTimes(2);
 				expect(result.tree.find((n) => n.name === 'skipped')?.children).toEqual([]);
 			});
 		});
 
 		describe('always-visible directory prioritization', () => {
-			it('walks .maestro before sibling directories', async () => {
-				vi.mocked(window.maestro.fs.readDir)
+			it('walks .cldex before sibling directories', async () => {
+				vi.mocked(window.cldex.fs.readDir)
 					.mockResolvedValueOnce([
 						{ name: 'src', isFile: false, isDirectory: true },
-						{ name: '.maestro', isFile: false, isDirectory: true },
+						{ name: '.cldex', isFile: false, isDirectory: true },
 					])
 					.mockResolvedValue([]);
 
 				await loadFileTreeRaw('/project', 5, 0, SSH);
 
-				const calls = vi.mocked(window.maestro.fs.readDir).mock.calls;
-				expect(calls[1][0]).toBe('/project/.maestro');
+				const calls = vi.mocked(window.cldex.fs.readDir).mock.calls;
+				expect(calls[1][0]).toBe('/project/.cldex');
 				expect(calls[2][0]).toBe('/project/src');
 			});
 
-			it('fully loads .maestro contents even when entry cap is exceeded', async () => {
-				vi.mocked(window.maestro.fs.readDir)
+			it('fully loads .cldex contents even when entry cap is exceeded', async () => {
+				vi.mocked(window.cldex.fs.readDir)
 					.mockResolvedValueOnce([
-						{ name: '.maestro', isFile: false, isDirectory: true },
+						{ name: '.cldex', isFile: false, isDirectory: true },
 						{ name: 'a.txt', isFile: true, isDirectory: false },
 						{ name: 'b.txt', isFile: true, isDirectory: false },
 						{ name: 'c.txt', isFile: true, isDirectory: false },
@@ -639,15 +637,15 @@ describe('fileExplorer utils', () => {
 
 				const result = await loadFileTreeRaw('/project', 5, 0, SSH, undefined, undefined, 2);
 
-				expect(result.tree.find((n) => n.name === '.maestro')?.children).toHaveLength(4);
+				expect(result.tree.find((n) => n.name === '.cldex')?.children).toHaveLength(4);
 				expect(result.tree.filter((n) => n.type === 'file')).toHaveLength(2);
 				expect(result.truncated).toBe(true);
 			});
 
-			it('does not let .maestro contents starve sibling directory budget', async () => {
-				vi.mocked(window.maestro.fs.readDir)
+			it('does not let .cldex contents starve sibling directory budget', async () => {
+				vi.mocked(window.cldex.fs.readDir)
 					.mockResolvedValueOnce([
-						{ name: '.maestro', isFile: false, isDirectory: true },
+						{ name: '.cldex', isFile: false, isDirectory: true },
 						{ name: 'src', isFile: false, isDirectory: true },
 					])
 					.mockResolvedValueOnce([
@@ -664,14 +662,14 @@ describe('fileExplorer utils', () => {
 
 				const result = await loadFileTreeRaw('/project', 5, 0, SSH, undefined, undefined, 3);
 
-				expect(window.maestro.fs.readDir).toHaveBeenCalledWith('/project/src', 'remote-1');
+				expect(window.cldex.fs.readDir).toHaveBeenCalledWith('/project/src', 'remote-1');
 				expect(result.tree.find((n) => n.name === 'src')?.children).toHaveLength(2);
-				expect(result.tree.find((n) => n.name === '.maestro')?.children).toHaveLength(5);
+				expect(result.tree.find((n) => n.name === '.cldex')?.children).toHaveLength(5);
 			});
 
-			it('propagates unlimited budget through nested .maestro descendants', async () => {
-				vi.mocked(window.maestro.fs.readDir)
-					.mockResolvedValueOnce([{ name: '.maestro', isFile: false, isDirectory: true }])
+			it('propagates unlimited budget through nested .cldex descendants', async () => {
+				vi.mocked(window.cldex.fs.readDir)
+					.mockResolvedValueOnce([{ name: '.cldex', isFile: false, isDirectory: true }])
 					.mockResolvedValueOnce([{ name: 'playbooks', isFile: false, isDirectory: true }])
 					.mockResolvedValueOnce([
 						{ name: 'one.md', isFile: true, isDirectory: false },
@@ -681,8 +679,8 @@ describe('fileExplorer utils', () => {
 
 				const result = await loadFileTreeRaw('/project', 5, 0, SSH, undefined, undefined, 1);
 
-				const maestro = result.tree.find((n) => n.name === '.maestro');
-				expect(maestro?.children?.find((n) => n.name === 'playbooks')?.children).toHaveLength(3);
+				const cldex = result.tree.find((n) => n.name === '.cldex');
+				expect(cldex?.children?.find((n) => n.name === 'playbooks')?.children).toHaveLength(3);
 			});
 		});
 	});
@@ -739,44 +737,44 @@ describe('fileExplorer utils', () => {
 	});
 
 	// ============================================================================
-	// spliceMaestroIntoTree - merge .maestro subtree (loaded in its own phase)
+	// spliceCldexIntoTree - merge .cldex subtree (loaded in its own phase)
 	// into the rest-of-tree result.
 	// ============================================================================
-	describe('spliceMaestroIntoTree', () => {
-		it('prepends .maestro folder when subtree is non-empty', () => {
+	describe('spliceCldexIntoTree', () => {
+		it('prepends .cldex folder when subtree is non-empty', () => {
 			const restTree: FileTreeNode[] = [
 				{ name: 'src', type: 'folder', children: [] },
 				{ name: 'package.json', type: 'file' },
 			];
-			const maestro: FileTreeNode[] = [{ name: 'playbooks', type: 'folder', children: [] }];
+			const cldex: FileTreeNode[] = [{ name: 'playbooks', type: 'folder', children: [] }];
 
-			const merged = spliceMaestroIntoTree(restTree, maestro);
+			const merged = spliceCldexIntoTree(restTree, cldex);
 
-			const maestroNode = merged.find((n) => n.name === '.maestro');
-			expect(maestroNode).toBeDefined();
-			expect(maestroNode?.children).toEqual(maestro);
+			const cldexNode = merged.find((n) => n.name === '.cldex');
+			expect(cldexNode).toBeDefined();
+			expect(cldexNode?.children).toEqual(cldex);
 		});
 
-		it('omits .maestro entirely when the subtree is empty or undefined', () => {
+		it('omits .cldex entirely when the subtree is empty or undefined', () => {
 			const restTree: FileTreeNode[] = [{ name: 'src', type: 'folder', children: [] }];
-			expect(spliceMaestroIntoTree(restTree, undefined)).toEqual(restTree);
-			expect(spliceMaestroIntoTree(restTree, [])).toEqual(restTree);
+			expect(spliceCldexIntoTree(restTree, undefined)).toEqual(restTree);
+			expect(spliceCldexIntoTree(restTree, [])).toEqual(restTree);
 		});
 
-		it('replaces any pre-existing .maestro in the rest tree with the supplied subtree', () => {
-			// Defensive: the rest phase prunes .maestro server-side, but if it
+		it('replaces any pre-existing .cldex in the rest tree with the supplied subtree', () => {
+			// Defensive: the rest phase prunes .cldex server-side, but if it
 			// somehow leaked through, the splice still wins.
 			const restTree: FileTreeNode[] = [
-				{ name: '.maestro', type: 'folder', children: [{ name: 'stale.md', type: 'file' }] },
+				{ name: '.cldex', type: 'folder', children: [{ name: 'stale.md', type: 'file' }] },
 				{ name: 'src', type: 'folder', children: [] },
 			];
-			const maestro: FileTreeNode[] = [{ name: 'fresh.md', type: 'file' }];
+			const cldex: FileTreeNode[] = [{ name: 'fresh.md', type: 'file' }];
 
-			const merged = spliceMaestroIntoTree(restTree, maestro);
-			const maestroNode = merged.find((n) => n.name === '.maestro');
-			expect(maestroNode?.children).toEqual(maestro);
-			// No duplicate .maestro entries
-			expect(merged.filter((n) => n.name === '.maestro')).toHaveLength(1);
+			const merged = spliceCldexIntoTree(restTree, cldex);
+			const cldexNode = merged.find((n) => n.name === '.cldex');
+			expect(cldexNode?.children).toEqual(cldex);
+			// No duplicate .cldex entries
+			expect(merged.filter((n) => n.name === '.cldex')).toHaveLength(1);
 		});
 	});
 
@@ -785,14 +783,14 @@ describe('fileExplorer utils', () => {
 	// ============================================================================
 	describe('loadFileTreeRemoteBatched', () => {
 		beforeEach(() => {
-			// The shared test setup mounts a real `window.maestro` mock; we just
+			// The shared test setup mounts a real `window.cldex` mock; we just
 			// need to attach a controllable `listTreeRemote` mock for these tests.
-			window.maestro.fs.listTreeRemote = vi.fn();
+			window.cldex.fs.listTreeRemote = vi.fn();
 		});
 
-		it('issues separate find calls for .maestro (hard ceiling) and the rest of the tree (user cap)', async () => {
-			const listTreeMock = window.maestro.fs.listTreeRemote as ReturnType<typeof vi.fn>;
-			// First call: .maestro phase. Second call: rest phase.
+		it('issues separate find calls for .cldex (hard ceiling) and the rest of the tree (user cap)', async () => {
+			const listTreeMock = window.cldex.fs.listTreeRemote as ReturnType<typeof vi.fn>;
+			// First call: .cldex phase. Second call: rest phase.
 			listTreeMock
 				.mockResolvedValueOnce({
 					directories: ['playbooks'],
@@ -815,35 +813,35 @@ describe('fileExplorer utils', () => {
 				onPhase,
 			});
 
-			// Phase 1: .maestro at the dedicated path, exempt from the user cap but
+			// Phase 1: .cldex at the dedicated path, exempt from the user cap but
 			// bounded by the hard always-visible ceiling, no ignores.
-			expect(listTreeMock).toHaveBeenNthCalledWith(1, '/project/.maestro', 'remote-1', {
+			expect(listTreeMock).toHaveBeenNthCalledWith(1, '/project/.cldex', 'remote-1', {
 				maxDepth: 5,
 				ignorePatterns: [],
 				maxFiles: ALWAYS_VISIBLE_MAX_ENTRIES,
 			});
-			// Phase 2: rest of tree, with file cap and .maestro pruned.
+			// Phase 2: rest of tree, with file cap and .cldex pruned.
 			expect(listTreeMock).toHaveBeenNthCalledWith(2, '/project', 'remote-1', {
 				maxDepth: 5,
 				ignorePatterns: ['node_modules'],
-				excludePaths: ['.maestro'],
+				excludePaths: ['.cldex'],
 				maxFiles: 1000,
 			});
 
-			// onPhase fires twice: once after .maestro lands, once after rest lands.
+			// onPhase fires twice: once after .cldex lands, once after rest lands.
 			expect(onPhase).toHaveBeenCalledTimes(2);
-			expect(onPhase.mock.calls[0][0]).toBe('maestro');
+			expect(onPhase.mock.calls[0][0]).toBe('cldex');
 			expect(onPhase.mock.calls[1][0]).toBe('rest');
 
-			// Final tree contains .maestro spliced in alongside the rest.
-			const maestroNode = result.tree.find((n) => n.name === '.maestro');
-			expect(maestroNode).toBeDefined();
+			// Final tree contains .cldex spliced in alongside the rest.
+			const cldexNode = result.tree.find((n) => n.name === '.cldex');
+			expect(cldexNode).toBeDefined();
 			expect(result.truncated).toBe(false);
 			expect(result.filesFound).toBe(3);
 		});
 
-		it('continues without .maestro when its phase fails (directory missing)', async () => {
-			const listTreeMock = window.maestro.fs.listTreeRemote as ReturnType<typeof vi.fn>;
+		it('continues without .cldex when its phase fails (directory missing)', async () => {
+			const listTreeMock = window.cldex.fs.listTreeRemote as ReturnType<typeof vi.fn>;
 			listTreeMock
 				.mockRejectedValueOnce(new Error('Directory not found or not accessible'))
 				.mockResolvedValueOnce({
@@ -860,12 +858,12 @@ describe('fileExplorer utils', () => {
 				sshRemoteId: 'remote-1',
 			});
 
-			expect(result.tree.find((n) => n.name === '.maestro')).toBeUndefined();
+			expect(result.tree.find((n) => n.name === '.cldex')).toBeUndefined();
 			expect(result.tree.find((n) => n.name === 'src')).toBeDefined();
 		});
 
 		it('propagates the truncated flag from the rest phase', async () => {
-			const listTreeMock = window.maestro.fs.listTreeRemote as ReturnType<typeof vi.fn>;
+			const listTreeMock = window.cldex.fs.listTreeRemote as ReturnType<typeof vi.fn>;
 			listTreeMock
 				.mockResolvedValueOnce({ directories: [], files: [], truncated: false })
 				.mockResolvedValueOnce({
@@ -885,8 +883,8 @@ describe('fileExplorer utils', () => {
 			expect(result.truncated).toBe(true);
 		});
 
-		it('reports truncation when the .maestro listing hits its ceiling', async () => {
-			const listTreeMock = window.maestro.fs.listTreeRemote as ReturnType<typeof vi.fn>;
+		it('reports truncation when the .cldex listing hits its ceiling', async () => {
+			const listTreeMock = window.cldex.fs.listTreeRemote as ReturnType<typeof vi.fn>;
 			listTreeMock
 				.mockResolvedValueOnce({
 					directories: ['playbooks'],
@@ -906,8 +904,8 @@ describe('fileExplorer utils', () => {
 			expect(result.truncated).toBe(true);
 		});
 
-		it('caps an expanded .maestro folder listing and reports its truncation', async () => {
-			const listTreeMock = window.maestro.fs.listTreeRemote as ReturnType<typeof vi.fn>;
+		it('caps an expanded .cldex folder listing and reports its truncation', async () => {
+			const listTreeMock = window.cldex.fs.listTreeRemote as ReturnType<typeof vi.fn>;
 			listTreeMock
 				.mockResolvedValueOnce({ directories: ['p'], files: [], truncated: false })
 				.mockResolvedValueOnce({ directories: [], files: [], truncated: false })
@@ -919,10 +917,10 @@ describe('fileExplorer utils', () => {
 				ignorePatterns: ['node_modules'],
 				honorGitignore: false,
 				sshRemoteId: 'remote-1',
-				expandedPaths: ['.maestro/p'],
+				expandedPaths: ['.cldex/p'],
 			});
 
-			expect(listTreeMock).toHaveBeenNthCalledWith(3, '/project/.maestro/p', 'remote-1', {
+			expect(listTreeMock).toHaveBeenNthCalledWith(3, '/project/.cldex/p', 'remote-1', {
 				maxDepth: 1,
 				ignorePatterns: [],
 				maxFiles: ALWAYS_VISIBLE_MAX_ENTRIES,
@@ -931,7 +929,7 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('lists an expanded folder the depth cap cut off and grafts its contents in', async () => {
-			const listTreeMock = window.maestro.fs.listTreeRemote as ReturnType<typeof vi.fn>;
+			const listTreeMock = window.cldex.fs.listTreeRemote as ReturnType<typeof vi.fn>;
 			listTreeMock
 				.mockResolvedValueOnce({ directories: [], files: [], truncated: false })
 				.mockResolvedValueOnce({ directories: ['a', 'a/b'], files: [], truncated: false })
@@ -960,7 +958,7 @@ describe('fileExplorer utils', () => {
 		});
 
 		it('bounds how many capped folders a single remote load lists', async () => {
-			const listTreeMock = window.maestro.fs.listTreeRemote as ReturnType<typeof vi.fn>;
+			const listTreeMock = window.cldex.fs.listTreeRemote as ReturnType<typeof vi.fn>;
 			const folders = Array.from(
 				{ length: MAX_REMOTE_DEEP_FOLDER_LISTINGS + 5 },
 				(_, i) => `d${i}`

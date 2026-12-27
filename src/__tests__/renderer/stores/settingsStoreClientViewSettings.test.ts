@@ -19,7 +19,7 @@ vi.mock('../../../renderer/utils/runtimeContext', () => ({
 const asWebDesktop = (value: boolean) => vi.mocked(isWebDesktop).mockReturnValue(value);
 const LAYOUT_KEYS = ['modalSizes', 'textareaHeights', 'concertoStagePosition'];
 const layoutWrites = () =>
-	vi.mocked(window.maestro.settings.set).mock.calls.filter(([key]) => LAYOUT_KEYS.includes(key));
+	vi.mocked(window.cldex.settings.set).mock.calls.filter(([key]) => LAYOUT_KEYS.includes(key));
 const stored = (key: Parameters<typeof webClientViewSettingStorageKey>[0]) => {
 	const raw = localStorage.getItem(webClientViewSettingStorageKey(key));
 	return raw === null ? null : JSON.parse(raw);
@@ -35,7 +35,7 @@ describe('settingsStore per-client layout settings', () => {
 	beforeEach(() => {
 		installLocalStorageMock();
 		asWebDesktop(false);
-		vi.mocked(window.maestro.settings.set).mockClear();
+		vi.mocked(window.cldex.settings.set).mockClear();
 		useSettingsStore.setState({
 			modalSizes: {},
 			textareaHeights: {},
@@ -45,7 +45,7 @@ describe('settingsStore per-client layout settings', () => {
 
 	describe('on the desktop', () => {
 		it('loads the shared values', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue(DESKTOP_LAYOUT);
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue(DESKTOP_LAYOUT);
 			await loadAllSettings();
 			const state = useSettingsStore.getState();
 			expect(state.modalSizes).toEqual(DESKTOP_LAYOUT.modalSizes);
@@ -73,7 +73,7 @@ describe('settingsStore per-client layout settings', () => {
 		beforeEach(() => asWebDesktop(true));
 
 		it('ignores the desktop values on load', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue(DESKTOP_LAYOUT);
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue(DESKTOP_LAYOUT);
 			await loadAllSettings();
 			const state = useSettingsStore.getState();
 			expect(state.modalSizes).toEqual({});
@@ -104,7 +104,7 @@ describe('settingsStore per-client layout settings', () => {
 
 		it("a desktop change reloading the settings does not resize this browser's modals", async () => {
 			useSettingsStore.getState().setModalSize('agent-switcher', { width: 700, height: 500 });
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue(DESKTOP_LAYOUT);
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue(DESKTOP_LAYOUT);
 			await loadAllSettings();
 			expect(useSettingsStore.getState().modalSizes).toEqual({
 				'agent-switcher': { width: 700, height: 500 },
@@ -116,7 +116,7 @@ describe('settingsStore per-client layout settings', () => {
 				webClientViewSettingStorageKey('modalSizes'),
 				JSON.stringify({ good: { width: 600, height: 400 }, bad: { width: -1, height: 'x' } })
 			);
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({});
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({});
 			await loadAllSettings();
 			expect(useSettingsStore.getState().modalSizes).toEqual({ good: { width: 600, height: 400 } });
 		});

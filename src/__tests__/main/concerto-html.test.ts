@@ -195,7 +195,7 @@ describe('Concerto HTML document protocol', () => {
 			preventDefault,
 			isMainFrame: true,
 			url: 'https://example.com/top-navigation',
-			frame: { url: 'file:///maestro/index.html' },
+			frame: { url: 'file:///cldex/index.html' },
 			initiator: { url: buildConcertoHtmlUrl('movement', 'mockup', 1) },
 		});
 		expect(preventDefault).toHaveBeenCalledTimes(2);

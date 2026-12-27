@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react';
 import {
-	autoRunMaestroPMaxWaitSeconds,
+	autoRunCldexPMaxWaitSeconds,
 	getClaudeTokenSourceFields,
 } from '../../../shared/claudeTokenMode';
 import type { Session, SessionState, UsageStats, QueuedItem, ToolType } from '../../types';
@@ -12,7 +12,7 @@ import {
 	getBusyTabs,
 } from '../../utils/tabHelpers';
 import { filterYoloArgs } from '../../utils/agentArgs';
-import { prepareMaestroSystemPrompt } from '../../utils/spawnHelpers';
+import { prepareCldexSystemPrompt } from '../../utils/spawnHelpers';
 import {
 	hasRunnableQueueItem,
 	nextRunnableQueueItem,
@@ -124,9 +124,9 @@ export interface UseAgentExecutionReturn {
 			customEnvVars?: Record<string, string>;
 			customModel?: string;
 			customContextWindow?: number;
-			enableMaestroP?: boolean;
-			maestroPMode?: 'interactive' | 'dynamic';
-			maestroPPath?: string;
+			enableCldexP?: boolean;
+			cldexPMode?: 'interactive' | 'dynamic';
+			cldexPPath?: string;
 			sessionSshRemoteConfig?: {
 				enabled: boolean;
 				remoteId: string | null;
@@ -148,9 +148,9 @@ export interface UseAgentExecutionReturn {
 					customEnvVars?: Record<string, string>;
 					customModel?: string;
 					customContextWindow?: number;
-					enableMaestroP?: boolean;
-					maestroPMode?: 'interactive' | 'dynamic';
-					maestroPPath?: string;
+					enableCldexP?: boolean;
+					cldexPMode?: 'interactive' | 'dynamic';
+					cldexPPath?: string;
 					sessionSshRemoteConfig?: {
 						enabled: boolean;
 						remoteId: string | null;
@@ -168,8 +168,8 @@ export interface UseAgentExecutionReturn {
 	showFlashNotification: (message: string) => void;
 	/** Show success flash notification (center screen, auto-dismisses after 2 seconds) */
 	showSuccessFlash: (message: string) => void;
-	/** Cancel all pending synopsis processes for a given maestro session ID */
-	cancelPendingSynopsis: (maestroSessionId: string) => Promise<void>;
+	/** Cancel all pending synopsis processes for a given cldex session ID */
+	cancelPendingSynopsis: (cldexSessionId: string) => Promise<void>;
 }
 
 /**
@@ -208,7 +208,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 	);
 
 	// Track active synopsis session IDs for cancellation
-	// Map: maestroSessionId -> Set of active synopsis process session IDs
+	// Map: cldexSessionId -> Set of active synopsis process session IDs
 	const activeSynopsisSessionsRef = useRef<Map<string, Set<string>>>(new Map());
 	const accumulateUsageStats = useCallback(
 		(current: UsageStats | undefined, usageStats: UsageStats): UsageStats => ({
@@ -259,7 +259,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 			// This spawns a new agent session and waits for completion
 			// Use session's toolType for multi-provider support
 			try {
-				const agent = await window.maestro.agents.get(session.toolType);
+				const agent = await window.cldex.agents.get(session.toolType);
 				if (!agent) {
 					logger.error(`[spawnAgentForSession] Agent not found for toolType: ${session.toolType}`);
 					return { success: false };
@@ -275,8 +275,8 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 				// This prevents batch output from appearing in the interactive AI terminal
 				const targetSessionId = `${sessionId}-batch-${Date.now()}`;
 
-				// Batch tasks always spawn fresh sessions - prepare Maestro system prompt
-				const appendSystemPrompt = await prepareMaestroSystemPrompt({
+				// Batch tasks always spawn fresh sessions - prepare Cldex system prompt
+				const appendSystemPrompt = await prepareCldexSystemPrompt({
 					session,
 					activeTabId: getActiveTab(session)?.id,
 				});
@@ -311,7 +311,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 						settleEffortFallback(targetSessionId);
 					};
 
-					// An effort override here came off Maestro's static ladder (a document
+					// An effort override here came off Cldex's static ladder (a document
 					// hint) or the run's own picker, and a provider can retire a value
 					// without notice. Arming tells the error listener to step aside for a
 					// refusal of it, and the exit handler below runs the task once more at
@@ -329,7 +329,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 
 					// Set up listeners for this specific agent run
 					cleanupFns.push(
-						window.maestro.process.onData((sid: string, data: string) => {
+						window.cldex.process.onData((sid: string, data: string) => {
 							if (sid === targetSessionId) {
 								lastOutputAt = Date.now();
 								responseText += data;
@@ -338,7 +338,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 					);
 
 					cleanupFns.push(
-						window.maestro.process.onSessionId((sid: string, capturedId: string) => {
+						window.cldex.process.onSessionId((sid: string, capturedId: string) => {
 							if (sid === targetSessionId) {
 								lastOutputAt = Date.now();
 								agentSessionId = capturedId;
@@ -352,19 +352,19 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 					// chunks and usage updates. Counting only `data` turned the silence
 					// watchdog into a wall-clock limit that killed busy tasks (#1962).
 					cleanupFns.push(
-						window.maestro.process.onToolExecution((sid: string) => {
+						window.cldex.process.onToolExecution((sid: string) => {
 							if (sid === targetSessionId) lastOutputAt = Date.now();
 						})
 					);
 					cleanupFns.push(
-						window.maestro.process.onThinkingChunk((sid: string) => {
+						window.cldex.process.onThinkingChunk((sid: string) => {
 							if (sid === targetSessionId) lastOutputAt = Date.now();
 						})
 					);
 
 					// Capture usage stats for this specific task
 					cleanupFns.push(
-						window.maestro.process.onUsage((sid: string, usageStats) => {
+						window.cldex.process.onUsage((sid: string, usageStats) => {
 							if (sid === targetSessionId) {
 								lastOutputAt = Date.now();
 								// Accumulate usage stats for this task (there may be multiple usage events per task)
@@ -376,7 +376,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 					);
 
 					cleanupFns.push(
-						window.maestro.process.onExit((sid: string, code: number | null | undefined) => {
+						window.cldex.process.onExit((sid: string, code: number | null | undefined) => {
 							if (sid === targetSessionId) {
 								// The provider refused the effort override: the turn never ran.
 								// Hand this promise to a second attempt without the override
@@ -402,7 +402,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 								// Record query stats for Auto Run queries
 								const queryDuration = Date.now() - queryStartTime;
 								const activeTab = getActiveTab(session);
-								window.maestro.stats
+								window.cldex.stats
 									.recordQuery({
 										sessionId: sessionId, // Use the original session ID, not the batch ID
 										agentType: session.toolType,
@@ -454,7 +454,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 								const hasQueuedItems = !!nextRunnable;
 								// This `-batch-` process exiting says nothing about the item's target
 								// tab, which can be mid-turn on a prompt the user sent in parallel.
-								// Dispatching there collides with that live process (MAESTRO-ZS), so
+								// Dispatching there collides with that live process (CLDEX-ZS), so
 								// the item stays queued and the busy tab's own exit drains it. The
 								// update below applies the same check, so it dequeues nothing either.
 								const queuedItemToProcess: { sessionId: string; item: QueuedItem } | null =
@@ -653,7 +653,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 
 								// Absolute wall-clock cap (activity-independent).
 								if (maxDurationMs > 0 && now - queryStartTime > maxDurationMs) {
-									window.maestro.process.kill(targetSessionId).catch(() => {});
+									window.cldex.process.kill(targetSessionId).catch(() => {});
 									resolveOnce({
 										success: false,
 										error: `Agent task exceeded the maximum duration of ${autoRunMaxTaskDurationMin} minutes`,
@@ -667,7 +667,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 
 								// Silence-based inactivity watchdog.
 								if (inactivityTimeoutMs > 0 && now - lastOutputAt > inactivityTimeoutMs) {
-									window.maestro.process.kill(targetSessionId).catch(() => {});
+									window.cldex.process.kill(targetSessionId).catch(() => {});
 									resolveOnce({
 										success: false,
 										error: `Agent task stalled: no output for ${autoRunInactivityTimeoutMin} minutes`,
@@ -682,7 +682,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 					}
 
 					// Batch processing (Auto Run) should NOT use read-only mode - it needs to make changes
-					window.maestro.process
+					window.cldex.process
 						.spawn({
 							sessionId: targetSessionId,
 							toolType: session.toolType,
@@ -716,7 +716,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 							// Codex meant no reasoning summary was streamed (Thought Stream stayed
 							// stuck on "Waiting for the agent to start thinking...") - see #1147.
 							// It also made the same playbook run at a different effort depending on
-							// whether it was launched from the app or maestro-cli, which passed it.
+							// whether it was launched from the app or cldex-cli, which passed it.
 							sessionCustomEffort: options?.effortOverride ?? session.customEffort,
 							sessionCyberAccessProgram: session.cyberAccessProgram,
 							sessionCustomContextWindow: session.customContextWindow,
@@ -728,11 +728,11 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 							querySource: isBatchProcess ? 'auto' : 'user',
 							// The agent's TUI setting resolves server-side from the
 							// `{sessionId}-batch-` process id. What main cannot know is the
-							// idle budget: maestro-p's own 300s default would kill a silent
+							// idle budget: cldex-p's own 300s default would kill a silent
 							// test run long before the Auto Run watchdog above, so hand it
 							// that watchdog's budget (or a day when the watchdog is off).
-							maestroPMaxWaitSeconds: isBatchProcess
-								? autoRunMaestroPMaxWaitSeconds(useSettingsStore.getState())
+							cldexPMaxWaitSeconds: isBatchProcess
+								? autoRunCldexPMaxWaitSeconds(useSettingsStore.getState())
 								: undefined,
 						})
 						.catch((err: unknown) => {
@@ -767,7 +767,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 	 * Spawn a background synopsis agent that resumes an old agent session.
 	 * Used for generating summaries without affecting main session state.
 	 *
-	 * @param sessionId - The Maestro session ID (for logging/tracking)
+	 * @param sessionId - The Cldex session ID (for logging/tracking)
 	 * @param cwd - Working directory for the agent
 	 * @param resumeAgentSessionId - The agent session ID to resume
 	 * @param prompt - The prompt to send to the resumed session
@@ -790,9 +790,9 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 				// Claude token-source selection. The synopsis spawns under a synthetic
 				// sessionId, so the process:spawn handler can't resolve the token mode
 				// from the persisted session - forward these fields explicitly instead.
-				enableMaestroP?: boolean;
-				maestroPMode?: 'interactive' | 'dynamic';
-				maestroPPath?: string;
+				enableCldexP?: boolean;
+				cldexPMode?: 'interactive' | 'dynamic';
+				cldexPPath?: string;
 				sessionSshRemoteConfig?: {
 					enabled: boolean;
 					remoteId: string | null;
@@ -801,7 +801,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 			}
 		): Promise<AgentSpawnResult> => {
 			try {
-				const agent = await window.maestro.agents.get(toolType);
+				const agent = await window.cldex.agents.get(toolType);
 				if (!agent) {
 					logger.error(`[spawnBackgroundSynopsis] Agent not found for toolType: ${toolType}`);
 					return { success: false };
@@ -857,7 +857,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 						settleEffortFallback(targetSessionId);
 					};
 
-					// The cheap effort is a value Maestro picked off a static ladder. If
+					// The cheap effort is a value Cldex picked off a static ladder. If
 					// the provider refuses it, the exit handler below runs the synopsis
 					// once more; by then the refusal is noted and `cheapTurnSettings`
 					// no longer hands the value out, so the retry inherits the tab's.
@@ -866,7 +866,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 					}
 
 					cleanupFns.push(
-						window.maestro.process.onData((sid: string, data: string) => {
+						window.cldex.process.onData((sid: string, data: string) => {
 							if (sid === targetSessionId) {
 								responseText += data;
 							}
@@ -874,7 +874,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 					);
 
 					cleanupFns.push(
-						window.maestro.process.onSessionId((sid: string, capturedId: string) => {
+						window.cldex.process.onSessionId((sid: string, capturedId: string) => {
 							if (sid === targetSessionId) {
 								agentSessionId = capturedId;
 							}
@@ -883,7 +883,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 
 					// Capture usage stats for this synopsis request
 					cleanupFns.push(
-						window.maestro.process.onUsage((sid: string, usageStats) => {
+						window.cldex.process.onUsage((sid: string, usageStats) => {
 							if (sid === targetSessionId) {
 								// Accumulate usage stats (there may be multiple events)
 								synopsisUsageStats = accumulateUsageStats(synopsisUsageStats, usageStats);
@@ -894,7 +894,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 					);
 
 					cleanupFns.push(
-						window.maestro.process.onExit((sid: string, code: number | null | undefined) => {
+						window.cldex.process.onExit((sid: string, code: number | null | undefined) => {
 							if (sid === targetSessionId) {
 								const effortRejection = settleEffortFallback(targetSessionId);
 								cleanup();
@@ -961,7 +961,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 							effectiveSessionSshRemoteConfig = mainSession.sessionSshRemoteConfig;
 						}
 					}
-					window.maestro.process
+					window.cldex.process
 						.spawn({
 							sessionId: targetSessionId,
 							toolType,
@@ -1019,17 +1019,17 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 	);
 
 	/**
-	 * Cancel all pending synopsis processes for a given maestro session ID.
+	 * Cancel all pending synopsis processes for a given cldex session ID.
 	 * Called when user clicks Stop to prevent synopsis from running after interruption.
 	 */
-	const cancelPendingSynopsis = useCallback(async (maestroSessionId: string): Promise<void> => {
-		const synopsisSessions = activeSynopsisSessionsRef.current.get(maestroSessionId);
+	const cancelPendingSynopsis = useCallback(async (cldexSessionId: string): Promise<void> => {
+		const synopsisSessions = activeSynopsisSessionsRef.current.get(cldexSessionId);
 		if (!synopsisSessions || synopsisSessions.size === 0) {
 			return;
 		}
 
 		logger.info('[cancelPendingSynopsis] Cancelling synopsis sessions for', undefined, [
-			maestroSessionId,
+			cldexSessionId,
 			{
 				count: synopsisSessions.size,
 				sessionIds: Array.from(synopsisSessions),
@@ -1039,7 +1039,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 		// Kill all active synopsis processes for this session
 		const killPromises = Array.from(synopsisSessions).map(async (synopsisSessionId) => {
 			try {
-				await window.maestro.process.kill(synopsisSessionId);
+				await window.cldex.process.kill(synopsisSessionId);
 				logger.info(
 					'[cancelPendingSynopsis] Killed synopsis session:',
 					undefined,
@@ -1057,7 +1057,7 @@ export function useAgentExecution(deps: UseAgentExecutionDeps): UseAgentExecutio
 		await Promise.all(killPromises);
 
 		// Clear the tracking set
-		activeSynopsisSessionsRef.current.delete(maestroSessionId);
+		activeSynopsisSessionsRef.current.delete(cldexSessionId);
 	}, []);
 
 	/**

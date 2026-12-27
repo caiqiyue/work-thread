@@ -10,7 +10,7 @@
  * it runs in the main process, on worker threads, whatever is on screen.
  *
  * State comes from main (`src/main/stats/stats-indexing.ts`); presentation is
- * `statsIndexingStore`. The same numbers are what `maestro-cli stats-indexing`
+ * `statsIndexingStore`. The same numbers are what `cldex-cli stats-indexing`
  * prints, because both go through `summarizeStatsIndexing`.
  */
 
@@ -58,7 +58,7 @@ export function StatsIndexingHost({ theme }: StatsIndexingHostProps) {
 function useStatsIndexingSubscription(): void {
 	const applyState = useStatsIndexingStore((s) => s.applyState);
 	useEffect(() => {
-		const stats = window.maestro?.stats;
+		const stats = window.cldex?.stats;
 		if (!stats?.onIndexingUpdate) return;
 		let disposed = false;
 		const unsubscribe = stats.onIndexingUpdate((next) => {

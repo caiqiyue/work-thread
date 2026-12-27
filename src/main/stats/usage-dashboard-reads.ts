@@ -1,6 +1,6 @@
 /**
  * Usage Dashboard reads shared by the IPC handlers (the dashboard) and the
- * WebSocket bridge (`maestro-cli stats-*`).
+ * WebSocket bridge (`cldex-cli stats-*`).
  *
  * One implementation per figure: the dashboard and the CLI call the same
  * function here, so a number the user reads in a panel and the number an agent
@@ -69,7 +69,7 @@ export interface UsageReadSettings {
  * live in the stats DB, Cue runs in the Cue DB, and neither knows the other
  * exists. Doing the merge here rather than in the renderer means the Overview
  * ratio card, the delegation score, the Activity trend chart, and
- * `maestro-cli stats-delegation` cannot disagree about what counts as
+ * `cldex-cli stats-delegation` cannot disagree about what counts as
  * delegated.
  *
  * Ungated on purpose: Cue history is real work whether or not the Cue tab is
@@ -157,12 +157,12 @@ export function getDelegationStats(
 
 /**
  * Whether the dashboard shows Cue data: BOTH `encoreFeatures.usageStats` and
- * `encoreFeatures.maestroCue` on (each defaults on unless the user turned it
+ * `encoreFeatures.cldexCue` on (each defaults on unless the user turned it
  * off). Same rule as the Cue stats IPC handler.
  */
 export function isUsageDashboardCueEnabled(settingsStore: UsageReadSettings): boolean {
 	const ef = resolveEncoreFeatures(settingsStore.get('encoreFeatures'));
-	return ef.usageStats && ef.maestroCue;
+	return ef.usageStats && ef.cldexCue;
 }
 
 /**

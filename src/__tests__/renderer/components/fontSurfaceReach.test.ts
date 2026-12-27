@@ -47,7 +47,7 @@ describe('font settings reach their surfaces', () => {
 			// A filter expression is code, so it stays monospace - it just
 			// follows the user's code font rather than a hard-coded stack.
 			const src = read('src/renderer/components/ParquetViewer/ParquetFilterBar.tsx');
-			expect(src).toContain('var(--maestro-font-mono');
+			expect(src).toContain('var(--cldex-font-mono');
 		});
 	});
 

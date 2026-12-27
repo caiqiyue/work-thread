@@ -26,7 +26,7 @@ function scrollbackFiles(): string[] {
 
 describe('terminal-scrollback-store', () => {
 	beforeEach(() => {
-		userDataDir.current = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-scrollback-'));
+		userDataDir.current = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-scrollback-'));
 	});
 
 	afterEach(() => {

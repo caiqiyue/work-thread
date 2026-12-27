@@ -258,7 +258,7 @@ describe('autorun IPC handlers', () => {
 	});
 
 	describe('autorun:watchStatus / unwatchStatus (STATUS.json)', () => {
-		it('returns the parsed initial status when .maestro/STATUS.json exists', async () => {
+		it('returns the parsed initial status when .cldex/STATUS.json exists', async () => {
 			const status = {
 				feature: 'F-13',
 				phase: 'IMPLEMENT',
@@ -272,9 +272,9 @@ describe('autorun IPC handlers', () => {
 
 			expect(result.success).toBe(true);
 			expect(result.status).toEqual(status);
-			// Reads the canonical .maestro/STATUS.json path
+			// Reads the canonical .cldex/STATUS.json path
 			expect(vi.mocked(fs.readFile).mock.calls[0][0]).toBe(
-				path.join('/test/project', '.maestro', 'STATUS.json')
+				path.join('/test/project', '.cldex', 'STATUS.json')
 			);
 		});
 
@@ -1281,7 +1281,7 @@ describe('autorun IPC handlers', () => {
 			const result = await handler!({} as any, '/test/project');
 
 			expect(result.success).toBe(true);
-			expect(fs.rm).toHaveBeenCalledWith(path.join('/test/project', '.maestro/playbooks'), {
+			expect(fs.rm).toHaveBeenCalledWith(path.join('/test/project', '.cldex/playbooks'), {
 				recursive: true,
 				force: true,
 			});
@@ -1538,7 +1538,7 @@ describe('autorun IPC handlers', () => {
 			vi.mocked(chokidar.default.watch).mockClear();
 
 			const handler = handlers.get('autorun:watchFolder');
-			await handler!({} as any, '/repo/.maestro/playbooks');
+			await handler!({} as any, '/repo/.cldex/playbooks');
 
 			const options = vi.mocked(chokidar.default.watch).mock.calls[0][1] as {
 				ignored: Array<RegExp | ((p: string, stats?: { isFile(): boolean }) => boolean)>;
@@ -1548,11 +1548,11 @@ describe('autorun IPC handlers', () => {
 				stats?: { isFile(): boolean }
 			) => boolean;
 			const file = { isFile: () => true };
-			expect(matcher('/repo/.maestro/playbooks/plan.md', file)).toBe(false);
-			expect(matcher('/repo/.maestro/playbooks/app/node_modules')).toBe(true);
-			expect(matcher('/repo/.maestro/playbooks/app/src/index.ts', file)).toBe(true);
+			expect(matcher('/repo/.cldex/playbooks/plan.md', file)).toBe(false);
+			expect(matcher('/repo/.cldex/playbooks/app/node_modules')).toBe(true);
+			expect(matcher('/repo/.cldex/playbooks/app/src/index.ts', file)).toBe(true);
 			// A directory is still walked, so a document deeper down is still seen.
-			expect(matcher('/repo/.maestro/playbooks/app/src')).toBe(false);
+			expect(matcher('/repo/.cldex/playbooks/app/src')).toBe(false);
 		});
 
 		it('should create folder if it does not exist', async () => {

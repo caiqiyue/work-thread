@@ -2,7 +2,7 @@
 
 # Deduplication Tracker
 
-Consolidated tracking of all duplicate/dead code in the Maestro codebase. Grep-verified counts from scan files.
+Consolidated tracking of all duplicate/dead code in the Cldex codebase. Grep-verified counts from scan files.
 
 <!-- doc-refs-ignore -->
 
@@ -12,8 +12,8 @@ Consolidated tracking of all duplicate/dead code in the Maestro codebase. Grep-v
 
 - This is a spot-check refresh, not a full re-scan of every count. Findings below that still quote April 2026 counts should be re-grepped before treating those numbers as current.
 - Component decomposition PARTIALLY RESOLVED: `MainPanel/`, `TabBar/`, `FilePreview/`, `AutoRun/`, `NewInstanceModal/`, `CueModal/` all exist as decomposed directories. Over-800-line files have grown since April: `AutoRun/AutoRun.tsx` (1,064), `NewInstanceModal/NewInstanceModal.tsx` (1,250), `FilePreview/FilePreview.tsx` (2,622). `DocumentGraphView.tsx` is 2,239.
-- **Canonical duration engine now exists:** `src/shared/duration.ts` (`humanizeDuration` plus presets). Re-exported from `src/shared/formatters.ts`. Do not add another unit ladder. `ThinkingStatusPill` still has a local `formatTime` seconds ladder on `rc`. Open PR: [#1446](https://github.com/RunMaestro/Maestro/pull/1446) (`refactor/thinking-status-duration`).
-- **Canonical `formatTimestamp` now exists** at `src/shared/formatters.ts`. Finding #23 is no longer "create a canonical". Remaining work is deleting local wrappers that already call it, or that still hand-roll a relative ladder (`ParticipantCard` on `rc`). Open PR: [#1445](https://github.com/RunMaestro/Maestro/pull/1445) (`refactor/dedup-format-time`).
+- **Canonical duration engine now exists:** `src/shared/duration.ts` (`humanizeDuration` plus presets). Re-exported from `src/shared/formatters.ts`. Do not add another unit ladder. `ThinkingStatusPill` still has a local `formatTime` seconds ladder on `rc`. Open PR: [#1446](https://github.com/caiqiyue/work-thread/pull/1446) (`refactor/thinking-status-duration`).
+- **Canonical `formatTimestamp` now exists** at `src/shared/formatters.ts`. Finding #23 is no longer "create a canonical". Remaining work is deleting local wrappers that already call it, or that still hand-roll a relative ladder (`ParticipantCard` on `rc`). Open PR: [#1445](https://github.com/caiqiyue/work-thread/pull/1445) (`refactor/dedup-format-time`).
 - **Shared hooks that now exist in rc:**
   - `useModalLayer` at `src/renderer/hooks/ui/useModalLayer.ts`
   - `useActiveSession` at `src/renderer/hooks/session/useActiveSession.ts`
@@ -27,7 +27,7 @@ Consolidated tracking of all duplicate/dead code in the Maestro codebase. Grep-v
 - **Shared widget library now exists** (`src/renderer/components/widgets/`). Full reference: [WIDGET-LIBRARY.md](WIDGET-LIBRARY.md).
 - **Shared UI primitives that now exist** (April said missing): `GhostIconButton`, `Spinner`, `EmptyStatePlaceholder` in `src/renderer/components/ui/`. There is still no component named exactly `EmptyState`.
 - **Test helpers that now exist:** `src/__tests__/helpers/` (`mockSession`, `mockTheme`, `mockTab`, `resetStores`, and others). Finding #9 is no longer "create the folder".
-- **STILL missing / still open:** unified `SpecCommandManager` base (speckit and openspec managers still separate); dedicated `spawnGroupChatAgent.ts` helper (no file by that name). `tabHelpers.ts` is still a single 3,363-line file on `rc`. Open PR: [#1444](https://github.com/RunMaestro/Maestro/pull/1444) (`refactor/split-tab-helpers`).
+- **STILL missing / still open:** unified `SpecCommandManager` base (speckit and openspec managers still separate); dedicated `spawnGroupChatAgent.ts` helper (no file by that name). `tabHelpers.ts` is still a single 3,363-line file on `rc`. Open PR: [#1444](https://github.com/caiqiyue/work-thread/pull/1444) (`refactor/split-tab-helpers`).
 
 ## Priority Legend
 
@@ -65,7 +65,7 @@ Consolidated tracking of all duplicate/dead code in the Maestro codebase. Grep-v
 - **KEEP:** Files that still have used exports
 - **NOTE (re-vetted 2026-03-28):** `ORPHANED_SESSION_ID` removed from this list - it IS used in `main/ipc/handlers/history.ts:18`
 - **DE-EXPORT (keep internal), not remove:** `AGENT_DISPLAY_NAMES` and `BETA_AGENTS` in `src/shared/agentMetadata.ts` are consumed inside the file itself by `getAgentDisplayName()` (line 32) and `isBetaAgent()` (line 73). External callers should go through the wrapper functions. Drop the `export` keyword on these two constants but leave the values in place. `SHARED-UTILS.md` documents them as internal-only.
-- **REMOVE:** 41 other exports including all of `cli-activity.ts` exports; `CliServerInfo`; `DebateConfig`, `PipelineNodePosition`, `PipelineNodeType`, `PipelineViewport` (cue-pipeline-types); `buildFocusDeepLink`; 6 gitUtils exports; `DEFAULT_PAGINATION`; `shouldLogLevel`; 6 maestro-paths exports; `PlaybookSource`; `parseVersion`; `PerformanceLogger`, `createNoOpMetrics`; 3 symphony-constants exports; `SymphonyLabel`, `SymphonyErrorType`; `ParsedSynopsis`, `isNothingToReport`; `TemplateSessionInfo`; `WalkTreeOptions`, `walkTree`, `PartitionedPaths`; `SshRemoteStatus`
+- **REMOVE:** 41 other exports including all of `cli-activity.ts` exports; `CliServerInfo`; `DebateConfig`, `PipelineNodePosition`, `PipelineNodeType`, `PipelineViewport` (cue-pipeline-types); `buildFocusDeepLink`; 6 gitUtils exports; `DEFAULT_PAGINATION`; `shouldLogLevel`; 6 cldex-paths exports; `PlaybookSource`; `parseVersion`; `PerformanceLogger`, `createNoOpMetrics`; 3 symphony-constants exports; `SymphonyLabel`, `SymphonyErrorType`; `ParsedSynopsis`, `isNothingToReport`; `TemplateSessionInfo`; `WalkTreeOptions`, `walkTree`, `PartitionedPaths`; `SshRemoteStatus`
 - **Estimated savings:** ~290 lines across 18 files
 
 ### 4. Dead Main Process Exports (75 exports across 35 files)
@@ -128,10 +128,10 @@ Consolidated tracking of all duplicate/dead code in the Maestro codebase. Grep-v
 - **REMOVE:** 97 local definitions, replace with imports from shared helper
 - **Estimated savings:** ~500 lines
 
-### 11. Test window.maestro Mock Setup (64 files)
+### 11. Test window.cldex Mock Setup (64 files)
 
-- **Evidence:** SCAN-MOCKS.md, "Test files with window.maestro mock setup"
-- **Count:** 117 test file instances set up their own `window.maestro` mock (was 64, REGRESSION) despite shared mock existing in `src/__tests__/setup.ts:205`
+- **Evidence:** SCAN-MOCKS.md, "Test files with window.cldex mock setup"
+- **Count:** 117 test file instances set up their own `window.cldex` mock (was 64, REGRESSION) despite shared mock existing in `src/__tests__/setup.ts:205`
 - **KEEP:** `src/__tests__/setup.ts` centralized mock
 - **CONSOLIDATE:** Extend `setup.ts` to cover all namespaces, remove 117 local setups
 - **Estimated savings:** ~1,755 lines (avg ~15 lines per instance)
@@ -280,8 +280,8 @@ Consolidated tracking of all duplicate/dead code in the Maestro codebase. Grep-v
 - **Count (April):** 15 local `formatTime`/`formatTimestamp` definitions with no canonical source
 - **KEEP:** Canonical `formatTimestamp(timestamp, style)` in `src/shared/formatters.ts`. Relative "just now" / "Xm ago" is `formatRelativeTime`. Elapsed tickers belong in `src/shared/duration.ts`, not this finding.
 - **2026-08-27: PARTIAL.** Canonical `formatTimestamp` exists. Remaining local wrappers on `rc` (grep `function formatTime` / local `formatTimestamp`):
-  - Timestamp wrappers (should call `formatTimestamp` / `formatRelativeTime`): `ParticipantCard.tsx`, `HistoryEntryItem.tsx`, `HistoryDetailModal.tsx`, `GroupChatHistoryPanel.tsx`, `GroupChatMessages.tsx`, `groupChatExport.ts`, `tabExport.ts`, `CueModal/BackupTab.tsx`. `ParticipantCard` and `HistoryEntryItem` are in [#1445](https://github.com/RunMaestro/Maestro/pull/1445).
-  - Not a timestamp: `ThinkingStatusPill.tsx` (elapsed seconds ladder, [#1446](https://github.com/RunMaestro/Maestro/pull/1446)), `AgentRunDashboard/dashboardHelpers.ts`
+  - Timestamp wrappers (should call `formatTimestamp` / `formatRelativeTime`): `ParticipantCard.tsx`, `HistoryEntryItem.tsx`, `HistoryDetailModal.tsx`, `GroupChatHistoryPanel.tsx`, `GroupChatMessages.tsx`, `groupChatExport.ts`, `tabExport.ts`, `CueModal/BackupTab.tsx`. `ParticipantCard` and `HistoryEntryItem` are in [#1445](https://github.com/caiqiyue/work-thread/pull/1445).
+  - Not a timestamp: `ThinkingStatusPill.tsx` (elapsed seconds ladder, [#1446](https://github.com/caiqiyue/work-thread/pull/1446)), `AgentRunDashboard/dashboardHelpers.ts`
 - **CONSOLIDATE:** Delete the wrappers; do not add a second `formatTime` in formatters.ts.
 - **Estimated savings:** ~100 lines
 
@@ -347,7 +347,7 @@ Numbered out of document order for the same reason as #41: a targeted 2026-09-15
 
 - **Evidence:** SCAN-TYPES.md, "Duplicate Constant Definitions"
 - **Count:** 3 identical definitions of `AUTO_RUN_FOLDER_NAME = PLAYBOOKS_DIR`
-- **KEEP:** `PLAYBOOKS_DIR` from `shared/maestro-paths.ts:14` (already canonical)
+- **KEEP:** `PLAYBOOKS_DIR` from `shared/cldex-paths.ts:14` (already canonical)
 - **2026-08-26: RESOLVED.** No `AUTO_RUN_FOLDER_NAME` constant remains. Call sites use `PLAYBOOKS_DIR`. Template placeholder `{{AUTO_RUN_FOLDER_NAME}}` in wizard prompts is a string token, not a duplicate constant.
 - **Estimated savings:** ~6 lines
 
@@ -462,7 +462,7 @@ _Last validated: 2026-04-01 against origin/rc. All 40 findings re-verified. Chan
 
 - App.tsx: grew from 3619 to 4034 lines (+415)
 - `as any` casts: 108 -> 115 (+7)
-- Test mock proliferation accelerating: mockTheme 66->119, window.maestro 64->117
+- Test mock proliferation accelerating: mockTheme 66->119, window.cldex 64->117
 - lucide-react redundant mocks: 51 -> 54
 - Logger mocks: 128 -> 133
 - 2000ms timeouts: 25 -> 32

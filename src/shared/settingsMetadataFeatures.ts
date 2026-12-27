@@ -49,7 +49,7 @@ export const FEATURES_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	htmlDoubleClickOpensInBrowser: {
 		description:
-			'When enabled, double-clicking an HTML file in the file explorer opens it in the Maestro browser instead of the file preview.',
+			'When enabled, double-clicking an HTML file in the file explorer opens it in the Cldex browser instead of the file preview.',
 		type: 'boolean',
 		default: false,
 		category: 'editor',
@@ -97,14 +97,14 @@ export const FEATURES_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	cueHistoryRetentionDays: {
 		description:
-			'How many days of individual Maestro Cue runs to keep in the Cue database. Older runs are pruned when the Cue engine starts; their daily totals stay in the Usage Dashboard. Raise it to keep a longer Activity Log, lower it to keep the database small.',
+			'How many days of individual Cldex Cue runs to keep in the Cue database. Older runs are pruned when the Cue engine starts; their daily totals stay in the Usage Dashboard. Raise it to keep a longer Activity Log, lower it to keep the database small.',
 		type: 'number',
 		default: DEFAULT_CUE_HISTORY_RETENTION_DAYS,
 		category: 'advanced',
 	},
 	groupCueEntries: {
 		description:
-			'Collapse repeated Maestro Cue runs in the History panel into one row per trigger, showing the run count, the most recent run time, and a failure count. Expand a row to reach the individual runs. Turn this off to list every Cue run separately.',
+			'Collapse repeated Cldex Cue runs in the History panel into one row per trigger, showing the run count, the most recent run time, and a failure count. Expand a row to reach the individual runs. Turn this off to list every Cue run separately.',
 		type: 'boolean',
 		default: true,
 		category: 'advanced',
@@ -153,7 +153,7 @@ export const FEATURES_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	lastSelectedPromptId: {
 		description:
-			'ID of the prompt most recently edited in Settings → Maestro Prompts. Restored on reopen.',
+			'ID of the prompt most recently edited in Settings → Cldex Prompts. Restored on reopen.',
 		type: 'string',
 		default: null,
 		category: 'internal',

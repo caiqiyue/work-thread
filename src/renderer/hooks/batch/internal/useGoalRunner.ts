@@ -16,7 +16,7 @@ import type {
 } from '../../../../shared/goalDriven/types';
 import { GOAL_RUN_HARD_ITERATION_CAP } from '../../../../shared/goalDriven/types';
 import { isLimitError } from '../../../../shared/types';
-import { parseGoalMarkers, stripMaestroMarkers } from '../../../../shared/goalDriven/goalMarkers';
+import { parseGoalMarkers, stripCldexMarkers } from '../../../../shared/goalDriven/goalMarkers';
 import {
 	evaluateGoalExit,
 	resolveGoalIterationProgress,
@@ -93,9 +93,9 @@ type SpawnBackgroundSynopsisFn = (
 		customModel?: string;
 		customEffort?: string;
 		customContextWindow?: number;
-		enableMaestroP?: boolean;
-		maestroPMode?: 'interactive' | 'dynamic';
-		maestroPPath?: string;
+		enableCldexP?: boolean;
+		cldexPMode?: 'interactive' | 'dynamic';
+		cldexPPath?: string;
 		sessionSshRemoteConfig?: {
 			enabled: boolean;
 			remoteId: string | null;
@@ -158,8 +158,8 @@ function extractGoalSynopsis(response: string | undefined, iteration: number): s
 	const fallback = `Iteration ${iteration} completed`;
 	if (!response) return fallback;
 
-	// Drop the maestro markers so they never leak into the synopsis line.
-	const withoutMarkers = response.replace(/<!--\s*maestro:[\s\S]*?-->/g, '').trim();
+	// Drop the cldex markers so they never leak into the synopsis line.
+	const withoutMarkers = response.replace(/<!--\s*cldex:[\s\S]*?-->/g, '').trim();
 	if (!withoutMarkers) return fallback;
 
 	const firstParagraph = withoutMarkers.split(/\n\n+/)[0]?.trim() ?? '';
@@ -202,7 +202,7 @@ function exitReasonLabel(reason: GoalExitReason): string {
  *
  * Each iteration spawns the agent via the injected `onSpawnAgent` (which already
  * honors SSH and agent-config overrides - do NOT bypass it), parses the agent's
- * self-reported `<!-- maestro:... -->` markers, feeds the running history into the
+ * self-reported `<!-- cldex:... -->` markers, feeds the running history into the
  * pure `evaluateGoalExit` decision function, and stops on
  * completion / deadlock / max-iterations / stall / user-stop.
  */
@@ -230,7 +230,7 @@ export function useGoalRunner({
 		async (sessionId: string, config: BatchRunConfig, folderPath: string) => {
 			// Global Auto Run kill switch - same gate as the document runner.
 			if (useSettingsStore.getState().autoRunDisabled) {
-				window.maestro.logger.log(
+				window.cldex.logger.log(
 					'warn',
 					'Auto Run is disabled via autoRunDisabled setting',
 					'GoalRunner',
@@ -259,7 +259,7 @@ export function useGoalRunner({
 			const goalConfig: GoalRunConfig | undefined = config.goalConfig;
 			if (!goalConfig) {
 				// The router only delegates here when goalConfig is present; guard anyway.
-				window.maestro.logger.log('error', 'startGoalRun called without goalConfig', 'GoalRunner', {
+				window.cldex.logger.log('error', 'startGoalRun called without goalConfig', 'GoalRunner', {
 					sessionId,
 				});
 				return;
@@ -270,7 +270,7 @@ export function useGoalRunner({
 				getSessions().find((s) => s.id === sessionId) ||
 				selectSessionById(sessionId)(useSessionStore.getState());
 			if (!session) {
-				window.maestro.logger.log('error', 'Session not found for goal run', 'GoalRunner', {
+				window.cldex.logger.log('error', 'Session not found for goal run', 'GoalRunner', {
 					sessionId,
 					availableSessionIds: getSessions().map((s) => s.id),
 				});
@@ -288,13 +288,13 @@ export function useGoalRunner({
 			// lifecycle state is created.
 			let goalPromptTemplate: string;
 			try {
-				const promptResult = await window.maestro.prompts.get('autorun-goal');
+				const promptResult = await window.cldex.prompts.get('autorun-goal');
 				if (!promptResult.success) {
 					throw new Error(promptResult.error || 'unknown error');
 				}
 				goalPromptTemplate = promptResult.content ?? '';
 			} catch (err) {
-				window.maestro.logger.log('error', 'Failed to load autorun-goal prompt', 'GoalRunner', {
+				window.cldex.logger.log('error', 'Failed to load autorun-goal prompt', 'GoalRunner', {
 					sessionId,
 					error: String(err),
 				});
@@ -334,9 +334,9 @@ export function useGoalRunner({
 			// run and a goal run racing in different clients cannot both start.
 			let claimedStart = false;
 			try {
-				claimedStart = await window.maestro.web.claimAutoRunStart(sessionId);
+				claimedStart = await window.cldex.web.claimAutoRunStart(sessionId);
 			} catch (error) {
-				window.maestro.logger.log('error', 'Failed to claim Auto Run start', 'GoalRunner', {
+				window.cldex.logger.log('error', 'Failed to claim Auto Run start', 'GoalRunner', {
 					sessionId,
 					error: String(error),
 				});
@@ -346,7 +346,7 @@ export function useGoalRunner({
 				notifyToast({
 					type: 'warning',
 					title: 'Auto Run Already Active',
-					message: 'Another Maestro window already started Auto Run for this agent.',
+					message: 'Another Cldex window already started Auto Run for this agent.',
 					project: session.name,
 					sessionId,
 				});
@@ -404,9 +404,9 @@ export function useGoalRunner({
 			} finally {
 				if (!startPublished) {
 					try {
-						await window.maestro.web.releaseAutoRunStartClaim(sessionId);
+						await window.cldex.web.releaseAutoRunStartClaim(sessionId);
 					} catch (error) {
-						window.maestro.logger.log(
+						window.cldex.logger.log(
 							'error',
 							'Failed to release Auto Run start claim',
 							'GoalRunner',
@@ -418,7 +418,7 @@ export function useGoalRunner({
 				}
 			}
 
-			window.maestro.logger.autorun('Goal-Driven Auto Run started', session.name, {
+			window.cldex.logger.autorun('Goal-Driven Auto Run started', session.name, {
 				goal: goalConfig.goal,
 				maxIterations: goalConfig.maxIterations ?? 'unlimited',
 			});
@@ -464,7 +464,7 @@ export function useGoalRunner({
 			dispatch({ type: 'SET_RUNNING', sessionId });
 
 			// Prevent system sleep while the goal run is active.
-			window.maestro.power.addReason(`autorun:${sessionId}`);
+			window.cldex.power.addReason(`autorun:${sessionId}`);
 
 			// Cumulative tracking (mutated by the loop; read by the flush state getters).
 			const agentSessionIds: string[] = [];
@@ -485,7 +485,7 @@ export function useGoalRunner({
 			// before the quit, so the dashboard shows one run rather than two.
 			let statsAutoRunId: string | null = config.carryOver?.statsAutoRunId ?? null;
 			try {
-				statsAutoRunId ??= await window.maestro.stats.startAutoRun({
+				statsAutoRunId ??= await window.cldex.stats.startAutoRun({
 					sessionId,
 					agentType: session.toolType,
 					documentPath: formatGoalRunDocumentPath(goalConfig.goal),
@@ -616,7 +616,7 @@ export function useGoalRunner({
 							errorResolutionRefs.current[sessionId] = { promise, resolve: resolveFn };
 						}
 
-						window.maestro.logger.autorun(
+						window.cldex.logger.autorun(
 							`Goal run paused on ${pausedError.type}; awaiting resume`,
 							session.name,
 							{ iteration, errorType: pausedError.type }
@@ -641,7 +641,7 @@ export function useGoalRunner({
 				if (result.agentSessionId) {
 					agentSessionIds.push(result.agentSessionId);
 					// Register origin so the spawned session can be located later.
-					window.maestro.agentSessions
+					window.cldex.agentSessions
 						.registerSessionOrigin(effectiveCwd, result.agentSessionId, 'auto')
 						.catch((err) =>
 							logger.error('[GoalRunner] Failed to register session origin:', undefined, err)
@@ -706,7 +706,7 @@ export function useGoalRunner({
 				// Per-iteration history entry. The headline leads with the goal percent
 				// and the agent's rationale (falling back to its synopsis when no
 				// rationale was reported); the body keeps the agent's full output, which
-				// begins with its synopsis. Strip the internal `<!-- maestro:... -->`
+				// begins with its synopsis. Strip the internal `<!-- cldex:... -->`
 				// control markers before storing so they never enter history and can't
 				// leak into any render surface (desktop list/modal, mobile, drawer).
 				const synopsis = result.success
@@ -715,7 +715,7 @@ export function useGoalRunner({
 				const rawFullResponse = result.success
 					? result.response || synopsis
 					: result.error || result.response || synopsis;
-				const fullResponse = stripMaestroMarkers(rawFullResponse);
+				const fullResponse = stripCldexMarkers(rawFullResponse);
 				const rationaleText = markers.rationale?.trim();
 				const iterationSummary = `Goal progress: ${displayProgress}% - ${rationaleText || synopsis}`;
 				onAddHistoryEntry({
@@ -734,12 +734,12 @@ export function useGoalRunner({
 
 				// Speak the synopsis via TTS if audio feedback is enabled (refs = latest setting).
 				if (audioFeedbackEnabledRef.current && audioFeedbackCommandRef.current && synopsis) {
-					window.maestro.notification
+					window.cldex.notification
 						.speak(synopsis, audioFeedbackCommandRef.current)
 						.catch((err) => logger.error('[GoalRunner] Failed to speak synopsis:', undefined, err));
 				}
 
-				window.maestro.logger.autorun(`Goal iteration ${iteration} complete`, session.name, {
+				window.cldex.logger.autorun(`Goal iteration ${iteration} complete`, session.name, {
 					iteration,
 					progress: displayProgress,
 					reportedProgress,
@@ -755,13 +755,13 @@ export function useGoalRunner({
 					const sshRemoteId =
 						session.sshRemoteId || session.sessionSshRemoteConfig?.remoteId || undefined;
 					const commitRationale = markers.rationale?.trim();
-					const commitMessage = `Maestro Auto Run (goal) iteration ${iteration} - ${
+					const commitMessage = `Cldex Auto Run (goal) iteration ${iteration} - ${
 						commitRationale || `progress ${displayProgress}%`
 					}`;
 					try {
 						const commit = await gitService.commitAll(effectiveCwd, commitMessage, sshRemoteId);
 						if (commit.committed) {
-							window.maestro.logger.autorun(
+							window.cldex.logger.autorun(
 								`Goal iteration ${iteration} committed ${commit.commitHash ?? ''}`.trim(),
 								session.name,
 								{ iteration, commitHash: commit.commitHash }
@@ -817,9 +817,9 @@ export function useGoalRunner({
 								customModel: config.model ?? session.customModel,
 								customEffort: config.effort ?? session.customEffort,
 								customContextWindow: session.customContextWindow,
-								enableMaestroP: session.enableMaestroP,
-								maestroPMode: session.maestroPMode,
-								maestroPPath: session.maestroPPath,
+								enableCldexP: session.enableCldexP,
+								cldexPMode: session.cldexPMode,
+								cldexPPath: session.cldexPPath,
 								sessionSshRemoteConfig: session.sessionSshRemoteConfig,
 							}
 						);
@@ -853,7 +853,7 @@ export function useGoalRunner({
 				true
 			);
 
-			window.maestro.logger.autorun(`Goal-Driven Auto Run exiting: ${exitReason}`, session.name, {
+			window.cldex.logger.autorun(`Goal-Driven Auto Run exiting: ${exitReason}`, session.name, {
 				reason: exitReason,
 				detail: exitDetail,
 				finalProgress,
@@ -914,12 +914,7 @@ export function useGoalRunner({
 					try {
 						// Progress is on a 0-100 scale and the run row was started with
 						// tasksTotal 100, so the total stays 100.
-						await window.maestro.stats.endAutoRun(
-							statsAutoRunId,
-							totalElapsedMs,
-							finalProgress,
-							100
-						);
+						await window.cldex.stats.endAutoRun(statsAutoRunId, totalElapsedMs, finalProgress, 100);
 					} catch (statsError) {
 						logger.warn('[GoalRunner] Failed to end stats tracking:', undefined, statsError);
 					}
@@ -957,7 +952,7 @@ export function useGoalRunner({
 			// Clean up tracking and the stop flag, then allow the system to sleep.
 			timeTracking.stopTracking(sessionId);
 			delete stopRequestedRefs.current[sessionId];
-			window.maestro.power.removeReason(`autorun:${sessionId}`);
+			window.cldex.power.removeReason(`autorun:${sessionId}`);
 			untrackAutoRunLaunch(sessionId);
 		},
 		[

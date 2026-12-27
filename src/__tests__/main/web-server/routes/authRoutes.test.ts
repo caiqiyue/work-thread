@@ -137,7 +137,7 @@ describe('GET /<token>/login', () => {
 
 		expect(res.statusCode).toBe(200);
 		expect(res.headers['content-type']).toContain('text/html');
-		expect(res.body).toContain('MAESTRO');
+		expect(res.body).toContain('CLDEX');
 		expect(res.body).toContain('name="password"');
 		// Never cached: the page reflects live state (whether accounts exist).
 		expect(res.headers['cache-control']).toContain('no-store');
@@ -289,7 +289,7 @@ describe('GET /<token>/auth/me', () => {
 
 	it('reports required:false when the Encore flag is off', async () => {
 		// `required` and `user` answer different questions: no user with the gate
-		// ON is maestro-cli, no user with it OFF is the feature unused.
+		// ON is cldex-cli, no user with it OFF is the feature unused.
 		state.enabled = false;
 		const server = await makeServer();
 		const res = await server.inject({ method: 'GET', url: `/${TOKEN}/auth/me` });

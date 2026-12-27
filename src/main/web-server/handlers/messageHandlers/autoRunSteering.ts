@@ -2,7 +2,7 @@
  * Auto Run steering WebSocket message handler.
  *
  * Handles `auto_run_steering_command` - the CLI half of the Thought Stream's
- * Steer Auto Run bar (`maestro-cli steer-auto-run`). One message carrying an
+ * Steer Auto Run bar (`cldex-cli steer-auto-run`). One message carrying an
  * `action` rather than three, for the reason `snooze.ts` gives: the verbs differ
  * only in which fields they carry.
  *

@@ -65,7 +65,7 @@ export function useBatchKillAction({
 }: UseBatchKillActionDeps): UseBatchKillActionReturn {
 	const killBatchRun = useCallback(
 		async (sessionId: string) => {
-			// A mirrored run's process was spawned by another Maestro client and is
+			// A mirrored run's process was spawned by another Cldex client and is
 			// tracked in that client's refs, so there is nothing here to kill and the
 			// history entry this would write would be a fabrication.
 			if (isMirroredBatchRun(sessionId)) return;
@@ -102,8 +102,8 @@ export function useBatchKillAction({
 					totalCost: flushState.getTotalCost(),
 				};
 				try {
-					if (window.maestro.history?.getAll) {
-						const historyEntries = await window.maestro.history.getAll(undefined, sessionId);
+					if (window.cldex.history?.getAll) {
+						const historyEntries = await window.cldex.history.getAll(undefined, sessionId);
 						finalTotals = mergeFinalSummaryTotals(
 							finalTotals,
 							aggregateAutoRunHistoryTotals(historyEntries)
@@ -118,7 +118,7 @@ export function useBatchKillAction({
 				}
 				if (flushState.statsAutoRunId) {
 					try {
-						await window.maestro.stats.endAutoRun(
+						await window.cldex.stats.endAutoRun(
 							flushState.statsAutoRunId,
 							finalTotals.totalElapsedMs,
 							finalTotals.totalCompletedTasks
@@ -212,7 +212,7 @@ export function useBatchKillAction({
 			// 1. Kill all active batch processes for this session and wait for termination before cleanup.
 			// Batch process session IDs are generated as: `${sessionId}-batch-${timestamp}`.
 			try {
-				const activeProcesses = await window.maestro.process.getActiveProcesses();
+				const activeProcesses = await window.cldex.process.getActiveProcesses();
 				const batchProcessIds = activeProcesses
 					.filter(
 						// Intentional scope: kill the root session process and any descendant
@@ -227,7 +227,7 @@ export function useBatchKillAction({
 					batchProcessIds.push(sessionId);
 				}
 
-				await Promise.allSettled(batchProcessIds.map((id) => window.maestro.process.kill(id)));
+				await Promise.allSettled(batchProcessIds.map((id) => window.cldex.process.kill(id)));
 			} catch (error) {
 				logger.error('[BatchProcessor:killBatchRun] Failed to kill process:', undefined, error);
 			}
@@ -266,7 +266,7 @@ export function useBatchKillAction({
 			// handles the delete once it has actually exited.
 			//
 			// 8. Allow system to sleep
-			window.maestro.power.removeReason(`autorun:${sessionId}`);
+			window.cldex.power.removeReason(`autorun:${sessionId}`);
 		},
 		[
 			autoRunFlushStateRefs,

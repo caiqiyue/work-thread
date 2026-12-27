@@ -53,7 +53,7 @@ export interface UseLiveOverlayReturn {
 	 */
 	saveNamedTunnel: (input: { hostname: string; tunnel: string } | null) => Promise<string | null>;
 
-	// Stable link (one fixed address through runmaestro.ai)
+	// Stable link (one fixed address through cldex.invalid)
 	/** The stable link (no write key), or null while it is off */
 	stableLink: StableLinkSummary | null;
 	/** Turn it on, off, or replace it. Resolves with an error message, or null on success. */
@@ -139,7 +139,7 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 	// Check for cloudflared installation when Live overlay opens
 	useEffect(() => {
 		if (isLiveMode && liveOverlayOpen && !cloudflaredChecked) {
-			window.maestro.tunnel.isCloudflaredInstalled().then((installed: boolean) => {
+			window.cldex.tunnel.isCloudflaredInstalled().then((installed: boolean) => {
 				setCloudflaredInstalled(installed);
 				setCloudflaredChecked(true);
 			});
@@ -151,7 +151,7 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 	useEffect(() => {
 		if (!liveOverlayOpen) return;
 		let cancelled = false;
-		window.maestro?.tunnel
+		window.cldex?.tunnel
 			?.getNamedTunnel?.()
 			.then((summary) => {
 				if (!cancelled) setNamedTunnel(summary ?? null);
@@ -160,7 +160,7 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 				logger.error('[useLiveOverlay] Failed to read the named tunnel:', undefined, error);
 			});
 		// The stable link's URL carries the access token, which the Live server holds.
-		window.maestro?.tunnel
+		window.cldex?.tunnel
 			?.getStableLink?.()
 			.then((summary) => {
 				if (!cancelled) setStableLink(summary ?? null);
@@ -203,7 +203,7 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 		let cancelled = false;
 		const syncStatus = async () => {
 			try {
-				const status = await window.maestro.tunnel.getStatus();
+				const status = await window.cldex.tunnel.getStatus();
 				if (cancelled) return;
 
 				if (status.isRunning && status.url) {
@@ -262,7 +262,7 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 	}, [isLiveMode, tunnelStatus]);
 
 	// Follow tunnel changes main pushes, so a tunnel started or stopped by
-	// `maestro-cli live tunnel` shows here. The polling above only runs once the
+	// `cldex-cli live tunnel` shows here. The polling above only runs once the
 	// panel already believes a tunnel exists, so it cannot discover one alone.
 	// A push never demotes 'starting': that transition belongs to the
 	// tunnel.start() promise, and restartTunnel's own stop pushes "not running".
@@ -270,7 +270,7 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 	tunnelStatusRef.current = tunnelStatus;
 	const tunnelPushSeqRef = useRef(0);
 	useEffect(() => {
-		const unsubscribe = window.maestro?.live?.onStateChanged?.((state) => {
+		const unsubscribe = window.cldex?.live?.onStateChanged?.((state) => {
 			const { live, tunnel } = state;
 			tunnelPushSeqRef.current += 1;
 			// A push from an older main omits the field; keep what we have then.
@@ -300,7 +300,7 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 		if (!isLiveMode) return;
 		let cancelled = false;
 		const seqAtRead = tunnelPushSeqRef.current;
-		window.maestro?.tunnel
+		window.cldex?.tunnel
 			?.getStatus?.()
 			.then((status) => {
 				if (cancelled || tunnelPushSeqRef.current !== seqAtRead) return;
@@ -339,13 +339,13 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 		setTunnelError(null);
 
 		try {
-			await window.maestro.tunnel.stop();
+			await window.cldex.tunnel.stop();
 		} catch (error) {
 			logger.error('[restartTunnel] Failed to stop tunnel:', undefined, error);
 		}
 
 		try {
-			const result = await window.maestro.tunnel.start();
+			const result = await window.cldex.tunnel.start();
 			if (result.success && result.url) {
 				setTunnelStatus('connected');
 				setTunnelUrl(result.url);
@@ -366,7 +366,7 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 		if (tunnelStatus === 'connected') {
 			// Turn off tunnel
 			try {
-				await window.maestro.tunnel.stop();
+				await window.cldex.tunnel.stop();
 			} catch (error) {
 				logger.error('[handleTunnelToggle] Failed to stop tunnel:', undefined, error);
 				// Continue anyway - we still want to update UI state
@@ -386,7 +386,7 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 			setTunnelError(null);
 
 			try {
-				const result = await window.maestro.tunnel.start();
+				const result = await window.cldex.tunnel.start();
 				if (result.success && result.url) {
 					setTunnelStatus('connected');
 					setTunnelUrl(result.url);
@@ -411,7 +411,7 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 				setTunnelError(null);
 			}
 			try {
-				const result = await window.maestro.tunnel.setNamedTunnel(input);
+				const result = await window.cldex.tunnel.setNamedTunnel(input);
 				setNamedTunnel(result.namedTunnel);
 				if (result.tunnel) {
 					if (result.tunnel.success && result.tunnel.url) {
@@ -439,7 +439,7 @@ export function useLiveOverlay(isLiveMode: boolean): UseLiveOverlayReturn {
 
 	const changeStableLink = useCallback(async (action: StableLinkAction): Promise<string | null> => {
 		try {
-			const result = await window.maestro.tunnel.setStableLink(action);
+			const result = await window.cldex.tunnel.setStableLink(action);
 			setStableLink(result.stableLink);
 			return result.success ? null : (result.error ?? 'Failed to change the stable link');
 		} catch (error) {

@@ -127,7 +127,7 @@ import { starredSectionPassesUnreadFilter } from '../../utils/sidebarMembership'
  */
 /**
  * All of these are measured against the BASELINE font - Roboto Mono at a 14px
- * root, which is what Maestro always rendered in before the interface font
+ * root, which is what Cldex always rendered in before the interface font
  * became a setting. They are corrected for the font actually in use by
  * `useHeaderTextDelta`, which adds however much wider each label got. Do not
  * re-measure them against whatever font you happen to be running: the delta
@@ -141,7 +141,7 @@ const NOW_PLAYING_LABEL_MIN_WIDTH = 401;
  */
 const HEADER_BADGE_WIDTH = 39;
 /**
- * Width the header's left cluster needs before the MAESTRO wordmark is drawn:
+ * Width the header's left cluster needs before the CLDEX wordmark is drawn:
  * the wand, the wordmark itself, the hamburger, and the row's own padding.
  * Excludes the LIVE pill and the now-playing pill, which are added below.
  *
@@ -229,7 +229,7 @@ interface SessionListProps {
 	// Tour props
 	startTour?: () => void;
 
-	// Maestro Cue
+	// Cldex Cue
 	onConfigureCue?: (session: Session) => void;
 
 	// Starred Sessions: activation uses sidebarNavStore (jump registered from App).
@@ -411,7 +411,7 @@ function SessionListInner(props: SessionListProps) {
 	}, [wizardActiveSessions, sessions]);
 
 	// Cue session status map: sessionId → { count, active, failing }
-	// Always fetched - the indicator shows whenever a .maestro/cue.yaml has subscriptions,
+	// Always fetched - the indicator shows whenever a .cldex/cue.yaml has subscriptions,
 	// regardless of whether the Cue Encore Feature is enabled (that only gates execution).
 	const [cueSessionMap, setCueSessionMap] = useState<
 		Map<string, { count: number; active: boolean; failing: number }>
@@ -1004,7 +1004,7 @@ function SessionListInner(props: SessionListProps) {
 	const [groupingMode, setGroupingMode] = useState('manual');
 	const [virtualCollapsed, setVirtualCollapsed] = useState<Record<string, boolean>>({});
 	useEffect(() => {
-		void window.maestro.settings.get('leftSidebarGroupingMode').then((value) => {
+		void window.cldex.settings.get('leftSidebarGroupingMode').then((value) => {
 			if (typeof value === 'string') setGroupingMode(value);
 		});
 	}, []);
@@ -1012,7 +1012,7 @@ function SessionListInner(props: SessionListProps) {
 	useEffect(() => {
 		if (groupingMode === 'manual' || activeVirtualGrouping) return;
 		setGroupingMode('manual');
-		void window.maestro.settings.set('leftSidebarGroupingMode', 'manual');
+		void window.cldex.settings.set('leftSidebarGroupingMode', 'manual');
 	}, [activeVirtualGrouping, groupingMode]);
 	const virtualGrouping = useMemo(
 		() =>
@@ -1023,7 +1023,7 @@ function SessionListInner(props: SessionListProps) {
 	);
 	const selectGroupingMode = useCallback((id: string) => {
 		setGroupingMode(id);
-		void window.maestro.settings.set('leftSidebarGroupingMode', id);
+		void window.cldex.settings.set('leftSidebarGroupingMode', id);
 	}, []);
 
 	const { orderedGroups, groupById, childrenByParentId } = useMemo(() => {
@@ -1255,7 +1255,7 @@ function SessionListInner(props: SessionListProps) {
 				// it (single-window-per-agent). Otherwise select it here as before.
 				const otherWindow = getSessionWindowRef.current?.(s.id);
 				if (otherWindow) {
-					void window.maestro.windows.focusWindow(otherWindow.windowId);
+					void window.cldex.windows.focusWindow(otherWindow.windowId);
 					return;
 				}
 				setActiveSessionId(s.id);
@@ -1512,7 +1512,7 @@ function SessionListInner(props: SessionListProps) {
 			data-panel="left"
 			data-collapsed={leftSidebarOpen ? 'false' : 'true'}
 			data-hidden={leftSidebarHidden ? 'true' : 'false'}
-			className={`chrome-sheen border-r flex flex-col shrink-0 ${sidebarTransitionClass} outline-none relative z-20 maestro-side-panel maestro-side-panel--left`}
+			className={`chrome-sheen border-r flex flex-col shrink-0 ${sidebarTransitionClass} outline-none relative z-20 cldex-side-panel cldex-side-panel--left`}
 			style={
 				{
 					width: leftSidebarOpen ? `${leftSidebarWidthState}px` : '64px',
@@ -1633,7 +1633,7 @@ function SessionListInner(props: SessionListProps) {
 								</button>
 							)}
 							{/* Now playing - only while the floating player is hidden, so the
-							    user can always see that audio is coming from Maestro and get
+							    user can always see that audio is coming from Cldex and get
 							    the widget back with one click. Sheds its label on a narrow
 							    sidebar, the same way the LIVE pill below does. */}
 							<NowPlayingIndicator theme={theme} compact={nowPlayingCompact} />

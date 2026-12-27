@@ -43,7 +43,7 @@ describe('usePRCreationNotifier', () => {
 					settle = resolve;
 				})
 		);
-		(globalThis as unknown as { window: { maestro: unknown } }).window.maestro = {
+		(globalThis as unknown as { window: { cldex: unknown } }).window.cldex = {
 			git: { createPR },
 		};
 	});

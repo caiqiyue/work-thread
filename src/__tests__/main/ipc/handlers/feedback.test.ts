@@ -41,7 +41,7 @@ vi.mock('../../../../main/utils/logger', () => ({
 		error: vi.fn(),
 		warn: vi.fn(),
 		debug: vi.fn(),
-		getLogFilePath: vi.fn(() => '/mock/logs/maestro-2026-08-21.log'),
+		getLogFilePath: vi.fn(() => '/mock/logs/cldex-2026-08-21.log'),
 	},
 }));
 
@@ -136,10 +136,10 @@ function mockConversationGh(options?: MockConversationGhOptions): void {
 		if (joined.includes('api user --jq .login')) {
 			return { exitCode: 0, stdout: 'octocat\n', stderr: '' } as any;
 		}
-		if (joined.includes('maestro-feedback-attachments') && !joined.includes('contents/')) {
+		if (joined.includes('cldex-feedback-attachments') && !joined.includes('contents/')) {
 			return { exitCode: 0, stdout: '', stderr: '' } as any;
 		}
-		if (joined.includes('repos/RunMaestro/Maestro/labels/Maestro-feedback')) {
+		if (joined.includes('repos/caiqiyue/work-thread/labels/Cldex-feedback')) {
 			return { exitCode: 0, stdout: '', stderr: '' } as any;
 		}
 		if (joined.includes('contents/feedback/')) {
@@ -162,7 +162,7 @@ function mockConversationGh(options?: MockConversationGhOptions): void {
 			}
 			return {
 				exitCode: 0,
-				stdout: `${options?.issueUrl ?? 'https://github.com/RunMaestro/Maestro/issues/2000'}\n`,
+				stdout: `${options?.issueUrl ?? 'https://github.com/caiqiyue/work-thread/issues/2000'}\n`,
 				stderr: '',
 			} as any;
 		}
@@ -228,7 +228,7 @@ describe('feedback handlers', () => {
 			expect(result).toMatchObject({ authenticated: true });
 			expect(execFileNoThrow).toHaveBeenLastCalledWith(
 				'gh',
-				['api', 'repos/RunMaestro/Maestro/issues', '--method', 'POST', '--input', '-'],
+				['api', 'repos/caiqiyue/work-thread/issues', '--method', 'POST', '--input', '-'],
 				undefined,
 				expect.objectContaining({ input: '{}', env: { PATH: '/usr/bin' } })
 			);
@@ -241,7 +241,7 @@ describe('feedback handlers', () => {
 					exitCode: 1,
 					stdout: '',
 					stderr:
-						'gh: Although you appear to have the correct authorization credentials, the `RunMaestro` organization has enabled OAuth App access restrictions, meaning that data access to third-parties is limited. (HTTP 403)',
+						'gh: Although you appear to have the correct authorization credentials, the `cldex` organization has enabled OAuth App access restrictions, meaning that data access to third-parties is limited. (HTTP 403)',
 				} as any);
 
 			const result = await registeredHandlers.get('feedback:check-gh-auth')!({});
@@ -327,7 +327,7 @@ describe('feedback handlers', () => {
 				stdout: JSON.stringify({
 					content: {
 						download_url:
-							'https://raw.githubusercontent.com/jeffscottward/maestro-feedback-attachments/main/feedback/example-bug.png',
+							'https://raw.githubusercontent.com/jeffscottward/cldex-feedback-attachments/main/feedback/example-bug.png',
 					},
 				}),
 				stderr: '',
@@ -339,7 +339,7 @@ describe('feedback handlers', () => {
 			} as any)
 			.mockResolvedValueOnce({
 				exitCode: 0,
-				stdout: 'https://github.com/RunMaestro/Maestro/issues/999',
+				stdout: 'https://github.com/caiqiyue/work-thread/issues/999',
 				stderr: '',
 			} as any);
 
@@ -355,7 +355,7 @@ describe('feedback handlers', () => {
 				summary: 'Feedback modal crashes',
 				expectedBehavior: 'The issue should be created successfully.',
 				details: 'The modal closes without creating a GitHub issue.',
-				reproductionSteps: '1. Open Maestro\n2. Click Feedback\n3. Click Send Feedback',
+				reproductionSteps: '1. Open Cldex\n2. Click Feedback\n3. Click Send Feedback',
 				additionalContext: 'Occurs on the first submit attempt.',
 				agentProvider: 'codex',
 				sshRemoteEnabled: false,
@@ -364,18 +364,18 @@ describe('feedback handlers', () => {
 		);
 		const bodyWriteCall = vi
 			.mocked(fs.writeFile)
-			.mock.calls.find(([targetPath]) => String(targetPath).includes('maestro-feedback-body-'));
+			.mock.calls.find(([targetPath]) => String(targetPath).includes('cldex-feedback-body-'));
 		const writtenBody = String(bodyWriteCall?.[1] ?? '');
 
 		expect(saveImageToTempFile).not.toHaveBeenCalled();
 		expect(fs.writeFile).toHaveBeenCalled();
 		expect(writtenBody).toContain('## Summary\nFeedback modal crashes');
-		expect(writtenBody).toContain('- Maestro version: 0.15.3');
+		expect(writtenBody).toContain('- Cldex version: 0.15.3');
 		expect(writtenBody).toContain('- Install source: Dev build');
 		expect(writtenBody).toContain('- Agent/provider involved: codex');
 		expect(writtenBody).toContain('- SSH remote execution: Disabled');
 		expect(writtenBody).toContain(
-			'## Steps to Reproduce\n1. Open Maestro\n2. Click Feedback\n3. Click Send Feedback'
+			'## Steps to Reproduce\n1. Open Cldex\n2. Click Feedback\n3. Click Send Feedback'
 		);
 		expect(writtenBody).toContain(
 			'## Expected Behavior\nThe issue should be created successfully.'
@@ -393,7 +393,7 @@ describe('feedback handlers', () => {
 				'--title',
 				'Bug: Feedback modal crashes',
 				'--label',
-				'Maestro-feedback',
+				'Cldex-feedback',
 			]),
 			undefined,
 			{ PATH: '/usr/bin' }
@@ -411,7 +411,7 @@ describe('feedback handlers', () => {
 			} as any)
 			.mockResolvedValueOnce({
 				exitCode: 0,
-				stdout: 'https://github.com/RunMaestro/Maestro/issues/1000',
+				stdout: 'https://github.com/caiqiyue/work-thread/issues/1000',
 				stderr: '',
 			} as any);
 
@@ -433,7 +433,7 @@ describe('feedback handlers', () => {
 		);
 		const bodyWriteCall = vi
 			.mocked(fs.writeFile)
-			.mock.calls.find(([targetPath]) => String(targetPath).includes('maestro-feedback-body-'));
+			.mock.calls.find(([targetPath]) => String(targetPath).includes('cldex-feedback-body-'));
 		const writtenBody = String(bodyWriteCall?.[1] ?? '');
 
 		expect(writtenBody).toContain('## Summary\nAdd a diagnostics copy action');
@@ -502,7 +502,7 @@ describe('feedback handlers', () => {
 				stdout: JSON.stringify({
 					content: {
 						download_url:
-							'https://raw.githubusercontent.com/jeffscottward/maestro-feedback-attachments/main/feedback/example-bug.png',
+							'https://raw.githubusercontent.com/jeffscottward/cldex-feedback-attachments/main/feedback/example-bug.png',
 					},
 				}),
 				stderr: '',
@@ -519,7 +519,7 @@ describe('feedback handlers', () => {
 
 		expect(result.prompt).toContain('Please include the screenshot.');
 		expect(result.prompt).toContain(
-			'![bug.png](https://raw.githubusercontent.com/jeffscottward/maestro-feedback-attachments/main/feedback/example-bug.png)'
+			'![bug.png](https://raw.githubusercontent.com/jeffscottward/cldex-feedback-attachments/main/feedback/example-bug.png)'
 		);
 		expect(cleanupTempFiles).not.toHaveBeenCalled();
 	});
@@ -543,7 +543,7 @@ describe('feedback handlers', () => {
 			const mockIssue = {
 				number: 42,
 				title: 'Split pane layouts',
-				url: 'https://github.com/RunMaestro/Maestro/issues/42',
+				url: 'https://github.com/caiqiyue/work-thread/issues/42',
 				state: 'open',
 				labels: [{ name: 'feature' }],
 				createdAt: '2026-03-01T00:00:00Z',
@@ -570,7 +570,7 @@ describe('feedback handlers', () => {
 				expect(call[1]).toContain('search');
 				expect(call[1]).toContain('issues');
 				expect(call[1]).toContain('--repo');
-				expect(call[1]).toContain('RunMaestro/Maestro');
+				expect(call[1]).toContain('caiqiyue/work-thread');
 			}
 
 			// Should return the issue with mapped fields
@@ -578,7 +578,7 @@ describe('feedback handlers', () => {
 			expect(result.issues[0]).toEqual({
 				number: 42,
 				title: 'Split pane layouts',
-				url: 'https://github.com/RunMaestro/Maestro/issues/42',
+				url: 'https://github.com/caiqiyue/work-thread/issues/42',
 				state: 'open',
 				labels: ['feature'],
 				createdAt: '2026-03-01T00:00:00Z',
@@ -591,7 +591,7 @@ describe('feedback handlers', () => {
 			const issue1 = {
 				number: 10,
 				title: 'Issue A',
-				url: 'https://github.com/RunMaestro/Maestro/issues/10',
+				url: 'https://github.com/caiqiyue/work-thread/issues/10',
 				state: 'open',
 				labels: [],
 				createdAt: '2026-03-01T00:00:00Z',
@@ -600,7 +600,7 @@ describe('feedback handlers', () => {
 			const issue2 = {
 				number: 20,
 				title: 'Issue B',
-				url: 'https://github.com/RunMaestro/Maestro/issues/20',
+				url: 'https://github.com/caiqiyue/work-thread/issues/20',
 				state: 'closed',
 				labels: [],
 				createdAt: '2026-03-02T00:00:00Z',
@@ -661,7 +661,7 @@ describe('feedback handlers', () => {
 			const issues = Array.from({ length: 5 }, (_, i) => ({
 				number: i + 1,
 				title: `Issue ${i + 1}`,
-				url: `https://github.com/RunMaestro/Maestro/issues/${i + 1}`,
+				url: `https://github.com/caiqiyue/work-thread/issues/${i + 1}`,
 				state: 'open',
 				labels: [],
 				createdAt: '2026-03-01T00:00:00Z',
@@ -877,7 +877,7 @@ describe('feedback handlers', () => {
 			const uploadPayloadPaths = vi
 				.mocked(fs.writeFile)
 				.mock.calls.map(([target]) => String(target))
-				.filter((target) => target.includes('maestro-feedback-upload-'));
+				.filter((target) => target.includes('cldex-feedback-upload-'));
 			expect(new Set(uploadPayloadPaths).size).toBe(2);
 
 			const repoPaths = vi
@@ -1014,7 +1014,7 @@ describe('feedback handlers', () => {
 					await issueCreateGate;
 					return {
 						exitCode: 0,
-						stdout: 'https://github.com/RunMaestro/Maestro/issues/2001\n',
+						stdout: 'https://github.com/caiqiyue/work-thread/issues/2001\n',
 						stderr: '',
 					} as any;
 				}
@@ -1050,7 +1050,7 @@ describe('feedback handlers', () => {
 						? ({ exitCode: 1, stdout: '', stderr: 'gh exploded' } as any)
 						: ({
 								exitCode: 0,
-								stdout: 'https://github.com/RunMaestro/Maestro/issues/2002\n',
+								stdout: 'https://github.com/caiqiyue/work-thread/issues/2002\n',
 								stderr: '',
 							} as any);
 				}
@@ -1091,7 +1091,7 @@ describe('feedback handlers', () => {
 					created += 1;
 					return {
 						exitCode: 0,
-						stdout: `https://github.com/RunMaestro/Maestro/issues/${3000 + created}\n`,
+						stdout: `https://github.com/caiqiyue/work-thread/issues/${3000 + created}\n`,
 						stderr: '',
 					} as any;
 				}
@@ -1133,7 +1133,7 @@ describe('feedback handlers', () => {
 						? ({ exitCode: 1, stdout: '', stderr: 'gh exploded' } as any)
 						: ({
 								exitCode: 0,
-								stdout: 'https://github.com/RunMaestro/Maestro/issues/2003\n',
+								stdout: 'https://github.com/caiqiyue/work-thread/issues/2003\n',
 								stderr: '',
 							} as any);
 				}
@@ -1247,7 +1247,7 @@ describe('feedback handlers', () => {
 
 			const { environment, prompt } = await getPrompt();
 
-			expect(environment).toContain('/mock/logs/maestro-2026-08-21.log');
+			expect(environment).toContain('/mock/logs/cldex-2026-08-21.log');
 			expect(environment).toContain('today, live');
 			expect(prompt).toContain(environment);
 			expect(prompt).not.toContain('{{ENVIRONMENT}}');
@@ -1256,16 +1256,16 @@ describe('feedback handlers', () => {
 		it('names the most recent log as stale when today has none', async () => {
 			vi.mocked(fs.access).mockRejectedValue(new Error('ENOENT'));
 			vi.mocked(fs.readdir).mockResolvedValue([
-				'maestro-2026-08-01.log',
-				'maestro-2026-08-19.log',
+				'cldex-2026-08-01.log',
+				'cldex-2026-08-19.log',
 				'notes.txt',
 			] as any);
 
 			const { environment } = await getPrompt();
 
-			expect(environment).toContain('maestro-2026-08-19.log');
+			expect(environment).toContain('cldex-2026-08-19.log');
 			expect(environment).toContain('stale');
-			expect(environment).not.toContain('maestro-2026-08-01.log');
+			expect(environment).not.toContain('cldex-2026-08-01.log');
 		});
 
 		it('tells the agent not to hunt for a log that does not exist', async () => {
@@ -1277,31 +1277,31 @@ describe('feedback handlers', () => {
 			expect(environment).toContain('Do not try to read one');
 		});
 
-		it('advertises maestro-cli only when it is actually installed', async () => {
+		it('advertises cldex-cli only when it is actually installed', async () => {
 			vi.mocked(fs.access).mockResolvedValue(undefined as any);
 			registeredHandlers.clear();
 			registerFeedbackHandlers({
 				getProcessManager: () => mockProcessManager as any,
-				getMaestroCliManager: () =>
+				getCldexCliManager: () =>
 					({
 						checkStatus: vi.fn().mockResolvedValue({
 							installed: true,
-							commandPath: '/usr/local/bin/maestro-cli',
+							commandPath: '/usr/local/bin/cldex-cli',
 						}),
 					}) as any,
 			});
 
 			const { environment } = await getPrompt();
 
-			expect(environment).toContain('maestro-cli: available at /usr/local/bin/maestro-cli');
+			expect(environment).toContain('cldex-cli: available at /usr/local/bin/cldex-cli');
 		});
 
-		it('tells the agent to skip maestro-cli diagnostics when it is missing', async () => {
+		it('tells the agent to skip cldex-cli diagnostics when it is missing', async () => {
 			vi.mocked(fs.access).mockResolvedValue(undefined as any);
 			registeredHandlers.clear();
 			registerFeedbackHandlers({
 				getProcessManager: () => mockProcessManager as any,
-				getMaestroCliManager: () =>
+				getCldexCliManager: () =>
 					({
 						checkStatus: vi.fn().mockResolvedValue({ installed: false, commandPath: null }),
 					}) as any,
@@ -1309,15 +1309,15 @@ describe('feedback handlers', () => {
 
 			const { environment } = await getPrompt();
 
-			expect(environment).toContain('maestro-cli: NOT installed');
+			expect(environment).toContain('cldex-cli: NOT installed');
 		});
 
-		it('still returns a prompt when the maestro-cli probe throws', async () => {
+		it('still returns a prompt when the cldex-cli probe throws', async () => {
 			vi.mocked(fs.access).mockResolvedValue(undefined as any);
 			registeredHandlers.clear();
 			registerFeedbackHandlers({
 				getProcessManager: () => mockProcessManager as any,
-				getMaestroCliManager: () =>
+				getCldexCliManager: () =>
 					({
 						checkStatus: vi.fn().mockRejectedValue(new Error('probe blew up')),
 					}) as any,
@@ -1326,8 +1326,8 @@ describe('feedback handlers', () => {
 			// A status probe failure must not take the whole feedback flow down.
 			const { environment } = await getPrompt();
 
-			expect(environment).toContain('Maestro version: 0.15.3');
-			expect(environment).not.toContain('maestro-cli:');
+			expect(environment).toContain('Cldex version: 0.15.3');
+			expect(environment).not.toContain('cldex-cli:');
 		});
 	});
 });
@@ -1574,7 +1574,7 @@ describe('feedback drafts handlers', () => {
 
 	const sampleIssue = {
 		number: 101,
-		url: 'https://github.com/RunMaestro/Maestro/issues/101',
+		url: 'https://github.com/caiqiyue/work-thread/issues/101',
 		title: 'Bug: Feedback modal crashes',
 		category: 'bug_report' as const,
 		submittedAt: 1000,
@@ -1688,7 +1688,7 @@ describe('feedback drafts handlers', () => {
 			if (argv.includes('issue') && argv.includes('create')) {
 				return Promise.resolve({
 					exitCode: 0,
-					stdout: 'https://github.com/RunMaestro/Maestro/issues/456',
+					stdout: 'https://github.com/caiqiyue/work-thread/issues/456',
 					stderr: '',
 				} as any);
 			}
@@ -1717,6 +1717,6 @@ describe('feedback drafts handlers', () => {
 		expect(written.issues).toHaveLength(1);
 		expect(written.issues[0].number).toBe(456);
 		expect(written.issues[0].state).toBe('open');
-		expect(written.issues[0].url).toBe('https://github.com/RunMaestro/Maestro/issues/456');
+		expect(written.issues[0].url).toBe('https://github.com/caiqiyue/work-thread/issues/456');
 	});
 });

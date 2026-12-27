@@ -238,14 +238,14 @@ export function useBatchHandlers(deps: UseBatchHandlersDeps): UseBatchHandlersRe
 			spawnAgentForSession(sessionId, prompt, cwdOverride, {
 				isAutoRun: true,
 				// Whatever the document processor resolved for this task: the document's
-				// MAESTRO:MODEL hint, else the run-scoped override, else the agent's own
+				// CLDEX:MODEL hint, else the run-scoped override, else the agent's own
 				// value. Must be forwarded, not dropped - this is the last hop before
 				// the spawn.
 				...turnSettings,
 			}),
 		spawnBackgroundSynopsis,
 		onAddHistoryEntry: async (entry) => {
-			await window.maestro.history.add({
+			await window.cldex.history.add({
 				...entry,
 				id: generateId(),
 			});
@@ -397,7 +397,7 @@ export function useBatchHandlers(deps: UseBatchHandlersDeps): UseBatchHandlersRe
 							source: 'auto-run',
 						});
 					} else {
-						window.maestro.leaderboard
+						window.cldex.leaderboard
 							.submit({
 								...leaderboardProfileFields(lbReg),
 								badgeLevel: updatedBadgeLevel,
@@ -507,7 +507,7 @@ export function useBatchHandlers(deps: UseBatchHandlersDeps): UseBatchHandlersRe
 				// Delay slightly to let the final task's git operations settle
 				setTimeout(async () => {
 					try {
-						const result = await window.maestro.symphony.complete({
+						const result = await window.cldex.symphony.complete({
 							contributionId,
 							stats: {
 								inputTokens: info.inputTokens,
@@ -528,7 +528,7 @@ export function useBatchHandlers(deps: UseBatchHandlersDeps): UseBatchHandlersRe
 
 							// Record PR in session history so it appears in the History tab
 							try {
-								await window.maestro.history.add({
+								await window.cldex.history.add({
 									id: generateId(),
 									type: 'AUTO',
 									timestamp: Date.now(),
@@ -551,7 +551,7 @@ export function useBatchHandlers(deps: UseBatchHandlersDeps): UseBatchHandlersRe
 							}
 						} else {
 							// complete returned but no prUrl - set to completed for manual finalization
-							await window.maestro.symphony.updateStatus({
+							await window.cldex.symphony.updateStatus({
 								contributionId,
 								status: 'completed',
 							});
@@ -565,7 +565,7 @@ export function useBatchHandlers(deps: UseBatchHandlersDeps): UseBatchHandlersRe
 					} catch (err) {
 						// Set status to completed so user can manually finalize via the Symphony modal
 						try {
-							await window.maestro.symphony.updateStatus({
+							await window.cldex.symphony.updateStatus({
 								contributionId,
 								status: 'completed',
 							});
@@ -592,7 +592,7 @@ export function useBatchHandlers(deps: UseBatchHandlersDeps): UseBatchHandlersRe
 				const summary = info.wasStopped
 					? `Auto Run stopped: completed ${info.completedTasks} of ${info.totalTasks} tasks across ${info.documentsProcessed} document(s).`
 					: `Auto Run complete: ${info.completedTasks}/${info.totalTasks} tasks finished across ${info.documentsProcessed} document(s).`;
-				window.maestro.groupChat
+				window.cldex.groupChat
 					.reportAutoRunComplete(gcAutoRun.groupChatId, gcAutoRun.participantName, summary)
 					.catch((err) => {
 						logger.error('[GroupChat] Failed to report auto run complete:', undefined, err);
@@ -641,7 +641,7 @@ export function useBatchHandlers(deps: UseBatchHandlersDeps): UseBatchHandlersRe
 				: { item: null, remaining: [] };
 			// The run's own `-batch-` process just exited, but the item's target tab
 			// can still be running a turn the user started in parallel. Dispatching
-			// onto it collides with that live process (MAESTRO-ZS), so leave the item
+			// onto it collides with that live process (CLDEX-ZS), so leave the item
 			// queued: that tab's own exit drains it.
 			if (session && nextItem && isQueuedItemTargetBusy(session, nextItem)) return;
 			if (session && nextItem && processQueuedItemRef.current) {
@@ -893,10 +893,10 @@ export function useBatchHandlers(deps: UseBatchHandlersDeps): UseBatchHandlersRe
 
 	// Quit confirmation handler - shows modal when trying to quit with busy agents or active auto-runs
 	useEffect(() => {
-		if (!window.maestro?.app?.onQuitConfirmationRequest) {
+		if (!window.cldex?.app?.onQuitConfirmationRequest) {
 			return;
 		}
-		const unsubscribe = window.maestro.app.onQuitConfirmationRequest(async () => {
+		const unsubscribe = window.cldex.app.onQuitConfirmationRequest(async () => {
 			// Park whatever the Feedback editor is holding before anything else.
 			// Drafts persist to disk and are resumable, so quitting is not a loss
 			// event for them - but only once the live editor has been written out,
@@ -913,16 +913,16 @@ export function useBatchHandlers(deps: UseBatchHandlersDeps): UseBatchHandlersRe
 			}
 
 			// Snapshot every active-operation source (busy agents, Auto Run, terminal
-			// tasks, Maestro Cue runs, group chats).
+			// tasks, Cldex Cue runs, group chats).
 			const ops = await collectActiveOperations();
 
 			if (!ops.hasActiveOperations) {
-				window.maestro.app.confirmQuit();
+				window.cldex.app.confirmQuit();
 			} else {
 				// Tell main the modal is up so it disarms the dead-renderer safety
 				// timeout - otherwise the app force-quits after a few seconds while
 				// the user is still deciding.
-				window.maestro.app.quitConfirmationPending?.();
+				window.cldex.app.quitConfirmationPending?.();
 				getModalActions().setQuitConfirmModalOpen(true, {
 					activeTerminalTasks: ops.activeTerminalTasks,
 					activeCueRunCount: ops.activeCueRunCount,

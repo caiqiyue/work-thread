@@ -1,5 +1,5 @@
 /**
- * Tests for the Design Mode chip preload bridge (`maestro-cli browser-picks`).
+ * Tests for the Design Mode chip preload bridge (`cldex-cli browser-picks`).
  * The CLI blocks on the reply, so every outcome must be answered on the
  * response channel, a throwing callback included.
  */

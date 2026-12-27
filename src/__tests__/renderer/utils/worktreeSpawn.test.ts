@@ -1,6 +1,6 @@
 /**
  * Tests for spawnWorktreeAgentAndDispatch, focused on the dedup-mark robustness
- * that keeps sibling watchers from adopting a Maestro-spawned worktree under the
+ * that keeps sibling watchers from adopting a Cldex-spawned worktree under the
  * wrong parent (PR #946).
  *
  * The helper marks the worktree path as recently-created so the chokidar watcher
@@ -91,8 +91,8 @@ beforeEach(() => {
 		defaultSaveToHistory: true,
 		defaultShowThinking: 'off',
 	} as any);
-	if (!(window.maestro as any).git) (window.maestro as any).git = {};
-	Object.assign((window.maestro as any).git, mockGit);
+	if (!(window.cldex as any).git) (window.cldex as any).git = {};
+	Object.assign((window.cldex as any).git, mockGit);
 });
 
 afterEach(() => {
@@ -231,18 +231,18 @@ describe('spawnWorktreeAgentAndDispatch parent-scoped reuse', () => {
 
 describe('spawnWorktreeAgentAndDispatch lifecycle recording', () => {
 	it('records the new worktree agent in session_lifecycle as a worktree', async () => {
-		vi.mocked(window.maestro.stats.recordSessionCreated).mockClear();
+		vi.mocked(window.cldex.stats.recordSessionCreated).mockClear();
 
 		const result = await spawnWorktreeAgentAndDispatch(parentSession, makeConfig());
 
 		expect(result).toBeTruthy();
-		expect(window.maestro.stats.recordSessionCreated).toHaveBeenCalledWith(
+		expect(window.cldex.stats.recordSessionCreated).toHaveBeenCalledWith(
 			expect.objectContaining({ sessionId: result, isWorktree: true })
 		);
 	});
 
 	it('records nothing when it reuses an existing child', async () => {
-		vi.mocked(window.maestro.stats.recordSessionCreated).mockClear();
+		vi.mocked(window.cldex.stats.recordSessionCreated).mockClear();
 		const resolvedPath = '/repos/other-checkout/feat-autorun';
 		useSessionStore.setState({
 			sessions: [
@@ -272,6 +272,6 @@ describe('spawnWorktreeAgentAndDispatch lifecycle recording', () => {
 
 		await spawnWorktreeAgentAndDispatch(parentSession, makeConfig());
 
-		expect(window.maestro.stats.recordSessionCreated).not.toHaveBeenCalled();
+		expect(window.cldex.stats.recordSessionCreated).not.toHaveBeenCalled();
 	});
 });

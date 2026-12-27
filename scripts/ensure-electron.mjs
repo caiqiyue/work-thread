@@ -120,4 +120,4 @@ if (!isInstalled()) {
 }
 
 // eslint-disable-next-line no-console
-console.log(`[maestro] ensure-electron: unpacked electron ${version} (${arch}) via system unzip`);
+console.log(`[cldex] ensure-electron: unpacked electron ${version} (${arch}) via system unzip`);

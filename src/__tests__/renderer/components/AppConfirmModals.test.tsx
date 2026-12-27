@@ -248,7 +248,7 @@ describe('AppConfirmModals', () => {
 				<AppConfirmModals {...defaultProps} sessions={sessions} quitConfirmModalOpen={false} />
 			);
 
-			expect(screen.queryByText('Quit Maestro?')).not.toBeInTheDocument();
+			expect(screen.queryByText('Quit Cldex?')).not.toBeInTheDocument();
 		});
 	});
 });

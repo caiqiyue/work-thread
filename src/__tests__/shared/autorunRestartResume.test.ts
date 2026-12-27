@@ -12,7 +12,7 @@ import {
 const valid = {
 	sessionId: 'agent-1',
 	sessionName: 'Agent One',
-	folderPath: '/project/.maestro/playbooks',
+	folderPath: '/project/.cldex/playbooks',
 	config: { documents: [{ filename: 'tasks', resetOnCompletion: false }] },
 	resumeFrom: { documentIndex: 1, loopIteration: 2, workingCopyPath: 'Runs/tasks-loop-3' },
 	savedAt: 1_000,

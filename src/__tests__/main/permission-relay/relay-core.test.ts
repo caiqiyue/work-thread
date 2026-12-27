@@ -129,8 +129,8 @@ describe('permission-relay spawn-args', () => {
 			expect(server.command).toBe('/path/to/node');
 			expect(server.args).toEqual(['/path/to/bridge.js']);
 			expect(server.env.ELECTRON_RUN_AS_NODE).toBe('1');
-			expect(server.env.MAESTRO_RELAY_SOCKET).toBe('/tmp/relay.sock');
-			expect(server.env.MAESTRO_RELAY_TOKEN).toBe('toktokreallylong0123456789abcdef');
+			expect(server.env.CLDEX_RELAY_SOCKET).toBe('/tmp/relay.sock');
+			expect(server.env.CLDEX_RELAY_TOKEN).toBe('toktokreallylong0123456789abcdef');
 		} finally {
 			fs.rmSync(configDir, { recursive: true, force: true });
 		}

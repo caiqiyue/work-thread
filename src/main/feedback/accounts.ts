@@ -4,7 +4,7 @@
  * Reads the agents and provider settings, builds the candidate list with
  * `src/shared/feedbackAccounts.ts`, and checks each candidate cheaply: is the
  * binary there, and does its config dir hold a login. The desktop Feedback chat
- * and `maestro-cli feedback accounts` both call {@link listFeedbackAccounts}, so
+ * and `cldex-cli feedback accounts` both call {@link listFeedbackAccounts}, so
  * they agree on which account runs the interview.
  *
  * The login check reads files and never spawns anything. That makes it a guess
@@ -96,7 +96,7 @@ async function checkLogin(
 		return { status: 'not-logged-in', statusDetail: `No Codex login in ${codexHome}` };
 	}
 
-	// OpenCode keeps no per-account dir Maestro can read.
+	// OpenCode keeps no per-account dir Cldex can read.
 	return { status: 'unknown' };
 }
 
@@ -159,7 +159,7 @@ export function getLastFeedbackAccountKey(): string | null {
 
 /**
  * Remember the account the next conversation should try first. The chat calls
- * it after a turn succeeds; `maestro-cli feedback accounts --use` calls it to
+ * it after a turn succeeds; `cldex-cli feedback accounts --use` calls it to
  * pick one by hand.
  */
 export function rememberFeedbackAccount(key: string | null): void {

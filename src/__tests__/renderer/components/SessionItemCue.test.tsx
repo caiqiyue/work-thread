@@ -84,12 +84,12 @@ const defaultProps = {
 describe('SessionItem Cue Indicator', () => {
 	beforeEach(() => {
 		// CueIndicator is gated on both the Encore Feature flag and the
-		// per-user Left Bar toggle. Default settings have maestroCue=false,
+		// per-user Left Bar toggle. Default settings have cldexCue=false,
 		// which would hide the indicator under test - enable both here.
 		useSettingsStore.setState({
 			encoreFeatures: {
 				...useSettingsStore.getState().encoreFeatures,
-				maestroCue: true,
+				cldexCue: true,
 			},
 			showLeftPanelCueIndicator: true,
 		});
@@ -105,7 +105,7 @@ describe('SessionItem Cue Indicator', () => {
 		// Title is on the wrapper span, not the icon itself
 		expect(zapIcon.closest('span[title]')).toHaveAttribute(
 			'title',
-			'Maestro Cue active (3 subscriptions)'
+			'Cldex Cue active (3 subscriptions)'
 		);
 	});
 
@@ -131,7 +131,7 @@ describe('SessionItem Cue Indicator', () => {
 		const zapIcon = screen.getByTestId('icon-zap');
 		expect(zapIcon.closest('span[title]')).toHaveAttribute(
 			'title',
-			'Maestro Cue active (1 subscription)'
+			'Cldex Cue active (1 subscription)'
 		);
 	});
 
@@ -198,7 +198,7 @@ describe('SessionItem Cue Indicator', () => {
 		const zapIcon = screen.getByTestId('icon-zap');
 		expect(zapIcon.closest('span[title]')).toHaveAttribute(
 			'title',
-			'Maestro Cue running (2 subscriptions)'
+			'Cldex Cue running (2 subscriptions)'
 		);
 	});
 
@@ -215,7 +215,7 @@ describe('SessionItem Cue Indicator', () => {
 		const zapIcon = screen.getByTestId('icon-zap');
 		expect(zapIcon.closest('span[title]')).toHaveAttribute(
 			'title',
-			'Maestro Cue active (2 subscriptions)'
+			'Cldex Cue active (2 subscriptions)'
 		);
 	});
 

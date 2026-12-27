@@ -1,7 +1,7 @@
 /**
  * Tests for MediaRoutes
  *
- * The web-desktop bundle cannot load `maestro-media://`, so the web server
+ * The web-desktop bundle cannot load `cldex-media://`, so the web server
  * exposes the same range-aware handler over HTTP. These drive the route
  * through a REAL Fastify instance with a real temp file, so status codes,
  * Range handling, the stale-token refusal, and route MATCHING are all the
@@ -27,7 +27,7 @@ vi.mock('../../../../main/utils/logger', () => ({
 }));
 
 const SECURITY_TOKEN = 'master-token';
-const dir = mkdtempSync(join(tmpdir(), 'maestro-media-route-'));
+const dir = mkdtempSync(join(tmpdir(), 'cldex-media-route-'));
 // A real absolute path is well over 50 bytes, so its hex form is over Fastify's
 // default 100-character param cap. The OS temp dir alone is not on every
 // platform (Linux: /tmp), so nest a long directory name to make the case hold

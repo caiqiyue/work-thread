@@ -331,7 +331,7 @@ export function formatAgeShort(dateOrTimestamp: Date | number | string): string 
 
 /**
  * Format an hour of day (0-23) as a clock label: 0 -> "12 AM", 13 -> "1 PM".
- * Every Usage Dashboard hour label and `maestro-cli stats` print it.
+ * Every Usage Dashboard hour label and `cldex-cli stats` print it.
  */
 export function formatHourOfDay(hour: number): string {
 	const suffix = hour >= 12 ? 'PM' : 'AM';
@@ -539,7 +539,7 @@ export function joinPath(base: string, ...segments: string[]): string {
 }
 
 /**
- * Format an SSH remote's connection target for display, e.g. "pedram@10.0.50.63:2222".
+ * Format an SSH remote's connection target for display, e.g. "developer@10.0.50.63:2222".
  *
  * The username prefix is omitted when none is set (SSH falls back to ~/.ssh/config or
  * the current user). The port is always shown because an agent connects to the *saved*
@@ -548,7 +548,7 @@ export function joinPath(base: string, ...segments: string[]): string {
  * confusion when the display name doesn't match the actual port field.
  *
  * @param remote - SSH remote fields (host required; port/username optional)
- * @returns Display target string (e.g. "pedram@host:2222" or "host:22")
+ * @returns Display target string (e.g. "developer@host:2222" or "host:22")
  */
 export function formatSshTarget(remote: {
 	host: string;

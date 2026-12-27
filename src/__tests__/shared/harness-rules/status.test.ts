@@ -2,7 +2,7 @@
  * @file status.test.ts
  * @description Whether harness rule updates run (the setting and whether any
  * Claude Code agent's turns can reach the claude TUI), the sentence that says
- * why not, and reading a recoverable TUI failure off maestro-p's envelope.
+ * why not, and reading a recoverable TUI failure off cldex-p's envelope.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -23,21 +23,21 @@ function agent(overrides: Partial<HarnessRulesAgentFields> = {}): HarnessRulesAg
 }
 
 const localApi = agent();
-const localInteractive = agent({ enableMaestroP: true, maestroPMode: 'interactive' });
-const localDynamic = agent({ enableMaestroP: true, maestroPMode: 'dynamic' });
-const localMaestroPPath = agent({ customPath: '/opt/maestro/maestro-p' });
+const localInteractive = agent({ enableCldexP: true, cldexPMode: 'interactive' });
+const localDynamic = agent({ enableCldexP: true, cldexPMode: 'dynamic' });
+const localCldexPPath = agent({ customPath: '/opt/cldex/cldex-p' });
 const sshUnset = agent({ sessionSshRemoteConfig: { enabled: true } });
 const sshDynamic = agent({
-	enableMaestroP: true,
-	maestroPMode: 'dynamic',
+	enableCldexP: true,
+	cldexPMode: 'dynamic',
 	sessionSshRemoteConfig: { enabled: true },
 });
-const sshExplicitApi = agent({ enableMaestroP: false, sessionSshRemoteConfig: { enabled: true } });
+const sshExplicitApi = agent({ enableCldexP: false, sessionSshRemoteConfig: { enabled: true } });
 const sshDisabledConfig = agent({ sessionSshRemoteConfig: { enabled: false } });
 const codexInteractive = agent({
 	toolType: 'codex',
-	enableMaestroP: true,
-	maestroPMode: 'interactive',
+	enableCldexP: true,
+	cldexPMode: 'interactive',
 });
 
 describe('setting', () => {
@@ -51,7 +51,7 @@ describe('anyClaudeAgentUsesTui', () => {
 	it.each([
 		['a local agent on interactive', localInteractive],
 		['a local agent on dynamic (starts on the TUI)', localDynamic],
-		['a local agent whose Path is maestro-p', localMaestroPPath],
+		['a local agent whose Path is cldex-p', localCldexPPath],
 		['an SSH agent with no token source chosen (TUI default)', sshUnset],
 	])('true for %s', (_label, one) => {
 		expect(anyClaudeAgentUsesTui([one])).toBe(true);
@@ -109,7 +109,7 @@ describe('harnessRulesInactiveText', () => {
 
 	it('says no agent runs in TUI mode, and that it turns on by itself', () => {
 		const text = harnessRulesInactiveText('no-tui-agents');
-		expect(text).toMatch(/^Off for now: no Claude Code agent runs in TUI \(maestro-p\) mode/);
+		expect(text).toMatch(/^Off for now: no Claude Code agent runs in TUI \(cldex-p\) mode/);
 		expect(text).toContain('It turns on by itself when one does.');
 	});
 

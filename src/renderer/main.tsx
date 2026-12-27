@@ -5,7 +5,7 @@ import ReactDOM from 'react-dom/client';
 import * as Sentry from '@sentry/electron/renderer';
 import { shouldDropSentryEvent } from '../shared/sentryFilters';
 import { sentryUserForInstallation } from '../shared/sentryContext';
-import MaestroConsole from './App';
+import CldexConsole from './App';
 import { CadenzaHudRoot } from './cadenzaHud';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LayerStackProvider } from './contexts/LayerStackContext';
@@ -26,7 +26,7 @@ const isDevelopment = process.env.NODE_ENV === 'development';
 const initSentry = async () => {
 	try {
 		const crashReportingEnabled =
-			(await window.maestro?.settings?.get('crashReportingEnabled')) ?? true;
+			(await window.cldex?.settings?.get('crashReportingEnabled')) ?? true;
 		// __CRASH_REPORTING_BUILD__ is false in any build from source. The main process
 		// holds the DSN and the renderer reports through it over Classic IPC, so an
 		// un-provisioned build already has nowhere to send events - this check just makes
@@ -37,7 +37,7 @@ const initSentry = async () => {
 			// sets the same id, this keeps the renderer's own scope in agreement. A
 			// failed read only costs the id, never crash reporting itself.
 			const installationId = await Promise.resolve(
-				window.maestro?.settings?.get('installationId')
+				window.cldex?.settings?.get('installationId')
 			).catch(() => undefined);
 			Sentry.init({
 				// Set release version for filtering errors by app version
@@ -148,7 +148,7 @@ if (isCadenzaHud) {
 			<ErrorBoundary>
 				<LayerStackProvider>
 					<WizardProvider>
-						<MaestroConsole />
+						<CldexConsole />
 					</WizardProvider>
 				</LayerStackProvider>
 			</ErrorBoundary>

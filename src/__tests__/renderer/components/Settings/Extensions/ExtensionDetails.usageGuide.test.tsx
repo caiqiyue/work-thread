@@ -101,7 +101,7 @@ describe('ExtensionDetails usage guide', () => {
 		renderDetails(concertoExtension());
 
 		expect(screen.getByTestId('extension-usage-agent').textContent).toContain(
-			'maestro-cli movement add'
+			'cldex-cli movement add'
 		);
 	});
 

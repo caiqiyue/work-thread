@@ -51,22 +51,22 @@ export const PANEL_CSP_CONTENT =
 /**
  * The one ipc channel a panel guest's preload forwards the postMessage bridge
  * on (`ipcRenderer.sendToHost` → `ipc-message` on the <webview> element). The
- * in-page message shape (`{ type: 'maestro:invokeCommand', commandId, args }`)
+ * in-page message shape (`{ type: 'cldex:invokeCommand', commandId, args }`)
  * is unchanged from the srcdoc-iframe era, so existing panel HTML keeps
  * working verbatim.
  */
-export const PANEL_BRIDGE_CHANNEL = 'maestro:invokeCommand';
+export const PANEL_BRIDGE_CHANNEL = 'cldex:invokeCommand';
 
 /**
  * The one channel the host pushes data INTO a panel guest on (`ui.panelPost`).
  * The embedder renderer calls `webview.send(PANEL_DATA_CHANNEL, data)`; the
  * guest preload relays exactly that one channel into the page as
- * `window.postMessage({ type: 'maestro:panelData', data }, '*')`, which panel
+ * `window.postMessage({ type: 'cldex:panelData', data }, '*')`, which panel
  * HTML reads with a plain `message` listener. Data-only and one-way: there is
  * no reply channel, the payload is structured-cloned (never evaluated), and it
  * is size-capped in the main process (MAX_PANEL_POST_BYTES).
  */
-export const PANEL_DATA_CHANNEL = 'maestro:panelData';
+export const PANEL_DATA_CHANNEL = 'cldex:panelData';
 
 /** Session partition for a plugin's panels: `plugin:<pluginId>`. */
 export function pluginPanelPartition(pluginId: string): string {

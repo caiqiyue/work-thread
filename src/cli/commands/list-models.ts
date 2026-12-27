@@ -6,7 +6,7 @@
 // CLI half of the pickers' Refresh button: it bypasses the cache, and the new
 // list is pushed to every picker already on screen.
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { failCommand } from '../services/session-command';
 
 interface ListModelsOptions {
@@ -24,7 +24,7 @@ export async function listModels(provider: string, options: ListModelsOptions): 
 		models?: string[];
 	};
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand(
 				{
 					type: 'list_agent_models',

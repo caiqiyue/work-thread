@@ -14,7 +14,7 @@ import type { DataBufferManager } from '../handlers/DataBufferManager';
 import { StdoutHandler } from '../handlers/StdoutHandler';
 import { StderrHandler } from '../handlers/StderrHandler';
 import { ExitHandler } from '../handlers/ExitHandler';
-import { buildChildProcessEnv, collectMaestroEnvVars } from '../utils/envBuilder';
+import { buildChildProcessEnv, collectCldexEnvVars } from '../utils/envBuilder';
 import { DEFAULT_QUERY_SOURCE } from '../../../shared/querySource';
 import { readClaudeTurnBaseline } from '../../../shared/claudeCostTracker';
 import { saveImageToTempFile, buildImagePromptPrefix } from '../utils/imageUtils';
@@ -106,7 +106,7 @@ export class ChildProcessSpawner {
 
 		// Callers move the prompt to stdin only on Windows. On Linux and macOS a
 		// prompt past the argv limit (a long group chat history, a big Cue
-		// payload) fails the spawn with E2BIG (MAESTRO-VR), so send it as raw
+		// payload) fails the spawn with E2BIG (CLDEX-VR), so send it as raw
 		// stdin instead when the agent reads its prompt there. Local spawns only:
 		// an SSH spawn's prompt belongs to the remote command or script.
 		const promptTooLongForArgv =
@@ -253,7 +253,7 @@ export class ChildProcessSpawner {
 			formatStdinPrompt = agentDef?.stdinPromptMessage;
 		}
 
-		// A NUL byte anywhere in argv makes Node refuse the spawn outright (MAESTRO-153).
+		// A NUL byte anywhere in argv makes Node refuse the spawn outright (CLDEX-153).
 		const nulSafe = stripNulBytesFromArgs(finalArgs);
 		if (nulSafe.stripped > 0) {
 			finalArgs = nulSafe.args;
@@ -340,7 +340,7 @@ export class ChildProcessSpawner {
 			// Node.js refuses to spawn .cmd/.bat directly (throws "spawn EINVAL") after
 			// the CVE-2024-27980 fix - they must be launched through a shell. npm-installed
 			// agent CLIs resolve to shims like claude.cmd / codex.cmd / opencode.cmd, which
-			// is exactly what tab naming spawns on Windows. Fixes MAESTRO-Q8.
+			// is exactly what tab naming spawns on Windows. Fixes CLDEX-Q8.
 			if (isWindows() && !useShell && (commandExt === '.cmd' || commandExt === '.bat')) {
 				useShell = true;
 				logger.info(
@@ -546,7 +546,7 @@ export class ChildProcessSpawner {
 				// `StdoutHandler.emitSessionIdIfNeeded` remains the source of
 				// truth for fresh sessions.
 				agentSessionId: config.agentSessionId,
-				maestroEnvVars: collectMaestroEnvVars(
+				cldexEnvVars: collectCldexEnvVars(
 					shellEnvVars,
 					customEnvVars,
 					isResuming,

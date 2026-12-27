@@ -33,13 +33,13 @@ export const mockTheme: Theme = {
 
 export function makeRepo(overrides: Partial<RegisteredRepository> = {}): RegisteredRepository {
 	return {
-		slug: 'maestro/example',
+		slug: 'cldex/example',
 		name: 'example',
 		category: 'developer-tools',
 		description: 'A test repository',
-		url: 'https://github.com/maestro/example',
+		url: 'https://github.com/cldex/example',
 		stars: 1234,
-		maintainer: { name: 'Maestro Team' },
+		maintainer: { name: 'Cldex Team' },
 		tags: ['tag-a', 'tag-b'],
 		...overrides,
 	} as RegisteredRepository;
@@ -50,7 +50,7 @@ export function makeIssue(overrides: Partial<SymphonyIssue> = {}): SymphonyIssue
 		number: 42,
 		title: 'Improve error handling',
 		body: 'Body text',
-		htmlUrl: 'https://github.com/maestro/example/issues/42',
+		htmlUrl: 'https://github.com/cldex/example/issues/42',
 		status: 'available',
 		labels: [],
 		documentPaths: [{ name: 'spec.md', path: 'docs/spec.md', isExternal: false }],
@@ -64,7 +64,7 @@ export function makeActiveContribution(
 	return {
 		id: 'contrib-1',
 		sessionId: 'session-1',
-		repoSlug: 'maestro/example',
+		repoSlug: 'cldex/example',
 		issueNumber: 42,
 		issueTitle: 'Improve error handling',
 		status: 'running',
@@ -85,11 +85,11 @@ export function makeCompletedContribution(
 ): CompletedContribution {
 	return {
 		id: 'completed-1',
-		repoSlug: 'maestro/example',
+		repoSlug: 'cldex/example',
 		issueNumber: 7,
 		issueTitle: 'A finished thing',
 		prNumber: 11,
-		prUrl: 'https://github.com/maestro/example/pull/11',
+		prUrl: 'https://github.com/cldex/example/pull/11',
 		completedAt: '2025-03-15T12:00:00Z',
 		documentsProcessed: 3,
 		tasksCompleted: 12,

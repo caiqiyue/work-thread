@@ -479,7 +479,7 @@ export class StdoutHandler {
 			if (agentError) {
 				// Capture the PROVIDER's session id off this line before anything else:
 				// the branch returns without reaching `handleParsedEvent`, so this is the
-				// only chance, and `agentError.sessionId` below is Maestro's own
+				// only chance, and `agentError.sessionId` below is Cldex's own
 				// composite id, not the agent's. A failing terminal envelope is exactly
 				// where an id can arrive for the first and last time - grok reports one
 				// only on `end`, and an `end` that died early now leaves through here.
@@ -531,7 +531,7 @@ export class StdoutHandler {
 				}
 
 				managedProcess.provisionalError = undefined;
-				// A failed terminal envelope (maestro-p's `timeout`, a `claude -p`
+				// A failed terminal envelope (cldex-p's `timeout`, a `claude -p`
 				// error result) ends the turn, so what the agent said before it is
 				// the turn's last output and goes out ahead of the error.
 				emitAgentErrorAfterOutput(
@@ -686,7 +686,7 @@ export class StdoutHandler {
 		outputParser: NonNullable<ManagedProcess['outputParser']>
 	): void {
 		this.recordCallTiming(sessionId, managedProcess, parsed, outputParser);
-		// maestro-p's extension, read before the session id is announced (init carries both).
+		// cldex-p's extension, read before the session id is announced (init carries both).
 		const copiedFrom = (parsed as { copied_from_session_id?: unknown } | null)
 			?.copied_from_session_id;
 		if (typeof copiedFrom === 'string' && copiedFrom) managedProcess.sessionCopiedFrom = copiedFrom;

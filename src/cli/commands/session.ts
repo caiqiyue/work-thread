@@ -1,7 +1,7 @@
 // Session inspection commands - read-only access to desktop conversation state
-// for external pollers (Maestro-Discord, Cue follow-ups, etc.).
+// for external pollers (Cldex-Discord, Cue follow-ups, etc.).
 //
-// `session list` enumerates every open AI tab across every Maestro agent that
+// `session list` enumerates every open AI tab across every Cldex agent that
 // the tab bar draws. Hidden tabs (consults) are left out unless
 // `--include-hidden` is passed; every entry carries `hidden` either way.
 // `session show <tabId>` returns that tab's conversation history, with optional
@@ -10,10 +10,10 @@
 //
 // Both verbs talk to the running desktop via the same WebSocket the `dispatch`
 // command uses; there is no on-disk fallback. If the desktop is not running the
-// CLI fails loudly with `MAESTRO_NOT_RUNNING` so callers can react rather than
+// CLI fails loudly with `CLDEX_NOT_RUNNING` so callers can react rather than
 // silently get back stale data.
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { formatRelativeTime } from '../../shared/formatters';
 import type {
 	DesktopTabEntry as DesktopSessionEntry,
@@ -62,11 +62,11 @@ function emitErrorJson(error: string, code: string): void {
 
 /**
  * Translate transport-layer errors into CLI error codes consistent with
- * `dispatch`. MaestroClient throws three distinct strings before any WebSocket
- * activity ("Maestro desktop app is not running", "Maestro discovery file is
- * stale (app may have crashed)", "Not connected to Maestro"); without these
+ * `dispatch`. CldexClient throws three distinct strings before any WebSocket
+ * activity ("Cldex desktop app is not running", "Cldex discovery file is
+ * stale (app may have crashed)", "Not connected to Cldex"); without these
  * mappings, those errors fall through to a generic CLI error and break the
- * error-code contract downstream consumers (Maestro-Discord) rely on to
+ * error-code contract downstream consumers (Cldex-Discord) rely on to
  * distinguish "app down" from "command rejected".
  */
 function mapTransportError(error: unknown): { error: string; code: string } | null {
@@ -78,13 +78,13 @@ function mapTransportError(error: unknown): { error: string; code: string } | nu
 		lowerMsg.includes('websocket') ||
 		lowerMsg.includes('enotfound') ||
 		lowerMsg.includes('etimedout') ||
-		lowerMsg.includes('maestro desktop app is not running') ||
+		lowerMsg.includes('cldex desktop app is not running') ||
 		lowerMsg.includes('discovery file is stale') ||
-		lowerMsg.includes('not connected to maestro')
+		lowerMsg.includes('not connected to cldex')
 	) {
 		return {
-			error: 'Maestro desktop is not running or not reachable',
-			code: 'MAESTRO_NOT_RUNNING',
+			error: 'Cldex desktop is not running or not reachable',
+			code: 'CLDEX_NOT_RUNNING',
 		};
 	}
 	return null;
@@ -162,7 +162,7 @@ export async function sessionList(options: SessionListOptions): Promise<void> {
 		return;
 	}
 	try {
-		const listing = await withMaestroClient((client) =>
+		const listing = await withCldexClient((client) =>
 			client.sendCommand<{ sessions?: DesktopSessionEntry[]; tabs?: DesktopStripTabEntry[] }>(
 				{ type: 'list_desktop_sessions' },
 				'desktop_sessions_list'
@@ -170,7 +170,7 @@ export async function sessionList(options: SessionListOptions): Promise<void> {
 		);
 		if (type !== 'ai' && !Array.isArray(listing.tabs)) {
 			emitErrorJson(
-				'This Maestro build does not report file, browser or terminal tabs. Update Maestro, or use --type ai.',
+				'This Cldex build does not report file, browser or terminal tabs. Update Cldex, or use --type ai.',
 				'UNSUPPORTED'
 			);
 			process.exit(1);
@@ -221,7 +221,7 @@ export async function sessionList(options: SessionListOptions): Promise<void> {
 
 		if (!visibilityReported) {
 			console.error(
-				'Note: this Maestro build does not report tab visibility, so hidden tabs are listed as visible. Update Maestro for an exact list.'
+				'Note: this Cldex build does not report tab visibility, so hidden tabs are listed as visible. Update Cldex for an exact list.'
 			);
 		}
 		const kind = type === 'ai' ? 'AI tabs' : type === 'all' ? 'tabs' : `${type} tabs`;
@@ -309,7 +309,7 @@ export async function sessionShow(tabId: string, options: SessionShowOptions): P
 	}
 
 	try {
-		const result = await withMaestroClient(async (client) => {
+		const result = await withCldexClient(async (client) => {
 			return client.sendCommand<{
 				success?: boolean;
 				error?: string;

@@ -1,5 +1,5 @@
 /**
- * useAgentErrorListener - registers `window.maestro.process.onAgentError`
+ * useAgentErrorListener - registers `window.cldex.process.onAgentError`
  *
  * Three branches:
  *  1. Group chat errors → routed to `groupChatStore.setGroupChatError` and
@@ -77,7 +77,7 @@ export function useAgentErrorListener(deps: UseAgentErrorListenerDeps): void {
 		const getSessions = () => useSessionStore.getState().sessions;
 		const { openModal } = useModalStore.getState();
 
-		const unsubscribe = window.maestro.process.onAgentError((sessionId: string, error) => {
+		const unsubscribe = window.cldex.process.onAgentError((sessionId: string, error) => {
 			// Window scoping: only the owning window handles the error (and pauses
 			// its batch). Events are broadcast to all windows.
 			if (!ownedGate.current?.(sessionId)) return;
@@ -219,7 +219,7 @@ export function useAgentErrorListener(deps: UseAgentErrorListenerDeps): void {
 			//     loop is parked by pauseBatchOnError further below in this handler.
 			// Skipped for session_not_found (recovered below). Requires a concrete
 			// tab so the retry targets the right turn / countdown.
-			// A MIRRORED batch belongs to another Maestro client (see
+			// A MIRRORED batch belongs to another Cldex client (see
 			// useAutoRunStateMirror). `agent:error` fans out to every client, so
 			// without this the mirroring client would also schedule a batch resume
 			// it cannot perform, and write a second copy of the owner's history
@@ -321,7 +321,7 @@ export function useAgentErrorListener(deps: UseAgentErrorListenerDeps): void {
 							: undefined;
 
 					// Tag the error frame with `renderStyle: 'text-stream'` when the
-					// session is running through maestro-p (interactive TUI) so the
+					// session is running through cldex-p (interactive TUI) so the
 					// bottom-center pill on the error card reads "TUI" instead of
 					// "API". The same tagger runs on assistant output in
 					// useBatchedSessionUpdates; errors live in their own listener and
@@ -416,8 +416,8 @@ export function useAgentErrorListener(deps: UseAgentErrorListenerDeps): void {
 						// would only mean the attempt never started.
 					});
 				}
-				if (isLimit && !isSshBacked && window.maestro.agents?.getLimitResetAt) {
-					void window.maestro.agents
+				if (isLimit && !isSshBacked && window.cldex.agents?.getLimitResetAt) {
+					void window.cldex.agents
 						.getLimitResetAt(agentError.agentId)
 						.then((resetAt) => {
 							if (typeof resetAt !== 'number') return;
@@ -607,7 +607,7 @@ export function useAgentErrorListener(deps: UseAgentErrorListenerDeps): void {
 	// failure, so a board where both chat agents and pipelines share one expired
 	// token still produces exactly one prompt listing all of them.
 	useEffect(() => {
-		return window.maestro.process.onAuthExpired((payload) => {
+		return window.cldex.process.onAuthExpired((payload) => {
 			const { opened, providerKey } = reportAuthFailure({
 				sessionId: payload.sessionId,
 				message: payload.message,

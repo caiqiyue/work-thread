@@ -138,12 +138,12 @@ export async function spawnPtyForTab(options: SpawnPtyForTabOptions): Promise<vo
 	const { defaultShell, shellArgs, shellEnvVars } = useSettingsStore.getState();
 
 	try {
-		const result = await window.maestro.process.spawnTerminalTab({
+		const result = await window.cldex.process.spawnTerminalTab({
 			sessionId: terminalSessionId,
 			cwd: spawnCwd,
 			shell: defaultShell || undefined,
 			shellArgs,
-			// Name the owning agent so `maestro-cli open-file` typed here targets it
+			// Name the owning agent so `cldex-cli open-file` typed here targets it
 			// without `--agent`. Passed per invocation so it reaches the SSH export too.
 			shellEnvVars: { ...shellEnvVars, ...buildTerminalOwnerEnv(session.id) },
 			cols,
@@ -158,7 +158,7 @@ export async function spawnPtyForTab(options: SpawnPtyForTabOptions): Promise<vo
 			// Run the user-configured startup command. The PTY buffers stdin, so the
 			// shell will execute it once initialization (rc files, etc.) finishes.
 			if (tab.startupCommand) {
-				window.maestro.process.write(terminalSessionId, tab.startupCommand + '\n').catch(() => {
+				window.cldex.process.write(terminalSessionId, tab.startupCommand + '\n').catch(() => {
 					// Write failures are surfaced by the process exit handler
 				});
 			}

@@ -1,4 +1,4 @@
-// Update agent command - mutate fields on an existing agent in the Maestro
+// Update agent command - mutate fields on an existing agent in the Cldex
 // desktop app (group assignment, working directory, and SSH execution config).
 //
 // `--group <id>` reuses the existing `move_session_to_group` WS message; pass
@@ -11,7 +11,7 @@
 // Use `--ssh-remote none` to revert the agent to local execution. All of these
 // (like `--cwd`) are refused by the renderer while the agent process is alive.
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { resolveAgentId, resolveGroupId, getSessionById } from '../services/storage';
 import { formatError, formatSuccess } from '../output/formatter';
 import { toClaudeTokenModeSource, type ClaudeTokenMode } from '../../shared/claudeTokenMode';
@@ -44,7 +44,7 @@ interface UpdateAgentOptions {
 	cyberAccessProgram?: string;
 	contextWindow?: string;
 	tokenSource?: string;
-	maestroPPath?: string;
+	cldexPPath?: string;
 	bookmark?: string;
 	json?: boolean;
 }
@@ -92,7 +92,7 @@ function buildConfigPatch(options: UpdateAgentOptions): Record<string, unknown> 
 	strField(options.customArgs, 'customArgs');
 	strField(options.model, 'customModel');
 	strField(options.effort, 'customEffort');
-	strField(options.maestroPPath, 'maestroPPath');
+	strField(options.cldexPPath, 'cldexPPath');
 
 	if (options.bookmark !== undefined) {
 		patch.bookmarked = parseCliBool(options.bookmark, '--bookmark');
@@ -141,12 +141,12 @@ function buildConfigPatch(options: UpdateAgentOptions): Record<string, unknown> 
 		if (mode !== 'api' && mode !== 'tui' && mode !== 'dynamic') {
 			throw new Error(`--token-source expects api, tui, or dynamic, got "${options.tokenSource}"`);
 		}
-		// Map the friendly tri-state to the stored (enableMaestroP, maestroPMode)
+		// Map the friendly tri-state to the stored (enableCldexP, cldexPMode)
 		// pair so every spawn surface reads it consistently. tui -> interactive.
 		const canonical: ClaudeTokenMode = mode === 'tui' ? 'interactive' : mode;
 		const encoded = toClaudeTokenModeSource(canonical);
-		patch.enableMaestroP = encoded.enableMaestroP;
-		patch.maestroPMode = encoded.maestroPMode;
+		patch.enableCldexP = encoded.enableCldexP;
+		patch.cldexPMode = encoded.cldexPMode;
 	}
 
 	return Object.keys(patch).length > 0 ? patch : undefined;
@@ -175,7 +175,7 @@ export async function updateAgent(agentId: string, options: UpdateAgentOptions):
 		options.provider === undefined
 	) {
 		emitError(
-			'Specify at least one field to update (e.g. --group, --cwd, --ssh-remote, --nudge, --model, --cyber-access-program, --token-source, --bookmark, --provider, --env). Run "maestro-cli update-agent --help" for the full list.',
+			'Specify at least one field to update (e.g. --group, --cwd, --ssh-remote, --nudge, --model, --cyber-access-program, --token-source, --bookmark, --provider, --env). Run "cldex-cli update-agent --help" for the full list.',
 			options
 		);
 	}
@@ -193,7 +193,7 @@ export async function updateAgent(agentId: string, options: UpdateAgentOptions):
 	const currentToolType = session?.toolType;
 
 	// Guard: --token-source only carries meaning for Claude Code. Writing the
-	// maestro-p fields on another provider would be inert and misleading, so
+	// cldex-p fields on another provider would be inert and misleading, so
 	// reject loudly rather than silently no-op.
 	if (
 		options.tokenSource !== undefined &&
@@ -307,7 +307,7 @@ export async function updateAgent(agentId: string, options: UpdateAgentOptions):
 	} = {};
 
 	try {
-		await withMaestroClient(async (client) => {
+		await withCldexClient(async (client) => {
 			if (resolvedGroupId !== undefined) {
 				const result = await client.sendCommand<{
 					type: string;
@@ -457,9 +457,9 @@ export async function updateAgent(agentId: string, options: UpdateAgentOptions):
 			customEffort: 'Effort',
 			cyberAccessProgram: 'Cyber access program',
 			customContextWindow: 'Context window',
-			enableMaestroP: 'Claude token source',
-			maestroPMode: 'Token mode',
-			maestroPPath: 'maestro-p path',
+			enableCldexP: 'Claude token source',
+			cldexPMode: 'Token mode',
+			cldexPPath: 'cldex-p path',
 		};
 		for (const [key, value] of Object.entries(applied.config)) {
 			// Derived marker, not something the caller typed - it is implied by

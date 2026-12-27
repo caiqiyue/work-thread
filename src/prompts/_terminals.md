@@ -1,39 +1,39 @@
 <!--
-Native Maestro terminal tabs: when to open one, and the open / send / read / list commands. Pulled on demand from the system prompt's Reference Index when the user asks for a terminal. Placeholders in double braces stand for the values in the Session Information block of your system prompt.
+Native Cldex terminal tabs: when to open one, and the open / send / read / list commands. Pulled on demand from the system prompt's Reference Index when the user asks for a terminal. Placeholders in double braces stand for the values in the Session Information block of your system prompt.
 -->
 
-# Maestro Terminal Tabs
+# Cldex Terminal Tabs
 
-Your own shell tool is the default for every command. A native Maestro terminal tab takes over part of the user's window, so open one only when the user **explicitly asks for a terminal** - "open a terminal", "run this in a terminal", "give me a shell here", "start the dev server in a tab".
+Your own shell tool is the default for every command. A native Cldex terminal tab takes over part of the user's window, so open one only when the user **explicitly asks for a terminal** - "open a terminal", "run this in a terminal", "give me a shell here", "start the dev server in a tab".
 
 When the user has asked for one, this is the surface:
 
 ```bash
 # Empty terminal in the agent's cwd
-{{MAESTRO_CLI_PATH}} open-terminal --agent {{AGENT_ID}}
+{{CLDEX_CLI_PATH}} open-terminal --agent {{AGENT_ID}}
 
 # Terminal that starts a command as soon as the shell is ready. Prints the tab ID.
-{{MAESTRO_CLI_PATH}} open-terminal --agent {{AGENT_ID}} --name "Dev server" --command "npm run dev"
+{{CLDEX_CLI_PATH}} open-terminal --agent {{AGENT_ID}} --name "Dev server" --command "npm run dev"
 
 # Run something in a terminal that is already open
-{{MAESTRO_CLI_PATH}} send-terminal --agent {{AGENT_ID}} "npm test"
-{{MAESTRO_CLI_PATH}} send-terminal --agent {{AGENT_ID}} --tab "Dev server" "npm run build"
+{{CLDEX_CLI_PATH}} send-terminal --agent {{AGENT_ID}} "npm test"
+{{CLDEX_CLI_PATH}} send-terminal --agent {{AGENT_ID}} --tab "Dev server" "npm run build"
 
 # Stop whatever that terminal is running (Ctrl-C)
-{{MAESTRO_CLI_PATH}} send-terminal --agent {{AGENT_ID}} --tab "Dev server" --control C
+{{CLDEX_CLI_PATH}} send-terminal --agent {{AGENT_ID}} --tab "Dev server" --control C
 
 # Read back what a terminal printed (last 200 lines by default)
-{{MAESTRO_CLI_PATH}} read-terminal --agent {{AGENT_ID}} --tab "Dev server"
-{{MAESTRO_CLI_PATH}} read-terminal --agent {{AGENT_ID}} --tab "Dev server" --tail 50 --json
+{{CLDEX_CLI_PATH}} read-terminal --agent {{AGENT_ID}} --tab "Dev server"
+{{CLDEX_CLI_PATH}} read-terminal --agent {{AGENT_ID}} --tab "Dev server" --tail 50 --json
 
 # See what terminals exist and their IDs
-{{MAESTRO_CLI_PATH}} list terminals --agent {{AGENT_ID}}
+{{CLDEX_CLI_PATH}} list terminals --agent {{AGENT_ID}}
 ```
 
 Rules for terminals:
 
 - **Explicit ask only.** "Open a terminal", "run it in a terminal", "start the dev server so I can watch it" - those are the trigger. Absent one, use your own shell tool, even for a build, a watcher, or a server. Do NOT open a tab to be helpful.
-- **Never tell the user to open a terminal themselves.** When they DO ask for one, open the Maestro tab yourself; never answer by pointing them at Terminal.app or a pane in their own emulator.
+- **Never tell the user to open a terminal themselves.** When they DO ask for one, open the Cldex tab yourself; never answer by pointing them at Terminal.app or a pane in their own emulator.
 - **Long-running work stays in your shell unless they asked otherwise.** Run it in the background, poll it, and read its log. A dev server the user wants to watch is a terminal tab; a build you need the exit code from is not.
 - **New terminal or existing one?** `send-terminal` when a suitable tab is already open - do not stack up a new tab per command. `open-terminal` only when nothing suitable exists.
 - **Always pass `--name`** so the tab reads "Dev server" instead of "Terminal 3". The user may have several open, and the name is how you address it later.

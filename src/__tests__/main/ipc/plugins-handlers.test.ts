@@ -330,7 +330,7 @@ describe('plugins:first-party-set-enabled routes the marketplace toggle through 
 		const bridgeEvent = { type: 'bridge', senderFrame: null };
 
 		await expect(handler!(bridgeEvent, 'webLogin', false)).rejects.toThrow(
-			/only be changed from the Maestro desktop/
+			/only be changed from the Cldex desktop/
 		);
 		// The desktop reaches the normal validation (no bridge registered here).
 		await expect(handler!(event, 'webLogin', false)).rejects.toThrow('FirstPartyBridgeUnavailable');

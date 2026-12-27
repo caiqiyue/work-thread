@@ -186,7 +186,7 @@ describe('remote media URLs', () => {
 		expect(isRemoteMediaUrl('https://cdn.example.com/clip.mp4')).toBe(true);
 		expect(isRemoteMediaUrl('HTTP://localhost:8080/a.mp3')).toBe(true);
 		expect(isRemoteMediaUrl('/Users/me/clip.mp4')).toBe(false);
-		expect(isRemoteMediaUrl('maestro-media://stream/t/aa')).toBe(false);
+		expect(isRemoteMediaUrl('cldex-media://stream/t/aa')).toBe(false);
 		expect(isRemoteMediaUrl('file:///tmp/clip.mp4')).toBe(false);
 		expect(isRemoteMediaUrl(null)).toBe(false);
 	});

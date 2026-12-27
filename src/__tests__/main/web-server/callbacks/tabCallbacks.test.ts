@@ -309,7 +309,7 @@ describe('star tab callback', () => {
 			await vi.advanceTimersByTimeAsync(5000);
 			await expect(resultPromise).resolves.toEqual({
 				success: false,
-				error: 'Maestro did not answer the star request',
+				error: 'Cldex did not answer the star request',
 			});
 		} finally {
 			vi.useRealTimers();

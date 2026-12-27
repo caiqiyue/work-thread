@@ -8,7 +8,7 @@
  * else runs both at once. A guess the user cannot see is a guess they cannot
  * correct, so the strip states it plainly and says how to change it: reword
  * the message. There is deliberately no toggle - the wording IS the control,
- * which keeps a typed message, a queued edit, and `maestro-cli dispatch` all
+ * which keeps a typed message, a queued edit, and `cldex-cli dispatch` all
  * routing the same way.
  *
  * AI mode only, and only while the draft mentions another agent.

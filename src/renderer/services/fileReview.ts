@@ -1,7 +1,7 @@
 /**
  * fileReview - hand the line comments left in the File Preview to the agent
  * whose file tab they were written in, and the CLI half of the same thing
- * (`maestro-cli file-review`).
+ * (`cldex-cli file-review`).
  *
  * `deliverFileReview` is the one place a file review leaves the store, the
  * twin of `deliverDiffReview`: it drops the comments the file has outdated,
@@ -76,7 +76,7 @@ export function deliverFileReview({
 }
 
 // ============================================================================
-// CLI: `maestro-cli file-review`
+// CLI: `cldex-cli file-review`
 // ============================================================================
 
 /** The file a CLI request names, and the review it is kept under. */
@@ -123,7 +123,7 @@ export async function runRemoteFileReviewCommand(
 	const store = useFileReviewStore.getState();
 	const pendingComments = () => useFileReviewStore.getState().commentsByKey[key] ?? [];
 	const loadContent = async (): Promise<string | null> =>
-		window.maestro.fs.readFile(filePath, sshRemoteId);
+		window.cldex.fs.readFile(filePath, sshRemoteId);
 	const unreadable = { success: false, error: `Could not read ${filePath}` };
 	const listAgainst = (content: string) => {
 		const comments = pendingComments();

@@ -19,7 +19,7 @@ const remote = { remote: true, canAttachImages: true };
 
 describe('promptAttachments', () => {
 	afterEach(() => {
-		vi.mocked(window.maestro.fs.getPathForFile).mockClear();
+		vi.mocked(window.cldex.fs.getPathForFile).mockClear();
 	});
 
 	describe('readPromptAttachment', () => {

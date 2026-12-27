@@ -121,7 +121,7 @@ export function truncatedAssetNames(assets) {
  * @param {string} version e.g. `1.1.3-RC`
  */
 export function signedWindowsExecutables(version) {
-	return [`Maestro-Setup-${version}-x64.exe`, `Maestro-Portable-${version}-x64.exe`, 'Maestro.exe'];
+	return [`Cldex-Setup-${version}-x64.exe`, `Cldex-Portable-${version}-x64.exe`, 'Cldex.exe'];
 }
 
 /**

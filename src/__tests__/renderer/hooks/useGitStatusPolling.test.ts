@@ -133,7 +133,7 @@ describe('useGitStatusPolling', () => {
 		});
 
 		it("keeps the active agent's last good data when git:info timed out", async () => {
-			const info = vi.mocked(window.maestro.git.info);
+			const info = vi.mocked(window.cldex.git.info);
 			info.mockResolvedValue({
 				branch: 'main',
 				remote: 'git@github.com:u/r.git',

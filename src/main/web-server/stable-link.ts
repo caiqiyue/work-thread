@@ -1,6 +1,6 @@
 /**
- * Stable link relay client: tells runmaestro.ai where this Maestro's quick
- * tunnel is, so `https://runmaestro.ai/r/<slug>#<token>` keeps working across
+ * Stable link relay client: tells cldex.invalid where this Cldex's quick
+ * tunnel is, so `https://cldex.invalid/r/<slug>#<token>` keeps working across
  * restarts. The rules (slug, key, which origins the relay accepts) live in
  * `src/shared/stableLink.ts`; the lifecycle (when to publish, on/off/rotate)
  * lives in `live-mode.ts`. This module owns the stored identity and the HTTP.
@@ -25,7 +25,7 @@ import { waitForTunnelAddress } from './tunnel-address';
 /** Machine-local key: the slug and write key are this install's, never synced. */
 export const REMOTE_CONTROL_STABLE_LINK_KEY = 'remoteControlStableLink';
 
-/** The store surface this module uses (`maestro-bootstrap`, or a test double). */
+/** The store surface this module uses (`cldex-bootstrap`, or a test double). */
 export interface StableLinkStore {
 	get(key: 'remoteControlStableLink'): unknown;
 	set(key: 'remoteControlStableLink', value: StableLinkConfig | null): void;
@@ -34,9 +34,9 @@ export interface StableLinkStore {
 const PUBLISH_TIMEOUT_MS = 10_000;
 const RETRY_DELAYS_MS = [2_000, 10_000, 30_000];
 
-/** The relay base URL; `MAESTRO_STABLE_LINK_BASE_URL` points it at a test deploy. */
+/** The relay base URL; `CLDEX_STABLE_LINK_BASE_URL` points it at a test deploy. */
 export function stableLinkBaseUrl(): string {
-	return process.env.MAESTRO_STABLE_LINK_BASE_URL?.trim() || STABLE_LINK_BASE_URL;
+	return process.env.CLDEX_STABLE_LINK_BASE_URL?.trim() || STABLE_LINK_BASE_URL;
 }
 
 let lastPublish: StableLinkPublishResult | null = null;
@@ -82,15 +82,15 @@ export function clearStableLink(store: StableLinkStore): void {
 function describeRelayStatus(status: number): string {
 	switch (status) {
 		case 400:
-			return 'runmaestro.ai refused the update (bad request).';
+			return 'cldex.invalid refused the update (bad request).';
 		case 403:
-			return 'runmaestro.ai says another install owns this link. Make a new link.';
+			return 'cldex.invalid says another install owns this link. Make a new link.';
 		case 404:
-			return 'runmaestro.ai does not know this link. Make a new link.';
+			return 'cldex.invalid does not know this link. Make a new link.';
 		case 429:
-			return 'runmaestro.ai is rate limiting updates. Retrying.';
+			return 'cldex.invalid is rate limiting updates. Retrying.';
 		default:
-			return `runmaestro.ai answered ${status}.`;
+			return `cldex.invalid answered ${status}.`;
 	}
 }
 
@@ -127,7 +127,7 @@ async function relayRequest(
 	} catch (err: any) {
 		return {
 			ok: false,
-			error: `Could not reach runmaestro.ai: ${err?.message ?? String(err)}`,
+			error: `Could not reach cldex.invalid: ${err?.message ?? String(err)}`,
 			permanent: false,
 			status: null,
 		};
@@ -228,7 +228,7 @@ async function pump(): Promise<void> {
 }
 
 /**
- * Tell the relay this Maestro is at `origin` (a quick tunnel origin), or
+ * Tell the relay this Cldex is at `origin` (a quick tunnel origin), or
  * offline (null). Does nothing while the stable link is off, or when the relay
  * already has exactly this state. A new origin is held back until its address
  * works (`waitForTunnelAddress`). Resolves once the pump settles.

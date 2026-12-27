@@ -37,8 +37,8 @@ describe('readClaudeAccountIdentity', () => {
 			JSON.stringify({
 				oauthAccount: {
 					accountUuid: '8d3c60a2-9638-49e7-95ff-45813e8b35d8',
-					emailAddress: 'pedram@banaco.com',
-					organizationName: "pedram@banaco.com's Organization",
+					emailAddress: 'developer@banaco.com',
+					organizationName: "developer@banaco.com's Organization",
 				},
 			})
 		);
@@ -51,8 +51,8 @@ describe('readClaudeAccountIdentity', () => {
 		);
 		expect(identity).toEqual({
 			accountUuid: '8d3c60a2-9638-49e7-95ff-45813e8b35d8',
-			email: 'pedram@banaco.com',
-			organizationName: "pedram@banaco.com's Organization",
+			email: 'developer@banaco.com',
+			organizationName: "developer@banaco.com's Organization",
 		});
 	});
 

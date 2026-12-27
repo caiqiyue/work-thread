@@ -1,8 +1,8 @@
 /**
- * SendToAgentModal - Modal for sending session context to another Maestro session
+ * SendToAgentModal - Modal for sending session context to another Cldex session
  *
  * Allows users to transfer context from the current session/tab into a new tab of
- * any Maestro session, including the source agent itself. The context can be groomed to remove agent-specific artifacts
+ * any Cldex session, including the source agent itself. The context can be groomed to remove agent-specific artifacts
  * before transfer.
  *
  * Features:

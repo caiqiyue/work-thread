@@ -1,9 +1,9 @@
 /**
- * Leaderboard service - ships achievement time deltas to the RunMaestro
+ * Leaderboard service - ships achievement time deltas to the cldex
  * leaderboard.
  *
  * The server builds its totals from `deltaMs` submissions (delta mode, so a
- * user running Maestro on several machines aggregates correctly). A
+ * user running Cldex on several machines aggregates correctly). A
  * `cumulativeTimeMs` sent WITHOUT a delta is ignored for an already-registered
  * user, since the server keeps its own totals. That means any local time which
  * never ships a delta drifts permanently below the leaderboard total.
@@ -123,13 +123,13 @@ function isPendingDelta(value: unknown): value is PendingLeaderboardDelta {
 }
 
 async function readOutbox(): Promise<PendingLeaderboardDelta[]> {
-	const raw = await window.maestro.settings.get(LEADERBOARD_OUTBOX_KEY);
+	const raw = await window.cldex.settings.get(LEADERBOARD_OUTBOX_KEY);
 	if (!Array.isArray(raw)) return [];
 	return raw.filter(isPendingDelta);
 }
 
 async function writeOutbox(entries: PendingLeaderboardDelta[]): Promise<void> {
-	await window.maestro.settings.set(LEADERBOARD_OUTBOX_KEY, entries);
+	await window.cldex.settings.set(LEADERBOARD_OUTBOX_KEY, entries);
 }
 
 /**
@@ -180,9 +180,9 @@ export function noteAutoRunCreditAccrued(deltaMs: number): Promise<void> {
 	if (deltaMs <= 0) return Promise.resolve();
 	if (!selectIsLeaderboardRegistered(useSettingsStore.getState())) return Promise.resolve();
 	return onLedger(async () => {
-		const current = await window.maestro.settings.get(LEADERBOARD_UNCOMMITTED_KEY);
+		const current = await window.cldex.settings.get(LEADERBOARD_UNCOMMITTED_KEY);
 		const previous = typeof current === 'number' && current > 0 ? current : 0;
-		await window.maestro.settings.set(LEADERBOARD_UNCOMMITTED_KEY, previous + deltaMs);
+		await window.cldex.settings.set(LEADERBOARD_UNCOMMITTED_KEY, previous + deltaMs);
 	}).catch(() => undefined);
 }
 
@@ -195,12 +195,9 @@ export function noteAutoRunCreditAccrued(deltaMs: number): Promise<void> {
 export function noteAutoRunCreditSettled(elapsedMs: number): Promise<void> {
 	if (elapsedMs <= 0) return Promise.resolve();
 	return onLedger(async () => {
-		const current = await window.maestro.settings.get(LEADERBOARD_UNCOMMITTED_KEY);
+		const current = await window.cldex.settings.get(LEADERBOARD_UNCOMMITTED_KEY);
 		const previous = typeof current === 'number' && current > 0 ? current : 0;
-		await window.maestro.settings.set(
-			LEADERBOARD_UNCOMMITTED_KEY,
-			Math.max(0, previous - elapsedMs)
-		);
+		await window.cldex.settings.set(LEADERBOARD_UNCOMMITTED_KEY, Math.max(0, previous - elapsedMs));
 	}).catch(() => undefined);
 }
 
@@ -211,10 +208,10 @@ export function noteAutoRunCreditSettled(elapsedMs: number): Promise<void> {
  */
 export async function recoverUncommittedAutoRunCredit(): Promise<number> {
 	return onLedger(async () => {
-		const current = await window.maestro.settings.get(LEADERBOARD_UNCOMMITTED_KEY);
+		const current = await window.cldex.settings.get(LEADERBOARD_UNCOMMITTED_KEY);
 		const pending = typeof current === 'number' && current > 0 ? current : 0;
 		if (pending <= 0) return 0;
-		await window.maestro.settings.set(LEADERBOARD_UNCOMMITTED_KEY, 0);
+		await window.cldex.settings.set(LEADERBOARD_UNCOMMITTED_KEY, 0);
 		const entries = await readOutbox();
 		entries.push({
 			id: generateId(),
@@ -280,7 +277,7 @@ export type LeaderboardProfileFields = Pick<
  * Every submit path must send the whole set. The server keeps the stored
  * profile only when a submission carries no handles at all; one that carries
  * any handle is authoritative, so a handle left out here is CLEARED on
- * runmaestro.ai (the Bluesky icon vanished this way from background submits).
+ * cldex.invalid (the Bluesky icon vanished this way from background submits).
  */
 export function leaderboardProfileFields(
 	registration: LeaderboardRegistration
@@ -310,7 +307,7 @@ async function postLeaderboardDelta(args: SubmitLeaderboardTimeDeltaArgs): Promi
 	const badge = getBadgeForTime(stats.cumulativeTimeMs);
 
 	try {
-		const result = await window.maestro.leaderboard.submit({
+		const result = await window.cldex.leaderboard.submit({
 			...leaderboardProfileFields(registration),
 			badgeLevel: badge?.level ?? 0,
 			badgeName: badge?.name ?? 'No Badge Yet',
@@ -452,10 +449,10 @@ export async function reportLeaderboardDrift(localMs: number, serverMs: number):
 	if (gap < DRIFT_NOTIFY_THRESHOLD_MS) return;
 
 	try {
-		const last = await window.maestro.settings.get(LEADERBOARD_DRIFT_NOTIFIED_KEY);
+		const last = await window.cldex.settings.get(LEADERBOARD_DRIFT_NOTIFIED_KEY);
 		const lastAt = typeof last === 'number' ? last : 0;
 		if (Date.now() - lastAt < DRIFT_NOTIFY_INTERVAL_MS) return;
-		await window.maestro.settings.set(LEADERBOARD_DRIFT_NOTIFIED_KEY, Date.now());
+		await window.cldex.settings.set(LEADERBOARD_DRIFT_NOTIFIED_KEY, Date.now());
 	} catch {
 		// A settings read failure must not cost the user the warning itself.
 	}

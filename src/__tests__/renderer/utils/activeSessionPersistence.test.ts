@@ -36,7 +36,7 @@ describe('activeSessionPersistence', () => {
 		asWebDesktop(false);
 		setActiveSessionId = vi.fn().mockResolvedValue(undefined);
 		getActiveSessionId = vi.fn().mockResolvedValue('desktop-agent');
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			sessions: { setActiveSessionId, getActiveSessionId },
 		};
 	});
@@ -114,7 +114,7 @@ describe('activeSessionPersistence', () => {
 	});
 
 	it('returns an empty id when there is no bridge at all', async () => {
-		(window as unknown as { maestro: unknown }).maestro = {};
+		(window as unknown as { cldex: unknown }).cldex = {};
 		await expect(readPersistedActiveSessionId()).resolves.toBe('');
 	});
 });

@@ -700,7 +700,7 @@ export class ExitHandler {
 			// the JSON output flag. That's an expected shape we already recover
 			// from by emitting the raw buffer below, so it isn't worth a Sentry
 			// report. Anything else thrown out of the block above (a real fault in
-			// aggregateModelUsage or an emit handler) still gets captured. (MAESTRO-V9)
+			// aggregateModelUsage or an emit handler) still gets captured. (CLDEX-V9)
 			if (!(error instanceof SyntaxError)) {
 				void captureException(error);
 			}

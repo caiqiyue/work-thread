@@ -169,10 +169,10 @@ function createMockDeps(overrides: Partial<UseRemoteHandlersDeps> = {}): UseRemo
 	};
 }
 
-/** Extract the maestro:remoteCommand event handler from the addEventListener mock */
+/** Extract the cldex:remoteCommand event handler from the addEventListener mock */
 function getRemoteCommandHandler() {
 	const call = (window.addEventListener as any).mock.calls.find(
-		(c: any[]) => c[0] === 'maestro:remoteCommand'
+		(c: any[]) => c[0] === 'cldex:remoteCommand'
 	);
 	return call[1] as (event: Event) => Promise<void>;
 }
@@ -200,8 +200,8 @@ beforeEach(() => {
 		setSuccessFlashNotification: vi.fn(),
 	} as any);
 
-	// Mock window.maestro APIs
-	(window as any).maestro = {
+	// Mock window.cldex APIs
+	(window as any).cldex = {
 		process: {
 			spawn: vi.fn().mockResolvedValue(undefined),
 			runCommand: vi.fn().mockResolvedValue(undefined),
@@ -223,7 +223,7 @@ beforeEach(() => {
 		prompts: {
 			get: vi.fn().mockResolvedValue({
 				success: true,
-				content: 'Maestro System Context: {{AGENT_NAME}}',
+				content: 'Cldex System Context: {{AGENT_NAME}}',
 			}),
 		},
 	};
@@ -437,14 +437,14 @@ describe('useRemoteHandlers', () => {
 			const { unmount } = renderHook(() => useRemoteHandlers(createMockDeps()));
 
 			expect(window.addEventListener).toHaveBeenCalledWith(
-				'maestro:remoteCommand',
+				'cldex:remoteCommand',
 				expect.any(Function)
 			);
 
 			unmount();
 
 			expect(window.removeEventListener).toHaveBeenCalledWith(
-				'maestro:remoteCommand',
+				'cldex:remoteCommand',
 				expect.any(Function)
 			);
 		});
@@ -459,14 +459,14 @@ describe('useRemoteHandlers', () => {
 
 			// Get the registered event handler
 			const addListenerCall = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			);
 			const handler = addListenerCall[1];
 
 			// Dispatch a terminal command
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: 'ls -la',
@@ -476,7 +476,7 @@ describe('useRemoteHandlers', () => {
 				);
 			});
 
-			expect(window.maestro.process.runCommand).toHaveBeenCalledWith(
+			expect(window.cldex.process.runCommand).toHaveBeenCalledWith(
 				expect.objectContaining({
 					sessionId: 'session-1',
 					command: 'ls -la',
@@ -493,13 +493,13 @@ describe('useRemoteHandlers', () => {
 			renderHook(() => useRemoteHandlers(deps));
 
 			const addListenerCall = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			);
 			const handler = addListenerCall[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: 'explain this code',
@@ -509,7 +509,7 @@ describe('useRemoteHandlers', () => {
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({
 					prompt: 'explain this code',
 				})
@@ -527,12 +527,12 @@ describe('useRemoteHandlers', () => {
 
 			renderHook(() => useRemoteHandlers(deps));
 			const handler = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			)[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: '@Reviewer look at this',
@@ -551,9 +551,9 @@ describe('useRemoteHandlers', () => {
 				'tab-1',
 				undefined
 			);
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			// Delivery is acked: the consult IS the dispatch.
-			expect(window.maestro.process.sendRemoteCommandReceipt).toHaveBeenCalledWith(
+			expect(window.cldex.process.sendRemoteCommandReceipt).toHaveBeenCalledWith(
 				'receipt-1',
 				true,
 				undefined
@@ -577,12 +577,12 @@ describe('useRemoteHandlers', () => {
 
 			renderHook(() => useRemoteHandlers(deps));
 			const handler = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			)[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: '@Reviewer look at this',
@@ -594,8 +594,8 @@ describe('useRemoteHandlers', () => {
 			});
 
 			expect(dispatchCrossAgentMentions).not.toHaveBeenCalled();
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
-			expect(window.maestro.process.sendRemoteCommandReceipt).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.sendRemoteCommandReceipt).toHaveBeenCalledWith(
 				'receipt-1',
 				false,
 				'no-target-tab-for-mention'
@@ -610,12 +610,12 @@ describe('useRemoteHandlers', () => {
 
 			renderHook(() => useRemoteHandlers(deps));
 			const handler = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			)[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: 'fix it, then ask @Reviewer',
@@ -625,7 +625,7 @@ describe('useRemoteHandlers', () => {
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({ prompt: 'fix it, then ask @Reviewer' })
 			);
 			expect(dispatchCrossAgentMentions).toHaveBeenCalledWith(
@@ -641,11 +641,11 @@ describe('useRemoteHandlers', () => {
 			const dispatch = async (deps: UseRemoteHandlersDeps, command: string) => {
 				renderHook(() => useRemoteHandlers(deps));
 				const handler = (window.addEventListener as any).mock.calls.find(
-					(call: any[]) => call[0] === 'maestro:remoteCommand'
+					(call: any[]) => call[0] === 'cldex:remoteCommand'
 				)[1];
 				await act(async () => {
 					await handler(
-						new CustomEvent('maestro:remoteCommand', {
+						new CustomEvent('cldex:remoteCommand', {
 							detail: { sessionId: 'session-1', command, inputMode: 'ai' },
 						})
 					);
@@ -683,7 +683,7 @@ describe('useRemoteHandlers', () => {
 					'@Reviewer look at this'
 				);
 
-				expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+				expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 				expect(requestTabAutoNameForMessage).toHaveBeenCalledTimes(1);
 				expect(requestTabAutoNameForMessage).toHaveBeenCalledWith(
 					expect.objectContaining({ id: 'session-1' }),
@@ -705,7 +705,7 @@ describe('useRemoteHandlers', () => {
 					'/deploy'
 				);
 
-				expect(window.maestro.process.spawn).toHaveBeenCalled();
+				expect(window.cldex.process.spawn).toHaveBeenCalled();
 				expect(requestTabAutoNameForMessage).not.toHaveBeenCalled();
 			});
 
@@ -713,7 +713,7 @@ describe('useRemoteHandlers', () => {
 				const session = createBusyTabSession();
 				await dispatch(createMockDeps({ sessionsRef: { current: [session] } }), 'explain this');
 
-				expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+				expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 				expect(requestTabAutoNameForMessage).not.toHaveBeenCalled();
 			});
 		});
@@ -727,13 +727,13 @@ describe('useRemoteHandlers', () => {
 			renderHook(() => useRemoteHandlers(deps));
 
 			const addListenerCall = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			);
 			const handler = addListenerCall[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: 'hello',
@@ -743,8 +743,8 @@ describe('useRemoteHandlers', () => {
 				);
 			});
 
-			expect(window.maestro.prompts.get).toHaveBeenCalledWith('maestro-system-prompt');
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.prompts.get).toHaveBeenCalledWith('cldex-system-prompt');
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({
 					appendSystemPrompt: expect.any(String),
 				})
@@ -772,13 +772,13 @@ describe('useRemoteHandlers', () => {
 			renderHook(() => useRemoteHandlers(deps));
 
 			const addListenerCall = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			);
 			const handler = addListenerCall[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: 'hello',
@@ -788,7 +788,7 @@ describe('useRemoteHandlers', () => {
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({
 					appendSystemPrompt: expect.any(String),
 				})
@@ -816,12 +816,12 @@ describe('useRemoteHandlers', () => {
 				renderHook(() => useRemoteHandlers(deps));
 
 				const handler = (window.addEventListener as any).mock.calls.find(
-					(call: any[]) => call[0] === 'maestro:remoteCommand'
+					(call: any[]) => call[0] === 'cldex:remoteCommand'
 				)[1];
 
 				await act(async () => {
 					await handler(
-						new CustomEvent('maestro:remoteCommand', {
+						new CustomEvent('cldex:remoteCommand', {
 							detail: { sessionId: 'session-1', command: 'hello', inputMode: 'ai' },
 						})
 					);
@@ -831,7 +831,7 @@ describe('useRemoteHandlers', () => {
 			it('prefixes a dispatch that opens the tab (no provider session yet)', async () => {
 				await dispatchHello();
 
-				expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+				expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 					expect.objectContaining({ prompt: 'Always check linting\n\n---\n\nhello' })
 				);
 			});
@@ -839,7 +839,7 @@ describe('useRemoteHandlers', () => {
 			it('leaves a dispatch into an existing conversation alone', async () => {
 				await dispatchHello('existing-session-123');
 
-				expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+				expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 					expect.objectContaining({ prompt: 'hello' })
 				);
 			});
@@ -853,13 +853,13 @@ describe('useRemoteHandlers', () => {
 			renderHook(() => useRemoteHandlers(deps));
 
 			const addListenerCall = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			);
 			const handler = addListenerCall[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'nonexistent',
 							command: 'test',
@@ -868,8 +868,8 @@ describe('useRemoteHandlers', () => {
 				);
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
-			expect(window.maestro.process.runCommand).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.runCommand).not.toHaveBeenCalled();
 		});
 
 		it('skips AI commands when the target tab is mid-turn', async () => {
@@ -881,13 +881,13 @@ describe('useRemoteHandlers', () => {
 			renderHook(() => useRemoteHandlers(deps));
 
 			const addListenerCall = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			);
 			const handler = addListenerCall[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: 'test',
@@ -897,7 +897,7 @@ describe('useRemoteHandlers', () => {
 				);
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 		});
 
 		it('skips unsupported agent types for AI mode', async () => {
@@ -912,13 +912,13 @@ describe('useRemoteHandlers', () => {
 			renderHook(() => useRemoteHandlers(deps));
 
 			const addListenerCall = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			);
 			const handler = addListenerCall[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: 'test',
@@ -928,7 +928,7 @@ describe('useRemoteHandlers', () => {
 				);
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 		});
 
 		it('handles slash commands by looking up custom commands', async () => {
@@ -947,13 +947,13 @@ describe('useRemoteHandlers', () => {
 			renderHook(() => useRemoteHandlers(deps));
 
 			const addListenerCall = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			);
 			const handler = addListenerCall[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: '/deploy',
@@ -963,7 +963,7 @@ describe('useRemoteHandlers', () => {
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({
 					prompt: 'Deploy the application to production',
 				})
@@ -987,13 +987,13 @@ describe('useRemoteHandlers', () => {
 			renderHook(() => useRemoteHandlers(deps));
 
 			const addListenerCall = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			);
 			const handler = addListenerCall[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: 'pwd',
@@ -1003,7 +1003,7 @@ describe('useRemoteHandlers', () => {
 				);
 			});
 
-			expect(window.maestro.process.runCommand).toHaveBeenCalledWith(
+			expect(window.cldex.process.runCommand).toHaveBeenCalledWith(
 				expect.objectContaining({
 					cwd: '/remote/path',
 				})
@@ -1019,13 +1019,13 @@ describe('useRemoteHandlers', () => {
 			renderHook(() => useRemoteHandlers(deps));
 
 			const addListenerCall = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			);
 			const handler = addListenerCall[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: 'ls',
@@ -1042,7 +1042,7 @@ describe('useRemoteHandlers', () => {
 		});
 
 		it('handles terminal command errors gracefully', async () => {
-			(window.maestro.process.runCommand as any).mockRejectedValue(new Error('Connection refused'));
+			(window.cldex.process.runCommand as any).mockRejectedValue(new Error('Connection refused'));
 
 			const session = createMockSession({ inputMode: 'terminal' });
 			const deps = createMockDeps({
@@ -1052,13 +1052,13 @@ describe('useRemoteHandlers', () => {
 			renderHook(() => useRemoteHandlers(deps));
 
 			const addListenerCall = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			);
 			const handler = addListenerCall[1];
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId: 'session-1',
 							command: 'ls',
@@ -1107,7 +1107,7 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'echo hello', inputMode: 'terminal' },
 					})
 				);
@@ -1139,13 +1139,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'pwd', inputMode: 'terminal' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.runCommand).toHaveBeenCalledWith(
+			expect(window.cldex.process.runCommand).toHaveBeenCalledWith(
 				expect.objectContaining({ cwd: '/override/path' })
 			);
 		});
@@ -1163,19 +1163,19 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'ls', inputMode: 'terminal' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.runCommand).toHaveBeenCalledWith(
+			expect(window.cldex.process.runCommand).toHaveBeenCalledWith(
 				expect.objectContaining({ cwd: '/my/project' })
 			);
 		});
 
 		it('handles non-Error thrown value in terminal command error path', async () => {
-			(window.maestro.process.runCommand as any).mockRejectedValue('string error value');
+			(window.cldex.process.runCommand as any).mockRejectedValue('string error value');
 
 			const session = createMockSession({ inputMode: 'terminal' });
 			const deps = createMockDeps({ sessionsRef: { current: [session] } });
@@ -1185,7 +1185,7 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'bad-cmd', inputMode: 'terminal' },
 					})
 				);
@@ -1213,13 +1213,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'ls', inputMode: 'terminal' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.runCommand).toHaveBeenCalledWith(
+			expect(window.cldex.process.runCommand).toHaveBeenCalledWith(
 				expect.objectContaining({ sessionSshRemoteConfig: sshConfig })
 			);
 		});
@@ -1240,13 +1240,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'help me', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({ prompt: 'help me', toolType: 'codex' })
 			);
 		});
@@ -1261,13 +1261,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'explain', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({ prompt: 'explain', toolType: 'opencode' })
 			);
 		});
@@ -1282,13 +1282,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'test', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
 		});
 
 		it('rejects terminal agent type (no supportsBatchMode capability)', async () => {
@@ -1301,13 +1301,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'test', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 		});
 
 		// V1 regression: a cache MISS used to read as "unsupported" (the
@@ -1315,7 +1315,7 @@ describe('useRemoteHandlers', () => {
 		// type the user had not opened this renderer session was silently dropped.
 		it('resolves capabilities on a cache miss instead of dropping the command', async () => {
 			clearCapabilitiesCache();
-			(window.maestro.agents.getCapabilities as any).mockResolvedValue({
+			(window.cldex.agents.getCapabilities as any).mockResolvedValue({
 				...DEFAULT_CAPABILITIES,
 				supportsBatchMode: true,
 			});
@@ -1329,14 +1329,14 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'explain', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.agents.getCapabilities).toHaveBeenCalledWith('opencode');
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.agents.getCapabilities).toHaveBeenCalledWith('opencode');
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({ prompt: 'explain', toolType: 'opencode' })
 			);
 			// The resolved value is seeded into the cache, so the next dispatch is free.
@@ -1345,7 +1345,7 @@ describe('useRemoteHandlers', () => {
 
 		it('still drops the command when resolved capabilities say supportsBatchMode is false', async () => {
 			clearCapabilitiesCache();
-			(window.maestro.agents.getCapabilities as any).mockResolvedValue({
+			(window.cldex.agents.getCapabilities as any).mockResolvedValue({
 				...DEFAULT_CAPABILITIES,
 				supportsBatchMode: false,
 			});
@@ -1359,14 +1359,14 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'test', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.agents.getCapabilities).toHaveBeenCalledWith('terminal');
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.agents.getCapabilities).toHaveBeenCalledWith('terminal');
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 		});
 
 		it('does not re-fetch when the cache already holds a false answer', async () => {
@@ -1379,19 +1379,19 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'test', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.agents.getCapabilities).not.toHaveBeenCalled();
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.agents.getCapabilities).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 		});
 
 		it('drops the command when capability resolution fails', async () => {
 			clearCapabilitiesCache();
-			(window.maestro.agents.getCapabilities as any).mockRejectedValue(new Error('IPC down'));
+			(window.cldex.agents.getCapabilities as any).mockRejectedValue(new Error('IPC down'));
 
 			const session = createMockSession({ inputMode: 'ai', toolType: 'opencode' as any });
 			useSessionStore.setState({ sessions: [session], activeSessionId: 'session-1' } as any);
@@ -1402,13 +1402,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'test', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 		});
 
 		it('logs error and returns early for unknown slash commands', async () => {
@@ -1426,14 +1426,14 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: '/nonexistent', inputMode: 'ai' },
 					})
 				);
 			});
 
 			// Should NOT spawn - unknown slash command is early-returned
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 
 			// addLogToTab should have been called with an error log about the unknown command
 			const updated = useSessionStore.getState().sessions.find((s) => s.id === 'session-1');
@@ -1465,13 +1465,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: '/speckit-test', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({ prompt: 'Speckit prompt text' })
 			);
 		});
@@ -1497,19 +1497,19 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: '/openspec-run', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({ prompt: 'OpenSpec prompt text' })
 			);
 		});
 
 		it('returns early when agent config is not found', async () => {
-			(window.maestro.agents.get as any).mockResolvedValue(null);
+			(window.cldex.agents.get as any).mockResolvedValue(null);
 
 			const session = createMockSession({ inputMode: 'ai' });
 			useSessionStore.setState({ sessions: [session], activeSessionId: 'session-1' } as any);
@@ -1520,17 +1520,17 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'test', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 		});
 
 		it('resets session to idle and adds error log on spawn failure', async () => {
-			(window.maestro.process.spawn as any).mockRejectedValue(new Error('Spawn failed'));
+			(window.cldex.process.spawn as any).mockRejectedValue(new Error('Spawn failed'));
 
 			const session = createMockSession({ inputMode: 'ai' });
 			useSessionStore.setState({ sessions: [session], activeSessionId: 'session-1' } as any);
@@ -1541,7 +1541,7 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'do something', inputMode: 'ai' },
 					})
 				);
@@ -1558,7 +1558,7 @@ describe('useRemoteHandlers', () => {
 		});
 
 		it('filters --dangerously-skip-permissions from args in readOnly mode', async () => {
-			(window.maestro.agents.get as any).mockResolvedValue({
+			(window.cldex.agents.get as any).mockResolvedValue({
 				command: 'claude',
 				path: '/usr/local/bin/claude',
 				args: ['--dangerously-skip-permissions', '--verbose'],
@@ -1587,19 +1587,19 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'explain code', inputMode: 'ai' },
 					})
 				);
 			});
 
-			const spawnCall = (window.maestro.process.spawn as any).mock.calls[0][0];
+			const spawnCall = (window.cldex.process.spawn as any).mock.calls[0][0];
 			expect(spawnCall.args).toContain('--verbose');
 			expect(spawnCall.args).not.toContain('--dangerously-skip-permissions');
 		});
 
 		it('filters --dangerously-bypass-approvals-and-sandbox from args in readOnly mode', async () => {
-			(window.maestro.agents.get as any).mockResolvedValue({
+			(window.cldex.agents.get as any).mockResolvedValue({
 				command: 'claude',
 				path: '/usr/local/bin/claude',
 				args: ['--dangerously-bypass-approvals-and-sandbox', '--json'],
@@ -1628,13 +1628,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'read file', inputMode: 'ai' },
 					})
 				);
 			});
 
-			const spawnCall = (window.maestro.process.spawn as any).mock.calls[0][0];
+			const spawnCall = (window.cldex.process.spawn as any).mock.calls[0][0];
 			expect(spawnCall.args).toContain('--json');
 			expect(spawnCall.args).not.toContain('--dangerously-bypass-approvals-and-sandbox');
 		});
@@ -1664,13 +1664,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'explain code', inputMode: 'ai' },
 					})
 				);
 			});
 
-			const spawnCall = (window.maestro.process.spawn as any).mock.calls[0][0];
+			const spawnCall = (window.cldex.process.spawn as any).mock.calls[0][0];
 			expect(spawnCall.readOnlyMode).toBe(true);
 			expect(spawnCall.permissionMode).toBe('readonly');
 		});
@@ -1701,13 +1701,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'explain code', inputMode: 'ai' },
 					})
 				);
 			});
 
-			const spawnCall = vi.mocked(window.maestro.process.spawn).mock.calls[0][0];
+			const spawnCall = vi.mocked(window.cldex.process.spawn).mock.calls[0][0];
 			expect(spawnCall.readOnlyMode).toBe(false);
 			expect(spawnCall.permissionMode).toBe('full');
 		});
@@ -1722,7 +1722,7 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'analyze code', inputMode: 'ai' },
 					})
 				);
@@ -1743,7 +1743,7 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'explain this', inputMode: 'ai' },
 					})
 				);
@@ -1767,15 +1767,15 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'explain this', inputMode: 'ai' },
 					})
 				);
 			});
 
 			// Should spawn (AI mode) instead of runCommand (terminal mode)
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
-			expect(window.maestro.process.runCommand).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.runCommand).not.toHaveBeenCalled();
 		});
 
 		it('falls back to session.inputMode when web inputMode is not provided', async () => {
@@ -1787,15 +1787,15 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'ls' },
 					})
 				);
 			});
 
 			// Should use terminal mode (session's inputMode)
-			expect(window.maestro.process.runCommand).toHaveBeenCalled();
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.runCommand).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 		});
 
 		it('passes sessionSshRemoteConfig to spawn for AI commands', async () => {
@@ -1812,13 +1812,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'help', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({ sessionSshRemoteConfig: sshConfig })
 			);
 		});
@@ -1840,13 +1840,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'test', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({
 					sessionCustomPath: '/custom/claude',
 					sessionCustomArgs: ['--custom-flag'],
@@ -1878,13 +1878,13 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'test', inputMode: 'ai' },
 					})
 				);
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalledWith(
+			expect(window.cldex.process.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({
 					sessionCustomModel: 'gpt-6.3-astra',
 					sessionCustomEffort: 'high',
@@ -2037,7 +2037,7 @@ describe('useRemoteHandlers', () => {
 	});
 
 	// ========================================================================
-	// Delivery receipts - what `maestro-cli dispatch` reports as success
+	// Delivery receipts - what `cldex-cli dispatch` reports as success
 	// ========================================================================
 
 	describe('delivery receipts', () => {
@@ -2050,11 +2050,11 @@ describe('useRemoteHandlers', () => {
 			const deps = createMockDeps({ sessionsRef: { current: [session] } });
 			renderHook(() => useRemoteHandlers(deps));
 			const handler = (window.addEventListener as any).mock.calls.find(
-				(call: any[]) => call[0] === 'maestro:remoteCommand'
+				(call: any[]) => call[0] === 'cldex:remoteCommand'
 			)[1];
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { receiptChannel: RECEIPT_CHANNEL, ...detail },
 					})
 				);
@@ -2062,7 +2062,7 @@ describe('useRemoteHandlers', () => {
 		};
 
 		const receipts = () =>
-			(window.maestro.process.sendRemoteCommandReceipt as any).mock.calls as unknown[][];
+			(window.cldex.process.sendRemoteCommandReceipt as any).mock.calls as unknown[][];
 
 		it('acks acceptance once the AI prompt reaches the spawn path', async () => {
 			await dispatchWithReceipt(createMockSession({ inputMode: 'ai' }), {
@@ -2071,7 +2071,7 @@ describe('useRemoteHandlers', () => {
 				inputMode: 'ai',
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
 			expect(receipts()).toEqual([[RECEIPT_CHANNEL, true, undefined]]);
 		});
 
@@ -2083,7 +2083,7 @@ describe('useRemoteHandlers', () => {
 				{ sessionId: 'session-1', command: 'test', inputMode: 'ai' }
 			);
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			expect(receipts()).toHaveLength(1);
 			expect(receipts()[0][1]).toBe(false);
 			expect(String(receipts()[0][2])).toContain('terminal');
@@ -2097,7 +2097,7 @@ describe('useRemoteHandlers', () => {
 				tabId: 'no-such-tab',
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			expect(receipts()[0][1]).toBe(false);
 			expect(String(receipts()[0][2])).toContain('no-such-tab');
 		});
@@ -2132,20 +2132,20 @@ describe('useRemoteHandlers', () => {
 			it('delivers while the named message is still the last one', async () => {
 				await dispatchWithReceipt(sessionWithLogs([asked]), detail);
 
-				expect(window.maestro.process.spawn).toHaveBeenCalled();
+				expect(window.cldex.process.spawn).toHaveBeenCalled();
 				expect(receipts()).toEqual([[RECEIPT_CHANNEL, true, undefined]]);
 			});
 
 			it('refuses once the tab has a newer message', async () => {
 				await dispatchWithReceipt(sessionWithLogs([asked, newer]), detail);
 
-				expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+				expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 				expect(receipts()).toEqual([[RECEIPT_CHANNEL, false, 'last-message-changed']]);
 			});
 
 			it('refuses when the newer message arrives while the send is being prepared', async () => {
 				const session = sessionWithLogs([asked]);
-				const getAgent = vi.mocked(window.maestro.agents.get);
+				const getAgent = vi.mocked(window.cldex.agents.get);
 				const agent = await getAgent('claude-code');
 				getAgent.mockImplementationOnce(async () => {
 					sessionWithLogs([asked, newer]);
@@ -2154,7 +2154,7 @@ describe('useRemoteHandlers', () => {
 
 				await dispatchWithReceipt(session, detail);
 
-				expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+				expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 				expect(receipts()).toEqual([[RECEIPT_CHANNEL, false, 'last-message-changed']]);
 			});
 		});
@@ -2177,7 +2177,7 @@ describe('useRemoteHandlers', () => {
 				force: true,
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
 			expect(receipts()).toEqual([[RECEIPT_CHANNEL, true, undefined]]);
 		});
 
@@ -2200,7 +2200,7 @@ describe('useRemoteHandlers', () => {
 				tabId: 'tab-1',
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
 			expect(receipts()).toEqual([[RECEIPT_CHANNEL, true, undefined]]);
 		});
 
@@ -2211,7 +2211,7 @@ describe('useRemoteHandlers', () => {
 				inputMode: 'terminal',
 			});
 
-			expect(window.maestro.process.runCommand).toHaveBeenCalled();
+			expect(window.cldex.process.runCommand).toHaveBeenCalled();
 			expect(receipts()).toEqual([[RECEIPT_CHANNEL, true, undefined]]);
 		});
 
@@ -2223,9 +2223,7 @@ describe('useRemoteHandlers', () => {
 		// `accepted: true`: the exact "accepted but never runs" defect this PR
 		// exists to remove.
 		it('reports a spawn that rejects immediately as a rejection', async () => {
-			(window.maestro.process.spawn as any).mockRejectedValueOnce(
-				new Error('spawn ENOENT: claude')
-			);
+			(window.cldex.process.spawn as any).mockRejectedValueOnce(new Error('spawn ENOENT: claude'));
 
 			await dispatchWithReceipt(createMockSession({ inputMode: 'ai' }), {
 				sessionId: 'session-1',
@@ -2240,9 +2238,7 @@ describe('useRemoteHandlers', () => {
 
 		it('reports a rejecting spawn to Sentry', async () => {
 			captureExceptionMock.mockClear();
-			(window.maestro.process.spawn as any).mockRejectedValueOnce(
-				new Error('spawn ENOENT: claude')
-			);
+			(window.cldex.process.spawn as any).mockRejectedValueOnce(new Error('spawn ENOENT: claude'));
 
 			await dispatchWithReceipt(createMockSession({ inputMode: 'ai' }), {
 				sessionId: 'session-1',
@@ -2253,13 +2249,13 @@ describe('useRemoteHandlers', () => {
 			expect(captureExceptionMock).toHaveBeenCalledTimes(1);
 		});
 
-		// MAESTRO-ZS: a remote command that lands while the agent is mid-turn is
+		// CLDEX-ZS: a remote command that lands while the agent is mid-turn is
 		// refused by ProcessManager on purpose. The caller still gets an honest
 		// rejection - it just isn't a fault worth paging Sentry over, and the
 		// remote sender can retry on any cadence it likes, so it repeated.
 		it('does not report a busy-agent refusal to Sentry but still rejects', async () => {
 			captureExceptionMock.mockClear();
-			(window.maestro.process.spawn as any).mockRejectedValueOnce(
+			(window.cldex.process.spawn as any).mockRejectedValueOnce(
 				new Error(
 					"Error invoking remote method 'process:spawn': Error: " +
 						agentAlreadyRunningMessage('session-1-ai-tab-1')
@@ -2285,7 +2281,7 @@ describe('useRemoteHandlers', () => {
 			vi.useFakeTimers();
 			try {
 				let releaseSpawn: (() => void) | undefined;
-				(window.maestro.process.spawn as any).mockReturnValueOnce(
+				(window.cldex.process.spawn as any).mockReturnValueOnce(
 					new Promise<void>((resolve) => {
 						releaseSpawn = resolve;
 					})
@@ -2296,11 +2292,11 @@ describe('useRemoteHandlers', () => {
 				});
 				renderHook(() => useRemoteHandlers(deps));
 				const handler = (window.addEventListener as any).mock.calls.find(
-					(call: any[]) => call[0] === 'maestro:remoteCommand'
+					(call: any[]) => call[0] === 'cldex:remoteCommand'
 				)[1];
 
 				const pending = handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							receiptChannel: RECEIPT_CHANNEL,
 							sessionId: 'session-1',
@@ -2340,7 +2336,7 @@ describe('useRemoteHandlers', () => {
 				inputMode: 'ai',
 			});
 
-			expect(window.maestro.process.spawn).not.toHaveBeenCalled();
+			expect(window.cldex.process.spawn).not.toHaveBeenCalled();
 			expect(receipts()).toEqual([[RECEIPT_CHANNEL, false, 'unknown-command']]);
 			expect(JSON.stringify(receipts())).not.toContain('sk-secret-token-value');
 		});
@@ -2353,7 +2349,7 @@ describe('useRemoteHandlers', () => {
 				receiptChannel: undefined,
 			});
 
-			expect(window.maestro.process.spawn).toHaveBeenCalled();
+			expect(window.cldex.process.spawn).toHaveBeenCalled();
 			expect(receipts()).toHaveLength(0);
 		});
 	});
@@ -2367,14 +2363,14 @@ describe('useRemoteHandlers', () => {
 			const { unmount } = renderHook(() => useRemoteHandlers(createMockDeps()));
 
 			const addCall = (window.addEventListener as any).mock.calls.find(
-				(c: any[]) => c[0] === 'maestro:remoteCommand'
+				(c: any[]) => c[0] === 'cldex:remoteCommand'
 			);
 			const addedFn = addCall[1];
 
 			unmount();
 
 			const removeCall = (window.removeEventListener as any).mock.calls.find(
-				(c: any[]) => c[0] === 'maestro:remoteCommand'
+				(c: any[]) => c[0] === 'cldex:remoteCommand'
 			);
 			const removedFn = removeCall[1];
 
@@ -2386,7 +2382,7 @@ describe('useRemoteHandlers', () => {
 	// Agent Resilience prompt snapshot
 	// ========================================================================
 
-	// Prompts that arrive from `maestro-cli dispatch`, a Cue pipeline, or the
+	// Prompts that arrive from `cldex-cli dispatch`, a Cue pipeline, or the
 	// web/mobile composer come through THIS handler, which spawns directly
 	// instead of going through `agentStore.processQueuedItem` (which snapshots
 	// for itself). Without a snapshot here,
@@ -2403,7 +2399,7 @@ describe('useRemoteHandlers', () => {
 
 			await act(async () => {
 				await handler(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId: 'session-1', command: 'explain this code', inputMode: 'ai' },
 					})
 				);

@@ -38,9 +38,9 @@ import {
 } from './shared';
 
 const fileTypeColor = (type: FileChangeType | undefined, fallback: string): string => {
-	if (type === 'added') return 'var(--maestro-success-color)';
-	if (type === 'deleted') return 'var(--maestro-error-color)';
-	if (type === 'modified') return 'var(--maestro-warning-color)';
+	if (type === 'added') return 'var(--cldex-success-color)';
+	if (type === 'deleted') return 'var(--cldex-error-color)';
+	if (type === 'modified') return 'var(--cldex-warning-color)';
 	return fallback;
 };
 
@@ -53,11 +53,11 @@ const defaultFileIconProps = (
 ) => ({
 	className: 'w-3.5 h-3.5',
 	style: {
-		'--maestro-success-color': colorBlindMode
+		'--cldex-success-color': colorBlindMode
 			? COLORBLIND_STATUS_COLORS.success
 			: theme.colors.success,
-		'--maestro-error-color': colorBlindMode ? COLORBLIND_STATUS_COLORS.error : theme.colors.error,
-		'--maestro-warning-color': colorBlindMode
+		'--cldex-error-color': colorBlindMode ? COLORBLIND_STATUS_COLORS.error : theme.colors.error,
+		'--cldex-warning-color': colorBlindMode
 			? COLORBLIND_STATUS_COLORS.warning
 			: theme.colors.warning,
 		color: fileTypeColor(type, fallbackColor),

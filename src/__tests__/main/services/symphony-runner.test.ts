@@ -319,7 +319,7 @@ describe('Symphony Runner Service', () => {
 	// ============================================================================
 
 	describe('configureGitUser', () => {
-		it('sets user.name to "Maestro Symphony"', async () => {
+		it('sets user.name to "Cldex Symphony"', async () => {
 			mockSuccessfulWorkflow();
 
 			await startContribution({
@@ -335,12 +335,12 @@ describe('Symphony Runner Service', () => {
 
 			expect(execFileNoThrow).toHaveBeenCalledWith(
 				'git',
-				['config', 'user.name', 'Maestro Symphony'],
+				['config', 'user.name', 'Cldex Symphony'],
 				'/tmp/test-repo'
 			);
 		});
 
-		it('sets user.email to "symphony@runmaestro.ai"', async () => {
+		it('sets user.email to "symphony@cldex.invalid"', async () => {
 			mockSuccessfulWorkflow();
 
 			await startContribution({
@@ -356,7 +356,7 @@ describe('Symphony Runner Service', () => {
 
 			expect(execFileNoThrow).toHaveBeenCalledWith(
 				'git',
-				['config', 'user.email', 'symphony@runmaestro.ai'],
+				['config', 'user.email', 'symphony@cldex.invalid'],
 				'/tmp/test-repo'
 			);
 		});
@@ -743,7 +743,7 @@ describe('Symphony Runner Service', () => {
 				expect.objectContaining({ signal: expect.anything() })
 			);
 			expect(fs.writeFile).toHaveBeenCalledWith(
-				'/tmp/test-repo/.maestro/playbooks/doc.md',
+				'/tmp/test-repo/.cldex/playbooks/doc.md',
 				expect.any(Buffer)
 			);
 		});
@@ -824,11 +824,11 @@ describe('Symphony Runner Service', () => {
 	});
 
 	// ============================================================================
-	// Setup .maestro/playbooks Tests
+	// Setup .cldex/playbooks Tests
 	// ============================================================================
 
 	describe('setupAutoRunDocs', () => {
-		it('creates .maestro/playbooks directory', async () => {
+		it('creates .cldex/playbooks directory', async () => {
 			mockSuccessfulWorkflow();
 
 			await startContribution({
@@ -842,7 +842,7 @@ describe('Symphony Runner Service', () => {
 				branchName: 'symphony/test-branch',
 			});
 
-			expect(fs.mkdir).toHaveBeenCalledWith('/tmp/test-repo/.maestro/playbooks', {
+			expect(fs.mkdir).toHaveBeenCalledWith('/tmp/test-repo/.cldex/playbooks', {
 				recursive: true,
 			});
 		});
@@ -896,7 +896,7 @@ describe('Symphony Runner Service', () => {
 
 			expect(fs.copyFile).toHaveBeenCalledWith(
 				'/tmp/test-repo/docs/internal.md',
-				'/tmp/test-repo/.maestro/playbooks/internal.md'
+				'/tmp/test-repo/.cldex/playbooks/internal.md'
 			);
 		});
 
@@ -950,7 +950,7 @@ describe('Symphony Runner Service', () => {
 			);
 		});
 
-		it('returns path to .maestro/playbooks directory', async () => {
+		it('returns path to .cldex/playbooks directory', async () => {
 			mockSuccessfulWorkflow();
 
 			const result = await startContribution({
@@ -964,7 +964,7 @@ describe('Symphony Runner Service', () => {
 				branchName: 'symphony/test-branch',
 			});
 
-			expect(result.autoRunPath).toBe('/tmp/test-repo/.maestro/playbooks');
+			expect(result.autoRunPath).toBe('/tmp/test-repo/.cldex/playbooks');
 		});
 	});
 
@@ -1150,7 +1150,7 @@ describe('Symphony Runner Service', () => {
 			expect(result.success).toBe(true);
 			expect(result.draftPrUrl).toBe('https://github.com/owner/repo/pull/42');
 			expect(result.draftPrNumber).toBe(42);
-			expect(result.autoRunPath).toBe('/tmp/test-repo/.maestro/playbooks');
+			expect(result.autoRunPath).toBe('/tmp/test-repo/.cldex/playbooks');
 		});
 
 		it('handles unexpected errors gracefully', async () => {
@@ -1187,12 +1187,12 @@ describe('Symphony Runner Service', () => {
 
 			expect(execFileNoThrow).toHaveBeenCalledWith(
 				'git',
-				['config', 'user.name', 'Maestro Symphony'],
+				['config', 'user.name', 'Cldex Symphony'],
 				'/tmp/test-repo'
 			);
 			expect(execFileNoThrow).toHaveBeenCalledWith(
 				'git',
-				['config', 'user.email', 'symphony@runmaestro.ai'],
+				['config', 'user.email', 'symphony@cldex.invalid'],
 				'/tmp/test-repo'
 			);
 		});

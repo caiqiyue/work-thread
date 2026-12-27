@@ -26,17 +26,17 @@ function describePublish(stableLink: StableLinkSummary): {
 } {
 	if (stableLink.addressPending) return { text: STABLE_LINK_ADDRESS_PENDING_TEXT, tone: 'dim' };
 	const last = stableLink.lastPublish;
-	if (!last) return { text: 'runmaestro.ai is updated when Remote Control connects.', tone: 'dim' };
+	if (!last) return { text: 'cldex.invalid is updated when Remote Control connects.', tone: 'dim' };
 	if (!last.ok)
-		return { text: last.error ?? 'The last update to runmaestro.ai failed.', tone: 'error' };
-	if (last.origin) return { text: 'Live: the link forwards to this Maestro.', tone: 'ok' };
+		return { text: last.error ?? 'The last update to cldex.invalid failed.', tone: 'error' };
+	if (last.origin) return { text: 'Live: the link forwards to this Cldex.', tone: 'ok' };
 	return { text: 'The link shows "offline" until Remote Control is on.', tone: 'dim' };
 }
 
 /**
- * The LIVE panel's Stable Link setting: one fixed address through runmaestro.ai
- * that always finds this Maestro's current quick tunnel. Free and needs no
- * account. The access key rides in the link's #fragment, which runmaestro.ai
+ * The LIVE panel's Stable Link setting: one fixed address through cldex.invalid
+ * that always finds this Cldex's current quick tunnel. Free and needs no
+ * account. The access key rides in the link's #fragment, which cldex.invalid
  * never receives; main never sends the write key here.
  */
 export const StableLinkSection = memo(function StableLinkSection({
@@ -76,7 +76,7 @@ export const StableLinkSection = memo(function StableLinkSection({
 						Stable Link
 					</div>
 					<div className="text-3xs mt-0.5" style={dimStyle}>
-						One remote address that survives restarts. Free, no account: runmaestro.ai forwards to
+						One remote address that survives restarts. Free, no account: cldex.invalid forwards to
 						the current tunnel and never sees your access key.
 					</div>
 				</div>
@@ -141,7 +141,7 @@ export const StableLinkSection = memo(function StableLinkSection({
 					{blocker && <div className="text-3xs text-yellow-500">{blocker}</div>}
 					<div className="text-3xs leading-snug" style={dimStyle}>
 						On iPad or iPhone: open the link in Safari, tap Share, then Add to Home Screen. Anyone
-						with the link can control Maestro, so share it like a password.
+						with the link can control Cldex, so share it like a password.
 					</div>
 					<div className="flex items-center gap-2 pt-0.5">
 						{confirmingRotate ? (

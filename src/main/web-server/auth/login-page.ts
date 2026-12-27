@@ -9,7 +9,7 @@
  * It is a single self-contained document with no build step and no imports at
  * runtime - the only assets it references are the PWA icons, which the hook in
  * `web-login-hook.ts` deliberately leaves reachable. Its colors come from the
- * user's active theme so the wall in front of Maestro looks like Maestro.
+ * user's active theme so the wall in front of Cldex looks like Cldex.
  */
 
 import type { Theme } from '../../../shared/themes';
@@ -98,7 +98,7 @@ export function renderLoginPage(opts: LoginPageOptions): string {
 	const initialError = opts.hasUsers
 		? (opts.error ?? '')
 		: (opts.error ??
-			"No accounts exist yet. Add one on the Web Login tile in Maestro's Settings, under Extensions.");
+			"No accounts exist yet. Add one on the Web Login tile in Cldex's Settings, under Extensions.");
 
 	return `<!doctype html>
 <html lang="en">
@@ -112,7 +112,7 @@ export function renderLoginPage(opts: LoginPageOptions): string {
 		<meta name="robots" content="noindex, nofollow" />
 		<link rel="icon" href="${home}icons/icon-192x192.png" />
 		<link rel="apple-touch-icon" href="${home}icons/icon-192x192.png" />
-		<title>Maestro</title>
+		<title>Cldex</title>
 		<style>
 			:root {
 ${themeVariables(opts.theme)}
@@ -215,7 +215,7 @@ ${themeVariables(opts.theme)}
 	</head>
 	<body>
 		<div class="wrap">
-			<div class="wordmark">MAESTRO</div>
+			<div class="wordmark">CLDEX</div>
 			<form class="card" id="form" autocomplete="on" data-home="${home}" data-next="${next}">
 				<div class="error" id="error">${escapeHtml(initialError)}</div>
 				<div>
@@ -240,7 +240,7 @@ ${themeVariables(opts.theme)}
 					invalid: 'Wrong username or password.',
 					disabled: 'This account is disabled.',
 					'no-users':
-						"No accounts exist yet. Add one on the Web Login tile in Maestro's Settings, under Extensions."
+						"No accounts exist yet. Add one on the Web Login tile in Cldex's Settings, under Extensions."
 				};
 				// Only a same-origin absolute path is an acceptable destination. A
 				// protocol-relative "//host" or a "javascript:" value would otherwise
@@ -285,7 +285,7 @@ ${themeVariables(opts.theme)}
 						})
 						.catch(function () {
 							submit.disabled = false;
-							errorEl.textContent = 'Could not reach Maestro. Check the connection and retry.';
+							errorEl.textContent = 'Could not reach Cldex. Check the connection and retry.';
 						});
 				});
 			})();

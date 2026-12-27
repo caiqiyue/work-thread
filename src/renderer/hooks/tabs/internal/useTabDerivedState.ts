@@ -64,7 +64,7 @@ export function getTabDerivedState(activeSession: Session | null | undefined): T
  * Uses chrome equality so log/token flushes do not wake the host.
  *
  * Prefer {@link getTabDerivedState} inside MainPanel (already full-session subscribed).
- * Do not mount this from MaestroConsoleInner / App - that reintroduces the chrome wake.
+ * Do not mount this from CldexConsoleInner / App - that reintroduces the chrome wake.
  */
 export function useTabDerivedState(): TabDerivedState {
 	const activeSession = useStoreWithEqualityFn(

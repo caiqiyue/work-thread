@@ -58,7 +58,7 @@ describe('extractPrices', () => {
 		expect(models['grok-4.5']).toEqual({ provider: 'xai', input: 2, output: 6, cacheRead: 0.3 });
 	});
 
-	it('keeps only chat models of the providers Maestro runs', () => {
+	it('keeps only chat models of the providers Cldex runs', () => {
 		const { models } = extractPrices(
 			feedWithAnchors({
 				'azure/gpt-6.1-sol': chat('azure', 2, 10), // resold, not first party

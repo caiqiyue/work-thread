@@ -26,7 +26,7 @@ import { generateId } from '../../utils/ids';
 import { validateNewSession } from '../../utils/sessionValidation';
 import { getTerminalSessionId } from '../../utils/terminalTabHelpers';
 import { gitService } from '../../services/git';
-import { PLAYBOOKS_DIR } from '../../../shared/maestro-paths';
+import { PLAYBOOKS_DIR } from '../../../shared/cldex-paths';
 import { logger } from '../../utils/logger';
 import { removeGroupAndPromoteChildren } from '../../../shared/groupHierarchy';
 import {
@@ -78,9 +78,9 @@ export interface UseSessionCrudReturn {
 		},
 		customEffort?: string,
 		groupId?: string,
-		enableMaestroP?: boolean,
-		maestroPPath?: string,
-		maestroPMode?: 'interactive' | 'dynamic',
+		enableCldexP?: boolean,
+		cldexPPath?: string,
+		cldexPMode?: 'interactive' | 'dynamic',
 		retryOnAvailabilityErrors?: boolean,
 		retryOnTokenExhaustion?: boolean,
 		additionalDirectories?: AdditionalDirectory[],
@@ -175,9 +175,9 @@ export function useSessionCrud(deps: UseSessionCrudDeps): UseSessionCrudReturn {
 			},
 			customEffort?: string,
 			groupId?: string,
-			enableMaestroP?: boolean,
-			maestroPPath?: string,
-			maestroPMode?: 'interactive' | 'dynamic',
+			enableCldexP?: boolean,
+			cldexPPath?: string,
+			cldexPMode?: 'interactive' | 'dynamic',
 			retryOnAvailabilityErrors?: boolean,
 			retryOnTokenExhaustion?: boolean,
 			additionalDirectories?: AdditionalDirectory[],
@@ -188,7 +188,7 @@ export function useSessionCrud(deps: UseSessionCrudDeps): UseSessionCrudReturn {
 		) => {
 			try {
 				// Get agent definition to get correct command
-				const agent = await (window as any).maestro.agents.get(agentId);
+				const agent = await (window as any).cldex.agents.get(agentId);
 				if (!agent) {
 					logger.error(`Agent not found: ${agentId}`);
 					return;
@@ -313,9 +313,9 @@ export function useSessionCrud(deps: UseSessionCrudDeps): UseSessionCrudReturn {
 					sessionSshRemoteConfig,
 					groupId,
 					autoRunFolderPath: `${workingDir}/${PLAYBOOKS_DIR}`,
-					enableMaestroP,
-					maestroPPath,
-					maestroPMode,
+					enableCldexP,
+					cldexPPath,
+					cldexPMode,
 					// Agent Resilience: only persist an explicit OFF; leaving these
 					// undefined reads as ON via `resilienceEnabled`, so the default
 					// behavior needs no stored value.
@@ -340,7 +340,7 @@ export function useSessionCrud(deps: UseSessionCrudDeps): UseSessionCrudReturn {
 				// secondary window surfaces it immediately and the primary's catch-all
 				// never flashes it. No-op in the primary window / outside a WindowProvider.
 				void registerNewSession?.(newId);
-				(window as any).maestro.stats.recordSessionCreated({
+				(window as any).cldex.stats.recordSessionCreated({
 					sessionId: newId,
 					agentType: agentId,
 					projectPath: workingDir,
@@ -388,27 +388,25 @@ export function useSessionCrud(deps: UseSessionCrudDeps): UseSessionCrudReturn {
 				async () => {
 					for (const session of groupSessions) {
 						try {
-							await (window as any).maestro.process.kill(`${session.id}-ai`);
+							await (window as any).cldex.process.kill(`${session.id}-ai`);
 						} catch (error) {
 							logger.error('Failed to kill AI process:', undefined, error);
 						}
 						try {
-							await (window as any).maestro.process.kill(`${session.id}-terminal`);
+							await (window as any).cldex.process.kill(`${session.id}-terminal`);
 						} catch (error) {
 							logger.error('Failed to kill terminal process:', undefined, error);
 						}
 						// Kill terminal tab PTYs - each tab has its own PTY
 						for (const tab of session.terminalTabs || []) {
 							try {
-								await (window as any).maestro.process.kill(
-									getTerminalSessionId(session.id, tab.id)
-								);
+								await (window as any).cldex.process.kill(getTerminalSessionId(session.id, tab.id));
 							} catch (error) {
 								logger.error('Failed to kill terminal tab process:', undefined, error);
 							}
 						}
 						try {
-							await (window as any).maestro.playbooks.deleteAll(session.id);
+							await (window as any).cldex.playbooks.deleteAll(session.id);
 						} catch (error) {
 							logger.error('Failed to delete playbooks:', undefined, error);
 						}
@@ -480,13 +478,13 @@ export function useSessionCrud(deps: UseSessionCrudDeps): UseSessionCrudReturn {
 				if (providerSessionId && session?.projectRoot) {
 					const agentId = session.toolType || 'claude-code';
 					if (agentId === 'claude-code') {
-						(window as any).maestro.claude
+						(window as any).cldex.claude
 							.updateSessionName(session.projectRoot, providerSessionId, newName)
 							.catch((err: Error) =>
 								logger.warn('[finishRenamingSession] Failed to sync session name:', undefined, err)
 							);
 					} else {
-						(window as any).maestro.agentSessions
+						(window as any).cldex.agentSessions
 							.setSessionName(agentId, session.projectRoot, providerSessionId, newName)
 							.catch((err: Error) =>
 								logger.warn('[finishRenamingSession] Failed to sync session name:', undefined, err)

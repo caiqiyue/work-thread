@@ -14,7 +14,7 @@ export function registerUsageAchievementsCallbacks(
 	// No usage dashboard callback: the old `get_usage_dashboard` message asked
 	// the renderer over `remote:getUsageDashboard`, which no renderer ever
 	// answered (it timed out after 15s). Clients read the dashboard through
-	// `maestro-cli stats` and the web-desktop bridge instead.
+	// `cldex-cli stats` and the web-desktop bridge instead.
 
 	// Get achievements data - aggregates from settings store via IPC
 	server.setGetAchievementsCallback(async () => {

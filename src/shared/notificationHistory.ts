@@ -7,7 +7,7 @@ import {
 
 /**
  * Five canonical Toast colors - same design language as Center Flash.
- * `theme` adapts to the active Maestro theme.
+ * `theme` adapts to the active Cldex theme.
  *
  *   green  - succeeded
  *   yellow - heads-up / soft warning
@@ -34,8 +34,8 @@ export interface ToastData {
 	type: ToastType;
 	title: string;
 	message: string;
-	group?: string; // Maestro group name
-	project?: string; // Maestro session name (the agent name in Left Bar)
+	group?: string; // Cldex group name
+	project?: string; // Cldex session name (the agent name in Left Bar)
 	/**
 	 * Auto-dismiss in ms. 0 = no auto-dismiss (sticky). Ignored when
 	 * `dismissible: true`, which forces no auto-dismiss.
@@ -52,7 +52,7 @@ export interface ToastData {
 	tabName?: string; // Tab name or short UUID for display
 	timestamp: number;
 	// Session navigation - allows clicking toast to jump to session
-	sessionId?: string; // Maestro session ID for navigation
+	sessionId?: string; // Cldex session ID for navigation
 	tabId?: string; // Tab ID within the session for navigation
 	// Action link - clickable URL shown below message (e.g., PR URL)
 	actionUrl?: string; // URL to open when clicked
@@ -87,7 +87,7 @@ export interface NotificationHistoryRecord extends ToastData {
 	read: boolean;
 }
 export const NOTIFICATION_HISTORY_LIMIT = 200;
-export const NOTIFICATION_HISTORY_STORAGE_KEY = 'maestro.notificationHistory';
+export const NOTIFICATION_HISTORY_STORAGE_KEY = 'cldex.notificationHistory';
 export type NotificationHistoryChange =
 	| { action: 'append'; record: NotificationHistoryRecord }
 	| { action: 'migrate'; records: NotificationHistoryRecord[] }

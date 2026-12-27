@@ -1,7 +1,7 @@
 /**
  * A provider refusing the effort level a turn asked for.
  *
- * Maestro picks effort values on the user's behalf in several places (tab
+ * Cldex picks effort values on the user's behalf in several places (tab
  * naming, synopses, context summaries, an Auto Run `effort="low"` hint, a Cue
  * subscription), all through the static ladder in `modelTiers.ts`. A provider
  * can retire a value at any time: Codex dropped `minimal`, and its API answers
@@ -27,7 +27,7 @@
  * models until restart. That is the safe direction - the turn runs at the
  * agent's configured effort instead of failing.
  *
- * It only ever affects values Maestro chose through the ladder. An effort the
+ * It only ever affects values Cldex chose through the ladder. An effort the
  * user picked on a tab or an agent is never rewritten here: that turn keeps
  * failing with the provider's own message, which is the user's to act on.
  */

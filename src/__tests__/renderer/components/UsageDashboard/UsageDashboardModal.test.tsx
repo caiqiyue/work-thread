@@ -2,7 +2,7 @@
  * Integration tests for UsageDashboardModal - Phase 04 Cue tab gating.
  *
  * Verifies:
- * - The "Cue" tab is visible when both encoreFeatures.maestroCue and
+ * - The "Cue" tab is visible when both encoreFeatures.cldexCue and
  *   encoreFeatures.usageStats are true.
  * - The "Cue" tab is hidden when EITHER Encore flag is off (matches the IPC
  *   handler's gating; otherwise the user lands on a generic error/retry note
@@ -227,13 +227,13 @@ const mockAgents = {
 	refreshCodexUsageSnapshots: vi.fn(),
 };
 
-function setEncoreFlags({ maestroCue, usageStats }: { maestroCue: boolean; usageStats: boolean }) {
+function setEncoreFlags({ cldexCue, usageStats }: { cldexCue: boolean; usageStats: boolean }) {
 	useSettingsStore.setState({
 		encoreFeatures: {
 			directorNotes: false,
 			usageStats,
 			symphony: false,
-			maestroCue,
+			cldexCue,
 		},
 	});
 }
@@ -286,7 +286,7 @@ beforeEach(() => {
 	mockAgents.refreshCodexUsageSnapshots.mockResolvedValue({ refreshed: 1 });
 	mockCueStats.getAggregation.mockResolvedValue(null);
 	mockCueStats.getSourceTotals.mockResolvedValue({ occurrences: 0, totalDurationMs: 0, tokens: 0 });
-	(window as unknown as { maestro: Record<string, unknown> }).maestro = {
+	(window as unknown as { cldex: Record<string, unknown> }).cldex = {
 		stats: mockStats,
 		cueStats: mockCueStats,
 		dialog: mockDialog,
@@ -314,8 +314,8 @@ afterEach(() => {
 });
 
 describe('UsageDashboardModal - Cue tab gating', () => {
-	it('shows the "Cue" tab when both maestroCue and usageStats are enabled', async () => {
-		setEncoreFlags({ maestroCue: true, usageStats: true });
+	it('shows the "Cue" tab when both cldexCue and usageStats are enabled', async () => {
+		setEncoreFlags({ cldexCue: true, usageStats: true });
 
 		render(<UsageDashboardModal isOpen={true} onClose={() => {}} theme={mockTheme} />);
 
@@ -327,9 +327,9 @@ describe('UsageDashboardModal - Cue tab gating', () => {
 	});
 
 	it.each([
-		['maestroCue is disabled', { maestroCue: false, usageStats: true }],
-		['usageStats is disabled', { maestroCue: true, usageStats: false }],
-		['both flags are disabled', { maestroCue: false, usageStats: false }],
+		['cldexCue is disabled', { cldexCue: false, usageStats: true }],
+		['usageStats is disabled', { cldexCue: true, usageStats: false }],
+		['both flags are disabled', { cldexCue: false, usageStats: false }],
 	])('hides the "Cue" tab when %s (rest of dashboard still renders)', async (_label, flags) => {
 		setEncoreFlags(flags);
 
@@ -351,7 +351,7 @@ describe('UsageDashboardModal - Cue tab gating', () => {
 	});
 
 	it('renders <CueStats> when the Cue tab is selected', async () => {
-		setEncoreFlags({ maestroCue: true, usageStats: true });
+		setEncoreFlags({ cldexCue: true, usageStats: true });
 
 		render(
 			<UsageDashboardModal
@@ -385,7 +385,7 @@ describe('UsageDashboardModal - Cue tab gating', () => {
 
 describe('UsageDashboardModal - tab ordering', () => {
 	it('places the Cue tab immediately after Auto Run, before Shortcuts', async () => {
-		setEncoreFlags({ maestroCue: true, usageStats: true });
+		setEncoreFlags({ cldexCue: true, usageStats: true });
 
 		render(<UsageDashboardModal isOpen={true} onClose={() => {}} theme={mockTheme} />);
 
@@ -406,7 +406,7 @@ describe('UsageDashboardModal - tab ordering', () => {
 
 describe('UsageDashboardModal - remembers last-selected tab', () => {
 	it('reopens on the previously selected tab (within the same session)', async () => {
-		setEncoreFlags({ maestroCue: true, usageStats: true });
+		setEncoreFlags({ cldexCue: true, usageStats: true });
 
 		const { unmount } = render(
 			<UsageDashboardModal isOpen={true} onClose={() => {}} theme={mockTheme} />
@@ -440,7 +440,7 @@ describe('UsageDashboardModal - remembers last-selected tab', () => {
 
 describe('UsageDashboardModal - provider quota tabs', () => {
 	it('shows Anthropic Usage and OpenAI Usage only when useful provider snapshots exist', async () => {
-		setEncoreFlags({ maestroCue: true, usageStats: true });
+		setEncoreFlags({ cldexCue: true, usageStats: true });
 		seedAnthropicUsageSnapshots();
 		seedCodexUsageSnapshots();
 
@@ -472,7 +472,7 @@ describe('UsageDashboardModal - provider quota tabs', () => {
 	});
 
 	it('samples both providers on open when no cached snapshot exists, then surfaces the tabs', async () => {
-		setEncoreFlags({ maestroCue: false, usageStats: true });
+		setEncoreFlags({ cldexCue: false, usageStats: true });
 		// Stores start empty (beforeEach reset + getters resolve {}). Sampling is
 		// the only way a first snapshot can appear, so opening the dashboard must
 		// trigger it. Wire each sampler to populate its mirror getter on call.
@@ -517,7 +517,7 @@ describe('UsageDashboardModal - provider quota tabs', () => {
 	});
 
 	it('hides provider quota tabs when usageStats is disabled even if snapshots exist', async () => {
-		setEncoreFlags({ maestroCue: false, usageStats: false });
+		setEncoreFlags({ cldexCue: false, usageStats: false });
 		seedAnthropicUsageSnapshots();
 		seedCodexUsageSnapshots();
 
@@ -532,7 +532,7 @@ describe('UsageDashboardModal - provider quota tabs', () => {
 	});
 
 	it('hides provider quota tabs when snapshots contain no useful quota details', async () => {
-		setEncoreFlags({ maestroCue: false, usageStats: true });
+		setEncoreFlags({ cldexCue: false, usageStats: true });
 		useClaudeUsageStore.setState({
 			loaded: true,
 			refreshing: false,
@@ -571,7 +571,7 @@ describe('UsageDashboardModal - provider quota tabs', () => {
 	});
 
 	it('bypasses the AI-query empty state because provider quota snapshots do not come from stats.db', async () => {
-		setEncoreFlags({ maestroCue: false, usageStats: true });
+		setEncoreFlags({ cldexCue: false, usageStats: true });
 		seedCodexUsageSnapshots();
 		mockStats.getAggregation.mockResolvedValueOnce(emptyAggregation);
 
@@ -595,7 +595,7 @@ describe('UsageDashboardModal - empty-range gate', () => {
 		['Auto Run', 'autorun-view-mock'],
 		['Cue', 'cue-stats-mock'],
 	])('renders %s for a range with no queries', async (tabName, testId) => {
-		setEncoreFlags({ maestroCue: true, usageStats: true });
+		setEncoreFlags({ cldexCue: true, usageStats: true });
 		mockStats.getAggregation.mockResolvedValue(emptyAggregation);
 
 		render(<UsageDashboardModal isOpen={true} onClose={() => {}} theme={mockTheme} />);
@@ -613,7 +613,7 @@ describe('UsageDashboardModal - empty-range gate', () => {
 	});
 
 	it('wraps the Cue panel in its keyboard section', async () => {
-		setEncoreFlags({ maestroCue: true, usageStats: true });
+		setEncoreFlags({ cldexCue: true, usageStats: true });
 		render(<UsageDashboardModal isOpen={true} onClose={() => {}} theme={mockTheme} />);
 		await waitFor(() => {
 			expect(screen.getByTestId('usage-dashboard-content')).toBeInTheDocument();
@@ -626,7 +626,7 @@ describe('UsageDashboardModal - empty-range gate', () => {
 	});
 
 	it.each(['Overview', 'Activity'])('keeps the empty state on %s', async (tabName) => {
-		setEncoreFlags({ maestroCue: false, usageStats: true });
+		setEncoreFlags({ cldexCue: false, usageStats: true });
 		mockStats.getAggregation.mockResolvedValue(emptyAggregation);
 		useUIStore
 			.getState()
@@ -642,7 +642,7 @@ describe('UsageDashboardModal - empty-range gate', () => {
 
 describe('UsageDashboardModal - range labels and Cue totals', () => {
 	it('shows where All Time starts, from the first recorded query', async () => {
-		setEncoreFlags({ maestroCue: false, usageStats: true });
+		setEncoreFlags({ cldexCue: false, usageStats: true });
 		render(
 			<UsageDashboardModal
 				isOpen={true}
@@ -661,7 +661,7 @@ describe('UsageDashboardModal - range labels and Cue totals', () => {
 	});
 
 	it('reads the Cue aggregate for the Overview only', async () => {
-		setEncoreFlags({ maestroCue: true, usageStats: true });
+		setEncoreFlags({ cldexCue: true, usageStats: true });
 		useUIStore.getState().setUsageDashboardViewMode('activity');
 
 		render(<UsageDashboardModal isOpen={true} onClose={() => {}} theme={mockTheme} />);
@@ -686,7 +686,7 @@ describe('UsageDashboardModal - group detail stays live', () => {
 	});
 
 	it('derives the group header from the current aggregation, not the click-time rollup', async () => {
-		setEncoreFlags({ maestroCue: false, usageStats: true });
+		setEncoreFlags({ cldexCue: false, usageStats: true });
 		useSessionStore.setState({
 			groups: [{ id: 'g1', name: 'Client', emoji: '', collapsed: false }] as never,
 		});

@@ -130,7 +130,7 @@ describe('Debug Preload API', () => {
 
 				const options = {
 					maxDurationMs: 60_000,
-					sendTo: { agentId: 'agent-1', agentName: 'Maestro' },
+					sendTo: { agentId: 'agent-1', agentName: 'Cldex' },
 				};
 				const result = await api.startProfiling(options);
 
@@ -141,7 +141,7 @@ describe('Debug Preload API', () => {
 			it('should invoke debug:stopProfiling and pass through the bundle result', async () => {
 				const stopResult = {
 					success: true,
-					path: '/Users/me/Desktop/maestro-profile.zip',
+					path: '/Users/me/Desktop/cldex-profile.zip',
 					cancelled: false,
 					bundleSizeBytes: 2048,
 					traceSizeBytes: 20480,

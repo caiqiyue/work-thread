@@ -1,5 +1,5 @@
 /**
- * Tests for the `maestro-cli snooze` verbs.
+ * Tests for the `cldex-cli snooze` verbs.
  *
  * What is worth pinning here is the CLI's own half, not the renderer's:
  *
@@ -14,8 +14,8 @@
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 const mockSession = {
@@ -40,7 +40,7 @@ import {
 	snoozeTabCommand,
 	snoozeWake,
 } from '../../../cli/commands/snooze';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 
 const TAB = {
 	tabId: 'tab-1',
@@ -83,7 +83,7 @@ let sent: Array<Record<string, unknown>>;
  */
 function stubDesktop(options: { snoozes?: Array<typeof SNOOZE> } = {}): void {
 	const snoozes = options.snoozes ?? [SNOOZE];
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((msg: Record<string, unknown>) => {
 				sent.push(msg);
@@ -101,7 +101,7 @@ function snoozeMessages(): Array<Record<string, unknown>> {
 	return sent.filter((m) => m.type === 'snooze_command');
 }
 
-describe('maestro-cli snooze', () => {
+describe('cldex-cli snooze', () => {
 	let exitSpy: MockInstance;
 
 	beforeEach(() => {

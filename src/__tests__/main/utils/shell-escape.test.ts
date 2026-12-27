@@ -122,7 +122,7 @@ describe('shell-escape', () => {
 		it('falls through to shellEscape for every other path, byte for byte', () => {
 			for (const p of [
 				'/opt/Substrate',
-				"/Users/maestro/Dropbox-Amini&Conant/Amini & Conant Team Folder/it's here",
+				"/Users/cldex/Dropbox-Amini&Conant/Amini & Conant Team Folder/it's here",
 				'relative/dir',
 				'~user/other', // another user's home is not our `~` and must stay literal
 				'',

@@ -29,7 +29,7 @@ export function IconThemeSection({
 			/>
 			<p className="text-xs opacity-70 mt-2">
 				Rich uses Material Icon Theme style file and folder SVGs in the Files pane. Flat uses
-				Maestro&apos;s simpler monochrome icons.
+				Cldex&apos;s simpler monochrome icons.
 			</p>
 		</div>
 	);

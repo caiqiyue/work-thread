@@ -32,7 +32,7 @@ beforeEach(() => {
 	getCustomEnvVarsMock.mockReset().mockResolvedValue({});
 
 	(global as any).window = (global as any).window ?? {};
-	(window as any).maestro = {
+	(window as any).cldex = {
 		agents: {
 			getCodexUsageSnapshots: getCodexUsageSnapshotsMock,
 			refreshCodexUsageSnapshots: refreshCodexUsageSnapshotsMock,

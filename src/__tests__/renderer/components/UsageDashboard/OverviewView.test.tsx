@@ -110,7 +110,7 @@ function renderOverview(data: StatsAggregation, statsSince: string | null = '202
 function setCue(enabled: boolean) {
 	const state = useSettingsStore.getState();
 	useSettingsStore.setState({
-		encoreFeatures: { ...state.encoreFeatures, maestroCue: enabled },
+		encoreFeatures: { ...state.encoreFeatures, cldexCue: enabled },
 	});
 }
 

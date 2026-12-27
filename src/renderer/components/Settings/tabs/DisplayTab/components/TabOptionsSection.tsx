@@ -93,7 +93,7 @@ export function TabOptionsSection({
 					title={`Treat ${shortcutPrefix}+0 as the last tab`}
 					description={
 						<>
-							Maestro-style: {shortcutPrefix}+1-9 jump to tabs 1-9, and {shortcutPrefix}+0 jumps to
+							Cldex-style: {shortcutPrefix}+1-9 jump to tabs 1-9, and {shortcutPrefix}+0 jumps to
 							the last tab. Disable to use browser-style: {shortcutPrefix}+1-8 jump to tabs 1-8, and{' '}
 							{shortcutPrefix}+9 jumps to the last tab.
 						</>

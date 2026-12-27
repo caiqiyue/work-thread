@@ -140,7 +140,7 @@ describe('typography presets', () => {
 
 	it('names only real settings keys, so a preset can be written straight onto a settings file', () => {
 		// The showcase seed (`scripts/showcase/setup.js`) applies a preset by
-		// spreading `fonts` and `sizes` onto `maestro-settings.json`, rather than
+		// spreading `fonts` and `sizes` onto `cldex-settings.json`, rather than
 		// carrying a hand-copied duplicate of twelve values that would drift one
 		// field at a time. A key here that is NOT a settings key is written,
 		// ignored by the app, and every published screenshot then comes out in
@@ -184,7 +184,7 @@ describe('matchTypographyPreset', () => {
 	it('reports the shipped defaults as Hacker', () => {
 		// This is why the prompt cannot be gated on the current fonts: every
 		// existing user matches `hacker` exactly, since that was the only look
-		// Maestro had. Gating on it would mean never prompting anyone.
+		// Cldex had. Gating on it would mean never prompting anyone.
 		expect(matchTypographyPreset(TYPOGRAPHY_PRESETS.hacker.fonts)).toBe('hacker');
 	});
 });

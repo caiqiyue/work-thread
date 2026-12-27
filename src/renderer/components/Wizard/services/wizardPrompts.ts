@@ -10,7 +10,7 @@ import {
 	substituteTemplateVariables,
 	type TemplateContext,
 } from '../../../utils/templateVariables';
-import { PLAYBOOKS_DIR } from '../../../../shared/maestro-paths';
+import { PLAYBOOKS_DIR } from '../../../../shared/cldex-paths';
 import type { AdditionalDirectory } from '../../../../shared/types';
 import {
 	formatAdditionalDirectoriesForPrompt,
@@ -26,8 +26,8 @@ export async function loadWizardPrompts(force = false): Promise<void> {
 	if (wizardPromptsLoaded && !force) return;
 
 	const [systemResult, continuationResult] = await Promise.all([
-		window.maestro.prompts.get('wizard-system'),
-		window.maestro.prompts.get('wizard-system-continuation'),
+		window.cldex.prompts.get('wizard-system'),
+		window.cldex.prompts.get('wizard-system-continuation'),
 	]);
 
 	if (!systemResult.success) {

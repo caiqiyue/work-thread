@@ -2,7 +2,7 @@
  * @fileoverview Tests for AgentConfigPanel component
  * Tests: Built-in environment variables display, custom env vars, agent configuration
  *
- * Regression test for: MAESTRO_SESSION_RESUMED env var display in group chat moderator customization
+ * Regression test for: CLDEX_SESSION_RESUMED env var display in group chat moderator customization
  */
 
 import { useState, useCallback } from 'react';
@@ -103,36 +103,36 @@ function createDefaultProps(overrides: Partial<Parameters<typeof AgentConfigPane
 // =============================================================================
 
 describe('AgentConfigPanel', () => {
-	describe('Built-in environment variables (MAESTRO_SESSION_RESUMED)', () => {
-		it('should NOT display MAESTRO_SESSION_RESUMED when showBuiltInEnvVars is false (default)', () => {
+	describe('Built-in environment variables (CLDEX_SESSION_RESUMED)', () => {
+		it('should NOT display CLDEX_SESSION_RESUMED when showBuiltInEnvVars is false (default)', () => {
 			render(<AgentConfigPanel {...createDefaultProps()} />);
 
-			// MAESTRO_SESSION_RESUMED should NOT be visible
-			expect(screen.queryByText('MAESTRO_SESSION_RESUMED')).not.toBeInTheDocument();
+			// CLDEX_SESSION_RESUMED should NOT be visible
+			expect(screen.queryByText('CLDEX_SESSION_RESUMED')).not.toBeInTheDocument();
 		});
 
-		it('should NOT display MAESTRO_SESSION_RESUMED when showBuiltInEnvVars is explicitly false', () => {
+		it('should NOT display CLDEX_SESSION_RESUMED when showBuiltInEnvVars is explicitly false', () => {
 			render(<AgentConfigPanel {...createDefaultProps({ showBuiltInEnvVars: false })} />);
 
-			// MAESTRO_SESSION_RESUMED should NOT be visible
-			expect(screen.queryByText('MAESTRO_SESSION_RESUMED')).not.toBeInTheDocument();
+			// CLDEX_SESSION_RESUMED should NOT be visible
+			expect(screen.queryByText('CLDEX_SESSION_RESUMED')).not.toBeInTheDocument();
 		});
 
-		it('should display MAESTRO_SESSION_RESUMED when showBuiltInEnvVars is true', () => {
+		it('should display CLDEX_SESSION_RESUMED when showBuiltInEnvVars is true', () => {
 			render(<AgentConfigPanel {...createDefaultProps({ showBuiltInEnvVars: true })} />);
 
-			// MAESTRO_SESSION_RESUMED should be visible
-			expect(screen.getByText('MAESTRO_SESSION_RESUMED')).toBeInTheDocument();
+			// CLDEX_SESSION_RESUMED should be visible
+			expect(screen.getByText('CLDEX_SESSION_RESUMED')).toBeInTheDocument();
 		});
 
-		it('should display the value hint for MAESTRO_SESSION_RESUMED', () => {
+		it('should display the value hint for CLDEX_SESSION_RESUMED', () => {
 			render(<AgentConfigPanel {...createDefaultProps({ showBuiltInEnvVars: true })} />);
 
 			// Value hint should be displayed
 			expect(screen.getByText('1 (when resuming)')).toBeInTheDocument();
 		});
 
-		it('should display a help icon for MAESTRO_SESSION_RESUMED tooltip', () => {
+		it('should display a help icon for CLDEX_SESSION_RESUMED tooltip', () => {
 			render(<AgentConfigPanel {...createDefaultProps({ showBuiltInEnvVars: true })} />);
 
 			// Help icon should be present
@@ -269,7 +269,7 @@ describe('AgentConfigPanel', () => {
 			);
 
 			// Built-in should be visible
-			expect(screen.getByText('MAESTRO_SESSION_RESUMED')).toBeInTheDocument();
+			expect(screen.getByText('CLDEX_SESSION_RESUMED')).toBeInTheDocument();
 
 			// Custom var should also be in an input
 			const customKeyInput = screen
@@ -280,7 +280,7 @@ describe('AgentConfigPanel', () => {
 	});
 
 	it('selects a known local auth path for agent environment variables', async () => {
-		vi.mocked(window.maestro.agents.getKnownAuthDirs).mockResolvedValueOnce({
+		vi.mocked(window.cldex.agents.getKnownAuthDirs).mockResolvedValueOnce({
 			claudeConfigDirs: ['/Users/me/.claude-work', '/Users/me/.claude-personal'],
 			codexHomes: [],
 		});
@@ -441,7 +441,7 @@ describe('AgentConfigPanel', () => {
 
 	describe('Claude Token Source selector', () => {
 		it('offers API / TUI / Dynamic for a local claude-code agent', () => {
-			render(<AgentConfigPanel {...createDefaultProps({ onEnableMaestroPChange: vi.fn() })} />);
+			render(<AgentConfigPanel {...createDefaultProps({ onEnableCldexPChange: vi.fn() })} />);
 
 			expect(screen.getByText('Claude Token Source')).toBeInTheDocument();
 			expect(screen.getByText('claude -p')).toBeInTheDocument();
@@ -449,12 +449,12 @@ describe('AgentConfigPanel', () => {
 			expect(screen.getByText('Dynamic')).toBeInTheDocument();
 		});
 
-		it('defaults an unconfigured SSH agent to TUI (remote maestro-p), not API', () => {
-			// enableMaestroP left undefined (never configured) + SSH => TUI is the
+		it('defaults an unconfigured SSH agent to TUI (remote cldex-p), not API', () => {
+			// enableCldexP left undefined (never configured) + SSH => TUI is the
 			// default selection, and the remote-host hint renders.
 			render(
 				<AgentConfigPanel
-					{...createDefaultProps({ onEnableMaestroPChange: vi.fn(), isSshEnabled: true })}
+					{...createDefaultProps({ onEnableCldexPChange: vi.fn(), isSshEnabled: true })}
 				/>
 			);
 
@@ -462,16 +462,16 @@ describe('AgentConfigPanel', () => {
 			const apiButton = screen.getByText('claude -p').closest('button');
 			expect(tuiButton?.className).toContain('ring-2');
 			expect(apiButton?.className).not.toContain('ring-2');
-			expect(screen.getByText(/Runs maestro-p on the remote host/)).toBeInTheDocument();
+			expect(screen.getByText(/Runs cldex-p on the remote host/)).toBeInTheDocument();
 		});
 
 		it('honors an explicit API choice on an SSH agent (does not force TUI)', () => {
 			render(
 				<AgentConfigPanel
 					{...createDefaultProps({
-						onEnableMaestroPChange: vi.fn(),
+						onEnableCldexPChange: vi.fn(),
 						isSshEnabled: true,
-						enableMaestroP: false,
+						enableCldexP: false,
 					})}
 				/>
 			);
@@ -482,104 +482,104 @@ describe('AgentConfigPanel', () => {
 			expect(tuiButton?.className).not.toContain('ring-2');
 		});
 
-		it('disables the TUI option and falls back to API when the remote has no maestro-p', async () => {
-			// The remote probe reports maestro-p is absent: TUI can't run there, so
+		it('disables the TUI option and falls back to API when the remote has no cldex-p', async () => {
+			// The remote probe reports cldex-p is absent: TUI can't run there, so
 			// the option is dropped and an unconfigured agent defaults to API.
 			(
 				window as unknown as {
-					maestro: { agents: { getRemoteMaestroPAvailable: ReturnType<typeof vi.fn> } };
+					cldex: { agents: { getRemoteCldexPAvailable: ReturnType<typeof vi.fn> } };
 				}
-			).maestro.agents.getRemoteMaestroPAvailable.mockResolvedValue(false);
+			).cldex.agents.getRemoteCldexPAvailable.mockResolvedValue(false);
 			render(
 				<AgentConfigPanel
 					{...createDefaultProps({
-						onEnableMaestroPChange: vi.fn(),
+						onEnableCldexPChange: vi.fn(),
 						isSshEnabled: true,
-						sshRemoteId: 'remote-without-maestro-p',
+						sshRemoteId: 'remote-without-cldex-p',
 					})}
 				/>
 			);
 
 			// Once the async probe resolves, the warning appears and TUI is gone.
 			await waitFor(() =>
-				expect(screen.getByText(/maestro-p was not found on the remote/)).toBeInTheDocument()
+				expect(screen.getByText(/cldex-p was not found on the remote/)).toBeInTheDocument()
 			);
 			expect(screen.queryByText('TUI Wrapper')).not.toBeInTheDocument();
 			const apiButton = screen.getByText('claude -p').closest('button');
 			expect(apiButton?.className).toContain('ring-2');
 			(
 				window as unknown as {
-					maestro: { agents: { getRemoteMaestroPAvailable: ReturnType<typeof vi.fn> } };
+					cldex: { agents: { getRemoteCldexPAvailable: ReturnType<typeof vi.fn> } };
 				}
-			).maestro.agents.getRemoteMaestroPAvailable.mockResolvedValue(null);
+			).cldex.agents.getRemoteCldexPAvailable.mockResolvedValue(null);
 		});
 
-		it('links to the maestro-p install page from the missing-remote warning', async () => {
+		it('links to the cldex-p install page from the missing-remote warning', async () => {
 			openUrlMock.mockClear();
 			(
 				window as unknown as {
-					maestro: { agents: { getRemoteMaestroPAvailable: ReturnType<typeof vi.fn> } };
+					cldex: { agents: { getRemoteCldexPAvailable: ReturnType<typeof vi.fn> } };
 				}
-			).maestro.agents.getRemoteMaestroPAvailable.mockResolvedValue(false);
+			).cldex.agents.getRemoteCldexPAvailable.mockResolvedValue(false);
 			render(
 				<AgentConfigPanel
 					{...createDefaultProps({
-						onEnableMaestroPChange: vi.fn(),
+						onEnableCldexPChange: vi.fn(),
 						isSshEnabled: true,
-						sshRemoteId: 'remote-without-maestro-p',
+						sshRemoteId: 'remote-without-cldex-p',
 					})}
 				/>
 			);
 
-			const installLink = await screen.findByText('Install maestro-p');
+			const installLink = await screen.findByText('Install cldex-p');
 			fireEvent.click(installLink);
 			expect(openUrlMock).toHaveBeenCalledWith(
-				'https://runmaestro.ai/maestro-p/',
+				'https://github.com/caiqiyue/work-thread/tree/main/src/cldex-p',
 				expect.objectContaining({ ctrlKey: false })
 			);
 
 			(
 				window as unknown as {
-					maestro: { agents: { getRemoteMaestroPAvailable: ReturnType<typeof vi.fn> } };
+					cldex: { agents: { getRemoteCldexPAvailable: ReturnType<typeof vi.fn> } };
 				}
-			).maestro.agents.getRemoteMaestroPAvailable.mockResolvedValue(null);
+			).cldex.agents.getRemoteCldexPAvailable.mockResolvedValue(null);
 		});
 
 		it('re-probes the remote with force when the Re-check button is clicked', async () => {
 			const probeFn = (
 				window as unknown as {
-					maestro: { agents: { getRemoteMaestroPAvailable: ReturnType<typeof vi.fn> } };
+					cldex: { agents: { getRemoteCldexPAvailable: ReturnType<typeof vi.fn> } };
 				}
-			).maestro.agents.getRemoteMaestroPAvailable;
-			// First probe (mount): maestro-p absent. After the user installs it on the
+			).cldex.agents.getRemoteCldexPAvailable;
+			// First probe (mount): cldex-p absent. After the user installs it on the
 			// remote and clicks Re-check, the forced re-probe reports it present.
 			probeFn.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
 
 			render(
 				<AgentConfigPanel
 					{...createDefaultProps({
-						onEnableMaestroPChange: vi.fn(),
+						onEnableCldexPChange: vi.fn(),
 						isSshEnabled: true,
-						sshRemoteId: 'remote-just-got-maestro-p',
+						sshRemoteId: 'remote-just-got-cldex-p',
 					})}
 				/>
 			);
 
 			// Mount probe resolves to absent: TUI option missing, warning shown.
 			await waitFor(() =>
-				expect(screen.getByText(/maestro-p was not found on the remote/)).toBeInTheDocument()
+				expect(screen.getByText(/cldex-p was not found on the remote/)).toBeInTheDocument()
 			);
-			expect(probeFn).toHaveBeenLastCalledWith('remote-just-got-maestro-p', false);
+			expect(probeFn).toHaveBeenLastCalledWith('remote-just-got-cldex-p', false);
 
 			fireEvent.click(screen.getByText('Re-check'));
 
 			// The refresh forces a cache-bypassing re-probe...
 			await waitFor(() =>
-				expect(probeFn).toHaveBeenLastCalledWith('remote-just-got-maestro-p', true)
+				expect(probeFn).toHaveBeenLastCalledWith('remote-just-got-cldex-p', true)
 			);
-			// ...which now reports maestro-p present: the warning clears and TUI returns.
+			// ...which now reports cldex-p present: the warning clears and TUI returns.
 			await waitFor(() =>
-				expect(screen.queryByText(/maestro-p was not found on the remote/)).not.toBeInTheDocument()
+				expect(screen.queryByText(/cldex-p was not found on the remote/)).not.toBeInTheDocument()
 			);
 			expect(screen.getByText('TUI Wrapper')).toBeInTheDocument();
 
@@ -589,7 +589,7 @@ describe('AgentConfigPanel', () => {
 		it('renders the selector for SSH agents but drops the Dynamic option', () => {
 			render(
 				<AgentConfigPanel
-					{...createDefaultProps({ onEnableMaestroPChange: vi.fn(), isSshEnabled: true })}
+					{...createDefaultProps({ onEnableCldexPChange: vi.fn(), isSshEnabled: true })}
 				/>
 			);
 
@@ -599,47 +599,47 @@ describe('AgentConfigPanel', () => {
 			expect(screen.queryByText('Dynamic')).not.toBeInTheDocument();
 		});
 
-		it('hides the local Maestro-P Path override when SSH is enabled and TUI is selected', () => {
+		it('hides the local Cldex-P Path override when SSH is enabled and TUI is selected', () => {
 			render(
 				<AgentConfigPanel
 					{...createDefaultProps({
-						onEnableMaestroPChange: vi.fn(),
-						onMaestroPModeChange: vi.fn(),
+						onEnableCldexPChange: vi.fn(),
+						onCldexPModeChange: vi.fn(),
 						isSshEnabled: true,
-						enableMaestroP: true,
-						maestroPMode: 'interactive',
+						enableCldexP: true,
+						cldexPMode: 'interactive',
 					})}
 				/>
 			);
 
 			// The remote TUI hint shows, but the local-script path input does not.
-			expect(screen.getByText(/Runs maestro-p on the remote host/)).toBeInTheDocument();
-			expect(screen.queryByText('Maestro-P Path (optional)')).not.toBeInTheDocument();
+			expect(screen.getByText(/Runs cldex-p on the remote host/)).toBeInTheDocument();
+			expect(screen.queryByText('Cldex-P Path (optional)')).not.toBeInTheDocument();
 		});
 
-		it('still shows the local Maestro-P Path override for a local TUI agent', () => {
+		it('still shows the local Cldex-P Path override for a local TUI agent', () => {
 			render(
 				<AgentConfigPanel
 					{...createDefaultProps({
-						onEnableMaestroPChange: vi.fn(),
-						onMaestroPModeChange: vi.fn(),
-						enableMaestroP: true,
-						maestroPMode: 'interactive',
+						onEnableCldexPChange: vi.fn(),
+						onCldexPModeChange: vi.fn(),
+						enableCldexP: true,
+						cldexPMode: 'interactive',
 					})}
 				/>
 			);
 
-			expect(screen.getByText('Maestro-P Path (optional)')).toBeInTheDocument();
+			expect(screen.getByText('Cldex-P Path (optional)')).toBeInTheDocument();
 		});
 
 		it('shows no Time Limits / API Limits pill next to the selector', () => {
 			render(
 				<AgentConfigPanel
 					{...createDefaultProps({
-						onEnableMaestroPChange: vi.fn(),
-						onMaestroPModeChange: vi.fn(),
-						enableMaestroP: true,
-						maestroPMode: 'interactive',
+						onEnableCldexPChange: vi.fn(),
+						onCldexPModeChange: vi.fn(),
+						enableCldexP: true,
+						cldexPMode: 'interactive',
 					})}
 				/>
 			);
@@ -990,7 +990,7 @@ describe('AgentConfigPanel - detected installation chooser', () => {
 			fireEvent.blur(textarea());
 
 			expect(onEnvVarsBlur).toHaveBeenCalledTimes(1);
-			// No FocusEvent forwarded: a stray event arg was once saved as a value (MAESTRO-11C).
+			// No FocusEvent forwarded: a stray event arg was once saved as a value (CLDEX-11C).
 			expect(onEnvVarsBlur).toHaveBeenCalledWith();
 		});
 
@@ -1002,13 +1002,13 @@ describe('AgentConfigPanel - detected installation chooser', () => {
 			);
 			openAdvanced();
 
-			expect(screen.getByText('MAESTRO_SESSION_RESUMED')).toBeInTheDocument();
+			expect(screen.getByText('CLDEX_SESSION_RESUMED')).toBeInTheDocument();
 		});
 	});
 });
 
 // =============================================================================
-// BLUR CALLBACK ARGUMENTS (MAESTRO-11C)
+// BLUR CALLBACK ARGUMENTS (CLDEX-11C)
 // =============================================================================
 
 describe('AgentConfigPanel blur callbacks', () => {

@@ -37,9 +37,9 @@ const baseUsage: UsageStats = {
 };
 
 describe('useAgentExecution', () => {
-	const originalMaestro = { ...window.maestro };
+	const originalCldex = { ...window.cldex };
 	const mockProcess = {
-		...window.maestro.process,
+		...window.cldex.process,
 		spawn: vi.fn(),
 		onData: vi.fn(),
 		onSessionId: vi.fn(),
@@ -98,10 +98,10 @@ describe('useAgentExecution', () => {
 			}
 		);
 
-		window.maestro = {
-			...window.maestro,
+		window.cldex = {
+			...window.cldex,
 			agents: {
-				...window.maestro.agents,
+				...window.cldex.agents,
 				get: vi.fn().mockResolvedValue({
 					id: 'claude-code',
 					command: 'claude-code',
@@ -110,10 +110,10 @@ describe('useAgentExecution', () => {
 			},
 			process: mockProcess,
 			prompts: {
-				...window.maestro.prompts,
+				...window.cldex.prompts,
 				get: vi.fn().mockResolvedValue({
 					success: true,
-					content: 'Maestro System Context: {{AGENT_NAME}}',
+					content: 'Cldex System Context: {{AGENT_NAME}}',
 				}),
 			},
 		};
@@ -121,7 +121,7 @@ describe('useAgentExecution', () => {
 
 	afterEach(() => {
 		vi.useRealTimers();
-		Object.assign(window.maestro, originalMaestro);
+		Object.assign(window.cldex, originalCldex);
 	});
 
 	it('spawns a batch agent and returns aggregated results', async () => {
@@ -196,10 +196,10 @@ describe('useAgentExecution', () => {
 	});
 
 	it('forwards the Auto Run turn overrides to the spawn, and the agent config otherwise', async () => {
-		// The document's MAESTRO:MODEL hint arrives here as modelOverride /
+		// The document's CLDEX:MODEL hint arrives here as modelOverride /
 		// effortOverride. This is the last hop before the process, so a dropped
 		// value means the same playbook runs at a different setting in the app
-		// than it does under maestro-cli.
+		// than it does under cldex-cli.
 		const session = createMockSession({
 			state: 'busy',
 			customModel: 'sonnet',
@@ -428,7 +428,7 @@ describe('useAgentExecution', () => {
 		const spawnConfig = mockProcess.spawn.mock.calls[0][0];
 		expect(spawnConfig.appendSystemPrompt).toBeDefined();
 		expect(typeof spawnConfig.appendSystemPrompt).toBe('string');
-		expect(window.maestro.prompts.get).toHaveBeenCalledWith('maestro-system-prompt');
+		expect(window.cldex.prompts.get).toHaveBeenCalledWith('cldex-system-prompt');
 
 		// Clean up
 		const targetSessionId = spawnConfig.sessionId as string;
@@ -764,7 +764,7 @@ describe('useAgentExecution', () => {
 
 	it('cancels pending synopsis sessions when cancelPendingSynopsis is called', async () => {
 		const mockKill = vi.fn().mockResolvedValue(true);
-		window.maestro.process.kill = mockKill;
+		window.cldex.process.kill = mockKill;
 
 		const session = createMockSession();
 		const sessionsRef = { current: [session] };
@@ -815,7 +815,7 @@ describe('useAgentExecution', () => {
 
 	it('does nothing when cancelPendingSynopsis is called with no pending synopses', async () => {
 		const mockKill = vi.fn().mockResolvedValue(true);
-		window.maestro.process.kill = mockKill;
+		window.cldex.process.kill = mockKill;
 
 		const session = createMockSession();
 		const sessionsRef = { current: [session] };
@@ -867,7 +867,7 @@ describe('useAgentExecution', () => {
 		it('force-kills a chatty-but-stuck task once the absolute max-duration cap is exceeded, even while output keeps arriving', async () => {
 			vi.useFakeTimers();
 			const mockKill = vi.fn().mockResolvedValue(true);
-			window.maestro.process.kill = mockKill;
+			window.cldex.process.kill = mockKill;
 			// Inactivity is generous; cap is short. Output keeps flowing so the
 			// silence watchdog can NEVER fire, only the absolute cap can.
 			useSettingsStore.setState({
@@ -917,7 +917,7 @@ describe('useAgentExecution', () => {
 		it('still force-kills on silence via the inactivity watchdog when no max-duration cap is set', async () => {
 			vi.useFakeTimers();
 			const mockKill = vi.fn().mockResolvedValue(true);
-			window.maestro.process.kill = mockKill;
+			window.cldex.process.kill = mockKill;
 			useSettingsStore.setState({
 				autoRunInactivityTimeoutMin: 1,
 				autoRunMaxTaskDurationMin: 0, // unlimited (absolute cap disabled)
@@ -956,7 +956,7 @@ describe('useAgentExecution', () => {
 		it('treats tool executions, thinking chunks and usage as activity for the inactivity watchdog', async () => {
 			vi.useFakeTimers();
 			const mockKill = vi.fn().mockResolvedValue(true);
-			window.maestro.process.kill = mockKill;
+			window.cldex.process.kill = mockKill;
 			useSettingsStore.setState({
 				autoRunInactivityTimeoutMin: 1,
 				autoRunMaxTaskDurationMin: 0,
@@ -1008,7 +1008,7 @@ describe('useAgentExecution', () => {
 		it('never starts a watchdog when both inactivity and max-duration are unlimited (0)', async () => {
 			vi.useFakeTimers();
 			const mockKill = vi.fn().mockResolvedValue(true);
-			window.maestro.process.kill = mockKill;
+			window.cldex.process.kill = mockKill;
 			useSettingsStore.setState({
 				autoRunInactivityTimeoutMin: 0,
 				autoRunMaxTaskDurationMin: 0,
@@ -1118,7 +1118,7 @@ describe('useAgentExecution', () => {
 
 		it('does not retry a task that sent no effort override', async () => {
 			// The session's own configured effort was refused. That is the user's
-			// setting to change, and there is nothing of Maestro's left to drop.
+			// setting to change, and there is nothing of Cldex's left to drop.
 			const session = createMockSession({ customEffort: 'max' });
 			const { result } = renderExecution(session);
 

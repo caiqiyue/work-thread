@@ -141,7 +141,7 @@ export function isSshTransportError(error: {
 export async function isSshRemoteDown(remoteId: string): Promise<boolean> {
 	if (useSshOutageStore.getState().outages[remoteId]) return true;
 	try {
-		const result = await window.maestro.sshRemote.checkReachability(remoteId);
+		const result = await window.cldex.sshRemote.checkReachability(remoteId);
 		if (!result.success) return false;
 		if (result.event) useSshOutageStore.getState().applyReachability(result.event);
 		return result.reachable === false;

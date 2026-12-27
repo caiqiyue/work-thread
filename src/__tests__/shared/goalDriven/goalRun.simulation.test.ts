@@ -3,7 +3,7 @@
  * the runnable "it works" demo for the Goal-Driven core engine.
  *
  * Each scenario scripts a sequence of fake agent responses (with embedded
- * `<!-- maestro:... -->` markers), then runs the same control loop a real
+ * `<!-- cldex:... -->` markers), then runs the same control loop a real
  * engine would: parse the response, append a history record, evaluate the exit
  * decision, and stop on the first `stop`. A lightweight ASCII progress bar is
  * logged per iteration so running the suite visibly shows the loop climbing.
@@ -99,10 +99,10 @@ function runScenario(label: string, responses: string[]): ScenarioResult {
 describe('goal-driven run simulation', () => {
 	it('climbs 0 -> 45 -> 70 -> 100 and stops with reason completed', () => {
 		const responses = [
-			'Kicked things off; scaffolding in place.\n<!-- maestro:progress 0 | project scaffolded -->',
-			'Refactored the auth module and wired up the routes.\n<!-- maestro:progress 45 | refactored auth module -->',
-			'Migrated the data layer and added tests.\n<!-- maestro:progress 70 | data layer migrated -->',
-			'Everything builds and all tests pass.\n<!-- maestro:progress 100 | feature complete -->\n<!-- maestro:goal-complete -->',
+			'Kicked things off; scaffolding in place.\n<!-- cldex:progress 0 | project scaffolded -->',
+			'Refactored the auth module and wired up the routes.\n<!-- cldex:progress 45 | refactored auth module -->',
+			'Migrated the data layer and added tests.\n<!-- cldex:progress 70 | data layer migrated -->',
+			'Everything builds and all tests pass.\n<!-- cldex:progress 100 | feature complete -->\n<!-- cldex:goal-complete -->',
 		];
 
 		const { history, decision, lastResponseIndex } = runScenario('happy path', responses);
@@ -120,11 +120,11 @@ describe('goal-driven run simulation', () => {
 
 	it('stalls when progress holds flat at 50 -> 50 -> 50', () => {
 		const responses = [
-			'Got the first pass working.\n<!-- maestro:progress 50 | first pass done -->',
-			'Tried a different approach, no net change.\n<!-- maestro:progress 50 | still 50 -->',
-			'Still blocked on the same issue.\n<!-- maestro:progress 50 | no movement -->',
+			'Got the first pass working.\n<!-- cldex:progress 50 | first pass done -->',
+			'Tried a different approach, no net change.\n<!-- cldex:progress 50 | still 50 -->',
+			'Still blocked on the same issue.\n<!-- cldex:progress 50 | no movement -->',
 			// This response would continue, but the loop should already have stopped.
-			'<!-- maestro:progress 55 | should not be reached -->',
+			'<!-- cldex:progress 55 | should not be reached -->',
 		];
 
 		const { history, decision, lastResponseIndex } = runScenario('stall', responses);
@@ -141,10 +141,10 @@ describe('goal-driven run simulation', () => {
 
 	it('keeps running when a long goal gains less than 1% per iteration', () => {
 		const responses = [
-			'Sealed one trial.\n<!-- maestro:progress 48.27 | 2,573/5,330 -->',
-			'Sealed another.\n<!-- maestro:progress 48.29 | 2,574/5,330 -->',
-			'Validator confirms one more.\n<!-- maestro:progress 48.31 | 2,575/5,330 -->',
-			'And another.\n<!-- maestro:progress 48.33 | 2,576/5,330 -->',
+			'Sealed one trial.\n<!-- cldex:progress 48.27 | 2,573/5,330 -->',
+			'Sealed another.\n<!-- cldex:progress 48.29 | 2,574/5,330 -->',
+			'Validator confirms one more.\n<!-- cldex:progress 48.31 | 2,575/5,330 -->',
+			'And another.\n<!-- cldex:progress 48.33 | 2,576/5,330 -->',
 		];
 
 		const { history, decision, lastResponseIndex } = runScenario('sub-1% gains', responses);
@@ -157,10 +157,10 @@ describe('goal-driven run simulation', () => {
 
 	it('stops with reason deadlock when the agent declares one', () => {
 		const responses = [
-			'Made initial headway.\n<!-- maestro:progress 30 | initial headway -->',
-			'Pushed a bit further.\n<!-- maestro:progress 55 | more done -->',
+			'Made initial headway.\n<!-- cldex:progress 30 | initial headway -->',
+			'Pushed a bit further.\n<!-- cldex:progress 55 | more done -->',
 			'Cannot proceed - the upstream service has no documented contract.\n' +
-				'<!-- maestro:deadlock: upstream service contract is undocumented -->',
+				'<!-- cldex:deadlock: upstream service contract is undocumented -->',
 		];
 
 		const { history, decision, lastResponseIndex } = runScenario('deadlock', responses);

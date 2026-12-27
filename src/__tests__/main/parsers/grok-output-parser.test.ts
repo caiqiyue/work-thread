@@ -5,7 +5,7 @@ import { GrokOutputParser } from '../../../main/parsers/grok-output-parser';
 // fixtures (grok v0.2.93, `--output-format streaming-json`): there is no init
 // event and no usage/cost data in the stream. grok 1.x adds tool_call and
 // tool_call_update; those lines are synthesized from the field names in the
-// grok-build 1.0.16 sources, so they pin Maestro's MAPPING rather than grok's
+// grok-build 1.0.16 sources, so they pin Cldex's MAPPING rather than grok's
 // schema - see the tolerant-reading note in the parser header.
 
 const SIMPLE_TURN_END_LINE =

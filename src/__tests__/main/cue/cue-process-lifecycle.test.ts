@@ -336,7 +336,7 @@ describe('cue-process-lifecycle', () => {
 
 				const written = mockChild.stdin.write.mock.calls[0][0] as string;
 				const pidFile = getActiveProcessMap().get('run-ssh')?.sshRemotePidFile;
-				expect(pidFile).toMatch(/^\/tmp\/maestro-agent-/);
+				expect(pidFile).toMatch(/^\/tmp\/cldex-agent-/);
 				expect(written).toContain(pidFile);
 				expect(written.endsWith('exec claude\n')).toBe(true);
 
@@ -350,7 +350,7 @@ describe('cue-process-lifecycle', () => {
 				await resultPromise;
 			});
 
-			it('starts a Windows .cmd shim through the shell and writes its prompt on stdin (MAESTRO-R0)', async () => {
+			it('starts a Windows .cmd shim through the shell and writes its prompt on stdin (CLDEX-R0)', async () => {
 				const spec = createSpec({
 					command: 'C:\\Users\\dev\\AppData\\Roaming\\npm\\codex.cmd',
 					args: ['exec', '--json'],

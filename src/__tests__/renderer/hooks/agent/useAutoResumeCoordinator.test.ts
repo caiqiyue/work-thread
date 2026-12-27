@@ -90,7 +90,7 @@ beforeEach(() => {
 	useClaudeUsageStore.getState().__resetForTests();
 	useSettingsStore.setState({ autoResumeOnLimit: true, autoResumeCheckIntervalHours: 2 });
 
-	(window as unknown as { maestro: unknown }).maestro = {
+	(window as unknown as { cldex: unknown }).cldex = {
 		agents: {
 			refreshClaudeUsageSnapshots: vi.fn().mockResolvedValue({ refreshed: 1 }),
 			getClaudeUsageSnapshots: vi.fn().mockImplementation(async () => claudeSnapshotMap),
@@ -266,12 +266,12 @@ describe('runAutoResumeTick', () => {
 		expect(after.agentError).toBeUndefined();
 		expect(useNotificationStore.getState().toasts).toHaveLength(1);
 		// Claude usage is never re-sampled when no candidate is a Claude agent.
-		const maestro = (
+		const cldex = (
 			window as unknown as {
-				maestro: { agents: { refreshClaudeUsageSnapshots: ReturnType<typeof vi.fn> } };
+				cldex: { agents: { refreshClaudeUsageSnapshots: ReturnType<typeof vi.fn> } };
 			}
-		).maestro;
-		expect(maestro.agents.refreshClaudeUsageSnapshots).not.toHaveBeenCalled();
+		).cldex;
+		expect(cldex.agents.refreshClaudeUsageSnapshots).not.toHaveBeenCalled();
 	});
 
 	it('routes an error-paused batch run through resumeAutoRunAfterError', async () => {

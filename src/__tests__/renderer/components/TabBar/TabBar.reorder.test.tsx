@@ -2,7 +2,7 @@
  * Tab-strip reorder by drag, across every chip kind.
  *
  * The gesture is older than tiling, and tiling bolted a second payload onto the
- * same drag: every non-group chip now also writes `application/x-maestro-tab`
+ * same drag: every non-group chip now also writes `application/x-cldex-tab`
  * so a drop onto the tiled panel can identify it. These tests pin the part that
  * must not change because of that - dropping a chip on a sibling chip reorders
  * the strip - and the part that regressed: a drop on the bar's own background.

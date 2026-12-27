@@ -9,7 +9,7 @@ This guide has been split into focused sub-documents for progressive disclosure:
 | Document                                   | Description                                                                                                                                                              |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [[CLAUDE-PATTERNS.md]]                     | Core implementation patterns (process management, settings, modals, themes, Auto Run, SSH, Encore Features)                                                              |
-| [[CLAUDE-IPC.md]]                          | IPC API surface (`window.maestro.*` namespaces)                                                                                                                          |
+| [[CLAUDE-IPC.md]]                          | IPC API surface (`window.cldex.*` namespaces)                                                                                                                            |
 | [[CLAUDE-PERFORMANCE.md]]                  | Performance best practices (React optimization, debouncing, batching)                                                                                                    |
 | [[CLAUDE-WIZARD.md]]                       | Onboarding Wizard, Inline Wizard, and Tour System                                                                                                                        |
 | [[CLAUDE-FEATURES.md]]                     | Usage Dashboard and Document Graph features                                                                                                                              |
@@ -93,14 +93,14 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **Serializing async work on one entity:** `createKeyedWriteQueue()` in `src/shared/keyedWriteQueue.ts` (re-exported from `src/main/utils/atomic-json-store.ts`, which is still the import site every main-process caller uses).
 - **Loading an image for canvas compositing:** `loadImageElement(src)` in `src/renderer/utils/loadImage.ts`.
 - **Saving generated image bytes to disk:** `saveImageDataUrlToDisk(dataUrl, defaultName?)` in `src/renderer/utils/imageExport.ts`.
-- **Screenshotting a surface exactly as it is painted:** `window.maestro.shell.capturePage(rect?)` (preload in `src/main/preload/system.ts`, handler `window:capturePage` in `src/main/ipc/handlers/system.ts`).
-- **An Error in a log entry or JSON payload:** `serializeError()`, `toLoggableData()` in `src/shared/serializeError.ts`, with `ipcErrorMessage(err, fallback?)` beside them for the text to SHOW from a rejected `window.maestro.*` call.
+- **Screenshotting a surface exactly as it is painted:** `window.cldex.shell.capturePage(rect?)` (preload in `src/main/preload/system.ts`, handler `window:capturePage` in `src/main/ipc/handlers/system.ts`).
+- **An Error in a log entry or JSON payload:** `serializeError()`, `toLoggableData()` in `src/shared/serializeError.ts`, with `ipcErrorMessage(err, fallback?)` beside them for the text to SHOW from a rejected `window.cldex.*` call.
 - **An ssh run that never reached the host (exit 255):** `isSshConnectionFailure()`, `describeSshUnreachable(remote, stderr)` in `src/shared/sshConnection.ts`, applied to every remote file op by `execRemoteCommand()` in `src/main/utils/remote-fs.ts`.
 - **An SSH remote went down (one dialog per remote):** `noteSshExit()`, `checkSshRemote()` in `src/main/ssh-reachability.ts`; run one-shot remote commands with `execSshCommand()` in `src/main/utils/ssh-command-builder.ts`.
 - **Strip ANSI / collapse progress overwrites:** `stripAnsiCodes()`, `processCarriageReturns()` in `src/shared/stringUtils.ts`
 - **Pasting text without the blank lines around it:** `stripBlankLineEdges()` in `src/shared/stringUtils.ts`, `pasteTextWithoutBlankLineEdges()` in `src/renderer/utils/pasteText.ts`.
-- **Reading what a TUI painted from a raw capture:** `replayTerminalScreen()`, `capturedAlternateScreen()` in `src/maestro-p/screen-replay.ts`, with `TerminalScreen` beside them for a live stream.
-- **Whether an Enter typed into claude's TUI is safe:** `readKeyboardOwner()`, `editorIsAcceptingInput()` in `src/maestro-p/steering-screen.ts`; every Enter goes through `TuiDriver.pressEnter()`.
+- **Reading what a TUI painted from a raw capture:** `replayTerminalScreen()`, `capturedAlternateScreen()` in `src/cldex-p/screen-replay.ts`, with `TerminalScreen` beside them for a live stream.
+- **Whether an Enter typed into claude's TUI is safe:** `readKeyboardOwner()`, `editorIsAcceptingInput()` in `src/cldex-p/steering-screen.ts`; every Enter goes through `TuiDriver.pressEnter()`.
 - **Shell escape:** `shellEscape()`, `shellEscapeArgs()`, `shellEscapeForDoubleQuotes()` in `src/main/utils/shell-escape.ts`
 - **A path handed to a REMOTE shell (`cd`, `ls`, `stat` over SSH):** `shellEscapeRemotePath()` in `src/main/utils/shell-escape.ts`.
 - **OpenCode config paths and JSONC (`opencode.json` / `opencode.jsonc`):** `withOpenCodeJsoncVariants()`, `stripJsonc()` in `src/main/agents/opencode-config.ts`
@@ -110,7 +110,7 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **A git query the UI polls in the background:** `execGitReadOnly()`, `isGitTimeout()`, `READ_ONLY_GIT_TIMEOUT_MS` in `src/main/utils/remote-git.ts`
 - **Whether a working directory can be spawned into:** `unusableCwdReason()` in `src/main/process-manager/utils/spawnCwd.ts`.
 - **Encore Feature flags and their defaults:** `ENCORE_FEATURE_DEFAULTS`, `resolveEncoreFeatures()` in `src/shared/encoreFeatureDefaults.ts`
-- **Maestro's data directory, without Electron:** `resolveUserDataDir(options?)`, `assertUserDataDirExists(dir)` in `src/shared/userDataDir.ts`.
+- **Cldex's data directory, without Electron:** `resolveUserDataDir(options?)`, `assertUserDataDirExists(dir)` in `src/shared/userDataDir.ts`.
 - **Where the synced stores live (custom Storage Location):** `resolveSyncDir(userDataDir)`, `isValidSyncPath()`, `BOOTSTRAP_STORE_FILE` in `src/shared/syncPath.ts`.
 - **Platform detection:** `isWindows()`, `isMacOS()`, `isLinux()` in `src/shared/platformDetection.ts` (works in both processes).
 - **Modifier-key display text:** `formatKey()`, `formatShortcutKeys()`, `formatMetaKey()` (symbol: `⌘` / `Ctrl`), `formatMetaKeyName()` (prose: `Command` / `Ctrl`), `formatAltKeyName()` (prose: `Option` / `Alt`) in `src/renderer/utils/shortcutFormatter.ts`.
@@ -124,7 +124,7 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **Whether the browser drawing the page is WebKit (Safari, every iOS browser):** `isWebKitEngine()` in `src/renderer/utils/platformUtils.ts`.
 - **Naming the OS file manager in copy:** `getFileManagerName(platform)` / `fileManagerName()` in `src/renderer/utils/platformUtils.ts` return the bare noun (`Finder` / `Explorer` / `File Manager`), and `getRevealLabel()` / `getOpenInLabel()` are built from it.
 - **Parsing a Codex assistant directive:** `parseCodexDirective()`, `findCodexDirectives()`, `KNOWN_CODEX_DIRECTIVES` in `src/shared/codexDirectives.ts`.
-- **Rendering a Codex `visualize` reference inline:** `loadCodexVisualization()` in `src/main/codex-visualization.ts` (assets AND the CSP allowlist read from the agent's own CODEX_HOME via `parseRenderPySources()`, served on the Concerto `visualization` surface), drawn by `CodexVisualizationFrame` (`src/renderer/components/Markdown/components/CodexVisualizationFrame.tsx`); open it in a browser with `exportCodexVisualization()` (`maestro-cli open-visualization`)
+- **Rendering a Codex `visualize` reference inline:** `loadCodexVisualization()` in `src/main/codex-visualization.ts` (assets AND the CSP allowlist read from the agent's own CODEX_HOME via `parseRenderPySources()`, served on the Concerto `visualization` surface), drawn by `CodexVisualizationFrame` (`src/renderer/components/Markdown/components/CodexVisualizationFrame.tsx`); open it in a browser with `exportCodexVisualization()` (`cldex-cli open-visualization`)
 - **Resuming a provider session a background synopsis may still hold:** `awaitSynopsisWriters()` in `src/main/process-manager/utils/synopsisWriterGate.ts`, already called by `process:spawn`.
 - **Acting on a clicked Codex followup chip:** `requestCodexFollowup()`, `resolveCodexFollowup()`, `codexDirectivesLiveForSource()` and `CODEX_FOLLOWUP_EVENT` in `src/renderer/services/codexFollowup.ts`, drawn by `FollowupChip` (`src/renderer/components/Markdown/components/FollowupChip.tsx`) and answered by one `useEventListener` in `App.tsx`.
 - **Running a shell code fence from an agent's reply:** `requestCodeFenceCommand()` / `CODE_FENCE_COMMAND_EVENT` in `src/renderer/services/codeFenceCommand.ts`, `isRunnableShellLanguage()` / `commandFromShellFence()` in `src/renderer/utils/shellCommandInput.ts`, drawn by `<CodeRunButton>`.
@@ -141,7 +141,7 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **Two-letter labels for a set of agents:** `buildAgentInitials(agents)`, `agentInitialCandidates(name)` in `src/shared/agentInitials.ts`
 - **Which providers a user can pick:** `AGENT_PICKER_META` / `PICKABLE_AGENT_IDS` / `getAgentPickerMeta()` in `src/shared/agentMetadata.ts`.
 - **Which account dirs exist for a provider (main):** `getProviderAccountDirs(toolType, options?)` in `src/main/agents/provider-account-dirs.ts`
-- **Keeping a user's OpenCode deny rules over Maestro's auto-approve:** `withOpenCodeUserDenyRules()` in `src/main/agents/opencode-config.ts`; `composeOpencodeAutoApproveConfig()`, `collectOpencodeDenyRules()`, `OPENCODE_AUTO_APPROVE_CONFIG_CONTENT` in `src/shared/opencodePermissions.ts`
+- **Keeping a user's OpenCode deny rules over Cldex's auto-approve:** `withOpenCodeUserDenyRules()` in `src/main/agents/opencode-config.ts`; `composeOpencodeAutoApproveConfig()`, `collectOpencodeDenyRules()`, `OPENCODE_AUTO_APPROVE_CONFIG_CONTENT` in `src/shared/opencodePermissions.ts`
 - **Reading a Codex account's credentials off disk:** `readCodexAuth()`, `codexAuthHeaders()`, `extractEmailFromJwt()` in `src/main/agents/codex-auth.ts`.
 - **Codex Cyber Access Program (Daybreak) and which models accept it:** `codexModelStatus()`, `filterModelsForCyberProgram()`, `describeHiddenCodexModels()`, `describeCodexModelIssue()`, `codexCyberAccessArgs()`, `describeCodexModelReroute()` in `src/shared/codexCyberAccess.ts`, over `readCodexAccountAccess(codexHome)` in `src/main/agents/codex-model-access.ts`.
 - **The Daybreak switch and per-model Daybreak support (every Codex model picker):** `describeCodexDaybreak()`, `codexDaybreakPatchForModel()`, `describeDaybreakRefusal()` in `src/shared/codexCyberAccess.ts`, `useCodexDaybreak()` in `src/renderer/hooks/agent/useCodexDaybreak.ts`, `pickTabModel()` / `setTabDaybreak()` in `src/renderer/services/codexDaybreak.ts`, drawn by `src/renderer/components/shared/CodexDaybreak.tsx`.
@@ -185,7 +185,7 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **Taking the user to an agent:** `jumpToAgent(sessionId, { tabId? })`, `revealAgentInSidebar(session)`, `openAgentSettings(session)` in `src/renderer/services/agentNavigation.ts`
 - **Dismissing a drawer after the user picks something in it:** `closeLeftSidebarForNavigation()` / `closeRightPanelForNavigation()` in `src/renderer/stores/uiStore.ts`, over `isNarrowViewportNow()` in `src/renderer/hooks/ui/useViewportBreakpoint.ts`.
 - **Folding the Left Bar and Right Bar while a surface needs the room, then giving back only what it closed:** `collapseSidePanels()` (returns the restore function) in `src/renderer/utils/sidePanelCollapse.ts`, driven for Design Mode by `useDesignModePanelCollapse(shown)` in `src/renderer/hooks/ui/useDesignModePanelCollapse.ts`.
-- **Showing a browser tab's page at a set width (Fit / Desktop / Laptop / Tablet / Phone):** `BROWSER_VIEWPORT_PRESETS`, `BROWSER_VIEWPORT_WIDTHS`, `parseBrowserViewportPreset()`, `browserViewportWidth()`, `describeBrowserViewport()` in `src/shared/browserViewport.ts` (CLI-safe), the box a preset gives the page by `computeBrowserViewportBox()` in `src/renderer/utils/browserViewport.ts`, applied by `BrowserTabView` and picked with `BrowserViewportControl`; set or read from the CLI by `maestro-cli browser-viewport`, which runs the host-only Coworking `viewport` op (`viewportForSession()` in `src/renderer/hooks/coworking/useCoworkingBrowserResponder.ts`).
+- **Showing a browser tab's page at a set width (Fit / Desktop / Laptop / Tablet / Phone):** `BROWSER_VIEWPORT_PRESETS`, `BROWSER_VIEWPORT_WIDTHS`, `parseBrowserViewportPreset()`, `browserViewportWidth()`, `describeBrowserViewport()` in `src/shared/browserViewport.ts` (CLI-safe), the box a preset gives the page by `computeBrowserViewportBox()` in `src/renderer/utils/browserViewport.ts`, applied by `BrowserTabView` and picked with `BrowserViewportControl`; set or read from the CLI by `cldex-cli browser-viewport`, which runs the host-only Coworking `viewport` op (`viewportForSession()` in `src/renderer/hooks/coworking/useCoworkingBrowserResponder.ts`).
 - **Whether a Coworking browser op skips the interaction gate and per-call approval:** `isUngatedBrowserOp(kind)` over `UNGATED_BROWSER_OP_KINDS` (`read`, and the host-only `pick` and `viewport`) in `src/shared/coworkingBrowser.ts`; a new host-only op joins that list, never another `kind === 'read' || ...` check.
 - **Session lookup:** `selectActiveSession()`, `selectSessionById()` in `src/renderer/stores/sessionStore.ts`.
 - **Reading settings without the lifecycle effects:** `useSettingsValues()` in `src/renderer/hooks/settings/useSettings.ts`.
@@ -221,7 +221,7 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **Revealing output the user asked for, past a paused auto-scroll:** `requestTranscriptScrollToBottom(sessionId, tabId)` / `TRANSCRIPT_SCROLL_TO_BOTTOM_EVENT` in `src/renderer/services/transcriptScroll.ts`.
 - **Delete the file the user is previewing:** `requestFileDeletion({ path, sshRemoteId?, sessionId? })` in `src/renderer/services/fileDeletion.ts`.
 - **Telling the Files panel a file appeared or vanished:** `requestFileTreeRefresh(sessionId)` in `src/renderer/utils/fileTreeRefresh.ts` (renderer) and `nudgeFileTreeForPaths(paths)` in `src/cli/services/file-tree-refresh.ts` (CLI).
-- **Ask the model for a shell command (AI command mode):** `requestAiCommand()` / `acceptAiCommand()` / `dismissAiCommand()` in `src/renderer/services/aiCommand.ts`, state in `src/renderer/stores/aiCommandStore.ts`, prompt in `src/prompts/ai-command.md` (id `ai-command`, editable in Settings -> Maestro Prompts).
+- **Ask the model for a shell command (AI command mode):** `requestAiCommand()` / `acceptAiCommand()` / `dismissAiCommand()` in `src/renderer/services/aiCommand.ts`, state in `src/renderer/stores/aiCommandStore.ts`, prompt in `src/prompts/ai-command.md` (id `ai-command`, editable in Settings -> Cldex Prompts).
 - **The system-prompt envelope for a provider with no `--append-system-prompt`:** `EMBEDDED_SYSTEM_PROMPT_SEPARATOR`, `embedSystemPromptInPrompt(systemPrompt, userPrompt)`, `stripEmbeddedSystemPrompt(text)`, `hasEmbeddedSystemPrompt(text)` in `src/shared/embeddedSystemPrompt.ts`.
 - **Consulting another agent from a message (`@mention`):** `planCrossAgentMentions()` / `dispatchCrossAgentMentions()` / `dispatchCrossAgentMentionsForMessage()` in `src/renderer/services/crossAgentMentions.ts`, over `sendCrossAgentRequest()` in `src/renderer/hooks/agent/useCrossAgentDispatch.ts`.
 - **Quoting a passage into the agent's message box from outside the chat:** `quoteIntoAgentComposer(sessionId, text)`, `insertIntoAgentComposer()`, `resolveComposerTarget()` in `src/renderer/services/quoteIntoComposer.ts`, over `appendQuoteToDraft()` / `appendBlockToDraft()` / `formatFileSelection()` in `src/renderer/utils/quoteSelection.ts`.
@@ -231,17 +231,17 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **Holding a mentioning turn open until its consult replies:** `holdTurnForConsults()`, `settleConsultHold()`, `withConsultPendingNote()` in `src/renderer/services/crossAgentConsultHold.ts`.
 - **When a mention runs (parallel / consult first / hand-off):** `inferMentionTiming()` in `src/shared/crossAgentContext.ts`, carried as `CrossAgentMentionPlan.routing`.
 - **A tab's transcript as CLI messages, and the id of its last one (`session show`, `dispatch --if-last-message`):** `toSessionHistoryMessages()`, `lastSessionMessageId()` in `src/shared/sessionHistoryMessages.ts`.
-- **An agent asking another agent (`maestro-cli ask`):** `runCrossAgentAsk()` in `src/renderer/services/crossAgentAsk.ts`, over the same `sendCrossAgentRequest()` a typed `@mention` uses.
+- **An agent asking another agent (`cldex-cli ask`):** `runCrossAgentAsk()` in `src/renderer/services/crossAgentAsk.ts`, over the same `sendCrossAgentRequest()` a typed `@mention` uses.
 - **Marking an agent's own hand-off in its transcript (`dispatch` / `ask` from its shell):** `readCallerIdentity()` / `callerMessageFields()` / `readCallerMessageFields()` / `isSelfDispatch()` in `src/shared/agentDelegation.ts`, `noteDispatchDelegation()` in `src/main/web-server/handlers/messageHandlers/agentDelegation.ts`, `recordAgentDelegation()` / `settleAgentDelegation()` in `src/renderer/services/agentDelegation.ts`, drawn by `<AgentDelegationCard>`.
 - **Sending a prompt to an agent from outside the composer:** `enqueuePromptForTab()` / `buildQueuedMessageItem()` in `src/renderer/services/queuedPrompt.ts` (pass `planMentions: false` when the text is not the user's own words, so it can never consult another agent).
 - **Unsent composer drafts across agents (list, edit, send, delete):** `collectDraftMessages()`, `sendDraftMessages()`, `deleteDraftMessages()`, `editDraftMessage()` in `src/renderer/services/draftMessages.ts`; the text itself is `getDraftText(tab)` in `src/renderer/utils/tabHelpers`.
 - **Opening a new AI tab with a prompt from the main process:** `requestNewAITabWithPrompt()` in `src/main/utils/new-ai-tab-request.ts`.
-- **Prompt Links (`maestro://run/<token>`):** rules in `src/shared/promptLinks.ts`, service in `src/main/prompt-links/index.ts`, renderer gate `openPromptLinks()` / `promptLinksAvailable()` in `src/renderer/services/promptLinks.ts`, log redaction `redactDeepLinkUrl()` in `src/shared/deep-link-urls.ts`.
+- **Prompt Links (`cldex://run/<token>`):** rules in `src/shared/promptLinks.ts`, service in `src/main/prompt-links/index.ts`, renderer gate `openPromptLinks()` / `promptLinksAvailable()` in `src/renderer/services/promptLinks.ts`, log redaction `redactDeepLinkUrl()` in `src/shared/deep-link-urls.ts`.
 - **What a snooze opener was handed:** `resolveSnoozeTarget(session, id)` in `src/renderer/utils/snoozeHelpers.ts`, returning `{ tabId, tabLabel, canRunWakePrompt }`.
 - **Parking, waking, dismissing, or rescheduling ONE snooze:** `snoozeTabWithMirror()`, `wakeSnoozeNow()`, `dismissSnoozeNow()`, `rescheduleSnoozeNow()` in `src/renderer/services/snoozeActions.ts`, with `runRemoteSnoozeCommand()` beside them for the CLI's far end.
 - **Appending to a transcript entry:** `canAppendToLogEntry(entry, source)` / `isSelfContainedCard(entry)` in `src/renderer/utils/logEntries.ts`.
 - **Command mode (`!`) is STATE, not a text prefix:** `composerInputStore.aiCommandMode` (`'off' | 'shell' | 'ai'`), persisted as `AITab.commandMode`; read it with `isShellCommandMode()` / `isAiCommandMode()` / `normalizeComposerCommandMode()` in `src/renderer/utils/shellCommandInput.ts`, never by testing the text for a leading `!` or the value for truthiness (`'off'` is truthy).
-- **Whether a slash command is Maestro's own (`/history`, `/wizard`, `/skills`, `/btw`) and not a message:** `matchComposerBuiltInCommand(text, toolType)` in `src/renderer/utils/composerBuiltInCommand.ts`.
+- **Whether a slash command is Cldex's own (`/history`, `/wizard`, `/skills`, `/btw`) and not a message:** `matchComposerBuiltInCommand(text, toolType)` in `src/renderer/utils/composerBuiltInCommand.ts`.
 - **Shell tab completion:** `useTabCompletion()` in `src/renderer/hooks/input/useTabCompletion.ts` serves BOTH the terminal composer and command mode, told apart by its third `commandMode` argument (the text can't say which - a command line looks the same either way).
 - **Right-click menu on an image:** already done app-wide by `<ImageContextMenuHost>` in `src/renderer/components/ImageContextMenuHost.tsx` (one delegated listener; opt a surface out with `data-no-image-menu`).
 - **Font zoom on a reading pane:** `useFontScale(storageKey)` in `src/renderer/hooks/ui/useFontScale.ts` + `<FontScaleControl>` in `src/renderer/components/ui/FontScaleControl.tsx` (`variant="inline"` for a toolbar, `variant="floating"` for a pill over a scrolling pane).
@@ -254,13 +254,13 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **An agent's effective environment:** `resolveAgentEnvironment()`, `isSecretEnvKey()`, `maskEnvValue()`, `envSourceLabel()` in `src/shared/agentEnvironment.ts`, rendered by `<EnvVarList>` in `src/renderer/components/ui/EnvVarList.tsx`.
 - **Tiny uppercase state chip:** `<MiniBadge>` in `src/renderer/components/ui/MiniBadge.tsx`.
 - **"How this works" text for a surface (never a permanent footer paragraph):** `<HelpHoverIcon>` in `src/renderer/components/ui/HelpHoverIcon.tsx`.
-- **Maestro's outward links (website, Discord, docs, privacy):** `MAESTRO_LINKS`, `DiscordIcon` in `src/renderer/components/ui/MaestroLinks.tsx`.
+- **Cldex's outward links (website, Discord, docs, privacy):** `CLDEX_LINKS`, `DiscordIcon` in `src/renderer/components/ui/CldexLinks.tsx`.
 - **"Show N more" under a dashboard list:** `<ShowMoreButton>` in `src/renderer/components/UsageDashboard/ShowMoreButton.tsx`.
 - **The red Stop pill:** `<StopTurnButton>` in `src/renderer/components/ui/StopTurnButton.tsx`.
 - **The red X that removes a staged attachment (image tile, Design Mode chip):** `<RemoveBadgeButton>` in `src/renderer/components/ui/RemoveBadgeButton.tsx`.
 - **"Show only providers this machine can run":** `filterToAvailableProviders()` / `providerLocationLabel()` in `src/renderer/utils/providerAvailability.ts`, rendered by `<ProviderAvailabilityBar>` in `src/renderer/components/ui/ProviderAvailabilityBar.tsx`.
 - **Whether a login flow can fix an auth failure:** `classifyCredentialKind()` and `credentialKindBlocksLogin()` in `src/shared/providerAuthIdentity.ts`, which also owns `providerAuthKey()` (the credential's shared scope: agent binary + host).
-- **Telling "provider CLI not installed" from a crash, and installing it:** `classifyMissingBinary()`, `classifyAgentErrorMissingBinary()`, `agentNotInstalledMessage()`, `getAgentInstallInfo()` / `getAgentInstallCommand()`, `agentCliLabel()` in `src/shared/agentInstall.ts`, driven by `ProviderInstallModal` (`src/renderer/components/ProviderInstallModal.tsx`) and `maestro-cli install-command`.
+- **Telling "provider CLI not installed" from a crash, and installing it:** `classifyMissingBinary()`, `classifyAgentErrorMissingBinary()`, `agentNotInstalledMessage()`, `getAgentInstallInfo()` / `getAgentInstallCommand()`, `agentCliLabel()` in `src/shared/agentInstall.ts`, driven by `ProviderInstallModal` (`src/renderer/components/ProviderInstallModal.tsx`) and `cldex-cli install-command`.
 - **Typing a login command into a shell:** `formatAgentLoginCommand(login, syntax?)` and `loginShellSyntaxFor(shellId, isWindows)` in `src/shared/agentMetadata.ts`.
 - **Bucketing Director's Notes bullets:** `bucketNarrativeItems()` / `shouldRenderBuckets()` / `buildNarrativeGroupLookup()` in `src/shared/directorNotesGrouping.ts`, bound to live store state by `useNarrativeGroupLookup()` in `src/renderer/components/DirectorNotes/`.
 - **Which provider generates a synopsis:** `AUTO_SYNOPSIS_PROVIDER`, `synopsisProviderChoice()`, `pickFirstAvailableProvider()` in `src/shared/directorNotesProvider.ts`.
@@ -307,7 +307,7 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **Usage Dashboard metric tile:** `MetricCard` in `src/renderer/components/UsageDashboard/SummaryCards.tsx`; outside the Overview use the widget `StatCard`.
 - **Loading / error / empty states for a dashboard panel:** `useDashboardResource(key, fetcher, operation, { tables })` (refetches only when a `StatsTable` it reads changes, debounced) with `<DashboardPanelState>` in `src/renderer/components/UsageDashboard/`.
 - **Per-day chart series with idle days kept:** `fillDaySeries()`, `localDaysBetween()` in `src/shared/daySeries.ts`, over `StatsAggregation.window`; the range window itself is `usageReadWindow()` in `src/shared/statsTimeRange.ts`.
-- **Auto Run run and task totals:** `computeAutoRunMetrics()` in `src/shared/autoRunMetrics.ts` (goal runs and unfinished runs stay out of task math), shared by the Auto Run tab and `maestro-cli stats-activity`.
+- **Auto Run run and task totals:** `computeAutoRunMetrics()` in `src/shared/autoRunMetrics.ts` (goal runs and unfinished runs stay out of task math), shared by the Auto Run tab and `cldex-cli stats-activity`.
 - **Usage Dashboard reads for the CLI and export:** `src/main/stats/usage-dashboard-reads.ts` (main entry points) over the pure builders in `src/shared/usageDashboardReads.ts`.
 - **Recording wizard usage:** `beginWizardRun()`, `recordWizardDocuments()` in `src/renderer/services/wizardStats.ts`
 - **Naming an agent from its folder (vs naming the project):** `projectNameFromPath()`, `defaultAgentNameForPath()` in `src/renderer/components/Wizard/shared/projectIdentity.ts`
@@ -318,7 +318,7 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **Arrow-key navigation over a list or grid:** `useListNavigation()` in `src/renderer/hooks/keyboard/useListNavigation.ts`.
 - **Cmd/Ctrl+Shift+[ / ] on a surface with its own tabs:** `useBracketTabCycle()` (a list of tabs) or `useBracketCycle()` (any other step) in `src/renderer/hooks/utils/useBracketTabCycle.ts`; never a hand-rolled keydown listener (a source-scan test fails on one).
 - **Rendering raw terminal output (ANSI):** `useAnsiConverter(theme)` in `src/renderer/hooks/ui/useAnsiConverter.ts` for the theme-aware `ansi-to-html` converter, then `getCachedAnsiHtml(text, theme.id, converter)` in `src/renderer/utils/textProcessing.ts` to convert, sanitize (DOMPurify), and cache.
-- **Any CLI verb that can move the Maestro view:** `resolveBackgroundFlag()` (CLI side) / `readBackgroundField()` (handler side) in `src/shared/focusPlacement.ts`.
+- **Any CLI verb that can move the Cldex view:** `resolveBackgroundFlag()` (CLI side) / `readBackgroundField()` (handler side) in `src/shared/focusPlacement.ts`.
 - **Making a tab the visible one:** the four `*FocusFields` helpers in `src/renderer/utils/tabHelpers/focusFields.ts` (`aiTabFocusFields`, `fileTabFocusFields`, `browserTabFocusFields`, `terminalTabFocusFields`), re-exported from `tabHelpers`.
 - **Record view for one table row:** `<RecordDetailModal>` in `src/renderer/components/ui/RecordDetailModal.tsx`.
 - **A dropdown that picks one of many options by typing (filterable select):** `<FilterableSelect>` in `src/renderer/components/ui/FilterableSelect.tsx`
@@ -358,12 +358,12 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **Model tier / effort level (`'low' | 'medium' | 'high'`):** `resolveTierModel()`, `resolveEffortLevel()`, `cheapTurnSettings()` in `src/shared/modelTiers.ts`.
 - **A provider refusing an effort level:** `parseEffortRejection()`, `noteEffortRejection()`, `getEffortRejection()`, `describeEffortRejection()` in `src/shared/effortRejection.ts`.
 - **Auto Run document names (absolute path to folder-relative):** `resolveAutoRunDocumentName()`, `resolveAutoRunDocumentNames()` in `src/shared/autoRunDocumentPaths.ts`
-- **How many documents an Auto Run listing carries / counting their tasks:** `MAX_AUTO_RUN_DOCUMENTS`, `capAutoRunDocumentTree()` in `src/shared/autoRunDocumentLimit.ts`; count with one `window.maestro.autorun.countTasks()` call, never a `readDoc` per document.
+- **How many documents an Auto Run listing carries / counting their tasks:** `MAX_AUTO_RUN_DOCUMENTS`, `capAutoRunDocumentTree()` in `src/shared/autoRunDocumentLimit.ts`; count with one `window.cldex.autorun.countTasks()` call, never a `readDoc` per document.
 - **Queueing a document Auto Run behind an agent's current one:** `getAutoRunLaunchQueue()` in `src/main/autorun/autorun-launch-queue.ts`, over the shapes in `src/shared/autoRunQueue.ts`.
 - **Un-parking an Auto Run stopped on an error:** `registerBatchResumer()`, `getBatchResumer()` in `src/renderer/services/batchResumer.ts`.
 - **Carrying a running Auto Run across an update restart or a confirmed quit:** `saveAutoRunsForRestart()`, `resumeAutoRunsAfterRestart()` in `src/renderer/services/autoRunRestartResume.ts`, over `src/shared/autorunRestartResume.ts`.
-- **Quitting the app from the renderer (save Auto Runs, then quit):** `quitApp({ resumeAutoRuns? })` in `src/renderer/services/appQuit.ts`; never call `window.maestro.app.confirmQuit()` bare.
-- **Auto Run markers (HITL / halt / model hint):** `scanMaestroMarkers()`, `findPendingHitlGate()`, `detectHaltMarker()`, `hasMaestroMarker()` in `src/shared/autorunMarkers.ts`, rendered by `remarkMaestroMarkers` (`src/renderer/components/Markdown/remarkMaestroMarkers.ts`) + `<MarkerPill>`.
+- **Quitting the app from the renderer (save Auto Runs, then quit):** `quitApp({ resumeAutoRuns? })` in `src/renderer/services/appQuit.ts`; never call `window.cldex.app.confirmQuit()` bare.
+- **Auto Run markers (HITL / halt / model hint):** `scanCldexMarkers()`, `findPendingHitlGate()`, `detectHaltMarker()`, `hasCldexMarker()` in `src/shared/autorunMarkers.ts`, rendered by `remarkCldexMarkers` (`src/renderer/components/Markdown/remarkCldexMarkers.ts`) + `<MarkerPill>`.
 - **Fence-aware markdown scanning:** `forEachMarkdownLine()`, `UNCHECKED_TASK_REGEX`, `CHECKED_TASK_COUNT_REGEX`, `CHECKED_TASK_REGEX` in `src/shared/markdownTaskScan.ts`.
 - **Thinking mode (`'off' | 'on' | 'sticky'`):** `THINKING_MODES`, `nextThinkingMode()`, `asThinkingMode()` in `src/shared/types.ts`.
 - **Chat Raw Text mode (raw Markdown in every chat):** `toggleChatRawTextMode()`, `setChatRawTextModeFromUser()` in `src/renderer/services/chatRawTextMode.ts`
@@ -381,7 +381,7 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **A control whose only pointer path is a double-click:** give it a single-tap path under `isCoarsePointer()` (iOS never dispatches `dblclick`); drive it in tests with `setCoarsePointer()` from `src/__tests__/helpers/mockPointer.ts`.
 - **A tab chip on a phone:** the chip is capped at `60vw`, only its label (`data-tab-label`) shrinks, and the close button carries `data-tab-close`; the rules in `src/renderer/index.css` key on those attributes, so mark them on any new chip type.
 - **A modal that fills a phone:** nothing to write; every modal that passes a `resizeKey` stamps `data-modal-resize-key` and the phone stylesheet makes it full-screen, while a small dialog passes no key and stays a dialog.
-- **Clearing the iOS status bar in a home-screen web app:** `--maestro-top-inset` in `src/renderer/index.css`, fed by `installStandaloneStatusBarInset()` in `src/renderer/utils/standaloneStatusBar.ts` (called from the web bootstrap).
+- **Clearing the iOS status bar in a home-screen web app:** `--cldex-top-inset` in `src/renderer/index.css`, fed by `installStandaloneStatusBarInset()` in `src/renderer/utils/standaloneStatusBar.ts` (called from the web bootstrap).
 - **Swipe down to close a modal on a phone:** `useLayerSwipeDismiss()` in `src/renderer/hooks/ui/useLayerSwipeDismiss.ts`, mounted once in `LayerStackProvider`.
 - **Where a modal size, textarea height or other per-screen layout value is remembered (per client):** `persistClientViewSetting()`, `readClientViewSetting()`, `CLIENT_VIEW_SETTING_KEYS` in `src/renderer/utils/clientViewSettings.ts`.
 - **Where a side panel width is remembered (per client, never synced between desktop and browser):** `persistSidePanelWidth()`, `readPersistedSidePanelWidth()`, `SIDE_PANEL_WIDTH_CSS_VAR` in `src/renderer/utils/sidePanelWidth.ts`.
@@ -416,7 +416,7 @@ Grep-verified 2026-11-05 (`npm run docs:verify` re-checks every path). This is t
 - **Whether this renderer owns an app-wide side effect:** `useIsLifecycleOwner()` in `src/renderer/contexts/WindowContext.tsx` (primary desktop window only; a web-desktop tab also reads as `isMainWindow`)
 - **Context and grouping on Sentry events:** `v8OomFingerprint()` in `src/shared/sentryGrouping.ts` (one issue per process for V8 OOM minidumps, `['v8-oom', <process>]`, plus tag `native.crash: v8-oom`).
 - **Terminal scrollback persistence:** `serializeScrollbackWithinCap()`, `scrollbackByteLength()`, `TERMINAL_SCROLLBACK_MAX_BYTES`, `isValidTerminalScrollbackKey()` in `src/shared/terminalScrollback.ts`; file store in `src/main/terminal-scrollback-store.ts`; keys from open and snoozed tabs via `collectTerminalScrollbackKeys()` in `src/renderer/utils/terminalTabHelpers.ts`.
-- **Sampling main-process runtime (opt-in, macOS):** `startMainRuntimeDiagnostics(userDataPath, maestroVersion, readWorkReasons)` in `src/main/utils/main-runtime-diagnostics.ts`, snapshots under `<userData>/main-runtime-diagnostics/`.
+- **Sampling main-process runtime (opt-in, macOS):** `startMainRuntimeDiagnostics(userDataPath, cldexVersion, readWorkReasons)` in `src/main/utils/main-runtime-diagnostics.ts`, snapshots under `<userData>/main-runtime-diagnostics/`.
 
 If your use case does NOT match an existing utility, prefer extending the canonical file over creating a new one. If you genuinely need something new, add the full entry to [CANONICAL-UTILITIES.md](docs/agent-guides/CANONICAL-UTILITIES.md) and a one-line index entry above so the next person can find it.
 
@@ -424,9 +424,9 @@ The tracker at [DEDUP-TRACKER.md](docs/agent-guides/DEDUP-TRACKER.md) lists all 
 
 ---
 
-## Constitution: If the User Can Do It, `maestro-cli` Can Do It
+## Constitution: If the User Can Do It, `cldex-cli` Can Do It
 
-**Non-negotiable.** Every action a person can take in Maestro's UI (a button, a checkbox, a palette command, a context-menu item, a shortcut, a modal flow) MUST have a `maestro-cli` path that does the same thing, reaches the same code, and reports the result back to the caller. Agents drive Maestro through the CLI. An action they cannot reach there is an action they cannot take for the user.
+**Non-negotiable.** Every action a person can take in Cldex's UI (a button, a checkbox, a palette command, a context-menu item, a shortcut, a modal flow) MUST have a `cldex-cli` path that does the same thing, reaches the same code, and reports the result back to the caller. Agents drive Cldex through the CLI. An action they cannot reach there is an action they cannot take for the user.
 
 - **Ship both together.** A new UI action without its CLI verb is incomplete, the same way a feature without its tests is incomplete. Do not defer it to "later".
 - **One implementation.** The UI and the CLI call the same main-process function. Pull the logic out of the IPC handler into a service module the WS bridge also calls (see `src/main/feedback/` and `generateDebugPackage`). Never write a second copy for the CLI.
@@ -483,7 +483,7 @@ This applies to every agent and every worktree of this repository. A direct inst
 
 ### Worktrees Go in the Worktree Directory
 
-When you need a second checkout of this repository (a scratch branch, a merge trial, a build check against another branch), create it with `maestro-cli create-worktree --agent <your-agent-id> --branch <name> --base-branch <ref>`, never with a bare `git worktree add`. The desktop puts it in the agent's configured Worktree Directory (`~/Projects/Maestro-WorkTrees` for the main Maestro agent) and registers it as a worktree agent in the Left Bar, which is what keeps it visible to the user. Worktrees created by hand under `.worktrees/`, `~/Projects/worktrees/`, or a temp folder are invisible to the app; on 2026-09-11 a finished feature sat uncommitted in one for a day because nothing showed it existed. Remove a scratch worktree when you are done with it (`rm node_modules` first if you symlinked one in, then `git worktree remove`), and never leave work uncommitted in one.
+When you need a second checkout of this repository (a scratch branch, a merge trial, a build check against another branch), create it with `cldex-cli create-worktree --agent <your-agent-id> --branch <name> --base-branch <ref>`, never with a bare `git worktree add`. The desktop puts it in the agent's configured Worktree Directory (`~/Projects/Cldex-WorkTrees` for the main Cldex agent) and registers it as a worktree agent in the Left Bar, which is what keeps it visible to the user. Worktrees created by hand under `.worktrees/`, `~/Projects/worktrees/`, or a temp folder are invisible to the app; on 2026-09-11 a finished feature sat uncommitted in one for a day because nothing showed it existed. Remove a scratch worktree when you are done with it (`rm node_modules` first if you symlinked one in, then `git worktree remove`), and never leave work uncommitted in one.
 
 ---
 
@@ -493,7 +493,7 @@ Use these terms consistently in code, comments, and documentation:
 
 ### Terminology: Agent vs Session
 
-In Maestro, the terms "agent" and "session" have distinct meanings:
+In Cldex, the terms "agent" and "session" have distinct meanings:
 
 - **Agent** - An entity in the Left Bar backed by a provider (Claude Code, Codex, etc.). This is what users see, create, and interact with. Each agent has its own workspace, tabs, and configuration.
 - **Session** (or **provider session**) - An individual conversation context within a provider (e.g., Claude's `session_id`). Each AI tab within an agent can have its own provider session. In code, the `Session` interface represents an agent (historical naming).
@@ -511,7 +511,7 @@ Use "agent" in user-facing language. Reserve "session" for provider-level conver
 
 ### Automation
 
-- **Cue** - Event-driven automation system (Maestro Cue), gated as an Encore Feature. Watches for file changes, time intervals, agent completions, GitHub PRs/issues, and pending markdown tasks to trigger automated prompts. Configured via `.maestro/cue.yaml` per project.
+- **Cue** - Event-driven automation system (Cldex Cue), gated as an Encore Feature. Watches for file changes, time intervals, agent completions, GitHub PRs/issues, and pending markdown tasks to trigger automated prompts. Configured via `.cldex/cue.yaml` per project.
 - **Cue Modal** - Dashboard for managing Cue subscriptions and viewing activity (`CueModal/CueModal.tsx`)
 
 ### Agent States (color-coded)
@@ -548,7 +548,7 @@ This is non-negotiable. If you catch an em-dash or en-dash in anything you produ
 
 ## Project Overview
 
-Maestro is an Electron desktop app for managing multiple AI coding assistants simultaneously with a keyboard-first interface.
+Cldex is an Electron desktop app for managing multiple AI coding assistants simultaneously with a keyboard-first interface.
 
 ### Supported Agents
 
@@ -610,7 +610,7 @@ src/
 │   ├── preload/            # Secure IPC bridge (one module per namespace)
 │   ├── process-manager/    # Process spawning (PTY + child_process)
 │   ├── agents/             # Agent definitions, detection, capabilities, model discovery
-│   ├── cue/                # Maestro Cue event-driven automation engine
+│   ├── cue/                # Cldex Cue event-driven automation engine
 │   ├── parsers/            # Per-agent output parsers + error patterns
 │   ├── storage/            # Per-agent session storage implementations
 │   ├── plugins/            # Plugin manager, sandbox, broker, consent
@@ -631,9 +631,9 @@ src/
 │
 ├── web/                    # PWA assets (public/) + utils/serviceWorker.ts; the rest is legacy, unimported
 │
-├── cli/                    # maestro-cli: commands/ and services/ (playbooks, batch, spawner)
+├── cli/                    # cldex-cli: commands/ and services/ (playbooks, batch, spawner)
 │
-├── maestro-p/              # maestro-p TUI wrapper for provider CLIs
+├── cldex-p/              # cldex-p TUI wrapper for provider CLIs
 │
 ├── prompts/                # System prompts (editable .md files)
 │
@@ -643,7 +643,7 @@ src/
 │
 └── __tests__/              # Vitest suite (mirrors src/ layout)
 
-docs/                       # Mintlify documentation (docs.runmaestro.ai) + docs/agent-guides/
+docs/                       # Mintlify documentation (docs.cldex.invalid) + docs/agent-guides/
 ```
 
 ---
@@ -661,8 +661,8 @@ docs/                       # Mintlify documentation (docs.runmaestro.ai) + docs
 | Add tab overlay menu                | See Tab Hover Overlay Menu pattern in [[CLAUDE-PATTERNS.md]]                                                                                                                                                                                                     |
 | Add setting                         | `src/shared/settingsMetadata.ts` (metadata), `src/renderer/stores/settingsStore.ts`, `src/main/stores/defaults.ts`, AND `src/renderer/components/Settings/searchableSettings.ts` + `data-setting-id` wrapper on rendered control (see [[CLAUDE-PATTERNS.md]] §3) |
 | Add template variable               | `src/shared/templateVariables.ts`, `src/renderer/utils/templateVariables.ts`                                                                                                                                                                                     |
-| Modify system prompts               | `src/prompts/*.md` (wizard, Auto Run, etc.) or edit via **Maestro Prompts** tab in Settings                                                                                                                                                                      |
-| Customize prompts                   | Use **Maestro Prompts** tab in Settings, or edit `userData/core-prompts-customizations.json`                                                                                                                                                                     |
+| Modify system prompts               | `src/prompts/*.md` (wizard, Auto Run, etc.) or edit via **Cldex Prompts** tab in Settings                                                                                                                                                                        |
+| Customize prompts                   | Use **Cldex Prompts** tab in Settings, or edit `userData/core-prompts-customizations.json`                                                                                                                                                                       |
 | Add new prompt                      | `src/prompts/*.md`, `src/shared/promptDefinitions.ts` (add to `CORE_PROMPTS` array and `PROMPT_IDS`)                                                                                                                                                             |
 | Add Spec-Kit command                | `src/prompts/speckit/`, `src/main/speckit-manager.ts`                                                                                                                                                                                                            |
 | Add OpenSpec command                | `src/prompts/openspec/`, `src/main/openspec-manager.ts`                                                                                                                                                                                                          |
@@ -681,7 +681,7 @@ docs/                       # Mintlify documentation (docs.runmaestro.ai) + docs
 | Modify file linking                 | `src/renderer/utils/remarkFileLinks.ts` (remark plugin for `[[wiki]]` and path links)                                                                                                                                                                            |
 | Add documentation page              | `docs/*.md`, `docs/docs.json` (navigation)                                                                                                                                                                                                                       |
 | Add documentation screenshot        | `docs/screenshots/` (PNG, kebab-case naming)                                                                                                                                                                                                                     |
-| MCP server integration              | See [MCP Server docs](https://docs.runmaestro.ai/mcp-server)                                                                                                                                                                                                     |
+| MCP server integration              | See [MCP Server docs](https://github.com/caiqiyue/work-thread/blob/main/docs/mcp-server)                                                                                                                                                                         |
 | Add stats/analytics feature         | `src/main/stats/stats-db.ts`, `src/main/ipc/handlers/stats.ts`                                                                                                                                                                                                   |
 | Add Usage Dashboard chart           | `src/renderer/components/UsageDashboard/`                                                                                                                                                                                                                        |
 | Add Document Graph feature          | `src/renderer/components/DocumentGraph/`, `src/main/ipc/handlers/documentGraph.ts`                                                                                                                                                                               |
@@ -725,7 +725,7 @@ If a modal's primary purpose is _clicking_ (buttons, tabs, list rows, cards, gra
 
 ### Error Handling & Sentry
 
-Maestro uses Sentry for error tracking. Field data from production crashes is invaluable for improving code quality.
+Cldex uses Sentry for error tracking. Field data from production crashes is invaluable for improving code quality.
 
 **DO let exceptions bubble up:**
 
@@ -856,7 +856,7 @@ When driving the running app over Chrome DevTools Protocol (e.g. one-off `script
 
 ### Settings Not Persisting
 
-1. Check wrapper function calls `window.maestro.settings.set()`
+1. Check wrapper function calls `window.cldex.settings.set()`
 2. Check loading code in `useSettings.ts` useEffect
 
 ### Modal Escape Not Working
@@ -868,24 +868,24 @@ When driving the running app over Chrome DevTools Protocol (e.g. one-off `script
 
 ## MCP Server
 
-Maestro provides a hosted MCP (Model Context Protocol) server for AI applications to search the documentation.
+Cldex provides a hosted MCP (Model Context Protocol) server for AI applications to search the documentation.
 
-**Server URL:** `https://docs.runmaestro.ai/mcp`
+**Server URL:** `https://github.com/caiqiyue/work-thread/blob/main/docs/mcp`
 
 **Available Tools:**
 
-- `SearchMaestro` - Search the Maestro knowledge base for documentation, code examples, API references, and guides
+- `SearchCldex` - Search the Cldex knowledge base for documentation, code examples, API references, and guides
 
 **Connect from Claude Desktop/Code:**
 
 ```json
 {
 	"mcpServers": {
-		"maestro": {
-			"url": "https://docs.runmaestro.ai/mcp"
+		"cldex": {
+			"url": "https://github.com/caiqiyue/work-thread/blob/main/docs/mcp"
 		}
 	}
 }
 ```
 
-See [MCP Server documentation](https://docs.runmaestro.ai/mcp-server) for full details.
+See [MCP Server documentation](https://github.com/caiqiyue/work-thread/blob/main/docs/mcp-server) for full details.

@@ -17,7 +17,7 @@
  * target. rename() is atomic on POSIX and effectively atomic on NTFS, so every
  * reader sees either the whole old file or the whole new file - never a partial
  * one. This holds across processes too, which matters because both the desktop
- * app and `maestro-cli` write the same history files.
+ * app and `cldex-cli` write the same history files.
  *
  * `createKeyedWriteQueue` fixes (2) within a process: it serializes every
  * mutation for a given key (e.g. a session id) so read-modify-write sequences
@@ -42,9 +42,9 @@ let tempSequence = 0;
  * A fixed `${filePath}.tmp` is NOT safe for concurrent writers. Two callers
  * both write the same temp file, the first `rename` moves it into place, and
  * the second `rename` finds nothing to move and throws ENOENT. That is what
- * the history JSONL migration did in the field (MAESTRO-15K): two overlapping
+ * the history JSONL migration did in the field (CLDEX-15K): two overlapping
  * `getAllEntriesPaginated` calls each migrated every legacy session at once.
- * The second process matters too: `maestro-cli` writes the same files. Same
+ * The second process matters too: `cldex-cli` writes the same files. Same
  * naming as `tempPathFor` in `stores/deferred-writes.ts`.
  */
 function uniqueTempPath(filePath: string): string {

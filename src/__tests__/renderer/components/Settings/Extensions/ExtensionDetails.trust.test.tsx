@@ -43,7 +43,7 @@ function record(id: string): PluginRecord {
 			name: 'Demo Plugin',
 			version: '1.0.0',
 			tier: 1,
-			maestro: { minHostApi: '1.0.0' },
+			cldex: { minHostApi: '1.0.0' },
 			entry: 'main.js',
 		},
 	};

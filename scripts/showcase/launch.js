@@ -4,7 +4,7 @@
  * Showcase Launcher
  *
  * Runs setup.js with forwarded CLI args, then launches the dev server
- * with MAESTRO_DEMO_DIR pointing to the showcase data.
+ * with CLDEX_DEMO_DIR pointing to the showcase data.
  *
  * Usage: node scripts/showcase/launch.js [--theme <id>] [--size <WxH>]
  * Or via: npm run dev:showcase [-- --theme <id> --size <WxH>]
@@ -26,7 +26,7 @@ execFileSync(process.execPath, [path.join(__dirname, 'setup.js'), ...args], {
 // Launch dev server with showcase data directory
 const child = spawn('npm', ['run', 'dev'], {
 	stdio: 'inherit',
-	env: { ...process.env, MAESTRO_DEMO_DIR: SHOWCASE_DIR },
+	env: { ...process.env, CLDEX_DEMO_DIR: SHOWCASE_DIR },
 	cwd: ROOT,
 	shell: true,
 });

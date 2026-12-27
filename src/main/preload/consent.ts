@@ -4,7 +4,7 @@
  * This is the dedicated, non-extensible consent surface required by the plugin
  * authorization gate. A separate consent BrowserWindow loads its own minimal
  * page (src/main/consent/consent.html) with THIS preload only -- never the main
- * Maestro SPA and never the main preload (dist/main/preload.js). A malicious
+ * Cldex SPA and never the main preload (dist/main/preload.js). A malicious
  * plugin must never be able to reach or spoof this window, so the only thing
  * exposed on `window` is a single `pluginConsent` bridge: the decoded offer plus
  * confirm/cancel calls. Nothing else is exposed.

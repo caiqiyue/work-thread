@@ -26,7 +26,7 @@ function hasEntry(logs: LogEntry[] | undefined, id: string): boolean {
 export function useAgentUserInputListener(): void {
 	const ownedGate = useOwnedSessionGate();
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onUserInput((payload: ProcessUserInputPayload) => {
+		const unsubscribe = window.cldex.process.onUserInput((payload: ProcessUserInputPayload) => {
 			if (payload.originId === getInputBroadcastOriginId()) return;
 			// Window scoping: ignore agents this window doesn't own (broadcast events).
 			if (!ownedGate.current?.(payload.sessionId)) return;

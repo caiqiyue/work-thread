@@ -7,7 +7,7 @@
  * renderer with its own `useUIStore` instance, the in-memory state is already
  * per-window; this hook adds the missing piece - reading the persisted
  * per-window state on mount and writing changes back through
- * `window.maestro.windows.*`, debounced. Panel collapse is therefore per-window,
+ * `window.cldex.windows.*`, debounced. Panel collapse is therefore per-window,
  * not a single global setting shared across windows.
  *
  * Mapping: a collapsed panel is "not open", so
@@ -53,7 +53,7 @@ export function useWindowState(): void {
 	// constraint (matching the codebase convention); we pass a single
 	// WindowPanelState and narrow it here.
 	const { debouncedCallback: persistPanelState } = useDebouncedCallback((...args: unknown[]) => {
-		void window.maestro?.windows?.setPanelState(args[0] as WindowPanelState);
+		void window.cldex?.windows?.setPanelState(args[0] as WindowPanelState);
 	}, PANEL_STATE_PERSIST_DELAY_MS);
 
 	// Hydrate the global panel state from this window's persisted per-window state
@@ -61,7 +61,7 @@ export function useWindowState(): void {
 	useEffect(() => {
 		let cancelled = false;
 		void (async () => {
-			const state = await window.maestro?.windows?.getState?.();
+			const state = await window.cldex?.windows?.getState?.();
 			if (cancelled) return;
 			if (state) {
 				lastPersistedRef.current = {

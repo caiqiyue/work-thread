@@ -41,7 +41,7 @@
 				/* Follows the interface font setting, same as the desktop shell.
 				   The literals are only the pre-React fallback for the splash. */
 				font-family: var(
-					--maestro-font-interface,
+					--cldex-font-interface,
 					'JetBrains Mono',
 					'Fira Code',
 					ui-monospace,
@@ -69,7 +69,7 @@
 			}
 			.md-splash__wordmark {
 				/* The brand mark never follows the interface font. Without this it
-				   inherits `body`, which resolves --maestro-font-interface, so the
+				   inherits `body`, which resolves --cldex-font-interface, so the
 				   logo changed shape with the user's reading preference. Kept in
 				   sync by hand with WORDMARK_FONT_STACK in src/shared/fontStack.ts;
 				   this paints before any JavaScript runs and cannot import it. */
@@ -132,7 +132,7 @@
 			// These listeners must be registered before the entry module is parsed,
 			// which is why they live inline. They only decide anything themselves
 			// while the bundle is not yet running: once bootstrap.ts installs
-			// window.__maestroHandleLoadFailure, that takes over, because by then
+			// window.__cldexHandleLoadFailure, that takes over, because by then
 			// the failure could just as easily be a stale hashed chunk in a
 			// long-lived tab (recoverable by reloading) or an app-level bug the
 			// React error boundary should own - neither of which should wipe #root
@@ -140,7 +140,7 @@
 			(function () {
 				var shown = false;
 				var NETWORK_HINT =
-					'If this device is on a different Wi-Fi network than the computer running Maestro, or the network blocks device-to-device traffic, the page can fail to load. Confirm both are on the same network and retry.';
+					'If this device is on a different Wi-Fi network than the computer running Cldex, or the network blocks device-to-device traffic, the page can fail to load. Confirm both are on the same network and retry.';
 				function escapeHtml(value) {
 					return String(value == null ? '' : value).replace(/[&<>]/g, function (c) {
 						return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
@@ -161,7 +161,7 @@
 						'</div></div>';
 				}
 				function report(reason) {
-					var handle = window.__maestroHandleLoadFailure;
+					var handle = window.__cldexHandleLoadFailure;
 					if (handle) {
 						handle(reason);
 						return;
@@ -184,7 +184,7 @@
 				window.addEventListener('unhandledrejection', function (e) {
 					report(e && e.reason);
 				});
-				window.__maestroShowBootError = showError;
+				window.__cldexShowBootError = showError;
 			})();
 		</script>
 	</head>
@@ -196,7 +196,7 @@
 			</div>
 		</div>
 		<script>
-			// Server may inject __MAESTRO_CONFIG__ via /<token>/desktop/config.js.
+			// Server may inject __CLDEX_CONFIG__ via /<token>/desktop/config.js.
 			// If absent (e.g. dev or local file load), the shim derives URLs from
 			// window.location at runtime.
 		</script>

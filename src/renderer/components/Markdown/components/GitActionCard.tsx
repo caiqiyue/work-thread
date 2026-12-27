@@ -28,9 +28,9 @@ export function isGitDirectiveName(name: string): name is GitDirectiveName {
 }
 
 /**
- * Which existing Maestro surface a click opens.
+ * Which existing Cldex surface a click opens.
  *
- * `'none'` is a real outcome, not a failure: Maestro has no staging surface and
+ * `'none'` is a real outcome, not a failure: Cldex has no staging surface and
  * no git plumbing that stages without committing, so a `::git-stage` renders as
  * the command it suggests and nothing more. A button wired to nothing reads as
  * broken, and one wired to the NEAREST thing would commit when the agent asked
@@ -50,7 +50,7 @@ export interface GitDirectivePlan {
 	surface: GitDirectiveSurface;
 	/**
 	 * Why there is nothing to press, when the directive asked for something
-	 * Maestro's own surfaces cannot do. Rendered dim under the command.
+	 * Cldex's own surfaces cannot do. Rendered dim under the command.
 	 *
 	 * A `'none'` surface with no note is a directive that never had a click in it
 	 * (a `::git-stage`); a note means the agent asked for a specific target and
@@ -79,7 +79,7 @@ function isTrue(value: string | undefined): boolean {
  * happens to be checked out is the worst kind of wrong.
  *
  * Which is also why a surface here is only ever the one that does EXACTLY what
- * the command line says. Maestro's git surfaces take no target of their own -
+ * the command line says. Cldex's git surfaces take no target of their own -
  * the runner pushes the checked-out branch to its own upstream, and the branch
  * switcher switches without creating - so a directive naming something else gets
  * the command and a reason rather than a button. Printing `git push upstream
@@ -104,11 +104,11 @@ export function describeGitDirective(
 			const wrongRemote = Boolean(attributes.remote) && attributes.remote !== 'origin';
 			const wrongBranch = Boolean(attributes.branch) && attributes.branch !== fallbackBranch;
 			const note = wrongRemote
-				? `Maestro pushes to the branch's own upstream, not to ${attributes.remote}.`
+				? `Cldex pushes to the branch's own upstream, not to ${attributes.remote}.`
 				: wrongBranch
 					? fallbackBranch
-						? `Maestro pushes the checked-out branch, and ${fallbackBranch} is checked out.`
-						: 'Maestro pushes the checked-out branch, which has not been read yet.'
+						? `Cldex pushes the checked-out branch, and ${fallbackBranch} is checked out.`
+						: 'Cldex pushes the checked-out branch, which has not been read yet.'
 					: undefined;
 			return {
 				label: branch ? `Push to ${remote}/${branch}` : `Push to ${remote}`,
@@ -142,7 +142,7 @@ export function describeGitDirective(
 				label: branch ? `Create branch ${branch}` : 'Create a branch',
 				command: branch ? `git checkout -b ${branch}` : null,
 				surface: 'none',
-				note: 'Maestro switches branches but does not create them.',
+				note: 'Cldex switches branches but does not create them.',
 			};
 		}
 		case 'git-commit': {
@@ -223,7 +223,7 @@ export interface GitActionCardProps {
  *    prose; the line under it is the command itself, so a friendly label over a
  *    surprising command cannot hide it - the same rule the follow-up chip
  *    applies to its prompt.
- * 3. **The click opens Maestro's own surface.** `useGitAgentActions` is where a
+ * 3. **The click opens Cldex's own surface.** `useGitAgentActions` is where a
  *    push and a PR already live, so a directive lands the user in the runner or
  *    the form they would have reached from the branch pill, with its own
  *    confirmation. A commit goes through the confirm dialog and

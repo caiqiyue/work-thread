@@ -2,7 +2,7 @@
  * Stats IPC Handlers
  *
  * These handlers provide access to the stats tracking database for recording
- * and querying AI interaction metrics across Maestro sessions.
+ * and querying AI interaction metrics across Cldex sessions.
  *
  * Features:
  * - Record query events (interactive AI conversations)
@@ -309,7 +309,7 @@ export function registerStatsHandlers(deps: StatsHandlerDependencies): void {
 
 	// Interactive vs autonomous (Auto Run + Cue) split for the delegation
 	// surfaces. The merge of the two stats systems lives in
-	// usage-dashboard-reads.ts so `maestro-cli stats-delegation` reads the same
+	// usage-dashboard-reads.ts so `cldex-cli stats-delegation` reads the same
 	// function.
 	ipcMain.handle(
 		'stats:get-delegation-totals',
@@ -354,7 +354,7 @@ export function registerStatsHandlers(deps: StatsHandlerDependencies): void {
 	);
 
 	// Export everything the Usage Dashboard reads for a range. The work lives in
-	// usage-export.ts so `maestro-cli stats-export` runs the same function.
+	// usage-export.ts so `cldex-cli stats-export` runs the same function.
 	ipcMain.handle(
 		'stats:export',
 		withIpcErrorLogging(
@@ -400,7 +400,7 @@ export function registerStatsHandlers(deps: StatsHandlerDependencies): void {
 				// spawned by the wizard) before the stats DB has finished initializing.
 				// Skip that window rather than throwing "Database not initialized", an
 				// unactionable error that otherwise crosses the IPC bridge into Sentry.
-				// (MAESTRO-2S, same startup race as MAESTRO-SP below.)
+				// (CLDEX-2S, same startup race as CLDEX-SP below.)
 				if (!db.isReady()) {
 					return null;
 				}
@@ -424,7 +424,7 @@ export function registerStatsHandlers(deps: StatsHandlerDependencies): void {
 				const db = getStatsDB();
 				// Same fire-and-forget startup race as record-session-created: agents torn
 				// down during early boot would otherwise throw "Database not initialized".
-				// (MAESTRO-2Z)
+				// (CLDEX-2Z)
 				if (!db.isReady()) {
 					return false;
 				}
@@ -514,7 +514,7 @@ export function registerStatsHandlers(deps: StatsHandlerDependencies): void {
 				// during early startup before the stats DB has finished initializing;
 				// skip silently in that window rather than throwing "Database not
 				// initialized" - an unactionable error that otherwise propagates
-				// across the IPC bridge and into Sentry. (MAESTRO-SP)
+				// across the IPC bridge and into Sentry. (CLDEX-SP)
 				if (!db.isReady()) {
 					return null;
 				}

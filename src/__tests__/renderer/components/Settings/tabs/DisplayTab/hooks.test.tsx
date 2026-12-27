@@ -10,11 +10,11 @@ import { logger } from '../../../../../../renderer/utils/logger';
 describe('DisplayTab hooks', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		window.maestro.fonts = {
+		window.cldex.fonts = {
 			detect: vi.fn().mockResolvedValue(['Menlo', 'Monaco', 'JetBrains Mono']),
 		};
-		window.maestro.settings.get = vi.fn().mockResolvedValue(undefined);
-		window.maestro.settings.set = vi.fn().mockResolvedValue(undefined);
+		window.cldex.settings.get = vi.fn().mockResolvedValue(undefined);
+		window.cldex.settings.set = vi.fn().mockResolvedValue(undefined);
 	});
 
 	describe('useFontConfigurationState', () => {
@@ -27,30 +27,30 @@ describe('DisplayTab hooks', () => {
 
 			await waitFor(() => expect(result.current.fontsLoaded).toBe(true));
 			expect(result.current.systemFonts).toEqual(['Menlo', 'Monaco', 'JetBrains Mono']);
-			expect(window.maestro.fonts.detect).toHaveBeenCalledTimes(1);
+			expect(window.cldex.fonts.detect).toHaveBeenCalledTimes(1);
 
 			act(() => {
 				result.current.handleFontInteraction();
 			});
 
-			expect(window.maestro.fonts.detect).toHaveBeenCalledTimes(1);
+			expect(window.cldex.fonts.detect).toHaveBeenCalledTimes(1);
 		});
 
 		it('loads saved custom fonts on mount without waiting for a dropdown click', async () => {
-			vi.mocked(window.maestro.settings.get).mockResolvedValue(['Iosevka', 'Recursive Mono']);
+			vi.mocked(window.cldex.settings.get).mockResolvedValue(['Iosevka', 'Recursive Mono']);
 			const { result } = renderHook(() => useFontConfigurationState());
 
 			await waitFor(() =>
 				expect(result.current.customFonts).toEqual(['Iosevka', 'Recursive Mono'])
 			);
-			expect(window.maestro.settings.get).toHaveBeenCalledWith('customFonts');
+			expect(window.cldex.settings.get).toHaveBeenCalledWith('customFonts');
 			// The expensive system sweep stays lazy; only the saved list is eager.
-			expect(window.maestro.fonts.detect).not.toHaveBeenCalled();
+			expect(window.cldex.fonts.detect).not.toHaveBeenCalled();
 		});
 
 		it('keeps a font added before the saved list resolves', async () => {
 			let resolveSaved: (value: string[]) => void = () => {};
-			vi.mocked(window.maestro.settings.get).mockReturnValue(
+			vi.mocked(window.cldex.settings.get).mockReturnValue(
 				new Promise<string[]>((resolve) => {
 					resolveSaved = resolve;
 				})
@@ -65,7 +65,7 @@ describe('DisplayTab hooks', () => {
 			});
 
 			await waitFor(() =>
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('customFonts', ['Berkeley Mono'])
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('customFonts', ['Berkeley Mono'])
 			);
 			expect(result.current.customFonts).toEqual(['Berkeley Mono']);
 		});
@@ -78,14 +78,14 @@ describe('DisplayTab hooks', () => {
 			});
 
 			expect(result.current.customFonts).toEqual(['Iosevka']);
-			expect(window.maestro.settings.set).toHaveBeenLastCalledWith('customFonts', ['Iosevka']);
+			expect(window.cldex.settings.set).toHaveBeenLastCalledWith('customFonts', ['Iosevka']);
 
 			act(() => {
 				result.current.removeCustomFont('Iosevka');
 			});
 
 			expect(result.current.customFonts).toEqual([]);
-			expect(window.maestro.settings.set).toHaveBeenLastCalledWith('customFonts', []);
+			expect(window.cldex.settings.set).toHaveBeenLastCalledWith('customFonts', []);
 		});
 
 		it('ignores duplicate and empty custom font additions', () => {
@@ -100,7 +100,7 @@ describe('DisplayTab hooks', () => {
 			});
 
 			expect(result.current.customFonts).toEqual(['Iosevka']);
-			expect(window.maestro.settings.set).toHaveBeenCalledTimes(1);
+			expect(window.cldex.settings.set).toHaveBeenCalledTimes(1);
 		});
 
 		it('shares one custom font list across mounted sections so no addition is lost', () => {
@@ -114,7 +114,7 @@ describe('DisplayTab hooks', () => {
 				headings.result.current.addCustomFont('Recursive Mono');
 			});
 
-			expect(window.maestro.settings.set).toHaveBeenLastCalledWith('customFonts', [
+			expect(window.cldex.settings.set).toHaveBeenLastCalledWith('customFonts', [
 				'Iosevka',
 				'Recursive Mono',
 			]);
@@ -127,7 +127,7 @@ describe('DisplayTab hooks', () => {
 			// enumeration is the EXPECTED path. Reporting it as an error would
 			// cry wolf on the majority platform; instead the result is flagged
 			// unreliable and the picker suppresses availability annotations.
-			vi.mocked(window.maestro.fonts.detect).mockRejectedValue(new Error('font scan failed'));
+			vi.mocked(window.cldex.fonts.detect).mockRejectedValue(new Error('font scan failed'));
 			const loggerSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
 			const { result } = renderHook(() => useFontConfigurationState());
 

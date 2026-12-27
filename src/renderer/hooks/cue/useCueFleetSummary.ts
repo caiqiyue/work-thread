@@ -4,7 +4,7 @@
  * (a busy install logs a heartbeat run every few seconds, so refetching on
  * every event would query the database continuously for no visible change).
  *
- * Reads `window.maestro.cue` directly rather than through `cueService`, which
+ * Reads `window.cldex.cue` directly rather than through `cueService`, which
  * swallows failures: the Dashboard shows a fetch error in its error banner.
  */
 
@@ -33,7 +33,7 @@ export function useCueFleetSummary(enabled: boolean = true): UseCueFleetSummaryR
 
 	const refresh = useCallback(async () => {
 		try {
-			const next = await window.maestro.cue.getFleetSummary();
+			const next = await window.cldex.cue.getFleetSummary();
 			if (!mountedRef.current) return;
 			setSummary(next);
 			setError(null);

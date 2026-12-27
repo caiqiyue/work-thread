@@ -96,7 +96,7 @@ export function resolveTurnSettings(
 			);
 		} else {
 			// A level the provider refused earlier in this process is a different
-			// story from one Maestro never mapped: say which, so the author knows
+			// story from one Cldex never mapped: say which, so the author knows
 			// the document is fine and the provider's catalogue moved.
 			const rejection = rejectedEffortForLevel(toolType, hint.effort);
 			warnings.push(

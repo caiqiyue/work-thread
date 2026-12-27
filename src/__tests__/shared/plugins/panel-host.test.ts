@@ -35,8 +35,8 @@ describe('panel partition naming', () => {
 	});
 
 	it('rejects foreign partitions and an empty plugin id', () => {
-		expect(isPluginPanelPartition('persist:maestro-browser-session-1')).toBe(false);
-		expect(pluginIdFromPanelPartition('persist:maestro-browser-session-1')).toBeNull();
+		expect(isPluginPanelPartition('persist:cldex-browser-session-1')).toBe(false);
+		expect(pluginIdFromPanelPartition('persist:cldex-browser-session-1')).toBeNull();
 		expect(pluginIdFromPanelPartition('plugin:')).toBeNull();
 		expect(pluginIdFromPanelPartition('')).toBeNull();
 	});
@@ -94,7 +94,7 @@ describe('isAllowedPluginPanelAttachment (the will-attach-webview gate)', () => 
 		);
 		expect(
 			isAllowedPluginPanelAttachment(
-				'persist:maestro-browser-session-1',
+				'persist:cldex-browser-session-1',
 				pluginPanelUrl('acme.tools/board')
 			)
 		).toBe(false);

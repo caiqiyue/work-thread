@@ -267,7 +267,7 @@ describe('remarkCodexDirectives', () => {
 	});
 
 	it('keeps a directive inside a fenced code block as literal text', () => {
-		// Maestro's own docs quote this syntax. Drawing a chip on an example
+		// Cldex's own docs quote this syntax. Drawing a chip on an example
 		// would offer the reader an action nobody is offering.
 		const tree = transform(
 			['```markdown', '- :codex-followup[Label]{prompt="Do the thing"}', '```'].join('\n')

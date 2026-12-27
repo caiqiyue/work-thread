@@ -222,7 +222,7 @@ describe('stores/getters', () => {
 		// so a hand-edited or sync-mangled settings.json can hand back a non-array.
 		// That used to throw `sshRemotes.find is not a function` and take down
 		// unrelated callers - git:status/git:numstat polls on agents with no SSH
-		// remote at all (MAESTRO-YB/YC).
+		// remote at all (CLDEX-YB/YC).
 		it.each([
 			['an object', {}],
 			['a string', 'remote-1'],

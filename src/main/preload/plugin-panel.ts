@@ -5,7 +5,7 @@
  * NOTHING on `window` (no contextBridge), holds no state, and performs exactly
  * one job: forward the panel's existing postMessage bridge shape
  *
- *     { type: 'maestro:invokeCommand', commandId: string, args?: unknown }
+ *     { type: 'cldex:invokeCommand', commandId: string, args?: unknown }
  *
  * to the embedder renderer via `ipcRenderer.sendToHost` (surfacing there as an
  * `ipc-message` event on the <webview> element), where it is namespaced to the
@@ -20,7 +20,7 @@
  * - `event.source === window`: only the panel document's OWN scripts pass.
  *   The embedder cannot postMessage into a guest (separate process), and
  *   subframes cannot exist (CSP `child-src 'none'; frame-src 'none'`).
- * - Shape check: exactly `type === 'maestro:invokeCommand'` with a string
+ * - Shape check: exactly `type === 'cldex:invokeCommand'` with a string
  *   `commandId`; anything else is ignored.
  *
  * Self-contained on purpose (mirrors consent.ts): imports nothing outside
@@ -48,9 +48,9 @@ window.addEventListener('message', (event) => {
 	const data = event.data;
 	if (typeof data !== 'object' || data === null) return;
 	const msg = data as Record<string, unknown>;
-	if (msg.type !== 'maestro:invokeCommand') return;
+	if (msg.type !== 'cldex:invokeCommand') return;
 	if (typeof msg.commandId !== 'string') return;
-	ipcRenderer.sendToHost('maestro:invokeCommand', {
+	ipcRenderer.sendToHost('cldex:invokeCommand', {
 		commandId: msg.commandId,
 		args: msg.args,
 	});
@@ -67,6 +67,6 @@ window.addEventListener('message', (event) => {
  * The channel/shape constants are duplicated from
  * `src/shared/plugins/panel-host.ts` (PANEL_DATA_CHANNEL) - keep them in sync.
  */
-ipcRenderer.on('maestro:panelData', (_event, data: unknown) => {
-	window.postMessage({ type: 'maestro:panelData', data }, '*');
+ipcRenderer.on('cldex:panelData', (_event, data: unknown) => {
+	window.postMessage({ type: 'cldex:panelData', data }, '*');
 });

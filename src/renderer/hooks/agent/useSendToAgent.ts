@@ -257,7 +257,7 @@ export function useSendToAgent(): UseSendToAgentResult {
 			// Edge case: Check if target agent is available
 			// This is done at the modal level, but we do a final check here
 			try {
-				const agentStatus = await window.maestro.agents.get(targetAgent);
+				const agentStatus = await window.cldex.agents.get(targetAgent);
 				if (!agentStatus?.available) {
 					throw new Error(
 						`${getAgentDisplayName(targetAgent)} is not available. Please install and configure it first.`
@@ -664,7 +664,7 @@ Please confirm you've reviewed this context and let me know you're ready to cont
 				setSessions((prev) => [...prev, newSession]);
 				// A new agent in the Left Bar: record it like every other creation path,
 				// so the Usage Dashboard's agent count includes it after it is deleted.
-				void window.maestro.stats.recordSessionCreated({
+				void window.cldex.stats.recordSessionCreated({
 					sessionId: newSession.id,
 					agentType: newSession.toolType,
 					projectPath: newSession.projectRoot,
@@ -677,7 +677,7 @@ Please confirm you've reviewed this context and let me know you're ready to cont
 				const targetAgentName = getAgentDisplayName(targetAgent);
 
 				try {
-					await window.maestro.history.add({
+					await window.cldex.history.add({
 						id: generateId(),
 						type: 'AUTO',
 						timestamp: Date.now(),

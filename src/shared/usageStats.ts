@@ -1,6 +1,6 @@
 /**
  * Helpers for the per-agent {@link UsageStats} that accumulates live during a
- * run and persists to `maestro-sessions.json`. This is the in-hand, per-Maestro-
+ * run and persists to `cldex-sessions.json`. This is the in-hand, per-Cldex-
  * agent token/cost number the dashboard surfaces (agent cards, agent detail)
  * read - distinct from the transcript-derived Cost & Tokens accessor, which is
  * the full-history, per-account/model ground truth.
@@ -277,7 +277,7 @@ export function aggregateRangeUsage(
 }
 
 /**
- * Every token Maestro has recorded, from the stats DB's lifetime per-provider
+ * Every token Cldex has recorded, from the stats DB's lifetime per-provider
  * totals (`stats.getTokenTotalsByAgentType()`, the same rows the leaderboard
  * submits). Normalized per provider exactly as the Usage Dashboard does, so a
  * Codex cache hit counts once. This is the share card's "Total Tokens".

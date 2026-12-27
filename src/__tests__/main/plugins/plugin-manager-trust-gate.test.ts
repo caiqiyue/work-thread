@@ -10,7 +10,7 @@
  *   installable + enableable and their DECLARATIVE contributions (themes,
  *   prompts, commands metadata) still aggregate.
  *
- * Real temp dir + real fs; MAESTRO_USER_DATA redirects plugin storage.
+ * Real temp dir + real fs; CLDEX_USER_DATA redirects plugin storage.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'fs';
@@ -37,7 +37,7 @@ function writeCodePlugin(id: string, opts: { theme?: boolean } = {}): string {
 		version: '1.0.0',
 		tier: 1,
 		entry: 'main.js',
-		maestro: { minHostApi: '1.0.0' },
+		cldex: { minHostApi: '1.0.0' },
 		...(opts.theme
 			? {
 					contributes: {
@@ -87,14 +87,14 @@ let workDir: string;
 let prevUserData: string | undefined;
 
 beforeEach(() => {
-	prevUserData = process.env.MAESTRO_USER_DATA;
+	prevUserData = process.env.CLDEX_USER_DATA;
 	workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-trust-gate-'));
-	process.env.MAESTRO_USER_DATA = path.join(workDir, 'userData');
+	process.env.CLDEX_USER_DATA = path.join(workDir, 'userData');
 });
 
 afterEach(() => {
-	if (prevUserData === undefined) delete process.env.MAESTRO_USER_DATA;
-	else process.env.MAESTRO_USER_DATA = prevUserData;
+	if (prevUserData === undefined) delete process.env.CLDEX_USER_DATA;
+	else process.env.CLDEX_USER_DATA = prevUserData;
 	fs.rmSync(workDir, { recursive: true, force: true });
 });
 

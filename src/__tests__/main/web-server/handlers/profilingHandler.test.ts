@@ -1,4 +1,4 @@
-// Covers the profiling WebSocket handlers behind `maestro-cli profiling`: the
+// Covers the profiling WebSocket handlers behind `cldex-cli profiling`: the
 // time cap and target agent (`--max`, `--send-to`) reach the recording, a capped
 // or targeted capture is left for the APP to finish, `status` reports the cap,
 // time left, and target, and a CLI stop hands the bundle to the target through
@@ -36,7 +36,7 @@ import {
 	handleProfilingStop,
 } from '../../../../main/web-server/handlers/messageHandlers/profiling';
 
-const target = { agentId: 'agent-1', agentName: 'Maestro' };
+const target = { agentId: 'agent-1', agentName: 'Cldex' };
 
 function makeCtx(callbacks: Record<string, unknown> = {}) {
 	const sent: Record<string, unknown>[] = [];
@@ -116,7 +116,7 @@ describe('profiling WebSocket handlers', () => {
 	});
 
 	it('passes a refused start and the reason captures are unavailable to the caller', async () => {
-		const reason = 'Performance capture is unavailable until Maestro restarts';
+		const reason = 'Performance capture is unavailable until Cldex restarts';
 		vi.mocked(profiling.startProfiling).mockRejectedValue(new Error(reason));
 		vi.mocked(profiling.getProfilingStatus).mockReturnValue({
 			...activeStatus,

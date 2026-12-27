@@ -762,7 +762,7 @@ export class ClaudeOutputParser implements AgentOutputParser {
 	 */
 	/**
 	 * Per-call timing for token speed off the live stream (used when the agent
-	 * runs on an SSH host, whose transcript Maestro cannot read; qwen3-coder
+	 * runs on an SSH host, whose transcript Cldex cannot read; qwen3-coder
 	 * inherits this). A call starts at session init or at the latest tool result
 	 * handed back (`user`), and ends at the `assistant` message carrying that
 	 * call's usage. stream-json repeats an assistant message per content block,
@@ -1000,7 +1000,7 @@ export class ClaudeOutputParser implements AgentOutputParser {
 	 *  - a `result` envelope whose `result` string is the banner,
 	 *  - the legacy `Claude AI usage limit reached|<epoch>` marker in either.
 	 *
-	 * False positives are the real risk here: Maestro's own agents discuss usage
+	 * False positives are the real risk here: Cldex's own agents discuss usage
 	 * limits constantly, and mistaking a normal reply for a quota failure aborts a
 	 * good turn. So the banner must be the ENTIRE message text (anchored and
 	 * length-capped by `isClaudeLimitNotice`), not merely contained in it - a reply
@@ -1036,7 +1036,7 @@ export class ClaudeOutputParser implements AgentOutputParser {
 
 		const match = matchErrorPattern(getErrorPatterns(this.agentId), text);
 		return {
-			// `rate_limited` rather than `token_exhaustion`: Maestro's
+			// `rate_limited` rather than `token_exhaustion`: Cldex's
 			// `token_exhaustion` means the CONTEXT WINDOW is full, which is not
 			// retryable. Plan quota lives under `rate_limited`; the retry strategy is
 			// then chosen from the message text by `classifyRetryableError`.

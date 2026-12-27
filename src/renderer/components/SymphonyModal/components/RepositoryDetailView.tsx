@@ -131,7 +131,7 @@ export function RepositoryDetailView({
 					<div className="flex items-center gap-2">
 						<Music className="w-5 h-5" style={{ color: theme.colors.accent }} />
 						<h2 className="text-lg font-semibold" style={{ color: theme.colors.textMain }}>
-							Maestro Symphony:{' '}
+							Cldex Symphony:{' '}
 							<button
 								type="button"
 								className="hover:underline inline-flex items-center gap-1"
@@ -242,7 +242,7 @@ export function RepositoryDetailView({
 						</div>
 					) : issues.length === 0 ? (
 						<p className="text-sm text-center py-4" style={{ color: theme.colors.textDim }}>
-							No issues with runmaestro.ai label
+							No issues with cldex.invalid label
 						</p>
 					) : (
 						<>
@@ -460,7 +460,7 @@ export function RepositoryDetailView({
 											No outstanding work for this project
 										</p>
 										<p className="text-xs mt-1" style={{ color: theme.colors.textDim }}>
-											There are no issues labeled with runmaestro.ai
+											There are no issues labeled with cldex.invalid
 										</p>
 									</>
 								) : (

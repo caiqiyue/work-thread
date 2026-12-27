@@ -53,13 +53,13 @@ interface DelegationScoreCardProps {
 
 const TOOLTIP_LABEL = (
 	<span>
-		<strong>Delegated</strong> time is work that ran without you: Auto Run documents and Maestro Cue
+		<strong>Delegated</strong> time is work that ran without you: Auto Run documents and Cldex Cue
 		pipelines. Time you spent prompting an agent and waiting on the reply is interactive, and does
 		not count.
 		<br />
 		<br />
 		Move repeat work into an Auto Run document or a Cue trigger and this climbs. It counts every
-		turn on record and all the Cue time Maestro has credited, so it moves down as well as up.
+		turn on record and all the Cue time Cldex has credited, so it moves down as well as up.
 	</span>
 );
 

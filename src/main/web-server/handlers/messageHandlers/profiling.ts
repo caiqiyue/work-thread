@@ -140,7 +140,7 @@ export async function handleProfilingStop(
 	}
 
 	const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-	const tracePath = path.join(app.getPath('temp'), `maestro-trace-${timestamp}.json`);
+	const tracePath = path.join(app.getPath('temp'), `cldex-trace-${timestamp}.json`);
 
 	try {
 		const outcome = await stopProfiling(tracePath);
@@ -159,7 +159,7 @@ export async function handleProfilingStop(
 					? {
 							...outcome.sendTo,
 							delivered: false,
-							error: 'Maestro desktop cannot open agent tabs right now',
+							error: 'Cldex desktop cannot open agent tabs right now',
 						}
 					: null;
 		// An unattended capture -> analyze loop has nobody watching a modal, so

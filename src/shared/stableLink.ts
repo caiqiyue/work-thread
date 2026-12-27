@@ -1,21 +1,21 @@
 /**
- * Stable link: one fixed Remote Control address per Maestro install, relayed
- * through runmaestro.ai.
+ * Stable link: one fixed Remote Control address per Cldex install, relayed
+ * through cldex.invalid.
  *
  * A quick tunnel gets a new `*.trycloudflare.com` origin on every start. With
- * the stable link on, Maestro publishes that origin to runmaestro.ai under a
+ * the stable link on, Cldex publishes that origin to cldex.invalid under a
  * slug only this install can write (it holds the write key). The link the user
- * bookmarks is `https://runmaestro.ai/r/<slug>#<token>`: the page looks up the
+ * bookmarks is `https://cldex.invalid/r/<slug>#<token>`: the page looks up the
  * current origin and forwards to `<origin>/<token>`.
  *
  * The access token rides in the URL fragment, which a browser never sends to a
- * server, so runmaestro.ai stores the tunnel origin and a hash of the write key,
+ * server, so cldex.invalid stores the tunnel origin and a hash of the write key,
  * never the token. Pure and dependency-free: main, the renderer and the CLI all
  * import it.
  */
 
-/** The relay. Main may point it elsewhere for testing (`MAESTRO_STABLE_LINK_BASE_URL`). */
-export const STABLE_LINK_BASE_URL = 'https://runmaestro.ai';
+/** The relay. Main may point it elsewhere for testing (`CLDEX_STABLE_LINK_BASE_URL`). */
+export const STABLE_LINK_BASE_URL = 'https://cldex.invalid';
 
 /** What this machine stores to own its slug on the relay. The key is a secret. */
 export interface StableLinkConfig {
@@ -26,7 +26,7 @@ export interface StableLinkConfig {
 /** Why the stable link cannot forward right now, or null when it can. */
 export type StableLinkBlocker = 'persistent-link-off' | 'named-tunnel' | null;
 
-/** The last attempt to tell the relay where this Maestro is. */
+/** The last attempt to tell the relay where this Cldex is. */
 export interface StableLinkPublishResult {
 	ok: boolean;
 	/** The origin sent, or null for "offline". */
@@ -49,7 +49,7 @@ export interface StableLinkSummary {
 
 /** What the LIVE panel and the CLI say while `addressPending`. */
 export const STABLE_LINK_ADDRESS_PENDING_TEXT =
-	'Starting: Cloudflare needs a few minutes to make the new address work. The link opens Maestro as soon as it does.';
+	'Starting: Cloudflare needs a few minutes to make the new address work. The link opens Cldex as soon as it does.';
 
 /** What the CLI and the LIVE panel can ask for. */
 export type StableLinkAction = 'on' | 'off' | 'rotate';
@@ -64,7 +64,7 @@ export function describeStableLinkBlocker(blocker: StableLinkBlocker): string | 
 		case 'persistent-link-off':
 			return 'Turn on Persistent Web Link, or this link stops working at the next restart.';
 		case 'named-tunnel':
-			return 'Remote Control uses your own domain, which already has a fixed address. This link shows Maestro as offline.';
+			return 'Remote Control uses your own domain, which already has a fixed address. This link shows Cldex as offline.';
 		default:
 			return null;
 	}
@@ -104,7 +104,7 @@ function toBase64Url(bytes: Uint8Array): string {
 /**
  * A new slug: a UUID v4 plus 24 random base62 characters, about 265 random bits.
  * The slug alone grants nothing (the token is in the fragment), but it must not
- * be guessable either: it would reveal where this Maestro is reachable.
+ * be guessable either: it would reveal where this Cldex is reachable.
  */
 export function generateStableLinkSlug(): string {
 	return `${globalThis.crypto.randomUUID()}-${randomBase62(24)}`;

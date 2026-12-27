@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
-// Pull in Window.maestro. Test files sit outside tsconfig.json include, so the
+// Pull in Window.cldex. Test files sit outside tsconfig.json include, so the
 // IDE infers a bare DOM Window unless this module's global augmentation loads.
 import type {} from '../../../renderer/global';
 import { useRemoteIntegration } from '../../../renderer/hooks';
@@ -60,10 +60,10 @@ const createMockSession = (overrides: Partial<Session> = {}): Session => {
 };
 
 describe('useRemoteIntegration', () => {
-	const originalMaestro = { ...window.maestro };
+	const originalCldex = { ...window.cldex };
 
 	let onRemoteCommandHandler:
-		| Parameters<typeof window.maestro.process.onRemoteCommand>[0]
+		| Parameters<typeof window.cldex.process.onRemoteCommand>[0]
 		| undefined;
 	let onRemoteSwitchModeHandler: ((sessionId: string, mode: 'ai' | 'terminal') => void) | undefined;
 	let onRemoteInterruptHandler: ((sessionId: string) => void) | undefined;
@@ -158,7 +158,7 @@ describe('useRemoteIntegration', () => {
 		  ) => void)
 		| undefined;
 	let onRemoteReadTabHistoryHandler:
-		| Parameters<typeof window.maestro.process.onRemoteReadTabHistory>[0]
+		| Parameters<typeof window.cldex.process.onRemoteReadTabHistory>[0]
 		| undefined;
 	let onRemoteListQueueHandler:
 		| ((sessionId: string | undefined, responseChannel: string) => void)
@@ -179,14 +179,14 @@ describe('useRemoteIntegration', () => {
 		  ) => void)
 		| undefined;
 	let onRemoteNotifyToastHandler:
-		| Parameters<typeof window.maestro.process.onRemoteNotifyToast>[0]
+		| Parameters<typeof window.cldex.process.onRemoteNotifyToast>[0]
 		| undefined;
 	let onRemoteMovementHandler:
 		| ((params: MovementPayload, responseChannel?: string) => void)
 		| undefined;
 
 	const mockProcess = {
-		...window.maestro.process,
+		...window.cldex.process,
 		interrupt: vi.fn().mockResolvedValue(true),
 		onRemoteCommand: vi.fn().mockImplementation((handler) => {
 			onRemoteCommandHandler = handler;
@@ -362,13 +362,13 @@ describe('useRemoteIntegration', () => {
 			onRemoteSetSettingHandler = handler;
 			return () => {};
 		}),
-		// Added with `maestro-cli open`: the hook subscribes to this on mount, so
+		// Added with `cldex-cli open`: the hook subscribes to this on mount, so
 		// leaving it out makes every test in this file throw before it asserts.
 		onRemoteOpenModal: vi.fn().mockImplementation(() => {
 			return () => {};
 		}),
 		sendRemoteOpenModalResponse: vi.fn(),
-		// Same story for `maestro-cli open-graph`.
+		// Same story for `cldex-cli open-graph`.
 		onRemoteOpenDocumentGraph: vi.fn().mockImplementation(() => {
 			return () => {};
 		}),
@@ -490,43 +490,43 @@ describe('useRemoteIntegration', () => {
 	};
 
 	const mockLive = {
-		...window.maestro.live,
+		...window.cldex.live,
 		broadcastActiveSession: vi.fn(),
 	};
 
 	const mockWeb = {
-		...window.maestro.web,
+		...window.cldex.web,
 		broadcastTabsChange: vi.fn(),
 		broadcastSessionState: vi.fn(),
 	};
 
 	const mockClaude = {
-		...window.maestro.claude,
+		...window.cldex.claude,
 		updateSessionName: vi.fn().mockResolvedValue(undefined),
 		updateSessionStarred: vi.fn().mockResolvedValue(undefined),
 	};
 
 	const mockAgentSessions = {
-		...window.maestro.agentSessions,
+		...window.cldex.agentSessions,
 		read: vi.fn(),
 		updateSessionName: vi.fn().mockResolvedValue(true),
 		setSessionName: vi.fn().mockResolvedValue(undefined),
 	};
 
 	const mockHistory = {
-		...window.maestro.history,
+		...window.cldex.history,
 		updateSessionName: vi.fn().mockResolvedValue(1),
 	};
 
 	const mockGit = {
-		...window.maestro.git,
+		...window.cldex.git,
 		createGist: vi
 			.fn()
 			.mockResolvedValue({ success: true, gistUrl: 'https://gist.github.com/abc' }),
 	};
 
 	const mockCue = {
-		...window.maestro.cue,
+		...window.cldex.cue,
 		triggerSubscription: vi.fn().mockResolvedValue(true),
 	};
 
@@ -568,22 +568,22 @@ describe('useRemoteIntegration', () => {
 		mockAgentSessions.setSessionName.mockResolvedValue(undefined);
 		mockHistory.updateSessionName.mockResolvedValue(true);
 
-		window.maestro = {
-			...originalMaestro,
-			process: mockProcess as typeof window.maestro.process,
-			live: mockLive as typeof window.maestro.live,
-			web: mockWeb as typeof window.maestro.web,
-			claude: mockClaude as typeof window.maestro.claude,
-			agentSessions: mockAgentSessions as typeof window.maestro.agentSessions,
-			history: mockHistory as typeof window.maestro.history,
-			cue: mockCue as typeof window.maestro.cue,
-			git: mockGit as typeof window.maestro.git,
+		window.cldex = {
+			...originalCldex,
+			process: mockProcess as typeof window.cldex.process,
+			live: mockLive as typeof window.cldex.live,
+			web: mockWeb as typeof window.cldex.web,
+			claude: mockClaude as typeof window.cldex.claude,
+			agentSessions: mockAgentSessions as typeof window.cldex.agentSessions,
+			history: mockHistory as typeof window.cldex.history,
+			cue: mockCue as typeof window.cldex.cue,
+			git: mockGit as typeof window.cldex.git,
 		};
 	});
 
 	afterEach(() => {
 		clearConcertoDesignerFramesForTests();
-		window.maestro = originalMaestro;
+		window.cldex = originalCldex;
 	});
 
 	const createDeps = (
@@ -638,7 +638,7 @@ describe('useRemoteIntegration', () => {
 	});
 
 	describe('remote command handling', () => {
-		it('dispatches maestro:remoteCommand event when command is received', () => {
+		it('dispatches cldex:remoteCommand event when command is received', () => {
 			const session = createMockSession({ id: 'session-1', state: 'idle' });
 			const deps = createDeps({ sessions: [session] });
 			const dispatchEventSpy = vi.spyOn(window, 'dispatchEvent');
@@ -652,7 +652,7 @@ describe('useRemoteIntegration', () => {
 			expect(deps.setActiveSessionId).toHaveBeenCalledWith('session-1');
 			expect(dispatchEventSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
-					type: 'maestro:remoteCommand',
+					type: 'cldex:remoteCommand',
 					detail: {
 						sessionId: 'session-1',
 						command: 'test command',
@@ -681,7 +681,7 @@ describe('useRemoteIntegration', () => {
 			// busy guard is bypassed when force=true
 			expect(dispatchEventSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
-					type: 'maestro:remoteCommand',
+					type: 'cldex:remoteCommand',
 					detail: expect.objectContaining({ force: true }),
 				})
 			);
@@ -713,7 +713,7 @@ describe('useRemoteIntegration', () => {
 			expect(deps.setActiveSessionId).not.toHaveBeenCalled();
 			expect(dispatchEventSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
-					type: 'maestro:remoteCommand',
+					type: 'cldex:remoteCommand',
 					detail: expect.objectContaining({ sessionId: 'session-1', command: 'quietly' }),
 				})
 			);
@@ -779,7 +779,7 @@ describe('useRemoteIntegration', () => {
 
 			expect(dispatchEventSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
-					type: 'maestro:remoteCommand',
+					type: 'cldex:remoteCommand',
 					detail: expect.objectContaining({ sessionId: 'session-1', tabId: 'tab-1' }),
 				})
 			);
@@ -787,7 +787,7 @@ describe('useRemoteIntegration', () => {
 			dispatchEventSpy.mockRestore();
 		});
 
-		// The receipt is what `maestro-cli dispatch` reports as success, so a
+		// The receipt is what `cldex-cli dispatch` reports as success, so a
 		// command this listener drops must say so rather than time out into a
 		// generic failure - and the accept ack belongs downstream, not here.
 		it('rejects the delivery receipt when the session is unknown', () => {
@@ -809,7 +809,7 @@ describe('useRemoteIntegration', () => {
 				);
 			});
 
-			expect(window.maestro.process.sendRemoteCommandReceipt).toHaveBeenCalledWith(
+			expect(window.cldex.process.sendRemoteCommandReceipt).toHaveBeenCalledWith(
 				'receipt-1',
 				false,
 				'session-not-found'
@@ -839,11 +839,11 @@ describe('useRemoteIntegration', () => {
 
 			const event = dispatchEventSpy.mock.calls
 				.map(([e]) => e as CustomEvent)
-				.find((e) => e.type === 'maestro:remoteCommand');
+				.find((e) => e.type === 'cldex:remoteCommand');
 			expect(event?.detail).toEqual(
 				expect.objectContaining({ sessionId: 'session-1', receiptChannel: 'receipt-3' })
 			);
-			expect(window.maestro.process.sendRemoteCommandReceipt).not.toHaveBeenCalled();
+			expect(window.cldex.process.sendRemoteCommandReceipt).not.toHaveBeenCalled();
 
 			dispatchEventSpy.mockRestore();
 		});
@@ -1351,7 +1351,7 @@ describe('useRemoteIntegration', () => {
 		it('marks a CLI dispatch in the delegating tab, never the target', () => {
 			const callerTab = createMockTab({ id: 'caller-tab', logs: [] });
 			const caller = createMockSession({
-				id: 'maestro',
+				id: 'cldex',
 				aiTabs: [callerTab],
 				activeTabId: 'caller-tab',
 			});
@@ -1363,7 +1363,7 @@ describe('useRemoteIntegration', () => {
 			act(() => {
 				onRemoteAgentDelegationHandler?.({
 					kind: 'dispatch',
-					fromSessionId: 'maestro',
+					fromSessionId: 'cldex',
 					fromTabId: 'caller-tab',
 					targetSessionId: 'proxmox',
 					prompt: 'Take care of the advisory bug',
@@ -1371,7 +1371,7 @@ describe('useRemoteIntegration', () => {
 			});
 
 			const sessions = useSessionStore.getState().sessions;
-			const callerLogs = sessions.find((s) => s.id === 'maestro')!.aiTabs[0].logs;
+			const callerLogs = sessions.find((s) => s.id === 'cldex')!.aiTabs[0].logs;
 			expect(callerLogs).toHaveLength(1);
 			expect(callerLogs[0].delegation).toMatchObject({
 				kind: 'dispatch',
@@ -1403,7 +1403,7 @@ describe('useRemoteIntegration', () => {
 			// switches active tabs while the event is in flight.
 			expect(dispatchEventSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
-					type: 'maestro:remoteCommand',
+					type: 'cldex:remoteCommand',
 					detail: expect.objectContaining({
 						sessionId: 'session-1',
 						command: 'Hello',
@@ -1413,7 +1413,7 @@ describe('useRemoteIntegration', () => {
 				})
 			);
 			// The renderer surfaces the new tab id through the IPC ack so
-			// `maestro-cli dispatch --new-tab` can return an addressable id.
+			// `cldex-cli dispatch --new-tab` can return an addressable id.
 			expect(mockProcess.sendRemoteNewAITabWithPromptResponse).toHaveBeenCalledWith('chan-1', {
 				success: true,
 				tabId: expect.any(String),
@@ -1468,7 +1468,7 @@ describe('useRemoteIntegration', () => {
 			expect(updated?.executionQueue ?? []).toHaveLength(0);
 			expect(dispatchEventSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
-					type: 'maestro:remoteCommand',
+					type: 'cldex:remoteCommand',
 					detail: expect.objectContaining({ command: 'Hello', tabId: newTabId }),
 				})
 			);
@@ -1496,7 +1496,7 @@ describe('useRemoteIntegration', () => {
 			// Tab was created and the prompt still dispatched...
 			expect(dispatchEventSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
-					type: 'maestro:remoteCommand',
+					type: 'cldex:remoteCommand',
 					detail: expect.objectContaining({
 						sessionId: 'session-1',
 						command: 'Hello',
@@ -1663,7 +1663,7 @@ describe('useRemoteIntegration', () => {
 
 			expect(dispatchEventSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
-					type: 'maestro:remoteCommand',
+					type: 'cldex:remoteCommand',
 					detail: expect.objectContaining({ tabId: 'tab-1', command: 'Side task' }),
 				})
 			);
@@ -1698,7 +1698,7 @@ describe('useRemoteIntegration', () => {
 			// Idle target: no queue mutation, dispatched through the shared path.
 			expect(dispatchEventSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
-					type: 'maestro:remoteCommand',
+					type: 'cldex:remoteCommand',
 					detail: expect.objectContaining({
 						sessionId: 'session-1',
 						command: 'Run now',
@@ -1977,7 +1977,7 @@ describe('useRemoteIntegration', () => {
 
 	describe('remote reopen closed tab', () => {
 		const sent = () =>
-			window.maestro.process.sendRemoteReopenClosedTabResponse as ReturnType<typeof vi.fn>;
+			window.cldex.process.sendRemoteReopenClosedTabResponse as ReturnType<typeof vi.fn>;
 
 		it('answers with the tab it restored', () => {
 			const closed = createMockTab({ id: 'closed-tab', agentSessionId: 'closed-provider' });
@@ -2130,9 +2130,7 @@ describe('useRemoteIntegration', () => {
 				onRemoteSnoozeCommandHandler?.({ action: 'list' }, 'snooze-response');
 			});
 
-			const send = window.maestro.process.sendRemoteSnoozeCommandResponse as ReturnType<
-				typeof vi.fn
-			>;
+			const send = window.cldex.process.sendRemoteSnoozeCommandResponse as ReturnType<typeof vi.fn>;
 			expect(send).toHaveBeenCalledWith(
 				'snooze-response',
 				expect.objectContaining({ success: true })
@@ -2149,9 +2147,7 @@ describe('useRemoteIntegration', () => {
 				onRemoteSnoozeCommandHandler?.({ action: 'wake', snoozeId: 'nope' }, 'snooze-response');
 			});
 
-			const send = window.maestro.process.sendRemoteSnoozeCommandResponse as ReturnType<
-				typeof vi.fn
-			>;
+			const send = window.cldex.process.sendRemoteSnoozeCommandResponse as ReturnType<typeof vi.fn>;
 			expect(send).toHaveBeenCalledWith(
 				'snooze-response',
 				expect.objectContaining({ success: false })
@@ -2170,7 +2166,7 @@ describe('useRemoteIntegration', () => {
 				onRemoteDraftCommandHandler?.({ action: 'list' }, 'draft-response');
 			});
 
-			expect(window.maestro.process.sendRemoteDraftCommandResponse).toHaveBeenCalledWith(
+			expect(window.cldex.process.sendRemoteDraftCommandResponse).toHaveBeenCalledWith(
 				'draft-response',
 				expect.objectContaining({ success: true })
 			);
@@ -2186,7 +2182,7 @@ describe('useRemoteIntegration', () => {
 				);
 			});
 
-			expect(window.maestro.process.sendRemoteDraftCommandResponse).toHaveBeenCalledWith(
+			expect(window.cldex.process.sendRemoteDraftCommandResponse).toHaveBeenCalledWith(
 				'draft-response',
 				expect.objectContaining({ success: false })
 			);
@@ -2208,7 +2204,7 @@ describe('useRemoteIntegration', () => {
 				);
 			});
 
-			const sent = window.maestro.process.sendRemoteDiffReviewCommandResponse as ReturnType<
+			const sent = window.cldex.process.sendRemoteDiffReviewCommandResponse as ReturnType<
 				typeof vi.fn
 			>;
 			await waitFor(() =>
@@ -2230,7 +2226,7 @@ describe('useRemoteIntegration', () => {
 			});
 			renderHook(() => useRemoteIntegration(deps));
 
-			expect(window.maestro.process.onRemoteDesignPickCommand).toHaveBeenCalledTimes(1);
+			expect(window.cldex.process.onRemoteDesignPickCommand).toHaveBeenCalledTimes(1);
 			expect(
 				onRemoteDesignPickCommandHandler?.({ action: 'list', sessionId: 'session-1' })
 			).toEqual({
@@ -2245,7 +2241,7 @@ describe('useRemoteIntegration', () => {
 		// The CLI process on the far end blocks on this reply, so the listener has
 		// to answer on the response channel for every outcome.
 		const sent = () =>
-			window.maestro.process.sendRemoteAutoRunSteeringCommandResponse as ReturnType<typeof vi.fn>;
+			window.cldex.process.sendRemoteAutoRunSteeringCommandResponse as ReturnType<typeof vi.fn>;
 
 		it('answers a steering verb on its response channel', () => {
 			const deps = createDeps({ sessions: [createMockSession({ id: 'session-1' })] });
@@ -2305,7 +2301,7 @@ describe('useRemoteIntegration', () => {
 			const updatedSession = useSessionStore.getState().sessions.find((s) => s.id === 'session-1');
 			const updatedTab = updatedSession?.aiTabs.find((t) => t.id === 'tab-1');
 			expect(updatedTab?.name).toBe('New Tab Name');
-			// For claude-code sessions, it uses window.maestro.claude.updateSessionName
+			// For claude-code sessions, it uses window.cldex.claude.updateSessionName
 			expect(mockClaude.updateSessionName).toHaveBeenCalledWith(
 				'/test/project',
 				'agent-session-1',
@@ -3112,20 +3108,20 @@ describe('useRemoteIntegration', () => {
 					title: 'Watchdog',
 					message: 'Discover broken',
 					color: 'red',
-					sourceAgent: 'Maestro Marketing · Twitter Watchdog',
+					sourceAgent: 'Cldex Marketing · Twitter Watchdog',
 				});
 			});
 
 			const toasts = useNotificationStore.getState().toasts;
 			expect(toasts).toHaveLength(1);
-			expect(toasts[0]?.project).toBe('Maestro Marketing · Twitter Watchdog');
+			expect(toasts[0]?.project).toBe('Cldex Marketing · Twitter Watchdog');
 			expect(toasts[0]?.sessionId).toBeUndefined();
 		});
 
 		it('prefers an explicit sourceAgent label over the store-resolved session name', () => {
 			const session = createMockSession({
 				id: 'session-1',
-				name: 'Maestro Marketing',
+				name: 'Cldex Marketing',
 				aiTabs: [],
 			});
 			useSessionStore.setState({ sessions: [session] });
@@ -3652,18 +3648,18 @@ describe('useRemoteIntegration', () => {
 			useSettingsStore.setState({ activeThemeId: 'dracula', settingsLoaded: false });
 		});
 
-		// `maestro-cli set-theme` lands here. Persisting alone left the live UI on
+		// `cldex-cli set-theme` lands here. Persisting alone left the live UI on
 		// the old theme until the next launch, so the CLI reported success and
 		// nothing changed on screen.
 		it('reflects a CLI theme change in the live store, not just on disk', async () => {
 			useSettingsStore.setState({ activeThemeId: 'dracula', settingsLoaded: false });
 			const setSetting = vi.fn().mockResolvedValue(undefined);
 			const getAll = vi.fn().mockResolvedValue({ activeThemeId: 'nord' });
-			window.maestro.settings = {
-				...window.maestro.settings,
+			window.cldex.settings = {
+				...window.cldex.settings,
 				set: setSetting,
 				getAll,
-			} as typeof window.maestro.settings;
+			} as typeof window.cldex.settings;
 
 			renderHook(() => useRemoteIntegration(createDeps({ sessions: [] })));
 
@@ -3683,11 +3679,11 @@ describe('useRemoteIntegration', () => {
 		it('reports failure and leaves the store alone when the write fails', async () => {
 			useSettingsStore.setState({ activeThemeId: 'dracula', settingsLoaded: false });
 			const getAll = vi.fn().mockResolvedValue({ activeThemeId: 'nord' });
-			window.maestro.settings = {
-				...window.maestro.settings,
+			window.cldex.settings = {
+				...window.cldex.settings,
 				set: vi.fn().mockRejectedValue(new Error('disk full')),
 				getAll,
-			} as typeof window.maestro.settings;
+			} as typeof window.cldex.settings;
 
 			renderHook(() => useRemoteIntegration(createDeps({ sessions: [] })));
 

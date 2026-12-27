@@ -1,5 +1,5 @@
 /**
- * `maestro-cli support-package` - the palette's "Create Debug Package", for an
+ * `cldex-cli support-package` - the palette's "Create Debug Package", for an
  * agent. Writes the same sanitized diagnostics zip (system info, settings,
  * agents, logs, errors, sessions, group chats) into a directory the caller
  * names, instead of raising a save dialog nobody is watching.
@@ -9,7 +9,7 @@
  * section unavailable rather than claiming no runs were active.
  */
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { ExitCode, exitCodeForError, exitWith } from '../exit-codes';
 import { resolveCliPath } from '../utils/parse';
 import { formatSize } from '../../shared/formatters';
@@ -47,7 +47,7 @@ export async function supportPackage(options: SupportPackageOptions): Promise<vo
 		error?: string;
 	};
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand(
 				{ type: 'support_package_create', outputDir, options: packageOptions },
 				'support_package_create_result',

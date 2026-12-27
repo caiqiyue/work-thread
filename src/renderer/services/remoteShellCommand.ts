@@ -1,5 +1,5 @@
 /**
- * The far end of `maestro-cli dispatch --shell` and `maestro-cli shell`.
+ * The far end of `cldex-cli dispatch --shell` and `cldex-cli shell`.
  *
  * Command mode (`!`) for a caller that is not at the composer. A run goes
  * through `dispatchShellCommand`, the exact path a typed `!command` takes, so it

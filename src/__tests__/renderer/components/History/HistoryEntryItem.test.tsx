@@ -556,7 +556,7 @@ describe('HistoryEntryItem', () => {
 		it('renders the account display name for a turn a browser sent', () => {
 			render(
 				<HistoryEntryItem
-					entry={createMockEntry({ userName: 'pedram', userDisplayName: 'Pedram A' })}
+					entry={createMockEntry({ userName: 'developer', userDisplayName: 'Developer A' })}
 					index={0}
 					isSelected={false}
 					theme={mockTheme}
@@ -564,14 +564,14 @@ describe('HistoryEntryItem', () => {
 				/>
 			);
 
-			expect(screen.getByTitle('Sent by pedram')).toBeInTheDocument();
-			expect(screen.getByText('Pedram A')).toBeInTheDocument();
+			expect(screen.getByTitle('Sent by developer')).toBeInTheDocument();
+			expect(screen.getByText('Developer A')).toBeInTheDocument();
 		});
 
 		it('falls back to the username when the account has no display name', () => {
 			render(
 				<HistoryEntryItem
-					entry={createMockEntry({ userName: 'pedram' })}
+					entry={createMockEntry({ userName: 'developer' })}
 					index={0}
 					isSelected={false}
 					theme={mockTheme}
@@ -579,7 +579,7 @@ describe('HistoryEntryItem', () => {
 				/>
 			);
 
-			expect(screen.getByText('pedram')).toBeInTheDocument();
+			expect(screen.getByText('developer')).toBeInTheDocument();
 		});
 
 		it('draws no pill for a turn typed at the desktop', () => {
@@ -849,7 +849,7 @@ describe('HistoryEntryItem', () => {
 			/>
 		);
 		// Should show time format (no date portion since it's today)
-		const timestampEl = screen.getByText(/^\d{1,2}:\d{2}\s*(AM|PM)$/i);
+		const timestampEl = screen.getByText(/^(?:上午|下午)?\s*\d{1,2}:\d{2}\s*(?:AM|PM)?$/i);
 		expect(timestampEl).toBeInTheDocument();
 	});
 });

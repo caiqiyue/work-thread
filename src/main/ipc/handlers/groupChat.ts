@@ -103,7 +103,7 @@ import {
 const LOG_CONTEXT = '[GroupChat]';
 
 const areGroupChatProviderProcessesDisabled = (): boolean =>
-	process.env.MAESTRO_DISABLE_GROUP_CHAT_PROVIDERS === '1';
+	process.env.CLDEX_DISABLE_GROUP_CHAT_PROVIDERS === '1';
 
 const assertGroupChatProviderProcessesEnabled = (): void => {
 	if (areGroupChatProviderProcessesDisabled()) {
@@ -180,7 +180,7 @@ export function resolveParticipantSshRemoteConfig(
 /**
  * The Claude token source of the agent a participant was added from, resolved
  * by the same name match as {@link resolveParticipantSshRemoteConfig}, so a
- * participant whose agent is set to TUI summarizes through maestro-p like its
+ * participant whose agent is set to TUI summarizes through cldex-p like its
  * turns do. Undefined when the source agent is gone (the summary runs as API).
  */
 export function resolveParticipantClaudeTokenSource(
@@ -227,7 +227,7 @@ export type GroupChatState = 'idle' | 'moderator-thinking' | 'agent-working';
 
 /**
  * Agent error categories that describe the user's account or connection, not
- * a fault in Maestro. `agent_crashed`, `permission_denied` and `unknown` are
+ * a fault in Cldex. `agent_crashed`, `permission_denied` and `unknown` are
  * deliberately absent: those are the shapes a real grooming bug would take.
  */
 const EXPECTED_GROOMING_AGENT_ERRORS: ReadonlySet<AgentErrorType> = new Set<AgentErrorType>([
@@ -240,29 +240,29 @@ const EXPECTED_GROOMING_AGENT_ERRORS: ReadonlySet<AgentErrorType> = new Set<Agen
 
 /**
  * Grooming failures that are expected, user-environment conditions rather than
- * Maestro bugs. `resetContext` below always recovers from them by starting the
+ * Cldex bugs. `resetContext` below always recovers from them by starting the
  * participant on a fresh session, so reporting them to Sentry is pure noise.
  *
  * - "Session not found ..." - the participant's provider session was deleted
- *   mid-summary (MAESTRO-JB).
+ *   mid-summary (CLDEX-JB).
  * - "Agent <id> is not available" - the participant's agent binary isn't
- *   installed or detected on this machine (MAESTRO-KA).
+ *   installed or detected on this machine (CLDEX-KA).
  * - "Failed to spawn grooming process for <id>" - the binary cleared the
  *   availability probe but wouldn't launch: gone from PATH by the time we
  *   spawn, not executable, or an SSH remote that went away. Nothing we can fix
- *   from here (MAESTRO-JS).
+ *   from here (CLDEX-JS).
  * - Revoked / unrefreshable provider credentials - the user has to sign back
- *   in; grooming just happened to be the call that surfaced it (MAESTRO-K7).
+ *   in; grooming just happened to be the call that surfaced it (CLDEX-K7).
  * - Any agent-reported error the provider's parser already classified as the
  *   user's account or connection (`EXPECTED_GROOMING_AGENT_ERRORS`): a login
  *   that expired, a plan out of quota, a rate limit, a network drop. The
  *   message wording differs per provider ("Authentication failed. Sign in
  *   again", "Unauthorized access. Please check your API key.", "Individual
  *   quota reached"), which is why this reads the parser's category rather than
- *   another regex (MAESTRO-K7).
+ *   another regex (CLDEX-K7).
  * - Provider wordings of a missing session that do not say "Session not
  *   found" verbatim: Oh My Pi's `Session "<id>" not found` and Codex's
- *   "Previous Codex session could not be found" (MAESTRO-JB).
+ *   "Previous Codex session could not be found" (CLDEX-JB).
  *
  * Anything else still reports, so a genuine fault in the grooming path keeps
  * surfacing - including a crashed agent (`agent_crashed`, "Agent exited with
@@ -354,9 +354,9 @@ export function registerGroupChatHandlers(deps: GroupChatHandlerDependencies): v
 					customPath?: string;
 					customArgs?: string;
 					customEnvVars?: Record<string, string>;
-					enableMaestroP?: boolean;
-					maestroPMode?: 'interactive' | 'dynamic';
-					maestroPPath?: string;
+					enableCldexP?: boolean;
+					cldexPMode?: 'interactive' | 'dynamic';
+					cldexPPath?: string;
 					sshRemoteConfig?: {
 						enabled: boolean;
 						remoteId: string | null;
@@ -485,9 +485,9 @@ export function registerGroupChatHandlers(deps: GroupChatHandlerDependencies): v
 						customPath?: string;
 						customArgs?: string;
 						customEnvVars?: Record<string, string>;
-						enableMaestroP?: boolean;
-						maestroPMode?: 'interactive' | 'dynamic';
-						maestroPPath?: string;
+						enableCldexP?: boolean;
+						cldexPMode?: 'interactive' | 'dynamic';
+						cldexPPath?: string;
 					};
 					requireIdleParticipants?: boolean;
 				}
@@ -860,7 +860,7 @@ export function registerGroupChatHandlers(deps: GroupChatHandlerDependencies): v
 
 				// Reset participant state to idle (mirrors what exit-listener does for regular participants).
 				// Without this the participant card stays "Working" because no process exit fires for
-				// autorun participants (the batch runs in a separate Maestro session, not a group-chat session).
+				// autorun participants (the batch runs in a separate Cldex session, not a group-chat session).
 				groupChatEmitters.emitParticipantState?.(groupChatId, participantName, 'idle');
 
 				// Signal the renderer to definitively complete the batch run for this participant.
@@ -872,7 +872,7 @@ export function registerGroupChatHandlers(deps: GroupChatHandlerDependencies): v
 				// Mark participant as done and trigger synthesis if all participants have responded.
 				// Unlike regular participants (whose process exit triggers this via exit-listener),
 				// autorun participants never exit a group-chat process - the batch runs as a separate
-				// Maestro session - so we must call markParticipantResponded here.
+				// Cldex session - so we must call markParticipantResponded here.
 				const agentDetector = getAgentDetector();
 				const isLast = markParticipantResponded(groupChatId, participantName);
 				if (isLast) {

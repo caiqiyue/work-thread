@@ -60,7 +60,7 @@ beforeEach(async () => {
 	host.set.mockReset();
 	registerNotificationHistoryHandlers();
 	installLocalStorageMock();
-	Object.assign(window.maestro.notification, {
+	Object.assign(window.cldex.notification, {
 		changeHistory: (change: NotificationHistoryChange) =>
 			host.handlers.get('notification:changeHistory')!({}, change),
 		onHistoryChanged: (listener: (snapshot: NotificationHistorySnapshot) => void) => {
@@ -82,9 +82,8 @@ afterEach(async () => {
 	sessionStore.useSessionStore.setState(sessionStore.useSessionStore.getInitialState(), true);
 	for (const dispose of cleanup) dispose();
 	cleanup = [];
-	delete (window.maestro.notification as Partial<typeof window.maestro.notification>).changeHistory;
-	delete (window.maestro.notification as Partial<typeof window.maestro.notification>)
-		.onHistoryChanged;
+	delete (window.cldex.notification as Partial<typeof window.cldex.notification>).changeHistory;
+	delete (window.cldex.notification as Partial<typeof window.cldex.notification>).onHistoryChanged;
 });
 
 describe('authoritative notification history across windows', () => {
@@ -156,7 +155,7 @@ describe('authoritative notification history across windows', () => {
 		const ackGate = new Promise<void>((resolve) => {
 			releaseAck = resolve;
 		});
-		window.maestro.notification.changeHistory = async (change) => {
+		window.cldex.notification.changeHistory = async (change) => {
 			const snapshot = await host.handlers.get('notification:changeHistory')!({}, change);
 			if (change.action === 'append') {
 				sent();
@@ -183,7 +182,7 @@ describe('authoritative notification history across windows', () => {
 		const ackGate = new Promise<void>((resolve) => {
 			releaseAck = resolve;
 		});
-		window.maestro.notification.changeHistory = async (change) => {
+		window.cldex.notification.changeHistory = async (change) => {
 			const snapshot = await host.handlers.get('notification:changeHistory')!({}, change);
 			if (change.action === 'append') {
 				sent();

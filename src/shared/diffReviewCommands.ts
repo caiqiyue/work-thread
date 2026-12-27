@@ -1,7 +1,7 @@
 /**
  * Wire shape for the `diff_review_command` message - the CLI half of the Git
- * Diff viewer's review comments (`maestro-cli diff-review`) and of the File
- * Preview's line comments (`maestro-cli file-review`). The two are the same
+ * Diff viewer's review comments (`cldex-cli diff-review`) and of the File
+ * Preview's line comments (`cldex-cli file-review`). The two are the same
  * review with a different target: a request that names a `file` is about that
  * file's review, one that does not is about the agent's git diff.
  *

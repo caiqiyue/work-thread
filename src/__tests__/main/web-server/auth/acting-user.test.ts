@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { getActingUser, runAsActingUser } from '../../../../main/web-server/auth/acting-user';
 
-const user = { id: 'u1', username: 'pedram', displayName: 'Pedram' };
+const user = { id: 'u1', username: 'developer', displayName: 'Developer' };
 
 describe('acting user context', () => {
 	it('is undefined outside any context (the desktop)', () => {
@@ -31,7 +31,7 @@ describe('acting user context', () => {
 				return getActingUser()?.username;
 			}),
 		]);
-		expect(a).toBe('pedram');
+		expect(a).toBe('developer');
 		expect(b).toBe('raza');
 	});
 });

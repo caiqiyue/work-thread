@@ -11,7 +11,7 @@ import type { CadenzaIpcDependencies } from './types';
 export function registerCadenzaIpcHandlers(deps: CadenzaIpcDependencies): void {
 	// A `decision` cadenza's chosen option replies to the owning agent: inject the
 	// value as a live prompt into that agent's session via the main renderer's
-	// existing remote-command path (the same one `maestro-cli dispatch` uses). The
+	// existing remote-command path (the same one `cldex-cli dispatch` uses). The
 	// agent process is already spawned (with SSH if configured), so feeding its live
 	// session inherits that transport - no new spawn, no separate SSH handling.
 	ipcMain.on('cadenza-hud:decision', (_event, sessionId: string, message: string) => {

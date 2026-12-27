@@ -43,8 +43,8 @@ beforeEach(() => {
 	load.mockReset();
 	openInBrowser.mockReset();
 	useCenterFlashStore.setState({ active: null });
-	(window as unknown as { maestro: Record<string, unknown> }).maestro = {
-		...(window as unknown as { maestro?: Record<string, unknown> }).maestro,
+	(window as unknown as { cldex: Record<string, unknown> }).cldex = {
+		...(window as unknown as { cldex?: Record<string, unknown> }).cldex,
 		codexVisualization: { load, openInBrowser },
 	};
 });

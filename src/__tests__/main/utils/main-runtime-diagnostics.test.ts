@@ -56,7 +56,7 @@ describe.skipIf(process.platform === 'win32')('main runtime diagnostics', () => 
 				const snapshot = JSON.parse(raw);
 				expect(raw).not.toContain('synthetic-');
 				expect(snapshot.pid).toBe(process.pid);
-				expect(snapshot.maestroVersion).toBe('1.0.0-test');
+				expect(snapshot.cldexVersion).toBe('1.0.0-test');
 				expect(snapshot.samples).toHaveLength(Math.min(count, 20));
 				expect(snapshot.samples.at(-1)).toEqual({
 					sampledAt: expect.any(String),
@@ -89,7 +89,7 @@ describe.skipIf(process.platform === 'win32')('main runtime diagnostics', () => 
 		await stop();
 		expect(await read('previous.json')).toBe(firstSnapshot);
 		const secondSnapshot = await readCurrent();
-		expect(JSON.parse(secondSnapshot).maestroVersion).toBe('1.0.1-test');
+		expect(JSON.parse(secondSnapshot).cldexVersion).toBe('1.0.1-test');
 
 		stop = await startMainRuntimeDiagnostics(profile, '1.0.2-test', () => []);
 		await stop();

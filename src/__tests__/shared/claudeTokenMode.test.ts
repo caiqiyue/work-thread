@@ -1,6 +1,6 @@
 /**
  * Tests for claudeTokenMode.ts - the canonical collapse of the persisted
- * `(enableMaestroP, maestroPMode)` pair into the tri-state token mode, and its
+ * `(enableCldexP, cldexPMode)` pair into the tri-state token mode, and its
  * inverse. This pair is read by every Claude Code spawn surface, so the
  * migration semantics (legacy Adaptive toggle -> 'dynamic') must stay exact.
  */
@@ -10,9 +10,9 @@ import {
 	getClaudeTokenMode,
 	toClaudeTokenModeSource,
 	getClaudeTokenSourceFields,
-	autoRunMaestroPMaxWaitSeconds,
+	autoRunCldexPMaxWaitSeconds,
 	claudeTurnMayUseTui,
-	isMaestroPBinaryPath,
+	isCldexPBinaryPath,
 	type ClaudeTokenMode,
 } from '../../shared/claudeTokenMode';
 
@@ -24,55 +24,49 @@ describe('getClaudeTokenMode', () => {
 
 	it('returns api when the opt-in is off (or absent)', () => {
 		expect(getClaudeTokenMode({})).toBe('api');
-		expect(getClaudeTokenMode({ enableMaestroP: false })).toBe('api');
+		expect(getClaudeTokenMode({ enableCldexP: false })).toBe('api');
 		// Even an explicit refinement is ignored while the opt-in is off.
-		expect(getClaudeTokenMode({ enableMaestroP: false, maestroPMode: 'interactive' })).toBe('api');
+		expect(getClaudeTokenMode({ enableCldexP: false, cldexPMode: 'interactive' })).toBe('api');
 	});
 
 	it('migrates a legacy opt-in with no refinement to dynamic', () => {
 		// A pre-refinement session that only had the Adaptive toggle on must read
 		// as its historical behavior: dynamic auto-switching.
-		expect(getClaudeTokenMode({ enableMaestroP: true })).toBe('dynamic');
+		expect(getClaudeTokenMode({ enableCldexP: true })).toBe('dynamic');
 	});
 
 	it('honors an explicit refinement when the opt-in is on', () => {
-		expect(getClaudeTokenMode({ enableMaestroP: true, maestroPMode: 'interactive' })).toBe(
+		expect(getClaudeTokenMode({ enableCldexP: true, cldexPMode: 'interactive' })).toBe(
 			'interactive'
 		);
-		expect(getClaudeTokenMode({ enableMaestroP: true, maestroPMode: 'dynamic' })).toBe('dynamic');
+		expect(getClaudeTokenMode({ enableCldexP: true, cldexPMode: 'dynamic' })).toBe('dynamic');
 	});
 
 	describe('SSH default (sshEnabled option)', () => {
 		it('defaults an UNCONFIGURED SSH agent to interactive (the remote TUI)', () => {
-			// enableMaestroP unset over SSH => default to the Max-plan TUI, not API.
+			// enableCldexP unset over SSH => default to the Max-plan TUI, not API.
 			expect(getClaudeTokenMode({}, { sshEnabled: true })).toBe('interactive');
 			expect(getClaudeTokenMode(undefined, { sshEnabled: true })).toBe('interactive');
 			expect(getClaudeTokenMode(null, { sshEnabled: true })).toBe('interactive');
-			expect(getClaudeTokenMode({ maestroPMode: 'dynamic' }, { sshEnabled: true })).toBe(
+			expect(getClaudeTokenMode({ cldexPMode: 'dynamic' }, { sshEnabled: true })).toBe(
 				'interactive'
 			);
 		});
 
 		it('still honors an EXPLICIT api choice over SSH (false is not unset)', () => {
-			expect(getClaudeTokenMode({ enableMaestroP: false }, { sshEnabled: true })).toBe('api');
+			expect(getClaudeTokenMode({ enableCldexP: false }, { sshEnabled: true })).toBe('api');
 			expect(
-				getClaudeTokenMode(
-					{ enableMaestroP: false, maestroPMode: 'interactive' },
-					{ sshEnabled: true }
-				)
+				getClaudeTokenMode({ enableCldexP: false, cldexPMode: 'interactive' }, { sshEnabled: true })
 			).toBe('api');
 		});
 
 		it('honors an explicit opt-in over SSH unchanged', () => {
 			expect(
-				getClaudeTokenMode(
-					{ enableMaestroP: true, maestroPMode: 'interactive' },
-					{ sshEnabled: true }
-				)
+				getClaudeTokenMode({ enableCldexP: true, cldexPMode: 'interactive' }, { sshEnabled: true })
 			).toBe('interactive');
 			// dynamic is still surfaced here; resolveClaudeSpawnMode falls it back to api on SSH.
 			expect(
-				getClaudeTokenMode({ enableMaestroP: true, maestroPMode: 'dynamic' }, { sshEnabled: true })
+				getClaudeTokenMode({ enableCldexP: true, cldexPMode: 'dynamic' }, { sshEnabled: true })
 			).toBe('dynamic');
 		});
 
@@ -81,32 +75,30 @@ describe('getClaudeTokenMode', () => {
 			expect(getClaudeTokenMode(undefined)).toBe('api');
 		});
 
-		describe('remote maestro-p availability (sshMaestroPAvailable option)', () => {
-			it('flips the unconfigured SSH default to api when the remote has no maestro-p', () => {
-				expect(getClaudeTokenMode({}, { sshEnabled: true, sshMaestroPAvailable: false })).toBe(
+		describe('remote cldex-p availability (sshCldexPAvailable option)', () => {
+			it('flips the unconfigured SSH default to api when the remote has no cldex-p', () => {
+				expect(getClaudeTokenMode({}, { sshEnabled: true, sshCldexPAvailable: false })).toBe('api');
+				expect(getClaudeTokenMode(undefined, { sshEnabled: true, sshCldexPAvailable: false })).toBe(
 					'api'
 				);
-				expect(
-					getClaudeTokenMode(undefined, { sshEnabled: true, sshMaestroPAvailable: false })
-				).toBe('api');
 			});
 
 			it('keeps the optimistic interactive default when availability is unknown or present', () => {
-				expect(getClaudeTokenMode({}, { sshEnabled: true, sshMaestroPAvailable: undefined })).toBe(
+				expect(getClaudeTokenMode({}, { sshEnabled: true, sshCldexPAvailable: undefined })).toBe(
 					'interactive'
 				);
-				expect(getClaudeTokenMode({}, { sshEnabled: true, sshMaestroPAvailable: true })).toBe(
+				expect(getClaudeTokenMode({}, { sshEnabled: true, sshCldexPAvailable: true })).toBe(
 					'interactive'
 				);
 			});
 
-			it('does not override an EXPLICIT opt-in even when the remote has no maestro-p', () => {
+			it('does not override an EXPLICIT opt-in even when the remote has no cldex-p', () => {
 				// The selector / resolver enforce availability at spawn time; the stored
 				// preference is left intact so it survives a transient probe miss.
 				expect(
 					getClaudeTokenMode(
-						{ enableMaestroP: true, maestroPMode: 'interactive' },
-						{ sshEnabled: true, sshMaestroPAvailable: false }
+						{ enableCldexP: true, cldexPMode: 'interactive' },
+						{ sshEnabled: true, sshCldexPAvailable: false }
 					)
 				).toBe('interactive');
 			});
@@ -117,16 +109,16 @@ describe('getClaudeTokenMode', () => {
 describe('toClaudeTokenModeSource', () => {
 	it('encodes each mode into the persisted pair, keeping the legacy boolean in sync', () => {
 		expect(toClaudeTokenModeSource('api')).toEqual({
-			enableMaestroP: false,
-			maestroPMode: 'dynamic',
+			enableCldexP: false,
+			cldexPMode: 'dynamic',
 		});
 		expect(toClaudeTokenModeSource('interactive')).toEqual({
-			enableMaestroP: true,
-			maestroPMode: 'interactive',
+			enableCldexP: true,
+			cldexPMode: 'interactive',
 		});
 		expect(toClaudeTokenModeSource('dynamic')).toEqual({
-			enableMaestroP: true,
-			maestroPMode: 'dynamic',
+			enableCldexP: true,
+			cldexPMode: 'dynamic',
 		});
 	});
 });
@@ -146,33 +138,35 @@ describe('getClaudeTokenSourceFields', () => {
 	// forwards. The contract: it always carries the COMPLETE triple so a Claude
 	// turn resolves the same provider the chat would - a partial forward is the
 	// bug class that silently downgrades Dynamic to TUI.
-	const KEYS = ['enableMaestroP', 'maestroPMode', 'maestroPPath'] as const;
+	const KEYS = ['enableCldexP', 'cldexPMode', 'cldexPPath'] as const;
 
 	it('carries all three fields verbatim for every mode', () => {
 		expect(
 			getClaudeTokenSourceFields({
-				enableMaestroP: true,
-				maestroPMode: 'dynamic',
-				maestroPPath: '/opt/maestro-p',
+				enableCldexP: true,
+				cldexPMode: 'dynamic',
+				cldexPPath: '/opt/cldex-p',
 			})
-		).toEqual({ enableMaestroP: true, maestroPMode: 'dynamic', maestroPPath: '/opt/maestro-p' });
+		).toEqual({ enableCldexP: true, cldexPMode: 'dynamic', cldexPPath: '/opt/cldex-p' });
 
-		expect(
-			getClaudeTokenSourceFields({ enableMaestroP: true, maestroPMode: 'interactive' })
-		).toEqual({ enableMaestroP: true, maestroPMode: 'interactive', maestroPPath: undefined });
+		expect(getClaudeTokenSourceFields({ enableCldexP: true, cldexPMode: 'interactive' })).toEqual({
+			enableCldexP: true,
+			cldexPMode: 'interactive',
+			cldexPPath: undefined,
+		});
 
-		expect(getClaudeTokenSourceFields({ enableMaestroP: false })).toEqual({
-			enableMaestroP: false,
-			maestroPMode: undefined,
-			maestroPPath: undefined,
+		expect(getClaudeTokenSourceFields({ enableCldexP: false })).toEqual({
+			enableCldexP: false,
+			cldexPMode: undefined,
+			cldexPPath: undefined,
 		});
 	});
 
 	it('preserves an explicit API opt-out (false must NOT collapse to undefined)', () => {
 		// An explicit `false` is "user picked API". If a forward dropped it to
 		// undefined, an SSH agent would revert to the interactive default.
-		const out = getClaudeTokenSourceFields({ enableMaestroP: false });
-		expect(out.enableMaestroP).toBe(false);
+		const out = getClaudeTokenSourceFields({ enableCldexP: false });
+		expect(out.enableCldexP).toBe(false);
 	});
 
 	it('returns the full key set (never a partial) for null/undefined/empty input', () => {
@@ -180,17 +174,17 @@ describe('getClaudeTokenSourceFields', () => {
 			const out = getClaudeTokenSourceFields(src);
 			expect(Object.keys(out).sort()).toEqual([...KEYS].sort());
 			expect(out).toEqual({
-				enableMaestroP: undefined,
-				maestroPMode: undefined,
-				maestroPPath: undefined,
+				enableCldexP: undefined,
+				cldexPMode: undefined,
+				cldexPPath: undefined,
 			});
 		}
 	});
 
 	it('ignores unrelated fields on the source object', () => {
 		const out = getClaudeTokenSourceFields({
-			enableMaestroP: true,
-			maestroPMode: 'dynamic',
+			enableCldexP: true,
+			cldexPMode: 'dynamic',
 			// @ts-expect-error - extra session fields must not leak through
 			customModel: 'opus',
 			cwd: '/tmp',
@@ -199,18 +193,18 @@ describe('getClaudeTokenSourceFields', () => {
 	});
 });
 
-describe('autoRunMaestroPMaxWaitSeconds', () => {
-	it("uses the Auto Run inactivity budget, not maestro-p's 300s", () => {
-		expect(autoRunMaestroPMaxWaitSeconds({ autoRunInactivityTimeoutMin: 30 })).toBe(1800);
+describe('autoRunCldexPMaxWaitSeconds', () => {
+	it("uses the Auto Run inactivity budget, not cldex-p's 300s", () => {
+		expect(autoRunCldexPMaxWaitSeconds({ autoRunInactivityTimeoutMin: 30 })).toBe(1800);
 	});
 
 	it('treats an unset setting as its documented default (240 min)', () => {
-		expect(autoRunMaestroPMaxWaitSeconds({})).toBe(240 * 60);
+		expect(autoRunCldexPMaxWaitSeconds({})).toBe(240 * 60);
 	});
 
 	it('falls back to the task duration cap when the inactivity watchdog is off', () => {
 		expect(
-			autoRunMaestroPMaxWaitSeconds({
+			autoRunCldexPMaxWaitSeconds({
 				autoRunInactivityTimeoutMin: 0,
 				autoRunMaxTaskDurationMin: 90,
 			})
@@ -219,7 +213,7 @@ describe('autoRunMaestroPMaxWaitSeconds', () => {
 
 	it('gives a day when both watchdogs are off', () => {
 		expect(
-			autoRunMaestroPMaxWaitSeconds({
+			autoRunCldexPMaxWaitSeconds({
 				autoRunInactivityTimeoutMin: 0,
 				autoRunMaxTaskDurationMin: 0,
 			})
@@ -228,7 +222,7 @@ describe('autoRunMaestroPMaxWaitSeconds', () => {
 
 	it('ignores non-numeric raw settings values', () => {
 		expect(
-			autoRunMaestroPMaxWaitSeconds({
+			autoRunCldexPMaxWaitSeconds({
 				autoRunInactivityTimeoutMin: '30',
 				autoRunMaxTaskDurationMin: 0,
 			})
@@ -240,33 +234,28 @@ describe('claudeTurnMayUseTui', () => {
 	it('is the TUI for an unset source over SSH and the API locally (the default is the difference)', () => {
 		expect(claudeTurnMayUseTui({}, { sshEnabled: true })).toBe(true);
 		expect(claudeTurnMayUseTui({})).toBe(false);
-		expect(claudeTurnMayUseTui({}, { sshEnabled: true, sshMaestroPAvailable: false })).toBe(false);
+		expect(claudeTurnMayUseTui({}, { sshEnabled: true, sshCldexPAvailable: false })).toBe(false);
 	});
 
 	it('runs a stored Dynamic on the TUI locally and on the API over SSH', () => {
-		const dynamic = { enableMaestroP: true, maestroPMode: 'dynamic' as const };
+		const dynamic = { enableCldexP: true, cldexPMode: 'dynamic' as const };
 		expect(claudeTurnMayUseTui(dynamic)).toBe(true);
 		expect(claudeTurnMayUseTui(dynamic, { sshEnabled: true })).toBe(false);
 	});
 
-	it('runs the TUI locally when the Path field points at maestro-p, whatever the token mode', () => {
-		expect(
-			claudeTurnMayUseTui({ enableMaestroP: false, customPath: 'C:\\tools\\maestro-p.exe' })
-		).toBe(true);
-		expect(
-			claudeTurnMayUseTui(
-				{ enableMaestroP: false, customPath: '/opt/maestro-p' },
-				{ sshEnabled: true }
-			)
-		).toBe(false);
-		expect(claudeTurnMayUseTui({ enableMaestroP: false, customPath: '/usr/bin/claude' })).toBe(
-			false
+	it('runs the TUI locally when the Path field points at cldex-p, whatever the token mode', () => {
+		expect(claudeTurnMayUseTui({ enableCldexP: false, customPath: 'C:\\tools\\cldex-p.exe' })).toBe(
+			true
 		);
+		expect(
+			claudeTurnMayUseTui({ enableCldexP: false, customPath: '/opt/cldex-p' }, { sshEnabled: true })
+		).toBe(false);
+		expect(claudeTurnMayUseTui({ enableCldexP: false, customPath: '/usr/bin/claude' })).toBe(false);
 	});
 
-	it('recognises a maestro-p binary by its basename', () => {
-		expect(isMaestroPBinaryPath('/a/maestro-p.js')).toBe(true);
-		expect(isMaestroPBinaryPath('/a/claude')).toBe(false);
-		expect(isMaestroPBinaryPath(undefined)).toBe(false);
+	it('recognises a cldex-p binary by its basename', () => {
+		expect(isCldexPBinaryPath('/a/cldex-p.js')).toBe(true);
+		expect(isCldexPBinaryPath('/a/claude')).toBe(false);
+		expect(isCldexPBinaryPath(undefined)).toBe(false);
 	});
 });

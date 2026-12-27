@@ -1,5 +1,5 @@
 /**
- * Tests for the `maestro-cli prompt-link` verbs: the CLI's own half.
+ * Tests for the `cldex-cli prompt-link` verbs: the CLI's own half.
  *
  *  - Bad --uses / --expires / --open values fail BEFORE a round trip.
  *  - create is one-shot and background unless told otherwise.
@@ -12,8 +12,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 vi.mock('../../../cli/services/storage', () => ({
@@ -26,12 +26,12 @@ import {
 	promptLinkList,
 	promptLinkRevoke,
 } from '../../../cli/commands/prompt-link';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 
 let sent: Array<Record<string, unknown>>;
 
 function stubDesktop(reply: (msg: Record<string, unknown>) => Record<string, unknown>): void {
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((msg: Record<string, unknown>) => {
 				sent.push(msg);
@@ -51,7 +51,7 @@ const LINK = {
 	open: 'background',
 };
 
-describe('maestro-cli prompt-link', () => {
+describe('cldex-cli prompt-link', () => {
 	let exitSpy: MockInstance;
 	let logSpy: MockInstance;
 
@@ -63,7 +63,7 @@ describe('maestro-cli prompt-link', () => {
 		exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => {
 			throw new Error('process.exit');
 		});
-		stubDesktop(() => ({ success: true, link: LINK, url: 'maestro://run/TOKEN', links: [] }));
+		stubDesktop(() => ({ success: true, link: LINK, url: 'cldex://run/TOKEN', links: [] }));
 	});
 
 	async function expectExit(run: Promise<void>): Promise<void> {
@@ -85,7 +85,7 @@ describe('maestro-cli prompt-link', () => {
 				},
 			},
 		]);
-		expect(logSpy.mock.calls).toEqual([['maestro://run/TOKEN']]);
+		expect(logSpy.mock.calls).toEqual([['cldex://run/TOKEN']]);
 	});
 
 	it('create passes uses, expiry, label, and open mode through', async () => {
@@ -130,7 +130,7 @@ describe('maestro-cli prompt-link', () => {
 	it('create --json carries the URL and the link', async () => {
 		await promptLinkCreate('alpha', 'p', { json: true });
 		const out = JSON.parse(String(logSpy.mock.calls[0][0]));
-		expect(out).toMatchObject({ success: true, url: 'maestro://run/TOKEN', link: { id: LINK.id } });
+		expect(out).toMatchObject({ success: true, url: 'cldex://run/TOKEN', link: { id: LINK.id } });
 	});
 
 	it('list hides inactive links unless --all', async () => {
@@ -149,7 +149,7 @@ describe('maestro-cli prompt-link', () => {
 	it('list never prints a URL', async () => {
 		stubDesktop(() => ({ success: true, links: [LINK] }));
 		await promptLinkList({});
-		expect(logSpy.mock.calls.flat().join('\n')).not.toContain('maestro://run/');
+		expect(logSpy.mock.calls.flat().join('\n')).not.toContain('cldex://run/');
 	});
 
 	it('revoke sends the id it was given', async () => {

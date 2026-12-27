@@ -2,12 +2,12 @@
  * CueStats
  *
  * Renders the "Cue" tab of the Usage Dashboard. Consumes
- * `window.maestro.cueStats.getAggregation()` and surfaces totals plus a set of
+ * `window.cldex.cueStats.getAggregation()` and surfaces totals plus a set of
  * focused panels: time series, hour of day, trigger type, pipeline, provider
  * tokens and the slowest runs. One file per panel lives beside this one.
  *
  * Read and display only. Gating lives in the parent dashboard (the tab is
- * hidden when `encoreFeatures.maestroCue` is off) and in the IPC handler,
+ * hidden when `encoreFeatures.cldexCue` is off) and in the IPC handler,
  * which throws `'CueStatsDisabled'` when either Encore flag is off; that is
  * rendered as a friendly note as defense in depth.
  *
@@ -70,7 +70,7 @@ export const CueStats = memo(function CueStats({
 		`cue-stats:${timeRange}:${excludedKey}`,
 		async () => {
 			try {
-				const aggregation = await window.maestro.cueStats.getAggregation(
+				const aggregation = await window.cldex.cueStats.getAggregation(
 					timeRange,
 					excludedKey.length === 0 ? [] : excludedKey.split('\u0000')
 				);
@@ -89,7 +89,7 @@ export const CueStats = memo(function CueStats({
 	);
 
 	useEffect(() => {
-		const subscribe = window.maestro.cue?.onActivityUpdate;
+		const subscribe = window.cldex.cue?.onActivityUpdate;
 		if (!subscribe) return;
 		let timer: ReturnType<typeof setTimeout> | null = null;
 		const unsubscribe = subscribe(() => {

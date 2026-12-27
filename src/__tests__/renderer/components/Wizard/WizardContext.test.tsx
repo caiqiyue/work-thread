@@ -36,9 +36,9 @@ beforeEach(() => {
 	// Reset all mocks
 	vi.clearAllMocks();
 
-	// Reset window.maestro.settings mocks to default behavior
-	vi.mocked(window.maestro.settings.get).mockResolvedValue(undefined);
-	vi.mocked(window.maestro.settings.set).mockResolvedValue(undefined);
+	// Reset window.cldex.settings mocks to default behavior
+	vi.mocked(window.cldex.settings.get).mockResolvedValue(undefined);
+	vi.mocked(window.cldex.settings.set).mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -545,7 +545,7 @@ describe('WizardContext', () => {
 				expect(result.current.canProceedToNext()).toBe(true);
 			});
 
-			// MAESTRO-199: a taken name used to pass step 1 and fail only at launch.
+			// CLDEX-199: a taken name used to pass step 1 and fail only at launch.
 			describe('when the name is already taken', () => {
 				afterEach(() => {
 					useSessionStore.setState({ sessions: [] });
@@ -1178,12 +1178,12 @@ describe('WizardContext', () => {
 				await result.current.completeWizard('session-123');
 			});
 
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('wizardResumeState', null);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('wizardResumeState', null);
 		});
 
 		it('reports and rethrows resume clear failures when completing wizard', async () => {
 			const error = new Error('Storage error');
-			vi.mocked(window.maestro.settings.set).mockRejectedValueOnce(error);
+			vi.mocked(window.cldex.settings.set).mockRejectedValueOnce(error);
 
 			const { result } = renderHook(() => useWizard(), { wrapper });
 
@@ -1273,7 +1273,7 @@ describe('WizardContext', () => {
 				});
 
 				// Clear previous calls so we can verify saveStateForResume specifically
-				vi.mocked(window.maestro.settings.set).mockClear();
+				vi.mocked(window.cldex.settings.set).mockClear();
 
 				// Then call saveStateForResume in a separate act block
 				// to ensure state is updated before serialization
@@ -1281,7 +1281,7 @@ describe('WizardContext', () => {
 					await result.current.saveStateForResume();
 				});
 
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(
+				expect(window.cldex.settings.set).toHaveBeenCalledWith(
 					'wizardResumeState',
 					expect.objectContaining({
 						selectedAgent: 'claude-code',
@@ -1306,7 +1306,7 @@ describe('WizardContext', () => {
 				});
 
 				await waitFor(() => {
-					expect(window.maestro.settings.set).toHaveBeenCalledWith(
+					expect(window.cldex.settings.set).toHaveBeenCalledWith(
 						'wizardResumeState',
 						expect.objectContaining({
 							currentStep: 'directory-selection',
@@ -1320,7 +1320,7 @@ describe('WizardContext', () => {
 
 			it('reports and rethrows settings write errors', async () => {
 				const error = new Error('Storage error');
-				vi.mocked(window.maestro.settings.set).mockRejectedValueOnce(error);
+				vi.mocked(window.cldex.settings.set).mockRejectedValueOnce(error);
 
 				const { result } = renderHook(() => useWizard(), { wrapper });
 
@@ -1414,7 +1414,7 @@ describe('WizardContext', () => {
 
 		describe('hasResumeState', () => {
 			it('returns true when resume state exists', async () => {
-				vi.mocked(window.maestro.settings.get).mockResolvedValue({
+				vi.mocked(window.cldex.settings.get).mockResolvedValue({
 					currentStep: 'conversation',
 					selectedAgent: 'claude-code',
 				});
@@ -1427,11 +1427,11 @@ describe('WizardContext', () => {
 				});
 
 				expect(hasState!).toBe(true);
-				expect(window.maestro.settings.get).toHaveBeenCalledWith('wizardResumeState');
+				expect(window.cldex.settings.get).toHaveBeenCalledWith('wizardResumeState');
 			});
 
 			it('returns false when no resume state exists', async () => {
-				vi.mocked(window.maestro.settings.get).mockResolvedValue(null);
+				vi.mocked(window.cldex.settings.get).mockResolvedValue(null);
 
 				const { result } = renderHook(() => useWizard(), { wrapper });
 
@@ -1444,7 +1444,7 @@ describe('WizardContext', () => {
 			});
 
 			it('returns false when resume state is undefined', async () => {
-				vi.mocked(window.maestro.settings.get).mockResolvedValue(undefined);
+				vi.mocked(window.cldex.settings.get).mockResolvedValue(undefined);
 
 				const { result } = renderHook(() => useWizard(), { wrapper });
 
@@ -1457,7 +1457,7 @@ describe('WizardContext', () => {
 			});
 
 			it('returns false when resume state is not loadable', async () => {
-				vi.mocked(window.maestro.settings.get).mockResolvedValue({
+				vi.mocked(window.cldex.settings.get).mockResolvedValue({
 					currentStep: 'agent-selection',
 				});
 
@@ -1473,7 +1473,7 @@ describe('WizardContext', () => {
 
 			it('reports and rethrows settings read errors', async () => {
 				const error = new Error('Storage error');
-				vi.mocked(window.maestro.settings.get).mockRejectedValue(error);
+				vi.mocked(window.cldex.settings.get).mockRejectedValue(error);
 
 				const { result } = renderHook(() => useWizard(), { wrapper });
 
@@ -1510,7 +1510,7 @@ describe('WizardContext', () => {
 					wantsTour: true,
 				};
 
-				vi.mocked(window.maestro.settings.get).mockResolvedValue(savedState);
+				vi.mocked(window.cldex.settings.get).mockResolvedValue(savedState);
 
 				const { result } = renderHook(() => useWizard(), { wrapper });
 
@@ -1523,7 +1523,7 @@ describe('WizardContext', () => {
 			});
 
 			it('returns null when on first step', async () => {
-				vi.mocked(window.maestro.settings.get).mockResolvedValue({
+				vi.mocked(window.cldex.settings.get).mockResolvedValue({
 					currentStep: 'agent-selection',
 					selectedAgent: null,
 				});
@@ -1539,7 +1539,7 @@ describe('WizardContext', () => {
 			});
 
 			it('returns null when no saved state', async () => {
-				vi.mocked(window.maestro.settings.get).mockResolvedValue(null);
+				vi.mocked(window.cldex.settings.get).mockResolvedValue(null);
 
 				const { result } = renderHook(() => useWizard(), { wrapper });
 
@@ -1553,7 +1553,7 @@ describe('WizardContext', () => {
 
 			it('reports and rethrows settings read errors', async () => {
 				const error = new Error('Storage error');
-				vi.mocked(window.maestro.settings.get).mockRejectedValue(error);
+				vi.mocked(window.cldex.settings.get).mockRejectedValue(error);
 
 				const { result } = renderHook(() => useWizard(), { wrapper });
 
@@ -1581,12 +1581,12 @@ describe('WizardContext', () => {
 					await result.current.clearResumeState();
 				});
 
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('wizardResumeState', null);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('wizardResumeState', null);
 			});
 
 			it('reports and rethrows settings write errors', async () => {
 				const error = new Error('Storage error');
-				vi.mocked(window.maestro.settings.set).mockRejectedValueOnce(error);
+				vi.mocked(window.cldex.settings.set).mockRejectedValueOnce(error);
 
 				const { result } = renderHook(() => useWizard(), { wrapper });
 
@@ -1701,7 +1701,7 @@ describe('WizardContext', () => {
 		it('handles unicode in agent name', () => {
 			const { result } = renderHook(() => useWizard(), { wrapper });
 
-			const unicodeName = '🎼 Maestro Project 日本語';
+			const unicodeName = '🎼 Cldex Project 日本語';
 
 			act(() => {
 				result.current.setAgentName(unicodeName);

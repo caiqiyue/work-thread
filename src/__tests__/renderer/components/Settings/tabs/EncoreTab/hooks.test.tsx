@@ -69,12 +69,12 @@ function makeAgentConfiguration(overrides: Record<string, unknown> = {}) {
 		setCustomArgs: vi.fn(),
 		customEnvVars: {},
 		setCustomEnvVars: vi.fn(),
-		enableMaestroP: false,
-		setEnableMaestroP: vi.fn(),
-		maestroPMode: 'dynamic',
-		setMaestroPMode: vi.fn(),
-		maestroPPath: '',
-		setMaestroPPath: vi.fn(),
+		enableCldexP: false,
+		setEnableCldexP: vi.fn(),
+		cldexPMode: 'dynamic',
+		setCldexPMode: vi.fn(),
+		cldexPPath: '',
+		setCldexPPath: vi.fn(),
 		agentConfig: {},
 		setAgentConfig: vi.fn(),
 		agentConfigRef: { current: {} },
@@ -100,8 +100,8 @@ describe('EncoreTab hooks', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 		vi.clearAllMocks();
-		vi.mocked(window.maestro.wakatime.checkCli).mockResolvedValue({ available: true });
-		vi.mocked(window.maestro.wakatime.validateApiKey).mockResolvedValue({ valid: true });
+		vi.mocked(window.cldex.wakatime.checkCli).mockResolvedValue({ available: true });
+		vi.mocked(window.cldex.wakatime.validateApiKey).mockResolvedValue({ valid: true });
 		vi.mocked(cueService.getSettings).mockResolvedValue(DEFAULT_CUE_SETTINGS);
 		vi.mocked(cueService.saveSettings).mockResolvedValue({
 			writtenRoots: ['/repo'],
@@ -116,7 +116,7 @@ describe('EncoreTab hooks', () => {
 
 	describe('useWakatimeSettingsState', () => {
 		it('checks CLI availability and retries once when unavailable', async () => {
-			vi.mocked(window.maestro.wakatime.checkCli)
+			vi.mocked(window.cldex.wakatime.checkCli)
 				.mockResolvedValueOnce({ available: false })
 				.mockResolvedValueOnce({ available: true, version: '1.2.3' });
 
@@ -138,12 +138,12 @@ describe('EncoreTab hooks', () => {
 				await vi.advanceTimersByTimeAsync(3000);
 			});
 
-			expect(window.maestro.wakatime.checkCli).toHaveBeenCalledTimes(2);
+			expect(window.cldex.wakatime.checkCli).toHaveBeenCalledTimes(2);
 			expect(result.current.wakatimeCliStatus).toEqual({ available: true, version: '1.2.3' });
 		});
 
 		it('cancels pending CLI retries on cleanup', async () => {
-			vi.mocked(window.maestro.wakatime.checkCli).mockResolvedValue({ available: false });
+			vi.mocked(window.cldex.wakatime.checkCli).mockResolvedValue({ available: false });
 
 			const { unmount } = renderHook(() =>
 				useWakatimeSettingsState({
@@ -162,11 +162,11 @@ describe('EncoreTab hooks', () => {
 				await vi.advanceTimersByTimeAsync(3000);
 			});
 
-			expect(window.maestro.wakatime.checkCli).toHaveBeenCalledTimes(1);
+			expect(window.cldex.wakatime.checkCli).toHaveBeenCalledTimes(1);
 		});
 
 		it('validates API keys and records success', async () => {
-			vi.mocked(window.maestro.wakatime.validateApiKey).mockResolvedValue({ valid: true });
+			vi.mocked(window.cldex.wakatime.validateApiKey).mockResolvedValue({ valid: true });
 			const { result } = renderHook(() =>
 				useWakatimeSettingsState({
 					isOpen: true,
@@ -182,14 +182,14 @@ describe('EncoreTab hooks', () => {
 			expect(result.current.wakatimeKeyValidating).toBe(true);
 
 			await flushPromises();
-			expect(window.maestro.wakatime.validateApiKey).toHaveBeenCalledWith('waka_valid');
+			expect(window.cldex.wakatime.validateApiKey).toHaveBeenCalledWith('waka_valid');
 			expect(result.current.wakatimeKeyValidating).toBe(false);
 			expect(result.current.wakatimeKeyValid).toBe(true);
 		});
 
 		it('ignores stale API key validation results after the key changes', async () => {
 			let resolveValidation: (value: { valid: boolean }) => void;
-			vi.mocked(window.maestro.wakatime.validateApiKey).mockReturnValue(
+			vi.mocked(window.cldex.wakatime.validateApiKey).mockReturnValue(
 				new Promise((resolve) => {
 					resolveValidation = resolve;
 				})
@@ -231,7 +231,7 @@ describe('EncoreTab hooks', () => {
 		it('loads Cue settings only when the tab is open and Cue is enabled', async () => {
 			vi.mocked(cueService.getSettings).mockResolvedValue({ max_concurrent: 3 } as any);
 			const { result } = renderHook(() =>
-				useCueSettingsState({ isOpen: true, maestroCueEnabled: true })
+				useCueSettingsState({ isOpen: true, cldexCueEnabled: true })
 			);
 
 			await flushPromises();
@@ -252,7 +252,7 @@ describe('EncoreTab hooks', () => {
 				max_concurrent_commands: 6,
 			});
 			const { result } = renderHook(() =>
-				useCueSettingsState({ isOpen: true, maestroCueEnabled: true })
+				useCueSettingsState({ isOpen: true, cldexCueEnabled: true })
 			);
 			await flushPromises();
 			expect(result.current.cueCommandLaneStr).toBe('6');
@@ -285,15 +285,15 @@ describe('EncoreTab hooks', () => {
 		});
 
 		it('skips Cue setting load while hidden or disabled', () => {
-			renderHook(() => useCueSettingsState({ isOpen: false, maestroCueEnabled: true }));
-			renderHook(() => useCueSettingsState({ isOpen: true, maestroCueEnabled: false }));
+			renderHook(() => useCueSettingsState({ isOpen: false, cldexCueEnabled: true }));
+			renderHook(() => useCueSettingsState({ isOpen: true, cldexCueEnabled: false }));
 
 			expect(cueService.getSettings).not.toHaveBeenCalled();
 		});
 
 		it('debounces Cue saves and reports saved state', async () => {
 			const { result } = renderHook(() =>
-				useCueSettingsState({ isOpen: true, maestroCueEnabled: true })
+				useCueSettingsState({ isOpen: true, cldexCueEnabled: true })
 			);
 			await flushPromises();
 			expect(result.current.cueSettingsLoaded).toBe(true);
@@ -318,8 +318,8 @@ describe('EncoreTab hooks', () => {
 
 		it('flushes pending Cue saves when Settings closes before the debounce fires', async () => {
 			const { result, rerender } = renderHook(
-				({ isOpen, maestroCueEnabled }) => useCueSettingsState({ isOpen, maestroCueEnabled }),
-				{ initialProps: { isOpen: true, maestroCueEnabled: true } }
+				({ isOpen, cldexCueEnabled }) => useCueSettingsState({ isOpen, cldexCueEnabled }),
+				{ initialProps: { isOpen: true, cldexCueEnabled: true } }
 			);
 			await flushPromises();
 			expect(result.current.cueSettingsLoaded).toBe(true);
@@ -329,7 +329,7 @@ describe('EncoreTab hooks', () => {
 			});
 			expect(cueService.saveSettings).not.toHaveBeenCalled();
 
-			rerender({ isOpen: false, maestroCueEnabled: true });
+			rerender({ isOpen: false, cldexCueEnabled: true });
 			await flushPromises();
 
 			expect(cueService.saveSettings).toHaveBeenCalledTimes(1);
@@ -350,7 +350,7 @@ describe('EncoreTab hooks', () => {
 				failedRoots: [],
 			});
 			const noTargets = renderHook(() =>
-				useCueSettingsState({ isOpen: true, maestroCueEnabled: true })
+				useCueSettingsState({ isOpen: true, cldexCueEnabled: true })
 			);
 			await flushPromises();
 			expect(noTargets.result.current.cueSettingsLoaded).toBe(true);
@@ -365,9 +365,7 @@ describe('EncoreTab hooks', () => {
 			noTargets.unmount();
 
 			vi.mocked(cueService.saveSettings).mockRejectedValueOnce(new Error('disk failed'));
-			const failed = renderHook(() =>
-				useCueSettingsState({ isOpen: true, maestroCueEnabled: true })
-			);
+			const failed = renderHook(() => useCueSettingsState({ isOpen: true, cldexCueEnabled: true }));
 			await flushPromises();
 			expect(failed.result.current.cueSettingsLoaded).toBe(true);
 
@@ -386,7 +384,7 @@ describe('EncoreTab hooks', () => {
 				failedRoots: ['/other'],
 			});
 			const { result } = renderHook(() =>
-				useCueSettingsState({ isOpen: true, maestroCueEnabled: true })
+				useCueSettingsState({ isOpen: true, cldexCueEnabled: true })
 			);
 			await flushPromises();
 			expect(result.current.cueSettingsLoaded).toBe(true);
@@ -402,7 +400,7 @@ describe('EncoreTab hooks', () => {
 
 		it('lets the queue size field clear while keeping numeric settings clamped', async () => {
 			const { result } = renderHook(() =>
-				useCueSettingsState({ isOpen: true, maestroCueEnabled: true })
+				useCueSettingsState({ isOpen: true, cldexCueEnabled: true })
 			);
 			await flushPromises();
 			expect(result.current.cueSettingsLoaded).toBe(true);
@@ -524,7 +522,7 @@ describe('EncoreTab hooks', () => {
 			});
 		});
 
-		it('ignores a non-string argument such as a blur event (MAESTRO-11C)', () => {
+		it('ignores a non-string argument such as a blur event (CLDEX-11C)', () => {
 			const setDirectorNotesSettings = vi.fn();
 			vi.mocked(useAgentConfiguration).mockReturnValue(
 				makeAgentConfiguration({

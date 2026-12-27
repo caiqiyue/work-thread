@@ -6,9 +6,9 @@
  *   - webInterfaceUrl state (current URL)
  *   - toggleGlobalLive (start/stop server + tunnel)
  *   - restartWebServer (restart when port settings change)
- *   - follows live:stateChanged, so a `maestro-cli live` toggle shows here
+ *   - follows live:stateChanged, so a `cldex-cli live` toggle shows here
  *
- * Calls IPC: window.maestro.tunnel, window.maestro.live
+ * Calls IPC: window.cldex.tunnel, window.cldex.live
  */
 
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -47,7 +47,7 @@ export function useLiveMode(autoStart = false): UseLiveModeReturn {
 		let cancelled = false;
 		const enableLiveMode = async () => {
 			try {
-				const existingUrl = await window.maestro.live.getDashboardUrl();
+				const existingUrl = await window.cldex.live.getDashboardUrl();
 				if (cancelled) return;
 				if (existingUrl) {
 					setIsLiveMode(true);
@@ -56,16 +56,16 @@ export function useLiveMode(autoStart = false): UseLiveModeReturn {
 				}
 
 				// A launch path: Remote Control comes back if it was on when
-				// Maestro last ran on this machine. The LIVE toggle never asks.
+				// Cldex last ran on this machine. The LIVE toggle never asks.
 				// This effect also runs when the user turns auto-start on mid-run;
 				// main honors the opt-in only if auto-start was on at launch.
-				const result = await window.maestro.live.startServer({ restoreRemoteControl: true });
+				const result = await window.cldex.live.startServer({ restoreRemoteControl: true });
 				if (cancelled) {
 					// This effect initiated the server, so disabling auto-start or
 					// unmounting before it finishes must not leave an ownerless process.
 					if (result.success) {
 						try {
-							await window.maestro.live.stopServer();
+							await window.cldex.live.stopServer();
 						} catch (error) {
 							logger.error('[useLiveMode] Failed to stop cancelled auto-start:', undefined, error);
 						}
@@ -95,11 +95,11 @@ export function useLiveMode(autoStart = false): UseLiveModeReturn {
 		try {
 			if (isLiveMode) {
 				// Stop tunnel first, then update state, then stop web server
-				await (window as any).maestro.tunnel.stop();
+				await (window as any).cldex.tunnel.stop();
 				setIsLiveMode(false);
 				setWebInterfaceUrl(null);
 				try {
-					await (window as any).maestro.live.disableAll();
+					await (window as any).cldex.live.disableAll();
 				} catch (disableErr) {
 					logger.error(
 						'[toggleGlobalLive] disableAll failed after tunnel stop:',
@@ -109,7 +109,7 @@ export function useLiveMode(autoStart = false): UseLiveModeReturn {
 				}
 			} else {
 				// Turn on - start the server and get the URL
-				const result = await (window as any).maestro.live.startServer();
+				const result = await (window as any).cldex.live.startServer();
 				if (result.success && result.url) {
 					setIsLiveMode(true);
 					setWebInterfaceUrl(result.url);
@@ -127,13 +127,11 @@ export function useLiveMode(autoStart = false): UseLiveModeReturn {
 	// 0.0.0.0, so main just hands us the new address and the panel redraws -
 	// no restart, and the token stays the same.
 	useEffect(() => {
-		const unsubscribe = (window as any).maestro?.live?.onUrlChanged?.(
-			({ url }: { url: string }) => {
-				// Only while the panel has a URL to show: with Live off the
-				// server is CLI-only and its address is not user-facing.
-				setWebInterfaceUrl((prev) => (prev ? url : prev));
-			}
-		);
+		const unsubscribe = (window as any).cldex?.live?.onUrlChanged?.(({ url }: { url: string }) => {
+			// Only while the panel has a URL to show: with Live off the
+			// server is CLI-only and its address is not user-facing.
+			setWebInterfaceUrl((prev) => (prev ? url : prev));
+		});
 		return () => unsubscribe?.();
 	}, []);
 
@@ -144,7 +142,7 @@ export function useLiveMode(autoStart = false): UseLiveModeReturn {
 		let cancelled = false;
 		void (async () => {
 			try {
-				const url = await window.maestro?.live?.getDashboardUrl?.();
+				const url = await window.cldex?.live?.getDashboardUrl?.();
 				if (cancelled || !url || restartingRef.current) return;
 				setIsLiveMode(true);
 				setWebInterfaceUrl(url);
@@ -158,10 +156,10 @@ export function useLiveMode(autoStart = false): UseLiveModeReturn {
 	}, []);
 
 	// Main pushes the real state whenever the server or tunnel starts or stops,
-	// including when `maestro-cli live` did it. Without this the panel keeps
+	// including when `cldex-cli live` did it. Without this the panel keeps
 	// whatever this hook last set and contradicts the running server.
 	useEffect(() => {
-		const unsubscribe = window.maestro?.live?.onStateChanged?.((state) => {
+		const unsubscribe = window.cldex?.live?.onStateChanged?.((state) => {
 			if (restartingRef.current) return;
 			setIsLiveMode(state.live);
 			setWebInterfaceUrl(state.url);
@@ -174,8 +172,8 @@ export function useLiveMode(autoStart = false): UseLiveModeReturn {
 		restartingRef.current = true;
 		try {
 			// Stop and restart the server to pick up new port settings
-			await (window as any).maestro.live.stopServer();
-			const result = await (window as any).maestro.live.startServer();
+			await (window as any).cldex.live.stopServer();
+			const result = await (window as any).cldex.live.startServer();
 			if (result.success && result.url) {
 				setWebInterfaceUrl(result.url);
 				return result.url;

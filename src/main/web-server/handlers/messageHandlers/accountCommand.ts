@@ -2,7 +2,7 @@
  * Account domain WebSocket message handler.
  *
  * Handles `account_command` - the CLI half of the Switch Account modal
- * (`maestro-cli account`). Validates the request and forwards it to the renderer,
+ * (`cldex-cli account`). Validates the request and forwards it to the renderer,
  * which owns the account context and performs the switch.
  */
 

@@ -83,7 +83,7 @@ const DOC_SOURCES = [
 
 /**
  * A reference only counts as a claim about this tree if it starts with one of
- * these. `.maestro/` and `assets/` are deliberately absent: both name folders
+ * these. `.cldex/` and `assets/` are deliberately absent: both name folders
  * inside a USER's project (Cue output, playbook attachments, the PWA bundle),
  * so they can never exist in this repo and flagging them is pure noise.
  */

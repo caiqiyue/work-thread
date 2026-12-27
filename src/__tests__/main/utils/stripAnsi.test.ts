@@ -22,7 +22,7 @@ describe('stripAnsi', () => {
 		// The sequences are: ]1337;RemoteHost=..., ]1337;CurrentDir=..., ]1337;ShellIntegrationVersion=...;shell=zsh
 		// followed immediately by the actual path
 		const input =
-			']1337;RemoteHost=pedram@PedTome.local]1337;CurrentDir=/Users/pedram]1337;ShellIntegrationVersion=13;shell=zsh/opt/homebrew/bin/codex';
+			']1337;RemoteHost=developer@PedTome.local]1337;CurrentDir=/Users/developer]1337;ShellIntegrationVersion=13;shell=zsh/opt/homebrew/bin/codex';
 		expect(stripAnsi(input)).toBe('/opt/homebrew/bin/codex');
 	});
 

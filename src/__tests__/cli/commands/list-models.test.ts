@@ -1,23 +1,23 @@
 /**
  * @file list-models.test.ts
- * @description Tests for `maestro-cli list models` - the CLI half of the model
+ * @description Tests for `cldex-cli list models` - the CLI half of the model
  * pickers' list and their Refresh button.
  */
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({ withMaestroClient: vi.fn() }));
+vi.mock('../../../cli/services/cldex-client', () => ({ withCldexClient: vi.fn() }));
 vi.mock('../../../cli/output/formatter', () => ({
 	formatError: vi.fn((msg) => `Error: ${msg}`),
 	formatSuccess: vi.fn((msg) => `Success: ${msg}`),
 }));
 
 import { listModels } from '../../../cli/commands/list-models';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 
 function mockSend(result: Record<string, unknown>) {
 	let captured: { payload?: Record<string, unknown>; responseType?: string } = {};
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi
 				.fn()
@@ -109,13 +109,13 @@ describe('list models command', () => {
 	});
 
 	it('reports a failure to reach the desktop as JSON when asked', async () => {
-		vi.mocked(withMaestroClient).mockRejectedValue(new Error('Maestro is not running'));
+		vi.mocked(withCldexClient).mockRejectedValue(new Error('Cldex is not running'));
 
 		await expect(listModels('opencode', { json: true })).rejects.toThrow('__exit__');
 
 		expect(JSON.parse(logSpy.mock.calls[0][0] as string)).toEqual({
 			success: false,
-			error: 'Maestro is not running',
+			error: 'Cldex is not running',
 		});
 	});
 });

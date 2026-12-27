@@ -47,8 +47,8 @@ describe('shared/symphony-constants', () => {
 	// Label and Cache Constants Tests
 	// ==========================================================================
 	describe('SYMPHONY_ISSUE_LABEL', () => {
-		it('should be "runmaestro.ai"', () => {
-			expect(SYMPHONY_ISSUE_LABEL).toBe('runmaestro.ai');
+		it('should be "cldex.invalid"', () => {
+			expect(SYMPHONY_ISSUE_LABEL).toBe('cldex.invalid');
 		});
 	});
 

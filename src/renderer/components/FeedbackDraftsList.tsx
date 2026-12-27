@@ -28,7 +28,7 @@ export function FeedbackDraftsList({ theme, drafts, onResume, onDelete }: Feedba
 				</p>
 				<p className="text-xs leading-relaxed max-w-xs" style={{ color: theme.colors.textDim }}>
 					Drafts you save are kept here so you can resume your feedback later, even after closing
-					Maestro.
+					Cldex.
 				</p>
 			</div>
 		);

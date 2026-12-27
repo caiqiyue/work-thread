@@ -520,10 +520,7 @@
 			// One-way command bridge back to the sandbox. `jump` is the only call that
 			// carries args, and they are ids only.
 			function invoke(commandId, args) {
-				parent.postMessage(
-					{ type: 'maestro:invokeCommand', commandId: commandId, args: args },
-					'*'
-				);
+				parent.postMessage({ type: 'cldex:invokeCommand', commandId: commandId, args: args }, '*');
 			}
 			function jumpTo(sessionId) {
 				if (!sessionId) return;
@@ -930,7 +927,7 @@
 			// ---- inbound snapshots ----------------------------------------------
 			window.addEventListener('message', function (e) {
 				var d = e.data;
-				if (!d || d.type !== 'maestro:panelData') return;
+				if (!d || d.type !== 'cldex:panelData') return;
 				latest = d.data || null;
 				render();
 			});

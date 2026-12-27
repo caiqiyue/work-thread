@@ -1,5 +1,5 @@
 /**
- * Flows: every Cue pipeline read from its trigger down. `maestro-cli cue
+ * Flows: every Cue pipeline read from its trigger down. `cldex-cli cue
  * fleet` prints this, and Needs Attention takes its unreachable steps from it.
  *
  * One flow per ROOT: an enabled or switched-off subscription whose event is

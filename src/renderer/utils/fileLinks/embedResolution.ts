@@ -44,7 +44,7 @@ const SEPARATOR = /[/\\]/;
 /**
  * Folders tools commonly drop attachments into, tried for a bare file name
  * under the note's folder and under the project root. `_attachments` is the
- * Obsidian convention Maestro's own wiki-embed fallback has always assumed.
+ * Obsidian convention Cldex's own wiki-embed fallback has always assumed.
  */
 const ATTACHMENT_FOLDERS = ['_attachments', 'attachments', 'assets', 'images'];
 

@@ -47,7 +47,7 @@ const pipelineColors = new Map([
 ]);
 
 function getFleetHourRuns() {
-	return window.maestro.cue.getFleetHourRuns as unknown as ReturnType<typeof vi.fn>;
+	return window.cldex.cue.getFleetHourRuns as unknown as ReturnType<typeof vi.fn>;
 }
 
 function renderPanel(summary: CueFleetSummary = makeFleet()) {

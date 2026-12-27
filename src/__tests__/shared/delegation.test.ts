@@ -137,7 +137,7 @@ describe('delegatedMsToReach', () => {
 describe('withLifetimeCueTime', () => {
 	// `cue_events` keeps a week; `query_events` is never pruned. Without this the
 	// lifetime score weighs 7 days of Cue against the whole install, and gets
-	// WORSE the longer Maestro has been running - backwards for a score meant to
+	// WORSE the longer Cldex has been running - backwards for a score meant to
 	// reward delegating more.
 	it('restores Cue time the retention prune deleted', () => {
 		const t = totals([100, 1_000_000], [5, 500_000], [3, 50_000]);

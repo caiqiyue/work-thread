@@ -35,8 +35,8 @@ describe('planStage', () => {
 	it('commits before it syncs, and builds last', () => {
 		expect(planStage(edge, { ...dirty, hasSource: false })).toEqual([
 			'/commit',
-			'/maestro-sync-with-rc',
-			'/maestro-build',
+			'/cldex-sync-with-rc',
+			'/cldex-build',
 		]);
 	});
 
@@ -45,7 +45,7 @@ describe('planStage', () => {
 	});
 
 	it('syncs rc from main only when main moved', () => {
-		expect(planStage(rc, { ...settled, hasSource: false })).toEqual(['/maestro-sync-with-main']);
+		expect(planStage(rc, { ...settled, hasSource: false })).toEqual(['/cldex-sync-with-main']);
 	});
 });
 

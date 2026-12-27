@@ -26,7 +26,7 @@ const LOG_CONTEXT = 'AgentRunCapture';
 
 export interface CaptureCliRunInput {
 	/**
-	 * Maestro session linkage when known. Omit for spawns without a stable
+	 * Cldex session linkage when known. Omit for spawns without a stable
 	 * session id; `findActiveRunBySession` tolerates undefined.
 	 */
 	sessionId?: string;

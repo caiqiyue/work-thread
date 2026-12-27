@@ -7,8 +7,8 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Mock window.maestro
-const mockMaestro = {
+// Mock window.cldex
+const mockCldex = {
 	agents: {
 		get: vi.fn(),
 	},
@@ -26,7 +26,7 @@ const mockMaestro = {
 	},
 };
 
-vi.stubGlobal('window', { maestro: mockMaestro });
+vi.stubGlobal('window', { cldex: mockCldex });
 
 // Import after mocking
 import { conversationManager } from '../../../../../renderer/components/Wizard/services/conversationManager';
@@ -38,7 +38,7 @@ describe('conversationManager (Onboarding Wizard)', () => {
 
 	describe('sendMessage', () => {
 		it('surfaces Codex stderr when the process exits non-zero with no stdout (#1983)', async () => {
-			mockMaestro.agents.get.mockResolvedValue({
+			mockCldex.agents.get.mockResolvedValue({
 				id: 'codex',
 				available: true,
 				command: 'codex',
@@ -47,7 +47,7 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				batchModeArgs: ['--dangerously-bypass-approvals-and-sandbox', '--skip-git-repo-check'],
 				jsonOutputArgs: ['--json'],
 			});
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'codex',
@@ -58,7 +58,7 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			const messagePromise = conversationManager.sendMessage('Hello', [], {});
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
-			const stderrCallback = mockMaestro.process.onStderr.mock.calls[0][0];
+			const stderrCallback = mockCldex.process.onStderr.mock.calls[0][0];
 			// Another process's stderr must not leak into this turn.
 			stderrCallback('some-other-session', 'error: unrelated failure\n');
 			stderrCallback(
@@ -66,7 +66,7 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				"error: unexpected argument '--skip-git-repo-check' found\n\nUsage: codex [OPTIONS] [PROMPT]\n"
 			);
 
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 2);
 
 			const result = await messagePromise;
@@ -80,14 +80,14 @@ describe('conversationManager (Onboarding Wizard)', () => {
 
 		it('unsubscribes the stderr listener when the turn ends (#1983)', async () => {
 			const stderrCleanup = vi.fn();
-			mockMaestro.process.onStderr.mockReturnValueOnce(stderrCleanup);
-			mockMaestro.agents.get.mockResolvedValue({
+			mockCldex.process.onStderr.mockReturnValueOnce(stderrCleanup);
+			mockCldex.agents.get.mockResolvedValue({
 				id: 'claude-code',
 				available: true,
 				command: 'claude',
 				args: [],
 			});
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -97,7 +97,7 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			const messagePromise = conversationManager.sendMessage('Hello', [], {});
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
-			mockMaestro.process.onExit.mock.calls[0][0](sessionId, 0);
+			mockCldex.process.onExit.mock.calls[0][0](sessionId, 0);
 			await messagePromise;
 			expect(stderrCleanup).toHaveBeenCalled();
 
@@ -106,15 +106,15 @@ describe('conversationManager (Onboarding Wizard)', () => {
 
 		it('fails the send at once when the spawn is refused without throwing', async () => {
 			const exitCleanup = vi.fn();
-			mockMaestro.process.onExit.mockReturnValueOnce(exitCleanup);
-			mockMaestro.agents.get.mockResolvedValue({
+			mockCldex.process.onExit.mockReturnValueOnce(exitCleanup);
+			mockCldex.agents.get.mockResolvedValue({
 				id: 'claude-code',
 				available: true,
 				command: 'claude',
 				args: [],
 			});
 			// The main process refuses an unusable cwd this way: no throw, no exit event.
-			mockMaestro.process.spawn.mockResolvedValue({ pid: -1, success: false });
+			mockCldex.process.spawn.mockResolvedValue({ pid: -1, success: false });
 
 			await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -137,7 +137,7 @@ describe('conversationManager (Onboarding Wizard)', () => {
 		});
 
 		it('a refusal that lands after a newer session started leaves that session alone', async () => {
-			mockMaestro.agents.get.mockResolvedValue({
+			mockCldex.agents.get.mockResolvedValue({
 				id: 'claude-code',
 				available: true,
 				command: 'claude',
@@ -145,7 +145,7 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			});
 			// Session A's spawn answers only when the test says so.
 			let refuseA: (value: { pid: number; success: boolean }) => void = () => {};
-			mockMaestro.process.spawn.mockImplementationOnce(
+			mockCldex.process.spawn.mockImplementationOnce(
 				() => new Promise((resolve) => (refuseA = resolve))
 			);
 			await conversationManager.startConversation({
@@ -159,8 +159,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			// The user moves on: A ends and session B starts a send of its own.
 			await conversationManager.endConversation();
 			const exitCleanupB = vi.fn();
-			mockMaestro.process.onExit.mockReturnValueOnce(exitCleanupB);
-			mockMaestro.process.spawn.mockResolvedValueOnce(undefined);
+			mockCldex.process.onExit.mockReturnValueOnce(exitCleanupB);
+			mockCldex.process.spawn.mockResolvedValueOnce(undefined);
 			const sessionB = await conversationManager.startConversation({
 				agentType: 'claude-code',
 				directoryPath: '/test/project-b',
@@ -175,7 +175,7 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			expect((resultA as { error?: string }).error).toContain('/test/project-a');
 			// B keeps its exit listener, so its own exit still settles its send.
 			expect(exitCleanupB).not.toHaveBeenCalled();
-			const exitCallbackB = mockMaestro.process.onExit.mock.calls.at(-1)![0];
+			const exitCallbackB = mockCldex.process.onExit.mock.calls.at(-1)![0];
 			exitCallbackB(sessionB, 0);
 			await sendB;
 			expect(exitCleanupB).toHaveBeenCalled();
@@ -194,8 +194,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				path: '/opt/homebrew/bin/claude', // Fully resolved path from agent detection
 				args: ['--print', '--verbose', '--dangerously-skip-permissions'],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -208,12 +208,12 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
 			// Verify spawn was called with the full path, not the generic command
-			expect(mockMaestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = mockMaestro.process.spawn.mock.calls[0][0];
+			expect(mockCldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = mockCldex.process.spawn.mock.calls[0][0];
 			expect(spawnCall.command).toBe('/opt/homebrew/bin/claude');
 
 			// Clean up
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 
 			await messagePromise;
@@ -229,8 +229,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				path: undefined, // No resolved path
 				args: ['--print', '--verbose', '--dangerously-skip-permissions'],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -243,12 +243,12 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
 			// Verify spawn was called with the command name as fallback
-			expect(mockMaestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = mockMaestro.process.spawn.mock.calls[0][0];
+			expect(mockCldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = mockCldex.process.spawn.mock.calls[0][0];
 			expect(spawnCall.command).toBe('claude');
 
 			// Clean up
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 
 			await messagePromise;
@@ -263,8 +263,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				command: 'claude',
 				args: ['--print', '--verbose', '--dangerously-skip-permissions'],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			// Start a conversation first
 			const sessionId = await conversationManager.startConversation({
@@ -285,8 +285,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
 			// Verify spawn was called with correct args
-			expect(mockMaestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = mockMaestro.process.spawn.mock.calls[0][0];
+			expect(mockCldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = mockCldex.process.spawn.mock.calls[0][0];
 
 			// Critical: Verify --output-format stream-json is present
 			// This is required for thinking-chunk events to work
@@ -298,7 +298,7 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			expect(spawnCall.args).toContain('--include-partial-messages');
 
 			// Clean up - simulate exit
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 
 			await messagePromise;
@@ -314,8 +314,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				command: 'claude',
 				args: [],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -330,17 +330,17 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
 			// Verify onThinkingChunk listener was set up
-			expect(mockMaestro.process.onThinkingChunk).toHaveBeenCalled();
+			expect(mockCldex.process.onThinkingChunk).toHaveBeenCalled();
 
 			// Simulate receiving a thinking chunk
-			const thinkingCallback = mockMaestro.process.onThinkingChunk.mock.calls[0][0];
+			const thinkingCallback = mockCldex.process.onThinkingChunk.mock.calls[0][0];
 			thinkingCallback(sessionId, 'Analyzing the codebase...');
 
 			// Verify callback was invoked
 			expect(onThinkingChunk).toHaveBeenCalledWith('Analyzing the codebase...');
 
 			// Clean up
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 
 			await messagePromise;
@@ -354,8 +354,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				command: 'claude',
 				args: [],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -370,14 +370,14 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
 			// Simulate receiving a thinking chunk from a different session
-			const thinkingCallback = mockMaestro.process.onThinkingChunk.mock.calls[0][0];
+			const thinkingCallback = mockCldex.process.onThinkingChunk.mock.calls[0][0];
 			thinkingCallback('different-session-id', 'This should be ignored');
 
 			// Verify callback was NOT invoked
 			expect(onThinkingChunk).not.toHaveBeenCalled();
 
 			// Clean up
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 
 			await messagePromise;
@@ -391,8 +391,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				command: 'claude',
 				args: [],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -410,10 +410,10 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
 			// Verify onThinkingChunk listener was NOT set up
-			expect(mockMaestro.process.onThinkingChunk).not.toHaveBeenCalled();
+			expect(mockCldex.process.onThinkingChunk).not.toHaveBeenCalled();
 
 			// Clean up
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 
 			await messagePromise;
@@ -427,8 +427,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				command: 'claude',
 				args: [],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -443,18 +443,18 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
 			// Verify onToolExecution listener was set up
-			expect(mockMaestro.process.onToolExecution).toHaveBeenCalled();
+			expect(mockCldex.process.onToolExecution).toHaveBeenCalled();
 
 			// Simulate receiving a tool execution event
 			const toolEvent = { toolName: 'Read', state: { status: 'running' }, timestamp: Date.now() };
-			const toolCallback = mockMaestro.process.onToolExecution.mock.calls[0][0];
+			const toolCallback = mockCldex.process.onToolExecution.mock.calls[0][0];
 			toolCallback(sessionId, toolEvent);
 
 			// Verify callback was invoked with the tool event
 			expect(onToolExecution).toHaveBeenCalledWith(toolEvent);
 
 			// Clean up
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 
 			await messagePromise;
@@ -468,8 +468,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				command: 'claude',
 				args: [],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -485,14 +485,14 @@ describe('conversationManager (Onboarding Wizard)', () => {
 
 			// Simulate receiving a tool execution from a different session
 			const toolEvent = { toolName: 'Read', state: { status: 'running' }, timestamp: Date.now() };
-			const toolCallback = mockMaestro.process.onToolExecution.mock.calls[0][0];
+			const toolCallback = mockCldex.process.onToolExecution.mock.calls[0][0];
 			toolCallback('different-session-id', toolEvent);
 
 			// Verify callback was NOT invoked
 			expect(onToolExecution).not.toHaveBeenCalled();
 
 			// Clean up
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 
 			await messagePromise;
@@ -506,8 +506,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				command: 'claude',
 				args: [],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -525,10 +525,10 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
 			// Verify onToolExecution listener was NOT set up
-			expect(mockMaestro.process.onToolExecution).not.toHaveBeenCalled();
+			expect(mockCldex.process.onToolExecution).not.toHaveBeenCalled();
 
 			// Clean up
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 
 			await messagePromise;
@@ -543,8 +543,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				command: 'grok',
 				args: [],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'grok',
@@ -556,14 +556,14 @@ describe('conversationManager (Onboarding Wizard)', () => {
 
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
-			expect(mockMaestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = mockMaestro.process.spawn.mock.calls[0][0];
+			expect(mockCldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = mockCldex.process.spawn.mock.calls[0][0];
 			expect(spawnCall.args).toEqual(
 				expect.arrayContaining(['--always-approve', '--max-turns', '8', '--no-subagents'])
 			);
 			expect(spawnCall.args).not.toEqual(expect.arrayContaining(['--permission-mode', 'plan']));
 
-			const dataCallback = mockMaestro.process.onData.mock.calls[0][0];
+			const dataCallback = mockCldex.process.onData.mock.calls[0][0];
 			// Thought must not pollute structured JSON; only text deltas join.
 			dataCallback(sessionId, '{"type":"thought","data":"planning"}\n');
 			dataCallback(sessionId, '{"type":"text","data":"{\\"confidence\\":90,\\"ready\\":true,"}\n');
@@ -573,7 +573,7 @@ describe('conversationManager (Onboarding Wizard)', () => {
 				'{"type":"end","stopReason":"EndTurn","sessionId":"019f47fa-e297-7993-a1f6-adfaf940ba8c","requestId":"req-1"}\n'
 			);
 
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 
 			const result = await messagePromise;
@@ -587,14 +587,14 @@ describe('conversationManager (Onboarding Wizard)', () => {
 	});
 	describe('additional directories (#2037)', () => {
 		it('passes folders granted via Add Different Folder to the spawn as read-only grants', async () => {
-			mockMaestro.agents.get.mockResolvedValue({
+			mockCldex.agents.get.mockResolvedValue({
 				id: 'claude-code',
 				available: true,
 				command: 'claude',
 				path: '/opt/homebrew/bin/claude',
 				args: ['--print'],
 			});
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -609,27 +609,27 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			const messagePromise = conversationManager.sendMessage('Analyze einy-Law', [], {});
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
-			const spawnCall = mockMaestro.process.spawn.mock.calls[0][0];
+			const spawnCall = mockCldex.process.spawn.mock.calls[0][0];
 			expect(spawnCall.cwd).toBe('/test/new-project');
 			expect(spawnCall.sessionAdditionalDirectories).toEqual([
 				{ path: '/test/einy-Law', read: true, write: false },
 			]);
 
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 			await messagePromise;
 			await conversationManager.endConversation();
 		});
 
 		it('sends no grants when no folder was added', async () => {
-			mockMaestro.agents.get.mockResolvedValue({
+			mockCldex.agents.get.mockResolvedValue({
 				id: 'claude-code',
 				available: true,
 				command: 'claude',
 				path: '/opt/homebrew/bin/claude',
 				args: ['--print'],
 			});
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -640,11 +640,9 @@ describe('conversationManager (Onboarding Wizard)', () => {
 			const messagePromise = conversationManager.sendMessage('Hello', [], {});
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
-			expect(
-				mockMaestro.process.spawn.mock.calls[0][0].sessionAdditionalDirectories
-			).toBeUndefined();
+			expect(mockCldex.process.spawn.mock.calls[0][0].sessionAdditionalDirectories).toBeUndefined();
 
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(sessionId, 0);
 			await messagePromise;
 			await conversationManager.endConversation();
@@ -667,16 +665,16 @@ describe('conversationManager (Onboarding Wizard)', () => {
 		): Promise<Record<string, any>> {
 			const messagePromise = send();
 			await new Promise((resolve) => setTimeout(resolve, 10));
-			const spawnCall = mockMaestro.process.spawn.mock.calls[callIndex][0];
-			const exitCallback = mockMaestro.process.onExit.mock.calls[callIndex][0];
+			const spawnCall = mockCldex.process.spawn.mock.calls[callIndex][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[callIndex][0];
 			exitCallback(sessionId, 0);
 			await messagePromise;
 			return spawnCall;
 		}
 
 		it('plans the next message on a model picked after the conversation started', async () => {
-			mockMaestro.agents.get.mockResolvedValue(claudeAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(claudeAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -713,8 +711,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 		});
 
 		it('inlines attached text, names attached images, and sends the image bytes', async () => {
-			mockMaestro.agents.get.mockResolvedValue(claudeAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(claudeAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',
@@ -762,8 +760,8 @@ describe('conversationManager (Onboarding Wizard)', () => {
 		});
 
 		it('sends no images field when nothing is attached', async () => {
-			mockMaestro.agents.get.mockResolvedValue(claudeAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(claudeAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const sessionId = await conversationManager.startConversation({
 				agentType: 'claude-code',

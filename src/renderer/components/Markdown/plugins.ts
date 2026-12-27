@@ -23,7 +23,7 @@ import rehypeSanitize from 'rehype-sanitize';
 import rehypeKatex from 'rehype-katex';
 import { svgSanitizeSchema } from './sanitizeSchema';
 import { remarkAlert } from './remarkAlert';
-import { remarkMaestroMarkers } from './remarkMaestroMarkers';
+import { remarkCldexMarkers } from './remarkCldexMarkers';
 import { remarkCodexDirectives } from './remarkCodexDirectives';
 import { remarkWindowsImagePaths } from './remarkWindowsImagePaths';
 import { REMARK_GFM_PLUGINS } from '../../../shared/markdownPlugins';
@@ -61,8 +61,8 @@ export interface BuildMarkdownPluginsOptions {
 	/** Transform GitHub `[!NOTE]`-style blockquotes into styled callouts. Default true. */
 	alerts?: boolean;
 	/**
-	 * Render Auto Run markers (`MAESTRO:HITL`, `maestro:halt`, `MAESTRO:MODEL`)
-	 * as status pills. Document surfaces only - see `remarkMaestroMarkers` for
+	 * Render Auto Run markers (`CLDEX:HITL`, `cldex:halt`, `CLDEX:MODEL`)
+	 * as status pills. Document surfaces only - see `remarkCldexMarkers` for
 	 * why a chat message must keep rendering them as prose. Default false.
 	 */
 	autorunMarkers?: boolean;
@@ -138,7 +138,7 @@ export function buildMarkdownPlugins(
 	// Runs before remark-breaks so a marker is still its own `html` node rather
 	// than something a `<br>` has been spliced into.
 	if (autorunMarkers) {
-		remarkPlugins.push(remarkMaestroMarkers);
+		remarkPlugins.push(remarkCldexMarkers);
 	}
 
 	// Runs before remark-breaks for the same reason, and it matters more here: a
@@ -151,7 +151,7 @@ export function buildMarkdownPlugins(
 
 	// Without rehype-raw, react-markdown renders every raw HTML node as visible
 	// text - which turns an HTML comment into body copy. Strip comment-only nodes
-	// here so they stay invisible, after remarkMaestroMarkers has claimed the
+	// here so they stay invisible, after remarkCldexMarkers has claimed the
 	// markers it renders as pills.
 	if (!allowRawHtml) {
 		remarkPlugins.push(remarkStripHtmlComments);

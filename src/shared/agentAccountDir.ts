@@ -63,7 +63,7 @@ export function resolveAgentAccountDir(
 	// The first user layer that HOLDS the key decides, as in the spawner: a blank
 	// there deletes the var from the child env, so the provider runs on its
 	// default dir. Skipping that blank to a lower layer reports the account the
-	// global setting or Maestro's own launch env names, which the process never
+	// global setting or Cldex's own launch env names, which the process never
 	// sees. Only with no user layer holding the key does the host env count.
 	const deciding = [agentVars, layers.globalShellEnvVars].find(holds);
 	const chosen = deciding ? deciding[config.envVar] : layers.env?.[config.envVar];

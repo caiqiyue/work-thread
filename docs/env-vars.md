@@ -16,7 +16,7 @@ related:
 
 ## Overview
 
-Maestro's global environment variables feature allows users to define environment variables once in Settings and have them automatically applied to all terminal sessions and AI agent processes. This eliminates the need to duplicate configuration across multiple agents and enables centralized management of secrets, API keys, and tool paths.
+Cldex's global environment variables feature allows users to define environment variables once in Settings and have them automatically applied to all terminal sessions and AI agent processes. This eliminates the need to duplicate configuration across multiple agents and enables centralized management of secrets, API keys, and tool paths.
 
 ### Problem This Solves
 
@@ -101,9 +101,9 @@ This feature solves all of these issues by providing a single, unified source of
 1. User opens Settings → Environment
 2. Enters environment variables: KEY=VALUE (one per line)
 3. Clicks Save or Auto-Save triggers
-4. Renderer calls: window.maestro.settings.set('shellEnvVars', {...})
+4. Renderer calls: window.cldex.settings.set('shellEnvVars', {...})
 5. IPC handler persists to electron-store
-6. User spawns terminal via Maestro UI
+6. User spawns terminal via Cldex UI
 7. ProcessManager.spawn() called with config
 8. PtySpawner extracts shellEnvVars from config
 9. buildPtyTerminalEnv(shellEnvVars) called
@@ -168,7 +168,7 @@ What a line means in Advanced mode:
 Things worth knowing:
 
 - **Quotes are kept as typed.** `TOKEN="a b"` stores the quotes as part of the value, exactly
-  as the Basic row does. Maestro does not unquote a value in either mode.
+  as the Basic row does. Cldex does not unquote a value in either mode.
 - **A line that cannot be saved is listed under the textarea with its line number**, and
   every other line is still saved. A line fails when it is not `KEY=value` or its name is
   not a valid variable name. In Settings → Environment it also fails for the two reasons a
@@ -210,10 +210,10 @@ Priority 3: Process Environment
 **Example 1: Global Variable (No Override)**
 
 ```env
-Global: DEBUG=maestro:*
+Global: DEBUG=cldex:*
 Session: (not set)
 
-Result: DEBUG=maestro:*
+Result: DEBUG=cldex:*
 ```
 
 **Example 2: Session Overrides Global**
@@ -281,7 +281,7 @@ Set any of these on the agent to move just that agent, or on the provider (in
 its own. Remember the layering rule above: an agent's own set of variables
 REPLACES the provider-level set rather than merging with it.
 
-Maestro reads these the same way everywhere, so an agent's account is what the
+Cldex reads these the same way everywhere, so an agent's account is what the
 Agents tab provider filter narrows on, what the Context Window tooltip's
 **Profile** row names, and what the Usage Dashboard's Tokens tab bills the
 tokens to. See [Multiple Accounts](/multi-provider) for the full per-provider
@@ -377,7 +377,7 @@ spawn path, including the SSH one.
 	'CLAUDE_CODE_ENTRYPOINT', // Claude Code extension
 	'CLAUDE_AGENT_SDK_VERSION', // SDK version flag
 	'CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING', // Checkpoint flag
-	'NODE_ENV'); // Maestro's NODE_ENV shouldn't leak
+	'NODE_ENV'); // Cldex's NODE_ENV shouldn't leak
 ```
 
 **Why**: These variables can cause agents to misidentify their execution context:
@@ -430,7 +430,7 @@ spawn(command, args, { env });
 
 ### Electron Store Path
 
-**Location**: `~/.config/Maestro/` (Linux/Mac) or `%APPDATA%\Maestro\` (Windows)
+**Location**: `~/.config/Cldex/` (Linux/Mac) or `%APPDATA%\Cldex\` (Windows)
 
 **Store Key**: `shellEnvVars`
 
@@ -443,7 +443,7 @@ electron-store
   → shellEnvVars: {
       "API_KEY": "sk-proj-xxxxx",
       "PROXY_URL": "http://proxy.local:8080",
-      "DEBUG": "maestro:*"
+      "DEBUG": "cldex:*"
     }
 ```
 
@@ -528,14 +528,14 @@ a real value; there is no longer a way to export one from the env editor.
 
 ### Settings & Storage
 
-| File                                        | Purpose                   |
-| ------------------------------------------- | ------------------------- |
-| `src/main/stores/types.ts`                  | MaestroSettings interface |
-| `src/main/stores/defaults.ts`               | Default settings values   |
-| `src/main/stores/instances.ts`              | Store initialization      |
-| `src/main/preload/settings.ts`              | IPC bridge for settings   |
-| `src/renderer/stores/settingsStore.ts`      | Zustand renderer store    |
-| `src/renderer/components/SettingsModal.tsx` | Settings UI component     |
+| File                                        | Purpose                 |
+| ------------------------------------------- | ----------------------- |
+| `src/main/stores/types.ts`                  | CldexSettings interface |
+| `src/main/stores/defaults.ts`               | Default settings values |
+| `src/main/stores/instances.ts`              | Store initialization    |
+| `src/main/preload/settings.ts`              | IPC bridge for settings |
+| `src/renderer/stores/settingsStore.ts`      | Zustand renderer store  |
+| `src/renderer/components/SettingsModal.tsx` | Settings UI component   |
 
 ### Testing
 
@@ -568,7 +568,7 @@ a real value; there is no longer a way to export one from the env editor.
 2. Spawn terminal: `echo $TEST_VAR` → shows `hello`
 3. Spawn agent: Agent receives `TEST_VAR` in environment
 4. Override with session var: Takes precedence
-5. Restart Maestro: Settings persist
+5. Restart Cldex: Settings persist
 
 ---
 

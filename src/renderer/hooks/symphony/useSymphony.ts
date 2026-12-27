@@ -1,7 +1,7 @@
 /**
  * useSymphony Hook
  *
- * Primary hook for managing the Maestro Symphony feature.
+ * Primary hook for managing the Cldex Symphony feature.
  * Handles registry fetching, GitHub Issues browsing, and contribution state.
  */
 
@@ -172,7 +172,7 @@ export function useSymphony(): UseSymphonyReturn {
 			}
 			setError(null);
 
-			const response = await window.maestro.symphony.getRegistry(force);
+			const response = await window.cldex.symphony.getRegistry(force);
 			if (response.registry) {
 				setRegistry(response.registry as SymphonyRegistry);
 			}
@@ -187,7 +187,7 @@ export function useSymphony(): UseSymphonyReturn {
 
 	const fetchSymphonyState = useCallback(async () => {
 		try {
-			const response = await window.maestro.symphony.getState();
+			const response = await window.cldex.symphony.getState();
 			if (response.state) {
 				setSymphonyState(response.state as SymphonyState);
 			}
@@ -204,7 +204,7 @@ export function useSymphony(): UseSymphonyReturn {
 		setIsLoadingIssueCounts(true);
 		try {
 			const slugs = repos.map((r) => r.slug);
-			const response = await window.maestro.symphony.getIssueCounts(slugs);
+			const response = await window.cldex.symphony.getIssueCounts(slugs);
 			if (response.counts) {
 				setIssueCounts(response.counts);
 			}
@@ -234,7 +234,7 @@ export function useSymphony(): UseSymphonyReturn {
 		let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 		let unmounted = false;
 
-		const unsubscribe = window.maestro.symphony.onUpdated(() => {
+		const unsubscribe = window.cldex.symphony.onUpdated(() => {
 			// Debounce to prevent excessive updates
 			if (debounceTimer) clearTimeout(debounceTimer);
 			debounceTimer = setTimeout(() => {
@@ -264,10 +264,10 @@ export function useSymphony(): UseSymphonyReturn {
 			if (unmounted) return;
 			try {
 				// Only sync if we have active contributions
-				const state = await window.maestro.symphony.getState();
+				const state = await window.cldex.symphony.getState();
 				if (unmounted) return;
 				if (state.state?.active && state.state.active.length > 0) {
-					await window.maestro.symphony.checkPRStatuses();
+					await window.cldex.symphony.checkPRStatuses();
 					if (!unmounted) {
 						await fetchSymphonyState();
 					}
@@ -299,8 +299,8 @@ export function useSymphony(): UseSymphonyReturn {
 
 		setIsLoadingIssues(true);
 		try {
-			// Fetch issues with runmaestro.ai label from GitHub API
-			const response = await window.maestro.symphony.getIssues(repo.slug);
+			// Fetch issues with cldex.invalid label from GitHub API
+			const response = await window.cldex.symphony.getIssues(repo.slug);
 			if (response.issues) {
 				setRepoIssues(response.issues as SymphonyIssue[]);
 			}
@@ -322,7 +322,7 @@ export function useSymphony(): UseSymphonyReturn {
 				await Promise.all([fetchRegistry(force), fetchSymphonyState()]);
 				// Re-check PR/issue statuses against GitHub so history entries
 				// reflect merges and closures that happened since last fetch
-				await window.maestro.symphony.checkPRStatuses();
+				await window.cldex.symphony.checkPRStatuses();
 				await fetchSymphonyState();
 			} catch (err) {
 				logger.error('Failed to refresh symphony:', undefined, err);
@@ -359,7 +359,7 @@ export function useSymphony(): UseSymphonyReturn {
 				const localPath = workingDirectory || `/tmp/symphony/${repo.name}-${contributionId}`;
 
 				// Step 1: Clone the repository
-				const cloneResult = await window.maestro.symphony.cloneRepo({
+				const cloneResult = await window.cldex.symphony.cloneRepo({
 					repoUrl: repo.url,
 					localPath,
 				});
@@ -372,7 +372,7 @@ export function useSymphony(): UseSymphonyReturn {
 				}
 
 				// Step 2: Start contribution (creates branch, sets up docs, opens draft PR to claim issue)
-				const startResult = await window.maestro.symphony.startContribution({
+				const startResult = await window.cldex.symphony.startContribution({
 					contributionId,
 					sessionId,
 					repoSlug: repo.slug,
@@ -415,7 +415,7 @@ export function useSymphony(): UseSymphonyReturn {
 				// 1. Close the draft PR
 				// 2. Delete the local branch
 				// 3. Clean up local files
-				const result = await window.maestro.symphony.cancel(contributionId, cleanup);
+				const result = await window.cldex.symphony.cancel(contributionId, cleanup);
 				if (result.cancelled) {
 					await fetchSymphonyState();
 				}
@@ -441,7 +441,7 @@ export function useSymphony(): UseSymphonyReturn {
 				// 1. Commit all changes
 				// 2. Push to the branch
 				// 3. Convert draft PR to ready for review
-				const result = await window.maestro.symphony.complete({
+				const result = await window.cldex.symphony.complete({
 					contributionId,
 					stats: {
 						inputTokens: contribution.tokenUsage.inputTokens,

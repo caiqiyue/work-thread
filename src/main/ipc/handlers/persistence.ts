@@ -32,8 +32,8 @@ import {
 } from '../../web-server/web-settings-snapshot';
 
 // Re-export types from canonical source so existing imports from './persistence' still work
-export type { MaestroSettings, SessionsData, GroupsData } from '../../stores/types';
-import type { MaestroSettings, SessionsData, GroupsData, StoredSession } from '../../stores/types';
+export type { CldexSettings, SessionsData, GroupsData } from '../../stores/types';
+import type { CldexSettings, SessionsData, GroupsData, StoredSession } from '../../stores/types';
 import type { Group, SessionCliActivity } from '../../../shared/types';
 import type { PluginEvent } from '../../../shared/plugins/events';
 import { buildSessionLifecycleEvents } from './plugin-session-events';
@@ -180,7 +180,7 @@ function senderWebContentsIdOf(event: unknown): number | undefined {
  * Dependencies required for persistence handlers
  */
 export interface PersistenceHandlerDependencies {
-	settingsStore: Store<MaestroSettings>;
+	settingsStore: Store<CldexSettings>;
 	sessionsStore: Store<SessionsData>;
 	groupsStore: Store<GroupsData>;
 	getWebServer: () => WebServer | null;
@@ -490,7 +490,7 @@ export function registerPersistenceHandlers(
 		// Settings are global: cascade this change to every OTHER window so all
 		// windows stay in unison (e.g. a theme switch applies everywhere at once).
 		// This is the deterministic in-app path; the settings file watcher handles
-		// external (maestro-cli) edits. The sender is skipped deliberately - see
+		// external (cldex-cli) edits. The sender is skipped deliberately - see
 		// notifyPeerWindows.
 		notifyPeerWindows(event?.sender?.id);
 
@@ -558,7 +558,7 @@ export function registerPersistenceHandlers(
 		// Heal legacy sessions files: relocate any images still stored inline as
 		// base64 data URLs into the content-addressed image store, returning
 		// lightweight refs. Before this existed, pasted screenshots ballooned
-		// maestro-sessions.json to hundreds of MB (264MB in one field trace),
+		// cldex-sessions.json to hundreds of MB (264MB in one field trace),
 		// freezing the main thread on every read/write. The scan is cheap and a
 		// no-op once healed (already-relocated sessions carry only refs). We
 		// rewrite the store once so the next launch reads the small file.
@@ -584,19 +584,19 @@ export function registerPersistenceHandlers(
 				sessionsStore.set('sessions', compacted);
 				if (imageCount > 0) {
 					logger.info(
-						`Relocated ${imageCount} inline session image(s) out of maestro-sessions.json`,
+						`Relocated ${imageCount} inline session image(s) out of cldex-sessions.json`,
 						'Sessions'
 					);
 				}
 				if (toolOutputCount > 0) {
 					logger.info(
-						`Compacted ${toolOutputCount} oversized tool result(s) in maestro-sessions.json`,
+						`Compacted ${toolOutputCount} oversized tool result(s) in cldex-sessions.json`,
 						'Sessions'
 					);
 				}
 				if (orphanedTabCount > 0) {
 					logger.info(
-						`Removed ${orphanedTabCount} closed tab(s) left without a tab-strip slot in maestro-sessions.json`,
+						`Removed ${orphanedTabCount} closed tab(s) left without a tab-strip slot in cldex-sessions.json`,
 						'Sessions'
 					);
 				}
@@ -626,8 +626,8 @@ export function registerPersistenceHandlers(
 			)
 	);
 
-	// Resolve a `maestro-image://` reference (or passthrough data URL) back to a
-	// data URL. Used by surfaces that cannot load the maestro-image protocol
+	// Resolve a `cldex-image://` reference (or passthrough data URL) back to a
+	// data URL. Used by surfaces that cannot load the cldex-image protocol
 	// directly (HTML export, clipboard copy, and any renderer code that needs the
 	// raw bytes rather than an <img src>).
 	ipcMain.handle('images:resolve', async (_, ref: string): Promise<string | null> => {

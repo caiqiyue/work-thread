@@ -1,5 +1,5 @@
 /**
- * The message view of a tab's transcript, as `maestro-cli session show` reports it.
+ * The message view of a tab's transcript, as `cldex-cli session show` reports it.
  *
  * Two processes build it: the renderer, which holds the live transcript, and the
  * main process, which falls back to the persisted store. The renderer also

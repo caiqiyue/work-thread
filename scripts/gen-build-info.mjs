@@ -3,7 +3,7 @@
 // The main process is compiled with plain `tsc` (no bundler `define`), so unlike
 // the renderer it can't get a compile-time `__COMMIT_HASH__`. This tiny post-build
 // step bakes the hash into a JSON that main reads at runtime (see
-// src/main/utils/build-info.ts), which is what `maestro-cli version` returns.
+// src/main/utils/build-info.ts), which is what `cldex-cli version` returns.
 //
 // Packaged builds include dist/**/* (see package.json build.files), so this JSON
 // ships inside the app and the CLI can report the exact HEAD even when the running

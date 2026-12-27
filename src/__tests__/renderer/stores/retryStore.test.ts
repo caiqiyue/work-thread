@@ -815,8 +815,7 @@ describe("dropping the provider's limit banner on recovery", () => {
 // exactly one resilience_events row for the Usage Dashboard. The funnel is
 // resolveOutage, so all three paths are asserted through the public API.
 describe('resilience event recording', () => {
-	const recordMock = () =>
-		(window as any).maestro.stats.recordResilience as ReturnType<typeof vi.fn>;
+	const recordMock = () => (window as any).cldex.stats.recordResilience as ReturnType<typeof vi.fn>;
 
 	beforeEach(() => recordMock().mockClear());
 
@@ -1391,9 +1390,9 @@ describe('replayAfterAuth', () => {
 				})
 		);
 		const settingsSet = vi.fn().mockResolvedValue(undefined);
-		const prevSettings = (window as any).maestro?.settings;
-		(window as any).maestro = {
-			...(window as any).maestro,
+		const prevSettings = (window as any).cldex?.settings;
+		(window as any).cldex = {
+			...(window as any).cldex,
 			settings: { get: settingsGet, set: settingsSet },
 		};
 
@@ -1419,7 +1418,7 @@ describe('replayAfterAuth', () => {
 			expect(processQueuedItem).not.toHaveBeenCalled();
 		} finally {
 			resetPersistedSnapshotsForTests();
-			(window as any).maestro = { ...(window as any).maestro, settings: prevSettings };
+			(window as any).cldex = { ...(window as any).cldex, settings: prevSettings };
 		}
 	});
 });
@@ -1468,16 +1467,16 @@ describe('persisted auth replay snapshots', () => {
 		resetPersistedSnapshotsForTests();
 		settingsGet = vi.fn().mockResolvedValue(undefined);
 		settingsSet = vi.fn().mockResolvedValue(undefined);
-		prevSettings = (window as any).maestro?.settings;
-		(window as any).maestro = {
-			...(window as any).maestro,
+		prevSettings = (window as any).cldex?.settings;
+		(window as any).cldex = {
+			...(window as any).cldex,
 			settings: { get: settingsGet, set: settingsSet },
 		};
 	});
 
 	afterEach(() => {
 		resetPersistedSnapshotsForTests();
-		(window as any).maestro = { ...(window as any).maestro, settings: prevSettings };
+		(window as any).cldex = { ...(window as any).cldex, settings: prevSettings };
 	});
 
 	it('writes the pruned set back when an entry has expired', async () => {
@@ -1705,12 +1704,12 @@ describe('provider change during an outage', () => {
 	});
 
 	it('fires when the Claude token source changes', () => {
-		setupSession('p2', 't1', { enableMaestroP: true, maestroPMode: 'interactive' });
+		setupSession('p2', 't1', { enableCldexP: true, cldexPMode: 'interactive' });
 		seedSnapshot('p2', 't1');
 		scheduleRetryForError('p2', 't1', quota());
 
 		useSessionStore.setState({
-			sessions: [{ ...useSessionStore.getState().sessions[0], enableMaestroP: false }],
+			sessions: [{ ...useSessionStore.getState().sessions[0], enableCldexP: false }],
 		} as any);
 
 		expect(processQueuedItem).toHaveBeenCalledTimes(1);

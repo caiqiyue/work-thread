@@ -1,7 +1,7 @@
 /**
  * Codex visualization WebSocket message handler.
  *
- * Handles: codex_visualization_open. The CLI's route (`maestro-cli
+ * Handles: codex_visualization_open. The CLI's route (`cldex-cli
  * open-visualization`) to the same `exportCodexVisualization()` the frame's
  * "Open in browser" button runs over IPC, so both write the byte-identical page.
  */

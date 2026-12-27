@@ -1,18 +1,18 @@
 /**
- * Maestro Symphony Constants
+ * Cldex Symphony Constants
  */
 
 import type { ContributorStats } from './symphony-types';
 
-// Registry URL (hosted in Maestro repo)
+// Registry URL (hosted in Cldex repo)
 export const SYMPHONY_REGISTRY_URL =
-	'https://raw.githubusercontent.com/RunMaestro/Maestro/main/symphony-registry.json';
+	'https://raw.githubusercontent.com/caiqiyue/work-thread/main/symphony-registry.json';
 
 // GitHub API base
 export const GITHUB_API_BASE = 'https://api.github.com';
 
 // Issue label to look for
-export const SYMPHONY_ISSUE_LABEL = 'runmaestro.ai';
+export const SYMPHONY_ISSUE_LABEL = 'cldex.invalid';
 
 // Label that marks an issue as blocked (grayed out in UI)
 export const SYMPHONY_BLOCKING_LABEL = 'blocking';

@@ -1,4 +1,4 @@
-// Create group command - create a new group in the Maestro desktop app
+// Create group command - create a new group in the Cldex desktop app
 
 import { resolveGroupId } from '../services/storage';
 import { sendSimpleCommand, failCommand } from '../services/session-command';

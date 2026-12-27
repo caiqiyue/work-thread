@@ -3,14 +3,14 @@
  * tab composers across every agent.
  *
  * One service for both callers: the Draft Messages review modal (Cmd+K ->
- * "Send All Draft Messages") and `maestro-cli drafts`, so the two cannot
+ * "Send All Draft Messages") and `cldex-cli drafts`, so the two cannot
  * disagree on what counts as a draft or on what sending one does.
  *
  * What counts as a draft is `hasDraft()` (text, staged images, or Design Mode
  * chips), minus four kinds of composer content that are not a message for the
  * agent: a shell command line or an AI-command request (command mode `shell` /
  * `ai`; sending those in bulk would run commands nobody looked at), one of
- * Maestro's own commands (`/history`, `/wizard`, ...), a tab with an active
+ * Cldex's own commands (`/history`, `/wizard`, ...), a tab with an active
  * wizard (its input belongs to the wizard conversation), and a hidden tab.
  *
  * Sending never spawns anything. Each draft becomes the queue item the composer
@@ -285,7 +285,7 @@ export function editDraftMessage(
 }
 
 /**
- * Answer a `maestro-cli drafts` verb, through the same functions the modal
+ * Answer a `cldex-cli drafts` verb, through the same functions the modal
  * calls. Synchronous, like the snooze bridge: every verb is a store read or
  * write, and the IPC reply has a timeout on the other side.
  */

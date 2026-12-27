@@ -338,7 +338,7 @@ export function MemoryViewer({ theme, activeSession, onClose }: MemoryViewerProp
 		async (name: string) => {
 			if (!projectPath) return;
 			try {
-				const result = await window.maestro.memory.read(target, name);
+				const result = await window.cldex.memory.read(target, name);
 				if (!result.success) {
 					setActionError(result.error || `Failed to read ${name}`);
 					return;
@@ -364,7 +364,7 @@ export function MemoryViewer({ theme, activeSession, onClose }: MemoryViewerProp
 			}
 			setLoading(true);
 			try {
-				const result = await window.maestro.memory.list(target);
+				const result = await window.cldex.memory.list(target);
 				if (!result.success) {
 					setLoadError(result.error || 'Failed to load memory');
 					return;
@@ -421,7 +421,7 @@ export function MemoryViewer({ theme, activeSession, onClose }: MemoryViewerProp
 		let cancelled = false;
 		void (async () => {
 			try {
-				const result = await window.maestro.memory.search(target, query);
+				const result = await window.cldex.memory.search(target, query);
 				if (cancelled) return;
 				if (!result.success) {
 					setActionError(result.error || 'Failed to search memory');
@@ -474,7 +474,7 @@ export function MemoryViewer({ theme, activeSession, onClose }: MemoryViewerProp
 		let cancelled = false;
 		void (async () => {
 			try {
-				const result = await window.maestro.memory.orphans(target);
+				const result = await window.cldex.memory.orphans(target);
 				if (cancelled || !result.success) return;
 				setOrphans(result.orphans ?? []);
 			} catch {
@@ -506,7 +506,7 @@ export function MemoryViewer({ theme, activeSession, onClose }: MemoryViewerProp
 		setIsSaving(true);
 		setActionError(null);
 		try {
-			const result = await window.maestro.memory.write(target, selectedName, editedContent);
+			const result = await window.cldex.memory.write(target, selectedName, editedContent);
 			if (!result.success) {
 				setActionError(result.error || 'Failed to save memory');
 				return;
@@ -527,7 +527,7 @@ export function MemoryViewer({ theme, activeSession, onClose }: MemoryViewerProp
 			setIsDeleting(true);
 			setActionError(null);
 			try {
-				const result = await window.maestro.memory.delete(target, name);
+				const result = await window.cldex.memory.delete(target, name);
 				if (!result.success) {
 					setActionError(result.error || `Failed to delete ${name}`);
 					return;
@@ -658,7 +658,7 @@ export function MemoryViewer({ theme, activeSession, onClose }: MemoryViewerProp
 		setIsCreating(true);
 		setCreateError(null);
 		try {
-			const result = await window.maestro.memory.create(
+			const result = await window.cldex.memory.create(
 				target,
 				fullName,
 				starterContentFor(filename, layout)
@@ -1032,7 +1032,7 @@ export function MemoryViewer({ theme, activeSession, onClose }: MemoryViewerProp
 						successMessage={successMessage}
 						errorMessage={actionError}
 						highlightQuery={debouncedFilter.trim()}
-						listWidthStorageKey="maestro.memoryViewer.listWidth"
+						listWidthStorageKey="cldex.memoryViewer.listWidth"
 						onDeleteItem={requestDelete}
 						listFocusToken={listFocusToken}
 						autoFocusList

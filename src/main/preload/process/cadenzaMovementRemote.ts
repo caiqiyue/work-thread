@@ -183,9 +183,9 @@ export function createCadenzaMovementRemoteApi() {
 		/**
 		 * Expand a file cadenza from the HUD window into the owning agent's File
 		 * Preview tab in the main window. The HUD is a separate window, so it can't
-		 * dispatch the in-app `maestro:openFileTab` event directly; the main process
+		 * dispatch the in-app `cldex:openFileTab` event directly; the main process
 		 * forwards this to the main renderer (and raises it - a deliberate "take me
-		 * to Maestro" action, unlike ordinary card interaction).
+		 * to Cldex" action, unlike ordinary card interaction).
 		 */
 		openCadenzaFileTab: (sessionId: string, filePath: string): void => {
 			ipcRenderer.send('cadenza-hud:open-file', sessionId, filePath);
@@ -194,8 +194,8 @@ export function createCadenzaMovementRemoteApi() {
 		/**
 		 * Reply to the owning agent from a `decision` cadenza: the chosen option's
 		 * value is injected as a live prompt into that agent's session (the same
-		 * path `maestro-cli dispatch` uses), so the agent's next turn sees the
-		 * choice. Does not raise Maestro - the decision is made in place.
+		 * path `cldex-cli dispatch` uses), so the agent's next turn sees the
+		 * choice. Does not raise Cldex - the decision is made in place.
 		 */
 		sendCadenzaDecision: (sessionId: string, message: string): void => {
 			ipcRenderer.send('cadenza-hud:decision', sessionId, message);

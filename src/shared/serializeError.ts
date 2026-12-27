@@ -54,7 +54,7 @@ const IPC_PREFIX = /^Error invoking remote method '[^']+':\s*/;
 const ERROR_PREFIX = /^Error:\s*/;
 
 /**
- * The message to SHOW for a rejected `window.maestro.*` call.
+ * The message to SHOW for a rejected `window.cldex.*` call.
  *
  * Electron wraps a main-process throw as `Error invoking remote method
  * 'fs:writeFile': Error: <message>`, and a handler that re-throws with its own

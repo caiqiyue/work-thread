@@ -130,7 +130,7 @@ describe('StaticRoutes', () => {
 			const reply = createMockReply();
 			await route!.handler({}, reply);
 
-			expect(reply.redirect).toHaveBeenCalledWith('https://runmaestro.ai', 302);
+			expect(reply.redirect).toHaveBeenCalledWith('https://github.com/caiqiyue/work-thread', 302);
 		});
 	});
 
@@ -191,7 +191,7 @@ describe('StaticRoutes', () => {
 			const reply = createMockReply();
 			await route!.handler({ params: { token: 'invalid-token' } }, reply);
 
-			expect(reply.redirect).toHaveBeenCalledWith('https://runmaestro.ai', 302);
+			expect(reply.redirect).toHaveBeenCalledWith('https://github.com/caiqiyue/work-thread', 302);
 		});
 	});
 
@@ -217,7 +217,7 @@ describe('StaticRoutes', () => {
 
 	describe('Web-desktop index serving', () => {
 		it('should serve the web-desktop index with token-prefixed desktop asset paths', async () => {
-			const tempRoot = mkdtempSync(path.join(tmpdir(), 'maestro-static-routes-'));
+			const tempRoot = mkdtempSync(path.join(tmpdir(), 'cldex-static-routes-'));
 			const tempDesktopPath = path.join(tempRoot, 'web-desktop');
 			const tempIndexPath = path.join(tempDesktopPath, 'index.html');
 
@@ -248,7 +248,7 @@ describe('StaticRoutes', () => {
 					expect.stringContaining(`/${securityToken}/desktop/assets/main-old.js`)
 				);
 				// Config is injected so the electron-shim can open the WS bridge.
-				expect(firstReply.send).toHaveBeenCalledWith(expect.stringContaining('__MAESTRO_CONFIG__'));
+				expect(firstReply.send).toHaveBeenCalledWith(expect.stringContaining('__CLDEX_CONFIG__'));
 				// ...including the Concerto document token, which the renderer needs
 				// to point an HTML Movement's iframe at a URL a browser can load.
 				expect(firstReply.send).toHaveBeenCalledWith(
@@ -289,7 +289,7 @@ describe('StaticRoutes', () => {
 		});
 
 		it('should serve the same desktop index from the legacy /desktop alias', async () => {
-			const tempRoot = mkdtempSync(path.join(tmpdir(), 'maestro-static-routes-'));
+			const tempRoot = mkdtempSync(path.join(tmpdir(), 'cldex-static-routes-'));
 			const tempDesktopPath = path.join(tempRoot, 'web-desktop');
 			const tempIndexPath = path.join(tempDesktopPath, 'index.html');
 
@@ -331,13 +331,13 @@ describe('StaticRoutes', () => {
 			request: unknown,
 			assetsPath: string | null = webAssetsPath
 		): Promise<string> {
-			const tempRoot = mkdtempSync(path.join(tmpdir(), 'maestro-og-'));
+			const tempRoot = mkdtempSync(path.join(tmpdir(), 'cldex-og-'));
 			const tempDesktopPath = path.join(tempRoot, 'web-desktop');
 			mkdirSync(tempDesktopPath, { recursive: true });
 			try {
 				writeFileSync(
 					path.join(tempDesktopPath, 'index.html'),
-					'<!doctype html><html><head><title>Maestro</title></head><body></body></html>',
+					'<!doctype html><html><head><title>Cldex</title></head><body></body></html>',
 					'utf8'
 				);
 				const routes = new StaticRoutes(securityToken, assetsPath, tempDesktopPath, concertoToken);
@@ -360,7 +360,7 @@ describe('StaticRoutes', () => {
 			const html = await serveIndexWith({ headers: { host: '192.168.1.39:8420' } });
 
 			expect(html).toContain('<meta property="og:image" content="http://192.168.1.39:8420/og.png"');
-			expect(html).toContain('<meta property="og:title" content="Maestro" />');
+			expect(html).toContain('<meta property="og:title" content="Cldex" />');
 			expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
 		});
 
@@ -380,8 +380,8 @@ describe('StaticRoutes', () => {
 			const html = await serveIndexWith({});
 
 			expect(html).not.toContain('og:image');
-			expect(html).toContain('__MAESTRO_CONFIG__');
-			expect(html).toContain('<title>Maestro</title>');
+			expect(html).toContain('__CLDEX_CONFIG__');
+			expect(html).toContain('<title>Cldex</title>');
 		});
 
 		it('returns 404 for /og.png when the web assets are not built', async () => {
@@ -402,7 +402,7 @@ describe('StaticRoutes', () => {
 			// be redirected to the marketing site and the preview would render
 			// with a hole in it. Fastify resolves static ahead of parametric, so
 			// this asserts that ordering against the real router.
-			const tempRoot = mkdtempSync(path.join(tmpdir(), 'maestro-og-priority-'));
+			const tempRoot = mkdtempSync(path.join(tmpdir(), 'cldex-og-priority-'));
 			let server: FastifyInstance | null = null;
 			try {
 				writeFileSync(path.join(tempRoot, 'og-image.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
@@ -427,7 +427,7 @@ describe('StaticRoutes', () => {
 		});
 
 		it('serves the card as a cacheable PNG', async () => {
-			const tempRoot = mkdtempSync(path.join(tmpdir(), 'maestro-og-asset-'));
+			const tempRoot = mkdtempSync(path.join(tmpdir(), 'cldex-og-asset-'));
 			mkdirSync(tempRoot, { recursive: true });
 			try {
 				const bytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -466,13 +466,13 @@ describe('StaticRoutes', () => {
 	describe('Web Login gate', () => {
 		/** Serve the index from a throwaway bundle and return the mock reply. */
 		function serveIndex(request: unknown = { headers: {} }) {
-			const tempRoot = mkdtempSync(path.join(tmpdir(), 'maestro-login-gate-'));
+			const tempRoot = mkdtempSync(path.join(tmpdir(), 'cldex-login-gate-'));
 			const tempDesktopPath = path.join(tempRoot, 'web-desktop');
 			mkdirSync(tempDesktopPath, { recursive: true });
 			try {
 				writeFileSync(
 					path.join(tempDesktopPath, 'index.html'),
-					'<!doctype html><html><head><title>Maestro</title></head><body></body></html>',
+					'<!doctype html><html><head><title>Cldex</title></head><body></body></html>',
 					'utf8'
 				);
 				const routes = new StaticRoutes(
@@ -507,7 +507,7 @@ describe('StaticRoutes', () => {
 			expect(reply.send).not.toHaveBeenCalled();
 		});
 
-		it('serves the bundle to maestro-cli with no session', () => {
+		it('serves the bundle to cldex-cli with no session', () => {
 			webLogin.required = true;
 			webLogin.cli = true;
 

@@ -1,7 +1,7 @@
 /**
  * goalRunLaunch tests
  *
- * Launch arbitration for `maestro-cli goal-run --visible` (issue #1286).
+ * Launch arbitration for `cldex-cli goal-run --visible` (issue #1286).
  *
  * Both behaviors under test exist because of a timing gap: `startBatchRun` does
  * not mark an agent running synchronously, and the goal runner can return early

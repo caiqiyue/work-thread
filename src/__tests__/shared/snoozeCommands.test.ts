@@ -1,5 +1,5 @@
 /**
- * Tests for shared/snoozeCommands - the wire contract behind `maestro-cli
+ * Tests for shared/snoozeCommands - the wire contract behind `cldex-cli
  * snooze`.
  *
  * Two failures this file exists to catch, both silent:

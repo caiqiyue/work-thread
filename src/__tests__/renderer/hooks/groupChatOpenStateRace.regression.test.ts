@@ -56,7 +56,7 @@ describe('opening a group chat does not resurrect a stale busy state', () => {
 		useGroupChatStore.setState(baseState);
 		useUIStore.setState({ activeFocus: 'main' });
 
-		(window as any).maestro.groupChat = {
+		(window as any).cldex.groupChat = {
 			load: vi.fn().mockResolvedValue({ id: CHAT_ID, name: 'Race', participants: [] }),
 			// The moderator finishes while the transcript is still loading. This is
 			// the real ordering on a phone: the room is opened on wake, and the
@@ -88,7 +88,7 @@ describe('opening a group chat does not resurrect a stale busy state', () => {
 			onParticipantState: vi.fn().mockReturnValue(() => {}),
 			onModeratorSessionIdChanged: vi.fn().mockReturnValue(() => {}),
 		};
-		(window as any).maestro.settings = {
+		(window as any).cldex.settings = {
 			get: vi.fn().mockResolvedValue(undefined),
 			set: vi.fn().mockResolvedValue(undefined),
 		};

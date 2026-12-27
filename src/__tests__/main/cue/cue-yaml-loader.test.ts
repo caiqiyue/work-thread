@@ -2,7 +2,7 @@
  * Tests for the Cue YAML loader module.
  *
  * Tests cover:
- * - Loading and parsing maestro-cue.yaml files
+ * - Loading and parsing cldex-cue.yaml files
  * - Handling missing files
  * - Merging with default settings
  * - Validation of subscription fields per event type
@@ -67,10 +67,10 @@ describe('cue-yaml-loader', () => {
 			expect(result).toBeNull();
 		});
 
-		it('loads from canonical .maestro/cue.yaml path first', () => {
+		it('loads from canonical .cldex/cue.yaml path first', () => {
 			// Canonical path exists
 			mockExistsSync.mockImplementation((p: string) =>
-				String(p).replace(/\\/g, '/').includes('.maestro/cue.yaml')
+				String(p).replace(/\\/g, '/').includes('.cldex/cue.yaml')
 			);
 			mockReadFileSync.mockReturnValue(`
 subscriptions:
@@ -164,11 +164,11 @@ subscriptions:
 			});
 		});
 
-		it('falls back to legacy maestro-cue.yaml when canonical does not exist', () => {
+		it('falls back to legacy cldex-cue.yaml when canonical does not exist', () => {
 			// Only legacy path exists
 			mockExistsSync.mockImplementation((p: string) => {
 				const norm = String(p).replace(/\\/g, '/');
-				return norm.includes('maestro-cue.yaml') && !norm.includes('.maestro/');
+				return norm.includes('cldex-cue.yaml') && !norm.includes('.cldex/');
 			});
 			mockReadFileSync.mockReturnValue(`
 subscriptions:
@@ -329,14 +329,14 @@ subscriptions:
 			mockExistsSync.mockReturnValue(true);
 			mockReadFileSync.mockImplementation((p: string) => {
 				readCallCount++;
-				if (String(p).replace(/\\/g, '/').endsWith('.maestro/prompts/worker-pipeline.md')) {
+				if (String(p).replace(/\\/g, '/').endsWith('.cldex/prompts/worker-pipeline.md')) {
 					return 'Prompt from external file';
 				}
 				return `
 subscriptions:
   - name: test-sub
     event: time.heartbeat
-    prompt_file: .maestro/prompts/worker-pipeline.md
+    prompt_file: .cldex/prompts/worker-pipeline.md
     interval_minutes: 5
 `;
 			});
@@ -349,16 +349,16 @@ subscriptions:
 			expect(result!.subscriptions[0].prompt).toBe('Prompt from external file');
 		});
 
-		describe('prompt_file behind a symlinked .maestro directory', () => {
-			// Two agents share one Cue config: /projects/cue/.maestro -> /projects/main/.maestro.
+		describe('prompt_file behind a symlinked .cldex directory', () => {
+			// Two agents share one Cue config: /projects/cue/.cldex -> /projects/main/.cldex.
 			// The loader resolves every path, which on Windows adds a drive letter and
 			// backslashes, so the fixtures are built the same way rather than as literals.
-			const cueMaestro = path.resolve('/projects/cue/.maestro');
-			const mainMaestro = path.resolve('/projects/main/.maestro');
-			const sharedPrompt = path.join(mainMaestro, 'prompts', 'shared.md');
-			const evilPrompt = path.join(cueMaestro, 'prompts', 'evil.md');
+			const cueCldex = path.resolve('/projects/cue/.cldex');
+			const mainCldex = path.resolve('/projects/main/.cldex');
+			const sharedPrompt = path.join(mainCldex, 'prompts', 'shared.md');
+			const evilPrompt = path.join(cueCldex, 'prompts', 'evil.md');
 			const etcPasswd = path.resolve('/etc/passwd');
-			const canonicalize = (p: string) => p.replace(cueMaestro, mainMaestro);
+			const canonicalize = (p: string) => p.replace(cueCldex, mainCldex);
 			const yamlWith = (promptFile: string) => `
 subscriptions:
   - name: shared-sub
@@ -375,20 +375,20 @@ subscriptions:
 				mockRealpathSyncNative.mockImplementation(canonicalize);
 				mockExistsSync.mockReturnValue(true);
 				mockReadFileSync.mockImplementation((p: string) =>
-					String(p) === sharedPrompt ? 'Shared prompt' : yamlWith('.maestro/prompts/shared.md')
+					String(p) === sharedPrompt ? 'Shared prompt' : yamlWith('.cldex/prompts/shared.md')
 				);
 
 				const result = loadCueConfig('/projects/cue');
 				expect(result!.subscriptions[0].prompt).toBe('Shared prompt');
 			});
 
-			it('still rejects a prompt file that escapes both the root and .maestro', () => {
+			it('still rejects a prompt file that escapes both the root and .cldex', () => {
 				mockRealpathSyncNative.mockImplementation((p: string) =>
 					p === evilPrompt ? etcPasswd : canonicalize(p)
 				);
 				mockExistsSync.mockReturnValue(true);
 				mockReadFileSync.mockImplementation((p: string) =>
-					String(p) === etcPasswd ? 'root:x:0:0' : yamlWith('.maestro/prompts/evil.md')
+					String(p) === etcPasswd ? 'root:x:0:0' : yamlWith('.cldex/prompts/evil.md')
 				);
 
 				const result = loadCueConfig('/projects/cue');
@@ -403,7 +403,7 @@ subscriptions:
   - name: test-sub
     event: time.heartbeat
     prompt: Inline prompt text
-    prompt_file: .maestro/prompts/should-be-ignored.md
+    prompt_file: .cldex/prompts/should-be-ignored.md
     interval_minutes: 5
 `);
 
@@ -414,7 +414,7 @@ subscriptions:
 		it('resolves output_prompt_file to output_prompt content', () => {
 			mockExistsSync.mockReturnValue(true);
 			mockReadFileSync.mockImplementation((p: string) => {
-				if (String(p).replace(/\\/g, '/').endsWith('.maestro/prompts/format-output.md')) {
+				if (String(p).replace(/\\/g, '/').endsWith('.cldex/prompts/format-output.md')) {
 					return 'Format the output as markdown';
 				}
 				return `
@@ -422,7 +422,7 @@ subscriptions:
   - name: test-sub
     event: time.heartbeat
     prompt: Do the thing
-    output_prompt_file: .maestro/prompts/format-output.md
+    output_prompt_file: .cldex/prompts/format-output.md
     interval_minutes: 5
 `;
 			});
@@ -442,7 +442,7 @@ subscriptions:
     event: time.heartbeat
     prompt: Do the thing
     output_prompt: Inline output prompt
-    output_prompt_file: .maestro/prompts/should-be-ignored.md
+    output_prompt_file: .cldex/prompts/should-be-ignored.md
     interval_minutes: 5
 `);
 
@@ -453,7 +453,7 @@ subscriptions:
 		it('sets output_prompt to undefined when output_prompt_file is missing', () => {
 			mockExistsSync.mockReturnValue(true);
 			mockReadFileSync.mockImplementation((p: string) => {
-				if (String(p).replace(/\\/g, '/').endsWith('.maestro/prompts/missing.md')) {
+				if (String(p).replace(/\\/g, '/').endsWith('.cldex/prompts/missing.md')) {
 					throw new Error('ENOENT: no such file or directory');
 				}
 				return `
@@ -461,7 +461,7 @@ subscriptions:
   - name: test-sub
     event: time.heartbeat
     prompt: Do the thing
-    output_prompt_file: .maestro/prompts/missing.md
+    output_prompt_file: .cldex/prompts/missing.md
     interval_minutes: 5
 `;
 			});
@@ -669,14 +669,14 @@ subscriptions:
 			mockExistsSync.mockReturnValue(true);
 			mockReadFileSync.mockImplementation((p: string) => {
 				readCount++;
-				if (String(p).replace(/\\/g, '/').endsWith('.maestro/prompts/missing.md')) {
+				if (String(p).replace(/\\/g, '/').endsWith('.cldex/prompts/missing.md')) {
 					throw new Error('ENOENT: no such file');
 				}
 				return `
 subscriptions:
   - name: file-sub
     event: time.heartbeat
-    prompt_file: .maestro/prompts/missing.md
+    prompt_file: .cldex/prompts/missing.md
     interval_minutes: 5
 `;
 			});
@@ -695,7 +695,7 @@ subscriptions:
 		it('surfaces a warning when output_prompt_file references a missing file', () => {
 			mockExistsSync.mockReturnValue(true);
 			mockReadFileSync.mockImplementation((p: string) => {
-				if (String(p).replace(/\\/g, '/').endsWith('.maestro/prompts/missing-output.md')) {
+				if (String(p).replace(/\\/g, '/').endsWith('.cldex/prompts/missing-output.md')) {
 					throw new Error('ENOENT: no such file');
 				}
 				return `
@@ -703,7 +703,7 @@ subscriptions:
   - name: out-sub
     event: time.heartbeat
     prompt: Main prompt
-    output_prompt_file: .maestro/prompts/missing-output.md
+    output_prompt_file: .cldex/prompts/missing-output.md
     interval_minutes: 5
 `;
 			});
@@ -721,14 +721,14 @@ subscriptions:
 		it('returns no warnings when prompt_file resolves successfully', () => {
 			mockExistsSync.mockReturnValue(true);
 			mockReadFileSync.mockImplementation((p: string) => {
-				if (String(p).replace(/\\/g, '/').endsWith('.maestro/prompts/exists.md')) {
+				if (String(p).replace(/\\/g, '/').endsWith('.cldex/prompts/exists.md')) {
 					return 'Resolved prompt body';
 				}
 				return `
 subscriptions:
   - name: file-sub
     event: time.heartbeat
-    prompt_file: .maestro/prompts/exists.md
+    prompt_file: .cldex/prompts/exists.md
     interval_minutes: 5
 `;
 			});
@@ -746,23 +746,23 @@ subscriptions:
 	describe('watchCueYaml', () => {
 		it('watches both canonical and legacy file paths', () => {
 			watchCueYaml('/projects/test', vi.fn());
-			// Should watch both .maestro/cue.yaml (canonical) and maestro-cue.yaml (legacy)
+			// Should watch both .cldex/cue.yaml (canonical) and cldex-cue.yaml (legacy)
 			expect(chokidar.watch).toHaveBeenCalledWith(
 				expect.arrayContaining([
-					expect.stringContaining(path.join('.maestro', 'cue.yaml')),
-					expect.stringContaining('maestro-cue.yaml'),
+					expect.stringContaining(path.join('.cldex', 'cue.yaml')),
+					expect.stringContaining('cldex-cue.yaml'),
 				]),
 				expect.objectContaining({ persistent: true, ignoreInitial: true })
 			);
 		});
 
-		it('also watches `.maestro/prompts/*.md` so late prompt-file writes trigger a reload', () => {
+		it('also watches `.cldex/prompts/*.md` so late prompt-file writes trigger a reload', () => {
 			watchCueYaml('/projects/test', vi.fn());
 			// Without this, a "YAML written first, prompt files later" sequence
 			// strands the engine with empty cached prompts because the YAML
 			// watcher never fires again.
 			expect(chokidar.watch).toHaveBeenCalledWith(
-				expect.arrayContaining([expect.stringContaining(path.join('.maestro', 'prompts', '*.md'))]),
+				expect.arrayContaining([expect.stringContaining(path.join('.cldex', 'prompts', '*.md'))]),
 				expect.anything()
 			);
 		});
@@ -1031,7 +1031,7 @@ subscriptions:
 					{
 						name: 'test',
 						event: 'time.heartbeat',
-						prompt_file: '.maestro/prompts/test.md',
+						prompt_file: '.cldex/prompts/test.md',
 						interval_minutes: 5,
 					},
 				],
@@ -1066,9 +1066,9 @@ subscriptions:
 						event: 'app.startup',
 						fan_out: ['A', 'B', 'C'],
 						fan_out_prompt_files: [
-							'.maestro/prompts/a.md',
-							'.maestro/prompts/b.md',
-							'.maestro/prompts/c.md',
+							'.cldex/prompts/a.md',
+							'.cldex/prompts/b.md',
+							'.cldex/prompts/c.md',
 						],
 					},
 				],

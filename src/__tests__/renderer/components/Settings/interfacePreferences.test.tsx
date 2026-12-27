@@ -17,7 +17,7 @@ afterEach(() => {
 	useSettingsStore.setState(initial);
 });
 beforeEach(() => {
-	vi.mocked(window.maestro.settings.set).mockClear();
+	vi.mocked(window.cldex.settings.set).mockClear();
 });
 
 describe('cldex interface preferences', () => {
@@ -36,7 +36,7 @@ describe('cldex interface preferences', () => {
 		render(<SettingsControl />);
 		fireEvent.change(screen.getByRole('combobox'), { target: { value: 'zh-CN' } });
 		expect(screen.getByText('界面语言')).toBeInTheDocument();
-		expect(window.maestro.settings.set).toHaveBeenCalledWith('appLanguage', 'zh-CN');
+		expect(window.cldex.settings.set).toHaveBeenCalledWith('appLanguage', 'zh-CN');
 		expect(screen.getAllByRole('option')).toHaveLength(2);
 		fireEvent.change(screen.getByRole('combobox'), { target: { value: 'en' } });
 		expect(screen.getByText('Application language')).toBeInTheDocument();

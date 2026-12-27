@@ -65,7 +65,7 @@ const MAX_SESSION_FILE_SIZE = 100 * 1024 * 1024; // 100 MB
  * - Windows: %USERPROFILE%\.codex\sessions (Codex uses dotfile convention on all platforms)
  *
  * `accountDir` is the `CODEX_HOME` an agent was pointed at, not the `sessions`
- * subdir. It is a parameter rather than a module const because Maestro sets
+ * subdir. It is a parameter rather than a module const because Cldex sets
  * `CODEX_HOME` per agent in `customEnvVars`, never in its own environment: the
  * value this process would read is never the value an agent's process received.
  */

@@ -263,7 +263,7 @@ export function useAgentRun(options: UseAgentRunOptions = {}): UseAgentRunResult
 	// events is one re-render, not one per event (ISC-3.7). Unsubscribe on unmount
 	// leaves no dangling IPC listener (ISC-3.6).
 	useEffect(() => {
-		const api = window.maestro?.agentRun;
+		const api = window.cldex?.agentRun;
 		if (!api?.onUpdated || !api?.onEventAppended) return;
 		let timer: ReturnType<typeof setTimeout> | null = null;
 		const scheduleRefresh = (): void => {

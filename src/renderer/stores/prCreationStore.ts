@@ -90,7 +90,7 @@ export const usePRCreationStore = create<PRCreationStore>()((set, get) => ({
 				return { runs: { ...state.runs, [key]: { ...current, ...patch, announced: false } } };
 			});
 
-		void window.maestro.git
+		void window.cldex.git
 			.createPR(
 				target.worktreePath,
 				target.targetBranch,

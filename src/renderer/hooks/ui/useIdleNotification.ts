@@ -44,11 +44,9 @@ export function useIdleNotification(): void {
 			wasActiveRef.current = false;
 
 			if (idleNotificationEnabled && idleNotificationCommand) {
-				window.maestro.notification
-					.speak('Maestro is idle', idleNotificationCommand)
-					.catch((err) => {
-						console.error('[IdleNotification] Failed to execute idle command:', err);
-					});
+				window.cldex.notification.speak('Cldex is idle', idleNotificationCommand).catch((err) => {
+					console.error('[IdleNotification] Failed to execute idle command:', err);
+				});
 			}
 		}
 	}, [isActive, idleNotificationEnabled, idleNotificationCommand]);

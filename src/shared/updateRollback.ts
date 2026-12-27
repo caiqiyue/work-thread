@@ -1,8 +1,8 @@
 /**
- * Rolling back to an earlier Maestro release.
+ * Rolling back to an earlier Cldex release.
  *
  * Shared by the main process (which lists the releases and downloads one), the
- * Check for Updates modal (which shows them), and `maestro-cli rollback`. Pure
+ * Check for Updates modal (which shows them), and `cldex-cli rollback`. Pure
  * and electron-free so all three can import it.
  *
  * A rollback is an ordinary electron-updater download pointed at an OLDER
@@ -10,7 +10,7 @@
  * download. What makes a release a usable target is therefore not its
  * installer but its channel file (`latest-mac.yml` and friends): that is the
  * file electron-updater reads to find the installer, and a release without one
- * for this platform cannot be installed in place. A signed Maestro also refuses
+ * for this platform cannot be installed in place. A signed Cldex also refuses
  * an unsigned installer, so releases from before code signing are not targets
  * either (`rollbackRefusal()`).
  */
@@ -89,7 +89,7 @@ export function updaterChannelFile(platform: string, arch: string): string | nul
 export const WINDOWS_SIGNATURE_ASSET = 'windows-signature.json';
 
 /**
- * The last release each platform shipped unsigned. A signed Maestro only
+ * The last release each platform shipped unsigned. A signed Cldex only
  * installs an update signed by the same publisher (Squirrel.Mac checks the
  * Team ID, NsisUpdater checks `publisherName`), so a rollback past this
  * release downloads and then fails at install. Windows has no entry: the stable
@@ -109,7 +109,7 @@ export interface RollbackCandidate {
 
 /**
  * Why `release` cannot be rolled back to on this platform, or null when it can.
- * One rule for the rollback list and for a tag typed into `maestro-cli
+ * One rule for the rollback list and for a tag typed into `cldex-cli
  * rollback`, so the CLI refuses up front what the updater would refuse after
  * the download.
  */
@@ -132,10 +132,10 @@ export function rollbackRefusal(
 	}
 	const lastUnsigned = LAST_UNSIGNED_RELEASE[platform];
 	if (lastUnsigned && compareVersions(tag, lastUnsigned) <= 0) {
-		return `${tag} predates code signing on this platform, and the installed Maestro only installs signed builds`;
+		return `${tag} predates code signing on this platform, and the installed Cldex only installs signed builds`;
 	}
 	if (platform === 'win32' && !assetNames.has(WINDOWS_SIGNATURE_ASSET)) {
-		return `${tag} predates Windows code signing, and the installed Maestro only installs signed builds`;
+		return `${tag} predates Windows code signing, and the installed Cldex only installs signed builds`;
 	}
 	return null;
 }

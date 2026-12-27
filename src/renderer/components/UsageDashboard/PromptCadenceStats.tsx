@@ -1,5 +1,5 @@
 /**
- * PromptCadenceStats - how often the user prompts an agent through Maestro.
+ * PromptCadenceStats - how often the user prompts an agent through Cldex.
  *
  * A prompt is an interactive turn (Auto Run excluded), which is NOT what the
  * dashboard's "Queries" counts: that is every agent turn. Tiles up top
@@ -9,7 +9,7 @@
  * distributions.
  *
  * Every number comes from `data.prompts` (`src/shared/promptCadence.ts`),
- * computed in the main process so `maestro-cli stats` reports the same figures.
+ * computed in the main process so `cldex-cli stats` reports the same figures.
  * This component only lays them out.
  */
 

@@ -1,7 +1,7 @@
 /**
  * Prompt Links, persisted as one JSON file in userData (`prompt-links.json`).
  *
- * Deliberately NOT a key in `maestro-settings`: `settings:getAll` hands the
+ * Deliberately NOT a key in `cldex-settings`: `settings:getAll` hands the
  * whole settings store to any web-desktop bridge caller, and a browser that can
  * read the links can read every stored prompt. This file is reachable only
  * through the `promptLinks:*` IPC channels (refused over the bridge) and the

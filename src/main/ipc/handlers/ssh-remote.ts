@@ -19,7 +19,7 @@ import { checkSshRemote, getUnreachableSshRemotes, noteSshExit } from '../../ssh
 import type { SshReachabilityEvent } from '../../../shared/sshConnection';
 import { createIpcHandler, CreateHandlerOptions } from '../../utils/ipcHandler';
 import { logger } from '../../utils/logger';
-import { MaestroSettings } from './persistence';
+import { CldexSettings } from './persistence';
 import { parseSshConfig, SshConfigParseResult } from '../../utils/ssh-config-parser';
 import { normalizeSshOptions } from '../../../shared/sshOptions';
 
@@ -38,35 +38,35 @@ const handlerOpts = (operation: string, logSuccess = true): CreateHandlerOptions
  * Dependencies required for SSH remote handler registration
  */
 export interface SshRemoteHandlerDependencies {
-	/** The settings store (MaestroSettings) */
-	settingsStore: Store<MaestroSettings>;
+	/** The settings store (CldexSettings) */
+	settingsStore: Store<CldexSettings>;
 }
 
 /**
  * Get SSH remotes from store
  */
-function getSshRemotes(store: Store<MaestroSettings>): SshRemoteConfig[] {
+function getSshRemotes(store: Store<CldexSettings>): SshRemoteConfig[] {
 	return store.get('sshRemotes', []);
 }
 
 /**
  * Save SSH remotes to store
  */
-function setSshRemotes(store: Store<MaestroSettings>, remotes: SshRemoteConfig[]): void {
+function setSshRemotes(store: Store<CldexSettings>, remotes: SshRemoteConfig[]): void {
 	store.set('sshRemotes', remotes);
 }
 
 /**
  * Get default SSH remote ID from store
  */
-function getDefaultSshRemoteId(store: Store<MaestroSettings>): string | null {
+function getDefaultSshRemoteId(store: Store<CldexSettings>): string | null {
 	return store.get('defaultSshRemoteId', null);
 }
 
 /**
  * Set default SSH remote ID in store
  */
-function setDefaultSshRemoteId(store: Store<MaestroSettings>, id: string | null): void {
+function setDefaultSshRemoteId(store: Store<CldexSettings>, id: string | null): void {
 	store.set('defaultSshRemoteId', id);
 }
 
@@ -309,7 +309,7 @@ export function registerSshRemoteHandlers(deps: SshRemoteHandlerDependencies): v
 	);
 
 	/**
-	 * Probe one remote now ("Check Now" in the dialog, `maestro-cli ssh-remote
+	 * Probe one remote now ("Check Now" in the dialog, `cldex-cli ssh-remote
 	 * check`). Settles the remote's state and pushes the change, so an open
 	 * dialog closes itself when the host answers.
 	 */

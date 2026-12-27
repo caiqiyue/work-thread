@@ -45,7 +45,7 @@ function writePlugin(dir: string, id: string, version: string): void {
 			version,
 			tier: 1,
 			entry: 'main.js',
-			maestro: { minHostApi: '1.0.0' },
+			cldex: { minHostApi: '1.0.0' },
 		})
 	);
 	fs.writeFileSync(path.join(dir, 'main.js'), '// entry');

@@ -224,7 +224,7 @@ export function useAppHandlers(deps: UseAppHandlersDeps): UseAppHandlersReturn {
 		// drags from the Files panel (which only carry the custom MIME type).
 		if (
 			e.dataTransfer.types.includes('Files') ||
-			e.dataTransfer.types.includes('application/x-maestro-file-path')
+			e.dataTransfer.types.includes('application/x-cldex-file-path')
 		) {
 			setIsDraggingFile(true);
 		}
@@ -381,7 +381,7 @@ export function useAppHandlers(deps: UseAppHandlersDeps): UseAppHandlersReturn {
 				useModalStore.getState().openModal('confirm', {
 					message: `Open "${node.name}" in external application?`,
 					onConfirm: async () => {
-						await window.maestro.shell.openPath(fullPath);
+						await window.cldex.shell.openPath(fullPath);
 					},
 				});
 				return;
@@ -420,8 +420,8 @@ export function useAppHandlers(deps: UseAppHandlersDeps): UseAppHandlersReturn {
 				// Promise.all and the catch path would log "Failed to read
 				// file:" with the read content thrown away).
 				const [contentResult, statResult] = await Promise.allSettled([
-					window.maestro.fs.readFile(fullPath, sshRemoteId, loadRequestId),
-					window.maestro.fs.stat(fullPath, sshRemoteId),
+					window.cldex.fs.readFile(fullPath, sshRemoteId, loadRequestId),
+					window.cldex.fs.stat(fullPath, sshRemoteId),
 				]);
 
 				if (contentResult.status === 'rejected') {
@@ -508,7 +508,7 @@ export function useAppHandlers(deps: UseAppHandlersDeps): UseAppHandlersReturn {
 		const initiatingSessionId = selectActiveSession(useSessionStore.getState())?.id;
 		if (!initiatingSessionId) return;
 
-		const newPath = await window.maestro.dialog.selectFolder();
+		const newPath = await window.cldex.dialog.selectFolder();
 		if (!newPath) return;
 
 		setSessions((prev) =>

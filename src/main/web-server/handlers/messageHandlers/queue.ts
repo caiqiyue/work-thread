@@ -18,7 +18,7 @@ import type { WebClient, WebClientMessage, MessageHandlerContext } from './types
  * authoritative execution queue. When the target session is busy the prompt
  * is appended to `session.executionQueue` (FIFO); when idle it is dispatched
  * immediately through the same path as a plain send. Used by
- * `maestro-cli dispatch --queue`. Unlike `send_command`, this never rejects a
+ * `cldex-cli dispatch --queue`. Unlike `send_command`, this never rejects a
  * busy target: waiting in line is the whole point of the mode.
  */
 export function handleEnqueueCommand(
@@ -128,7 +128,7 @@ export function handleEnqueueCommand(
 
 /**
  * Handle list_queue message - return a snapshot of the renderer's execution
- * queue(s). Used by `maestro-cli queue list`. When sessionId is omitted, every
+ * queue(s). Used by `cldex-cli queue list`. When sessionId is omitted, every
  * session with queued items is returned.
  */
 export function handleListQueue(
@@ -174,7 +174,7 @@ export function handleListQueue(
 
 /**
  * Handle remove_queue_item message - drop a queued item by id from the
- * renderer's execution queue. Used by `maestro-cli queue remove`.
+ * renderer's execution queue. Used by `cldex-cli queue remove`.
  */
 export function handleRemoveQueueItem(
 	ctx: MessageHandlerContext,

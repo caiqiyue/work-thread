@@ -28,7 +28,7 @@ describe('WebServer PWA asset resolution', () => {
 	let tempRoot: string;
 
 	beforeEach(() => {
-		tempRoot = mkdtempSync(path.join(os.tmpdir(), 'maestro-web-assets-'));
+		tempRoot = mkdtempSync(path.join(os.tmpdir(), 'cldex-web-assets-'));
 		vi.spyOn(process, 'cwd').mockReturnValue(tempRoot);
 	});
 
@@ -44,7 +44,7 @@ describe('WebServer PWA asset resolution', () => {
 		// PWA asset root. manifest.json is the marker file we probe for.
 		const bundleDir = path.join(tempRoot, 'dist', 'web-desktop');
 		mkdirSync(bundleDir, { recursive: true });
-		writeFileSync(path.join(bundleDir, 'manifest.json'), '{"name":"Maestro"}');
+		writeFileSync(path.join(bundleDir, 'manifest.json'), '{"name":"Cldex"}');
 
 		const server = new WebServer(0);
 
@@ -64,7 +64,7 @@ describe('WebServer desktop asset caching', () => {
 	let tempRoot: string;
 
 	beforeEach(() => {
-		tempRoot = mkdtempSync(path.join(os.tmpdir(), 'maestro-web-cache-'));
+		tempRoot = mkdtempSync(path.join(os.tmpdir(), 'cldex-web-cache-'));
 		vi.spyOn(process, 'cwd').mockReturnValue(tempRoot);
 		const assets = path.join(tempRoot, 'dist', 'web-desktop', 'assets');
 		mkdirSync(path.join(assets, 'fonts'), { recursive: true });
@@ -260,7 +260,7 @@ describe('WebServer listening socket errors', () => {
 		vi.restoreAllMocks();
 	});
 
-	// A failed accept() (MAESTRO-19C: `accept UNKNOWN` on Windows) is emitted as
+	// A failed accept() (CLDEX-19C: `accept UNKNOWN` on Windows) is emitted as
 	// 'error' on the http server. Fastify removes its own listener once listen()
 	// resolves, so without one of ours the emit throws into uncaughtException.
 	it('handles an error on the listening socket instead of throwing it', async () => {
@@ -309,7 +309,7 @@ describe('WebServer origin policy', () => {
 		});
 	}
 
-	it('serves requests with no Origin header (maestro-cli, same-origin GETs)', async () => {
+	it('serves requests with no Origin header (cldex-cli, same-origin GETs)', async () => {
 		const res = await request('GET', { host: '127.0.0.1:1234' });
 		expect(res.statusCode).toBe(200);
 	});

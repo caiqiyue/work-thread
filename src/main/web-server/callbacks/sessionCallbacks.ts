@@ -93,10 +93,10 @@ export function registerSessionCallbacks(
 				inputMode: s.inputMode,
 				cwd: s.cwd,
 				// Claude token-source selection, so web-initiated group chat
-				// participants honor the maestro-p TUI / API / dynamic choice.
-				enableMaestroP: s.enableMaestroP,
-				maestroPMode: s.maestroPMode,
-				maestroPPath: s.maestroPPath,
+				// participants honor the cldex-p TUI / API / dynamic choice.
+				enableCldexP: s.enableCldexP,
+				cldexPMode: s.cldexPMode,
+				cldexPPath: s.cldexPPath,
 				groupId: s.groupId || null,
 				groupName: group?.name || null,
 				groupEmoji: group?.emoji || null,
@@ -112,7 +112,7 @@ export function registerSessionCallbacks(
 				worktreeBranch: s.worktreeBranch || null,
 				isGitRepo: s.isGitRepo ?? false,
 				worktreeBasePath: s.worktreeConfig?.basePath || null,
-				// Auto Run folder - exposes the session's configured `.maestro/`
+				// Auto Run folder - exposes the session's configured `.cldex/`
 				// playbook folder to web clients so the folder picker can show
 				// the current selection.
 				autoRunFolderPath: s.autoRunFolderPath || null,
@@ -120,7 +120,7 @@ export function registerSessionCallbacks(
 		});
 	});
 
-	// `maestro-cli session list` - flatten all open AI tabs into addressable
+	// `cldex-cli session list` - flatten all open AI tabs into addressable
 	// entries. The CLI does not need group/cwd metadata; the structurally
 	// smaller payload keeps polling cheap. Reads straight from the persisted
 	// session store (same source the renderer pushes to via `sessions:save`),
@@ -226,7 +226,7 @@ export function registerSessionCallbacks(
 		return { sessions: entries, tabs: stripTabs };
 	});
 
-	// `maestro-cli session show <tabId>` - return the tab's conversation history,
+	// `cldex-cli session show <tabId>` - return the tab's conversation history,
 	// with `--since` and `--tail` applied before it crosses the wire.
 	//
 	// The live transcript belongs to the renderer; the store trails it by the save
@@ -296,7 +296,7 @@ export function registerSessionCallbacks(
 				const rawLogs = (targetTab || session.aiTabs[0])?.logs || [];
 				// Include thinking and tool logs for UX parity with desktop.
 				// Web/mobile clients run in a plain browser and can't load the
-				// maestro-image protocol, so resolve any relocated image refs back
+				// cldex-image protocol, so resolve any relocated image refs back
 				// to inline data URLs for transport (desktop keeps the lean ref).
 				aiLogs = rawLogs.map((log: any) => {
 					if (!Array.isArray(log?.images) || log.images.length === 0) return log;

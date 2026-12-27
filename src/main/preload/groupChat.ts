@@ -1,7 +1,7 @@
 /**
  * Preload API for group chat operations
  *
- * Provides the window.maestro.groupChat namespace for:
+ * Provides the window.cldex.groupChat namespace for:
  * - Group chat creation and management
  * - Moderator and participant control
  * - Chat history and messages

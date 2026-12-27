@@ -10,7 +10,7 @@
  *   name      Output basename. The file lands at
  *             `docs/screenshots/<name>.<themeId>.png`, so keep it kebab-case
  *             and stable - a rename orphans every doc that embeds it.
- *   surface   A `UI_SURFACES` id, opened the same way `maestro-cli open` does.
+ *   surface   A `UI_SURFACES` id, opened the same way `cldex-cli open` does.
  *             Omit it for a shot of the main window with nothing open.
  *   tab       Optional tab id within that surface (deep-link).
  *   settleMs  Extra wait before the shutter, for a surface that loads async
@@ -39,7 +39,7 @@ const SHOTS = [
 	{ name: 'settings-aicommands', surface: 'settings', tab: 'aicommands' },
 	{ name: 'settings-prompts', surface: 'settings', tab: 'prompts' },
 
-	// Maestro Cue, one shot per tab.
+	// Cldex Cue, one shot per tab.
 	{ name: 'cue-dashboard', surface: 'cue', tab: 'dashboard', settleMs: 1200 },
 	{ name: 'cue-scheduled', surface: 'cue', tab: 'scheduled' },
 	{ name: 'cue-pipeline', surface: 'cue', tab: 'pipeline', settleMs: 1600 },

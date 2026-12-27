@@ -1,5 +1,5 @@
 /**
- * `maestro-cli feedback ...` - everything the Send Feedback modal does, for an
+ * `cldex-cli feedback ...` - everything the Send Feedback modal does, for an
  * agent: check `gh`, search for duplicates, +1 an existing issue, or file a new
  * structured one with screenshots and an optional support package.
  *
@@ -16,7 +16,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { runGhLogin } from '../services/gh-login';
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { ExitCode, exitCodeForError, exitWith } from '../exit-codes';
 import { resolveCliPath } from '../utils/parse';
 import { getImageMimeType } from '../../shared/gitUtils';
@@ -146,7 +146,7 @@ function printIssues(issues: FeedbackIssueMatch[]): void {
 }
 
 async function searchIssues(query: string): Promise<FeedbackIssueMatch[]> {
-	const result = await withMaestroClient((client) =>
+	const result = await withCldexClient((client) =>
 		client.sendCommand<{ success: boolean; issues?: FeedbackIssueMatch[]; error?: string }>(
 			{ type: 'feedback_search', query },
 			'feedback_search_result',
@@ -161,7 +161,7 @@ type AuthResult = { success: boolean; error?: string } & Partial<FeedbackAuthRes
 
 /** Ask the app whether gh can file feedback. `fresh` skips the cached verdict. */
 async function checkAuth(fresh: boolean): Promise<AuthResult> {
-	return withMaestroClient((client) =>
+	return withCldexClient((client) =>
 		client.sendCommand(
 			{ type: 'feedback_check_auth', ...(fresh ? { fresh: true } : {}) },
 			'feedback_check_auth_result',
@@ -181,7 +181,7 @@ function printAuth(result: AuthResult): void {
 	console.log(result.message || 'GitHub CLI is not ready.');
 	if (result.reason === 'not-authenticated' || result.needsGhLogin) {
 		if (result.login) console.log(`Sign in with:  ${result.login.display}`);
-		console.log('Or run:        maestro-cli feedback login');
+		console.log('Or run:        cldex-cli feedback login');
 	}
 }
 
@@ -235,7 +235,7 @@ export async function feedbackLogin(options: JsonOption): Promise<void> {
 		if (before.success && before.reason === 'not-installed') {
 			fail(before.message || 'GitHub CLI (gh) is not installed.', options, ExitCode.GeneralError);
 		}
-		login = await withMaestroClient((client) =>
+		login = await withCldexClient((client) =>
 			client.sendCommand({ type: 'feedback_gh_login_command' }, 'feedback_gh_login_command_result')
 		);
 	} catch (error) {
@@ -300,7 +300,7 @@ export async function feedbackAccounts(options: AccountsOptions): Promise<void> 
 	const use = options.clear ? null : options.use;
 	let result: { success: boolean; error?: string } & Partial<FeedbackAccountsResponse>;
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand(
 				{ type: 'feedback_accounts', ...(use !== undefined ? { use } : {}) },
 				'feedback_accounts_result'
@@ -348,7 +348,7 @@ export async function feedbackAccounts(options: AccountsOptions): Promise<void> 
 export async function feedbackDiagnose(options: JsonOption): Promise<void> {
 	let result: { success: boolean; error?: string; diagnosis?: FeedbackLiveDiagnosis };
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand({ type: 'feedback_diagnose' }, 'feedback_diagnose_result')
 		);
 	} catch (error) {
@@ -363,7 +363,7 @@ export async function feedbackDiagnose(options: JsonOption): Promise<void> {
 	console.log(formatLiveDiagnosisForPrompt(result.diagnosis));
 }
 
-/** `feedback search <query>` - possible duplicates on RunMaestro/Maestro. */
+/** `feedback search <query>` - possible duplicates on caiqiyue/work-thread. */
 export async function feedbackSearch(query: string, options: JsonOption): Promise<void> {
 	if (!query.trim()) fail('A search query is required.', options, ExitCode.InvalidUsage);
 	let issues: FeedbackIssueMatch[];
@@ -419,7 +419,7 @@ export async function feedbackSubmit(options: SubmitOptions): Promise<void> {
 				console.log('Possible duplicates found. Nothing was filed.');
 				printIssues(matches);
 				console.log('');
-				console.log('Add to one:  maestro-cli feedback subscribe <number> --comment "<details>"');
+				console.log('Add to one:  cldex-cli feedback subscribe <number> --comment "<details>"');
 				console.log('File anyway: re-run with --force');
 			}
 			exitWith(ExitCode.GeneralError);
@@ -439,7 +439,7 @@ export async function feedbackSubmit(options: SubmitOptions): Promise<void> {
 
 	let result: FeedbackSubmitResponse;
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand(
 				{ type: 'feedback_submit', payload },
 				'feedback_submit_result',
@@ -474,7 +474,7 @@ export async function feedbackSubscribe(issue: string, options: SubscribeOptions
 	}
 	let result: { success: boolean; error?: string };
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand(
 				{ type: 'feedback_subscribe', issueNumber, comment: options.comment },
 				'feedback_subscribe_result',

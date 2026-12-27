@@ -1,6 +1,6 @@
 # Plugin Platform + Encore Uplift - build plan
 
-Goal: make the plugin system a **complete extension surface** for Maestro, **lift each Encore feature
+Goal: make the plugin system a **complete extension surface** for Cldex, **lift each Encore feature
 into a plugin**, and **surface plugins as "Encore Features"** in a tiled marketplace (category filters ·
 details view with install/uninstall/configure · "only installed" toggle). Built across parallel
 worktrees and merged back.
@@ -32,7 +32,7 @@ Pure additive contract changes are implemented so feature worktrees build agains
   `HOST_API` methods live in `rpc-protocol.ts`; event topics + richer payloads (`history.entryAdded`,
   `agent.completed` w/ output, chain lineage / token totals / provider session id / queue depth) live in
   `events.ts`; optional manifest `category` is mirrored; `HOST_API_VERSION` is `1.7.0`; the
-  `@maestro/plugin-sdk` mirror is re-vendored and drift-tested.
+  `@cldex/plugin-sdk` mirror is re-vendored and drift-tested.
   _Acceptance verified:_ `bunx vitest run src/__tests__/shared/plugins/plugin-manifest.test.ts src/__tests__/shared/plugins/plugin-dispatch-gate.test.ts src/__tests__/main/plugins/plugin-host-handlers.test.ts src/__tests__/main/plugins/plugin-event-bus.test.ts src/__tests__/main/ipc/plugin-session-events.test.ts` (5 files, 73 tests passed) and `bunx vitest run --config vitest.config.ts src/__tests__/drift.test-d.ts src/__tests__/sdk.test.ts` in `packages/plugin-sdk` (2 files, 9 tests passed, type errors 0).
 
 ### P1 - Foundations (parallel worktrees, buildable now, independent)
@@ -94,19 +94,19 @@ src/__tests__/main/plugins/authorization-ledger.test.ts src/__tests__/main/plugi
    writes `AgentRun` records/events for dispatched / completed / failed tasks. Legacy agent-bound tasks
    recover provider type from live `sessionId` lookup before ledger writes. The renderer now has a
    first-party AgentRun Dashboard modal opened from Quick Actions; it lists runs/campaigns, renders run
-   detail and event timelines, can jump to a linked Maestro session/tab when `sessionId` data exists, and
+   detail and event timelines, can jump to a linked Cldex session/tab when `sessionId` data exists, and
    treats Pianola campaign/task projections as read-only visibility rather than Pianola execution authority.
    Manual smoke path: with `bun run dev`, create a run with `bun src/cli/index.ts agent-run record --file
 <json> --json`, append a timeline event with `agent-run append-event <run-id> --type status_change
 --status completed --message <msg> --json`, open Quick Actions → AgentRun Dashboard, refresh, select
    the run, and confirm detail/timeline refresh. Deferred: universal non-Pianola lifecycle capture and
    Interceptor-backed app smoke remain separate verification work when the Interceptor CLI is available.
-3. **E-maestroCue** ← P2(act-verbs, scheduler-sink) + P3(storage-sql, fs-watch, power, events-rich,
+3. **E-cldexCue** ← P2(act-verbs, scheduler-sink) + P3(storage-sql, fs-watch, power, events-rich,
    background-service).
 4. **E-symphony** ← P2(process:spawn) + P3(sessions-tabs, sessions:write, history) + render-host +
    marketplace registry + `shell:openExternal`.
 5. **E-usageStats** ← dashboard UI host + `stats.*` read verbs + storage-sql + **historical backfill**
-   (data migration); coupled to E-maestroCue lineage.
+   (data migration); coupled to E-cldexCue lineage.
 
 Each lift keeps a thin host shim where required and ships the feature behind its plugin; the legacy Encore
 flag becomes a "first-party plugin" entry in the marketplace.
@@ -114,7 +114,7 @@ flag becomes a "first-party plugin" entry in the marketplace.
 ## The "Encore Features" marketplace UI (WS-marketplace-ui - buildable now)
 
 Unified Extensions surface listing built-in Encore features **and** plugins as tiles. Data/actions already
-exist via `window.maestro.plugins.*` + the `encoreFeatures` flags.
+exist via `window.cldex.plugins.*` + the `encoreFeatures` flags.
 
 - **Tiled grid** (`ExtensionsGrid`): card per entry - icon, name, one-line desc, **category badge**, state
   pill (Not installed / Installed / Enabled), tier + trust (signed/unsigned) badge. First-party Encore

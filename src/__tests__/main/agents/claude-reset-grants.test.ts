@@ -122,8 +122,8 @@ describe('claude-reset-grants', () => {
 			expect(url).toBe(`https://api.anthropic.com/api/organizations/${ORG}/reset_rate_limits`);
 			expect(init.method).toBe('POST');
 			expect(init.headers.Authorization).toBe('Bearer tok');
-			// Maestro names itself; it never borrows Claude Code's User-Agent.
-			expect(init.headers['User-Agent']).toBe('Maestro');
+			// Cldex names itself; it never borrows Claude Code's User-Agent.
+			expect(init.headers['User-Agent']).toBe('Cldex');
 			expect(JSON.parse(init.body)).toEqual({
 				program: 'cedar_ember',
 				grant_id: 'full-reset-2611',

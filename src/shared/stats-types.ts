@@ -163,22 +163,22 @@ export interface StatsAggregation {
 	byLocation: { local: number; remote: number };
 	/** Breakdown by hour of day (0-23) for peak hours chart */
 	byHour: Array<{ hour: number; count: number; duration: number }>;
-	/** Distinct agents (Maestro agent ids) with at least one query in the range. */
+	/** Distinct agents (Cldex agent ids) with at least one query in the range. */
 	totalSessions: number;
 	/** Queries and duration by provider per day (for provider comparison) */
 	byAgentByDay: Record<string, Array<{ date: string; count: number; duration: number }>>;
-	/** Queries and duration by Maestro session per day (for agent usage chart) */
+	/** Queries and duration by Cldex session per day (for agent usage chart) */
 	bySessionByDay: Record<string, Array<{ date: string; count: number; duration: number }>>;
-	/** User vs auto query counts per Maestro session (for per-card auto% on the dashboard) */
+	/** User vs auto query counts per Cldex session (for per-card auto% on the dashboard) */
 	bySessionSource: Record<string, { user: number; auto: number }>;
 	/**
-	 * Epoch ms of the most recent query per Maestro session, scoped to the
+	 * Epoch ms of the most recent query per Cldex session, scoped to the
 	 * selected range. Day-bucketed `bySessionByDay` can only order agents to the
 	 * nearest calendar day, so the "Recent" sort reads this instead.
 	 */
 	bySessionLastQuery: Record<string, number>;
 	/**
-	 * Token and cost totals per Maestro session, for agent and group cost
+	 * Token and cost totals per Cldex session, for agent and group cost
 	 * rollups. `pricedQueries` is how many of that session's rows actually
 	 * carried usage data: rows written before the token columns landed report
 	 * none, so a session can show a large query count against a small priced
@@ -209,7 +209,7 @@ export interface StatsAggregation {
 }
 
 /**
- * Token and cost totals for one Maestro session within a time range.
+ * Token and cost totals for one Cldex session within a time range.
  */
 export interface SessionTokenTotals {
 	inputTokens: number;
@@ -290,12 +290,12 @@ export interface MultiWindowUsage {
 /**
  * An Agent Resilience outage, recorded once when it RESOLVES (never while
  * counting down). One row per outage, not per retry attempt - the question the
- * dashboard answers is "how often did Maestro carry my work across a wall",
+ * dashboard answers is "how often did Cldex carry my work across a wall",
  * and an outage that took 3 retries is still one carried outage.
  */
 export interface ResilienceEvent {
 	id: string;
-	/** Maestro agent (Session.id) the outage happened on. */
+	/** Cldex agent (Session.id) the outage happened on. */
 	sessionId: string;
 	/** Provider id ('claude-code', 'codex', ...). */
 	agentType: string;
@@ -327,7 +327,7 @@ export interface ResilienceEvent {
  */
 export interface WizardRun {
 	id: string;
-	/** Maestro agent (Session.id) the wizard ran on. `'onboarding'` for the first-run wizard. */
+	/** Cldex agent (Session.id) the wizard ran on. `'onboarding'` for the first-run wizard. */
 	sessionId: string;
 	/** Provider id ('claude-code', 'codex', ...). */
 	agentType: string;

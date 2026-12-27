@@ -67,7 +67,7 @@ interface Turn {
 	cost?: number;
 }
 
-/** Create `opencode.db` with the v1.2 tables Maestro reads. */
+/** Create `opencode.db` with the v1.2 tables Cldex reads. */
 function createDb(dbPath: string): DatabaseSync {
 	fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 	const db = new DatabaseSync(dbPath);
@@ -207,7 +207,7 @@ describe.skipIf(!canLoadNodeSqlite())('OpenCodeSessionStorage (SQLite, macOS lay
 	}
 
 	beforeEach(() => {
-		root = fs.mkdtempSync(path.join(fs.realpathSync(require('os').tmpdir()), 'maestro-opencode-'));
+		root = fs.mkdtempSync(path.join(fs.realpathSync(require('os').tmpdir()), 'cldex-opencode-'));
 		homeRef.current = path.join(root, 'Users', 'jane');
 		dataDir = path.join(homeRef.current, '.local', 'share', 'opencode');
 		delete process.env.XDG_DATA_HOME;

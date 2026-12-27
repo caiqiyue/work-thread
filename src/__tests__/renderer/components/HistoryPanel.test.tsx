@@ -149,13 +149,13 @@ describe('HistoryPanel', () => {
 		// Reset uiStore state used by HistoryPanel
 		useUIStore.setState({ historySearchFilterOpen: false });
 
-		// Default: maestroCue disabled
+		// Default: cldexCue disabled
 		useSettingsStore.setState({
 			encoreFeatures: {
 				directorNotes: false,
 				usageStats: false,
 				symphony: false,
-				maestroCue: false,
+				cldexCue: false,
 			},
 		});
 
@@ -167,7 +167,7 @@ describe('HistoryPanel', () => {
 		mockHistoryDelete = vi.fn().mockResolvedValue(true);
 		mockHistoryUpdate = vi.fn().mockResolvedValue(true);
 
-		// Add history, settings, and directorNotes mocks to window.maestro.
+		// Add history, settings, and directorNotes mocks to window.cldex.
 		// `getAll` is no longer called by HistoryPanel (replaced by paginated
 		// loading), but tests still drive the entry set through
 		// `mockHistoryGetAll.mockResolvedValue([...])`. We bridge that via an
@@ -209,7 +209,7 @@ describe('HistoryPanel', () => {
 		);
 		(
 			window as unknown as {
-				maestro: {
+				cldex: {
 					history: {
 						getAll: typeof mockHistoryGetAll;
 						getAllPaginated: typeof getAllPaginatedAdapter;
@@ -227,7 +227,7 @@ describe('HistoryPanel', () => {
 					};
 				};
 			}
-		).maestro = {
+		).cldex = {
 			history: {
 				getAll: mockHistoryGetAll,
 				getAllPaginated: getAllPaginatedAdapter,
@@ -351,7 +351,7 @@ describe('HistoryPanel', () => {
 
 			await waitFor(() => {
 				// Should show time format like "10:30 AM" (no date)
-				const timestampText = screen.getByText(/^\d{1,2}:\d{2}\s*(AM|PM)$/i);
+				const timestampText = screen.getByText(/^(?:上午|下午)?\s*\d{1,2}:\d{2}\s*(?:AM|PM)?$/i);
 				expect(timestampText).toBeInTheDocument();
 			});
 		});
@@ -370,7 +370,7 @@ describe('HistoryPanel', () => {
 
 			await waitFor(() => {
 				// Should show date + time format like "Dec 6 10:30 AM"
-				const timestamps = screen.getAllByText(/\w{3}\s+\d{1,2}/);
+				const timestamps = screen.getAllByText(/\w{3}\s+\d{1,2}|\d+月\d+日/);
 				expect(timestamps.length).toBeGreaterThan(0);
 			});
 		});
@@ -578,13 +578,13 @@ describe('HistoryPanel', () => {
 		});
 
 		it('should toggle CUE filter', async () => {
-			// Enable maestroCue so CUE filter button is visible
+			// Enable cldexCue so CUE filter button is visible
 			useSettingsStore.setState({
 				encoreFeatures: {
 					directorNotes: false,
 					usageStats: false,
 					symphony: false,
-					maestroCue: true,
+					cldexCue: true,
 				},
 			});
 
@@ -632,15 +632,15 @@ describe('HistoryPanel', () => {
 					directorNotes: false,
 					usageStats: false,
 					symphony: false,
-					maestroCue: true,
+					cldexCue: true,
 				},
 			});
 			mockHistoryGetAll.mockResolvedValue([]);
 			const getAllPaginated = (
 				window as unknown as {
-					maestro: { history: { getAllPaginated: ReturnType<typeof vi.fn> } };
+					cldex: { history: { getAllPaginated: ReturnType<typeof vi.fn> } };
 				}
-			).maestro.history.getAllPaginated;
+			).cldex.history.getAllPaginated;
 
 			render(<HistoryPanel session={createMockSession()} theme={mockTheme} />);
 
@@ -675,7 +675,7 @@ describe('HistoryPanel', () => {
 					directorNotes: false,
 					usageStats: false,
 					symphony: false,
-					maestroCue: true,
+					cldexCue: true,
 				},
 			});
 			mockHistoryGetAll.mockResolvedValue([
@@ -712,13 +712,13 @@ describe('HistoryPanel', () => {
 			});
 		});
 
-		it('should hide CUE filter button when maestroCue is disabled', async () => {
+		it('should hide CUE filter button when cldexCue is disabled', async () => {
 			useSettingsStore.setState({
 				encoreFeatures: {
 					directorNotes: false,
 					usageStats: false,
 					symphony: false,
-					maestroCue: false,
+					cldexCue: false,
 				},
 			});
 
@@ -932,8 +932,8 @@ describe('HistoryPanel', () => {
 			const webEntry = createMockEntry({
 				id: 'e2',
 				summary: 'Phone task',
-				userName: 'pedram',
-				userDisplayName: 'Pedram A',
+				userName: 'developer',
+				userDisplayName: 'Developer A',
 			});
 			mockHistoryGetAll.mockResolvedValue([desktopEntry, webEntry]);
 
@@ -950,7 +950,7 @@ describe('HistoryPanel', () => {
 			// The popover row carries a parenthesized count; the footer pill on
 			// the entry renders the bare display name, so this matcher is unique
 			// to the popover.
-			const webOption = await screen.findByText(/Pedram A \(\d+\)/);
+			const webOption = await screen.findByText(/Developer A \(\d+\)/);
 			fireEvent.click(webOption);
 
 			await waitFor(() => {
@@ -964,8 +964,8 @@ describe('HistoryPanel', () => {
 			const webEntry = createMockEntry({
 				id: 'e2',
 				summary: 'Phone task',
-				userName: 'pedram',
-				userDisplayName: 'Pedram A',
+				userName: 'developer',
+				userDisplayName: 'Developer A',
 			});
 			mockHistoryGetAll.mockResolvedValue([desktopEntry, webEntry]);
 
@@ -983,7 +983,7 @@ describe('HistoryPanel', () => {
 			}
 
 			const searchInput = await screen.findByPlaceholderText('Filter history...');
-			fireEvent.change(searchInput, { target: { value: 'pedram' } });
+			fireEvent.change(searchInput, { target: { value: 'developer' } });
 
 			await waitFor(() => {
 				expect(screen.queryByText('Desktop task')).not.toBeInTheDocument();
@@ -992,7 +992,7 @@ describe('HistoryPanel', () => {
 
 			// The display name is what the pill draws, so typing that has to
 			// find the same row.
-			fireEvent.change(searchInput, { target: { value: 'Pedram A' } });
+			fireEvent.change(searchInput, { target: { value: 'Developer A' } });
 
 			await waitFor(() => {
 				expect(screen.getByText('Phone task')).toBeInTheDocument();
@@ -1154,9 +1154,9 @@ describe('HistoryPanel', () => {
 		const paginatedCalls = () =>
 			(
 				window as unknown as {
-					maestro: { history: { getAllPaginated: { mock: { calls: unknown[][] } } } };
+					cldex: { history: { getAllPaginated: { mock: { calls: unknown[][] } } } };
 				}
-			).maestro.history.getAllPaginated.mock.calls;
+			).cldex.history.getAllPaginated.mock.calls;
 
 		it('forwards the setting to the paginated read', async () => {
 			useSettingsStore.setState({ groupCueEntries: true });
@@ -1185,7 +1185,7 @@ describe('HistoryPanel', () => {
 					directorNotes: false,
 					usageStats: false,
 					symphony: false,
-					maestroCue: true,
+					cldexCue: true,
 				},
 			});
 			mockHistoryGetAll.mockResolvedValue([
@@ -1234,7 +1234,7 @@ describe('HistoryPanel', () => {
 			directorNotes: false,
 			usageStats: false,
 			symphony: false,
-			maestroCue: true,
+			cldexCue: true,
 		};
 
 		// Two runs of one chatty trigger. Neither summary contains the trigger
@@ -1263,9 +1263,9 @@ describe('HistoryPanel', () => {
 		const paginatedMock = () =>
 			(
 				window as unknown as {
-					maestro: { history: { getAllPaginated: ReturnType<typeof vi.fn> } };
+					cldex: { history: { getAllPaginated: ReturnType<typeof vi.fn> } };
 				}
-			).maestro.history.getAllPaginated;
+			).cldex.history.getAllPaginated;
 
 		const lastRequest = () => {
 			const calls = paginatedMock().mock.calls;
@@ -1301,9 +1301,9 @@ describe('HistoryPanel', () => {
 			});
 			(
 				window as unknown as {
-					maestro: { history: { getAllPaginated: unknown } };
+					cldex: { history: { getAllPaginated: unknown } };
 				}
-			).maestro.history.getAllPaginated = read;
+			).cldex.history.getAllPaginated = read;
 			return read;
 		};
 
@@ -2368,7 +2368,7 @@ describe('HistoryPanel', () => {
 					directorNotes: false,
 					usageStats: false,
 					symphony: false,
-					maestroCue: true,
+					cldexCue: true,
 				},
 			});
 

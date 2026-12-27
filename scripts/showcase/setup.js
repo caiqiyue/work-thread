@@ -41,7 +41,7 @@ const cliSize = parseArg('size');
  * at, and therefore the path PRINTED over the Files panel in every screenshot.
  *
  * Defaults to this checkout, which makes the file tree resolve and look real.
- * That also publishes wherever you happen to have cloned Maestro, so for a set
+ * That also publishes wherever you happen to have cloned Cldex, so for a set
  * that is going on the website, pass `--cwd` pointing at a checkout living at a
  * neutral path. It must be a REAL directory either way - a made-up path renders
  * an empty tree, which looks broken rather than anonymous.
@@ -117,9 +117,9 @@ if (cliCwd && !fs.existsSync(demoCwd)) {
 	process.exit(1);
 }
 console.log(`[showcase] Replacing $CWD → ${demoCwd}`);
-replaceInFile(path.join(TARGET_DIR, 'maestro-sessions.json'), '$CWD', demoCwd);
-replaceInFile(path.join(TARGET_DIR, 'maestro-claude-session-origins.json'), '$CWD', demoCwd);
-replaceInFile(path.join(TARGET_DIR, 'maestro-agent-session-origins.json'), '$CWD', demoCwd);
+replaceInFile(path.join(TARGET_DIR, 'cldex-sessions.json'), '$CWD', demoCwd);
+replaceInFile(path.join(TARGET_DIR, 'cldex-claude-session-origins.json'), '$CWD', demoCwd);
+replaceInFile(path.join(TARGET_DIR, 'cldex-agent-session-origins.json'), '$CWD', demoCwd);
 
 // 3b. Replace $USERDATA placeholders with target directory (for group chat paths)
 console.log(`[showcase] Replacing $USERDATA → ${TARGET_DIR}`);
@@ -150,14 +150,14 @@ if (fs.existsSync(groupChatsDir)) {
 		process.exit(1);
 	}
 	const steps = [...list[1].matchAll(/'([a-zA-Z]+)'/g)].map((m) => m[1]);
-	const settingsFile = path.join(TARGET_DIR, 'maestro-settings.json');
+	const settingsFile = path.join(TARGET_DIR, 'cldex-settings.json');
 	const settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
 	const missing = steps.filter((step) => settings[`${step}PromptSeen`] !== true);
 	if (missing.length) {
 		console.error(
 			`[showcase] ERROR: seed does not dismiss every first-run modal. Add ${missing
 				.map((s) => `"${s}PromptSeen": true`)
-				.join(', ')} to scripts/showcase/seed/data/maestro-settings.json`
+				.join(', ')} to scripts/showcase/seed/data/cldex-settings.json`
 		);
 		process.exit(1);
 	}
@@ -166,7 +166,7 @@ if (fs.existsSync(groupChatsDir)) {
 
 // 3d. Write the typography preset the screenshots are shot in.
 //
-// The STORE default is still all-monospace, deliberately: Maestro looked that
+// The STORE default is still all-monospace, deliberately: Cldex looked that
 // way before per-surface fonts existed, and a returning user must not have
 // their look changed underneath them. New users are offered the choice by the
 // typography step of the onboarding series - which this seed dismisses, so
@@ -189,7 +189,7 @@ if (fs.existsSync(groupChatsDir)) {
 	// evaluated string.
 	const bundlePath = path.join(
 		os.tmpdir(),
-		`maestro-showcase-typography-${process.pid}-${Date.now()}.cjs`
+		`cldex-showcase-typography-${process.pid}-${Date.now()}.cjs`
 	);
 	try {
 		require('esbuild').buildSync({
@@ -216,7 +216,7 @@ if (fs.existsSync(groupChatsDir)) {
 		process.exit(1);
 	}
 
-	const settingsFile = path.join(TARGET_DIR, 'maestro-settings.json');
+	const settingsFile = path.join(TARGET_DIR, 'cldex-settings.json');
 	const settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
 	Object.assign(settings, preset.fonts, preset.sizes);
 	fs.writeFileSync(settingsFile, JSON.stringify(settings, null, '\t'), 'utf8');
@@ -225,7 +225,7 @@ if (fs.existsSync(groupChatsDir)) {
 
 // 4. Patch theme and window size from CLI args
 if (cliTheme) {
-	const settingsFile = path.join(TARGET_DIR, 'maestro-settings.json');
+	const settingsFile = path.join(TARGET_DIR, 'cldex-settings.json');
 	console.log(`[showcase] Setting theme → ${cliTheme}`);
 	const settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
 	settings.activeThemeId = cliTheme;
@@ -241,11 +241,11 @@ if (cliSize) {
 	const width = parseInt(match[1], 10);
 	const height = parseInt(match[2], 10);
 	console.log(`[showcase] Setting window size → ${width}x${height}`);
-	const windowStateFile = path.join(TARGET_DIR, 'maestro-window-state.json');
+	const windowStateFile = path.join(TARGET_DIR, 'cldex-window-state.json');
 	const windowState = JSON.parse(fs.readFileSync(windowStateFile, 'utf8'));
 	windowState.width = width;
 	windowState.height = height;
 	fs.writeFileSync(windowStateFile, JSON.stringify(windowState, null, '\t'), 'utf8');
 }
 
-console.log(`[showcase] Done. Ready to launch with MAESTRO_DEMO_DIR=${TARGET_DIR}`);
+console.log(`[showcase] Done. Ready to launch with CLDEX_DEMO_DIR=${TARGET_DIR}`);

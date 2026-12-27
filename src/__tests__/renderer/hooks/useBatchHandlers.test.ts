@@ -197,9 +197,9 @@ beforeEach(() => {
 		batchRunStates: {},
 	});
 
-	// Ensure window.maestro.app is available for quit confirmation
-	(window as any).maestro = {
-		...((window as any).maestro || {}),
+	// Ensure window.cldex.app is available for quit confirmation
+	(window as any).cldex = {
+		...((window as any).cldex || {}),
 		app: {
 			onQuitConfirmationRequest: vi.fn().mockReturnValue(vi.fn()),
 			confirmQuit: vi.fn(),
@@ -722,7 +722,7 @@ describe('useBatchHandlers', () => {
 		it('registers quit confirmation listener on mount', () => {
 			renderHook(() => useBatchHandlers(createDeps()));
 
-			expect(window.maestro.app.onQuitConfirmationRequest).toHaveBeenCalled();
+			expect(window.cldex.app.onQuitConfirmationRequest).toHaveBeenCalled();
 		});
 
 		it('calls confirmQuit when no busy agents and no active auto-runs', async () => {
@@ -732,7 +732,7 @@ describe('useBatchHandlers', () => {
 
 			// Capture the callback
 			let quitCallback: () => Promise<void> = async () => {};
-			(window.maestro.app.onQuitConfirmationRequest as any).mockImplementation(
+			(window.cldex.app.onQuitConfirmationRequest as any).mockImplementation(
 				(cb: () => Promise<void>) => {
 					quitCallback = cb;
 					return vi.fn();
@@ -746,7 +746,7 @@ describe('useBatchHandlers', () => {
 				await quitCallback();
 			});
 
-			expect(window.maestro.app.confirmQuit).toHaveBeenCalled();
+			expect(window.cldex.app.confirmQuit).toHaveBeenCalled();
 		});
 
 		it('opens quit confirm modal when agents are busy', async () => {
@@ -759,7 +759,7 @@ describe('useBatchHandlers', () => {
 			useSessionStore.setState({ sessions: [busySession], activeSessionId: 'session-1' });
 
 			let quitCallback: () => Promise<void> = async () => {};
-			(window.maestro.app.onQuitConfirmationRequest as any).mockImplementation(
+			(window.cldex.app.onQuitConfirmationRequest as any).mockImplementation(
 				(cb: () => Promise<void>) => {
 					quitCallback = cb;
 					return vi.fn();
@@ -772,7 +772,7 @@ describe('useBatchHandlers', () => {
 				await quitCallback();
 			});
 
-			expect(window.maestro.app.confirmQuit).not.toHaveBeenCalled();
+			expect(window.cldex.app.confirmQuit).not.toHaveBeenCalled();
 			const quitModal = useModalStore.getState().modals.get('quitConfirm');
 			expect(quitModal?.open).toBe(true);
 		});
@@ -788,7 +788,7 @@ describe('useBatchHandlers', () => {
 			useSettingsStore.setState({ confirmQuitWhileBusy: false });
 
 			let quitCallback: () => Promise<void> = async () => {};
-			(window.maestro.app.onQuitConfirmationRequest as any).mockImplementation(
+			(window.cldex.app.onQuitConfirmationRequest as any).mockImplementation(
 				(cb: () => Promise<void>) => {
 					quitCallback = cb;
 					return vi.fn();
@@ -803,7 +803,7 @@ describe('useBatchHandlers', () => {
 				});
 
 				expect(mockSaveAutoRunsForRestart).toHaveBeenCalledWith('quit');
-				expect(window.maestro.app.confirmQuit).toHaveBeenCalled();
+				expect(window.cldex.app.confirmQuit).toHaveBeenCalled();
 				expect(useModalStore.getState().modals.get('quitConfirm')?.open).not.toBe(true);
 			} finally {
 				useSettingsStore.setState({ confirmQuitWhileBusy: true });
@@ -815,7 +815,7 @@ describe('useBatchHandlers', () => {
 			useSessionStore.setState({ sessions: [session], activeSessionId: 'session-1' });
 
 			let quitCallback: () => Promise<void> = async () => {};
-			(window.maestro.app.onQuitConfirmationRequest as any).mockImplementation(
+			(window.cldex.app.onQuitConfirmationRequest as any).mockImplementation(
 				(cb: () => Promise<void>) => {
 					quitCallback = cb;
 					return vi.fn();
@@ -835,7 +835,7 @@ describe('useBatchHandlers', () => {
 				await quitCallback();
 			});
 
-			expect(window.maestro.app.confirmQuit).not.toHaveBeenCalled();
+			expect(window.cldex.app.confirmQuit).not.toHaveBeenCalled();
 			const quitModal = useModalStore.getState().modals.get('quitConfirm');
 			expect(quitModal?.open).toBe(true);
 		});
@@ -854,7 +854,7 @@ describe('useBatchHandlers', () => {
 			mockGetBatchState.mockReturnValue(createDefaultBatchState({ isRunning: false }));
 
 			let quitCallback: () => Promise<void> = async () => {};
-			(window.maestro.app.onQuitConfirmationRequest as any).mockImplementation(
+			(window.cldex.app.onQuitConfirmationRequest as any).mockImplementation(
 				(cb: () => Promise<void>) => {
 					quitCallback = cb;
 					return vi.fn();
@@ -868,12 +868,12 @@ describe('useBatchHandlers', () => {
 			});
 
 			// Terminal sessions should not prevent quitting
-			expect(window.maestro.app.confirmQuit).toHaveBeenCalled();
+			expect(window.cldex.app.confirmQuit).toHaveBeenCalled();
 		});
 
 		it('unsubscribes on unmount', () => {
 			const mockUnsubscribe = vi.fn();
-			(window.maestro.app.onQuitConfirmationRequest as any).mockReturnValue(mockUnsubscribe);
+			(window.cldex.app.onQuitConfirmationRequest as any).mockReturnValue(mockUnsubscribe);
 
 			const { unmount } = renderHook(() => useBatchHandlers(createDeps()));
 
@@ -952,7 +952,7 @@ describe('useBatchHandlers', () => {
 				} as any);
 			});
 
-			expect(window.maestro.history.add).toHaveBeenCalled();
+			expect(window.cldex.history.add).toHaveBeenCalled();
 			expect(mockRefresh).toHaveBeenCalled();
 		});
 	});
@@ -1267,7 +1267,7 @@ describe('useBatchHandlers', () => {
 			expect(updatedSession.executionQueue.length).toBe(1);
 		});
 
-		// MAESTRO-ZS: the item's tab is running a turn the user started while the
+		// CLDEX-ZS: the item's tab is running a turn the user started while the
 		// Auto Run was going. Dispatching onto it collides with that live process.
 		it('leaves the item queued when its target tab is still mid-turn', () => {
 			const mockProcessQueuedItem = vi.fn().mockResolvedValue(undefined);
@@ -1554,7 +1554,7 @@ describe('useBatchHandlers', () => {
 			});
 
 			let quitCallback: () => Promise<void> = async () => {};
-			(window.maestro.app.onQuitConfirmationRequest as any).mockImplementation(
+			(window.cldex.app.onQuitConfirmationRequest as any).mockImplementation(
 				(cb: () => Promise<void>) => {
 					quitCallback = cb;
 					return vi.fn();
@@ -1573,7 +1573,7 @@ describe('useBatchHandlers', () => {
 				await quitCallback();
 			});
 
-			expect(window.maestro.app.confirmQuit).not.toHaveBeenCalled();
+			expect(window.cldex.app.confirmQuit).not.toHaveBeenCalled();
 			const quitModal = useModalStore.getState().modals.get('quitConfirm');
 			expect(quitModal?.open).toBe(true);
 		});
@@ -1593,7 +1593,7 @@ describe('useBatchHandlers', () => {
 			mockGetBatchState.mockReturnValue(createDefaultBatchState({ isRunning: false }));
 
 			let quitCallback: () => Promise<void> = async () => {};
-			(window.maestro.app.onQuitConfirmationRequest as any).mockImplementation(
+			(window.cldex.app.onQuitConfirmationRequest as any).mockImplementation(
 				(cb: () => Promise<void>) => {
 					quitCallback = cb;
 					return vi.fn();
@@ -1608,7 +1608,7 @@ describe('useBatchHandlers', () => {
 
 			// busySource is 'terminal' not 'ai', so agent is NOT in busyAgents filter
 			// No active auto-runs either, so quit should be confirmed
-			expect(window.maestro.app.confirmQuit).toHaveBeenCalled();
+			expect(window.cldex.app.confirmQuit).toHaveBeenCalled();
 		});
 
 		it('writes the open feedback draft out before deciding, then quits', async () => {
@@ -1620,7 +1620,7 @@ describe('useBatchHandlers', () => {
 			useFeedbackDraftStore.setState({ hasDraft: true, saveActiveDraft } as never);
 
 			let quitCallback: () => Promise<void> = async () => {};
-			(window.maestro.app.onQuitConfirmationRequest as any).mockImplementation(
+			(window.cldex.app.onQuitConfirmationRequest as any).mockImplementation(
 				(cb: () => Promise<void>) => {
 					quitCallback = cb;
 					return vi.fn();
@@ -1634,7 +1634,7 @@ describe('useBatchHandlers', () => {
 			});
 
 			expect(saveActiveDraft).toHaveBeenCalled();
-			expect(window.maestro.app.confirmQuit).toHaveBeenCalled();
+			expect(window.cldex.app.confirmQuit).toHaveBeenCalled();
 			expect(useModalStore.getState().modals.get('quitConfirm')?.open).not.toBe(true);
 		});
 
@@ -1642,7 +1642,7 @@ describe('useBatchHandlers', () => {
 			useSessionStore.setState({ sessions: [], activeSessionId: '' });
 
 			let quitCallback: () => Promise<void> = async () => {};
-			(window.maestro.app.onQuitConfirmationRequest as any).mockImplementation(
+			(window.cldex.app.onQuitConfirmationRequest as any).mockImplementation(
 				(cb: () => Promise<void>) => {
 					quitCallback = cb;
 					return vi.fn();
@@ -1655,7 +1655,7 @@ describe('useBatchHandlers', () => {
 				await quitCallback();
 			});
 
-			expect(window.maestro.app.confirmQuit).toHaveBeenCalled();
+			expect(window.cldex.app.confirmQuit).toHaveBeenCalled();
 			const quitModal = useModalStore.getState().modals.get('quitConfirm');
 			expect(quitModal?.open).not.toBe(true);
 		});
@@ -1739,7 +1739,7 @@ describe('useBatchHandlers', () => {
 			});
 
 			// IPC history.add should still be called
-			expect(window.maestro.history.add).toHaveBeenCalled();
+			expect(window.cldex.history.add).toHaveBeenCalled();
 			// Should not throw - no crash from null ref
 		});
 	});
@@ -2020,7 +2020,7 @@ describe('useBatchHandlers', () => {
 				leaderboardRegistration: { ...REGISTRATION, authToken: undefined },
 			});
 
-			expect(window.maestro.leaderboard.submit).not.toHaveBeenCalled();
+			expect(window.cldex.leaderboard.submit).not.toHaveBeenCalled();
 			expect(mockQueueLeaderboardDelta).toHaveBeenCalledWith({
 				deltaMs: 60000,
 				deltaRuns: 1,
@@ -2030,7 +2030,7 @@ describe('useBatchHandlers', () => {
 
 		it('submits every profile handle in the registration', async () => {
 			// The server treats a submission that carries any handle as the whole
-			// profile, so a handle missing here is cleared on runmaestro.ai.
+			// profile, so a handle missing here is cleared on cldex.invalid.
 			const handles = {
 				githubUsername: 'octocat',
 				twitterHandle: 'tweeter',
@@ -2038,13 +2038,13 @@ describe('useBatchHandlers', () => {
 				discordUsername: 'discorder',
 				blueskyHandle: 'user.bsky.social',
 			};
-			vi.mocked(window.maestro.leaderboard.submit).mockResolvedValue({
+			vi.mocked(window.cldex.leaderboard.submit).mockResolvedValue({
 				success: true,
 			} as never);
 
 			await completeRun({ leaderboardRegistration: { ...REGISTRATION, ...handles } });
 
-			expect(window.maestro.leaderboard.submit).toHaveBeenCalledWith(
+			expect(window.cldex.leaderboard.submit).toHaveBeenCalledWith(
 				expect.objectContaining({
 					email: REGISTRATION.email,
 					displayName: REGISTRATION.displayName,
@@ -2054,7 +2054,7 @@ describe('useBatchHandlers', () => {
 		});
 
 		it('queues the delta when the server rejects the submission', async () => {
-			vi.mocked(window.maestro.leaderboard.submit).mockResolvedValue({
+			vi.mocked(window.cldex.leaderboard.submit).mockResolvedValue({
 				success: false,
 				error: 'rate limited',
 			} as never);
@@ -2069,7 +2069,7 @@ describe('useBatchHandlers', () => {
 		});
 
 		it('queues the delta when the submission throws', async () => {
-			vi.mocked(window.maestro.leaderboard.submit).mockRejectedValue(new Error('offline'));
+			vi.mocked(window.cldex.leaderboard.submit).mockRejectedValue(new Error('offline'));
 
 			await completeRun({ leaderboardRegistration: REGISTRATION });
 
@@ -2081,7 +2081,7 @@ describe('useBatchHandlers', () => {
 		});
 
 		it('does not queue when the submission succeeds', async () => {
-			vi.mocked(window.maestro.leaderboard.submit).mockResolvedValue({
+			vi.mocked(window.cldex.leaderboard.submit).mockResolvedValue({
 				success: true,
 			} as never);
 
@@ -2112,13 +2112,13 @@ describe('useBatchHandlers', () => {
 			};
 
 			it('submits only the time added after the relaunch as the delta', async () => {
-				vi.mocked(window.maestro.leaderboard.submit).mockResolvedValue({
+				vi.mocked(window.cldex.leaderboard.submit).mockResolvedValue({
 					success: true,
 				} as never);
 
 				await completeRun({ leaderboardRegistration: REGISTRATION }, resumed);
 
-				expect(window.maestro.leaderboard.submit).toHaveBeenCalledWith(
+				expect(window.cldex.leaderboard.submit).toHaveBeenCalledWith(
 					expect.objectContaining({
 						deltaMs: NEW_MS,
 						deltaRuns: 1,
@@ -2143,12 +2143,12 @@ describe('useBatchHandlers', () => {
 				'queues only the post-relaunch time when %s',
 				async (_label, registration, mode) => {
 					if (mode === 'reject') {
-						vi.mocked(window.maestro.leaderboard.submit).mockResolvedValue({
+						vi.mocked(window.cldex.leaderboard.submit).mockResolvedValue({
 							success: false,
 							error: 'rate limited',
 						} as never);
 					} else if (mode === 'throw') {
-						vi.mocked(window.maestro.leaderboard.submit).mockRejectedValue(new Error('offline'));
+						vi.mocked(window.cldex.leaderboard.submit).mockRejectedValue(new Error('offline'));
 					}
 
 					await completeRun({ leaderboardRegistration: registration }, resumed);

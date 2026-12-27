@@ -81,7 +81,7 @@ describe('WebLoginUsers', () => {
 		webLogin.setPassword.mockResolvedValue(undefined);
 		webLogin.setDisabled.mockResolvedValue(GRACE);
 		webLogin.deleteUser.mockResolvedValue(undefined);
-		(window as unknown as { maestro: unknown }).maestro = { webLogin };
+		(window as unknown as { cldex: unknown }).cldex = { webLogin };
 	});
 
 	afterEach(() => {
@@ -100,7 +100,7 @@ describe('WebLoginUsers', () => {
 		// has signed in yet.
 		expect(screen.getByTestId('web-login-warning')).toHaveTextContent('plain HTTP');
 		expect(screen.getByTestId('web-login-warning')).toHaveTextContent(
-			'maestro-cli is never asked to log in'
+			'cldex-cli is never asked to log in'
 		);
 	});
 
@@ -325,7 +325,7 @@ describe('Web Login tile body', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		webLogin.listUsers.mockResolvedValue([]);
-		(window as unknown as { maestro: unknown }).maestro = { webLogin };
+		(window as unknown as { cldex: unknown }).cldex = { webLogin };
 	});
 
 	afterEach(() => {

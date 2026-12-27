@@ -8,8 +8,8 @@ import {
 
 describe('coworking-types', () => {
 	it('exports stable string constants', () => {
-		expect(COWORKING_MCP_SERVER_NAME).toBe('maestro-coworking');
-		expect(COWORKING_SOCKET_ENV_VAR).toBe('MAESTRO_COWORKING_SOCKET');
+		expect(COWORKING_MCP_SERVER_NAME).toBe('cldex-coworking');
+		expect(COWORKING_SOCKET_ENV_VAR).toBe('CLDEX_COWORKING_SOCKET');
 	});
 
 	describe('formatCoworkingId', () => {

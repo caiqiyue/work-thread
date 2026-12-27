@@ -64,7 +64,7 @@ import { createPianolaApi } from './pianola';
 import { createPluginsApi } from './plugins';
 import { createWakatimeApi } from './wakatime';
 import { createFeishuApi } from './feishu';
-import { createMaestroCliApi } from './maestroCli';
+import { createCldexCliApi } from './cldexCli';
 import { createPromptsApi } from './prompts';
 import { createMemoryApi } from './memory';
 import { createContextTimelineApi } from './contextTimeline';
@@ -75,23 +75,23 @@ import { createWindowsApi } from './windows';
 import { createImagesApi } from './images';
 import { createTerminalScrollbackApi } from './terminalScrollback';
 import { createCodexVisualizationApi } from './codexVisualization';
-import { MAESTRO_CLI_PATH_ARG_PREFIX } from '../../shared/maestro-cli';
+import { CLDEX_CLI_PATH_ARG_PREFIX } from '../../shared/cldex-cli';
 
 /**
- * The real on-disk maestro-cli.js path, handed in by the main process via an
+ * The real on-disk cldex-cli.js path, handed in by the main process via an
  * additionalArguments flag (a sandboxed preload can't resolve it from fs).
- * Exposed as `window.maestro.maestroCliPath` so the shared template resolver
- * can point `{{MAESTRO_CLI_PATH}}` at a file that actually exists (dev vs
+ * Exposed as `window.cldex.cldexCliPath` so the shared template resolver
+ * can point `{{CLDEX_CLI_PATH}}` at a file that actually exists (dev vs
  * packaged). Null when the main process couldn't find a bundled CLI.
  */
-const resolvedMaestroCliPath: string | null =
+const resolvedCldexCliPath: string | null =
 	process.argv
-		.find((a) => a.startsWith(MAESTRO_CLI_PATH_ARG_PREFIX))
-		?.slice(MAESTRO_CLI_PATH_ARG_PREFIX.length) ?? null;
+		.find((a) => a.startsWith(CLDEX_CLI_PATH_ARG_PREFIX))
+		?.slice(CLDEX_CLI_PATH_ARG_PREFIX.length) ?? null;
 
 // Expose protected methods that allow the renderer process to use
 // the ipcRenderer without exposing the entire object
-contextBridge.exposeInMainWorld('maestro', {
+contextBridge.exposeInMainWorld('cldex', {
 	// Settings API
 	settings: createSettingsApi(),
 
@@ -130,7 +130,7 @@ contextBridge.exposeInMainWorld('maestro', {
 	// Web Login API (accounts for the web interface - desktop-only)
 	webLogin: createWebLoginApi(),
 
-	// Prompt Links API (maestro://run/<token> - desktop-only)
+	// Prompt Links API (cldex://run/<token> - desktop-only)
 	promptLinks: createPromptLinksApi(),
 
 	// Agent API
@@ -226,9 +226,9 @@ contextBridge.exposeInMainWorld('maestro', {
 	// Synchronous platform string - process.platform never changes at runtime
 	platform: process.platform,
 
-	// Resolved on-disk maestro-cli.js path (dev vs packaged), or null. Used by
-	// the shared template resolver for `{{MAESTRO_CLI_PATH}}`.
-	maestroCliPath: resolvedMaestroCliPath,
+	// Resolved on-disk cldex-cli.js path (dev vs packaged), or null. Used by
+	// the shared template resolver for `{{CLDEX_CLI_PATH}}`.
+	cldexCliPath: resolvedCldexCliPath,
 
 	// Stats API
 	stats: createStatsApi(),
@@ -271,8 +271,8 @@ contextBridge.exposeInMainWorld('maestro', {
 	wakatime: createWakatimeApi(),
 	feishu: createFeishuApi(),
 
-	// Maestro CLI API (status + install/update)
-	maestroCli: createMaestroCliApi(),
+	// Cldex CLI API (status + install/update)
+	cldexCli: createCldexCliApi(),
 	// Core Prompts API (view, edit, reset system prompts)
 	prompts: createPromptsApi(),
 	// Agent memory API (Memory Viewer: Claude Code per project, Codex per account)
@@ -286,10 +286,10 @@ contextBridge.exposeInMainWorld('maestro', {
 	// Browser Session API (clear per-partition browsing data)
 	browserSession: createBrowserSessionApi(),
 
-	// Multi-window API (window.maestro.windows.* - enumerate/create/move windows)
+	// Multi-window API (window.cldex.windows.* - enumerate/create/move windows)
 	windows: createWindowsApi(),
 
-	// Session Images API (resolve maestro-image:// refs back to data URLs)
+	// Session Images API (resolve cldex-image:// refs back to data URLs)
 	images: createImagesApi(),
 
 	// Codex `visualize` content references rendered inline
@@ -389,8 +389,8 @@ export {
 	createPluginsApi,
 	// WakaTime
 	createWakatimeApi,
-	// Maestro CLI
-	createMaestroCliApi,
+	// Cldex CLI
+	createCldexCliApi,
 	// Core Prompts
 	createPromptsApi,
 	// Memory Viewer
@@ -658,9 +658,9 @@ export type {
 	WakatimeApi,
 } from './wakatime';
 export type {
-	// From maestroCli
-	MaestroCliApi,
-} from './maestroCli';
+	// From cldexCli
+	CldexCliApi,
+} from './cldexCli';
 export type {
 	// From prompts
 	PromptsApi,

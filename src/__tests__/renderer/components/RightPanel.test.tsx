@@ -732,9 +732,7 @@ describe('RightPanel', () => {
 
 			// One write, by the store action (the resize hook no longer writes too).
 			expect(
-				vi
-					.mocked(window.maestro.settings.set)
-					.mock.calls.filter(([key]) => key === 'rightPanelWidth')
+				vi.mocked(window.cldex.settings.set).mock.calls.filter(([key]) => key === 'rightPanelWidth')
 			).toEqual([['rightPanelWidth', expect.any(Number)]]);
 		});
 	});
@@ -2343,7 +2341,7 @@ describe('RightPanel', () => {
 			// agent (session-1) lives in the primary, so this window must show nothing
 			// rather than a stale Files/History/Auto Run view.
 			setWindowUrl('/?windowId=win-2');
-			vi.mocked(window.maestro.windows.getState).mockResolvedValue(
+			vi.mocked(window.cldex.windows.getState).mockResolvedValue(
 				makeWindowState({ id: 'win-2', sessionIds: [], activeSessionId: null })
 			);
 
@@ -2356,10 +2354,10 @@ describe('RightPanel', () => {
 			// Primary window (no ?windowId) is the catch-all owner of every agent no
 			// secondary has claimed, so it surfaces session-1 exactly as today.
 			setWindowUrl('/');
-			vi.mocked(window.maestro.windows.getState).mockResolvedValue(
+			vi.mocked(window.cldex.windows.getState).mockResolvedValue(
 				makeWindowState({ id: 'primary-1', sessionIds: [], activeSessionId: null })
 			);
-			vi.mocked(window.maestro.windows.list).mockResolvedValue([]);
+			vi.mocked(window.cldex.windows.list).mockResolvedValue([]);
 
 			renderInWindow(createDefaultProps());
 

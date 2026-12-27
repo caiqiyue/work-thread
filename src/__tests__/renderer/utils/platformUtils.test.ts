@@ -12,51 +12,51 @@ import {
 
 describe('platformUtils', () => {
 	afterEach(() => {
-		(window as any).maestro = { platform: 'darwin' };
+		(window as any).cldex = { platform: 'darwin' };
 	});
 
 	describe('isWindowsPlatform', () => {
 		it('returns true for win32', () => {
-			(window as any).maestro = { platform: 'win32' };
+			(window as any).cldex = { platform: 'win32' };
 			expect(isWindowsPlatform()).toBe(true);
 		});
 
 		it('returns false for darwin', () => {
-			(window as any).maestro = { platform: 'darwin' };
+			(window as any).cldex = { platform: 'darwin' };
 			expect(isWindowsPlatform()).toBe(false);
 		});
 
-		it('returns false when maestro is undefined', () => {
-			(window as any).maestro = undefined;
+		it('returns false when cldex is undefined', () => {
+			(window as any).cldex = undefined;
 			expect(isWindowsPlatform()).toBe(false);
 		});
 	});
 
 	describe('isMacOSPlatform', () => {
 		it('returns true for darwin', () => {
-			(window as any).maestro = { platform: 'darwin' };
+			(window as any).cldex = { platform: 'darwin' };
 			expect(isMacOSPlatform()).toBe(true);
 		});
 
 		it('returns false for win32', () => {
-			(window as any).maestro = { platform: 'win32' };
+			(window as any).cldex = { platform: 'win32' };
 			expect(isMacOSPlatform()).toBe(false);
 		});
 
 		it('returns false for linux', () => {
-			(window as any).maestro = { platform: 'linux' };
+			(window as any).cldex = { platform: 'linux' };
 			expect(isMacOSPlatform()).toBe(false);
 		});
 	});
 
 	describe('isLinuxPlatform', () => {
 		it('returns true for linux', () => {
-			(window as any).maestro = { platform: 'linux' };
+			(window as any).cldex = { platform: 'linux' };
 			expect(isLinuxPlatform()).toBe(true);
 		});
 
 		it('returns false for darwin', () => {
-			(window as any).maestro = { platform: 'darwin' };
+			(window as any).cldex = { platform: 'darwin' };
 			expect(isLinuxPlatform()).toBe(false);
 		});
 	});
@@ -76,14 +76,14 @@ describe('platformUtils', () => {
 
 	describe('fileManagerName', () => {
 		it('resolves the platform from the preload bridge', () => {
-			(window as any).maestro = { platform: 'win32' };
+			(window as any).cldex = { platform: 'win32' };
 			expect(fileManagerName()).toBe('Explorer');
-			(window as any).maestro = { platform: 'darwin' };
+			(window as any).cldex = { platform: 'darwin' };
 			expect(fileManagerName()).toBe('Finder');
 		});
 
 		it('falls back to Finder when the bridge is missing', () => {
-			(window as any).maestro = undefined;
+			(window as any).cldex = undefined;
 			expect(fileManagerName()).toBe('Finder');
 		});
 	});
@@ -145,7 +145,7 @@ describe('platformUtils', () => {
 		it.each([
 			[
 				'Electron',
-				'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Maestro/1.0.7 Chrome/142.0.0.0 Electron/39.0.0 Safari/537.36',
+				'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Cldex/1.0.7 Chrome/142.0.0.0 Electron/39.0.0 Safari/537.36',
 			],
 			[
 				'Chrome on Android',

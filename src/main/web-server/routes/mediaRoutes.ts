@@ -2,14 +2,14 @@
  * Media Routes for Web Server
  *
  * Streams local audio/video to the web-desktop browser bundle. The Electron
- * app plays media over the `maestro-media://` scheme; a browser has no handler
+ * app plays media over the `cldex-media://` scheme; a browser has no handler
  * for that scheme, so every video opened in web-desktop failed to load and the
  * player fell through to its "Cannot Play This File" card.
  *
  * Route:
  * - GET /$TOKEN/media/stream/:mediaToken/:hex - one file, with Range support
  *
- * The path mirrors the scheme URL exactly (`maestro-media://stream/<mediaToken>/<hex>`)
+ * The path mirrors the scheme URL exactly (`cldex-media://stream/<mediaToken>/<hex>`)
  * and is handed to the SAME handler the scheme uses, so both hosts agree on
  * which files are servable, how a Range header is honored, and what a missing
  * or stale-token request gets back. The web server's master token gates the

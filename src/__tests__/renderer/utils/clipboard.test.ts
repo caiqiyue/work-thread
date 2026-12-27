@@ -18,7 +18,7 @@ const clipboardMock = {
 	read: vi.fn<() => Promise<ClipboardItem[]>>(),
 };
 
-// Host clipboard bridge (window.maestro.shell.*). The shared setup mock does not
+// Host clipboard bridge (window.cldex.shell.*). The shared setup mock does not
 // define these three methods, so we install/reset them here.
 const shellMock = {
 	copyTextToClipboard: vi.fn<(text: string) => Promise<void>>(),
@@ -49,8 +49,8 @@ beforeEach(() => {
 	clipboardMock.write.mockResolvedValue(undefined);
 	clipboardMock.read.mockResolvedValue([]);
 
-	// Attach the clipboard bridge to the shared window.maestro.shell mock.
-	Object.assign((window as unknown as { maestro: { shell: object } }).maestro.shell, shellMock);
+	// Attach the clipboard bridge to the shared window.cldex.shell mock.
+	Object.assign((window as unknown as { cldex: { shell: object } }).cldex.shell, shellMock);
 	shellMock.copyTextToClipboard.mockResolvedValue(undefined);
 	shellMock.copyImageToClipboard.mockResolvedValue(undefined);
 	shellMock.readImageFromClipboard.mockResolvedValue(null);
@@ -66,8 +66,7 @@ afterEach(() => {
 	globalThis.fetch = originalFetch;
 	(globalThis as { ClipboardItem?: unknown }).ClipboardItem = originalClipboardItem;
 	// Remove the bridge methods so they do not leak to other suites in this file.
-	const shell = (window as unknown as { maestro: { shell: Record<string, unknown> } }).maestro
-		.shell;
+	const shell = (window as unknown as { cldex: { shell: Record<string, unknown> } }).cldex.shell;
 	delete shell.copyTextToClipboard;
 	delete shell.copyImageToClipboard;
 	delete shell.readImageFromClipboard;
@@ -82,7 +81,7 @@ describe('safeClipboardWrite', () => {
 		});
 
 		it('falls back to navigator.clipboard when the bridge is absent', async () => {
-			const shell = (window as unknown as { maestro: { shell: Record<string, unknown> } }).maestro
+			const shell = (window as unknown as { cldex: { shell: Record<string, unknown> } }).cldex
 				.shell;
 			delete shell.copyTextToClipboard;
 			expect(await safeClipboardWrite('hello')).toBe(true);

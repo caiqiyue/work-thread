@@ -11,7 +11,7 @@ import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
 import { buildBlocks } from './pipeline';
 import { sanitizeBlock } from './sanitize';
 import { resolveLinkAction } from './linkRouter';
-import { openMaestroLink } from '../../../utils/openMaestroLink';
+import { openCldexLink } from '../../../utils/openCldexLink';
 import { createCodeHighlighter } from './codeHighlighter';
 import { createMermaidRenderer } from './mermaidRenderer';
 import { findHits } from './searchHits';
@@ -227,7 +227,7 @@ export const MarkdownPreviewFast = forwardRef<MarkdownPreviewFastHandle, Markdow
 				const action = resolveLinkAction(
 					{
 						href: anchor.getAttribute('href') ?? '',
-						dataMaestroFile: anchor.getAttribute('data-maestro-file'),
+						dataCldexFile: anchor.getAttribute('data-cldex-file'),
 					},
 					{
 						metaKey: event.metaKey,
@@ -237,13 +237,13 @@ export const MarkdownPreviewFast = forwardRef<MarkdownPreviewFastHandle, Markdow
 				);
 
 				switch (action.kind) {
-					case 'maestro-file':
+					case 'cldex-file':
 						event.preventDefault();
 						onFileClick?.(action.path, { openInNewTab: action.openInNewTab });
 						return;
-					case 'maestro-deep-link':
+					case 'cldex-deep-link':
 						event.preventDefault();
-						openMaestroLink(action.href);
+						openCldexLink(action.href);
 						return;
 					case 'external':
 						event.preventDefault();

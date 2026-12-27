@@ -6,9 +6,9 @@
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 import type { Group } from '../../../shared/types';
 
-// Mock maestro-client
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+// Mock cldex-client
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 vi.mock('../../../cli/services/storage', () => ({
@@ -25,14 +25,14 @@ vi.mock('../../../cli/output/formatter', () => ({
 }));
 
 import { createGroup } from '../../../cli/commands/create-group';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { readGroups, resolveGroupId } from '../../../cli/services/storage';
 import { formatError, formatSuccess } from '../../../cli/output/formatter';
 
 /** Capture the payload the command sends, and reply with `result`. */
 function mockSend(result: Record<string, unknown>) {
 	let captured: Record<string, unknown> = {};
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>) => {
 				captured = payload;
@@ -180,7 +180,7 @@ describe('create-group command', () => {
 
 			expect(formatError).toHaveBeenCalledWith(expect.stringContaining('not both'));
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('should reject an unknown icon before sending anything', async () => {
@@ -188,7 +188,7 @@ describe('create-group command', () => {
 
 			expect(formatError).toHaveBeenCalledWith(expect.stringContaining('Unknown icon'));
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('should reject a malformed color before sending anything', async () => {
@@ -196,7 +196,7 @@ describe('create-group command', () => {
 
 			expect(formatError).toHaveBeenCalledWith(expect.stringContaining('Invalid color'));
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('should fail without sending when the parent cannot be resolved', async () => {
@@ -208,7 +208,7 @@ describe('create-group command', () => {
 
 			expect(formatError).toHaveBeenCalledWith('Group not found: nope');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 	});
 
@@ -253,7 +253,7 @@ describe('create-group command', () => {
 		});
 
 		it('should handle connection error', async () => {
-			vi.mocked(withMaestroClient).mockRejectedValue(new Error('App not running'));
+			vi.mocked(withCldexClient).mockRejectedValue(new Error('App not running'));
 
 			await createGroup('No App', {});
 
@@ -262,7 +262,7 @@ describe('create-group command', () => {
 		});
 
 		it('should handle connection error in JSON mode', async () => {
-			vi.mocked(withMaestroClient).mockRejectedValue(new Error('Connection refused'));
+			vi.mocked(withCldexClient).mockRejectedValue(new Error('Connection refused'));
 
 			await createGroup('No App', { json: true });
 

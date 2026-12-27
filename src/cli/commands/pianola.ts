@@ -20,7 +20,7 @@ import {
 	readPianolaDecisions,
 	getPianolaProfile,
 } from '../services/pianola-store';
-import { MaestroClient } from '../services/maestro-client';
+import { CldexClient } from '../services/cldex-client';
 import { runDispatch } from './dispatch';
 import { generateUUID } from '../../shared/uuid';
 import {
@@ -92,7 +92,7 @@ interface SessionHistoryResponse {
 export function ensurePianolaEnabled(json?: boolean): void {
 	const flags = readSettingValue('encoreFeatures') as Record<string, unknown> | undefined;
 	if (flags?.pianola === true) return;
-	const message = 'Pianola is not enabled. Enable it with: maestro-cli encore set pianola on';
+	const message = 'Pianola is not enabled. Enable it with: cldex-cli encore set pianola on';
 	if (json) {
 		console.log(JSON.stringify({ success: false, error: message, code: 'PIANOLA_DISABLED' }));
 	} else {
@@ -163,7 +163,7 @@ function sleep(ms: number): Promise<void> {
  * Build the message handed to Pianola when the rules do not cover an ask. It
  * gives Pianola the waiting agent, the ask, and the user's decision profile for
  * that project, and tells it how to either answer the agent or escalate to the
- * user. Pianola runs this in its own chat, so `$MAESTRO_CLI_JS` is written
+ * user. Pianola runs this in its own chat, so `$CLDEX_CLI_JS` is written
  * literally for Pianola's shell to expand.
  */
 function buildPianolaHandoffPrompt(request: PianolaJudgmentRequest): string {
@@ -196,7 +196,7 @@ function buildPianolaHandoffPrompt(request: PianolaJudgmentRequest): string {
 		'',
 		'Decide:',
 		'- If the profile makes the right answer clear and this is safe and reversible, answer the agent now:',
-		`  node "$MAESTRO_CLI_JS" dispatch ${target.agentId} "<your answer>" --tab ${target.tabId}`,
+		`  node "$CLDEX_CLI_JS" dispatch ${target.agentId} "<your answer>" --tab ${target.tabId}`,
 		'- If you are not confident, or it is sensitive or irreversible, do NOT answer. Tell the user what is waiting and ask them to decide.',
 		'Never answer a high-risk ask without the user.'
 	);
@@ -227,7 +227,7 @@ export async function pianolaWatch(tabId: string, options: PianolaWatchOptions):
 	// Thought-based handoff path: only when we know which agent IS Pianola (set in
 	// the watch process's env when Pianola spawns the watch). Without it, the watch
 	// stays purely rule-driven and uncovered asks escalate to the user as before.
-	const pianolaAgentId = process.env.MAESTRO_AGENT_ID;
+	const pianolaAgentId = process.env.CLDEX_AGENT_ID;
 	if (pianolaAgentId) {
 		deps.resolveProfile = (projectPath) => getPianolaProfile(projectPath).entry;
 		deps.requestJudgment = async (request) => {
@@ -249,13 +249,13 @@ export async function pianolaWatch(tabId: string, options: PianolaWatchOptions):
 	};
 	process.on('SIGINT', onSignal);
 
-	const client = new MaestroClient();
+	const client = new CldexClient();
 	try {
 		await client.connect();
 	} catch (error) {
 		process.off('SIGINT', onSignal);
 		const message = error instanceof Error ? error.message : String(error);
-		console.error(`[pianola] could not connect to Maestro: ${message}`);
+		console.error(`[pianola] could not connect to Cldex: ${message}`);
 		process.exit(1);
 		return;
 	}

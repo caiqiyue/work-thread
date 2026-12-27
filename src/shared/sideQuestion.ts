@@ -6,7 +6,7 @@
  * conversation. The main process answers it by resuming the tab's provider
  * session as a throwaway fork (the agent's `ephemeralForkArgs`), so the model
  * sees everything the tab has said and done, and the tab never sees the
- * question. Shared by the composer's `/btw` intercept and `maestro-cli ask --btw`.
+ * question. Shared by the composer's `/btw` intercept and `cldex-cli ask --btw`.
  */
 
 /** The slash command that asks one. */

@@ -18,14 +18,12 @@ const TOKEN = btoa(
 
 describe('normalizeTunnelHostname', () => {
 	it('keeps a plain hostname, lowercased', () => {
-		expect(normalizeTunnelHostname('Maestro.Example.com')).toBe('maestro.example.com');
+		expect(normalizeTunnelHostname('Cldex.Example.com')).toBe('cldex.example.com');
 	});
 
 	it('drops a scheme, a path, a query, and a trailing dot', () => {
-		expect(normalizeTunnelHostname('https://maestro.example.com/abc?x=1')).toBe(
-			'maestro.example.com'
-		);
-		expect(normalizeTunnelHostname('  maestro.example.com.  ')).toBe('maestro.example.com');
+		expect(normalizeTunnelHostname('https://cldex.example.com/abc?x=1')).toBe('cldex.example.com');
+		expect(normalizeTunnelHostname('  cldex.example.com.  ')).toBe('cldex.example.com');
 	});
 
 	it('rejects something that is not a hostname', () => {
@@ -47,8 +45,8 @@ describe('isTunnelToken / namedTunnelKind', () => {
 	});
 
 	it('treats a tunnel name or UUID as a locally managed tunnel', () => {
-		expect(isTunnelToken('maestro')).toBe(false);
-		expect(namedTunnelKind('maestro')).toBe('name');
+		expect(isTunnelToken('cldex')).toBe(false);
+		expect(namedTunnelKind('cldex')).toBe('name');
 		expect(namedTunnelKind('11111111-2222-3333-4444-555555555555')).toBe('name');
 	});
 
@@ -63,45 +61,45 @@ describe('isTunnelToken / namedTunnelKind', () => {
 describe('parseNamedTunnelInput', () => {
 	it('returns a normalized config', () => {
 		expect(
-			parseNamedTunnelInput({ hostname: 'https://Maestro.example.com/', tunnel: `  ${TOKEN}\n` })
-		).toEqual({ config: { hostname: 'maestro.example.com', tunnel: TOKEN } });
+			parseNamedTunnelInput({ hostname: 'https://Cldex.example.com/', tunnel: `  ${TOKEN}\n` })
+		).toEqual({ config: { hostname: 'cldex.example.com', tunnel: TOKEN } });
 	});
 
 	it('says what to fix', () => {
 		expect(parseNamedTunnelInput({ hostname: 'nope', tunnel: TOKEN })).toMatchObject({
 			error: expect.stringMatching(/public hostname/),
 		});
-		expect(parseNamedTunnelInput({ hostname: 'maestro.example.com', tunnel: 'a b' })).toMatchObject(
-			{ error: expect.stringMatching(/tunnel token/) }
-		);
+		expect(parseNamedTunnelInput({ hostname: 'cldex.example.com', tunnel: 'a b' })).toMatchObject({
+			error: expect.stringMatching(/tunnel token/),
+		});
 	});
 });
 
 describe('parseNamedTunnelInput: a cut-short token', () => {
 	it('says the token is incomplete instead of treating it as a tunnel name', () => {
 		expect(
-			parseNamedTunnelInput({ hostname: 'maestro.example.com', tunnel: TOKEN.slice(0, 50) })
+			parseNamedTunnelInput({ hostname: 'cldex.example.com', tunnel: TOKEN.slice(0, 50) })
 		).toMatchObject({ error: expect.stringMatching(/incomplete/) });
 	});
 });
 
 describe('readNamedTunnelConfig', () => {
 	it('reads a saved config back and drops a malformed one', () => {
-		expect(readNamedTunnelConfig({ hostname: 'maestro.example.com', tunnel: 'maestro' })).toEqual({
-			hostname: 'maestro.example.com',
-			tunnel: 'maestro',
+		expect(readNamedTunnelConfig({ hostname: 'cldex.example.com', tunnel: 'cldex' })).toEqual({
+			hostname: 'cldex.example.com',
+			tunnel: 'cldex',
 		});
 		expect(readNamedTunnelConfig(null)).toBeNull();
-		expect(readNamedTunnelConfig({ hostname: 'maestro.example.com' })).toBeNull();
-		expect(readNamedTunnelConfig({ hostname: 'x', tunnel: 'maestro' })).toBeNull();
+		expect(readNamedTunnelConfig({ hostname: 'cldex.example.com' })).toBeNull();
+		expect(readNamedTunnelConfig({ hostname: 'x', tunnel: 'cldex' })).toBeNull();
 	});
 });
 
 describe('summarizeNamedTunnel', () => {
 	it('never carries the token', () => {
-		const summary = summarizeNamedTunnel({ hostname: 'maestro.example.com', tunnel: TOKEN }, 4321);
+		const summary = summarizeNamedTunnel({ hostname: 'cldex.example.com', tunnel: TOKEN }, 4321);
 		expect(summary).toEqual({
-			hostname: 'maestro.example.com',
+			hostname: 'cldex.example.com',
 			kind: 'token',
 			name: null,
 			service: 'http://127.0.0.1:4321',
@@ -110,8 +108,11 @@ describe('summarizeNamedTunnel', () => {
 	});
 
 	it('names a locally managed tunnel and has no service while Live is off', () => {
-		expect(
-			summarizeNamedTunnel({ hostname: 'maestro.example.com', tunnel: 'maestro' }, null)
-		).toEqual({ hostname: 'maestro.example.com', kind: 'name', name: 'maestro', service: null });
+		expect(summarizeNamedTunnel({ hostname: 'cldex.example.com', tunnel: 'cldex' }, null)).toEqual({
+			hostname: 'cldex.example.com',
+			kind: 'name',
+			name: 'cldex',
+			service: null,
+		});
 	});
 });

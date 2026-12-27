@@ -137,9 +137,9 @@ vi.mock('../../renderer/components/TemplateAutocompleteDropdown', () => ({
 
 // Helper to create mock theme
 
-// Setup window.maestro mock
-const setupMaestroMock = () => {
-	const mockMaestro = {
+// Setup window.cldex mock
+const setupCldexMock = () => {
+	const mockCldex = {
 		fs: {
 			readFile: vi.fn().mockResolvedValue('data:image/png;base64,abc123'),
 			readDir: vi.fn().mockResolvedValue([]),
@@ -156,8 +156,8 @@ const setupMaestroMock = () => {
 		},
 	};
 
-	(window as any).maestro = mockMaestro;
-	return mockMaestro;
+	(window as any).cldex = mockCldex;
+	return mockCldex;
 };
 
 // Default props factory
@@ -192,10 +192,10 @@ function generateLargeContent(sizeInKB: number): string {
 }
 
 describe('AutoRun Memory Leak Detection', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 	});
 
@@ -338,7 +338,7 @@ describe('AutoRun Memory Leak Detection', () => {
 		});
 
 		it('handles mount/unmount with attachments loaded', async () => {
-			mockMaestro.autorun.listImages.mockResolvedValue({
+			mockCldex.autorun.listImages.mockResolvedValue({
 				success: true,
 				images: [
 					{ filename: 'img1.png', relativePath: 'images/img1.png' },
@@ -869,7 +869,7 @@ describe('AutoRun Memory Leak Detection', () => {
 				for (const sessionId of sessions) {
 					const props = createDefaultProps({
 						sessionId,
-						folderPath: `/projects/${sessionId}/.maestro/playbooks`,
+						folderPath: `/projects/${sessionId}/.cldex/playbooks`,
 						content: `# ${sessionId} Content cycle ${cycle}`,
 					});
 
@@ -881,7 +881,7 @@ describe('AutoRun Memory Leak Detection', () => {
 
 					// Add some cache entries
 					imageCache.set(
-						`/projects/${sessionId}/.maestro/playbooks:images/img${cycle}.png`,
+						`/projects/${sessionId}/.cldex/playbooks:images/img${cycle}.png`,
 						`data${cycle}`
 					);
 
@@ -964,7 +964,7 @@ describe('AutoRun Memory Leak Detection', () => {
 
 		it('async operations complete or cancel cleanly on unmount', async () => {
 			// Mock listImages to return with a delay
-			mockMaestro.autorun.listImages.mockImplementation(
+			mockCldex.autorun.listImages.mockImplementation(
 				() =>
 					new Promise((resolve) => {
 						setTimeout(() => {
@@ -990,7 +990,7 @@ describe('AutoRun Memory Leak Detection', () => {
 		it('state updates do not occur after unmount', async () => {
 			const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-			mockMaestro.autorun.listImages.mockImplementation(
+			mockCldex.autorun.listImages.mockImplementation(
 				() =>
 					new Promise((resolve) => {
 						setTimeout(() => {

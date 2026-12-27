@@ -123,17 +123,15 @@ function generateMarkdown(releases) {
 
 	let md = `---
 title: Release Notes
-description: Version history and changelog for Maestro releases
+description: Version history and changelog for Cldex releases
 icon: tag
 ---
 
 # Release Notes
 
-This page documents the version history of Maestro, including new features, improvements, and bug fixes for each release.
+This page documents the version history of Cldex, including new features, improvements, and bug fixes for each release.
 
-<Tip>
-Maestro can update itself automatically! This feature was introduced in **v0.8.7** (December 16, 2025). Enable auto-updates in Settings to stay current.
-</Tip>
+No cldex release entries are recorded until releases are synchronized from this repository.
 
 ---
 
@@ -185,20 +183,21 @@ Maestro can update itself automatically! This feature was introduced in **v0.8.7
 
 	md += `## Downloading Releases
 
-All releases are available on the [GitHub Releases page](https://github.com/RunMaestro/Maestro/releases).
+All releases are available on the [GitHub Releases page](https://github.com/caiqiyue/work-thread/releases).
 
-Maestro is available for:
-- **macOS** - Apple Silicon (arm64) and Intel (x64)
-- **Windows** - x64
-- **Linux** - x64 and arm64, AppImage, deb, and rpm packages
+This project is under development. Package availability is determined by the releases listed above.
 `;
 
 	return md;
 }
 
 async function main() {
-	console.log('Fetching releases from GitHub...');
-	const releases = fetchReleases();
+	console.log(
+		process.argv.includes('--empty')
+			? 'Resetting the local release index...'
+			: 'Fetching releases from GitHub...'
+	);
+	const releases = process.argv.includes('--empty') ? [] : fetchReleases();
 	console.log(`Found ${releases.length} releases`);
 
 	console.log('Generating markdown...');

@@ -17,7 +17,7 @@ const base = (overrides: Partial<SshRemoteConfig> = {}): SshRemoteConfig => ({
 	name: 'Remote',
 	host: 'example.internal',
 	port: 22,
-	username: 'pedram',
+	username: 'developer',
 	privateKeyPath: '',
 	enabled: true,
 	...overrides,
@@ -27,7 +27,7 @@ describe('buildSshConnectionArgs', () => {
 	it('disables TTY and targets user@host', () => {
 		const args = buildSshConnectionArgs(base());
 		expect(args[0]).toBe('-T');
-		expect(args[args.length - 1]).toBe('pedram@example.internal');
+		expect(args[args.length - 1]).toBe('developer@example.internal');
 	});
 
 	it('omits the user when none is configured', () => {

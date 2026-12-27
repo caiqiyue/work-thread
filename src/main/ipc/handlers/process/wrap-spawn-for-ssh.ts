@@ -12,7 +12,7 @@ import { sshUnresolvedRemoteMessage } from '../../../utils/ssh-spawn-wrapper';
 import { DEFAULT_QUERY_SOURCE, QUERY_SOURCE_ENV_VAR } from '../../../../shared/querySource';
 import { buildStreamJsonMessage } from '../../../process-manager/utils/streamJsonBuilder';
 import type { SshRemoteConfig } from '../../../../shared/types';
-import { MaestroSettings } from '../persistence';
+import { CldexSettings } from '../persistence';
 import type { ClaudeSpawnContext } from './resolve-claude-spawn-context';
 import type { SpawnProcessConfig } from './spawn-types';
 
@@ -24,7 +24,7 @@ export interface SshSpawnWrapInput {
 	claudeContext: ClaudeSpawnContext;
 	commandToSpawn: string;
 	argsToSpawn: string[];
-	/** Headless arg list before any local maestro-p transform (used for SSH). */
+	/** Headless arg list before any local cldex-p transform (used for SSH). */
 	headlessArgs: string[];
 	customEnvVarsToPass: Record<string, string> | undefined;
 	effectiveCustomEnvVars: Record<string, string> | undefined;
@@ -32,7 +32,7 @@ export interface SshSpawnWrapInput {
 	globalShellEnvVars: Record<string, string>;
 	useShell: boolean;
 	shellToUse: string | undefined;
-	settingsStore: Store<MaestroSettings>;
+	settingsStore: Store<CldexSettings>;
 }
 
 export interface SshSpawnWrapResult {
@@ -119,10 +119,10 @@ export async function wrapSpawnForSsh(input: SshSpawnWrapInput): Promise<SshSpaw
 			// This completely bypasses shell escaping issues by sending the script via stdin
 			sshRemoteUsed = sshResult.config;
 
-			// Claude interactive/dynamic over SSH: run maestro-p on the remote
+			// Claude interactive/dynamic over SSH: run cldex-p on the remote
 			// host (it strips the headless flags, drives the remote claude TUI
 			// on the Max subscription, and reads the prompt from the stdin
-			// passthrough below) instead of `claude --print`. maestro-p must be
+			// passthrough below) instead of `claude --print`. cldex-p must be
 			// installed on the remote PATH. For the API path this is null and
 			// the spawn stays on the plain claude binary.
 			const remoteInteractive =
@@ -131,13 +131,13 @@ export async function wrapSpawnForSsh(input: SshSpawnWrapInput): Promise<SshSpaw
 							decision: {
 								mode: 'interactive',
 								reason: claudeResolvedReason,
-								maestroPBinPath: null,
+								cldexPBinPath: null,
 								remote: true,
 								claudeRealBinPath: claudeDecisionRealBinPath,
 							},
 							interactiveModeArgs: agent?.interactiveModeArgs,
 							remoteClaudeBin: claudeDecisionRealBinPath,
-							maxWaitSeconds: config.maestroPMaxWaitSeconds,
+							maxWaitSeconds: config.cldexPMaxWaitSeconds,
 							acceptWorkspaceTrust,
 						})
 					: null;
@@ -172,7 +172,7 @@ export async function wrapSpawnForSsh(input: SshSpawnWrapInput): Promise<SshSpaw
 			//   (e.g., -i /tmp/image.png for Codex, -f /tmp/image.png for OpenCode).
 			const hasImages = config.images && config.images.length > 0;
 			// Prepend the interactive flags ahead of the headless arg list when
-			// running maestro-p on the remote (it forwards the interactive flags
+			// running cldex-p on the remote (it forwards the interactive flags
 			// to the TUI and strips the headless ones). No-op for the API path.
 			let sshArgs = remoteInteractive
 				? [...remoteInteractive.prependArgs, ...headlessArgs]
@@ -200,8 +200,8 @@ export async function wrapSpawnForSsh(input: SshSpawnWrapInput): Promise<SshSpaw
 
 			// Merge global environment variables with session custom env vars
 			// Session vars take precedence over global vars. Remote interactive
-			// adds MAESTRO_CLAUDE_BIN only when a custom remote claude path is
-			// set (otherwise maestro-p defaults to `claude` on the remote PATH).
+			// adds CLDEX_CLAUDE_BIN only when a custom remote claude path is
+			// set (otherwise cldex-p defaults to `claude` on the remote PATH).
 			const mergedSshEnvVars = {
 				...globalShellEnvVars,
 				...(effectiveCustomEnvVars || {}),
@@ -267,7 +267,7 @@ export async function wrapSpawnForSsh(input: SshSpawnWrapInput): Promise<SshSpaw
 			});
 		} else {
 			// The early guard in handleProcessSpawn saw this remote, but several
-			// awaits have run since (the remote maestro-p probe can be a real SSH
+			// awaits have run since (the remote cldex-p probe can be a real SSH
 			// round trip). A remote deleted or disabled in that window must not
 			// fall through to a local spawn with the remote's cwd.
 			throw new Error(sshUnresolvedRemoteMessage(config.sessionSshRemoteConfig));

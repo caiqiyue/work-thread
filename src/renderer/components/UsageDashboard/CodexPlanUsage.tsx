@@ -100,9 +100,9 @@ const CODEX_PLAN_CONFIG: PlanUsageConfig<CodexUsageSnapshot> = {
 	useSnapshots: () => useCodexUsageStore((s) => s.snapshots),
 	useBusy: () => useCodexUsageStore((s) => s.refreshing || s.sampling),
 	sample: () => useCodexUsageStore.getState().sample(),
-	fetchAgentEnvVars: () => window.maestro.agents.getCustomEnvVars('codex'),
+	fetchAgentEnvVars: () => window.cldex.agents.getCustomEnvVars('codex'),
 	fetchAccountKeys: () => {
-		const fn = window.maestro.agents.getCodexUsageAccountKeys;
+		const fn = window.cldex.agents.getCodexUsageAccountKeys;
 		return typeof fn === 'function' ? fn() : undefined;
 	},
 	windows: codexWindows,

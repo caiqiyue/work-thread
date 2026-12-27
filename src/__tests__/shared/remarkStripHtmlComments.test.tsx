@@ -16,7 +16,7 @@ import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import { remarkStripHtmlComments } from '../../shared/remarkStripHtmlComments';
 import { REMARK_GFM_PLUGINS } from '../../shared/markdownPlugins';
-import { remarkMaestroMarkers } from '../../renderer/components/Markdown/remarkMaestroMarkers';
+import { remarkCldexMarkers } from '../../renderer/components/Markdown/remarkCldexMarkers';
 import { createMarkdownComponents } from '../../renderer/utils/markdownConfig';
 import { mockTheme } from '../helpers/mockTheme';
 
@@ -78,22 +78,22 @@ describe('remarkStripHtmlComments', () => {
 	it('leaves a comment inside a fence alone', () => {
 		// A fence is a `code` node, never an `html` one, so documentation examples
 		// of marker syntax keep rendering as the examples they are.
-		const { container } = renderMarkdown('```\n<!-- MAESTRO:HITL -->\n```\n');
-		expect(container.textContent).toContain('<!-- MAESTRO:HITL -->');
+		const { container } = renderMarkdown('```\n<!-- CLDEX:HITL -->\n```\n');
+		expect(container.textContent).toContain('<!-- CLDEX:HITL -->');
 	});
 
-	it('runs after remarkMaestroMarkers, so marker pills survive and the rest do not', () => {
+	it('runs after remarkCldexMarkers, so marker pills survive and the rest do not', () => {
 		const { container } = renderMarkdown(
 			[
 				'<!-- reminders:edit-boundary -->',
 				'',
-				'<!-- MAESTRO:HITL reason="Add STRIPE_SECRET_KEY to .env" -->',
+				'<!-- CLDEX:HITL reason="Add STRIPE_SECRET_KEY to .env" -->',
 				'',
 				'- [ ] Bill the customer',
 			].join('\n'),
-			[...REMARK_GFM_PLUGINS, remarkMaestroMarkers, remarkStripHtmlComments]
+			[...REMARK_GFM_PLUGINS, remarkCldexMarkers, remarkStripHtmlComments]
 		);
-		const pill = screen.getByTestId('maestro-marker-hitl');
+		const pill = screen.getByTestId('cldex-marker-hitl');
 		expect(pill).toHaveTextContent('Pauses here');
 		expect(container.textContent).not.toContain('reminders:edit-boundary');
 	});

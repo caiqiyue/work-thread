@@ -93,7 +93,7 @@ export function resolvePipelineHomes(
 	graphSessions: CueGraphSession[] = []
 ): Map<string, PipelineHome> {
 	// The declared-count rule is shared with the Pipeline List and
-	// `maestro-cli cue suspend --agent`; the canvas only swaps in its own
+	// `cldex-cli cue suspend --agent`; the canvas only swaps in its own
 	// node-based involvement test for the tie-break.
 	const byName = new Map(pipelines.map((pipeline) => [pipeline.name, pipeline]));
 	const owners = resolvePipelineOwners(graphSessions, (pipelineName, sessionId) => {

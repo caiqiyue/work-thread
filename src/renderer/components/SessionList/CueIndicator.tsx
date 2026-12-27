@@ -16,7 +16,7 @@ const ZAP_STYLE = { color: ZAP_COLOR } as const;
 const ZAP_FAILING_STYLE = { color: ZAP_FAILING_COLOR } as const;
 
 /**
- * Maestro Cue indicator pill rendered next to the session name.
+ * Cldex Cue indicator pill rendered next to the session name.
  *
  * Memo'd because SessionItem renders one of these per row in the Left Bar
  * and the props are all primitive - React's default shallow compare lets
@@ -35,8 +35,8 @@ export const CueIndicator = memo(function CueIndicator({
 	const failing = failingCount > 0;
 	const subs = `${subscriptionCount} subscription${subscriptionCount === 1 ? '' : 's'}`;
 	const tooltip = failing
-		? `Maestro Cue: ${failingCount} of ${subs} failing - open the Cue dashboard to see which`
-		: `Maestro Cue ${activeRun ? 'running' : 'active'} (${subs})`;
+		? `Cldex Cue: ${failingCount} of ${subs} failing - open the Cue dashboard to see which`
+		: `Cldex Cue ${activeRun ? 'running' : 'active'} (${subs})`;
 
 	return (
 		<span

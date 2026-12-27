@@ -25,11 +25,11 @@ import { assertSerializedJsonIsSafe } from '../../shared/jsonUtils';
 import { getConfigDirectory } from './storage';
 import { withStoreLock } from './agent-run-lock';
 
-const AGENT_RUNS_FILE = 'maestro-agent-runs.json';
-const AGENT_RUNS_ARCHIVE_FILE = 'maestro-agent-runs.1.json';
-const AGENT_RUN_EVENTS_FILE = 'maestro-agent-run-events.jsonl';
-const AGENT_RUN_EVENTS_ARCHIVE_FILE = 'maestro-agent-run-events.1.jsonl';
-const CAMPAIGNS_FILE = 'maestro-campaigns.json';
+const AGENT_RUNS_FILE = 'cldex-agent-runs.json';
+const AGENT_RUNS_ARCHIVE_FILE = 'cldex-agent-runs.1.json';
+const AGENT_RUN_EVENTS_FILE = 'cldex-agent-run-events.jsonl';
+const AGENT_RUN_EVENTS_ARCHIVE_FILE = 'cldex-agent-run-events.1.jsonl';
+const CAMPAIGNS_FILE = 'cldex-campaigns.json';
 
 // Retention bound for the runs snapshot, mirroring the events-log bounds below.
 //

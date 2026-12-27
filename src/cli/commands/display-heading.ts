@@ -112,7 +112,7 @@ export function displayHeading(level: string | undefined, options: DisplayHeadin
 			console.log('Heading styles (sizes are px before zoom)\n');
 			printLevels(current, HEADING_LEVELS);
 			console.log(
-				'\nSet one with: maestro-cli display heading h1 --font "Georgia" --size 28. Restore with --reset.'
+				'\nSet one with: cldex-cli display heading h1 --font "Georgia" --size 28. Restore with --reset.'
 			);
 			return;
 		}
@@ -168,7 +168,7 @@ export function displayHeading(level: string | undefined, options: DisplayHeadin
 		if (family && !BUNDLED_FONTS.some((f) => f.name.toLowerCase() === family.toLowerCase())) {
 			console.error(
 				formatWarning(
-					`"${family}" is not bundled with Maestro, so it renders only if installed. Run "maestro-cli display fonts" to list guaranteed fonts.`
+					`"${family}" is not bundled with Cldex, so it renders only if installed. Run "cldex-cli display fonts" to list guaranteed fonts.`
 				)
 			);
 		}

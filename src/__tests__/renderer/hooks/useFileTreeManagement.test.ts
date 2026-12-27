@@ -56,7 +56,7 @@ vi.mock('../../../renderer/services/git', () => ({
 // Switching agents cancels an in-flight walk ONLY in the browser build, where
 // every readDir shares one WebSocket. The real `isWebDesktop` memoizes its
 // answer on first call, so drive it through the module mock rather than by
-// poking `window.__MAESTRO_CONFIG__` mid-test.
+// poking `window.__CLDEX_CONFIG__` mid-test.
 vi.mock('../../../renderer/utils/runtimeContext', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('../../../renderer/utils/runtimeContext')>();
 	return { ...actual, isWebDesktop: vi.fn(() => false) };
@@ -103,7 +103,7 @@ const createDeps = (
 // ============================================================================
 
 describe('useFileTreeManagement', () => {
-	let originalHistory: typeof window.maestro.history | undefined;
+	let originalHistory: typeof window.cldex.history | undefined;
 
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -113,9 +113,9 @@ describe('useFileTreeManagement', () => {
 		useFileExplorerStore.setState({ fileTreeFilter: '' });
 		// Most tests assume sessions are loaded (safety timeout can fire)
 		useSessionStore.setState({ sessionsLoaded: true });
-		originalHistory = window.maestro.history as typeof window.maestro.history | undefined;
-		window.maestro = {
-			...window.maestro,
+		originalHistory = window.cldex.history as typeof window.cldex.history | undefined;
+		window.cldex = {
+			...window.cldex,
 			history: {
 				reload: vi.fn().mockResolvedValue(true),
 			},
@@ -125,9 +125,9 @@ describe('useFileTreeManagement', () => {
 	afterEach(() => {
 		useSessionStore.setState({ sessionsLoaded: false, initialFileTreeReady: false });
 		if (originalHistory) {
-			window.maestro.history = originalHistory;
+			window.cldex.history = originalHistory;
 		} else {
-			delete (window.maestro as { history?: unknown }).history;
+			delete (window.cldex as { history?: unknown }).history;
 		}
 	});
 
@@ -296,7 +296,7 @@ describe('useFileTreeManagement', () => {
 
 		it('rescans with the expanded folders and skips the stats scan', async () => {
 			const { expand } = renderWithExpansion(2);
-			vi.mocked(window.maestro.fs.directorySize).mockClear();
+			vi.mocked(window.cldex.fs.directorySize).mockClear();
 
 			await act(async () => {
 				expand(['a', 'a/b']);
@@ -314,7 +314,7 @@ describe('useFileTreeManagement', () => {
 					undefined
 				);
 			});
-			expect(window.maestro.fs.directorySize).not.toHaveBeenCalled();
+			expect(window.cldex.fs.directorySize).not.toHaveBeenCalled();
 		});
 
 		it('does not rescan when the opened folder is above the cap', async () => {
@@ -398,7 +398,7 @@ describe('useFileTreeManagement', () => {
 		expect(gitService.isRepo).toHaveBeenCalledWith('/test/shell', undefined);
 		expect(gitService.getBranches).toHaveBeenCalledWith('/test/shell', undefined);
 		expect(gitService.getTags).toHaveBeenCalledWith('/test/shell', undefined);
-		expect(window.maestro.history.reload).toHaveBeenCalled();
+		expect(window.cldex.history.reload).toHaveBeenCalled();
 		expect(rightPanelRef.current?.refreshHistoryPanel).toHaveBeenCalled();
 
 		const updated = state.getSessions()[0];
@@ -539,9 +539,9 @@ describe('useFileTreeManagement', () => {
 			totalSize: 1000,
 		});
 
-		const originalFs = window.maestro?.fs;
-		window.maestro = {
-			...window.maestro,
+		const originalFs = window.cldex?.fs;
+		window.cldex = {
+			...window.cldex,
 			fs: {
 				...originalFs,
 				directorySize: mockDirectorySize,
@@ -589,7 +589,7 @@ describe('useFileTreeManagement', () => {
 		});
 
 		if (originalFs) {
-			window.maestro.fs = originalFs;
+			window.cldex.fs = originalFs;
 		}
 	});
 
@@ -674,7 +674,7 @@ describe('useFileTreeManagement', () => {
 			folderCount: number;
 			totalSize: number;
 		}) => void = () => {};
-		vi.mocked(window.maestro.fs.directorySize).mockReturnValue(
+		vi.mocked(window.cldex.fs.directorySize).mockReturnValue(
 			new Promise((resolve) => {
 				resolveStats = resolve;
 			})
@@ -1025,9 +1025,9 @@ describe('useFileTreeManagement', () => {
 		);
 		const mockDirectorySize = vi.fn().mockReturnValue(statsPromise);
 
-		const originalFs = window.maestro?.fs;
-		window.maestro = {
-			...window.maestro,
+		const originalFs = window.cldex?.fs;
+		window.cldex = {
+			...window.cldex,
 			fs: {
 				...originalFs,
 				directorySize: mockDirectorySize,
@@ -1063,7 +1063,7 @@ describe('useFileTreeManagement', () => {
 		});
 
 		if (originalFs) {
-			window.maestro.fs = originalFs;
+			window.cldex.fs = originalFs;
 		}
 	});
 
@@ -1075,9 +1075,9 @@ describe('useFileTreeManagement', () => {
 			totalSize: 5000000,
 		});
 
-		const originalFs = window.maestro?.fs;
-		window.maestro = {
-			...window.maestro,
+		const originalFs = window.cldex?.fs;
+		window.cldex = {
+			...window.cldex,
 			fs: {
 				...originalFs,
 				directorySize: mockDirectorySize,
@@ -1118,7 +1118,7 @@ describe('useFileTreeManagement', () => {
 
 		// Restore original
 		if (originalFs) {
-			window.maestro.fs = originalFs;
+			window.cldex.fs = originalFs;
 		}
 	});
 
@@ -1192,9 +1192,9 @@ describe('useFileTreeManagement', () => {
 	it('does not fetch stats when session already has stats', async () => {
 		const mockDirectorySize = vi.fn();
 
-		const originalFs = window.maestro?.fs;
-		window.maestro = {
-			...window.maestro,
+		const originalFs = window.cldex?.fs;
+		window.cldex = {
+			...window.cldex,
 			fs: {
 				...originalFs,
 				directorySize: mockDirectorySize,
@@ -1222,7 +1222,7 @@ describe('useFileTreeManagement', () => {
 
 		// Restore original
 		if (originalFs) {
-			window.maestro.fs = originalFs;
+			window.cldex.fs = originalFs;
 		}
 	});
 

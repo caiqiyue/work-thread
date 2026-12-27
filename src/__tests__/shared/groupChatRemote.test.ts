@@ -4,13 +4,13 @@ import type { GroupChat } from '../../shared/group-chat-types';
 
 const baseChat: GroupChat = {
 	id: 'chat-1',
-	name: 'Maestro Release',
+	name: 'Cldex Release',
 	createdAt: 0,
 	moderatorAgentId: 'claude-code',
 	moderatorSessionId: 'group-chat-chat-1-moderator',
 	participants: [
 		{ name: 'rc', agentId: 'claude-code', sessionId: 'proc-rc', addedAt: 0 },
-		{ name: 'RunMaestro.ai', agentId: 'codex', sessionId: 'proc-web', addedAt: 0 },
+		{ name: 'cldex.invalid', agentId: 'codex', sessionId: 'proc-web', addedAt: 0 },
 	],
 	logPath: '/tmp/log',
 	imagesDir: '/tmp/images',
@@ -19,10 +19,10 @@ const baseChat: GroupChat = {
 describe('toRemoteGroupChatState', () => {
 	it('maps the chat name to topic and each participant agent type to toolType', () => {
 		const state = toRemoteGroupChatState(baseChat, 'idle');
-		expect(state.topic).toBe('Maestro Release');
+		expect(state.topic).toBe('Cldex Release');
 		expect(state.participants).toEqual([
 			{ sessionId: 'proc-rc', name: 'rc', toolType: 'claude-code' },
-			{ sessionId: 'proc-web', name: 'RunMaestro.ai', toolType: 'codex' },
+			{ sessionId: 'proc-web', name: 'cldex.invalid', toolType: 'codex' },
 		]);
 		expect(state.messages).toEqual([]);
 		expect(state.moderatorAgentId).toBe('claude-code');
@@ -58,14 +58,14 @@ describe('toRemoteGroupChatState', () => {
 
 describe('withParticipantMentions', () => {
 	it('prefixes every participant the body does not mention', () => {
-		expect(withParticipantMentions('Cut the release.', ['rc', 'RunMaestro.ai'])).toBe(
-			'@rc @RunMaestro.ai\n\nCut the release.'
+		expect(withParticipantMentions('Cut the release.', ['rc', 'cldex.invalid'])).toBe(
+			'@rc @cldex.invalid\n\nCut the release.'
 		);
 	});
 
 	it('leaves the body alone when every participant is already mentioned', () => {
-		const body = '@rc owns the RC. **@RunMaestro.ai** announces.';
-		expect(withParticipantMentions(body, ['rc', 'RunMaestro.ai'])).toBe(body);
+		const body = '@rc owns the RC. **@cldex.invalid** announces.';
+		expect(withParticipantMentions(body, ['rc', 'cldex.invalid'])).toBe(body);
 	});
 
 	it('only adds the missing ones, hyphenating names with spaces', () => {

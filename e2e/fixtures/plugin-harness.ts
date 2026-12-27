@@ -1,7 +1,7 @@
 /**
- * E2E harness for the Maestro plugin system.
+ * E2E harness for the Cldex plugin system.
  *
- * Boots a fully ISOLATED Maestro instance via demo mode (MAESTRO_DEMO_DIR ->
+ * Boots a fully ISOLATED Cldex instance via demo mode (CLDEX_DEMO_DIR ->
  * app.setPath('userData', ...)), seeds a versioned full-surface self-test
  * plugin (optionally ed25519-signed + trusted), drives the host-owned consent
  * window, and captures the Electron main-process stdout/stderr where the
@@ -9,7 +9,7 @@
  * console).
  *
  * Why stdout and not the log file: getLogsDir() is hardcoded to
- * %APPDATA%/Maestro/logs (NOT demo-redirected), so the on-disk log is neither
+ * %APPDATA%/Cldex/logs (NOT demo-redirected), so the on-disk log is neither
  * isolated nor reliable here. Each run also stamps a unique runId into the
  * plugin's log tag so a stale line can never false-pass.
  */
@@ -20,15 +20,15 @@ import os from 'os';
 import path from 'path';
 import { makeSigningKeys, signPluginDir, type SigningKeys } from './plugin-signing';
 
-export const PLUGIN_ID = 'maestro.e2e.selftest';
+export const PLUGIN_ID = 'cldex.e2e.selftest';
 
-/** A real session pre-seeded into maestro-sessions.json so session-addressed
+/** A real session pre-seeded into cldex-sessions.json so session-addressed
  * probes (sessions:write, tabs:manage, transcripts:*) reach the BROKER check
  * (honest DENY) instead of erroring on an unknown session in ungranted runs. */
-export const SEEDED_SESSION_ID = 'maestro-e2e-session';
+export const SEEDED_SESSION_ID = 'cldex-e2e-session';
 
 /** Host binary the harness blesses for the `process:spawn` PASS row (via
- * MAESTRO_E2E_SPAWN_BINARY + DEMO_MODE). hostname exists everywhere, exits
+ * CLDEX_E2E_SPAWN_BINARY + DEMO_MODE). hostname exists everywhere, exits
  * immediately, and is not in the registry's FORBIDDEN_BASENAMES. */
 export const SPAWN_BINARY =
 	process.platform === 'win32' ? 'C:/Windows/System32/HOSTNAME.EXE' : '/bin/hostname';
@@ -73,7 +73,7 @@ export const UI_ONLY_CAPS = ['ui:contribute', 'ui:panel', 'ui:render-unsafe'] as
 /** Every capability the fixture manifest requests (the full consent offer). */
 export const REQUESTED_CAPS = [...PROBED_CAPS, ...UI_ONLY_CAPS] as const;
 
-const FIXTURE_PLUGIN_DIR = path.join(__dirname, 'plugins', 'maestro-e2e-selftest');
+const FIXTURE_PLUGIN_DIR = path.join(__dirname, 'plugins', 'cldex-e2e-selftest');
 const FIXTURE_FILES = ['plugin.json', 'entry.js', 'panel.html'];
 const TEMPLATED_FILES: Record<string, true> = { 'plugin.json': true, 'entry.js': true };
 const MAIN_ENTRY = path.join(__dirname, '../../dist/main/index.js');
@@ -105,17 +105,17 @@ function fwd(p: string): string {
  * denies fs access into userData even with a grant.
  */
 export function createSeededEnv(): SeededEnv {
-	const demoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-e2e-demo-'));
-	const scopeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-e2e-scope-'));
+	const demoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-e2e-demo-'));
+	const scopeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-e2e-scope-'));
 	const runId = `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 	const signingKeys = makeSigningKeys();
 	const env: NodeJS.ProcessEnv = {
 		...process.env,
-		MAESTRO_DEMO_DIR: demoDir,
+		CLDEX_DEMO_DIR: demoDir,
 		ELECTRON_DISABLE_GPU: '1',
 		NODE_ENV: 'test',
-		MAESTRO_E2E_TEST: 'true',
-		MAESTRO_E2E_SPAWN_BINARY: SPAWN_BINARY,
+		CLDEX_E2E_TEST: 'true',
+		CLDEX_E2E_SPAWN_BINARY: SPAWN_BINARY,
 	};
 	return { demoDir, scopeDir, runId, env, signingKeys };
 }
@@ -140,7 +140,7 @@ export async function launch(env: NodeJS.ProcessEnv): Promise<LaunchedApp> {
 	return { app, window, output };
 }
 
-/** Close the running app and boot a FRESH Maestro process against the SAME
+/** Close the running app and boot a FRESH Cldex process against the SAME
  * seeded demo dir - the e2e equivalent of quitting and reopening the app.
  * Nothing is re-seeded: whatever persisted (ledger, enable-state, plugin
  * files, keyring anchor) is exactly what the new process sees. */
@@ -159,9 +159,10 @@ async function materializeDefaults(env: NodeJS.ProcessEnv): Promise<void> {
 
 function readSettings(demoDir: string): Record<string, unknown> {
 	try {
-		return JSON.parse(
-			fs.readFileSync(path.join(demoDir, 'maestro-settings.json'), 'utf8')
-		) as Record<string, unknown>;
+		return JSON.parse(fs.readFileSync(path.join(demoDir, 'cldex-settings.json'), 'utf8')) as Record<
+			string,
+			unknown
+		>;
 	} catch {
 		return {};
 	}
@@ -169,7 +170,7 @@ function readSettings(demoDir: string): Record<string, unknown> {
 
 function writeSettings(demoDir: string, settings: Record<string, unknown>): void {
 	fs.writeFileSync(
-		path.join(demoDir, 'maestro-settings.json'),
+		path.join(demoDir, 'cldex-settings.json'),
 		JSON.stringify(settings, null, '\t'),
 		'utf8'
 	);
@@ -195,7 +196,7 @@ export function seedPluginEnabledState(demoDir: string, enabled: boolean): void 
 }
 
 /** Seed one real session (id SEEDED_SESSION_ID, projectPath = the fs scope)
- * into maestro-sessions.json so session-addressed probes resolve a session. */
+ * into cldex-sessions.json so session-addressed probes resolve a session. */
 function seedSession(seeded: SeededEnv): void {
 	const now = Date.now();
 	const tabId = 'e2e-seeded-tab';
@@ -253,7 +254,7 @@ function seedSession(seeded: SeededEnv): void {
 		unifiedClosedTabHistory: [],
 	};
 	fs.writeFileSync(
-		path.join(seeded.demoDir, 'maestro-sessions.json'),
+		path.join(seeded.demoDir, 'cldex-sessions.json'),
 		JSON.stringify({ sessions: [session], activeSessionId: SEEDED_SESSION_ID }, null, '\t'),
 		'utf8'
 	);
@@ -359,14 +360,14 @@ export function cleanup(seeded: SeededEnv): void {
 //
 // The app persists the sealed authorization ledger at
 // <userData>/plugin-authorization.bin and anchors its freshness in the OS
-// credential store under service 'com.maestro.plugin-authorization'. In demo
+// credential store under service 'com.cldex.plugin-authorization'. In demo
 // mode the account is scoped per demo dir ('freshness:<sha256(demoDir)[:16]>')
 // so isolated e2e instances never touch the developer's real anchor slot -
 // which is also what makes DELETING the anchor (scenario: lost/corrupt
 // keyring) safe to exercise here.
 // ---------------------------------------------------------------------------
 
-const ANCHOR_SERVICE = 'com.maestro.plugin-authorization';
+const ANCHOR_SERVICE = 'com.cldex.plugin-authorization';
 
 export function ledgerPath(seeded: SeededEnv): string {
 	return path.join(seeded.demoDir, 'plugin-authorization.bin');
@@ -433,7 +434,7 @@ export async function approveConsent(
 	} = {}
 ): Promise<void> {
 	const consentPromise = launched.app.waitForEvent('window', { timeout: 30_000 });
-	await launched.window.evaluate((id) => window.maestro.plugins.requestConsent(id), PLUGIN_ID);
+	await launched.window.evaluate((id) => window.cldex.plugins.requestConsent(id), PLUGIN_ID);
 	const consent = await consentPromise;
 	await consent.waitForLoadState('domcontentloaded');
 	await consent.locator('button.btn-approve').waitFor({ state: 'visible', timeout: 15_000 });

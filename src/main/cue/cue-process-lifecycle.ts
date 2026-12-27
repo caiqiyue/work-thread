@@ -202,7 +202,7 @@ function extractCleanStderr(rawStderr: string, toolType: string): string {
  * process tree (POSIX signals don't work for shell-spawned processes on Windows).
  *
  * The one kill path for every Cue spawn (agent prompts, shell commands,
- * maestro-cli calls). `sync` is the shutdown path: it blocks on taskkill and
+ * cldex-cli calls). `sync` is the shutdown path: it blocks on taskkill and
  * escalates to SIGKILL at once, because the event loop may drain before a
  * deferred timer fires. Otherwise returns the pending SIGKILL escalation timer
  * so a caller that settles first can clear it.
@@ -265,7 +265,7 @@ function terminateRemoteCueAgent(runId: string, entry: CueActiveProcess): void {
 /**
  * Register a running Cue child process. Every Cue spawn path registers here -
  * agent prompts ({@link runProcess}), `action: command` shell commands, and
- * maestro-cli calls - because this map is what the Process Monitor lists and
+ * cldex-cli calls - because this map is what the Process Monitor lists and
  * what Stop reaches. A spawn that skips it runs invisibly and cannot be stopped
  * from the UI.
  *
@@ -310,7 +310,7 @@ export function runProcess(
 			: Boolean(stdinPrompt);
 		const stdinMode: 'pipe' | 'ignore' = needsStdinWrite ? 'pipe' : 'ignore';
 		try {
-			// maestro-p (interactive token mode) self-allocates its own PTY via
+			// cldex-p (interactive token mode) self-allocates its own PTY via
 			// node-pty internally, so plain pipe stdio here is sufficient; no
 			// caller-side TTY is needed. The prompt rides as a CLI positional, so
 			// 'ignore' stdin is fine even in interactive mode.
@@ -318,7 +318,7 @@ export function runProcess(
 				cwd: spec.cwd,
 				env: spec.env,
 				// cmd.exe for a Windows `.cmd` / `.bat` shim, which Node will not start
-				// directly (spawn EINVAL, MAESTRO-R0). The builder escaped the args.
+				// directly (spawn EINVAL, CLDEX-R0). The builder escaped the args.
 				shell: spec.shell ?? false,
 				stdio: [stdinMode, 'pipe', 'pipe'],
 			});

@@ -79,10 +79,10 @@ interface OriginsStore {
 }
 
 /**
- * The desktop's `maestro-claude-session-origins` store. It moves with a custom
+ * The desktop's `cldex-claude-session-origins` store. It moves with a custom
  * Storage Location, so its directory comes from the CLI's synced-store rule.
  */
-const CLAUDE_SESSION_ORIGINS_FILE = 'maestro-claude-session-origins.json';
+const CLAUDE_SESSION_ORIGINS_FILE = 'cldex-claude-session-origins.json';
 
 function readOriginsStore(): OriginsStore {
 	const filePath = getStoreFilePath(CLAUDE_SESSION_ORIGINS_FILE);
@@ -233,7 +233,7 @@ function parseSessionContent(
  * Reads .jsonl files from ~/.claude/projects/<encoded-path>/ and returns
  * session metadata sorted by modified date (newest first).
  *
- * @param projectPath - Absolute project directory path (from Maestro session cwd)
+ * @param projectPath - Absolute project directory path (from Cldex session cwd)
  * @param options - Limit and search options
  * @returns List of sessions with metadata
  */

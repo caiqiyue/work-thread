@@ -4,7 +4,7 @@
  * A typed `@mention` leaves a trace in the conversation it was typed in: the
  * consulted agent's reply streams into a bubble whose header names the agent
  * that answered. An agent reaching another agent ON ITS OWN left none. It runs
- * `maestro-cli dispatch` (hand over work) or `maestro-cli ask` (put a question)
+ * `cldex-cli dispatch` (hand over work) or `cldex-cli ask` (put a question)
  * from its shell, and the only record was a command line inside a tool card -
  * exactly what someone skimming the transcript does not read. The two paths
  * meet more often than it seems: a mention that does not resolve to a known
@@ -13,23 +13,23 @@
  * the other.
  *
  * Attributing a CLI delegation needs two facts the CLI cannot work out for
- * itself: which agent is calling, and from which tab. So Maestro states them in
+ * itself: which agent is calling, and from which tab. So Cldex states them in
  * the environment of every agent it spawns ({@link CALLER_AGENT_ID_ENV_VAR},
  * {@link CALLER_TAB_ID_ENV_VAR}), the CLI forwards them on the wire as
  * `fromSessionId` / `fromTabId`, and the desktop records an
  * {@link AgentDelegationNotice} into the caller's transcript.
  *
- * These are deliberately NOT `MAESTRO_AGENT_ID`. That variable already means
- * "you are Pianola" to `maestro-cli pianola watch`, which switches on its
+ * These are deliberately NOT `CLDEX_AGENT_ID`. That variable already means
+ * "you are Pianola" to `cldex-cli pianola watch`, which switches on its
  * judgment handoff when it is set; stamping it on every agent would hand that
  * role to any agent that happens to run a watch.
  */
 
-/** The Maestro agent id a spawned agent process runs as. */
-export const CALLER_AGENT_ID_ENV_VAR = 'MAESTRO_CALLER_AGENT_ID';
+/** The Cldex agent id a spawned agent process runs as. */
+export const CALLER_AGENT_ID_ENV_VAR = 'CLDEX_CALLER_AGENT_ID';
 
 /** The AI tab within that agent whose turn spawned the process, when known. */
-export const CALLER_TAB_ID_ENV_VAR = 'MAESTRO_CALLER_TAB_ID';
+export const CALLER_TAB_ID_ENV_VAR = 'CLDEX_CALLER_TAB_ID';
 
 /**
  * The agent that owns the terminal tab a shell runs in.
@@ -39,7 +39,7 @@ export const CALLER_TAB_ID_ENV_VAR = 'MAESTRO_CALLER_TAB_ID';
  * `ask` record a delegation in a transcript. It only answers "which agent is
  * this shell in?" for verbs that default to one (`open-file`, `open-graph`).
  */
-export const TERMINAL_AGENT_ID_ENV_VAR = 'MAESTRO_TERMINAL_AGENT_ID';
+export const TERMINAL_AGENT_ID_ENV_VAR = 'CLDEX_TERMINAL_AGENT_ID';
 
 /** The env entry that tells a terminal tab's shell which agent owns it. */
 export function buildTerminalOwnerEnv(agentId: string): Record<string, string> {
@@ -48,7 +48,7 @@ export function buildTerminalOwnerEnv(agentId: string): Record<string, string> {
 
 /**
  * The agent a shell belongs to: the agent whose turn spawned it, else the agent
- * whose terminal tab it runs in. Undefined for a shell outside Maestro.
+ * whose terminal tab it runs in. Undefined for a shell outside Cldex.
  */
 export function readShellOwnerAgentId(env: Record<string, string | undefined>): string | undefined {
 	return readCallerIdentity(env)?.agentId ?? (env[TERMINAL_AGENT_ID_ENV_VAR]?.trim() || undefined);
@@ -88,7 +88,7 @@ export function withoutCallerIdentityEnv(
 
 /**
  * Read the caller identity from an environment. A blank value counts as absent,
- * the same way a blank env entry means "unset" everywhere else in Maestro, and
+ * the same way a blank env entry means "unset" everywhere else in Cldex, and
  * a tab with no agent is meaningless so it is dropped along with it.
  */
 export function readCallerIdentity(

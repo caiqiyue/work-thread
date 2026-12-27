@@ -10,7 +10,7 @@
  * 6. Standard markdown links: `[Display Text](file.md)` - converted to internal links if file exists
  *
  * Links are validated against the provided fileTree before conversion.
- * Uses `maestro-file://` protocol for internal file preview handling.
+ * Uses `cldex-file://` protocol for internal file preview handling.
  */
 
 import { visit } from 'unist-util-visit';
@@ -29,7 +29,7 @@ import {
 	ABSOLUTE_PATH_PATTERN,
 	IMAGE_EMBED_PATTERN,
 	INLINE_CODE_EXT_PATTERN,
-	MAESTRO_DEEP_LINK_PATTERN,
+	CLDEX_DEEP_LINK_PATTERN,
 	PATH_PATTERN,
 	TILDE_PATH_PATTERN,
 	WIKI_LINK_PATTERN,
@@ -50,7 +50,7 @@ export interface RemarkFileLinksOptions {
 	cwd: string;
 	/** Project root absolute path - used to convert absolute paths to relative */
 	projectRoot?: string;
-	/** User's home directory (e.g. /Users/pedram) - used to expand ~/... paths */
+	/** User's home directory (e.g. /Users/developer) - used to expand ~/... paths */
 	homeDir?: string;
 	/**
 	 * Whether an absolute path exists: `true`, `false`, or `undefined` while
@@ -104,14 +104,14 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 				type: 'link' | 'image';
 				isRelativeToCwd?: boolean; // For images: true if path needs cwd prepended (fallback paths)
 				imageWidth?: number; // For images: optional width in pixels
-				absoluteUrl?: string; // For links outside projectRoot: use file:// URL instead of maestro-file://
+				absoluteUrl?: string; // For links outside projectRoot: use file:// URL instead of cldex-file://
 			}
 			const matches: Match[] = [];
 
-			// Find bare maestro:// deep link URLs so they auto-linkify in plain text.
+			// Find bare cldex:// deep link URLs so they auto-linkify in plain text.
 			let deepLinkMatch;
-			MAESTRO_DEEP_LINK_PATTERN.lastIndex = 0;
-			while ((deepLinkMatch = MAESTRO_DEEP_LINK_PATTERN.exec(text)) !== null) {
+			CLDEX_DEEP_LINK_PATTERN.lastIndex = 0;
+			while ((deepLinkMatch = CLDEX_DEEP_LINK_PATTERN.exec(text)) !== null) {
 				const url = deepLinkMatch[0];
 				matches.push({
 					start: deepLinkMatch.index,
@@ -190,7 +190,7 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 				}
 			}
 
-			// Find absolute path references (e.g., /Users/pedram/Project/file.md)
+			// Find absolute path references (e.g., /Users/developer/Project/file.md)
 			if (projectRoot) {
 				let absMatch;
 				ABSOLUTE_PATH_PATTERN.lastIndex = 0;
@@ -269,7 +269,7 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 					// Expand ~ to home directory
 					const absolutePath = homeDir + tildePath.slice(1);
 
-					// If within projectRoot, convert to relative maestro-file:// link
+					// If within projectRoot, convert to relative cldex-file:// link
 					const relativePath = toRelativePath(absolutePath);
 					if (relativePath) {
 						matches.push({
@@ -370,8 +370,8 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 						alt: match.display,
 						data: {
 							hProperties: {
-								'data-maestro-image': match.resolvedPath,
-								'data-maestro-width': match.imageWidth?.toString(),
+								'data-cldex-image': match.resolvedPath,
+								'data-cldex-width': match.imageWidth?.toString(),
 								style: imageStyle,
 							},
 						},
@@ -389,10 +389,10 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 					// This survives rehype processing which may strip custom protocols from href
 					replacements.push({
 						type: 'link',
-						url: `maestro-file://${match.resolvedPath}`,
+						url: `cldex-file://${match.resolvedPath}`,
 						data: {
 							hProperties: {
-								'data-maestro-file': match.resolvedPath,
+								'data-cldex-file': match.resolvedPath,
 							},
 						},
 						children: [{ type: 'text', value: match.display }],
@@ -438,10 +438,10 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 							? { type: 'link', url: resolved.href, children }
 							: {
 									type: 'link',
-									url: `maestro-file://${resolved.path}`,
+									url: `cldex-file://${resolved.path}`,
 									data: {
 										hProperties: {
-											'data-maestro-file': resolved.path,
+											'data-cldex-file': resolved.path,
 										},
 									},
 									children,
@@ -462,10 +462,10 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 					if (relativePath) {
 						const link: Link = {
 							type: 'link',
-							url: `maestro-file://${relativePath}`,
+							url: `cldex-file://${relativePath}`,
 							data: {
 								hProperties: {
-									'data-maestro-file': relativePath,
+									'data-cldex-file': relativePath,
 								},
 							},
 							children: [{ type: 'text', value: filename }],
@@ -495,10 +495,10 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 					if (relativePath) {
 						const link: Link = {
 							type: 'link',
-							url: `maestro-file://${relativePath}`,
+							url: `cldex-file://${relativePath}`,
 							data: {
 								hProperties: {
-									'data-maestro-file': relativePath,
+									'data-cldex-file': relativePath,
 								},
 							},
 							children: [{ type: 'text', value: filename }],
@@ -525,10 +525,10 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 				const filename = code.split('/').pop() || code;
 				const link: Link = {
 					type: 'link',
-					url: `maestro-file://${code}`,
+					url: `cldex-file://${code}`,
 					data: {
 						hProperties: {
-							'data-maestro-file': code,
+							'data-cldex-file': code,
 						},
 					},
 					children: [{ type: 'text', value: filename }],
@@ -538,7 +538,7 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 			}
 		});
 
-		// Process existing link nodes - convert relative file references to maestro-file:// protocol
+		// Process existing link nodes - convert relative file references to cldex-file:// protocol
 		// This handles standard markdown links like [Kira Systems](Kira Systems.md)
 		visit(tree, 'link', (node: Link) => {
 			const href = node.url;
@@ -546,8 +546,8 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 			// Skip if already processed, external URL, deep link, or anchor link
 			if (
 				!href ||
-				href.startsWith('maestro-file://') ||
-				href.startsWith('maestro://') ||
+				href.startsWith('cldex-file://') ||
+				href.startsWith('cldex://') ||
 				href.startsWith('http://') ||
 				href.startsWith('https://') ||
 				href.startsWith('mailto:') ||
@@ -560,7 +560,7 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 			// Decode URL-encoded characters (e.g., %20 -> space). Must not throw:
 			// this runs inside the unified transform, so a URIError from a stray
 			// '%' in a link target ("[see](100% done.md)") propagates out of
-			// react-markdown's render and blanks the whole message. (MAESTRO-XS)
+			// react-markdown's render and blanks the whole message. (CLDEX-XS)
 			const decodedHref = safeDecodeURIComponent(href);
 
 			let resolvedPath: string | null = null;
@@ -607,13 +607,13 @@ export function remarkFileLinks(options: RemarkFileLinksOptions) {
 			}
 
 			if (resolvedPath) {
-				// Convert to maestro-file:// protocol
-				node.url = `maestro-file://${resolvedPath}`;
+				// Convert to cldex-file:// protocol
+				node.url = `cldex-file://${resolvedPath}`;
 				// Add data attribute for fallback (in case rehype strips custom protocols)
 				node.data = node.data || {};
 				(node.data as any).hProperties = {
 					...((node.data as any).hProperties || {}),
-					'data-maestro-file': resolvedPath,
+					'data-cldex-file': resolvedPath,
 				};
 			}
 		});

@@ -10,8 +10,8 @@
  * single-instance lock sends the new process away at once) therefore deletes
  * every file of the RUNNING instance that is not held open: the bundled
  * prompts under `resources/prompts` vanish mid-session. In the field that was
- * MAESTRO-RE / MAESTRO-YF (all 33 `resources/prompts/bmad/*.md` ENOENT, from
- * `Temp\<same name on different machines>\resources`) and MAESTRO-J0
+ * CLDEX-RE / CLDEX-YF (all 33 `resources/prompts/bmad/*.md` ENOENT, from
+ * `Temp\<same name on different machines>\resources`) and CLDEX-J0
  * (`Failed to load required prompt` with an `app.second-instance` breadcrumb).
  *
  * Only a truthy NON-string `unpackDirName` avoids that. NsisTarget defines

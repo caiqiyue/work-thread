@@ -164,7 +164,7 @@ function stripUserQueryWrapper(text: string): string {
 /**
  * Normalize a path for comparison: strip trailing slashes and fold the macOS
  * `/private` symlink prefix (`/private/var` == `/var`, `/private/tmp` ==
- * `/tmp`) since Grok records the realpath'd cwd while Maestro may pass the
+ * `/tmp`) since Grok records the realpath'd cwd while Cldex may pass the
  * symlinked form.
  */
 function normalizePathForComparison(value: string): string {

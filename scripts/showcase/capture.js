@@ -5,14 +5,14 @@
  *
  * Shoots every entry in `shots.js`, in every requested theme, without a human
  * clicking through them. One launch PER THEME: the theme is applied by seeding
- * `maestro-settings.json` before the app starts, which is the only way to be
+ * `cldex-settings.json` before the app starts, which is the only way to be
  * sure every surface has painted in that theme by the time the shutter opens.
  * Switching live would leave a repaint race on exactly the surfaces (charts,
  * the Cue canvas) that are slowest and most worth photographing.
  *
  * Two channels, deliberately:
  *   - The WS bridge opens each surface, because that is the same `open_modal`
- *     path `maestro-cli open` uses. It honors Encore gating and the modal layer
+ *     path `cldex-cli open` uses. It honors Encore gating and the modal layer
  *     stack, so a shot can never capture a state a user could not reach.
  *   - CDP only takes the picture (`Page.captureScreenshot`). It never drives
  *     navigation, so this script cannot drift from what the app supports.
@@ -53,7 +53,7 @@ const DEFAULT_THEMES = ['dracula', 'catppuccin-latte', 'pedurple'];
  */
 const DEFAULT_SIZE = '2480x1400';
 const DEFAULT_OUT = path.join(ROOT, 'docs', 'screenshots');
-const CDP_PORT = process.env.MAESTRO_CDP_PORT || '17399';
+const CDP_PORT = process.env.CLDEX_CDP_PORT || '17399';
 /** How long to wait for the app to boot far enough to answer CDP. */
 const BOOT_TIMEOUT_MS = 120000;
 /**
@@ -271,7 +271,7 @@ class Cdp {
 			if (splashGone && shell) return;
 
 			// The shell is up but the splash has not lifted. That is the rAF
-			// throttle, not a slow load: Maestro dismisses its splash from inside
+			// throttle, not a slow load: Cldex dismisses its splash from inside
 			// a DOUBLE requestAnimationFrame (`useAppInitialization`), and Chromium
 			// suspends rAF in a window it considers occluded - so the app is fully
 			// loaded, sitting behind a curtain nothing will ever raise.
@@ -408,7 +408,7 @@ function seedFor(theme) {
 function launchApp() {
 	const child = spawn('npm', ['run', 'dev'], {
 		cwd: ROOT,
-		env: { ...process.env, MAESTRO_DEMO_DIR: SHOWCASE_DIR, MAESTRO_CDP_PORT: CDP_PORT },
+		env: { ...process.env, CLDEX_DEMO_DIR: SHOWCASE_DIR, CLDEX_CDP_PORT: CDP_PORT },
 		stdio: ['ignore', 'pipe', 'pipe'],
 		shell: true,
 		detached: true,

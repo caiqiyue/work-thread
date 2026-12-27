@@ -1,6 +1,6 @@
 /**
  * @file stats-usage.test.ts
- * @description `maestro-cli stats` and the Usage Dashboard read verbs
+ * @description `cldex-cli stats` and the Usage Dashboard read verbs
  * (`stats-delegation`, `stats-cue`, `stats-plan-usage`, `stats-agents`,
  * `stats-activity`) plus `stats-export`: each sends one bridge message and
  * prints what the matching panel shows.
@@ -9,8 +9,8 @@
 import path from 'path';
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 import {
@@ -22,14 +22,12 @@ import {
 	statsExport,
 	statsPlanUsage,
 } from '../../../cli/commands/stats';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 
 /** Answer every bridge message with `reply`. */
 function replyWith(reply: Record<string, unknown>) {
 	const sendCommand = vi.fn().mockResolvedValue(reply);
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
-		action({ sendCommand } as never)
-	);
+	vi.mocked(withCldexClient).mockImplementation(async (action) => action({ sendCommand } as never));
 	return sendCommand;
 }
 

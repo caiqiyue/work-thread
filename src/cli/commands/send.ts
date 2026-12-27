@@ -1,14 +1,14 @@
 // Send command - send a message to an agent and get a JSON response
-// Requires a Maestro agent ID. Optionally resumes an existing agent session.
+// Requires a Cldex agent ID. Optionally resumes an existing agent session.
 
 import { spawnAgent, detectAgent, type AgentResult } from '../services/agent-spawner';
 import { captureCliRun } from '../services/agent-run-capture';
 import { resolveAgentId, getSessionById, readStoredAiTabs } from '../services/storage';
 import { listDesktopTabs } from '../services/session-command';
-import { prepareMaestroSystemPromptCli } from '../services/system-prompt';
+import { prepareCldexSystemPromptCli } from '../services/system-prompt';
 import { estimateContextUsage } from '../../main/parsers/usage-aggregator';
 import { getAgentDefinition } from '../../main/agents/definitions';
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import type { ToolType } from '../../shared/types';
 import { prependNewSessionMessageOnFirstTurn } from '../../shared/newSessionMessage';
 
@@ -18,7 +18,7 @@ interface SendOptions {
 	tab?: boolean;
 	// Commander auto-negates `--no-system-prompt` into `systemPrompt: false`,
 	// defaulting to true when the flag is omitted. Bots calling
-	// `maestro-cli send` get the Maestro system context by default - parity
+	// `cldex-cli send` get the Cldex system context by default - parity
 	// with desktop spawn sites that all pass `appendSystemPrompt`.
 	systemPrompt?: boolean;
 }
@@ -85,7 +85,7 @@ function buildResponse(
  * `send` runs a headless provider process beside the desktop; it never writes
  * into a desktop tab. Two values used to slip through and come back as an
  * opaque `crashed` turn:
- *   - a Maestro TAB id, which the provider cannot resume (it is not one of its
+ *   - a Cldex TAB id, which the provider cannot resume (it is not one of its
  *     session ids), and
  *   - the provider session of a tab that is mid-turn, which puts a second
  *     writer on one conversation.
@@ -109,7 +109,7 @@ async function sessionResumeRefusal(
 		}));
 	}
 	const queueHint = (tabId: string) =>
-		`To deliver into that tab instead, run: maestro-cli dispatch ${agentId} "<message>" --tab ${tabId} --queue`;
+		`To deliver into that tab instead, run: cldex-cli dispatch ${agentId} "<message>" --tab ${tabId} --queue`;
 
 	const byTabId = tabs.find((tab) => tab.tabId === sessionArg);
 	if (byTabId) {
@@ -118,7 +118,7 @@ async function sessionResumeRefusal(
 			: '';
 		return {
 			code: 'SESSION_IS_TAB_ID',
-			error: `"${sessionArg}" is a Maestro tab id; --session takes a provider session id${providerNote}. ${queueHint(sessionArg)}`,
+			error: `"${sessionArg}" is a Cldex tab id; --session takes a provider session id${providerNote}. ${queueHint(sessionArg)}`,
 		};
 	}
 	const busyTab = tabs.find((tab) => tab.agentSessionId === sessionArg && tab.state === 'busy');
@@ -178,19 +178,19 @@ export async function send(
 		const refusal = await sessionResumeRefusal(agentId, agentSessionId);
 		if (refusal) {
 			emitErrorJson(refusal.error, refusal.code);
-			console.error(`maestro-cli send refused: ${refusal.error}`);
+			console.error(`cldex-cli send refused: ${refusal.error}`);
 			process.exit(1);
 		}
 	}
 
-	// Build the Maestro system prompt unless the caller opted out with
+	// Build the Cldex system prompt unless the caller opted out with
 	// `--no-system-prompt`. Failure to build (template missing, fs error) is
 	// non-fatal: spawn proceeds without the prompt rather than failing the
-	// whole send, matching the renderer's `prepareMaestroSystemPrompt` which
+	// whole send, matching the renderer's `prepareCldexSystemPrompt` which
 	// returns undefined on failure (`src/renderer/utils/spawnHelpers.ts:35`).
 	const includeSystemPrompt = options.systemPrompt !== false;
 	const appendSystemPrompt = includeSystemPrompt
-		? await prepareMaestroSystemPromptCli(agent)
+		? await prepareCldexSystemPromptCli(agent)
 		: undefined;
 
 	// A send without `--session` opens a new provider session, so it carries the
@@ -225,10 +225,10 @@ export async function send(
 				customEnvVars: agent.customEnvVars,
 				sshRemoteConfig: agent.sessionSshRemoteConfig,
 				appendSystemPrompt,
-				// Honor the agent's Claude token source for `maestro-cli send` turns.
-				enableMaestroP: agent.enableMaestroP,
-				maestroPMode: agent.maestroPMode,
-				maestroPPath: agent.maestroPPath,
+				// Honor the agent's Claude token source for `cldex-cli send` turns.
+				enableCldexP: agent.enableCldexP,
+				cldexPMode: agent.cldexPMode,
+				cldexPPath: agent.cldexPPath,
 				// The turn runs in the agent's own cwd (#1872).
 				acceptWorkspaceTrust: true,
 			}),
@@ -241,14 +241,14 @@ export async function send(
 	if (!result.success) {
 		// The JSON on stdout is the contract, but a caller that only reads stderr
 		// would otherwise see a silent exit 1.
-		console.error(`maestro-cli send failed: ${result.error ?? 'unknown error'}`);
+		console.error(`cldex-cli send failed: ${result.error ?? 'unknown error'}`);
 		process.exit(1);
 	}
 
-	// If --tab flag is set, focus the session tab in Maestro desktop
+	// If --tab flag is set, focus the session tab in Cldex desktop
 	if (options.tab) {
 		try {
-			await withMaestroClient(async (client) => {
+			await withCldexClient(async (client) => {
 				await client.sendCommand(
 					{ type: 'select_session', sessionId: agentId, focus: true },
 					'select_session_result'
@@ -256,7 +256,7 @@ export async function send(
 			});
 		} catch {
 			console.error(
-				'Warning: Could not focus session tab in Maestro desktop (app may not be running)'
+				'Warning: Could not focus session tab in Cldex desktop (app may not be running)'
 			);
 		}
 	}

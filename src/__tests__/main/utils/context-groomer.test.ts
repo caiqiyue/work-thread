@@ -206,21 +206,21 @@ describe('groomContext', () => {
 	// A one-shot turn that belongs to an agent (AI command mode, summarization,
 	// a participant's context summary) honors that agent's TUI setting.
 	describe('Claude token source', () => {
-		const maestroPPath = path.join(process.cwd(), 'src', 'maestro-p', 'index.ts');
+		const cldexPPath = path.join(process.cwd(), 'src', 'cldex-p', 'index.ts');
 		const tuiAgent = () =>
 			makeAgent({
-				interactiveCommand: 'maestro-p',
+				interactiveCommand: 'cldex-p',
 				interactiveModeArgs: ['--dangerously-skip-permissions'],
 			} as Partial<AgentConfig>);
 
-		it('runs through maestro-p when the agent is set to TUI', async () => {
+		it('runs through cldex-p when the agent is set to TUI', async () => {
 			await groomContext(
 				{
 					projectRoot: '/project',
 					agentType: 'claude-code',
 					prompt: 'summarize',
 					timeoutMs: 60_000,
-					claudeTokenSource: { enableMaestroP: true, maestroPMode: 'interactive', maestroPPath },
+					claudeTokenSource: { enableCldexP: true, cldexPMode: 'interactive', cldexPPath },
 				},
 				mockPM,
 				createMockAgentDetector(tuiAgent())
@@ -229,7 +229,7 @@ describe('groomContext', () => {
 			const spawned = mockPM._lastSpawnConfig!;
 			expect(spawned.command).toBe(process.execPath);
 			const args = spawned.args as string[];
-			expect(args[0]).toBe(maestroPPath);
+			expect(args[0]).toBe(cldexPPath);
 			expect(args[args.indexOf('--max-wait') + 1]).toBe('60');
 		});
 
@@ -244,7 +244,7 @@ describe('groomContext', () => {
 					projectRoot: '/project',
 					agentType: 'claude-code',
 					prompt: 'summarize',
-					claudeTokenSource: { enableMaestroP: true, maestroPMode: 'interactive', maestroPPath },
+					claudeTokenSource: { enableCldexP: true, cldexPMode: 'interactive', cldexPPath },
 					acceptWorkspaceTrust: opt,
 				},
 				mockPM,
@@ -252,7 +252,7 @@ describe('groomContext', () => {
 			);
 
 			const env = mockPM._lastSpawnConfig!.customEnvVars as Record<string, string> | undefined;
-			expect(env?.MAESTRO_P_ACCEPT_WORKSPACE_TRUST).toBe(expected);
+			expect(env?.CLDEX_P_ACCEPT_WORKSPACE_TRUST).toBe(expected);
 		});
 
 		it('stays on claude --print when the agent is set to API', async () => {
@@ -261,7 +261,7 @@ describe('groomContext', () => {
 					projectRoot: '/project',
 					agentType: 'claude-code',
 					prompt: 'summarize',
-					claudeTokenSource: { enableMaestroP: false, maestroPPath },
+					claudeTokenSource: { enableCldexP: false, cldexPPath },
 				},
 				mockPM,
 				createMockAgentDetector(tuiAgent())
@@ -1061,7 +1061,7 @@ describe('groomContext', () => {
 		});
 
 		it('does not retry when no effort was sent', async () => {
-			// The agent's own configured effort was refused. Nothing Maestro chose
+			// The agent's own configured effort was refused. Nothing Cldex chose
 			// is left to drop, so the error is the caller's to see.
 			const spawnCount = refuseFirstSpawn(mockPM);
 

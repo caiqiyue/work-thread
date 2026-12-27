@@ -23,7 +23,7 @@ SSH 项目暂不提供此传输入口。Markdown 转换可能无法保留飞书�
 
 ## CLI 对等入口
 
-`maestro-cli feishu status`、`install`、`test`、`login`、`logout` 以及 `maestro-cli feishu request` 使用和桌面相同的服务。开发版数据目录通过已有 `MAESTRO_USER_DATA` 变量指定。
+`cldex-cli feishu status`、`install`、`test`、`login`、`logout` 以及 `cldex-cli feishu request` 使用和桌面相同的服务。开发版数据目录通过已有 `CLDEX_USER_DATA` 变量指定。
 
 `request` 从标准输入读取 JSON，不要把密钥放进命令参数或 shell 历史。支持的请求类型以 `src/shared/feishu.ts` 中的 `FeishuRequest` 为准。例如：
 

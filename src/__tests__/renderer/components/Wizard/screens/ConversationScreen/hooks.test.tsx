@@ -285,9 +285,9 @@ describe('ConversationScreen hooks', () => {
 				existingDocs: undefined,
 				sshRemoteConfig: undefined,
 				claudeTokenSource: {
-					enableMaestroP: undefined,
-					maestroPMode: undefined,
-					maestroPPath: undefined,
+					enableCldexP: undefined,
+					cldexPMode: undefined,
+					cldexPPath: undefined,
 				},
 			});
 			expect(setConversationStarted).toHaveBeenCalledWith(true);
@@ -382,7 +382,7 @@ describe('ConversationScreen hooks', () => {
 		it('classifies an image only once the provider capabilities are in', async () => {
 			clearCapabilitiesCache();
 			let resolveCapabilities: (caps: { supportsImageInput: boolean }) => void = () => {};
-			vi.mocked(window.maestro.agents.getCapabilities).mockReturnValueOnce(
+			vi.mocked(window.cldex.agents.getCapabilities).mockReturnValueOnce(
 				new Promise((resolve) => {
 					resolveCapabilities = resolve as typeof resolveCapabilities;
 				}) as never
@@ -750,9 +750,9 @@ describe('ConversationScreen hooks', () => {
 				model: undefined,
 				sshRemoteConfig: undefined,
 				claudeTokenSource: {
-					enableMaestroP: undefined,
-					maestroPMode: undefined,
-					maestroPPath: undefined,
+					enableCldexP: undefined,
+					cldexPMode: undefined,
+					cldexPPath: undefined,
 				},
 			});
 		});

@@ -1,28 +1,28 @@
 ---
 title: Troubleshooting & Support
-description: System logs, process monitor, debug packages, and how to get help with Maestro.
+description: System logs, process monitor, debug packages, and how to get help with Cldex.
 icon: life-ring
 ---
 
 ## Frequently Asked Questions
 
-**Do my MCP tools, skills, and permissions work in Maestro?**
+**Do my MCP tools, skills, and permissions work in Cldex?**
 
-Yes. Maestro is a pass-through - it calls your provider (Claude Code, Codex, OpenCode) in batch mode rather than interactive mode. Whatever works when you run the provider directly will work in Maestro. Your MCP servers, custom skills, authentication, and tool permissions all carry over automatically.
+Yes. Cldex is a pass-through - it calls your provider (Claude Code, Codex, OpenCode) in batch mode rather than interactive mode. Whatever works when you run the provider directly will work in Cldex. Your MCP servers, custom skills, authentication, and tool permissions all carry over automatically.
 
-**What's the difference between running the provider directly vs. through Maestro?**
+**What's the difference between running the provider directly vs. through Cldex?**
 
-The only difference is execution mode. When you run Claude Code directly, it's interactive - you send a message, watch it work, and respond in real-time. Maestro runs in batch mode: it sends a prompt, the provider processes it fully, and returns the response. This enables unattended automation via Auto Run and parallel agent management. Everything else - your tools, permissions, context - remains identical.
+The only difference is execution mode. When you run Claude Code directly, it's interactive - you send a message, watch it work, and respond in real-time. Cldex runs in batch mode: it sends a prompt, the provider processes it fully, and returns the response. This enables unattended automation via Auto Run and parallel agent management. Everything else - your tools, permissions, context - remains identical.
 
 **Claude said it was asking me a question, but no prompt appeared and the agent is stuck.**
 
-Claude Code's `AskUserQuestion` ask-back tool is only wired into Maestro when the tab is in Standard permission mode. In Standard mode, Maestro attaches a permission relay that renders the question as an in-app question picker (the same relay that surfaces tool approvals). In Full Access mode the relay is not attached (permission checks are bypassed with `--dangerously-skip-permissions`), so the question never reaches Maestro and the tool call waits forever, leaving the agent busy (yellow). To unstick it, stop the agent; a follow-up message only queues behind the stalled turn (which never completes), so it won't dispatch and can't recover the turn. If you want ask-back questions to work, switch the tab to Standard mode using the permission pill in the input toolbar. The same limitation applies in Read-Only mode. SSH remote agents can't use Standard mode at all: a Standard-mode Claude Code spawn over SSH fails loudly instead of downgrading, so they always run in Full Access or Read-Only and never surface ask-backs.
+Claude Code's `AskUserQuestion` ask-back tool is only wired into Cldex when the tab is in Standard permission mode. In Standard mode, Cldex attaches a permission relay that renders the question as an in-app question picker (the same relay that surfaces tool approvals). In Full Access mode the relay is not attached (permission checks are bypassed with `--dangerously-skip-permissions`), so the question never reaches Cldex and the tool call waits forever, leaving the agent busy (yellow). To unstick it, stop the agent; a follow-up message only queues behind the stalled turn (which never completes), so it won't dispatch and can't recover the turn. If you want ask-back questions to work, switch the tab to Standard mode using the permission pill in the input toolbar. The same limitation applies in Read-Only mode. SSH remote agents can't use Standard mode at all: a Standard-mode Claude Code spawn over SSH fails loudly instead of downgrading, so they always run in Full Access or Read-Only and never surface ask-backs.
 
 ---
 
 ## System Logs
 
-Maestro maintains detailed system logs that help diagnose issues. Access them via:
+Cldex maintains detailed system logs that help diagnose issues. Access them via:
 
 - **Keyboard:** `Opt+Cmd+L` (Mac) / `Alt+Ctrl+L` (Windows/Linux)
 - **Quick Actions:** `Cmd+K` / `Ctrl+K` → "View System Logs"
@@ -39,7 +39,7 @@ The **System Log Viewer** shows:
 
 ## Process Monitor
 
-Monitor all running processes spawned by Maestro:
+Monitor all running processes spawned by Cldex:
 
 - **Keyboard:** `Opt+Cmd+P` (Mac) / `Alt+Ctrl+P` (Windows/Linux)
 - **Quick Actions:** `Cmd+K` / `Ctrl+K` → "View System Processes"
@@ -49,25 +49,25 @@ The **Process Monitor** lists every running process in one table, one row each. 
 
 - **Sort** - Click a column header. Click it again to reverse the order.
 - **Filter** - Type an agent, tab, provider, or PID. `Esc` clears the filter first, then closes the window.
-- **Group by** - Group rows by Left Bar group, agent, or provider. Each heading shows its own CPU and memory, and folds when you click it. Maestro remembers your choice.
+- **Group by** - Group rows by Left Bar group, agent, or provider. Each heading shows its own CPU and memory, and folds when you click it. Cldex remembers your choice.
 
 CPU and memory include everything a process started, so a terminal running a build shows the cost of the build. 100% CPU is one full core. CPU shows `-` until the second reading, a few seconds after you open the window. SSH processes always show `-` for both, because the work happens on the remote host.
 
 **Process types shown:**
 
-| Type        | Description                                                   |
-| ----------- | ------------------------------------------------------------- |
-| AI          | An agent working in one of its tabs                           |
-| Terminal    | A terminal tab, named after the command it is running         |
-| Auto Run    | An agent processing an Auto Run document                      |
-| Synopsis    | An agent writing a history synopsis                           |
-| Moderator   | The moderator of a group chat                                 |
-| Participant | An agent answering in a group chat                            |
-| Wizard      | A wizard conversation                                         |
-| Generating  | The wizard writing playbook documents                         |
-| Cue         | A run started by Maestro Cue                                  |
-| Consult     | An agent answering another agent's `@mention`                 |
-| Other       | A process whose agent is gone or that Maestro runs for itself |
+| Type        | Description                                                 |
+| ----------- | ----------------------------------------------------------- |
+| AI          | An agent working in one of its tabs                         |
+| Terminal    | A terminal tab, named after the command it is running       |
+| Auto Run    | An agent processing an Auto Run document                    |
+| Synopsis    | An agent writing a history synopsis                         |
+| Moderator   | The moderator of a group chat                               |
+| Participant | An agent answering in a group chat                          |
+| Wizard      | A wizard conversation                                       |
+| Generating  | The wizard writing playbook documents                       |
+| Cue         | A run started by Cldex Cue                                  |
+| Consult     | An agent answering another agent's `@mention`               |
+| Other       | A process whose agent is gone or that Cldex runs for itself |
 
 **Features:**
 
@@ -82,7 +82,7 @@ This is useful when an agent becomes unresponsive or you need to diagnose proces
 
 Two of the errors below rarely reach you at all. **Rate Limit Exceeded** and a spent plan quota are handled by [Agent Resilience](/agent-resilience), which resends your prompt on its own and shows a live countdown card in the transcript instead of a modal. The table applies when resilience is turned off for that agent, or when the failure is one it deliberately does not retry.
 
-When an AI agent encounters an error, Maestro displays a modal with clear recovery options. Common error types include:
+When an AI agent encounters an error, Cldex displays a modal with clear recovery options. Common error types include:
 
 | Error Type                     | Description                             | Recovery Options                               |
 | ------------------------------ | --------------------------------------- | ---------------------------------------------- |
@@ -104,21 +104,21 @@ Each error modal shows:
 
 ### Expired Provider Credentials
 
-An expired token is handled differently from the errors above, because it takes down every agent AND every Cue pipeline on that provider at once. Instead of the generic error modal, Maestro opens a re-authentication dialog with a terminal embedded in it and runs the provider's own login command for you (`claude /login`, `codex login`, `opencode auth login`, and so on). Finish the login in that terminal and click Done. The agent keeps its view and its transcript.
+An expired token is handled differently from the errors above, because it takes down every agent AND every Cue pipeline on that provider at once. Instead of the generic error modal, Cldex opens a re-authentication dialog with a terminal embedded in it and runs the provider's own login command for you (`claude /login`, `codex login`, `opencode auth login`, and so on). Finish the login in that terminal and click Done. The agent keeps its view and its transcript.
 
 Two details worth knowing:
 
 - **Agents on an SSH remote log in on that remote.** The embedded terminal is spawned exactly like a terminal tab, so the login runs on the host the agent actually runs on. Codex switches to `codex login --device-auth` there: its default browser login waits for a callback on the remote's localhost, which your browser cannot reach.
-- **Cue pipelines raise the same dialog.** Cue spawns its agents outside the normal streaming path, so a pipeline that fails on expired credentials used to fail silently in the background. Maestro now classifies the failed run and prompts once per provider. It stays quiet after that until a run for that provider succeeds again, so a busy board cannot bury you in dialogs.
+- **Cue pipelines raise the same dialog.** Cue spawns its agents outside the normal streaming path, so a pipeline that fails on expired credentials used to fail silently in the background. Cldex now classifies the failed run and prompts once per provider. It stays quiet after that until a run for that provider succeeds again, so a busy board cannot bury you in dialogs.
 - **You can sign in before anything breaks.** Command K -> **Re-authenticate Provider** opens the same dialog for the current agent's provider, with nothing failed. Useful when you are switching accounts, or when you know a token is about to lapse and would rather not have it expire mid-run.
 
 ### Provider CLI Not Installed
 
-For an agent running on this machine, if its provider CLI is missing from your `PATH` (never installed, uninstalled, or installed under a Node.js version that is not active), every message to that agent fails before the provider sees it. Maestro reports this as **Provider CLI Not Installed** instead of a bare "exited with code N", and the error dialog offers **Install <provider>**. That opens a terminal inside Maestro running the install command for your platform (for example `npm install -g @openai/codex` for Codex). Once it exits with code 0, click **Retry** to refresh detection and resend the message that failed.
+For an agent running on this machine, if its provider CLI is missing from your `PATH` (never installed, uninstalled, or installed under a Node.js version that is not active), every message to that agent fails before the provider sees it. Cldex reports this as **Provider CLI Not Installed** instead of a bare "exited with code N", and the error dialog offers **Install <provider>**. That opens a terminal inside Cldex running the install command for your platform (for example `npm install -g @openai/codex` for Codex). Once it exits with code 0, click **Retry** to refresh detection and resend the message that failed.
 
-The same command is available to scripts and agents: `maestro-cli install-command codex` prints it for the current platform (`--platform win32` for another one, `--json` for the docs link too).
+The same command is available to scripts and agents: `cldex-cli install-command codex` prints it for the current platform (`--platform win32` for another one, `--json` for the docs link too).
 
-Agents running on an SSH remote are excluded from this classification. The binary lives on the remote host, the SSH error bank reports that case, and Maestro does not print a local install command for it.
+Agents running on an SSH remote are excluded from this classification. The binary lives on the remote host, the SSH error bank reports that case, and Cldex does not print a local install command for it.
 
 Providers with no verified one-line install (for example Antigravity or Grok CLI) still report the missing CLI; their message points at the provider's install guide instead of inventing a command.
 
@@ -126,16 +126,16 @@ If the message says the runtime (Node.js) is missing, the CLI is on disk but the
 
 ## Debug Package
 
-If you encounter deep-seated issues that are difficult to diagnose, Maestro can generate a **Debug Package** - a compressed bundle of diagnostic information that you can safely share when reporting bugs.
+If you encounter deep-seated issues that are difficult to diagnose, Cldex can generate a **Debug Package** - a compressed bundle of diagnostic information that you can safely share when reporting bugs.
 
 **To create a Debug Package:**
 
 1. Press `Cmd+K` (Mac) or `Ctrl+K` (Windows/Linux) to open Quick Actions
 2. Search for "Create Debug Package"
 3. Choose a save location for the `.zip` file
-4. Attach the file to your [GitHub issue](https://github.com/RunMaestro/Maestro/issues)
+4. Attach the file to your [GitHub issue](https://github.com/caiqiyue/work-thread/issues)
 
-From the command line, `maestro-cli support-package -o <dir>` writes the same zip into `<dir>` with no save dialog. Flags like `--no-logs` leave a section out. See the [CLI reference](./cli-reference#maestro-cli-support-package).
+From the command line, `cldex-cli support-package -o <dir>` writes the same zip into `<dir>` with no save dialog. Flags like `--no-logs` leave a section out. See the [CLI reference](./cli-reference#cldex-cli-support-package).
 
 ### What's Included
 
@@ -191,7 +191,7 @@ The descriptor keeps only what is useful for debugging: where the path starts (`
 
 ## WSL2 Issues (Windows)
 
-If you're running Maestro through WSL2, most issues stem from using Windows-mounted paths. See the [WSL2 installation guide](./installation#wsl2-users-windows-subsystem-for-linux) for the recommended setup.
+If you're running Cldex through WSL2, most issues stem from using Windows-mounted paths. See the [WSL2 installation guide](./installation#wsl2-users-windows-subsystem-for-linux) for the recommended setup.
 
 ### Common WSL2 Problems
 
@@ -202,8 +202,8 @@ The Vite dev server or Electron cannot bind to ports when running from `/mnt/...
 **Solution:** Move your project to the native Linux filesystem:
 
 ```bash
-mv /mnt/c/projects/maestro ~/maestro
-cd ~/maestro
+mv /mnt/c/projects/cldex ~/cldex
+cd ~/cldex
 npm install
 npm run dev
 ```
@@ -222,8 +222,8 @@ Cross-filesystem operations between WSL and Windows are unreliable for npm's fil
 
 ```bash
 cd ~
-git clone https://github.com/RunMaestro/Maestro.git
-cd maestro
+git clone https://github.com/caiqiyue/work-thread.git
+cd cldex
 npm install
 ```
 
@@ -272,41 +272,41 @@ Then rebuild the cache: `fc-cache -f -v`
 
 ## macOS Privacy Permissions
 
-macOS gates calendars, reminders, contacts, photos, the local network, and the Desktop / Documents / Downloads folders behind TCC (Transparency, Consent, and Control). TCC attributes a request to the **responsible process**, which for anything an agent shells out to is Maestro itself:
+macOS gates calendars, reminders, contacts, photos, the local network, and the Desktop / Documents / Downloads folders behind TCC (Transparency, Consent, and Control). TCC attributes a request to the **responsible process**, which for anything an agent shells out to is Cldex itself:
 
 ```
-Maestro.app -> claude -> zsh -> ical
+Cldex.app -> claude -> zsh -> ical
 ```
 
-So when an agent runs a CLI that touches one of those services, the consent dialog names **Maestro**, and the switch you flip afterwards lives under Maestro's row in System Settings > Privacy & Security. That attribution is expected, not a bug: the tool is borrowing Maestro's identity because Maestro is what launched it.
+So when an agent runs a CLI that touches one of those services, the consent dialog names **Cldex**, and the switch you flip afterwards lives under Cldex's row in System Settings > Privacy & Security. That attribution is expected, not a bug: the tool is borrowing Cldex's identity because Cldex is what launched it.
 
 ### A tool reports "access denied" and no dialog ever appears
 
-On older builds, Maestro declared no usage-description string for these services, so macOS denied every such request instantly and silently. It will not prompt on behalf of a purpose string an app never declared, and with nothing to prompt for, no Maestro row appears in the Privacy pane to enable. Update Maestro.
+On older builds, Cldex declared no usage-description string for these services, so macOS denied every such request instantly and silently. It will not prompt on behalf of a purpose string an app never declared, and with nothing to prompt for, no Cldex row appears in the Privacy pane to enable. Update Cldex.
 
 On a current build, a missing prompt usually means macOS has cached an earlier decision. Reset the relevant service and run the command again:
 
 ```bash
-tccutil reset Calendar com.maestro.app
-tccutil reset Reminders com.maestro.app
-tccutil reset AddressBook com.maestro.app
-tccutil reset Photos com.maestro.app
-tccutil reset MediaLibrary com.maestro.app
-tccutil reset AppleEvents com.maestro.app
-tccutil reset SpeechRecognition com.maestro.app
-tccutil reset SystemPolicyDesktopFolder com.maestro.app
-tccutil reset SystemPolicyDocumentsFolder com.maestro.app
-tccutil reset SystemPolicyDownloadsFolder com.maestro.app
-tccutil reset SystemPolicyRemovableVolumes com.maestro.app
-tccutil reset SystemPolicyNetworkVolumes com.maestro.app
+tccutil reset Calendar com.cldex.app
+tccutil reset Reminders com.cldex.app
+tccutil reset AddressBook com.cldex.app
+tccutil reset Photos com.cldex.app
+tccutil reset MediaLibrary com.cldex.app
+tccutil reset AppleEvents com.cldex.app
+tccutil reset SpeechRecognition com.cldex.app
+tccutil reset SystemPolicyDesktopFolder com.cldex.app
+tccutil reset SystemPolicyDocumentsFolder com.cldex.app
+tccutil reset SystemPolicyDownloadsFolder com.cldex.app
+tccutil reset SystemPolicyRemovableVolumes com.cldex.app
+tccutil reset SystemPolicyNetworkVolumes com.cldex.app
 ```
 
-Run `tccutil reset All com.maestro.app` to clear every service at once. Local network access has no `tccutil` service name; toggle Maestro off and on under System Settings > Privacy & Security > Local Network instead.
+Run `tccutil reset All com.cldex.app` to clear every service at once. Local network access has no `tccutil` service name; toggle Cldex off and on under System Settings > Privacy & Security > Local Network instead.
 
 Omitting the bundle id resets that service for every app on the machine.
 
 ## Getting Help
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/RunMaestro/Maestro/issues)
-- **Discord**: [Join the community](https://runmaestro.ai/discord)
-- **Documentation**: [Docs site](https://docs.runmaestro.ai), [CONTRIBUTING.md](https://github.com/RunMaestro/Maestro/blob/main/CONTRIBUTING.md), and [ARCHITECTURE.md](https://github.com/RunMaestro/Maestro/blob/main/ARCHITECTURE.md)
+- **GitHub Issues**: [Report bugs or request features](https://github.com/caiqiyue/work-thread/issues)
+- **Discord**: [Join the community](https://github.com/caiqiyue/work-thread/discord)
+- **Documentation**: [Docs site](https://github.com/caiqiyue/work-thread/tree/main/docs), [CONTRIBUTING.md](https://github.com/caiqiyue/work-thread/blob/main/CONTRIBUTING.md), and [ARCHITECTURE.md](https://github.com/caiqiyue/work-thread/blob/main/ARCHITECTURE.md)

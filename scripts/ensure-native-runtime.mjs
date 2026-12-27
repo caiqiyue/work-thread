@@ -103,7 +103,7 @@ if (!rebuild()) {
 	console.error(`[native] rebuilding ${MODULE} for ${target} failed`);
 	if (isWindows) {
 		console.error(
-			'[native] if the Maestro app or another process from this checkout is running, it may hold better_sqlite3.node open; close it and run the command again'
+			'[native] if the Cldex app or another process from this checkout is running, it may hold better_sqlite3.node open; close it and run the command again'
 		);
 	}
 	process.exit(1);

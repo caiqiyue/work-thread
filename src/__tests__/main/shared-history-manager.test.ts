@@ -101,7 +101,7 @@ describe('SharedHistoryManager', () => {
 			writeEntryLocal('/test/project', entry);
 
 			// Should create directory
-			expect(fs.mkdirSync).toHaveBeenCalledWith(path.join('/test/project', '.maestro/history'), {
+			expect(fs.mkdirSync).toHaveBeenCalledWith(path.join('/test/project', '.cldex/history'), {
 				recursive: true,
 			});
 
@@ -113,7 +113,7 @@ describe('SharedHistoryManager', () => {
 			expect(parsed.hostname).toBe(LOCAL_HOSTNAME);
 		});
 
-		// MAESTRO-FM: best-effort sync writes into a permission-restricted or
+		// CLDEX-FM: best-effort sync writes into a permission-restricted or
 		// non-existent project dir must not spam Sentry with expected fs errors.
 		it('does not report expected filesystem errors (EACCES) to Sentry', () => {
 			vi.mocked(fs.existsSync).mockReturnValue(false);

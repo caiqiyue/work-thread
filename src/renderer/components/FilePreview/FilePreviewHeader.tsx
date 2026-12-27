@@ -70,7 +70,7 @@ interface FilePreviewHeaderProps {
 	canPublishGist?: boolean;
 	hasGist?: boolean;
 	onOpenInGraph?: () => void;
-	/** Open this file as a new tab in the embedded Maestro browser. */
+	/** Open this file as a new tab in the embedded Cldex browser. */
 	onOpenInBrowser?: () => void;
 	sshRemoteId?: string;
 	copyContentToClipboard: () => Promise<void>;
@@ -231,7 +231,7 @@ export const FilePreviewHeader = React.memo(function FilePreviewHeader({
 	// An Untitled tab (New File, not saved yet) has no path. Every action that
 	// hands the path to the OS has nothing to act on there: Reveal used to send
 	// an empty string to `shell:showItemInFolder`, which rejects it
-	// (MAESTRO-YS). Those actions come back once the file is saved.
+	// (CLDEX-YS). Those actions come back once the file is saved.
 	const hasDiskPath = !!file.path;
 	// Word-wrap toggle - edit mode only. Switches between soft-wrap (default;
 	// long lines wrap at whitespace) and no-wrap (horizontal scroll).
@@ -269,7 +269,7 @@ export const FilePreviewHeader = React.memo(function FilePreviewHeader({
 			testId: 'html-render-toggle',
 		});
 	}
-	// Open in Maestro Browser - HTML files only, not over SSH (file:// can't
+	// Open in Cldex Browser - HTML files only, not over SSH (file:// can't
 	// reach the remote host). Mirrors the file-tree right-click action so
 	// JS-heavy local HTML renders in the full webview instead of the sandboxed
 	// preview iframe. Sits next to the HTML render toggle since both are
@@ -279,9 +279,9 @@ export const FilePreviewHeader = React.memo(function FilePreviewHeader({
 			kind: 'button',
 			key: 'openInBrowser',
 			icon: AppWindow,
-			label: 'Open in Maestro Browser',
+			label: 'Open in Cldex Browser',
 			onClick: onOpenInBrowser,
-			testId: 'open-in-maestro-browser',
+			testId: 'open-in-cldex-browser',
 		});
 	}
 	// Preview tier - a chip with its own popover on a desktop, an accordion in
@@ -369,7 +369,7 @@ export const FilePreviewHeader = React.memo(function FilePreviewHeader({
 			icon: ExternalLink,
 			label: 'Open in Default App',
 			onClick: () => {
-				window.maestro?.shell?.openPath(file.path);
+				window.cldex?.shell?.openPath(file.path);
 			},
 		});
 	}
@@ -379,9 +379,9 @@ export const FilePreviewHeader = React.memo(function FilePreviewHeader({
 			kind: 'button',
 			key: 'revealInFolder',
 			icon: FolderOpen,
-			label: getRevealLabel(window.maestro?.platform ?? ''),
+			label: getRevealLabel(window.cldex?.platform ?? ''),
 			onClick: () => {
-				window.maestro?.shell?.showItemInFolder(file.path);
+				window.cldex?.shell?.showItemInFolder(file.path);
 			},
 			testId: 'reveal-in-folder-button',
 		});

@@ -313,8 +313,8 @@ describe('OpenCodeOutputParser', () => {
 	});
 
 	describe('detectErrorFromLine', () => {
-		// MAESTRO-17W: OpenCode Go's plan quota error parsed as `unknown`, so
-		// group chat grooming reported it to Sentry as a Maestro fault.
+		// CLDEX-17W: OpenCode Go's plan quota error parsed as `unknown`, so
+		// group chat grooming reported it to Sentry as a Cldex fault.
 		it('classifies the OpenCode Go usage limit as rate_limited', () => {
 			const error = parser.detectErrorFromLine(
 				JSON.stringify({

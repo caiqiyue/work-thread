@@ -1,7 +1,7 @@
 /**
  * The parse tasks stream every transcript one line at a time. Reading one
  * whole inside the worker aborted the entire app when a large transcript did
- * not fit the worker heap (MAESTRO-183, MAESTRO-184, MAESTRO-186).
+ * not fit the worker heap (CLDEX-183, CLDEX-184, CLDEX-186).
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -51,7 +51,7 @@ describe('transcript parse tasks', () => {
 	let subagents: string[];
 
 	beforeEach(async () => {
-		dir = await fs.mkdtemp(path.join(os.tmpdir(), 'maestro-parse-tasks-'));
+		dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cldex-parse-tasks-'));
 		sessionFile = path.join(dir, 'abc.jsonl');
 		parent = [
 			JSON.stringify({ type: 'summary', summary: 'no timestamp here' }),

@@ -12,7 +12,7 @@
 
 import { useSessionStore } from '../stores/sessionStore';
 import { notifyCenterFlash } from '../stores/centerFlashStore';
-import { openMaestroLink } from './openMaestroLink';
+import { openCldexLink } from './openCldexLink';
 import { buildSessionDeepLink } from '../../shared/deep-link-urls';
 
 export interface AgentConversationTarget {
@@ -31,5 +31,5 @@ export function jumpToAgentConversation(target: AgentConversationTarget): void {
 		});
 		return;
 	}
-	openMaestroLink(buildSessionDeepLink(target.sessionId, target.tabId));
+	openCldexLink(buildSessionDeepLink(target.sessionId, target.tabId));
 }

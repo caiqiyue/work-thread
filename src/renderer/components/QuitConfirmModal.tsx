@@ -47,7 +47,7 @@ interface QuitConfirmModalProps {
 	busyAgentNames: string[];
 	/** Active terminal tasks (e.g., "rc: npm test") */
 	activeTerminalTasks?: string[];
-	/** Number of in-flight Maestro Cue runs */
+	/** Number of in-flight Cldex Cue runs */
 	activeCueRunCount?: number;
 	/** Number of active (non-idle) group chats */
 	activeGroupChatCount?: number;
@@ -171,7 +171,7 @@ export function QuitConfirmModal({
 						)}
 						{hasCueRuns && (
 							<>
-								{activeCueRunCount} Maestro Cue{' '}
+								{activeCueRunCount} Cldex Cue{' '}
 								{activeCueRunCount === 1 ? 'operation is' : 'operations are'} running.{' '}
 							</>
 						)}
@@ -266,7 +266,7 @@ export function QuitConfirmModal({
 						</div>
 					)}
 
-					{/* Background operations: Maestro Cue runs and active group chats */}
+					{/* Background operations: Cldex Cue runs and active group chats */}
 					{(hasCueRuns || hasGroupChats) && (
 						<div
 							className="mt-4 p-3 rounded-lg border"
@@ -291,7 +291,7 @@ export function QuitConfirmModal({
 											className="w-1.5 h-1.5 rounded-full animate-pulse"
 											style={{ backgroundColor: theme.colors.warning }}
 										/>
-										Maestro Cue: {activeCueRunCount}
+										Cldex Cue: {activeCueRunCount}
 									</span>
 								)}
 								{hasGroupChats && (

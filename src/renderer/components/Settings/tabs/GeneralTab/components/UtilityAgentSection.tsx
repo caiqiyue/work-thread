@@ -36,7 +36,7 @@ export function UtilityAgentSection({
 	useEffect(() => {
 		if (!isOpen || agentsLoaded) return;
 		let cancelled = false;
-		window.maestro.agents
+		window.cldex.agents
 			.detect()
 			.then((agents) => {
 				if (cancelled) return;

@@ -9,7 +9,7 @@
  * note, and the list that shows what is still pending.
  *
  * `runRemoteSteeringCommand` is the same three gestures - send, read, take back -
- * for a caller that is not looking at the panel (`maestro-cli steer-auto-run`).
+ * for a caller that is not looking at the panel (`cldex-cli steer-auto-run`).
  * It runs the functions below rather than a copy of them, and it asks
  * `steeringBlocker` the same question the panel's Steer button asks, so a click
  * and a CLI call cannot disagree about whether a run can be steered.
@@ -54,7 +54,7 @@ import type { BatchRunState } from '../types';
 export function steeringBlocker(run: BatchRunState | undefined): string | null {
 	if (!run?.isRunning) return 'No Auto Run is active on this agent';
 	if (run.mirrored === true) {
-		return 'This Auto Run is owned by another Maestro client, and only that client can steer it';
+		return 'This Auto Run is owned by another Cldex client, and only that client can steer it';
 	}
 	return null;
 }
@@ -174,7 +174,7 @@ function toDeliverySummary(delivery: SteeringDelivery): SteeringDeliverySummary 
 }
 
 /**
- * Answer one steering verb from outside the panel (`maestro-cli steer-auto-run`).
+ * Answer one steering verb from outside the panel (`cldex-cli steer-auto-run`).
  *
  * Always RESOLVES with a result rather than throwing: the caller is a CLI
  * process reporting to an agent, and "nothing is running" has to arrive as an

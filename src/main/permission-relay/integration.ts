@@ -48,7 +48,7 @@ export function initPermissionRelay(
 			// of hanging until the timeout.
 			resolvePending(request.requestId, {
 				behavior: 'deny',
-				message: 'Maestro window unavailable to prompt for permission.',
+				message: 'Cldex window unavailable to prompt for permission.',
 			});
 			return;
 		}
@@ -64,7 +64,7 @@ export function initPermissionRelay(
 			});
 			resolvePending(request.requestId, {
 				behavior: 'deny',
-				message: 'Failed to deliver permission request to the Maestro window.',
+				message: 'Failed to deliver permission request to the Cldex window.',
 			});
 		}
 	});

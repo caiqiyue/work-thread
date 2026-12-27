@@ -370,7 +370,7 @@ describe('Chart Accessibility - Screen Reader Announcements', () => {
 		// Each cell announces its date, its hour span, and its real query count,
 		// e.g. "Mon, Jan 20, 12 AM - 1 AM: 0 queries (0ms)".
 		const firstCellLabel = cells[0].getAttribute('aria-label') || '';
-		expect(firstCellLabel).toMatch(/\w+ \d+/); // Month and day (e.g., "Dec 24")
+		expect(firstCellLabel).toMatch(/\w+ \d+|\d+月\d+日/); // Month and day (e.g., "Dec 24")
 		expect(firstCellLabel).toContain('quer'); // query or queries
 	});
 });

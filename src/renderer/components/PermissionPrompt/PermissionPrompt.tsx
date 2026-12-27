@@ -3,7 +3,7 @@
  * permission requests.
  *
  * Mounted once near the app root (alongside CenterFlash). It:
- *   - subscribes to `window.maestro.process.onPermissionRequest` and enqueues
+ *   - subscribes to `window.cldex.process.onPermissionRequest` and enqueues
  *     each request into permissionRequestStore,
  *   - drops a session's pending requests when its process exits,
  *   - renders the head-of-queue request with Allow / Deny actions.
@@ -56,10 +56,8 @@ function PermissionPromptInner({ theme }: PermissionPromptProps) {
 
 	// Wire the IPC listeners once.
 	useEffect(() => {
-		const offRequest = window.maestro?.process?.onPermissionRequest?.((req) => enqueue(req));
-		const offExit = window.maestro?.process?.onExit?.((sessionId: string) =>
-			clearSession(sessionId)
-		);
+		const offRequest = window.cldex?.process?.onPermissionRequest?.((req) => enqueue(req));
+		const offExit = window.cldex?.process?.onExit?.((sessionId: string) => clearSession(sessionId));
 		return () => {
 			offRequest?.();
 			offExit?.();

@@ -58,7 +58,7 @@ export interface ConversationConfig {
 		remoteId: string | null;
 		workingDirOverride?: string;
 	};
-	/** The Claude token source picked for the new agent, so a TUI pick plans through maestro-p */
+	/** The Claude token source picked for the new agent, so a TUI pick plans through cldex-p */
 	claudeTokenSource?: ClaudeTokenSourceFields;
 	/** Extra folders granted on the Directory screen ("Add Different Folder") */
 	additionalDirectories?: AdditionalDirectory[];
@@ -165,7 +165,7 @@ interface ConversationSession {
 		remoteId: string | null;
 		workingDirOverride?: string;
 	};
-	/** The Claude token source picked for the new agent, so a TUI pick plans through maestro-p */
+	/** The Claude token source picked for the new agent, so a TUI pick plans through cldex-p */
 	claudeTokenSource?: ClaudeTokenSourceFields;
 }
 
@@ -291,7 +291,7 @@ class ConversationManager {
 
 		try {
 			// Get the agent configuration
-			const agent = await window.maestro.agents.get(this.session.agentType);
+			const agent = await window.cldex.agents.get(this.session.agentType);
 
 			// For SSH remote sessions, skip the availability check since we're executing remotely
 			// The agent detector checks for binaries locally, but we need to execute on the remote host
@@ -494,7 +494,7 @@ class ConversationManager {
 			}
 
 			// Set up data listener
-			this.session!.dataListenerCleanup = window.maestro.process.onData(
+			this.session!.dataListenerCleanup = window.cldex.process.onData(
 				(sessionId: string, data: string) => {
 					if (sessionId === this.session?.sessionId) {
 						this.session.outputBuffer += data;
@@ -506,7 +506,7 @@ class ConversationManager {
 
 			// Set up stderr listener. Not fed to the response parser; it is the
 			// only place a CLI that fails on startup says why.
-			this.session!.stderrListenerCleanup = window.maestro.process.onStderr(
+			this.session!.stderrListenerCleanup = window.cldex.process.onStderr(
 				(sessionId: string, data: string) => {
 					if (sessionId === this.session?.sessionId) {
 						this.session.stderrBuffer += data;
@@ -518,7 +518,7 @@ class ConversationManager {
 			// Set up thinking chunk listener - uses the dedicated event from process-manager
 			// This receives parsed thinking content (isPartial text) that's already extracted
 			if (this.session!.callbacks?.onThinkingChunk) {
-				this.session!.thinkingListenerCleanup = window.maestro.process.onThinkingChunk?.(
+				this.session!.thinkingListenerCleanup = window.cldex.process.onThinkingChunk?.(
 					(sessionId: string, content: string) => {
 						if (sessionId === this.session?.sessionId && content) {
 							this.session.resetResponseTimeout?.();
@@ -532,7 +532,7 @@ class ConversationManager {
 			// This is important because in batch mode, we don't get streaming assistant messages,
 			// but we DO get tool execution events which show what the agent is doing
 			if (this.session!.callbacks?.onToolExecution) {
-				this.session!.toolExecutionListenerCleanup = window.maestro.process.onToolExecution?.(
+				this.session!.toolExecutionListenerCleanup = window.cldex.process.onToolExecution?.(
 					(
 						sessionId: string,
 						toolEvent: { toolName: string; state?: unknown; timestamp: number }
@@ -546,7 +546,7 @@ class ConversationManager {
 			}
 
 			// Set up exit listener
-			this.session!.exitListenerCleanup = window.maestro.process.onExit(
+			this.session!.exitListenerCleanup = window.cldex.process.onExit(
 				(sessionId: string, code: number) => {
 					wizardDebugLogger.log('exit', 'Exit event received', {
 						receivedId: sessionId,
@@ -714,7 +714,7 @@ class ConversationManager {
 				if (this.session === spawningSession) this.cleanupListeners();
 			};
 
-			window.maestro.process
+			window.cldex.process
 				.spawn({
 					sessionId: this.session!.sessionId,
 					toolType: this.session!.agentType,
@@ -1068,7 +1068,7 @@ class ConversationManager {
 
 		// Kill any running process
 		try {
-			await window.maestro.process.kill(this.session.sessionId);
+			await window.cldex.process.kill(this.session.sessionId);
 		} catch {
 			// Process may already be dead
 		}

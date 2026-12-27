@@ -244,7 +244,7 @@ export const SessionItem = memo(function SessionItem({
 	);
 	const showGroupLabelInBookmarks = useSettingsStore((s) => s.showGroupLabelInBookmarks);
 	const showFullGroupLabelInBookmarks = useSettingsStore((s) => s.showFullGroupLabelInBookmarks);
-	const maestroCueEnabled = useSettingsStore((s) => s.encoreFeatures.maestroCue);
+	const cldexCueEnabled = useSettingsStore((s) => s.encoreFeatures.cldexCue);
 	const colorBlindMode = useSettingsStore((s) => s.colorBlindMode);
 	// Phone: the row is the name and the status dot. The provider line, location
 	// pills, git count, bookmark toggle, and the Cue / startup-command glyphs all
@@ -252,7 +252,7 @@ export const SessionItem = memo(function SessionItem({
 	// and a user on a handheld already knows which agent is which. State that
 	// needs attention (AUTO, ERR, unread, wizard) stays.
 	const phone = usePhoneLayout();
-	const cueIndicatorVisible = maestroCueEnabled && showLeftPanelCueIndicator && !phone;
+	const cueIndicatorVisible = cldexCueEnabled && showLeftPanelCueIndicator && !phone;
 	const startupCommandTabCount =
 		session.terminalTabs?.reduce(
 			(acc, tab) => (tab.startupCommand && tab.startupCommand.trim().length > 0 ? acc + 1 : acc),
@@ -448,7 +448,7 @@ export const SessionItem = memo(function SessionItem({
 						>
 							{session.name}
 						</span>
-						{/* Maestro Cue indicator: subscriptions registered (and pulsing when running).
+						{/* Cldex Cue indicator: subscriptions registered (and pulsing when running).
 						    Hidden when the Cue Encore Feature is off, or when the user has hidden it. */}
 						{cueIndicatorVisible && (
 							<CueIndicator

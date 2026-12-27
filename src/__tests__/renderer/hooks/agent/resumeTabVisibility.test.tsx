@@ -14,7 +14,7 @@ describe('Session List Quick Resume tab visibility', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		resetStore(useSessionStore);
-		vi.mocked(window.maestro.agentSessions.read).mockResolvedValue({
+		vi.mocked(window.cldex.agentSessions.read).mockResolvedValue({
 			messages: [{ type: 'assistant', content: 'Resumed conversation', uuid: 'message-1' }],
 			total: 1,
 			hasMore: false,
@@ -32,7 +32,15 @@ describe('Session List Quick Resume tab visibility', () => {
 			agentSessionId: 'provider-session',
 			hidden,
 			logs: loaded
-				? [{ id: 'message-1', timestamp: 0, source: 'ai', text: 'Resumed conversation' }]
+				? [
+						{
+							id: 'message-1',
+							metadata: { historicalMessage: true },
+							timestamp: 0,
+							source: 'ai',
+							text: 'Resumed conversation',
+						},
+					]
 				: [],
 		});
 		const precedingTab = createMockAITab({ id: 'preceding-tab' });
@@ -99,7 +107,7 @@ describe('Session List Quick Resume tab visibility', () => {
 		expect(
 			updated.aiTabs.filter((candidate) => candidate.agentSessionId === listedSession.sessionId)
 		).toHaveLength(1);
-		expect(window.maestro.agentSessions.read).toHaveBeenCalledTimes(loaded ? 0 : 1);
+		expect(window.cldex.agentSessions.read).toHaveBeenCalledTimes(loaded ? 0 : 1);
 		expect(activeTab?.logs).toHaveLength(1);
 		expect(activeTab?.logs[0].text).toBe('Resumed conversation');
 		expect(updated.unifiedTabOrder).toEqual(session.unifiedTabOrder);

@@ -1,6 +1,6 @@
 ## Show, Don't Just Tell
 
-Your `message` is rendered by Maestro's chat renderer, the same one the main chat uses. When a picture explains the work better than prose, draw it in the message:
+Your `message` is rendered by Cldex's chat renderer, the same one the main chat uses. When a picture explains the work better than prose, draw it in the message:
 
 - **UI mockups and wireframes:** an inline SVG, or an ASCII wireframe in a ` ```text ` fence when a rough layout is enough.
 - **User flows, processes, architecture:** a Mermaid `flowchart`, `sequenceDiagram`, or `architecture-beta`.

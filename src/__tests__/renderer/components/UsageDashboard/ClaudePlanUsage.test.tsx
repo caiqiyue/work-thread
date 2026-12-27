@@ -38,7 +38,7 @@ beforeEach(() => {
 	getCustomEnvVarsMock.mockReset().mockResolvedValue({});
 
 	(global as any).window = (global as any).window ?? {};
-	(window as any).maestro = {
+	(window as any).cldex = {
 		agents: {
 			getClaudeUsageSnapshots: getClaudeUsageSnapshotsMock,
 			refreshClaudeUsageSnapshots: refreshClaudeUsageSnapshotsMock,
@@ -948,7 +948,7 @@ describe('ClaudePlanUsage - reset grants', () => {
 			ok: true,
 			detail: { eligible: true, atLimit: false, grants: [grant()] },
 		});
-		(window as any).maestro.agents.getClaudeResetGrants = getClaudeResetGrantsMock;
+		(window as any).cldex.agents.getClaudeResetGrants = getClaudeResetGrantsMock;
 	});
 
 	it('draws nothing for a probe sample, which carries no grant count', () => {

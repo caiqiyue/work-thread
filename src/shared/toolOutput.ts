@@ -1,4 +1,4 @@
-/** Maximum tool result kept in Maestro's session cache. */
+/** Maximum tool result kept in Cldex's session cache. */
 export const MAX_PERSISTED_TOOL_OUTPUT_CHARS = 4000;
 
 const truncationNote = (length: number): string =>

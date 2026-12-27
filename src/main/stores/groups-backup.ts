@@ -11,7 +11,7 @@ import { backupRegistryBeforeWipe } from './registry-backup';
 import type { Group } from '../../shared/types';
 
 /** Filename written beside the live store when a non-empty registry is replaced by an empty one. */
-export const GROUPS_BACKUP_FILENAME = 'maestro-groups.backup.json';
+export const GROUPS_BACKUP_FILENAME = 'cldex-groups.backup.json';
 
 /** Minimal surface this module needs, so tests can pass a plain object. */
 export interface GroupsBackupStore {

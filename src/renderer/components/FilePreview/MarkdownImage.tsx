@@ -156,7 +156,7 @@ function EmbeddedImage({
 		let cancelled = false;
 		const missingLabel = safeDecodeURIComponent(src);
 		setLoading(true);
-		findFirstExistingPath(candidatePaths, (path) => window.maestro.fs.readFile(path, sshRemoteId))
+		findFirstExistingPath(candidatePaths, (path) => window.cldex.fs.readFile(path, sshRemoteId))
 			.then((hit) => {
 				if (cancelled) return;
 				if (hit?.value.startsWith('data:')) {
@@ -294,7 +294,7 @@ function EmbeddedFileChip({
 		let cancelled = false;
 		setResolved(undefined);
 		findFirstExistingPath(candidatePaths, (path) =>
-			window.maestro.fs.stat(path, sshRemoteId).then((stat) => stat ?? null)
+			window.cldex.fs.stat(path, sshRemoteId).then((stat) => stat ?? null)
 		)
 			.then((hit) => {
 				if (!cancelled) setResolved(hit?.path ?? null);

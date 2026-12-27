@@ -46,7 +46,7 @@ export function describeProfilingAutoStop(
 
 export function useProfilingAutoStop(): void {
 	useEffect(() => {
-		const unsubscribe = window.maestro?.debug?.onProfilingAutoStopped?.((event) => {
+		const unsubscribe = window.cldex?.debug?.onProfilingAutoStopped?.((event) => {
 			useUIStore.getState().setProfilingBufferPercent(event.bufferPercent ?? 0);
 
 			// Nobody asked for this stop, so nobody is waiting on a modal: run the

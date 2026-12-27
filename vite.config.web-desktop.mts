@@ -1,9 +1,9 @@
 /**
- * Vite config for the Maestro Web-Desktop bundle.
+ * Vite config for the Cldex Web-Desktop bundle.
  *
  * Builds the same src/renderer tree that Electron loads, but for the browser,
  * by aliasing `electron` and `@sentry/electron/renderer` to web-side shims.
- * window.maestro is populated by the preload factories (which run unchanged
+ * window.cldex is populated by the preload factories (which run unchanged
  * under the alias) and ipcRenderer.invoke calls become bridge.invoke WS frames.
  *
  * Output: dist/web-desktop/
@@ -47,7 +47,7 @@ function getCommitHash(): string {
 function bundledFontsPlugin(): PluginOption {
 	const fontsDir = path.join(__dirname, 'src/renderer/public/fonts');
 	return {
-		name: 'maestro-bundled-fonts',
+		name: 'cldex-bundled-fonts',
 		enforce: 'post',
 		// Dev: map the request path onto the renderer's public dir.
 		configureServer(server) {

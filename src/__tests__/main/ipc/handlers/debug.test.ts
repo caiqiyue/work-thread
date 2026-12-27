@@ -156,7 +156,7 @@ describe('debug IPC handlers', () => {
 
 	describe('debug:createPackage', () => {
 		it('should create debug package with selected file path', async () => {
-			const mockFilePath = '/export/path/maestro-debug-2024-01-01.zip';
+			const mockFilePath = '/export/path/cldex-debug-2024-01-01.zip';
 			const mockOutputDir = '/export/path';
 
 			vi.mocked(dialog.showSaveDialog).mockResolvedValue({
@@ -206,7 +206,7 @@ describe('debug IPC handlers', () => {
 		});
 
 		it('should pass options to generateDebugPackage', async () => {
-			const mockFilePath = '/export/path/maestro-debug.zip';
+			const mockFilePath = '/export/path/cldex-debug.zip';
 			const mockOutputDir = '/export/path';
 			const options = {
 				includeLogs: false,
@@ -274,7 +274,7 @@ describe('debug IPC handlers', () => {
 		});
 
 		it('should return error when generateDebugPackage fails', async () => {
-			const mockFilePath = '/export/path/maestro-debug.zip';
+			const mockFilePath = '/export/path/cldex-debug.zip';
 			const mockOutputDir = '/export/path';
 
 			vi.mocked(dialog.showSaveDialog).mockResolvedValue({
@@ -299,7 +299,7 @@ describe('debug IPC handlers', () => {
 		});
 
 		it('should return error when generateDebugPackage throws', async () => {
-			const mockFilePath = '/export/path/maestro-debug.zip';
+			const mockFilePath = '/export/path/cldex-debug.zip';
 			const mockOutputDir = '/export/path';
 
 			vi.mocked(dialog.showSaveDialog).mockResolvedValue({
@@ -392,7 +392,7 @@ describe('debug IPC handlers', () => {
 	});
 
 	describe('profiling start options and hand-off', () => {
-		const target = { agentId: 'agent-1', agentName: 'Maestro' };
+		const target = { agentId: 'agent-1', agentName: 'Cldex' };
 
 		beforeEach(() => {
 			mockMainWindow = {
@@ -458,7 +458,7 @@ describe('debug IPC handlers', () => {
 				sendTo: target,
 			});
 			vi.mocked(profiling.finalizeCapture).mockResolvedValue({
-				path: '/Users/test/Desktop/maestro-profile-x.zip',
+				path: '/Users/test/Desktop/cldex-profile-x.zip',
 				bundleSizeBytes: 5000,
 				traceSizeBytes: 9000,
 			});
@@ -472,13 +472,13 @@ describe('debug IPC handlers', () => {
 			const result = await stop;
 
 			expect(profiling.handOffProfileToAgent).toHaveBeenCalledWith(
-				'/Users/test/Desktop/maestro-profile-x.zip',
+				'/Users/test/Desktop/cldex-profile-x.zip',
 				target,
 				expect.any(Function)
 			);
 			expect(result).toMatchObject({
 				success: true,
-				path: '/Users/test/Desktop/maestro-profile-x.zip',
+				path: '/Users/test/Desktop/cldex-profile-x.zip',
 				autoStopReason: 'time-limit',
 				handoff,
 			});
@@ -505,7 +505,7 @@ describe('debug IPC handlers', () => {
 				sendTo: null,
 			});
 			vi.mocked(profiling.finalizeCapture).mockResolvedValue({
-				path: '/Users/test/Desktop/maestro-profile-y.zip',
+				path: '/Users/test/Desktop/cldex-profile-y.zip',
 				bundleSizeBytes: 1,
 				traceSizeBytes: 1,
 			});
@@ -526,7 +526,7 @@ describe('debug IPC handlers', () => {
 				categories: ['devtools.timeline'],
 			});
 			vi.mocked(profiling.finalizeCapture).mockResolvedValue({
-				path: '/Users/test/Desktop/maestro-profile-x.zip',
+				path: '/Users/test/Desktop/cldex-profile-x.zip',
 				bundleSizeBytes: 5000,
 				traceSizeBytes: 9000,
 			});
@@ -540,15 +540,15 @@ describe('debug IPC handlers', () => {
 			// finalizeCapture now takes the whole stop outcome, so the bundle's
 			// metadata can record buffer pressure and whether the watchdog ended it.
 			expect(profiling.finalizeCapture).toHaveBeenCalledWith(
-				expect.stringContaining('maestro-trace-'),
-				expect.stringContaining('maestro-profile-'),
+				expect.stringContaining('cldex-trace-'),
+				expect.stringContaining('cldex-profile-'),
 				expect.objectContaining({ durationMs: 1500, categories: ['devtools.timeline'] })
 			);
 			// Raw trace temp file is cleaned up after bundling.
-			expect(fs.promises.unlink).toHaveBeenCalledWith(expect.stringContaining('maestro-trace-'));
+			expect(fs.promises.unlink).toHaveBeenCalledWith(expect.stringContaining('cldex-trace-'));
 			expect(result).toMatchObject({
 				success: true,
-				path: '/Users/test/Desktop/maestro-profile-x.zip',
+				path: '/Users/test/Desktop/cldex-profile-x.zip',
 				bundleSizeBytes: 5000,
 				traceSizeBytes: 9000,
 				durationMs: 1500,
@@ -557,10 +557,10 @@ describe('debug IPC handlers', () => {
 	});
 
 	describe('debug:discardTrace', () => {
-		it('deletes a temp maestro trace zip', async () => {
+		it('deletes a temp cldex trace zip', async () => {
 			const handler = handlers.get('debug:discardTrace');
 			expect(handler).toBeDefined();
-			const target = '/Users/test/Desktop/maestro-profile-abc.zip';
+			const target = '/Users/test/Desktop/cldex-profile-abc.zip';
 			const result = await handler!({} as any, target);
 
 			expect(fs.promises.unlink).toHaveBeenCalledWith(target);

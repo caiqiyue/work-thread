@@ -1,5 +1,5 @@
 /**
- * Wiring parity between the two IPC registration lists (MAESTRO-YV).
+ * Wiring parity between the two IPC registration lists (CLDEX-YV).
  *
  * `src/main/ipc/handlers/index.ts` exports `registerAllHandlers()`, which reads
  * like the authoritative registration list but is dead: nothing calls it. The

@@ -16,8 +16,8 @@ import { useUIStore } from '../../../renderer/stores/uiStore';
 import { createMockSession } from '../../helpers/mockSession';
 
 beforeEach(() => {
-	(window as any).maestro = {
-		...(window as any).maestro,
+	(window as any).cldex = {
+		...(window as any).cldex,
 		fs: {
 			readFile: vi.fn().mockResolvedValue('content'),
 			stat: vi.fn().mockResolvedValue({ modifiedAt: '2024-01-01T00:00:00Z', isDirectory: false }),
@@ -57,8 +57,8 @@ describe('fileTreeRelativePath', () => {
 
 describe('readPathForOpen', () => {
 	it('reports a directory without surfacing the EISDIR read failure', async () => {
-		vi.mocked(window.maestro.fs.stat).mockResolvedValue({ isDirectory: true } as any);
-		vi.mocked(window.maestro.fs.readFile).mockRejectedValue(new Error('EISDIR'));
+		vi.mocked(window.cldex.fs.stat).mockResolvedValue({ isDirectory: true } as any);
+		vi.mocked(window.cldex.fs.readFile).mockRejectedValue(new Error('EISDIR'));
 
 		await expect(readPathForOpen('/test/project/dir')).resolves.toEqual({ kind: 'directory' });
 	});
@@ -69,19 +69,19 @@ describe('readPathForOpen', () => {
 			content: 'content',
 			lastModified: new Date('2024-01-01T00:00:00Z').getTime(),
 		});
-		expect(window.maestro.fs.readFile).toHaveBeenCalledWith('/test/project/a.md', 'remote-1');
+		expect(window.cldex.fs.readFile).toHaveBeenCalledWith('/test/project/a.md', 'remote-1');
 	});
 
 	it('returns null when the read was cancelled', async () => {
-		vi.mocked(window.maestro.fs.readFile).mockResolvedValue(null as any);
+		vi.mocked(window.cldex.fs.readFile).mockResolvedValue(null as any);
 		await expect(readPathForOpen('/test/project/a.md')).resolves.toBeNull();
 	});
 
 	it('propagates a read failure for a real file', async () => {
-		vi.mocked(window.maestro.fs.stat).mockRejectedValue(
+		vi.mocked(window.cldex.fs.stat).mockRejectedValue(
 			Object.assign(new Error('x'), { code: 'ENOENT' })
 		);
-		vi.mocked(window.maestro.fs.readFile).mockRejectedValue(new Error('ENOENT'));
+		vi.mocked(window.cldex.fs.readFile).mockRejectedValue(new Error('ENOENT'));
 		await expect(readPathForOpen('/test/project/gone.md')).rejects.toThrow('ENOENT');
 	});
 });

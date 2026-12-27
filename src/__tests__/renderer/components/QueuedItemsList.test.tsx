@@ -58,7 +58,7 @@ describe('QueuedItemsList pause/hold', () => {
 		setup({ executionQueue: [item({ waitingForConnection: true })] });
 		expect(screen.getByText('WAITING FOR CONNECTION')).toHaveAttribute(
 			'title',
-			'This message will run after Maestro reconnects'
+			'This message will run after Cldex reconnects'
 		);
 	});
 
@@ -131,7 +131,7 @@ describe('QueuedItemsList force-send shortcut gate', () => {
 
 	function fireShortcut() {
 		act(() => {
-			window.dispatchEvent(new CustomEvent('maestro:triggerForceSendQueued'));
+			window.dispatchEvent(new CustomEvent('cldex:triggerForceSendQueued'));
 		});
 	}
 

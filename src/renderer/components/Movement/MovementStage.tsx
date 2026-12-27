@@ -124,7 +124,7 @@ const MovementPanel = memo(function MovementPanel({
 	const isHtml = item.viewType === 'html';
 	const hasHtml = Boolean(item.html);
 	const onClose = () => {
-		window.maestro.process.releaseConcertoHtmlDocument?.('movement', item.id);
+		window.cldex.process.releaseConcertoHtmlDocument?.('movement', item.id);
 		dismissItem(item.id);
 	};
 

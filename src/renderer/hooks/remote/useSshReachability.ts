@@ -15,7 +15,7 @@ import { logger } from '../../utils/logger';
 export function useSshReachability(): void {
 	useEffect(() => {
 		let mounted = true;
-		const api = window.maestro?.sshRemote;
+		const api = window.cldex?.sshRemote;
 		if (!api?.onReachability) return;
 
 		api

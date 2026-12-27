@@ -42,8 +42,8 @@ describe('PluginSandboxHost child isolation', () => {
 		vi.clearAllMocks();
 	});
 
-	it('forks the child with an EMPTY env so it inherits no Maestro secrets', () => {
-		const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-iso-'));
+	it('forks the child with an EMPTY env so it inherits no Cldex secrets', () => {
+		const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-iso-'));
 		fs.writeFileSync(path.join(dir, 'entry.js'), '// entry', 'utf-8');
 		try {
 			const host = new PluginSandboxHost({ broker: allowAll, handlers: {} });
@@ -54,7 +54,7 @@ describe('PluginSandboxHost child isolation', () => {
 			expect(opts).toBeDefined();
 			// The load-bearing property: no inherited environment.
 			expect(opts.env).toEqual({});
-			expect(String(opts.serviceName)).toContain('maestro-plugin-p');
+			expect(String(opts.serviceName)).toContain('cldex-plugin-p');
 		} finally {
 			fs.rmSync(dir, { recursive: true, force: true });
 		}

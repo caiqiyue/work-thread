@@ -13,12 +13,12 @@ Scope: three arbitrary-code-execution-equivalent powers.
    itself resolve to a dispatch.
 
 Grounded in `Plans/plugin-build-contract.md` (NON-NEGOTIABLE invariants) and
-`maestro-extensibility-recommendation.md`. Cited source lives in the
+`cldex-extensibility-recommendation.md`. Cited source lives in the
 `.worktrees/autonomous-manager-agent` worktree.
 
 ## Why these three are arbitrary code execution
 
-- `agents:dispatch` runs a target agent, and Maestro agents run with
+- `agents:dispatch` runs a target agent, and Cldex agents run with
   `--dangerously-skip-permissions`. So handing a plugin the ability to dispatch
   a prompt is handing it the ability to make an unsandboxed agent do anything the
   agent can do. The capability description already warns this "can run code an
@@ -73,7 +73,7 @@ These are not per-verb niceties; they are the invariants restated as a checklist
    `bash`, `cmd`, `powershell`, `node`, `python`, `env`, etc.). The plugin never
    supplies an arbitrary path; it selects a host-blessed entry by name.
 4. Env allowlist that NEVER inherits `process.env`. The child env is built from a
-   closed allowlist of host-chosen keys/values. Maestro's environment (which
+   closed allowlist of host-chosen keys/values. Cldex's environment (which
    carries tokens and config) is never passed through. This mirrors the existing
    `utilityProcess.fork(..., { env: {} })` discipline in
    `src/main/plugins/plugin-sandbox-host.ts:90-94`.
@@ -93,7 +93,7 @@ maxConcurrent: 2`, lines 29-33) or tighter, so a compromised-but-permitted
    (ActionGuard's `audit` hook, `action-guard.ts:44-45`), as a tripwire, not a
    substitute for the gate. A denied or rate-limited attempt is auditable too.
 8. DISTINCT consent for unattended / scheduler-driven invocation. Every entry
-   point to these verbs (direct `maestro.*` call, scheduler tick, cue trigger,
+   point to these verbs (direct `cldex.*` call, scheduler tick, cue trigger,
    activation event) traverses the IDENTICAL broker + consent + audit pipeline.
    No-user-present (unattended) execution requires its OWN separate, revocable
    consent on top of the interactive grant. A plugin that may dispatch when the
@@ -110,7 +110,7 @@ maxConcurrent: 2`, lines 29-33) or tighter, so a compromised-but-permitted
 
 ### 1. agents:dispatch
 
-What it does: `maestro.agents.dispatch(agentId, prompt, opts)` sends a prompt to
+What it does: `cldex.agents.dispatch(agentId, prompt, opts)` sends a prompt to
 an existing agent. The SDK shim exists (`plugin-sandbox-entry.ts:88-89`), the RPC
 descriptor exists (`rpc-protocol.ts:32`), and the handler is INJECTED so it stays
 inert until the integrator provides `deps.dispatch`
@@ -133,7 +133,7 @@ Gating specifics on top of the shared model:
 
 ### 2. agents:spawn-own (process:spawn)
 
-What it does: `maestro.process.spawn(command, opts)` runs a binary. The SDK shim
+What it does: `cldex.process.spawn(command, opts)` runs a binary. The SDK shim
 exists (`plugin-sandbox-entry.ts:107-108`), the RPC descriptor exists
 (`rpc-protocol.ts:45`), and the handler is INJECTED so it stays inert until the
 integrator provides `deps.spawn` (`plugin-host-handlers.ts:33-34, 177-183`).

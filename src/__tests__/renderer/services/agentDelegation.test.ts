@@ -14,10 +14,10 @@ import type { AgentDelegationNotice } from '../../../shared/agentDelegation';
 const proxmox = () =>
 	createMockSession({ id: 'proxmox', name: '🖥 Proxmox', toolType: 'claude-code' });
 
-const maestro = () =>
+const cldex = () =>
 	createMockSession({
-		id: 'maestro',
-		name: 'Maestro',
+		id: 'cldex',
+		name: 'Cldex',
 		aiTabs: [
 			createMockAITab({ id: 'caller-tab', logs: [] }),
 			createMockAITab({ id: 'other-tab', logs: [] }),
@@ -27,7 +27,7 @@ const maestro = () =>
 
 const notice = (overrides: Partial<AgentDelegationNotice> = {}): AgentDelegationNotice => ({
 	kind: 'dispatch',
-	fromSessionId: 'maestro',
+	fromSessionId: 'cldex',
 	fromTabId: 'caller-tab',
 	targetSessionId: 'proxmox',
 	prompt: 'Fix the advisory recovery bug',
@@ -42,15 +42,15 @@ const logsOf = (sessionId: string, tabId: string) =>
 
 describe('resolveDelegationSourceTab', () => {
 	it('uses the tab the spawn named', () => {
-		expect(resolveDelegationSourceTab(maestro(), 'caller-tab')?.id).toBe('caller-tab');
+		expect(resolveDelegationSourceTab(cldex(), 'caller-tab')?.id).toBe('caller-tab');
 	});
 
 	it('refuses to guess another tab when the named one has closed', () => {
-		expect(resolveDelegationSourceTab(maestro(), 'closed-tab')).toBeUndefined();
+		expect(resolveDelegationSourceTab(cldex(), 'closed-tab')).toBeUndefined();
 	});
 
 	it('falls back to the lone busy tab, then to the active tab', () => {
-		const session = maestro();
+		const session = cldex();
 		expect(resolveDelegationSourceTab(session)?.id).toBe('other-tab');
 		session.aiTabs[0] = { ...session.aiTabs[0], state: 'busy' };
 		expect(resolveDelegationSourceTab(session)?.id).toBe('caller-tab');
@@ -93,32 +93,32 @@ describe('buildDelegationLogEntry', () => {
 
 describe('recordAgentDelegation / settleAgentDelegation', () => {
 	beforeEach(() => {
-		useSessionStore.setState({ sessions: [proxmox(), maestro()] } as never);
+		useSessionStore.setState({ sessions: [proxmox(), cldex()] } as never);
 	});
 
 	it('appends the pill to the delegating tab only', () => {
 		const ref = recordAgentDelegation(notice());
 
-		expect(ref).toEqual({ sessionId: 'maestro', tabId: 'caller-tab', entryId: expect.any(String) });
-		expect(logsOf('maestro', 'caller-tab')).toHaveLength(1);
-		expect(logsOf('maestro', 'caller-tab')[0].delegation?.toAgentName).toBe('🖥 Proxmox');
-		expect(logsOf('maestro', 'other-tab')).toHaveLength(0);
+		expect(ref).toEqual({ sessionId: 'cldex', tabId: 'caller-tab', entryId: expect.any(String) });
+		expect(logsOf('cldex', 'caller-tab')).toHaveLength(1);
+		expect(logsOf('cldex', 'caller-tab')[0].delegation?.toAgentName).toBe('🖥 Proxmox');
+		expect(logsOf('cldex', 'other-tab')).toHaveLength(0);
 	});
 
 	it('records nothing when the target or the caller is gone', () => {
 		expect(recordAgentDelegation(notice({ targetSessionId: 'deleted' }))).toBeNull();
 		expect(recordAgentDelegation(notice({ fromSessionId: 'deleted' }))).toBeNull();
-		expect(logsOf('maestro', 'caller-tab')).toHaveLength(0);
+		expect(logsOf('cldex', 'caller-tab')).toHaveLength(0);
 	});
 
 	it('settles a pending ask pill in place', () => {
 		const ref = recordAgentDelegation(notice({ kind: 'ask' }), { pending: true })!;
-		expect(logsOf('maestro', 'caller-tab')[0].delegation?.status).toBe('pending');
+		expect(logsOf('cldex', 'caller-tab')[0].delegation?.status).toBe('pending');
 
 		settleAgentDelegation(ref, { status: 'error', error: 'timed out', toTabId: 'consult-1' });
 
-		expect(logsOf('maestro', 'caller-tab')).toHaveLength(1);
-		expect(logsOf('maestro', 'caller-tab')[0].delegation).toMatchObject({
+		expect(logsOf('cldex', 'caller-tab')).toHaveLength(1);
+		expect(logsOf('cldex', 'caller-tab')[0].delegation).toMatchObject({
 			status: 'error',
 			error: 'timed out',
 			toTabId: 'consult-1',
@@ -127,10 +127,10 @@ describe('recordAgentDelegation / settleAgentDelegation', () => {
 
 	it('settling is a no-op once the entry is gone', () => {
 		const ref = recordAgentDelegation(notice({ kind: 'ask' }), { pending: true })!;
-		useSessionStore.setState({ sessions: [proxmox(), maestro()] } as never);
+		useSessionStore.setState({ sessions: [proxmox(), cldex()] } as never);
 
 		settleAgentDelegation(ref, { status: 'done' });
 
-		expect(logsOf('maestro', 'caller-tab')).toHaveLength(0);
+		expect(logsOf('cldex', 'caller-tab')).toHaveLength(0);
 	});
 });

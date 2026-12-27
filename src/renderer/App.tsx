@@ -186,7 +186,7 @@ import {
 	type CodeFenceCommandRequest,
 } from './services/codeFenceCommand';
 import { dispatchShellCommand } from './services/shellCommand';
-// All session state is read directly from useSessionStore in MaestroConsoleInner.
+// All session state is read directly from useSessionStore in CldexConsoleInner.
 import {
 	useSessionStore,
 	selectActiveSession,
@@ -256,7 +256,7 @@ import { useSettingsStore } from './stores/settingsStore';
 import { useTabStore } from './stores/tabStore';
 import { useFileExplorerStore } from './stores/fileExplorerStore';
 
-function MaestroConsoleInner() {
+function CldexConsoleInner() {
 	// --- LAYER STACK (for blocking shortcuts when modals are open) ---
 	const { hasOpenLayers, hasOpenModal } = useLayerStack();
 
@@ -397,11 +397,11 @@ function MaestroConsoleInner() {
 		setSymphonyModalOpen,
 		// Director's Notes Modal - directorNotesOpen now self-sourced in AppStandaloneModals
 		setDirectorNotesOpen,
-		// Maestro Cue Modal - cueModalOpen now self-sourced in AppStandaloneModals
+		// Cldex Cue Modal - cueModalOpen now self-sourced in AppStandaloneModals
 		setCueModalOpen,
 		// Pianola Modal - pianolaModalOpen now self-sourced in AppStandaloneModals
 		setPianolaModalOpen,
-		// Maestro Cue YAML Editor - open state, sessionId, projectRoot self-sourced in AppStandaloneModals
+		// Cldex Cue YAML Editor - open state, sessionId, projectRoot self-sourced in AppStandaloneModals
 		closeCueYamlEditor,
 	} = useModalActions();
 
@@ -439,7 +439,7 @@ function MaestroConsoleInner() {
 	// Wrapper for openWizard that checks for resume state
 	const openWizardModal = useCallback(async () => {
 		try {
-			const saved = await window.maestro.settings.get('wizardResumeState');
+			const saved = await window.cldex.settings.get('wizardResumeState');
 			// Validate saved state has a resumable step before casting
 			// These are the steps where we can resume the wizard (not agent-selection)
 			const resumableSteps: WizardStep[] = [
@@ -540,11 +540,11 @@ function MaestroConsoleInner() {
 	}, [encoreFeatures.usageStats, setUsageDashboardOpen]);
 
 	useEffect(() => {
-		if (!encoreFeatures.maestroCue) {
+		if (!encoreFeatures.cldexCue) {
 			setCueModalOpen(false);
 			closeCueYamlEditor();
 		}
-	}, [encoreFeatures.maestroCue, setCueModalOpen, closeCueYamlEditor]);
+	}, [encoreFeatures.cldexCue, setCueModalOpen, closeCueYamlEditor]);
 
 	useEffect(() => {
 		if (!encoreFeatures.pianola) setPianolaModalOpen(false);
@@ -572,7 +572,7 @@ function MaestroConsoleInner() {
 	// agent" state while sessions stream in over the WebSocket bridge.
 	const sessionsLoaded = useSessionStore((s) => s.sessionsLoaded);
 	// PERF: Chrome equality ignores logs/tokens/contextUsage. Streaming must not
-	// re-render MaestroConsoleInner. MainPanel self-sources the full Session for
+	// re-render CldexConsoleInner. MainPanel self-sources the full Session for
 	// live chat; App keeps this slice only for shell chrome / prop assembly.
 	const activeSession = useStoreWithEqualityFn(
 		useSessionStore,
@@ -949,7 +949,7 @@ function MaestroConsoleInner() {
 
 	// Expose debug helpers to window for console access
 	// No dependency array - always keep functions fresh
-	(window as any).__maestroDebug = {
+	(window as any).__cldexDebug = {
 		openCommandK: () => setQuickActionOpen(true),
 		openWizard: () => openWizardModal(),
 		openSettings: () => setSettingsModalOpen(true),
@@ -1003,7 +1003,7 @@ function MaestroConsoleInner() {
 
 	// Expose notifyToast to window for debugging/testing
 	useEffect(() => {
-		(window as any).__maestroDebug = {
+		(window as any).__cldexDebug = {
 			addToast: (
 				type: 'success' | 'info' | 'warning' | 'error',
 				title: string,
@@ -1022,7 +1022,7 @@ function MaestroConsoleInner() {
 			},
 		};
 		return () => {
-			delete (window as any).__maestroDebug;
+			delete (window as any).__cldexDebug;
 		};
 	}, []);
 
@@ -1042,7 +1042,7 @@ function MaestroConsoleInner() {
 	useCueAutoDiscovery(encoreFeatures, !isWebDesktop());
 
 	// --- PROMPT LINKS (gated by Encore Feature) ---
-	// A maestro://run link clicked while Maestro was closed waits in main until
+	// A cldex://run link clicked while Cldex was closed waits in main until
 	// the agents are restored. Only the desktop renderer can open its tab.
 	usePromptLinksRendererReady(
 		initialLoadComplete && encoreFeatures.promptLinks === true && !isWebDesktop()
@@ -1107,7 +1107,7 @@ function MaestroConsoleInner() {
 	} = useTabHandlers(inputRef);
 
 	// Thin App-side slice for modals / attach-image gate. Primitives only so log
-	// flushes (new AITab objects) do not wake MaestroConsoleInner.
+	// flushes (new AITab objects) do not wake CldexConsoleInner.
 	const isResumingSession = useSessionStore((s) => {
 		const sess = selectActiveSession(s);
 		if (!sess) return false;
@@ -1145,7 +1145,7 @@ function MaestroConsoleInner() {
 	});
 
 	// Wakes snoozed tabs when their time arrives (and on launch, for wakes
-	// missed while Maestro was closed).
+	// missed while Cldex was closed).
 	useSnoozeScheduler();
 
 	// --- TERMINAL TAB HANDLERS ---
@@ -1761,7 +1761,7 @@ function MaestroConsoleInner() {
 	useSshReachability();
 
 	// --- AGENT IPC LISTENERS ---
-	// Extracted hook for all window.maestro.process.onXxx listeners
+	// Extracted hook for all window.cldex.process.onXxx listeners
 	// (onData, onExit, onSessionId, onSlashCommands, onStderr, onCommandExit,
 	// onUsage, onAgentError, onThinkingChunk, onSshRemote, onToolExecution)
 	useAgentListeners({
@@ -2066,7 +2066,7 @@ function MaestroConsoleInner() {
 	useWindowState();
 
 	// Initialize global hands-on time tracker (persists to settings)
-	// Tracks total time user spends actively using Maestro (5-minute idle timeout)
+	// Tracks total time user spends actively using Cldex (5-minute idle timeout)
 	useHandsOnTimeTracker(addTotalActiveTimeMs);
 
 	// Auto Run achievement tracking (progress intervals, peak usage stats)
@@ -2371,7 +2371,7 @@ function MaestroConsoleInner() {
 	useAutoInstallUpdates();
 
 	// Queue processing - narrow idle-queue signature (not full sessions) so
-	// streaming updates do not re-render MaestroConsoleInner
+	// streaming updates do not re-render CldexConsoleInner
 	const { processQueuedItem } = useQueueProcessing({
 		conductorProfile,
 		customAICommandsRef,
@@ -3103,7 +3103,7 @@ function MaestroConsoleInner() {
 		setLastGraphFocusFilePath: () => {}, // no-op: focusFileInGraph sets both atomically
 		setIsGraphViewOpen: useFileExplorerStore.getState().setIsGraphViewOpen,
 
-		// "Open in Maestro Browser" toolbar button on FilePreview routes through
+		// "Open in Cldex Browser" toolbar button on FilePreview routes through
 		// the same handler the file-tree context menu uses.
 		handleOpenBrowserTabAt,
 
@@ -3169,7 +3169,7 @@ function MaestroConsoleInner() {
 		handleDeleteWorktreeSession,
 		handleToggleWorktreeExpanded,
 		handleConfigureCue,
-		maestroCueEnabled: encoreFeatures.maestroCue,
+		cldexCueEnabled: encoreFeatures.cldexCue,
 		openWizardModal,
 		handleOpenFeedbackModal,
 		handleStartTour,
@@ -3238,7 +3238,7 @@ function MaestroConsoleInner() {
 		// Document Graph handlers
 		handleFocusFileInGraph,
 
-		// Browser tab handler (used by file-tree "Open in Maestro Browser")
+		// Browser tab handler (used by file-tree "Open in Cldex Browser")
 		handleOpenBrowserTabAt,
 	});
 
@@ -3630,9 +3630,9 @@ function MaestroConsoleInner() {
 						onOpenDirectorNotes={
 							encoreFeatures.directorNotes ? () => setDirectorNotesOpen(true) : undefined
 						}
-						onOpenMaestroCue={encoreFeatures.maestroCue ? () => setCueModalOpen(true) : undefined}
+						onOpenCldexCue={encoreFeatures.cldexCue ? () => setCueModalOpen(true) : undefined}
 						onOpenPianola={encoreFeatures.pianola ? () => setPianolaModalOpen(true) : undefined}
-						onConfigureCue={encoreFeatures.maestroCue ? handleConfigureCue : undefined}
+						onConfigureCue={encoreFeatures.cldexCue ? handleConfigureCue : undefined}
 						onCloseTabSwitcher={handleCloseTabSwitcher}
 						onCloseCrossTabSearch={handleCloseCrossTabSearch}
 						onCrossTabSearchJump={handleCrossTabSearchJump}
@@ -3812,12 +3812,12 @@ function MaestroConsoleInner() {
 
 /**
  * GitStatusProviderFromStore - reads sessions/activeSessionId from the store
- * so GitStatusProvider can sit ABOVE MaestroConsoleInner. Required because
- * useModalHandlers (called inside MaestroConsoleInner) consumes useGitDetail,
+ * so GitStatusProvider can sit ABOVE CldexConsoleInner. Required because
+ * useModalHandlers (called inside CldexConsoleInner) consumes useGitDetail,
  * and a context provider must wrap its consumer.
  *
  * PERF: Uses gitPollSessionEquality so streaming log/token updates do not
- * re-render MaestroConsoleInner via this parent.
+ * re-render CldexConsoleInner via this parent.
  */
 function GitStatusProviderFromStore({ children }: { children: ReactNode }) {
 	const sessions = useStoreWithEqualityFn(
@@ -3837,9 +3837,9 @@ function GitStatusProviderFromStore({ children }: { children: ReactNode }) {
 }
 
 /**
- * MaestroConsole - Main application component with context providers
+ * CldexConsole - Main application component with context providers
  *
- * Wraps MaestroConsoleInner with context providers for centralized state management.
+ * Wraps CldexConsoleInner with context providers for centralized state management.
  * WindowProvider - per-window identity (windowId/isMainWindow) and the agents
  *   scoped to this window. Outermost so every descendant can read its window
  *   identity; additive, so the primary window behaves exactly as before when
@@ -3847,7 +3847,7 @@ function GitStatusProviderFromStore({ children }: { children: ReactNode }) {
  * InputProvider - centralized input state management
  * InlineWizardProvider - inline /wizard command state management
  */
-export default function MaestroConsole() {
+export default function CldexConsole() {
 	const [promptsReady, setPromptsReady] = useState(false);
 
 	useEffect(() => {
@@ -3855,7 +3855,7 @@ export default function MaestroConsole() {
 			.then(() => setPromptsReady(true))
 			.catch((err) => {
 				captureException(err instanceof Error ? err : new Error(String(err)), {
-					extra: { context: 'MaestroConsole.initializeRendererPrompts' },
+					extra: { context: 'CldexConsole.initializeRendererPrompts' },
 				});
 				setPromptsReady(true); // Allow app to render; features degrade gracefully
 			});
@@ -3870,7 +3870,7 @@ export default function MaestroConsole() {
 			<InlineWizardProvider>
 				<InputProvider>
 					<GitStatusProviderFromStore>
-						<MaestroConsoleInner />
+						<CldexConsoleInner />
 					</GitStatusProviderFromStore>
 				</InputProvider>
 			</InlineWizardProvider>

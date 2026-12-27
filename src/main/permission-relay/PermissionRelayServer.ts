@@ -1,5 +1,5 @@
 /**
- * PermissionRelayServer: a Maestro-owned unix-domain socket (named pipe on
+ * PermissionRelayServer: a Cldex-owned unix-domain socket (named pipe on
  * Windows) that the stdio MCP bridge dials back to.
  *
  * Security model: the socket file is created with 0600 permissions in the
@@ -68,7 +68,7 @@ export class PermissionRelayServer {
 	private resolveSocketPath(userDataDir: string): string {
 		if (process.platform === 'win32') {
 			// Named pipes are per-user by default ACL; unique per app instance.
-			return `\\\\.\\pipe\\maestro-permission-relay-${process.pid}`;
+			return `\\\\.\\pipe\\cldex-permission-relay-${process.pid}`;
 		}
 		// Prefer userData, but macOS caps unix socket paths at ~104 bytes. Fall
 		// back to tmpdir when the userData-based path would be too long.
@@ -76,7 +76,7 @@ export class PermissionRelayServer {
 		if (preferred.length <= 100) {
 			return preferred;
 		}
-		return path.join(os.tmpdir(), `maestro-relay-${process.pid}.sock`);
+		return path.join(os.tmpdir(), `cldex-relay-${process.pid}.sock`);
 	}
 
 	private async start(userDataDir: string): Promise<string> {

@@ -25,7 +25,7 @@ import {
 
 const AGENT = '11111111-2222-3333-4444-555555555555';
 const OTHER = '66666666-7777-8888-9999-000000000000';
-const NAMES: Record<string, string> = { [AGENT]: 'Maestro', [OTHER]: 'Docs' };
+const NAMES: Record<string, string> = { [AGENT]: 'Cldex', [OTHER]: 'Docs' };
 
 function deps(processes: WorkTreeProcess[]) {
 	return {
@@ -77,7 +77,7 @@ describe('branchSwitchBlocker', () => {
 			'/repo'
 		);
 		expect(result).toBe(
-			'Maestro has a turn running in this working tree. Wait for it to finish before you change branch.'
+			'Cldex has a turn running in this working tree. Wait for it to finish before you change branch.'
 		);
 	});
 
@@ -90,7 +90,7 @@ describe('branchSwitchBlocker', () => {
 			]),
 			'/repo'
 		);
-		expect(result).toMatch(/^Maestro and Docs have turns running/);
+		expect(result).toMatch(/^Cldex and Docs have turns running/);
 	});
 
 	it('ignores shell tabs, other work trees, and other hosts', async () => {
@@ -112,7 +112,7 @@ describe('branchSwitchBlocker', () => {
 			deps([proc(`${AGENT}-ai-tab1`, '/Users/me', { projectPath: '/repo' })]),
 			'/repo'
 		);
-		expect(result).toMatch(/^Maestro/);
+		expect(result).toMatch(/^Cldex/);
 	});
 
 	it('says "An agent" when the process id does not map to a known agent', async () => {

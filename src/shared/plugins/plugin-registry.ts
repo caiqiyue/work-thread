@@ -89,7 +89,7 @@ export function buildRecord(args: {
 	}
 
 	if (!isManifestHostCompatible(manifest, hostVersion)) {
-		const reason = isHostApiCompatible(manifest.maestro.minHostApi, hostVersion).reason;
+		const reason = isHostApiCompatible(manifest.cldex.minHostApi, hostVersion).reason;
 		return {
 			id: manifest.id,
 			manifest,

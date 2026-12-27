@@ -219,7 +219,7 @@ async function parseSessionFile(
 		}
 		if (isExpectedSessionReadError(error)) {
 			// The transcript belongs to the Claude CLI, not to us - an unreadable
-			// or vanished file is environmental, not a Maestro fault (MAESTRO-YH).
+			// or vanished file is environmental, not a Cldex fault (CLDEX-YH).
 			logger.warn('Session file not readable', LOG_CONTEXT, { filePath, error });
 			return null;
 		}
@@ -305,7 +305,7 @@ export class ClaudeSessionStorage extends BaseSessionStorage {
 	 * accounts share a pool through a symlinked `projects/`); the other account
 	 * dirs are only scanned when it is not there. Without this, a tab whose agent
 	 * runs under a different `CLAUDE_CONFIG_DIR` could not be opened, resumed into
-	 * view, or edited from Maestro. Falls back to the default path so a missing
+	 * view, or edited from Cldex. Falls back to the default path so a missing
 	 * file still fails with the usual read error.
 	 */
 	private async locateLocalSessionFile(projectPath: string, sessionId: string): Promise<string> {
@@ -404,7 +404,7 @@ export class ClaudeSessionStorage extends BaseSessionStorage {
 			// environmental half of that set (a `~/.claude` owned by another user,
 			// a restrictive umask) is the very condition this guard exists for, and
 			// it recurs on every listing - so it stays a local warn. Only a genuinely
-			// unexpected failure pages (MAESTRO-YH).
+			// unexpected failure pages (CLDEX-YH).
 			if (isExpectedSessionReadError(error)) {
 				logger.warn(`Session directory not readable: ${projectDir}`, LOG_CONTEXT, { error });
 				throw error;
@@ -432,7 +432,7 @@ export class ClaudeSessionStorage extends BaseSessionStorage {
 						};
 					} catch (error) {
 						// The `fs.stat` races the directory listing above, so the entry can
-						// already be gone or unreadable by the time we get here (MAESTRO-YH).
+						// already be gone or unreadable by the time we get here (CLDEX-YH).
 						if (isExpectedSessionReadError(error)) {
 							logger.warn(`Session file not stattable: ${filename}`, LOG_CONTEXT, { error });
 							return null;

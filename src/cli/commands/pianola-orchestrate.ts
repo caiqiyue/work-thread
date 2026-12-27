@@ -26,7 +26,7 @@ import {
 	upsertAgentRun,
 	findActiveRunBySession,
 } from '../services/agent-run-store';
-import { MaestroClient } from '../services/maestro-client';
+import { CldexClient } from '../services/cldex-client';
 import { runDispatch } from './dispatch';
 import {
 	runOrchestratorIteration,
@@ -96,7 +96,7 @@ interface SessionHistoryResult {
 function ensurePianolaEnabled(json?: boolean): void {
 	const flags = readSettingValue('encoreFeatures') as Record<string, unknown> | undefined;
 	if (flags?.pianola === true) return;
-	const message = 'Pianola is not enabled. Enable it with: maestro-cli encore set pianola on';
+	const message = 'Pianola is not enabled. Enable it with: cldex-cli encore set pianola on';
 	if (json) {
 		console.log(JSON.stringify({ success: false, error: message, code: 'PIANOLA_DISABLED' }));
 	} else {
@@ -461,7 +461,7 @@ export interface PianolaOrchestrateOptions {
 
 /**
  * Run the pure orchestration engine against a saved plan. Loads the plan, opens
- * one MaestroClient, and ticks runOrchestratorIteration: each iteration polls
+ * one CldexClient, and ticks runOrchestratorIteration: each iteration polls
  * running tasks for completion, dispatches newly-ready work up to the concurrency
  * limit, persists the plan, and reports progress. Stops when the plan is done,
  * on --once, on SIGINT, or when Pianola is disabled mid-run.
@@ -491,13 +491,13 @@ export async function pianolaOrchestrate(
 	};
 	process.on('SIGINT', onSignal);
 
-	const client = new MaestroClient();
+	const client = new CldexClient();
 	try {
 		await client.connect();
 	} catch (error) {
 		process.off('SIGINT', onSignal);
 		const message = error instanceof Error ? error.message : String(error);
-		console.error(`[orchestrator] could not connect to Maestro: ${message}`);
+		console.error(`[orchestrator] could not connect to Cldex: ${message}`);
 		process.exit(1);
 		return;
 	}

@@ -1,0 +1,779 @@
+---
+title: Cue Event Types
+description: Detailed reference for all thirteen Cldex Cue event types with configuration, payloads, and examples.
+icon: calendar-check
+---
+
+Cue supports thirteen event types. Each type watches for a different kind of activity and produces a payload that can be injected into prompts via [template variables](./cldex-cue-advanced#template-variables).
+
+## app.startup
+
+Fires exactly once when the Cldex application launches. Ideal for workspace setup, dependency installation, health checks, or any initialization that should happen once per session.
+
+**Required fields:** None beyond the universal `name`, `event`, and either `prompt` or `prompt_file`.
+
+**Behavior:**
+
+- Fires once per application launch
+- Does NOT re-fire when toggling Cue on/off in Settings
+- Does not re-fire on YAML hot-reload (deduplication by subscription name)
+- Resets on session removal (so re-adding the session fires again on next app launch)
+- Not affected by sleep/wake reconciliation
+- Works with `fan_out`, `filter`, `output_prompt`, and `prompt_file`
+
+**Example:**
+
+```yaml
+subscriptions:
+  - name: init-workspace
+    event: app.startup
+    prompt: |
+      Set up the development environment:
+      1. Run `npm install` if node_modules is missing
+      2. Check that required env vars are set
+      3. Report any issues found
+```
+
+**Payload fields:**
+
+| Field    | Type   | Description               |
+| -------- | ------ | ------------------------- |
+| `reason` | string | Always `"system_startup"` |
+
+---
+
+## time.heartbeat
+
+Fires on a periodic timer. The subscription triggers immediately when the engine starts, then repeats at the configured interval.
+
+**Required fields:**
+
+| Field              | Type   | Description                            |
+| ------------------ | ------ | -------------------------------------- |
+| `interval_minutes` | number | Minutes between triggers (must be > 0) |
+
+**Behavior:**
+
+- Fires immediately on engine start (or when the subscription is first loaded)
+- Reconciles missed intervals after system sleep - if your machine sleeps through one or more intervals, Cue fires a catch-up event on wake
+- The interval resets after each trigger, not after each run completes
+
+**Example:**
+
+```yaml
+subscriptions:
+  - name: hourly-summary
+    event: time.heartbeat
+    interval_minutes: 60
+    prompt: |
+      Generate a summary of git activity in the last hour.
+      Run `git log --oneline --since="1 hour ago"` and organize by author.
+```
+
+**Payload fields:** None specific to this event type. Use common variables like `{{CUE_TRIGGER_NAME}}` and `{{CUE_EVENT_TIMESTAMP}}`.
+
+---
+
+## time.scheduled
+
+Fires at specific times and days of the week - a cron-like trigger for precise scheduling.
+
+**Required fields:**
+
+| Field            | Type     | Description                                      |
+| ---------------- | -------- | ------------------------------------------------ |
+| `schedule_times` | string[] | Array of times in `HH:MM` format (24-hour clock) |
+
+**Optional fields:**
+
+| Field           | Type     | Default   | Description                                                              |
+| --------------- | -------- | --------- | ------------------------------------------------------------------------ |
+| `schedule_days` | string[] | every day | Days of the week to run: `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun` |
+
+**Behavior:**
+
+- Checks every 60 seconds if the current time matches any `schedule_times` entry
+- If `schedule_days` is set, the current day must also match
+- Does **not** fire immediately on engine start (unlike `time.heartbeat`)
+- Multiple times per day are supported - add multiple entries to `schedule_times`
+
+**Example - weekday standup:**
+
+```yaml
+subscriptions:
+  - name: morning-standup
+    event: time.scheduled
+    schedule_times:
+      - '09:00'
+    schedule_days:
+      - mon
+      - tue
+      - wed
+      - thu
+      - fri
+    prompt: |
+      Generate a standup report:
+      1. Run `git log --oneline --since="yesterday"` to find recent changes
+      2. Check for any failing tests
+      3. Summarize what was accomplished and what's next
+```
+
+**Example - multiple times daily:**
+
+```yaml
+subscriptions:
+  - name: status-check
+    event: time.scheduled
+    schedule_times:
+      - '09:00'
+      - '13:00'
+      - '17:00'
+    prompt: |
+      Run a quick health check on all services.
+```
+
+**Payload fields:**
+
+| Field          | Description                           | Example |
+| -------------- | ------------------------------------- | ------- |
+| `matched_time` | The scheduled time that matched       | `09:00` |
+| `matched_day`  | The day of the week when it triggered | `mon`   |
+
+---
+
+<Note>
+`time.scheduled` and `time.heartbeat` subscriptions are also **Scheduled Tasks**: they appear in the Cue modal's Scheduled Tasks tab and can be created, re-timed, paused, and cancelled with `cldex-cli cue schedule --daily-at` / `--every`, without hand-editing YAML.
+</Note>
+
+## time.once
+
+Fires exactly once at a specific wall-clock moment, then deletes itself from `cue.yaml`. This is the subsystem to reach for when a user says "in 20 minutes do X", "tomorrow at 9am email me a summary", "remind me at 4pm to push the rc branch", or "schedule a 1h check-in" - anything that maps to a single action tied to a clock.
+
+**Required fields:**
+
+| Field     | Type              | Description                                                                                                                                                         |
+| --------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fire_at` | string (ISO-8601) | The wall-clock moment to fire. **Must include a timezone offset** (`Z`, `±HH:MM`, or the colon-less `±HHMM`). Anything missing the offset is rejected at load time. |
+
+**Optional fields:**
+
+| Field                      | Type    | Default | Description                                                                                                                                                                                                                                                    |
+| -------------------------- | ------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `grace_minutes`            | number  | `360`   | Missed-fire grace window in minutes. If Cldex is closed when `fire_at` arrives, the sub fires on next startup as long as the current time is within this window of `fire_at`. Past the window, the sub is logged as expired and self-destructs without firing. |
+| `self_destruct_on_failure` | boolean | `true`  | Whether to remove the sub from `cue.yaml` on a `failed` or `timeout` outcome. Set `false` to keep the sub in place for post-mortem inspection.                                                                                                                 |
+
+**Behavior:**
+
+- Poll-based at roughly 30-second granularity
+- Fires once when the wall clock crosses `fire_at`
+- Self-destructs from `cue.yaml` after a successful run (status `completed`)
+- On `failed` or `timeout`, also self-destructs unless `self_destruct_on_failure: false`
+- Supports all standard `action` values: `prompt` (default, runs the configured agent with the rendered prompt), `notify` (surfaces a toast through the owning agent - clicking it jumps there), and `command` (shell or CLI invocation)
+- The CLI command `cldex-cli cue schedule` is the supported way to create `time.once` subs - it handles ISO formatting, timezone offsets, `target_node_key` generation, and writes directly to the owning agent's `.cldex/cue.yaml`. **Do not hand-author `time.once` subscriptions.**
+
+**Example - notify reminder:**
+
+```yaml
+subscriptions:
+  - name: tasks-once-push-rc-reminder
+    pipeline_name: Tasks
+    event: time.once
+    enabled: true
+    fire_at: '2026-05-22T16:00:00-05:00'
+    agent_id: <agent-uuid>
+    action: notify
+    notify:
+      message: 'Push rc branch - review the diff first'
+      sticky: true
+```
+
+**Example - prompt run:**
+
+```yaml
+subscriptions:
+  - name: tasks-once-20m-deploy-check
+    pipeline_name: Tasks
+    event: time.once
+    enabled: true
+    fire_at: '2026-05-22T14:20:00-05:00'
+    agent_id: <agent-uuid>
+    prompt: |
+      Check the status of the deploy I kicked off and summarize the result.
+```
+
+**Payload fields:**
+
+| Variable          | Description                                             | Example                     |
+| ----------------- | ------------------------------------------------------- | --------------------------- |
+| `{{CUE_FIRE_AT}}` | The originally-scheduled `fire_at` timestamp (ISO-8601) | `2026-05-22T16:00:00-05:00` |
+
+The standard `{{CUE_TRIGGER_NAME}}`, `{{CUE_EVENT_TYPE}}`, `{{CUE_EVENT_TIMESTAMP}}`, and `{{CUE_PIPELINE_NAME}}` variables are also available.
+
+**Creating, listing, and cancelling:**
+
+```bash
+# Schedule via relative offset
+cldex-cli cue schedule --in 20m --agent <agent-id> --prompt "Check the deploy status."
+
+# Schedule via absolute timestamp + notify-only
+cldex-cli cue schedule --at "2026-05-22 16:00" --agent <agent-id> --notify --sticky --message "Push rc branch"
+
+# List every scheduled task across agents (one-shot and repeating)
+cldex-cli cue schedule --list
+
+# Only the one-shots
+cldex-cli cue schedule --list --kind once
+
+# Move the fire time
+cldex-cli cue schedule --reschedule tasks-once-push-rc-reminder --at "2026-05-22 18:00"
+
+# Cancel a pending task by sub name
+cldex-cli cue schedule --cancel tasks-once-push-rc-reminder
+```
+
+The same tasks are listed and editable in the app under **Cldex Cue → Scheduled Tasks** (`cldex-cli open cue --tab scheduled`). The tab and the CLI share one module, so neither can drift from the YAML.
+
+---
+
+## file.changed
+
+Fires when files matching a glob pattern are created, modified, or deleted.
+
+**Required fields:**
+
+| Field   | Type          | Description                       |
+| ------- | ------------- | --------------------------------- |
+| `watch` | string (glob) | Glob pattern for files to monitor |
+
+**Behavior:**
+
+- Monitors for `add`, `change`, and `unlink` (delete) events
+- Debounces by 5 seconds per file - rapid saves to the same file produce a single event
+- The glob is evaluated relative to the project root
+- Standard glob syntax: `*` matches within a directory, `**` matches across directories
+- If the OS file-watch limit is used up (`EMFILE` or `ENOSPC`, common on busy Linux and Docker hosts), the subscription switches to polling every second and logs a warning. To restore native watching, raise `fs.inotify.max_user_instances` (`EMFILE`) or `fs.inotify.max_user_watches` (`ENOSPC`) on the host
+
+**Example:**
+
+```yaml
+subscriptions:
+  - name: test-on-change
+    event: file.changed
+    watch: 'src/**/*.{ts,tsx}'
+    filter:
+      changeType: '!unlink' # Don't trigger on file deletions
+    prompt: |
+      The file {{CUE_FILE_PATH}} was {{CUE_EVENT_TYPE}}.
+      Run the tests related to this file and report results.
+```
+
+**Payload fields:**
+
+| Variable                   | Description                       | Example                   |
+| -------------------------- | --------------------------------- | ------------------------- |
+| `{{CUE_FILE_PATH}}`        | Absolute path to the changed file | `/project/src/app.ts`     |
+| `{{CUE_FILE_NAME}}`        | Filename only                     | `app.ts`                  |
+| `{{CUE_FILE_DIR}}`         | Directory containing the file     | `/project/src`            |
+| `{{CUE_FILE_EXT}}`         | File extension (with dot)         | `.ts`                     |
+| `{{CUE_FILE_CHANGE_TYPE}}` | Change type                       | `add`, `change`, `unlink` |
+
+The `changeType` field is also available in [filters](./cldex-cue-advanced#filtering).
+
+---
+
+## agent.completed
+
+Fires when another Cldex agent finishes a task. This is the foundation for agent chaining - building multi-step pipelines where one agent's completion triggers the next.
+
+**Required fields:**
+
+| Field            | Type           | Description                                     |
+| ---------------- | -------------- | ----------------------------------------------- |
+| `source_session` | string or list | Name(s) of the agent(s) to watch for completion |
+
+**Behavior:**
+
+- **Single source** (string): Fires immediately when the named agent completes
+- **Multiple sources** (list): Waits for **all** named agents to complete before firing (fan-in). See [Fan-In](./cldex-cue-advanced#fan-in)
+- The source agent's output is captured and available via `{{CUE_SOURCE_OUTPUT}}` (truncated to 5,000 characters)
+- Matches agent names as shown in the Left Bar
+
+**Example - single source:**
+
+```yaml
+subscriptions:
+  - name: deploy-after-build
+    event: agent.completed
+    source_session: 'builder'
+    filter:
+      exitCode: 0 # Only deploy if build succeeded
+    prompt: |
+      The build agent completed successfully.
+      Output: {{CUE_SOURCE_OUTPUT}}
+
+      Deploy to staging with `npm run deploy:staging`.
+```
+
+**Example - fan-in (multiple sources):**
+
+```yaml
+subscriptions:
+  - name: integration-tests
+    event: agent.completed
+    source_session:
+      - 'backend-build'
+      - 'frontend-build'
+    prompt: |
+      Both builds completed. Run the full integration test suite.
+```
+
+**Payload fields:**
+
+| Variable                      | Description                                            | Example           |
+| ----------------------------- | ------------------------------------------------------ | ----------------- |
+| `{{CUE_SOURCE_SESSION}}`      | Name of the completing agent(s)                        | `builder`         |
+| `{{CUE_SOURCE_OUTPUT}}`       | Truncated stdout from the source (max 5K chars)        | `Build succeeded` |
+| `{{CUE_SOURCE_STATUS}}`       | Run status (`completed`, `failed`, `timeout`)          | `completed`       |
+| `{{CUE_SOURCE_EXIT_CODE}}`    | Process exit code                                      | `0`               |
+| `{{CUE_SOURCE_DURATION}}`     | Run duration in milliseconds                           | `15000`           |
+| `{{CUE_SOURCE_TRIGGERED_BY}}` | Name of the subscription that triggered the source run | `lint-on-save`    |
+
+These fields are also available in [filters](./cldex-cue-advanced#filtering).
+
+The `triggeredBy` field is particularly useful when a source agent has multiple Cue subscriptions but you only want to chain from a specific one. See [Selective Chaining](./cldex-cue-examples#selective-chaining-with-triggeredby) for a complete example.
+
+---
+
+## task.pending
+
+Watches markdown files for unchecked task items (`- [ ]`) and fires when pending tasks are found.
+
+**Required fields:**
+
+| Field   | Type          | Description                             |
+| ------- | ------------- | --------------------------------------- |
+| `watch` | string (glob) | Glob pattern for markdown files to scan |
+
+**Optional fields:**
+
+| Field          | Type   | Default | Description                       |
+| -------------- | ------ | ------- | --------------------------------- |
+| `poll_minutes` | number | 1       | Minutes between scans (minimum 1) |
+
+**Behavior:**
+
+- Scans files matching the glob pattern at the configured interval
+- Fires when unchecked tasks (`- [ ]`) are found
+- Only fires when the task list changes (new tasks appear or existing ones are modified)
+- The full task list is formatted and available via `{{CUE_TASK_LIST}}`
+- File content (truncated to 10K characters) is available via `{{CUE_TASK_CONTENT}}`
+
+**Example:**
+
+```yaml
+subscriptions:
+  - name: todo-worker
+    event: task.pending
+    watch: '**/*.md'
+    poll_minutes: 5
+    prompt: |
+      Found {{CUE_TASK_COUNT}} pending tasks in {{CUE_TASK_FILE}}:
+
+      {{CUE_TASK_LIST}}
+
+      Pick the most important task and complete it.
+      When finished, mark it as done by changing `- [ ]` to `- [x]`.
+```
+
+**Payload fields:**
+
+| Variable                 | Description                                | Example                |
+| ------------------------ | ------------------------------------------ | ---------------------- |
+| `{{CUE_TASK_FILE}}`      | Path to the file containing tasks          | `/project/TODO.md`     |
+| `{{CUE_TASK_FILE_NAME}}` | Filename only                              | `TODO.md`              |
+| `{{CUE_TASK_FILE_DIR}}`  | Directory containing the file              | `/project`             |
+| `{{CUE_TASK_COUNT}}`     | Number of pending tasks found              | `3`                    |
+| `{{CUE_TASK_LIST}}`      | Formatted list with line numbers           | `L5: Write unit tests` |
+| `{{CUE_TASK_CONTENT}}`   | Full file content (truncated to 10K chars) | _(file contents)_      |
+
+---
+
+## github.pull_request
+
+Polls GitHub for new pull requests using the GitHub CLI (`gh`).
+
+**Optional fields:**
+
+| Field          | Type   | Default | Description                                                                  |
+| -------------- | ------ | ------- | ---------------------------------------------------------------------------- |
+| `repo`         | string | auto    | GitHub repo in `owner/repo` format. Auto-detected from git remote if omitted |
+| `poll_minutes` | number | 5       | Minutes between polls (minimum 1)                                            |
+
+**Behavior:**
+
+- Requires the [GitHub CLI](https://cli.github.com/) (`gh`) to be installed and authenticated
+- On first run, seeds the "seen" list with existing PRs - only **new** PRs trigger events
+- Tracks seen PRs in a local database with 30-day retention
+- Auto-detects the repository from the git remote if `repo` is not specified
+
+**Example:**
+
+```yaml
+subscriptions:
+  - name: pr-reviewer
+    event: github.pull_request
+    poll_minutes: 3
+    filter:
+      draft: false # Skip draft PRs
+      base_branch: main # Only PRs targeting main
+    prompt: |
+      New PR: {{CUE_GH_TITLE}} (#{{CUE_GH_NUMBER}})
+      Author: {{CUE_GH_AUTHOR}}
+      Branch: {{CUE_GH_BRANCH}} -> {{CUE_GH_BASE_BRANCH}}
+      Labels: {{CUE_GH_LABELS}}
+      URL: {{CUE_GH_URL}}
+
+      {{CUE_GH_BODY}}
+
+      Review this PR for:
+      1. Code quality and style consistency
+      2. Potential bugs or edge cases
+      3. Test coverage
+```
+
+**Payload fields:**
+
+| Variable                 | Description                       | Example                               |
+| ------------------------ | --------------------------------- | ------------------------------------- |
+| `{{CUE_GH_TYPE}}`        | Always `pull_request`             | `pull_request`                        |
+| `{{CUE_GH_NUMBER}}`      | PR number                         | `42`                                  |
+| `{{CUE_GH_TITLE}}`       | PR title                          | `Add user authentication`             |
+| `{{CUE_GH_AUTHOR}}`      | Author's GitHub login             | `octocat`                             |
+| `{{CUE_GH_URL}}`         | HTML URL to the PR                | `https://github.com/org/repo/pull/42` |
+| `{{CUE_GH_BODY}}`        | PR description (truncated)        | _(PR body text)_                      |
+| `{{CUE_GH_LABELS}}`      | Comma-separated label names       | `bug, priority-high`                  |
+| `{{CUE_GH_STATE}}`       | PR state                          | `open`                                |
+| `{{CUE_GH_BRANCH}}`      | Head (source) branch              | `feature/auth`                        |
+| `{{CUE_GH_BASE_BRANCH}}` | Base (target) branch              | `main`                                |
+| `{{CUE_GH_REPO}}`        | Repository in `owner/repo` format | `caiqiyue/work-thread`                |
+
+---
+
+## github.issue
+
+Polls GitHub for new issues using the GitHub CLI (`gh`). Behaves identically to `github.pull_request` but for issues.
+
+**Optional fields:**
+
+| Field          | Type   | Default | Description                        |
+| -------------- | ------ | ------- | ---------------------------------- |
+| `repo`         | string | auto    | GitHub repo in `owner/repo` format |
+| `poll_minutes` | number | 5       | Minutes between polls (minimum 1)  |
+
+**Behavior:**
+
+Same as `github.pull_request` - requires GitHub CLI, seeds on first run, tracks seen issues.
+
+**Example:**
+
+```yaml
+subscriptions:
+  - name: issue-triage
+    event: github.issue
+    poll_minutes: 5
+    filter:
+      labels: '!wontfix' # Skip issues labeled wontfix
+    prompt: |
+      New issue: {{CUE_GH_TITLE}} (#{{CUE_GH_NUMBER}})
+      Author: {{CUE_GH_AUTHOR}}
+      Assignees: {{CUE_GH_ASSIGNEES}}
+      Labels: {{CUE_GH_LABELS}}
+
+      {{CUE_GH_BODY}}
+
+      Triage this issue:
+      1. Identify the area of the codebase affected
+      2. Estimate complexity (small/medium/large)
+      3. Suggest which team member should handle it
+```
+
+**Payload fields:**
+
+Same as `github.pull_request`, except:
+
+| Variable               | Description                     | Example      |
+| ---------------------- | ------------------------------- | ------------ |
+| `{{CUE_GH_TYPE}}`      | Always `issue`                  | `issue`      |
+| `{{CUE_GH_ASSIGNEES}}` | Comma-separated assignee logins | `alice, bob` |
+
+The branch-specific variables (`{{CUE_GH_BRANCH}}`, `{{CUE_GH_BASE_BRANCH}}`) are not available for issues.
+
+---
+
+## github.label
+
+Fires the moment a label is added to a pull request or an issue. Applying a label becomes the button that starts the work: label a PR `ready-to-merge` and the agent picks it up on the next poll.
+
+Unlike `github.pull_request` / `github.issue`, which poll item lists and fire on discovery, this event reads GitHub's repo-wide issue-event feed. That feed reports the label add itself, with the label name and who applied it, so a label removed and re-added fires twice, and a label buried in an old issue still fires.
+
+**Optional fields:**
+
+| Field             | Type            | Default | Description                                                            |
+| ----------------- | --------------- | ------- | ---------------------------------------------------------------------- |
+| `repo`            | string          | auto    | GitHub repo in `owner/repo` format                                     |
+| `gh_label_target` | string          | `both`  | Which kind to watch: `pr`, `issue`, or `both`                          |
+| `gh_labels`       | string or array | any     | Labels that fire the trigger, matched case-insensitively. Omit for any |
+| `poll_minutes`    | number          | 5       | Minutes between polls (minimum 1)                                      |
+| `gh_state`        | string          | any     | Narrow to items that are `open`, `closed`, or `merged` when labeled    |
+
+**Behavior:**
+
+- Requires the GitHub CLI (`gh`), installed and authenticated
+- Seeds on first run: labels already present when the subscription is first saved never fire, only labels added afterwards
+- Fires once per label add, in the order the labels were applied
+- Polls immediately on system wake, so labels applied while the machine slept are picked up within seconds
+- Scans up to 300 repo events per poll. On a very busy repo, lower `poll_minutes` so a label add cannot be buried between polls (the log warns when it is at risk)
+
+**Example:**
+
+```yaml
+subscriptions:
+  - name: work-labeled-prs
+    event: github.label
+    gh_label_target: pr
+    gh_labels:
+      - ready-to-merge
+      - needs-rebase
+    poll_minutes: 2
+    prompt: |
+      {{CUE_GH_LABEL_ACTOR}} labeled PR #{{CUE_GH_NUMBER}} "{{CUE_GH_LABEL}}".
+
+      {{CUE_GH_TITLE}}
+      {{CUE_GH_URL}}
+
+      {{CUE_GH_BODY}}
+
+      Do what that label asks for.
+```
+
+**Payload fields:**
+
+The GitHub fields of `github.pull_request` / `github.issue` are all present, plus:
+
+| Variable                 | Description                                      | Example                |
+| ------------------------ | ------------------------------------------------ | ---------------------- |
+| `{{CUE_GH_LABEL}}`       | The label that was just added                    | `ready-to-merge`       |
+| `{{CUE_GH_LABEL_ACTOR}}` | Who applied it                                   | `developer`            |
+| `{{CUE_GH_LABELED_AT}}`  | When it was applied (ISO 8601)                   | `2026-09-07T15:28:54Z` |
+| `{{CUE_GH_TYPE}}`        | `pull_request` or `issue`, whichever was labeled | `pull_request`         |
+
+The branch variables (`{{CUE_GH_BRANCH}}`, `{{CUE_GH_BASE_BRANCH}}`) are empty for this event: the label feed does not carry branch data. Fetch it in the prompt with `gh pr view {{CUE_GH_NUMBER}}` when you need it.
+
+---
+
+## cli.trigger
+
+Fires only when explicitly triggered from the command line via `cldex-cli cue trigger <name>`. Unlike other event types, `cli.trigger` has no background watcher or poller - it waits for a manual invocation.
+
+**No additional fields required** - just `name`, `event`, `prompt`, and optionally `enabled`.
+
+**Behavior:**
+
+- Does nothing on its own - only fires when you run `cldex-cli cue trigger <subscription-name>`
+- Supports an optional `--prompt` flag to override or supply the prompt at invocation time
+- The override text is available in the prompt template as `{{CUE_CLI_PROMPT}}`
+- Ideal for deployment scripts, CI/CD integration, on-demand reviews, or ad-hoc automation
+
+**Example:**
+
+```yaml
+subscriptions:
+  - name: deploy
+    event: cli.trigger
+    prompt: |
+      Run the deployment pipeline for the current branch.
+
+      Additional instructions: {{CUE_CLI_PROMPT}}
+    enabled: true
+```
+
+**Triggering from the command line:**
+
+```bash
+# Basic trigger - uses the configured prompt as-is
+cldex-cli cue trigger deploy
+
+# With a prompt override - {{CUE_CLI_PROMPT}} receives this text
+cldex-cli cue trigger deploy --prompt "Deploy to staging only"
+
+# JSON output for scripting
+cldex-cli cue trigger deploy --json
+```
+
+**Discovering available subscriptions:**
+
+```bash
+# List all subscriptions across agents
+cldex-cli cue list
+```
+
+**Payload fields:**
+
+| Variable               | Description                                 | Example             |
+| ---------------------- | ------------------------------------------- | ------------------- |
+| `{{CUE_CLI_PROMPT}}`   | Prompt text passed via `--prompt` flag      | `Deploy to staging` |
+| `{{CUE_TRIGGER_NAME}}` | Name of the subscription that was triggered | `deploy`            |
+| `{{CUE_EVENT_TYPE}}`   | Always `cli.trigger`                        | `cli.trigger`       |
+
+## presence.return and presence.leave
+
+Fire on **you**: `presence.return` when you come back to the machine Cldex runs on, `presence.leave` once you have stepped away from it. Use them for "catch me up when I sit down" routines, an away status when you leave your desk, or resuming work the moment you are back, instead of guessing a fixed clock time.
+
+**Fields:**
+
+| Field            | Type   | Required | Description                                                                                                                                                             |
+| ---------------- | ------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `away_minutes`   | number | No       | Minimum absence, in minutes (>= 1, default 10). A return from a shorter break does not fire; a leave fires once you have been gone this long.                           |
+| `settle_minutes` | number | No       | `presence.return` only. `0` (the default) fires on the very first sign of use. A positive value waits that long after you return and fires only if you are still there. |
+
+**How presence is detected:**
+
+- **Instantly, from the OS:** locking and unlocking the screen, putting the machine to sleep, and switching users. On macOS and Windows these arrive as system notifications, so a return by unlock fires the moment you are back.
+- **From idle time:** if you walk away without locking, a minute with no keyboard or mouse input counts as the start of an absence, and your first keystroke afterwards is the return (noticed within a couple of seconds).
+- An absence is measured from your **last input**, not from when it was noticed: locking the screen five minutes after you last typed is an absence that began five minutes earlier.
+- Waking the machine is not a return on its own: a locked screen still has to be unlocked, and an unlocked one needs a keystroke or mouse move.
+- Linux reports no lock or session events, so there presence rests on idle time alone (which some Wayland sessions do not expose).
+
+**Behavior:**
+
+- `presence.leave` is cancelled by a sleep that covers the `away_minutes` mark: the leave is not replayed on wake (you are back by then). A short sleep that starts and ends before the mark does not cancel it, and the leave still fires on time. Two sleeps do not change this: once any sleep has covered the mark, the leave stays cancelled.
+- Each absence fires a `presence.leave` at most once per subscription, including across a YAML reload while you are still away.
+- With `settle_minutes`, a return that is followed by a lock, sleep, or a minute of idleness inside the window is dropped. The absence carries over: two hours away broken by a ten-second glance still counts as two hours when you come back for real.
+- Presence is always measured on the machine running Cldex, even for agents that run on an SSH remote.
+
+**Example:**
+
+```yaml
+subscriptions:
+  - name: welcome-back
+    event: presence.return
+    away_minutes: 30
+    settle_minutes: 2
+    prompt: |
+      I was away for {{CUE_AWAY_MINUTES}} minutes (since {{CUE_AWAY_SINCE}}).
+      Summarize what changed in this project while I was gone.
+  - name: stepped-away
+    event: presence.leave
+    away_minutes: 15
+    prompt: I stepped away. Leave a status note on anything waiting for my review.
+```
+
+---
+
+## webhook.received
+
+Fires when an external service POSTs to Cldex's local webhook listener. This is the generic escape hatch: anything that can send an HTTP request - GitHub, GitLab, Slack, a CI system, a cron box, your own script - can drive a Cue pipeline, and the filter decides which payloads matter.
+
+**Required fields:**
+
+| Field     | Type   | Description                                |
+| --------- | ------ | ------------------------------------------ |
+| `webhook` | object | Listener config. See the sub-fields below. |
+
+**`webhook` sub-fields:**
+
+| Field              | Type   | Description                                                                                                          |
+| ------------------ | ------ | -------------------------------------------------------------------------------------------------------------------- |
+| `path`             | string | URL segment under `/cue/`. Defaults to a slug of the subscription name.                                              |
+| `secret_env`       | string | Name of an environment variable holding the shared secret. Preferred - keeps the value out of a committed cue.yaml.  |
+| `secret`           | string | Literal shared secret. Mutually exclusive with `secret_env`.                                                         |
+| `signature_header` | string | When set, authenticate by HMAC-SHA256 over the raw body using this header instead of presenting the secret directly. |
+
+A secret is mandatory. A webhook path with no authentication is a remote trigger for an AI agent running with your credentials, so a subscription without `secret` or `secret_env` fails config validation rather than quietly starting to listen.
+
+**The listener:**
+
+- One listener serves every webhook subscription across every agent. It starts when the first one loads and stops when the last one unloads.
+- Binds to `127.0.0.1:17997` by default. Override with `CLDEX_CUE_WEBHOOK_PORT` and `CLDEX_CUE_WEBHOOK_HOST`.
+- To take deliveries from the public internet, point a tunnel (ngrok, cloudflared) or a reverse proxy at the loopback port. Binding the listener itself to `0.0.0.0` is possible but puts an agent trigger directly on your network.
+- Only `POST` is accepted. Bodies over 1 MB are rejected with `413`.
+- Multiple subscriptions may share a `path`. Each authenticates independently, and every one that passes receives the delivery.
+
+**Authenticating a delivery:**
+
+Without `signature_header`, the sender presents the secret:
+
+```bash
+curl -X POST http://127.0.0.1:17997/cue/gh-pr \
+  -H "X-Cldex-Cue-Secret: $GH_WEBHOOK_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"action":"opened","number":42}'
+```
+
+`Authorization: Bearer <secret>` works too.
+
+With `signature_header`, the sender signs the raw body with HMAC-SHA256 and sends the digest in that header. Both bare hex and the `sha256=<hex>` form GitHub and GitLab use are accepted - so pointing a GitHub webhook at Cldex with `signature_header: X-Hub-Signature-256` and the same secret works with no glue code.
+
+**Example:**
+
+```yaml
+subscriptions:
+  - name: pr-opened
+    event: webhook.received
+    webhook:
+      path: gh-pr
+      secret_env: GH_WEBHOOK_SECRET
+      signature_header: X-Hub-Signature-256
+    filter:
+      webhook_event: pull_request
+      body.action: opened
+    prompt: |
+      A pull request was just opened. Review it for correctness and test coverage.
+
+      {{CUE_WEBHOOK_BODY}}
+```
+
+**Filtering:**
+
+Filters read the event payload with dot-notation, so one endpoint can fan different payloads to different pipelines:
+
+```yaml
+filter:
+  webhook_event: pull_request # from X-GitHub-Event / X-GitLab-Event
+  body.action: opened # any field in the JSON body
+  headers.x-custom-source: ci # any request header
+```
+
+**Payload fields:**
+
+| Variable                  | Description                                                                                                                       | Example                    |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `{{CUE_AWAY_MINUTES}}`    | Whole minutes you were away                                                                                                       | `45`                       |
+| `{{CUE_AWAY_SINCE}}`      | When the absence began (your last input), ISO-8601                                                                                | `2026-10-07T09:00:00.000Z` |
+| `{{CUE_PRESENCE_REASON}}` | What marked the transition: `unlock`, `input`, `session-active` (return) or `lock`, `idle`, `suspend`, `session-inactive` (leave) | `unlock`                   |
+
+The raw payload also carries `away_duration_ms` and, on a return, `returned_at`, so a `filter` can narrow a subscription further (for example `filter: { reason: unlock }` to fire only on an unlock, never on a keystroke).
+
+**Webhook payload fields:**
+
+| Field           | Type   | Description                                                     |
+| --------------- | ------ | --------------------------------------------------------------- |
+| `path`          | string | Path segment the delivery arrived on                            |
+| `webhook_event` | string | Vendor event name from `X-GitHub-Event`, `X-GitLab-Event`, etc. |
+| `delivery_id`   | string | Vendor delivery id, or a locally generated UUID                 |
+| `received_at`   | string | ISO-8601 receipt timestamp                                      |
+| `headers`       | object | Request headers, with auth material stripped                    |
+| `body`          | object | Parsed JSON body, or `null` when the body was not JSON          |
+| `raw_body`      | string | Raw request body, truncated to 64 KB                            |
+
+**Template variables:**
+
+| Variable                      | Description                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `{{CUE_WEBHOOK_BODY}}`        | Payload as pretty-printed JSON (raw text if not JSON), truncated to 10K chars |
+| `{{CUE_WEBHOOK_EVENT}}`       | Vendor event name                                                             |
+| `{{CUE_WEBHOOK_PATH}}`        | Path segment the delivery arrived on                                          |
+| `{{CUE_WEBHOOK_DELIVERY_ID}}` | Vendor delivery id                                                            |
+| `{{CUE_WEBHOOK_HEADERS}}`     | Request headers as `key: value` lines, secrets redacted                       |
+
+Secrets never reach the payload: the `Authorization`, `Cookie`, `X-Cldex-Cue-Secret`, and configured signature headers are stripped before the event is built, so they cannot leak into a prompt, the activity log, or the Cue database.

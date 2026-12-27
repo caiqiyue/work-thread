@@ -1,7 +1,7 @@
 /**
  * Tests for the shared session image reference grammar.
  *
- * Three runtimes parse `maestro-image://store/<sha>.<ext>` (the main-process
+ * Three runtimes parse `cldex-image://store/<sha>.<ext>` (the main-process
  * store, the renderer's web src resolver, and the web server route). These
  * pin the grammar they share, especially the traversal guard.
  */

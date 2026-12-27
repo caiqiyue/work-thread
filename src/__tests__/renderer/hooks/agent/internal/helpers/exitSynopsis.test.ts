@@ -68,7 +68,7 @@ function makeSynopsisData(overrides: Partial<SynopsisData> = {}): SynopsisData {
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	(window as any).maestro = {
+	(window as any).cldex = {
 		claude: { updateSessionName: vi.fn().mockResolvedValue(undefined) },
 		agentSessions: { setSessionName: vi.fn().mockResolvedValue(undefined) },
 	};
@@ -328,7 +328,7 @@ describe('runExitSynopsis', () => {
 
 		await runExitSynopsis(makeSynopsisData({ tabName: 'My Custom Name' }), deps);
 
-		expect((window as any).maestro.claude.updateSessionName).toHaveBeenCalledWith(
+		expect((window as any).cldex.claude.updateSessionName).toHaveBeenCalledWith(
 			'/cwd',
 			'agent-1',
 			'My Custom Name'
@@ -349,7 +349,7 @@ describe('runExitSynopsis', () => {
 			deps
 		);
 
-		expect((window as any).maestro.agentSessions.setSessionName).toHaveBeenCalledWith(
+		expect((window as any).cldex.agentSessions.setSessionName).toHaveBeenCalledWith(
 			'codex',
 			'/cwd',
 			'agent-1',
@@ -374,7 +374,7 @@ describe('runExitSynopsis', () => {
 			deps
 		);
 
-		expect((window as any).maestro.claude.updateSessionName).not.toHaveBeenCalled();
+		expect((window as any).cldex.claude.updateSessionName).not.toHaveBeenCalled();
 	});
 
 	// The guard compares against the formatter rather than matching a hex shape,
@@ -405,7 +405,7 @@ describe('runExitSynopsis', () => {
 			deps
 		);
 
-		expect((window as any).maestro.agentSessions.setSessionName).not.toHaveBeenCalled();
+		expect((window as any).cldex.agentSessions.setSessionName).not.toHaveBeenCalled();
 	});
 
 	it("PERSISTS an id-shaped name that is not THIS session's label", async () => {
@@ -421,7 +421,7 @@ describe('runExitSynopsis', () => {
 
 		await runExitSynopsis(makeSynopsisData({ tabName: 'AB12CD34' }), deps);
 
-		expect((window as any).maestro.claude.updateSessionName).toHaveBeenCalledWith(
+		expect((window as any).cldex.claude.updateSessionName).toHaveBeenCalledWith(
 			'/cwd',
 			'agent-1',
 			'AB12CD34'

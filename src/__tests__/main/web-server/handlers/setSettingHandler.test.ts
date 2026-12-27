@@ -1,6 +1,6 @@
 // Covers the set_setting WebSocket command. Switching Web Login is account
 // administration and the desktop is the administrator, so a browser socket may
-// not change `encoreFeatures.webLogin`, while `maestro-cli encore` (a CLI
+// not change `encoreFeatures.webLogin`, while `cldex-cli encore` (a CLI
 // socket) still can.
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -57,7 +57,7 @@ describe('set_setting handler', () => {
 		});
 	});
 
-	it('lets maestro-cli switch webLogin', () => {
+	it('lets cldex-cli switch webLogin', () => {
 		const { ctx, setSetting } = createContext();
 		handleSetSetting(ctx, createClient(true), {
 			type: 'set_setting',

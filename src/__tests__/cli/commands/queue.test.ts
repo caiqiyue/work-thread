@@ -1,6 +1,6 @@
 /**
  * @file queue.test.ts
- * @description Tests for the `maestro-cli queue` verbs (list / remove).
+ * @description Tests for the `cldex-cli queue` verbs (list / remove).
  *
  * These proxy to the desktop renderer's authoritative execution queue over the
  * same WebSocket the `dispatch` verb uses, so the tests assert the exact WS
@@ -9,8 +9,8 @@
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 vi.mock('../../../cli/services/storage', () => ({
@@ -18,7 +18,7 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { queueList, queueRemove } from '../../../cli/commands/queue';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { resolveAgentId } from '../../../cli/services/storage';
 
 describe('queue command', () => {
@@ -45,7 +45,7 @@ describe('queue command', () => {
 					},
 				],
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand: mockSendCommand } as never)
 			);
 
@@ -64,7 +64,7 @@ describe('queue command', () => {
 			const mockSendCommand = vi
 				.fn()
 				.mockResolvedValue({ type: 'list_queue_result', success: true, queues: [] });
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand: mockSendCommand } as never)
 			);
 
@@ -77,14 +77,14 @@ describe('queue command', () => {
 			);
 		});
 
-		it('exits 1 with MAESTRO_NOT_RUNNING when the app is down', async () => {
-			vi.mocked(withMaestroClient).mockRejectedValue(new Error('ECONNREFUSED'));
+		it('exits 1 with CLDEX_NOT_RUNNING when the app is down', async () => {
+			vi.mocked(withCldexClient).mockRejectedValue(new Error('ECONNREFUSED'));
 
 			await queueList({});
 
 			const output = JSON.parse(consoleSpy.mock.calls[0][0]);
 			expect(output.success).toBe(false);
-			expect(output.code).toBe('MAESTRO_NOT_RUNNING');
+			expect(output.code).toBe('CLDEX_NOT_RUNNING');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
 		});
 
@@ -95,7 +95,7 @@ describe('queue command', () => {
 				error: 'boom',
 				queues: [],
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand: mockSendCommand } as never)
 			);
 
@@ -114,7 +114,7 @@ describe('queue command', () => {
 			const mockSendCommand = vi
 				.fn()
 				.mockResolvedValue({ type: 'remove_queue_item_result', success: true, removed: true });
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand: mockSendCommand } as never)
 			);
 
@@ -141,7 +141,7 @@ describe('queue command', () => {
 			expect(output.success).toBe(false);
 			expect(output.code).toBe('INVALID_OPTIONS');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('exits 1 with ITEM_NOT_FOUND when the item was not in the queue', async () => {
@@ -149,7 +149,7 @@ describe('queue command', () => {
 			const mockSendCommand = vi
 				.fn()
 				.mockResolvedValue({ type: 'remove_queue_item_result', success: true, removed: false });
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand: mockSendCommand } as never)
 			);
 

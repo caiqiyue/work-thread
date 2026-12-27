@@ -5,7 +5,7 @@
  * Two surfaces read this tool call:
  * - The permission relay (`src/main/permission-relay/`), on the API/print
  *   path, renders the questions as a picker and returns the user's choice.
- * - maestro-p, on the TUI path, has no human to answer the TUI's picker. It
+ * - cldex-p, on the TUI path, has no human to answer the TUI's picker. It
  *   ends the turn and shows the questions as the reply, so the user answers
  *   them in their next message.
  *

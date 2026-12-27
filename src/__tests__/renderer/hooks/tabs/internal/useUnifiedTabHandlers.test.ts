@@ -76,12 +76,12 @@ describe('useUnifiedTabHandlers', () => {
 			activeTabId: 'ai-2',
 		});
 		runtimeMocks.isWebDesktop.mockReturnValue(true);
-		window.maestro.web.requestCloseTab = vi.fn().mockResolvedValue(true);
+		window.cldex.web.requestCloseTab = vi.fn().mockResolvedValue(true);
 		const { result } = renderHook(() => useUnifiedTabHandlers({ handleCloseFileTab: vi.fn() }));
 
 		await act(async () => result.current[action]());
 
-		expect(vi.mocked(window.maestro.web.requestCloseTab).mock.calls).toEqual(
+		expect(vi.mocked(window.cldex.web.requestCloseTab).mock.calls).toEqual(
 			expectedIds.map((id) => ['session-1', id])
 		);
 		expect(getSession().aiTabs).toHaveLength(5);
@@ -210,7 +210,7 @@ describe('useUnifiedTabHandlers', () => {
 		});
 
 		expect(getSession().unifiedTabOrder).toEqual([{ type: 'ai', id: 'ai-active' }]);
-		expect(window.maestro.process.kill).toHaveBeenCalledWith('test-session-terminal-term-1');
+		expect(window.cldex.process.kill).toHaveBeenCalledWith('test-session-terminal-term-1');
 		await vi.waitFor(() => {
 			expect(inlineWizardMocks.endWizard).toHaveBeenCalledWith('wizard-1');
 		});

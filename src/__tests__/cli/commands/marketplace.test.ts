@@ -6,9 +6,9 @@
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', async (importOriginal) => ({
-	...(await importOriginal<typeof import('../../../cli/services/maestro-client')>()),
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../../../cli/services/cldex-client')>()),
+	withCldexClient: vi.fn(),
 }));
 vi.mock('../../../cli/services/storage', () => ({
 	resolveAgentId: vi.fn((id: string) => id),
@@ -20,7 +20,7 @@ import {
 	marketplaceImport,
 	marketplaceList,
 } from '../../../cli/commands/marketplace';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import type { MarketplacePlaybook } from '../../../shared/marketplace-types';
 
 const pb = (over: Partial<MarketplacePlaybook>): MarketplacePlaybook =>
@@ -45,7 +45,7 @@ const catalog = [
 
 function mockBridge(responses: Record<string, unknown>) {
 	const sent: Record<string, unknown>[] = [];
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>) => {
 				sent.push(payload);

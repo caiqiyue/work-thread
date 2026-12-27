@@ -6,7 +6,7 @@ Phase 4 (the RCE-grade verbs) may be wired until this is resolved, because every
 one of those verbs is only as safe as the realm a plugin's code runs in.
 
 Grounded in `Plans/plugin-build-contract.md` (NON-NEGOTIABLE invariants) and
-`maestro-extensibility-recommendation.md` (phased plan). Cited source lives in
+`cldex-extensibility-recommendation.md` (phased plan). Cited source lives in
 the `.worktrees/autonomous-manager-agent` worktree.
 
 ## TL;DR for the decision-maker
@@ -23,7 +23,7 @@ isolation layers exist, and neither is an OS sandbox:
    full Node inside that child process, i.e. ambient OS privilege.
 
 So the broker (default-deny) only constrains a plugin that PLAYS BY THE RULES and
-calls `maestro.*`. It does not constrain code that escapes the `vm` realm, because
+calls `cldex.*`. It does not constrain code that escapes the `vm` realm, because
 once escaped the code no longer needs the broker. The broker is a UX/abuse gate
 for honest plugins, not a containment boundary for hostile ones.
 
@@ -50,13 +50,13 @@ is deliberately stripped of inherited secrets:
 
 ```
 const proc = utilityProcess.fork(sandboxModule, [], {
-	serviceName: `maestro-plugin-${pluginId}`,
-	// No extra env: the child should not inherit Maestro secrets.
+	serviceName: `cldex-plugin-${pluginId}`,
+	// No extra env: the child should not inherit Cldex secrets.
 	env: {},
 });
 ```
 
-That `env: {}` is good and load-bearing (it denies the child Maestro's tokens and
+That `env: {}` is good and load-bearing (it denies the child Cldex's tokens and
 config via the environment), but it is NOT confinement. The child is still a
 normal OS process running as the user. Nothing stops native `fs`, `net`, or
 `child_process` if code reaches them. The host caps message size, rate, and
@@ -117,7 +117,7 @@ every new verb must be priced accordingly.
   - `src/shared/plugins/signing.ts` defines the on-disk `signature.json` shape,
     the deterministic ed25519 payload, and the trusted-key membership check.
     It separates integrity ("files match what was signed") from trust ("the
-    signer key is one Maestro recognizes"); statuses are
+    signer key is one Cldex recognizes"); statuses are
     `unsigned | invalid | untrusted | trusted` (lines 35-44).
   - `src/main/plugins/plugin-signature.ts` `verifyPluginSignature` hashes the
     whole tree, requires the on-disk file set to EXACTLY match the signed set

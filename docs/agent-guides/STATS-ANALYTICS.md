@@ -44,7 +44,7 @@ Tracks individual AI query/response cycles:
 | Column         | Type             | Description                     |
 | -------------- | ---------------- | ------------------------------- |
 | `id`           | TEXT PK          | UUID                            |
-| `session_id`   | TEXT NOT NULL    | Maestro agent id (no tab part)  |
+| `session_id`   | TEXT NOT NULL    | Cldex agent id (no tab part)    |
 | `agent_type`   | TEXT NOT NULL    | Agent type (e.g. `claude-code`) |
 | `source`       | TEXT NOT NULL    | `'user'` or `'auto'` (Auto Run) |
 | `start_time`   | INTEGER NOT NULL | Unix timestamp (ms)             |
@@ -63,7 +63,7 @@ written by the desktop renderer's exit listener even for a turn a browser sent.
 
 **Indexes**: `start_time`, `agent_type`, `source`, `session_id`, `project_path`, `is_remote`, `is_worktree`, `user_name`, compound `(start_time, agent_type)`, `(start_time, project_path)`, `(start_time, source)`, `(start_time, session_id)` (v14)
 
-`session_id` is the Maestro agent id (`Session.id`), never a tab or process id,
+`session_id` is the Cldex agent id (`Session.id`), never a tab or process id,
 so `COUNT(DISTINCT session_id)` is "agents with a query", which is what
 `StatsAggregation.totalSessions` reports.
 
@@ -76,7 +76,7 @@ Tracks complete Auto Run batch processing runs:
 | Column            | Type             | Description                            |
 | ----------------- | ---------------- | -------------------------------------- |
 | `id`              | TEXT PK          | UUID                                   |
-| `session_id`      | TEXT NOT NULL    | Maestro session ID                     |
+| `session_id`      | TEXT NOT NULL    | Cldex session ID                       |
 | `agent_type`      | TEXT NOT NULL    | Agent type                             |
 | `document_path`   | TEXT             | Path to Auto Run document              |
 | `start_time`      | INTEGER NOT NULL | Unix timestamp (ms)                    |
@@ -95,7 +95,7 @@ Tracks individual tasks within an Auto Run session:
 | --------------------- | ---------------- | ---------------------------------- |
 | `id`                  | TEXT PK          | UUID                               |
 | `auto_run_session_id` | TEXT NOT NULL FK | References `auto_run_sessions(id)` |
-| `session_id`          | TEXT NOT NULL    | Maestro session ID                 |
+| `session_id`          | TEXT NOT NULL    | Cldex session ID                   |
 | `agent_type`          | TEXT NOT NULL    | Agent type                         |
 | `task_index`          | INTEGER NOT NULL | Task position in document          |
 | `task_content`        | TEXT             | Task text content                  |
@@ -109,21 +109,21 @@ Tracks individual tasks within an Auto Run session:
 
 One row per Auto Run wizard conversation, powering the Wizard section of the dashboard's Auto Run tab:
 
-| Column         | Type             | Description                                                |
-| -------------- | ---------------- | ---------------------------------------------------------- |
-| `id`           | TEXT PK          | UUID                                                       |
-| `session_id`   | TEXT NOT NULL    | Maestro agent id (`'onboarding'` for the first-run wizard) |
-| `agent_type`   | TEXT NOT NULL    | Agent type                                                 |
-| `surface`      | TEXT NOT NULL    | `'inline'` (the `/wizard` command) or `'onboarding'`       |
-| `mode`         | TEXT NOT NULL    | `'new'` or `'iterate'`                                     |
-| `outcome`      | TEXT NOT NULL    | `'in-progress'`, `'generated'`, or `'abandoned'`           |
-| `started_at`   | INTEGER NOT NULL | Unix timestamp (ms) the wizard opened                      |
-| `ended_at`     | INTEGER NOT NULL | Unix timestamp (ms) of LAST ACTIVITY, not close            |
-| `exchanges`    | INTEGER NOT NULL | User messages sent during the conversation                 |
-| `documents`    | INTEGER NOT NULL | Auto Run documents produced                                |
-| `tasks`        | INTEGER NOT NULL | Task checkboxes across those documents                     |
-| `project_path` | TEXT             | Project path                                               |
-| `active_ms`    | INTEGER          | Time actually spent in the wizard (v13; NULL = not timed)  |
+| Column         | Type             | Description                                               |
+| -------------- | ---------------- | --------------------------------------------------------- |
+| `id`           | TEXT PK          | UUID                                                      |
+| `session_id`   | TEXT NOT NULL    | Cldex agent id (`'onboarding'` for the first-run wizard)  |
+| `agent_type`   | TEXT NOT NULL    | Agent type                                                |
+| `surface`      | TEXT NOT NULL    | `'inline'` (the `/wizard` command) or `'onboarding'`      |
+| `mode`         | TEXT NOT NULL    | `'new'` or `'iterate'`                                    |
+| `outcome`      | TEXT NOT NULL    | `'in-progress'`, `'generated'`, or `'abandoned'`          |
+| `started_at`   | INTEGER NOT NULL | Unix timestamp (ms) the wizard opened                     |
+| `ended_at`     | INTEGER NOT NULL | Unix timestamp (ms) of LAST ACTIVITY, not close           |
+| `exchanges`    | INTEGER NOT NULL | User messages sent during the conversation                |
+| `documents`    | INTEGER NOT NULL | Auto Run documents produced                               |
+| `tasks`        | INTEGER NOT NULL | Task checkboxes across those documents                    |
+| `project_path` | TEXT             | Project path                                              |
+| `active_ms`    | INTEGER          | Time actually spent in the wizard (v13; NULL = not timed) |
 
 **Indexes**: `started_at`, compound `(surface, started_at)`
 
@@ -149,7 +149,7 @@ exists. The aggregation does not read it:
 | Column         | Type                 | Description                       |
 | -------------- | -------------------- | --------------------------------- |
 | `id`           | TEXT PK              | UUID                              |
-| `session_id`   | TEXT NOT NULL UNIQUE | Maestro agent id                  |
+| `session_id`   | TEXT NOT NULL UNIQUE | Cldex agent id                    |
 | `agent_type`   | TEXT NOT NULL        | Agent type                        |
 | `project_path` | TEXT                 | Project path                      |
 | `created_at`   | INTEGER NOT NULL     | Creation timestamp (ms)           |
@@ -400,7 +400,7 @@ separate read for it.
 | `stats:clear-initialization-result` | Forget that result once the renderer has shown it                                    |
 
 There is no cleanup handler: nothing prunes the stats database. The export logic
-lives in `usage-export.ts` (shared with `maestro-cli stats-export`), and the
+lives in `usage-export.ts` (shared with `cldex-cli stats-export`), and the
 delegation merge in `usage-dashboard-reads.ts`.
 
 ### Broadcast

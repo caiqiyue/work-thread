@@ -4,9 +4,9 @@
  * Owns the renderer side of the cross-agent `@mention` pipeline (Phase 03):
  *
  * 1. `sendCrossAgentRequest` windows the source transcript with the Phase-02
- *    heuristics and fires `window.maestro.crossAgent.send(...)`. It's
+ *    heuristics and fires `window.cldex.crossAgent.send(...)`. It's
  *    fire-and-forget: the source chat is never blocked.
- * 2. On mount it subscribes to `window.maestro.crossAgent.onChunk`. As chunks
+ * 2. On mount it subscribes to `window.cldex.crossAgent.onChunk`. As chunks
  *    stream back, it accumulates text per `requestId` and appends/updates a
  *    single `source: 'ai'` LogEntry on the SOURCE tab, stamped with
  *    `metadata.crossAgent` provenance so Phase 04 can render the attribution
@@ -56,9 +56,9 @@ export type SpawnBackgroundSynopsisFn = (
 		customEnvVars?: Record<string, string>;
 		customModel?: string;
 		customContextWindow?: number;
-		enableMaestroP?: boolean;
-		maestroPMode?: 'interactive' | 'dynamic';
-		maestroPPath?: string;
+		enableCldexP?: boolean;
+		cldexPMode?: 'interactive' | 'dynamic';
+		cldexPPath?: string;
 		sessionSshRemoteConfig?: {
 			enabled: boolean;
 			remoteId: string | null;
@@ -113,7 +113,7 @@ export interface SendCrossAgentRequestOptions {
 	 * Called once with the finished answer. A typed `@mention` needs nothing here
 	 * (the streamed bubble IS the delivery), but a consult asked for over the CLI
 	 * has to hand the text back to a caller that is blocked waiting for it, so
-	 * `maestro-cli ask` rides this instead of growing a second dispatch path.
+	 * `cldex-cli ask` rides this instead of growing a second dispatch path.
 	 *
 	 * Guaranteed to fire exactly once per request, including for a failure that
 	 * lands before `crossAgent.send` resolves - see `completedRequests`.
@@ -333,7 +333,7 @@ interface TrackedRequest {
 	 */
 	subject?: string;
 	accumulated: string;
-	/** Delivered the finished answer to a blocked caller (`maestro-cli ask`). */
+	/** Delivered the finished answer to a blocked caller (`cldex-cli ask`). */
 	onComplete?: (completion: CrossAgentCompletion) => void;
 }
 
@@ -352,7 +352,7 @@ interface TrackedRequest {
  * decides whether a blocked caller ever hears back. `crossAgent.send` resolves
  * on a round trip to main, and "target agent not found" is emitted before it
  * does - so a bare id set would let the `.then()` return having never run
- * `onComplete`, and `maestro-cli ask` would sit there until its own timeout for
+ * `onComplete`, and `cldex-cli ask` would sit there until its own timeout for
  * a consult that failed instantly. Bounded: this is a race guard, not a log.
  */
 const pendingRequests = new Map<string, TrackedRequest>();
@@ -473,7 +473,7 @@ function recordConsultHistory(
 	const entryId = generateId();
 	const historySessionId = chunk.targetSessionId;
 
-	void window.maestro.history
+	void window.cldex.history
 		.add(
 			buildConsultHistoryEntry({
 				entryId,
@@ -543,9 +543,9 @@ async function enrichConsultDetail(opts: {
 				customEnvVars: target.customEnvVars,
 				customModel: target.customModel,
 				customContextWindow: target.customContextWindow,
-				enableMaestroP: target.enableMaestroP,
-				maestroPMode: target.maestroPMode,
-				maestroPPath: target.maestroPPath,
+				enableCldexP: target.enableCldexP,
+				cldexPMode: target.cldexPMode,
+				cldexPPath: target.cldexPPath,
 				sessionSshRemoteConfig: target.sessionSshRemoteConfig,
 			}
 		);
@@ -554,7 +554,7 @@ async function enrichConsultDetail(opts: {
 		if (parsed.nothingToReport) return;
 		const detail = parsed.fullSynopsis?.trim() || parsed.shortSummary?.trim();
 		if (!detail) return;
-		await window.maestro.history.update(entryId, { fullResponse: detail }, historySessionId);
+		await window.cldex.history.update(entryId, { fullResponse: detail }, historySessionId);
 	} catch (err) {
 		logger.warn('[useCrossAgentDispatch] Consult detail summary failed', undefined, err);
 	}
@@ -595,7 +595,7 @@ export function sendCrossAgentRequest(opts: SendCrossAgentRequestOptions): void 
 	});
 
 	// Fire-and-forget: never await before the caller clears the input.
-	void window.maestro.crossAgent
+	void window.cldex.crossAgent
 		.send({
 			sourceSessionId: opts.sourceSessionId,
 			sourceAgentName: opts.sourceAgentName,
@@ -792,7 +792,7 @@ export function useCrossAgentDispatch(
 				error: chunk.error,
 				canceled: chunk.canceled,
 			});
-			// Hand the answer to a caller blocked on it (`maestro-cli ask`). Runs
+			// Hand the answer to a caller blocked on it (`cldex-cli ask`). Runs
 			// after the transcript writes so the consult tab already holds the text
 			// the caller is about to be given.
 			tracked.onComplete?.(completion);
@@ -802,7 +802,7 @@ export function useCrossAgentDispatch(
 	}, []);
 
 	useEffect(() => {
-		const unsubscribe = window.maestro.crossAgent.onChunk(applyChunk);
+		const unsubscribe = window.cldex.crossAgent.onChunk(applyChunk);
 		return () => unsubscribe();
 	}, [applyChunk]);
 

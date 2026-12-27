@@ -2,7 +2,7 @@
  * Multi-Window State Migration
  *
  * One-shot, idempotent conversion of the legacy single-window persistence
- * (`maestro-window-state.json`: flat `{ x, y, width, height, isMaximized,
+ * (`cldex-window-state.json`: flat `{ x, y, width, height, isMaximized,
  * isFullScreen }`) into the multi-window `MultiWindowState` shape consumed by
  * the window registry and window manager. The legacy build had a single window
  * showing every agent, so the migrated primary window inherits all

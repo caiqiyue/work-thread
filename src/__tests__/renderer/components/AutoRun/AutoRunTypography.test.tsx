@@ -53,7 +53,7 @@ const renderAutoRun = (overrides: Record<string, unknown> = {}) =>
 	);
 
 beforeEach(() => {
-	(window as any).maestro = {
+	(window as any).cldex = {
 		fs: { readFile: vi.fn().mockResolvedValue(''), readDir: vi.fn().mockResolvedValue([]) },
 		autorun: {
 			listImages: vi.fn().mockResolvedValue({ success: true, images: [] }),

@@ -225,7 +225,7 @@ async function fetchStarCounts(repoSlugs: string[]): Promise<Record<string, numb
 					{
 						headers: {
 							Accept: 'application/vnd.github.v3+json',
-							'User-Agent': 'Maestro-Symphony',
+							'User-Agent': 'Cldex-Symphony',
 						},
 					},
 					SYMPHONY_GITHUB_API_TIMEOUT_MS
@@ -260,7 +260,7 @@ async function enrichIssuesWithPRStatus(repoSlug: string, issues: SymphonyIssue[
 			{
 				headers: {
 					Accept: 'application/vnd.github.v3+json',
-					'User-Agent': 'Maestro-Symphony',
+					'User-Agent': 'Cldex-Symphony',
 				},
 			},
 			SYMPHONY_GITHUB_API_TIMEOUT_MS
@@ -316,7 +316,7 @@ async function enrichIssuesWithPRStatus(repoSlug: string, issues: SymphonyIssue[
 }
 
 /**
- * Fetch GitHub issues with runmaestro.ai label for a repository.
+ * Fetch GitHub issues with cldex.invalid label for a repository.
  */
 async function fetchIssues(repoSlug: string): Promise<SymphonyIssue[]> {
 	logger.info(`Fetching issues for ${repoSlug}`, LOG_CONTEXT);
@@ -328,7 +328,7 @@ async function fetchIssues(repoSlug: string): Promise<SymphonyIssue[]> {
 			{
 				headers: {
 					Accept: 'application/vnd.github.v3+json',
-					'User-Agent': 'Maestro-Symphony',
+					'User-Agent': 'Cldex-Symphony',
 				},
 			},
 			SYMPHONY_GITHUB_API_TIMEOUT_MS
@@ -386,14 +386,14 @@ async function fetchIssues(repoSlug: string): Promise<SymphonyIssue[]> {
 /**
  * Fetch issue counts for all repos in a single GitHub Search API call.
  * Uses the search/issues endpoint with multiple repo: qualifiers (OR'd together).
- * Returns a map of slug -> open issue count with the runmaestro.ai label.
+ * Returns a map of slug -> open issue count with the cldex.invalid label.
  */
 async function fetchIssueCounts(repoSlugs: string[]): Promise<Record<string, number>> {
 	if (repoSlugs.length === 0) return {};
 
 	logger.info(`Fetching issue counts for ${repoSlugs.length} repos via Search API`, LOG_CONTEXT);
 
-	// Build query: label:runmaestro.ai state:open repo:A repo:B repo:C ...
+	// Build query: label:cldex.invalid state:open repo:A repo:B repo:C ...
 	const repoQualifiers = repoSlugs.map((s) => `repo:${s}`).join('+');
 	const query = `label:${encodeURIComponent(SYMPHONY_ISSUE_LABEL)}+state:open+${repoQualifiers}`;
 	// Initialize all slugs to 0, then count from paginated results
@@ -410,7 +410,7 @@ async function fetchIssueCounts(repoSlugs: string[]): Promise<Record<string, num
 			{
 				headers: {
 					Accept: 'application/vnd.github.v3+json',
-					'User-Agent': 'Maestro-Symphony',
+					'User-Agent': 'Cldex-Symphony',
 				},
 			},
 			SYMPHONY_GITHUB_API_TIMEOUT_MS
@@ -426,7 +426,7 @@ async function fetchIssueCounts(repoSlugs: string[]): Promise<Record<string, num
 		};
 
 		for (const item of data.items) {
-			// repository_url looks like https://api.github.com/repos/RunMaestro/Maestro
+			// repository_url looks like https://api.github.com/repos/caiqiyue/work-thread
 			const slug = item.repository_url.replace(`${GITHUB_API_BASE}/repos/`, '');
 			if (slug in counts) {
 				counts[slug]++;

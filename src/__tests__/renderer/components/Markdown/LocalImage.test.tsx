@@ -13,7 +13,7 @@ const readFile = vi.fn().mockResolvedValue(PNG);
 
 beforeEach(() => {
 	readFile.mockClear();
-	(globalThis as any).window.maestro = { fs: { readFile } };
+	(globalThis as any).window.cldex = { fs: { readFile } };
 });
 
 describe('resolveLocalImagePath', () => {

@@ -45,7 +45,7 @@ describe('cli-server-discovery', () => {
 	let root: string;
 	let discoveryFile: string;
 	const savedEnv = {
-		MAESTRO_USER_DATA: process.env.MAESTRO_USER_DATA,
+		CLDEX_USER_DATA: process.env.CLDEX_USER_DATA,
 		XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME,
 		APPDATA: process.env.APPDATA,
 	};
@@ -73,18 +73,18 @@ describe('cli-server-discovery', () => {
 	}
 
 	beforeEach(() => {
-		root = fs.mkdtempSync(path.join(realTmp, 'maestro-discovery-'));
+		root = fs.mkdtempSync(path.join(realTmp, 'cldex-discovery-'));
 		mockOs.platform.mockReturnValue('linux');
 		mockOs.homedir.mockReturnValue(root);
-		// Tests steer the location through MAESTRO_USER_DATA unless they are
+		// Tests steer the location through CLDEX_USER_DATA unless they are
 		// checking the platform defaults.
-		process.env.MAESTRO_USER_DATA = path.join(root, 'userData');
+		process.env.CLDEX_USER_DATA = path.join(root, 'userData');
 		discoveryFile = path.join(root, 'userData', 'cli-server.json');
 	});
 
 	afterEach(() => {
 		vi.restoreAllMocks();
-		restoreEnv('MAESTRO_USER_DATA');
+		restoreEnv('CLDEX_USER_DATA');
 		restoreEnv('XDG_CONFIG_HOME');
 		restoreEnv('APPDATA');
 		fs.rmSync(root, { recursive: true, force: true });
@@ -92,16 +92,14 @@ describe('cli-server-discovery', () => {
 
 	describe('getConfigDir (internal via path construction)', () => {
 		beforeEach(() => {
-			delete process.env.MAESTRO_USER_DATA;
+			delete process.env.CLDEX_USER_DATA;
 		});
 
 		it('should construct correct config path for macOS', () => {
 			mockOs.platform.mockReturnValue('darwin');
 			writeCliServerInfo(sampleInfo);
 			expect(
-				fs.existsSync(
-					path.join(root, 'Library', 'Application Support', 'maestro', 'cli-server.json')
-				)
+				fs.existsSync(path.join(root, 'Library', 'Application Support', 'cldex', 'cli-server.json'))
 			).toBe(true);
 		});
 
@@ -109,22 +107,22 @@ describe('cli-server-discovery', () => {
 			mockOs.platform.mockReturnValue('win32');
 			process.env.APPDATA = path.join(root, 'Roaming');
 			writeCliServerInfo(sampleInfo);
-			expect(fs.existsSync(path.join(root, 'Roaming', 'maestro', 'cli-server.json'))).toBe(true);
+			expect(fs.existsSync(path.join(root, 'Roaming', 'cldex', 'cli-server.json'))).toBe(true);
 		});
 
 		it('should construct correct config path for Windows without APPDATA', () => {
 			mockOs.platform.mockReturnValue('win32');
 			delete process.env.APPDATA;
 			writeCliServerInfo(sampleInfo);
-			expect(
-				fs.existsSync(path.join(root, 'AppData', 'Roaming', 'maestro', 'cli-server.json'))
-			).toBe(true);
+			expect(fs.existsSync(path.join(root, 'AppData', 'Roaming', 'cldex', 'cli-server.json'))).toBe(
+				true
+			);
 		});
 
 		it('should construct correct config path for Linux with XDG_CONFIG_HOME', () => {
 			process.env.XDG_CONFIG_HOME = path.join(root, 'custom-config');
 			writeCliServerInfo(sampleInfo);
-			expect(fs.existsSync(path.join(root, 'custom-config', 'maestro', 'cli-server.json'))).toBe(
+			expect(fs.existsSync(path.join(root, 'custom-config', 'cldex', 'cli-server.json'))).toBe(
 				true
 			);
 		});
@@ -132,22 +130,22 @@ describe('cli-server-discovery', () => {
 		it('should construct correct config path for Linux without XDG_CONFIG_HOME', () => {
 			delete process.env.XDG_CONFIG_HOME;
 			writeCliServerInfo(sampleInfo);
-			expect(fs.existsSync(path.join(root, '.config', 'maestro', 'cli-server.json'))).toBe(true);
+			expect(fs.existsSync(path.join(root, '.config', 'cldex', 'cli-server.json'))).toBe(true);
 		});
 
-		it('should honor MAESTRO_USER_DATA override over platform default', () => {
+		it('should honor CLDEX_USER_DATA override over platform default', () => {
 			mockOs.platform.mockReturnValue('darwin');
-			process.env.MAESTRO_USER_DATA = path.join(root, 'maestro-dev');
+			process.env.CLDEX_USER_DATA = path.join(root, 'cldex-dev');
 			writeCliServerInfo(sampleInfo);
-			expect(fs.existsSync(path.join(root, 'maestro-dev', 'cli-server.json'))).toBe(true);
+			expect(fs.existsSync(path.join(root, 'cldex-dev', 'cli-server.json'))).toBe(true);
 			expect(fs.existsSync(path.join(root, 'Library'))).toBe(false);
 		});
 
-		it('should resolve relative MAESTRO_USER_DATA to absolute path', () => {
+		it('should resolve relative CLDEX_USER_DATA to absolute path', () => {
 			const cwd = process.cwd();
 			process.chdir(root);
 			try {
-				process.env.MAESTRO_USER_DATA = './relative-data-dir';
+				process.env.CLDEX_USER_DATA = './relative-data-dir';
 				writeCliServerInfo(sampleInfo);
 				expect(fs.existsSync(path.join(root, 'relative-data-dir', 'cli-server.json'))).toBe(true);
 			} finally {

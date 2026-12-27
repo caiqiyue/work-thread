@@ -77,10 +77,7 @@ function resolveDraft(
 	if (matches.length > 1) {
 		return failCommand(`Ambiguous tab id '${tabId}' (${matches.length} drafts match)`, json);
 	}
-	return failCommand(
-		`No draft in tab ${tabId}. Run \`maestro-cli drafts list\` to see them.`,
-		json
-	);
+	return failCommand(`No draft in tab ${tabId}. Run \`cldex-cli drafts list\` to see them.`, json);
 }
 
 /** One row of `drafts list`, for a human. */
@@ -100,7 +97,7 @@ function describeDraft(d: DraftMessageSummary): string {
 	].join('\n');
 }
 
-/** `maestro-cli drafts list` - every unsent draft, in agent then tab order. */
+/** `cldex-cli drafts list` - every unsent draft, in agent then tab order. */
 export async function draftsList(options: DraftsOptions): Promise<void> {
 	const sessionId = options.agent ? resolveAgentOrFail(options.agent, options.json) : undefined;
 	const drafts = await listDrafts(sessionId, options.json);
@@ -117,7 +114,7 @@ export async function draftsList(options: DraftsOptions): Promise<void> {
 	for (const d of drafts) console.log(describeDraft(d));
 }
 
-/** `maestro-cli drafts edit <tab-id> <text>` - replace a draft's text. */
+/** `cldex-cli drafts edit <tab-id> <text>` - replace a draft's text. */
 export async function draftsEdit(
 	tabId: string,
 	text: string,
@@ -156,7 +153,7 @@ async function draftsBulk(
 	}
 	if (!options.all && tabIds.length === 0) {
 		return failCommand(
-			`Name the drafts to ${action} by tab id, or pass --all. See \`maestro-cli drafts list\`.`,
+			`Name the drafts to ${action} by tab id, or pass --all. See \`cldex-cli drafts list\`.`,
 			options.json
 		);
 	}
@@ -234,12 +231,12 @@ function reportBulk(
 	}
 }
 
-/** `maestro-cli drafts send <tab-ids...> | --all` - queue drafts as their composers would. */
+/** `cldex-cli drafts send <tab-ids...> | --all` - queue drafts as their composers would. */
 export async function draftsSend(tabIds: string[], options: DraftsOptions): Promise<void> {
 	await draftsBulk('send', tabIds, options);
 }
 
-/** `maestro-cli drafts delete <tab-ids...> | --all` - discard drafts and their attachments. */
+/** `cldex-cli drafts delete <tab-ids...> | --all` - discard drafts and their attachments. */
 export async function draftsDelete(tabIds: string[], options: DraftsOptions): Promise<void> {
 	await draftsBulk('delete', tabIds, options);
 }

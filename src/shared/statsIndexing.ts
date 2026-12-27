@@ -10,7 +10,7 @@
  *
  * The main process owns the state (`src/main/stats/stats-indexing.ts`); the
  * renderer and the CLI only read it. Pure and import-free so the desktop
- * modal, the web-desktop mirror and `maestro-cli stats-indexing` share the
+ * modal, the web-desktop mirror and `cldex-cli stats-indexing` share the
  * same arithmetic and cannot disagree about what "done" means.
  */
 
@@ -177,6 +177,6 @@ export function statsIndexingTitle(reason: StatsIndexingReason): string {
 /** One-sentence explanation shown under the heading. */
 export function statsIndexingExplanation(reason: StatsIndexingReason): string {
 	return reason === 'upgrade'
-		? 'This version counts tokens and cost more accurately, so Maestro is reading your session history once. Progress is kept if you quit.'
-		: 'Maestro is reading your session history for the first time. Progress is kept if you quit.';
+		? 'This version counts tokens and cost more accurately, so Cldex is reading your session history once. Progress is kept if you quit.'
+		: 'Cldex is reading your session history for the first time. Progress is kept if you quit.';
 }

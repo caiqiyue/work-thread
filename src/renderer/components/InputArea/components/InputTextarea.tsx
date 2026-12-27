@@ -254,7 +254,7 @@ export const InputTextarea = memo(function InputTextarea({
 				<div
 					ref={overlayRef}
 					aria-hidden="true"
-					className="maestro-input-text-overlay pointer-events-none absolute inset-0 overflow-hidden"
+					className="cldex-input-text-overlay pointer-events-none absolute inset-0 overflow-hidden"
 					style={{
 						// wordBreak comes from SHARED_TYPOGRAPHY so it stays in sync with
 						// the textarea; only overlay-specific props are set here.
@@ -297,7 +297,7 @@ export const InputTextarea = memo(function InputTextarea({
 						);
 					})}
 					{inputValue.endsWith('\n') && (
-						<span data-testid="maestro-input-overlay-trailing-line">{'\u200b'}</span>
+						<span data-testid="cldex-input-overlay-trailing-line">{'\u200b'}</span>
 					)}
 				</div>
 			)}

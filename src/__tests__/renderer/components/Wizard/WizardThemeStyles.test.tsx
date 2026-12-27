@@ -147,12 +147,12 @@ vi.mock('../../../../renderer/components/MermaidRenderer', () => ({
 	MermaidRenderer: ({ chart }: { chart: string }) => <div data-testid="mermaid">{chart}</div>,
 }));
 
-// Mock the Maestro API
-const mockMaestro = {
+// Mock the Cldex API
+const mockCldex = {
 	agents: {
 		detect: vi.fn(),
 		get: vi.fn(),
-		getMaestroPDetectedPath: vi.fn().mockResolvedValue(null),
+		getCldexPDetectedPath: vi.fn().mockResolvedValue(null),
 	},
 	git: {
 		isRepo: vi.fn(),
@@ -200,31 +200,31 @@ describe('Wizard Theme Styles', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 
-		// Setup window.maestro mock
-		(window as any).maestro = mockMaestro;
+		// Setup window.cldex mock
+		(window as any).cldex = mockCldex;
 
 		// Setup default mock responses
-		mockMaestro.agents.detect.mockResolvedValue([
+		mockCldex.agents.detect.mockResolvedValue([
 			{ id: 'claude-code', name: 'Claude Code', available: true, hidden: false },
 			{ id: 'terminal', name: 'Terminal', available: true, hidden: true },
 		]);
-		mockMaestro.agents.get.mockResolvedValue({
+		mockCldex.agents.get.mockResolvedValue({
 			id: 'claude-code',
 			name: 'Claude Code',
 			path: '/test/path',
 		});
-		mockMaestro.git.isRepo.mockResolvedValue(true);
-		mockMaestro.dialog.selectFolder.mockResolvedValue('/test/path');
-		mockMaestro.settings.get.mockResolvedValue(null);
-		mockMaestro.settings.set.mockResolvedValue(undefined);
-		mockMaestro.autorun.writeDoc.mockResolvedValue({ success: true });
-		mockMaestro.autorun.listDocs.mockResolvedValue([]);
-		mockMaestro.autorun.saveImage.mockResolvedValue({
+		mockCldex.git.isRepo.mockResolvedValue(true);
+		mockCldex.dialog.selectFolder.mockResolvedValue('/test/path');
+		mockCldex.settings.get.mockResolvedValue(null);
+		mockCldex.settings.set.mockResolvedValue(undefined);
+		mockCldex.autorun.writeDoc.mockResolvedValue({ success: true });
+		mockCldex.autorun.listDocs.mockResolvedValue([]);
+		mockCldex.autorun.saveImage.mockResolvedValue({
 			success: true,
 			relativePath: 'images/test.png',
 		});
-		mockMaestro.autorun.deleteImage.mockResolvedValue({ success: true });
-		mockMaestro.fs.readFile.mockResolvedValue('');
+		mockCldex.autorun.deleteImage.mockResolvedValue({ success: true });
+		mockCldex.fs.readFile.mockResolvedValue('');
 	});
 
 	describe('Theme Color Structure Validation', () => {
@@ -334,7 +334,7 @@ describe('Wizard Theme Styles', () => {
 
 	describe('AgentSelectionScreen Theme Rendering', () => {
 		// Test a representative sample of themes
-		const sampleThemes: ThemeId[] = ['dracula', 'github-light', 'maestros-choice'];
+		const sampleThemes: ThemeId[] = ['dracula', 'github-light', 'cldexs-choice'];
 
 		it.each(sampleThemes)('should render with %s theme without errors', async (themeId) => {
 			const theme = THEMES[themeId];
@@ -346,11 +346,11 @@ describe('Wizard Theme Styles', () => {
 
 			// Wait for agent detection to complete
 			await vi.waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Check that theme colors are applied to key elements
-			const header = screen.getByText('Create a Maestro Agent');
+			const header = screen.getByText('Create a Cldex Agent');
 			expect(header).toHaveStyle({ color: theme.colors.textMain });
 		});
 

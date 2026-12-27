@@ -7,8 +7,8 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Mock window.maestro
-const mockMaestro = {
+// Mock window.cldex
+const mockCldex = {
 	agents: {
 		get: vi.fn(),
 	},
@@ -21,7 +21,7 @@ const mockMaestro = {
 	},
 };
 
-vi.stubGlobal('window', { maestro: mockMaestro });
+vi.stubGlobal('window', { cldex: mockCldex });
 
 // Import after mocking
 import {
@@ -67,8 +67,8 @@ describe('inlineWizardConversation - Session Overrides', () => {
 				command: 'opencode',
 				args: [],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			// Start a conversation with overrides
 			const session = await startInlineWizardConversation({
@@ -89,8 +89,8 @@ describe('inlineWizardConversation - Session Overrides', () => {
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
 			// Verify spawn was called with correct overrides
-			expect(mockMaestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = mockMaestro.process.spawn.mock.calls[0][0];
+			expect(mockCldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = mockCldex.process.spawn.mock.calls[0][0];
 
 			expect(spawnCall.sessionCustomPath).toBe('/custom/path/opencode');
 			expect(spawnCall.sessionCustomArgs).toBe('--custom');
@@ -98,7 +98,7 @@ describe('inlineWizardConversation - Session Overrides', () => {
 			expect(spawnCall.sessionCustomModel).toBe('test-model');
 
 			// Clean up
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(session.sessionId, 0);
 
 			await messagePromise;
@@ -112,8 +112,8 @@ describe('inlineWizardConversation - Session Overrides', () => {
 				command: 'opencode',
 				args: [],
 			};
-			mockMaestro.agents.get.mockResolvedValue(mockAgent);
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.agents.get.mockResolvedValue(mockAgent);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			// Start a conversation WITHOUT overrides
 			const session = await startInlineWizardConversation({
@@ -130,8 +130,8 @@ describe('inlineWizardConversation - Session Overrides', () => {
 			await new Promise((resolve) => setTimeout(resolve, 10));
 
 			// Verify spawn was called without overrides
-			expect(mockMaestro.process.spawn).toHaveBeenCalled();
-			const spawnCall = mockMaestro.process.spawn.mock.calls[0][0];
+			expect(mockCldex.process.spawn).toHaveBeenCalled();
+			const spawnCall = mockCldex.process.spawn.mock.calls[0][0];
 
 			expect(spawnCall.sessionCustomPath).toBeUndefined();
 			expect(spawnCall.sessionCustomArgs).toBeUndefined();
@@ -139,20 +139,20 @@ describe('inlineWizardConversation - Session Overrides', () => {
 			expect(spawnCall.sessionCustomModel).toBeUndefined();
 
 			// Clean up
-			const exitCallback = mockMaestro.process.onExit.mock.calls[0][0];
+			const exitCallback = mockCldex.process.onExit.mock.calls[0][0];
 			exitCallback(session.sessionId, 0);
 
 			await messagePromise;
 		});
 
 		it('sends the images attached to the message, and no images field otherwise (#2346)', async () => {
-			mockMaestro.agents.get.mockResolvedValue({
+			mockCldex.agents.get.mockResolvedValue({
 				id: 'claude-code',
 				available: true,
 				command: 'claude',
 				args: [],
 			});
-			mockMaestro.process.spawn.mockResolvedValue(undefined);
+			mockCldex.process.spawn.mockResolvedValue(undefined);
 
 			const session = await startInlineWizardConversation({
 				agentType: 'claude-code',
@@ -165,16 +165,14 @@ describe('inlineWizardConversation - Session Overrides', () => {
 				'data:image/png;base64,AA',
 			]);
 			await new Promise((resolve) => setTimeout(resolve, 10));
-			expect(mockMaestro.process.spawn.mock.calls[0][0].images).toEqual([
-				'data:image/png;base64,AA',
-			]);
-			mockMaestro.process.onExit.mock.calls[0][0](session.sessionId, 0);
+			expect(mockCldex.process.spawn.mock.calls[0][0].images).toEqual(['data:image/png;base64,AA']);
+			mockCldex.process.onExit.mock.calls[0][0](session.sessionId, 0);
 			await withImages;
 
 			const withoutImages = sendWizardMessage(session, 'Hello', []);
 			await new Promise((resolve) => setTimeout(resolve, 10));
-			expect(mockMaestro.process.spawn.mock.calls[1][0]).not.toHaveProperty('images');
-			mockMaestro.process.onExit.mock.calls[1][0](session.sessionId, 0);
+			expect(mockCldex.process.spawn.mock.calls[1][0]).not.toHaveProperty('images');
+			mockCldex.process.onExit.mock.calls[1][0](session.sessionId, 0);
 			await withoutImages;
 		});
 	});

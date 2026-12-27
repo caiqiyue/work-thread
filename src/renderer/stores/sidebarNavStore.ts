@@ -3,7 +3,7 @@
  * and keyboard cycle/nav.
  *
  * A sync host (`SidebarNavSync`) owns the subscriptions and writes here so
- * MaestroConsoleInner does not re-run useSortedSessions / useStarredItems on
+ * CldexConsoleInner does not re-run useSortedSessions / useStarredItems on
  * every shell wake. Consumers subscribe narrowly or read getState() at event time.
  */
 

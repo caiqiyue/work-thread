@@ -68,7 +68,7 @@ describe('snoozeTab', () => {
 		// snoozeTab reuses closeTab() to remove the tab, but the tab is only hidden.
 		// Emitting the close notification would cancel dispatch callbacks armed
 		// against a tab that is about to return.
-		const notify = window.maestro.tabs.notifyAiTabClosed as ReturnType<typeof vi.fn>;
+		const notify = window.cldex.tabs.notifyAiTabClosed as ReturnType<typeof vi.fn>;
 		notify.mockClear();
 		const session = buildSession();
 		snoozeTab(session, 'b', Date.now() + HOUR);

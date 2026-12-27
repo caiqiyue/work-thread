@@ -4,7 +4,7 @@
  * Cue ingests GitHub issue/PR bodies and comments and hands them to an agent.
  * Those are the only Cue inputs a third party can write, so they are the only
  * ones scored here - task files, CLI prompts, and watched files are the user's
- * own text and scoring them only produced false positives (Maestro's own test
+ * own text and scoring them only produced false positives (Cldex's own test
  * fixtures contain injection strings) and fan-out cost.
  *
  * Two-step API: exchange the long-lived `ODIN_API_TOKEN` for a short-lived JWT

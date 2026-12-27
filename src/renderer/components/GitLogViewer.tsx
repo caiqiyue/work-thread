@@ -36,7 +36,7 @@ import 'react-diff-view/style/index.css';
 import { ShortcutKeys } from './ui/ShortcutKeys';
 import { Keycap } from './ui/Keycap';
 
-const VIEW_MODE_STORAGE_KEY = 'maestro:gitLogViewer:viewMode';
+const VIEW_MODE_STORAGE_KEY = 'cldex:gitLogViewer:viewMode';
 const COMMIT_FETCH_LIMIT = 200;
 type ViewMode = 'list' | 'graph';
 
@@ -191,8 +191,8 @@ export const GitLogViewer = memo(function GitLogViewer({
 			try {
 				// Fetch log entries and total count in parallel
 				const [logResult, countResult] = await Promise.all([
-					window.maestro.git.log(cwd, { limit: COMMIT_FETCH_LIMIT }, sshRemoteId),
-					window.maestro.git.commitCount(cwd, sshRemoteId),
+					window.cldex.git.log(cwd, { limit: COMMIT_FETCH_LIMIT }, sshRemoteId),
+					window.cldex.git.commitCount(cwd, sshRemoteId),
 				]);
 
 				if (logResult.error) {
@@ -242,7 +242,7 @@ export const GitLogViewer = memo(function GitLogViewer({
 		async (hash: string) => {
 			setLoadingDiff(true);
 			try {
-				const result = await window.maestro.git.show(cwd, hash, sshRemoteId);
+				const result = await window.cldex.git.show(cwd, hash, sshRemoteId);
 				setSelectedCommitDiff(result.stdout);
 			} catch {
 				setSelectedCommitDiff(null);

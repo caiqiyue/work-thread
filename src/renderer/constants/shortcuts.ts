@@ -1,5 +1,5 @@
 // Import from the shared type module rather than `../types`: the CLI reads
-// these defaults (to print a surface's hotkey in `maestro-cli open`), and
+// these defaults (to print a surface's hotkey in `cldex-cli open`), and
 // `../types` drags renderer-only, DOM-dependent modules into that build.
 import type { Shortcut } from '../../shared/shortcut-types';
 
@@ -193,7 +193,7 @@ export const DEFAULT_SHORTCUTS = {
 	},
 	fuzzyFileSearch: { id: 'fuzzyFileSearch', label: 'Fuzzy File Search', keys: ['Meta', 'g'] },
 	toggleBookmark: { id: 'toggleBookmark', label: 'Toggle Bookmark', keys: ['Meta', 'Shift', 'b'] },
-	openSymphony: { id: 'openSymphony', label: 'Maestro Symphony', keys: ['Meta', 'Alt', 'y'] },
+	openSymphony: { id: 'openSymphony', label: 'Cldex Symphony', keys: ['Meta', 'Alt', 'y'] },
 	directorNotes: {
 		id: 'directorNotes',
 		label: "Director's Notes",
@@ -201,12 +201,12 @@ export const DEFAULT_SHORTCUTS = {
 	},
 	openCue: {
 		id: 'openCue',
-		label: 'Maestro Cue',
+		label: 'Cldex Cue',
 		keys: ['Alt', 'q'],
 	},
 	// Opt+Cmd, not a bare Opt: on macOS a plain Opt+letter is a TEXT-ENTRY combo
 	// (Opt+C types "ç", Opt+U starts a dead-key umlaut), so it lands as a
-	// character whenever the composer has focus - which is Maestro's usual state.
+	// character whenever the composer has focus - which is Cldex's usual state.
 	// Adding Cmd suppresses the character, and it matches the Opt+Cmd family the
 	// other feature surfaces already use (Usage Dashboard, System Logs).
 	// C for Concerto; newGroupChat gave up this combo for it and moved to Opt+Cmd+G.
@@ -382,7 +382,7 @@ export const DEFAULT_SHORTCUTS = {
 	// chord uses (Cmd+J terminal, Cmd+B browser), so the tiled twin is the same
 	// letter one modifier over.
 	//
-	// Ctrl+Cmd is the only modifier pair Maestro can express for a family like
+	// Ctrl+Cmd is the only modifier pair Cldex can express for a family like
 	// this. `eventMatchesShortcutKeys` folds Meta and Ctrl into ONE modifier so a
 	// single table serves macOS and Windows, which means Ctrl+Opt is not a
 	// distinct chord there - on Windows it IS Cmd+Opt, where these letters already

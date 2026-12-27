@@ -808,7 +808,7 @@ function QueueItemRow({
 								label="WAITING FOR CONNECTION"
 								theme={theme}
 								color={theme.colors.warning}
-								title="This message will run after Maestro reconnects"
+								title="This message will run after Cldex reconnects"
 							/>
 						)}
 						{isAwaitingConsult && (

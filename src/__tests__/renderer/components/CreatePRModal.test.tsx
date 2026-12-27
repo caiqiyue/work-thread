@@ -60,7 +60,7 @@ describe('CreatePRModal', () => {
 		createPR.mockImplementation(() => new Promise(() => {}));
 		checkGhCli.mockResolvedValue({ installed: true, authenticated: true });
 		status.mockResolvedValue({ stdout: '' });
-		(globalThis as unknown as { window: { maestro: unknown } }).window.maestro = {
+		(globalThis as unknown as { window: { cldex: unknown } }).window.cldex = {
 			git: { createPR, checkGhCli, status },
 		};
 	});
@@ -167,7 +167,7 @@ function renderHeaderModal(agentName?: string) {
 describe('CreatePRModal header', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		window.maestro.git.checkGhCli = vi
+		window.cldex.git.checkGhCli = vi
 			.fn()
 			.mockResolvedValue({ installed: true, authenticated: true });
 	});

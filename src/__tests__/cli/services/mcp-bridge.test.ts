@@ -6,7 +6,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createMcpBridge, MCP_CALL_TIMEOUT_MS } from '../../../cli/services/mcp-bridge';
 
-const serverInfo = { name: 'maestro-plugins', version: '1.0.0' };
+const serverInfo = { name: 'cldex-plugins', version: '1.0.0' };
 const log = (): void => {};
 
 describe('createMcpBridge - listTools', () => {
@@ -40,7 +40,7 @@ describe('createMcpBridge - listTools', () => {
 
 	it('advertises zero tools when the app is unreachable', async () => {
 		const request = vi.fn(async () => {
-			throw new Error('Not connected to Maestro');
+			throw new Error('Not connected to Cldex');
 		});
 		const tools = await createMcpBridge({ serverInfo, request, log }).listTools();
 		expect(tools).toEqual([]);

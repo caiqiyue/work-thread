@@ -6,8 +6,8 @@
  * restores the SAME persisted `activeSessionId` on startup, so a window that
  * doesn't own that agent would render the "No agents. Create one to get started."
  * empty state even while it actually holds agents (e.g. a restored secondary
- * window stacked on the primary: it owns "Maestro" but the global active agent is
- * "Maestro Marketing", owned by the primary).
+ * window stacked on the primary: it owns "Cldex" but the global active agent is
+ * "Cldex Marketing", owned by the primary).
  *
  * This reconciler fixes that: when the active agent lives in another window, it
  * repoints THIS window at an agent it owns - the window's remembered active agent

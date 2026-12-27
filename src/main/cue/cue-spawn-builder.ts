@@ -17,7 +17,7 @@ import {
 	type SshSpawnWrapConfig,
 } from '../utils/ssh-spawn-wrapper';
 import { getSshRemoteConfig } from '../utils/ssh-remote-resolver';
-import { ensureRemoteMaestroPProbed } from '../agents/probeRemoteMaestroP';
+import { ensureRemoteCldexPProbed } from '../agents/probeRemoteCldexP';
 import { withOpenCodeUserDenyRules } from '../agents/opencode-config';
 import { sanitizeCustomEnvVars } from './cue-env-sanitizer';
 import {
@@ -64,8 +64,8 @@ export interface SpawnSpec {
  *
  * Node refuses to start a `.cmd` / `.bat` without a shell (`spawn EINVAL`,
  * since the CVE-2024-27980 fix), so a Cue run of such an agent failed before
- * it started (MAESTRO-R0). Same rule ChildProcessSpawner applies to desktop
- * spawns (MAESTRO-Q8).
+ * it started (CLDEX-R0). Same rule ChildProcessSpawner applies to desktop
+ * spawns (CLDEX-Q8).
  */
 function isWindowsBatchShim(command: string): boolean {
 	if (!isWindows()) return false;
@@ -110,7 +110,7 @@ const CMD_PERCENT_PAIR = /%[^%]+%/;
  * which no variable Windows defines has.
  *
  * Same rule, name and wording as rc's `cmdShellArgProblem()` in
- * `src/shared/maestro-lib/launch/windows-command.ts`, which main does not have
+ * `src/shared/cldex-lib/launch/windows-command.ts`, which main does not have
  * yet, and the cue-spawn-builder tests run the same cases as rc's
  * `windows-command.test.ts`: change both together. When main is merged into
  * rc, rc's builder (which imports that one) wins this file and this copy goes.
@@ -253,7 +253,7 @@ export async function buildSpawnSpec(
 		configResolution.effectiveCustomEnvVars,
 		config.onLog
 	);
-	// Keep the user's own OpenCode deny rules in force (#2265): Maestro's blanket
+	// Keep the user's own OpenCode deny rules in force (#2265): Cldex's blanket
 	// auto-approve would otherwise override every deny in their opencode.json.
 	// Local only: an SSH spawn's OpenCode reads the remote host's config.
 	const effectiveEnvVars =
@@ -282,29 +282,29 @@ export async function buildSpawnSpec(
 	// desktop `process:spawn` handler does, so a Cue run honors the triggering
 	// agent's selection. The decision is computed here (the command + sanitized
 	// env are now known) but APPLIED after the prompt is appended below, so
-	// maestro-p's "prompt is the trailing positional" contract stays intact.
+	// cldex-p's "prompt is the trailing positional" contract stays intact.
 	// SSH spawns resolve to `api` (the resolver short-circuits on sshEnabled),
-	// because maestro-p needs the local TUI and SSH runs `claude --print`.
-	// Over SSH, warm the remote maestro-p probe BEFORE resolving so a headless Cue
+	// because cldex-p needs the local TUI and SSH runs `claude --print`.
+	// Over SSH, warm the remote cldex-p probe BEFORE resolving so a headless Cue
 	// spawn falls a remote TUI selection back to API instead of exiting 127 when
-	// maestro-p isn't installed on the remote (no UI/readiness probe runs first).
-	let remoteMaestroPAvailable: boolean | undefined;
+	// cldex-p isn't installed on the remote (no UI/readiness probe runs first).
+	let remoteCldexPAvailable: boolean | undefined;
 	if (sshRemoteConfig?.enabled && sshStore) {
 		const sshRemote = getSshRemoteConfig(sshStore, {
 			sessionSshConfig: sshRemoteConfig,
 		}).config;
 		if (sshRemote) {
-			remoteMaestroPAvailable = await ensureRemoteMaestroPProbed(sshRemote);
+			remoteCldexPAvailable = await ensureRemoteCldexPProbed(sshRemote);
 		}
 	}
 	const tokenMode = getClaudeTokenMode(
 		{
-			enableMaestroP: config.enableMaestroP,
-			maestroPMode: config.maestroPMode,
+			enableCldexP: config.enableCldexP,
+			cldexPMode: config.cldexPMode,
 		},
 		// Remote agents default to the TUI when the user hasn't chosen, unless the
-		// remote has no maestro-p to run it (then API).
-		{ sshEnabled: !!sshRemoteConfig?.enabled, sshMaestroPAvailable: remoteMaestroPAvailable }
+		// remote has no cldex-p to run it (then API).
+		{ sshEnabled: !!sshRemoteConfig?.enabled, sshCldexPAvailable: remoteCldexPAvailable }
 	);
 	const claudeSpawnDecision = resolveClaudeSpawnMode({
 		agent: {
@@ -316,12 +316,12 @@ export async function buildSpawnSpec(
 		tokenMode,
 		sshEnabled: !!sshRemoteConfig?.enabled,
 		// Lets the resolver fall a remote TUI spawn back to API when the remote
-		// has no maestro-p on its PATH (avoids exit 127).
+		// has no cldex-p on its PATH (avoids exit 127).
 		sshRemoteId: sshRemoteConfig?.remoteId ?? undefined,
 		command,
 		sessionCustomPath: config.customPath,
 		sessionCustomEnvVars: effectiveEnvVars,
-		maestroPPath: config.maestroPPath,
+		cldexPPath: config.cldexPPath,
 		now: new Date(),
 	});
 
@@ -331,7 +331,7 @@ export async function buildSpawnSpec(
 
 	// 4. Apply SSH wrapping if configured
 	if (sshRemoteConfig?.enabled && sshStore) {
-		// Claude interactive/dynamic over SSH runs maestro-p on the remote host
+		// Claude interactive/dynamic over SSH runs cldex-p on the remote host
 		// (must be on its PATH) to drive the remote TUI on the Max subscription,
 		// honoring the Cue run's configured timeout as the idle budget. Returns
 		// null for the API path, leaving the SSH config on the plain claude binary.
@@ -373,11 +373,11 @@ export async function buildSpawnSpec(
 		sshRemoteUsed = sshResult.sshRemoteUsed;
 	}
 
-	// A local maestro-p run reads the prompt as its trailing positional (step 6).
-	const runsMaestroPLocally =
+	// A local cldex-p run reads the prompt as its trailing positional (step 6).
+	const runsCldexPLocally =
 		!sshRemoteUsed &&
 		claudeSpawnDecision.mode === 'interactive' &&
-		!!claudeSpawnDecision.maestroPBinPath;
+		!!claudeSpawnDecision.cldexPBinPath;
 
 	// 5. Append prompt as a positional CLI argument when the SSH wrapper
 	// was NOT actually used. If sshRemoteConfig.enabled is true but sshStore
@@ -389,7 +389,7 @@ export async function buildSpawnSpec(
 	// gets it there instead, as the desktop spawn does on Windows.
 	if (
 		!sshRemoteUsed &&
-		!runsMaestroPLocally &&
+		!runsCldexPLocally &&
 		isWindowsBatchShim(command) &&
 		agentConfig.capabilities?.supportsPromptViaStdin
 	) {
@@ -410,22 +410,22 @@ export async function buildSpawnSpec(
 		spawnArgs = [...spawnArgs, ...promptArgv];
 	}
 
-	// 6. Realize an interactive (maestro-p) decision for local spawns. Applied
-	// AFTER the prompt append so the maestro-p script + interactive flags come
-	// FIRST and the prompt stays LAST (maestro-p strips the headless-only flags,
+	// 6. Realize an interactive (cldex-p) decision for local spawns. Applied
+	// AFTER the prompt append so the cldex-p script + interactive flags come
+	// FIRST and the prompt stays LAST (cldex-p strips the headless-only flags,
 	// forwards the rest to the claude TUI, and reads the trailing positional as
-	// the prompt). The injected MAESTRO_CLAUDE_BIN flows into the spec env below
+	// the prompt). The injected CLDEX_CLAUDE_BIN flows into the spec env below
 	// via spawnEnvVars. SSH was already handled above and resolves to `api`.
-	if (runsMaestroPLocally) {
+	if (runsCldexPLocally) {
 		const applied = applyClaudeSpawnDecision({
 			decision: claudeSpawnDecision,
 			interactiveModeArgs: agentDef.interactiveModeArgs,
 			command,
 			args: spawnArgs,
 			customEnvVars: spawnEnvVars,
-			// Honor the Cue run's configured timeout as maestro-p's idle budget
+			// Honor the Cue run's configured timeout as cldex-p's idle budget
 			// (`--max-wait`) instead of its 300s default. Without this a Cue
-			// prompt dispatch through maestro-p was capped at 300s regardless of
+			// prompt dispatch through cldex-p was capped at 300s regardless of
 			// `timeout_minutes`, killing every long-running background turn.
 			maxWaitSeconds: Math.ceil(config.timeoutMs / 1000),
 			acceptWorkspaceTrust,
@@ -472,7 +472,7 @@ export async function buildSpawnSpec(
 			cwd: spawnCwd,
 			env: {
 				...process.env,
-				// A Dock/Finder launch hands Maestro launchd's bare PATH
+				// A Dock/Finder launch hands Cldex launchd's bare PATH
 				// (/usr/bin:/bin:/usr/sbin:/sbin), so inheriting it verbatim leaves the
 				// agent and every tool it shells out to blind to Homebrew and other
 				// user installs. Same PATH the desktop agent spawn builds (#1573).

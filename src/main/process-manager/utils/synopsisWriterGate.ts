@@ -48,7 +48,7 @@ function waitForExit(registry: ProcessRegistry, sessionId: string, ms: number): 
  * The exit listener resumes the tab's provider session for a synopsis right
  * after every turn, under a synthetic `{id}-synopsis-{ts}` process id that
  * never marks the tab busy. A turn sent in that window (a queued item, a
- * `maestro-cli dispatch`, a fast follow-up) resumes the same session while the
+ * `cldex-cli dispatch`, a fast follow-up) resumes the same session while the
  * synopsis still holds it. Codex allows one writer per thread and refuses the
  * second outright ("thread ... already has an active writer"), failing the
  * user's turn; Claude accepts both and interleaves two writers into one JSONL.

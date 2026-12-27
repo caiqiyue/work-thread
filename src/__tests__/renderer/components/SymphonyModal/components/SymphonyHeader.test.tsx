@@ -9,8 +9,8 @@ const openUrlSpy = vi.fn();
 vi.mock('../../../../../renderer/utils/openUrl', () => ({
 	openUrl: (...args: unknown[]) => openUrlSpy(...args),
 }));
-vi.mock('../../../../../renderer/utils/buildMaestroUrl', () => ({
-	buildMaestroUrl: (u: string) => `https://m/${u}`,
+vi.mock('../../../../../renderer/utils/buildCldexUrl', () => ({
+	buildCldexUrl: (u: string) => `https://m/${u}`,
 }));
 
 vi.mock('../../../../../renderer/components/ui/GhostIconButton', () => ({
@@ -69,14 +69,14 @@ describe('SymphonyHeader', () => {
 	it('toggles the help popover via onToggleHelp', () => {
 		const onToggleHelp = vi.fn();
 		const { getByTitle } = render(<SymphonyHeader {...base({ onToggleHelp })} />);
-		fireEvent.click(getByTitle('About Maestro Symphony'));
+		fireEvent.click(getByTitle('About Cldex Symphony'));
 		expect(onToggleHelp).toHaveBeenCalledTimes(1);
 	});
 
 	it('renders the help popover content when showHelp is true and closes via onCloseHelp', () => {
 		const onCloseHelp = vi.fn();
 		const { getByText } = render(<SymphonyHeader {...base({ showHelp: true, onCloseHelp })} />);
-		expect(getByText('About Maestro Symphony')).toBeTruthy();
+		expect(getByText('About Cldex Symphony')).toBeTruthy();
 		fireEvent.click(getByText('Close'));
 		expect(onCloseHelp).toHaveBeenCalledTimes(1);
 	});
@@ -84,7 +84,9 @@ describe('SymphonyHeader', () => {
 	it('opens the docs URL when the register-link button is clicked', () => {
 		const { getByTitle } = render(<SymphonyHeader {...base()} />);
 		fireEvent.click(getByTitle('Register your project for Symphony contributions'));
-		expect(openUrlSpy).toHaveBeenCalledWith('https://m/https://docs.runmaestro.ai/symphony');
+		expect(openUrlSpy).toHaveBeenCalledWith(
+			'https://m/https://github.com/caiqiyue/work-thread/blob/main/docs/symphony.md'
+		);
 	});
 
 	it('refresh button triggers onRefresh and spins while isRefreshing', () => {
@@ -119,11 +121,13 @@ describe('SymphonyHeader', () => {
 		expect(queryByText('Live')).toBeNull();
 	});
 
-	it('clicking "docs.runmaestro.ai/symphony" inside the popover opens URL and closes help', () => {
+	it('clicking "docs.cldex.invalid/symphony" inside the popover opens URL and closes help', () => {
 		const onCloseHelp = vi.fn();
 		const { getByText } = render(<SymphonyHeader {...base({ showHelp: true, onCloseHelp })} />);
-		fireEvent.click(getByText('docs.runmaestro.ai/symphony'));
-		expect(openUrlSpy).toHaveBeenCalledWith('https://m/https://docs.runmaestro.ai/symphony');
+		fireEvent.click(getByText('docs.cldex.invalid/symphony'));
+		expect(openUrlSpy).toHaveBeenCalledWith(
+			'https://m/https://github.com/caiqiyue/work-thread/blob/main/docs/symphony.md'
+		);
 		expect(onCloseHelp).toHaveBeenCalledTimes(1);
 	});
 });

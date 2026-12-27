@@ -1,4 +1,4 @@
-// Covers the snooze_command WebSocket message that backs `maestro-cli snooze`.
+// Covers the snooze_command WebSocket message that backs `cldex-cli snooze`.
 // Nothing about a snooze is DECIDED here - the authoritative state lives in the
 // renderer's session store - so what this hop owes the caller is: validate the
 // request before it can park a tab with a wake instant that never comes due,

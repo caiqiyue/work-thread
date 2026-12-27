@@ -13,7 +13,7 @@ import type { SessionTokenBreakdown } from '../../../../shared/tokenUsage';
 
 // Mock electron.app.getPath before importing the cache so its default-path
 // constructor branch never touches the real userData dir.
-const TMP_BASE = path.join(os.tmpdir(), `maestro-token-usage-cache-test-${process.pid}`);
+const TMP_BASE = path.join(os.tmpdir(), `cldex-token-usage-cache-test-${process.pid}`);
 
 vi.mock('electron', () => ({
 	app: {

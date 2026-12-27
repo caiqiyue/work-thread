@@ -6,7 +6,7 @@
  * structured issue (optionally with screenshots and a support package).
  *
  * Two transports call these: the `feedback:*` IPC handlers (the desktop modal)
- * and the WS bridge (`maestro-cli feedback ...`). Keeping the logic out of the
+ * and the WS bridge (`cldex-cli feedback ...`). Keeping the logic out of the
  * IPC registration is what lets the CLI file the identical issue the modal
  * would, instead of a second implementation that drifts.
  */
@@ -45,7 +45,7 @@ import { captureException, captureMessage } from '../utils/sentry';
 import { atomicWriteJson, createKeyedWriteQueue } from '../utils/atomic-json-store';
 import { generateUUID } from '../../shared/uuid';
 import { isMacOS, isWindows } from '../../shared/platformDetection';
-import type { MaestroCliManager } from '../maestro-cli-manager';
+import type { CldexCliManager } from '../cldex-cli-manager';
 import {
 	feedbackReportFingerprint,
 	isFeedbackCategory,
@@ -72,9 +72,9 @@ import { mediaSubtype, parseBase64DataUrl } from '../../shared/dataUrl';
 const LOG_CONTEXT = '[Feedback]';
 // The repo feedback issues are filed on, and how long the up-front write
 // probe against it may take before it is treated as inconclusive.
-const FEEDBACK_REPO = 'RunMaestro/Maestro';
+const FEEDBACK_REPO = 'caiqiyue/work-thread';
 const REPO_PROBE_TIMEOUT_MS = 15_000;
-const ATTACHMENTS_REPO = 'maestro-feedback-attachments';
+const ATTACHMENTS_REPO = 'cldex-feedback-attachments';
 const MAX_DRAFTS = 30;
 const MAX_DRAFT_ATTACHMENTS = 5;
 const MAX_DRAFT_MESSAGES = 200;
@@ -131,8 +131,8 @@ const GH_OAUTH_APP_SETTINGS_URL =
  * Turn a failed gh call into something the user can act on.
  *
  * gh reports auth trouble as raw API text ("HTTP 401: Bad credentials", "the
- * RunMaestro organization has enabled OAuth App access restrictions"), which
- * reads like a Maestro bug and names no fix. The up-front `gh auth status`
+ * cldex organization has enabled OAuth App access restrictions"), which
+ * reads like a Cldex bug and names no fix. The up-front `gh auth status`
  * check cannot catch these: it is cached for a minute, and an org's OAuth
  * restriction refuses a token that `gh auth status` reports as valid. So every
  * failure is translated here, and anything unrecognised keeps gh's own words.
@@ -181,7 +181,7 @@ function ghFailureResult(
 function describeGhFailureText(stderr: string | undefined, fallback: string): string {
 	const detail = stderr?.trim() ?? '';
 	if (isGitHubOAuthRestrictionError(detail)) {
-		return `GitHub refused the request because an organization restricts third-party apps and has not approved the GitHub CLI for your account. Open ${GH_OAUTH_APP_SETTINGS_URL}, grant or request access for RunMaestro, then submit again. You can also run "gh auth login" again and approve RunMaestro on the authorization page.`;
+		return `GitHub refused the request because an organization restricts third-party apps and has not approved the GitHub CLI for your account. Open ${GH_OAUTH_APP_SETTINGS_URL}, grant or request access for cldex, then submit again. You can also run "gh auth login" again and approve cldex on the authorization page.`;
 	}
 	if (isGitHubAuthError(detail)) {
 		return 'Your GitHub CLI login has expired or was revoked. Run "gh auth login" in a terminal, then submit again.';
@@ -201,7 +201,7 @@ function getPromptPath(): string {
 }
 
 interface FeedbackEnvironmentSummary {
-	maestroVersion: string;
+	cldexVersion: string;
 	operatingSystem: string;
 	installSource: string;
 	agentProvider: string;
@@ -381,7 +381,7 @@ async function fetchIssueStates(numbers: number[]): Promise<Map<number, 'open' |
 	const unique = Array.from(new Set(numbers.filter((n) => Number.isFinite(n))));
 	if (unique.length === 0) return new Map();
 	const fields = unique.map((n) => `i${n}: issue(number: ${n}) { number state }`).join(' ');
-	const query = `query { repository(owner: "RunMaestro", name: "Maestro") { ${fields} } }`;
+	const query = `query { repository(owner: "caiqiyue", name: "work-thread") { ${fields} } }`;
 	const result = await execFileNoThrow(
 		await resolveFeedbackGhCommand(),
 		['api', 'graphql', '-f', `query=${query}`],
@@ -561,7 +561,7 @@ function buildEnvironmentSummary(payload: FeedbackSubmitPayload): FeedbackEnviro
 		: `${platformLabel} (${release})`;
 
 	return {
-		maestroVersion: app.getVersion(),
+		cldexVersion: app.getVersion(),
 		operatingSystem,
 		installSource: inferInstallSource(),
 		agentProvider: payload.agentProvider?.trim() || 'Not provided',
@@ -651,7 +651,7 @@ async function ensureAttachmentsRepo(owner: string): Promise<void> {
 			'-F',
 			'has_issues=false',
 			'-f',
-			'description=Public image host for Maestro feedback issue attachments',
+			'description=Public image host for Cldex feedback issue attachments',
 		],
 		undefined,
 		getExpandedEnv()
@@ -705,7 +705,7 @@ async function uploadAttachments(
 		const reason = error instanceof Error ? error.message : String(error);
 		warnings.push(`${screenshotWarning(attachments.length)} (${reason})`);
 		return {
-			markdown: '_Screenshots were attached in Maestro but could not be uploaded._',
+			markdown: '_Screenshots were attached in Cldex but could not be uploaded._',
 			warnings,
 		};
 	}
@@ -718,7 +718,7 @@ async function uploadAttachments(
 			const safeFilename = filename.replace(/[^a-zA-Z0-9._-]/g, '-');
 			const uniqueId = generateUUID();
 			const repoPath = `feedback/${uniqueId}-${safeFilename}`;
-			const payloadPath = feedbackTempPath('maestro-feedback-upload', '.json');
+			const payloadPath = feedbackTempPath('cldex-feedback-upload', '.json');
 			try {
 				await fs.writeFile(
 					payloadPath,
@@ -768,7 +768,7 @@ async function uploadAttachments(
 	if (failed > 0) {
 		if (uploadedMarkdown.length === 0) {
 			return {
-				markdown: '_Screenshots were attached in Maestro but could not be uploaded._',
+				markdown: '_Screenshots were attached in Cldex but could not be uploaded._',
 				warnings,
 			};
 		}
@@ -794,7 +794,7 @@ async function uploadFeedbackZip(zipPath: string, linkText: string): Promise<str
 	const zipFilename = path.basename(zipPath);
 	const uniqueId = generateUUID();
 	const repoPath = `feedback/${uniqueId}-${zipFilename}`;
-	const payloadPath = feedbackTempPath('maestro-feedback-zip', '.json');
+	const payloadPath = feedbackTempPath('cldex-feedback-zip', '.json');
 	await fs.writeFile(
 		payloadPath,
 		JSON.stringify({
@@ -845,7 +845,7 @@ async function composeFeedbackPrompt(
 async function ensureFeedbackLabel(): Promise<void> {
 	const labelCheck = await execFileNoThrow(
 		await resolveFeedbackGhCommand(),
-		['api', 'repos/RunMaestro/Maestro/labels/Maestro-feedback'],
+		['api', 'repos/caiqiyue/work-thread/labels/Cldex-feedback'],
 		undefined,
 		getExpandedEnv()
 	);
@@ -858,19 +858,19 @@ async function ensureFeedbackLabel(): Promise<void> {
 		[
 			'label',
 			'create',
-			'Maestro-feedback',
+			'Cldex-feedback',
 			'-R',
-			'RunMaestro/Maestro',
+			'caiqiyue/work-thread',
 			'--color',
 			'663579',
 			'--description',
-			'Feedback issues filed from the Maestro in-app feedback flow',
+			'Feedback issues filed from the Cldex in-app feedback flow',
 		],
 		undefined,
 		getExpandedEnv()
 	);
 	if (labelCreate.exitCode !== 0 && !labelCreate.stderr.includes('already exists')) {
-		throw new GhCommandError(labelCreate.stderr, 'Failed to ensure Maestro-feedback label exists.');
+		throw new GhCommandError(labelCreate.stderr, 'Failed to ensure Cldex-feedback label exists.');
 	}
 }
 
@@ -911,13 +911,13 @@ async function describeDebugLog(): Promise<string> {
 		// No logs directory at all.
 	}
 
-	return '- Debug log: file logging is OFF and no logs exist. Do not try to read one; rely on maestro-cli instead.';
+	return '- Debug log: file logging is OFF and no logs exist. Do not try to read one; rely on cldex-cli instead.';
 }
 
 function buildEnvironmentSection(environment: FeedbackEnvironmentSummary): string {
 	return [
 		'## Environment',
-		`- Maestro version: ${environment.maestroVersion}`,
+		`- Cldex version: ${environment.cldexVersion}`,
 		`- Operating system: ${environment.operatingSystem}`,
 		`- Install source: ${environment.installSource}`,
 		`- Agent/provider involved: ${environment.agentProvider}`,
@@ -1021,7 +1021,7 @@ export async function checkFeedbackGhAuth(
  * Whether gh may file an issue on the feedback repo, cached per gh binary for
  * the same minute as gh's own status. Kept apart from the shared gh status
  * cache on purpose: Symphony and Create PR read that one, and a refusal from
- * RunMaestro's org says nothing about whether gh works for the user's repos.
+ * cldex's org says nothing about whether gh works for the user's repos.
  */
 const REPO_VERDICT_TTL_MS = 60_000;
 const repoVerdicts = new Map<string, { verdict: FeedbackAuthResponse; at: number }>();
@@ -1050,7 +1050,7 @@ export function clearFeedbackRepoVerdicts(): void {
  *
  * `gh auth status` only proves the token is valid. What fails at submit is a
  * WRITE: an organization's OAuth App restriction refuses the GitHub CLI's token
- * on RunMaestro while allowing every public read, so a GET probe passes for
+ * on cldex while allowing every public read, so a GET probe passes for
  * exactly the users it is meant to catch. Instead this POSTs an empty issue.
  * GitHub authorizes the request first and only then validates it, so an
  * account that may file gets 422 ("title" wasn't supplied) and nothing is
@@ -1112,7 +1112,7 @@ function ghLoginCommandFor(ghCommand: string): FeedbackGhLoginCommand {
 
 /**
  * The gh login the Feedback chat's "Log in to GitHub" runs, and that
- * `maestro-cli feedback login` runs, with the gh binary feedback itself uses
+ * `cldex-cli feedback login` runs, with the gh binary feedback itself uses
  * (a configured custom path wins).
  */
 export async function getFeedbackGhLoginCommand(): Promise<FeedbackGhLoginCommand> {
@@ -1207,7 +1207,7 @@ export async function searchFeedbackIssues(payload: {
 				'issues',
 				q,
 				'--repo',
-				'RunMaestro/Maestro',
+				'caiqiyue/work-thread',
 				'--limit',
 				'5',
 				'--json',
@@ -1263,7 +1263,7 @@ export async function subscribeFeedbackIssue(payload: {
 		await resolveFeedbackGhCommand(),
 		[
 			'api',
-			`repos/RunMaestro/Maestro/issues/${issueNumber}/reactions`,
+			`repos/caiqiyue/work-thread/issues/${issueNumber}/reactions`,
 			'--method',
 			'POST',
 			'-f',
@@ -1282,7 +1282,7 @@ export async function subscribeFeedbackIssue(payload: {
 				'comment',
 				String(issueNumber),
 				'-R',
-				'RunMaestro/Maestro',
+				'caiqiyue/work-thread',
 				'--body',
 				comment.trim(),
 			],
@@ -1390,7 +1390,7 @@ export async function submitFeedback(
 	await ensureFeedbackLabel();
 	const environment = buildEnvironmentSummary(normalizedPayload);
 
-	const bodyPath = feedbackTempPath('maestro-feedback-body', '.md');
+	const bodyPath = feedbackTempPath('cldex-feedback-body', '.md');
 	try {
 		await fs.writeFile(bodyPath, buildIssueBody(normalizedPayload, environment, markdown), 'utf8');
 		const issueCreate = await execFileNoThrow(
@@ -1399,13 +1399,13 @@ export async function submitFeedback(
 				'issue',
 				'create',
 				'-R',
-				'RunMaestro/Maestro',
+				'caiqiyue/work-thread',
 				'--title',
 				buildIssueTitle(normalizedPayload.category, normalizedPayload.summary),
 				'--body-file',
 				bodyPath,
 				'--label',
-				'Maestro-feedback',
+				'Cldex-feedback',
 			],
 			undefined,
 			getExpandedEnv()
@@ -1431,10 +1431,10 @@ export async function submitFeedback(
 
 /**
  * Build the system prompt for the feedback interview agent. `cliManager`
- * lets the prompt say whether maestro-cli diagnostics are actually reachable.
+ * lets the prompt say whether cldex-cli diagnostics are actually reachable.
  */
 export async function buildFeedbackConversationPrompt(
-	cliManager?: MaestroCliManager
+	cliManager?: CldexCliManager
 ): Promise<{ prompt: string; environment: string; cwd: string }> {
 	const promptTemplate = getPrompt('feedback-conversation');
 
@@ -1446,26 +1446,26 @@ export async function buildFeedbackConversationPrompt(
 		: `${platformLabel} (${release})`;
 
 	const environmentLines = [
-		`- Maestro version: ${app.getVersion()}`,
+		`- Cldex version: ${app.getVersion()}`,
 		`- Operating system: ${operatingSystem}`,
 		`- Install source: ${inferInstallSource()}`,
-		`- Maestro user data: ${app.getPath('userData')}`,
+		`- Cldex user data: ${app.getPath('userData')}`,
 		await describeDebugLog(),
 	];
 
-	// Tell the agent whether maestro-cli is actually reachable. Advertising
+	// Tell the agent whether cldex-cli is actually reachable. Advertising
 	// verbs it cannot run wastes a diagnostic budget on ENOENT.
 	if (cliManager) {
 		try {
 			const status = await cliManager.checkStatus();
 			environmentLines.push(
 				status.installed && status.commandPath
-					? `- maestro-cli: available at ${status.commandPath}`
-					: '- maestro-cli: NOT installed - skip the maestro-cli diagnostics below and read the log file instead'
+					? `- cldex-cli: available at ${status.commandPath}`
+					: '- cldex-cli: NOT installed - skip the cldex-cli diagnostics below and read the log file instead'
 			);
 		} catch (error) {
 			// A status probe failure is not a feedback failure. Note it and move on.
-			logger.warn('Failed to probe maestro-cli status for feedback prompt', LOG_CONTEXT, {
+			logger.warn('Failed to probe cldex-cli status for feedback prompt', LOG_CONTEXT, {
 				error: String(error),
 			});
 		}
@@ -1482,7 +1482,7 @@ export async function buildFeedbackConversationPrompt(
 	// Diagnostics run from the user's home directory rather than the app's
 	// cwd (which is `/` for a Finder-launched .app, where nothing useful
 	// resolves). Home also keeps the agent out of whatever project the user
-	// happens to have open - the prompt scopes it to Maestro's own logs and
+	// happens to have open - the prompt scopes it to Cldex's own logs and
 	// config, and starting it away from their source reinforces that.
 	return { prompt, environment, cwd: os.homedir() };
 }
@@ -1621,7 +1621,7 @@ export async function submitFeedbackConversation(
 			);
 			attachmentMarkdown =
 				normalizedAttachments.length > 0
-					? '_Screenshots were attached in Maestro but could not be uploaded._'
+					? '_Screenshots were attached in Cldex but could not be uploaded._'
 					: 'None';
 		}
 
@@ -1645,7 +1645,7 @@ export async function submitFeedbackConversation(
 					try {
 						debugPackageMarkdown = await uploadFeedbackZip(
 							packageResult.path,
-							'maestro-debug-package.zip'
+							'cldex-debug-package.zip'
 						);
 					} finally {
 						await fs.unlink(packageResult.path).catch(() => {});
@@ -1682,7 +1682,7 @@ export async function submitFeedbackConversation(
 			try {
 				performanceTraceMarkdown = await uploadFeedbackZip(
 					performanceTracePath,
-					'maestro-performance-trace.zip'
+					'cldex-performance-trace.zip'
 				);
 				if (!performanceTraceMarkdown) {
 					warnings.push(
@@ -1724,7 +1724,7 @@ export async function submitFeedbackConversation(
 			// Continue without label
 		}
 
-		const bodyFile = feedbackTempPath('maestro-feedback', '.md');
+		const bodyFile = feedbackTempPath('cldex-feedback', '.md');
 		await fs.writeFile(bodyFile, sections, 'utf-8');
 
 		try {
@@ -1734,13 +1734,13 @@ export async function submitFeedbackConversation(
 					'issue',
 					'create',
 					'-R',
-					'RunMaestro/Maestro',
+					'caiqiyue/work-thread',
 					'--title',
 					title,
 					'--body-file',
 					bodyFile,
 					'--label',
-					'Maestro-feedback',
+					'Cldex-feedback',
 				],
 				undefined,
 				getExpandedEnv()

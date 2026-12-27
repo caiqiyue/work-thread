@@ -300,7 +300,7 @@ describe('web-desktop electron-shim bridge reconnect', () => {
 	it('goes to the login page on a 4401 close instead of reconnecting', () => {
 		const before = InertWebSocket.instances.length;
 		const current = InertWebSocket.instances[before - 1];
-		window.__MAESTRO_CONFIG__ = { securityToken: 'tok-123' } as never;
+		window.__CLDEX_CONFIG__ = { securityToken: 'tok-123' } as never;
 
 		vi.useFakeTimers();
 		try {
@@ -313,7 +313,7 @@ describe('web-desktop electron-shim bridge reconnect', () => {
 		expect(window.location.href).toBe('/tok-123/login');
 		// No retry was scheduled: a reconnect here is a loop, not a recovery.
 		expect(InertWebSocket.instances.length).toBe(before);
-		delete window.__MAESTRO_CONFIG__;
+		delete window.__CLDEX_CONFIG__;
 	});
 
 	it('resumes in place when the server can replay the gap, and reloads only when it cannot', async () => {

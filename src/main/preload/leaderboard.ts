@@ -1,7 +1,7 @@
 /**
  * Preload API for leaderboard
  *
- * Provides the window.maestro.leaderboard namespace for:
+ * Provides the window.cldex.leaderboard namespace for:
  * - Getting installation ID
  * - Submitting leaderboard entries
  * - Polling auth status after email confirmation
@@ -172,13 +172,13 @@ export interface LeaderboardSyncResponse {
 export function createLeaderboardApi() {
 	return {
 		/**
-		 * Get the unique installation ID for this Maestro installation
+		 * Get the unique installation ID for this Cldex installation
 		 */
 		getInstallationId: (): Promise<string | null> =>
 			ipcRenderer.invoke('leaderboard:getInstallationId'),
 
 		/**
-		 * Submit leaderboard entry to runmaestro.ai
+		 * Submit leaderboard entry to cldex.invalid
 		 * @param data - Leaderboard submission data
 		 */
 		submit: (data: LeaderboardSubmitData): Promise<LeaderboardSubmitResponse> =>

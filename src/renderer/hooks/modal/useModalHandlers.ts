@@ -308,7 +308,7 @@ export function useModalHandlers(
 
 	const handleCancelQuit = useCallback(() => {
 		getModalActions().setQuitConfirmModalOpen(false);
-		window.maestro.app.cancelQuit();
+		window.cldex.app.cancelQuit();
 	}, []);
 
 	// Defer the quit: close the modal, release this quit attempt so the app keeps
@@ -318,7 +318,7 @@ export function useModalHandlers(
 	const handleQuitWhenIdle = useCallback((options?: QuitConfirmOptions) => {
 		getModalActions().setQuitConfirmModalOpen(false);
 		useQuitWhenIdleStore.getState().arm({ resumeAutoRuns: options?.resumeAutoRuns ?? false });
-		window.maestro.app.cancelQuit();
+		window.cldex.app.cancelQuit();
 	}, []);
 
 	// ====================================================================
@@ -357,7 +357,7 @@ export function useModalHandlers(
 			}
 			// Also bump the daily-firings counter so the Usage Dashboard bar
 			// chart includes shortcuts handled inside the System Log Viewer.
-			void window.maestro?.stats?.recordShortcutUsage?.(Date.now(), shortcutId);
+			void window.cldex?.stats?.recordShortcutUsage?.(Date.now(), shortcutId);
 		},
 		[onKeyboardMasteryLevelUp]
 	);

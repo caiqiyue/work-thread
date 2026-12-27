@@ -41,21 +41,21 @@ describe('TextareaHighlightOverlay', () => {
 	});
 
 	it('marks every occurrence of the query', () => {
-		const { backdrop } = renderOverlay('pedram and pedram again', 'pedram');
+		const { backdrop } = renderOverlay('developer and developer again', 'developer');
 		const marks = backdrop!.querySelectorAll('mark');
 		expect(marks).toHaveLength(2);
-		expect(Array.from(marks, (m) => m.textContent)).toEqual(['pedram', 'pedram']);
+		expect(Array.from(marks, (m) => m.textContent)).toEqual(['developer', 'developer']);
 	});
 
 	it('matches case-insensitively while preserving the original casing', () => {
-		const { backdrop } = renderOverlay('Pedram', 'pedram');
-		expect(backdrop!.querySelector('mark')?.textContent).toBe('Pedram');
+		const { backdrop } = renderOverlay('Developer', 'developer');
+		expect(backdrop!.querySelector('mark')?.textContent).toBe('Developer');
 	});
 
 	it('paints only a background - every glyph it owns is transparent', () => {
 		// If the backdrop drew visible text it would double every character,
 		// slightly offset, which reads as a rendering fault.
-		const { backdrop } = renderOverlay('ask pedram now', 'pedram');
+		const { backdrop } = renderOverlay('ask developer now', 'developer');
 		const mark = backdrop!.querySelector('mark') as HTMLElement;
 		expect(mark.style.color).toBe('transparent');
 		expect(mark.style.backgroundColor).toBeTruthy();
@@ -65,8 +65,8 @@ describe('TextareaHighlightOverlay', () => {
 	});
 
 	it('reproduces the document exactly, so marks line up with the text above', () => {
-		const text = 'alpha pedram\nbeta\n\ngamma pedram';
-		const { backdrop } = renderOverlay(text, 'pedram');
+		const text = 'alpha developer\nbeta\n\ngamma developer';
+		const { backdrop } = renderOverlay(text, 'developer');
 		// A trailing newline is appended so a document ending in one keeps its
 		// last row; everything before it must match the source character for
 		// character.
@@ -74,7 +74,7 @@ describe('TextareaHighlightOverlay', () => {
 	});
 
 	it('is hidden from assistive tech and from the pointer', () => {
-		const { backdrop } = renderOverlay('pedram', 'pedram');
+		const { backdrop } = renderOverlay('developer', 'developer');
 		expect(backdrop!.getAttribute('aria-hidden')).toBe('true');
 		// pointer-events comes from the stylesheet, which jsdom does not load, so
 		// assert the class that carries it rather than the computed value.
@@ -82,12 +82,12 @@ describe('TextareaHighlightOverlay', () => {
 	});
 
 	it('carries the editor fill, since the textarea above goes transparent', () => {
-		const { backdrop } = renderOverlay('pedram', 'pedram');
+		const { backdrop } = renderOverlay('developer', 'developer');
 		expect((backdrop as HTMLElement).style.backgroundColor).toBeTruthy();
 	});
 
 	it('follows the textarea when it scrolls', () => {
-		const { backdrop, ref } = renderOverlay('pedram\n'.repeat(50), 'pedram');
+		const { backdrop, ref } = renderOverlay('developer\n'.repeat(50), 'developer');
 		const textarea = ref.current!;
 
 		Object.defineProperty(textarea, 'scrollTop', { value: 120, writable: true });

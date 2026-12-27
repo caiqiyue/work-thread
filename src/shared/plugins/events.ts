@@ -15,7 +15,7 @@ export const PLUGIN_EVENT_TOPICS = [
 	'session.removed',
 	'agent.awaiting', // an agent is blocked waiting on input (no prompt text)
 	'agent.statusChanged',
-	'cue.fired', // a Maestro Cue trigger fired (type only)
+	'cue.fired', // a Cldex Cue trigger fired (type only)
 	'agent.exited', // an agent process exited (sessionId + exit code, no output)
 	'agent.error', // an agent surfaced an error (type + recoverable, no message body)
 	'usage.updated', // token/cost usage update for a session (counts only)

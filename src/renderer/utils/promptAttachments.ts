@@ -101,7 +101,7 @@ export function decodeAttachmentText(bytes: ArrayBuffer): string | null {
 
 function localPathOf(file: File): string {
 	// Electron resolves a File to its path; the browser build has no path at all.
-	return window.maestro?.fs?.getPathForFile?.(file) || '';
+	return window.cldex?.fs?.getPathForFile?.(file) || '';
 }
 
 /**

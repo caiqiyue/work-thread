@@ -10,7 +10,7 @@ export function useFeishu() {
 	useEffect(() => {
 		let active = true;
 		const refresh = () => {
-			void window.maestro.feishu
+			void window.cldex.feishu
 				?.request({ action: 'status' })
 				.then((result) => {
 					if (active && result.ok && result.status) setStatus(result.status);
@@ -31,8 +31,8 @@ export function useFeishu() {
 		setMessage('');
 		setFailed(false);
 		try {
-			if (!window.maestro.feishu) throw new Error('飞书扩展仅在本机桌面端可用。');
-			const result = await window.maestro.feishu.request(input);
+			if (!window.cldex.feishu) throw new Error('飞书扩展仅在本机桌面端可用。');
+			const result = await window.cldex.feishu.request(input);
 			setFailed(!result.ok);
 			setMessage(result.error || result.message || '');
 			if (result.status) {

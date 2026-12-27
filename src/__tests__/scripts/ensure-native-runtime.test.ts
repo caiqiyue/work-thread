@@ -14,7 +14,7 @@ describe('buildRebuildSpawn', () => {
 			buildRebuildSpawn('node', {
 				moduleName: 'better-sqlite3',
 				win32: true,
-				rootDir: 'D:\\a\\Maestro\\Maestro',
+				rootDir: 'D:\\a\\Cldex\\Cldex',
 			})
 		).toEqual({
 			command: 'npm.cmd rebuild better-sqlite3',
@@ -28,11 +28,11 @@ describe('buildRebuildSpawn', () => {
 			buildRebuildSpawn('electron', {
 				moduleName: 'better-sqlite3',
 				win32: true,
-				rootDir: 'C:\\Users\\Dev User\\Maestro',
+				rootDir: 'C:\\Users\\Dev User\\Cldex',
 			})
 		).toEqual({
 			command:
-				'"C:\\Users\\Dev User\\Maestro\\node_modules\\.bin\\electron-rebuild.cmd" -f -w better-sqlite3',
+				'"C:\\Users\\Dev User\\Cldex\\node_modules\\.bin\\electron-rebuild.cmd" -f -w better-sqlite3',
 			args: [],
 			shell: true,
 		});

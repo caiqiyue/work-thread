@@ -270,7 +270,7 @@ function scanMentionTokens(text: string): Array<{ raw: string; index: number }> 
  *
  * Names with emojis, Unicode, dots, hyphens, underscores, colons, and the
  * bracket punctuation of legacy normalized display names survive:
- * @RunMaestro.ai, @my-agent, @CIA-Agent-(Super-Cool), @日本語,
+ * @cldex.invalid, @my-agent, @CIA-Agent-(Super-Cool), @日本語,
  * @Tome:-RSSidian.
  *
  * Pass `knownNames` (participant and agent names) so a colon inside a name is
@@ -378,7 +378,7 @@ export function findAgentForParticipantName<T extends { name: string }>(
 }
 
 /**
- * The Maestro agent a participant was added from. By `sourceSessionId` when
+ * The Cldex agent a participant was added from. By `sourceSessionId` when
  * the participant has one, so a renamed agent stays linked and a deleted one
  * resolves to nothing (never to a newer agent that took its name). Chats
  * saved before the field existed fall back to a conservative name match.
@@ -402,10 +402,10 @@ export function findParticipantSourceAgent<T extends { id: string; name: string 
  */
 export interface GroupChatParticipant {
 	name: string;
-	/** Provider type (e.g. `claude-code`), NOT the Maestro agent. See `sourceSessionId`. */
+	/** Provider type (e.g. `claude-code`), NOT the Cldex agent. See `sourceSessionId`. */
 	agentId: string;
 	/**
-	 * GUID of the Maestro agent (`Session.id`) this participant was added from.
+	 * GUID of the Cldex agent (`Session.id`) this participant was added from.
 	 * It is the participant's link back to that agent's cwd, SSH config and
 	 * settings, so the link survives a rename. Chats saved before this field
 	 * existed have none; the router backfills it by name (see
@@ -456,11 +456,11 @@ export interface ModeratorConfig {
 		workingDirOverride?: string;
 	};
 	/** Claude token-source opt-in (Claude Code moderator only). See getClaudeTokenMode. */
-	enableMaestroP?: boolean;
-	/** Refines enableMaestroP: 'interactive' (always TUI) vs 'dynamic' (auto-switch). */
-	maestroPMode?: 'interactive' | 'dynamic';
-	/** Optional maestro-p script override. */
-	maestroPPath?: string;
+	enableCldexP?: boolean;
+	/** Refines enableCldexP: 'interactive' (always TUI) vs 'dynamic' (auto-switch). */
+	cldexPMode?: 'interactive' | 'dynamic';
+	/** Optional cldex-p script override. */
+	cldexPPath?: string;
 }
 
 /**
@@ -485,7 +485,7 @@ export interface GroupChat {
 	archived?: boolean;
 	/**
 	 * When true (the default), the moderator only hands work to an agent whose
-	 * Maestro agent is idle, holding the handoff until it is rather than
+	 * Cldex agent is idle, holding the handoff until it is rather than
 	 * starting a second process there. Undefined means enabled - read it through
 	 * {@link requiresIdleParticipants} rather than testing the field, so chats
 	 * created before this setting existed keep the safe behavior.

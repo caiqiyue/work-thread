@@ -88,7 +88,7 @@ describe('parseYamlKeyValues', () => {
 		// shredded into bogus key/value rows.
 		const yaml = [
 			'notes: |',
-			'  Pedram-flagged 2026-05-13: "lot of people talking about conductor"',
+			'  Developer-flagged 2026-05-13: "lot of people talking about conductor"',
 			'  Parent: "I actually think AI wrappers capture value."',
 			'tier: T3',
 		].join('\n');
@@ -96,7 +96,7 @@ describe('parseYamlKeyValues', () => {
 			{
 				key: 'notes',
 				value:
-					'Pedram-flagged 2026-05-13: "lot of people talking about conductor"\nParent: "I actually think AI wrappers capture value."',
+					'Developer-flagged 2026-05-13: "lot of people talking about conductor"\nParent: "I actually think AI wrappers capture value."',
 			},
 			{ key: 'tier', value: 'T3' },
 		]);

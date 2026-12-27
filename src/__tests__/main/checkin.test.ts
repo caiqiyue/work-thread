@@ -18,7 +18,7 @@ vi.mock('../../main/utils/logger', () => ({
 	},
 }));
 
-const CHECKIN_ENDPOINT = 'https://runmaestro.ai/api/telemetry/checkin';
+const CHECKIN_ENDPOINT = 'https://cldex.invalid/api/telemetry/checkin';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const mockFetch = vi.fn();
@@ -49,13 +49,23 @@ async function loadModule() {
 
 describe('checkin', () => {
 	beforeEach(() => {
-		userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-checkin-'));
+		vi.stubEnv('CLDEX_CHECKIN_URL', CHECKIN_ENDPOINT);
+		userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-checkin-'));
 		mockFetch.mockReset();
 		mockFetch.mockResolvedValue({ ok: true, status: 200 });
 	});
 
 	afterEach(() => {
+		vi.unstubAllEnvs();
 		fs.rmSync(userDataDir, { recursive: true, force: true });
+	});
+
+	it('does not collect or transmit a check-in without an explicitly configured endpoint', async () => {
+		vi.stubEnv('CLDEX_CHECKIN_URL', '');
+		const { sendCheckin } = await loadModule();
+		await sendCheckin(makeApp());
+		expect(mockFetch).not.toHaveBeenCalled();
+		expect(fs.readdirSync(userDataDir)).toEqual([]);
 	});
 
 	it('generates and persists a UUID, then POSTs guid + version', async () => {
@@ -134,7 +144,7 @@ describe('checkin', () => {
 	it('never pings from an unpackaged build', async () => {
 		// Dev runs and the e2e suite are not part of the install base. An
 		// unpackaged launch can also report the Electron binary version rather
-		// than Maestro's, which is what put phantom installs in the analytics.
+		// than Cldex's, which is what put phantom installs in the analytics.
 		const { sendCheckin } = await loadModule();
 		await sendCheckin(makeApp('1.2.3', false));
 

@@ -39,10 +39,10 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	toolHandler = undefined;
 
-	(window as any).maestro = {
-		...((window as any).maestro || {}),
+	(window as any).cldex = {
+		...((window as any).cldex || {}),
 		process: {
-			...((window as any).maestro?.process || {}),
+			...((window as any).cldex?.process || {}),
 			onToolExecution: vi.fn((h: ToolHandler) => {
 				toolHandler = h;
 				return mockUnsubscribe;

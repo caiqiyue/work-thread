@@ -93,7 +93,7 @@ const COLOR_PREF_KEY = 'groupChatColorPreferences';
  */
 export async function loadColorPreferences(): Promise<Record<string, number>> {
 	try {
-		const prefs = await window.maestro.settings.get(COLOR_PREF_KEY);
+		const prefs = await window.cldex.settings.get(COLOR_PREF_KEY);
 		return (prefs as Record<string, number>) || {};
 	} catch {
 		return {};
@@ -106,7 +106,7 @@ export async function loadColorPreferences(): Promise<Record<string, number>> {
  * @param preferences - Map of sessionPath -> colorIndex
  */
 export async function saveColorPreferences(preferences: Record<string, number>): Promise<void> {
-	await window.maestro.settings.set(COLOR_PREF_KEY, preferences);
+	await window.cldex.settings.set(COLOR_PREF_KEY, preferences);
 }
 
 /**

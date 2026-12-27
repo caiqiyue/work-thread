@@ -1,5 +1,5 @@
 /**
- * Wires the seven group chat requests from the WebSocket bridge (maestro-cli
+ * Wires the seven group chat requests from the WebSocket bridge (cldex-cli
  * `group-chat`, the web/mobile client) to the renderer service that answers
  * them. Without these listeners every request times out in main.
  *
@@ -25,7 +25,7 @@ function report(operation: string, error: unknown, extra: Record<string, unknown
 
 export function useRemoteGroupChat(): void {
 	useEffect(() => {
-		const { process } = window.maestro;
+		const { process } = window.cldex;
 
 		const unsubscribers = [
 			process.onRemoteGetGroupChats((responseChannel) => {

@@ -304,7 +304,7 @@ describe('steeringBlocker', () => {
 	// and would never read one parked here.
 	it('refuses a run owned by another client', () => {
 		expect(steeringBlocker({ isRunning: true, mirrored: true } as BatchRunState)).toMatch(
-			/another Maestro client/
+			/another Cldex client/
 		);
 	});
 });

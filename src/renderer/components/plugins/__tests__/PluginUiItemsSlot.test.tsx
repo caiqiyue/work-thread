@@ -39,7 +39,7 @@ function uiItem(over: Partial<UiItemContribution> = {}): UiItemContribution {
 }
 
 // Test double for the renderer plugin bridge; only the methods the slot path
-// exercises. The global test setup defines window.maestro without `plugins`.
+// exercises. The global test setup defines window.cldex without `plugins`.
 const pluginBridge = {
 	contributions: vi.fn<() => Promise<AggregatedContributions>>(),
 	onChanged: vi.fn<(listener: () => void) => () => void>(() => () => {}),
@@ -49,7 +49,7 @@ const pluginBridge = {
 beforeEach(() => {
 	// Structurally-compatible test double; the real type carries extra management
 	// methods the uiItems slot never calls.
-	window.maestro.plugins = pluginBridge as unknown as typeof window.maestro.plugins;
+	window.cldex.plugins = pluginBridge as unknown as typeof window.cldex.plugins;
 	pluginBridge.contributions.mockReset().mockResolvedValue(EMPTY);
 	pluginBridge.invokeCommand.mockReset().mockResolvedValue({ dispatched: true });
 	pluginBridge.onChanged.mockClear();

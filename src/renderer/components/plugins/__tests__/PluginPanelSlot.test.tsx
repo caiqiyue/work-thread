@@ -43,7 +43,7 @@ function panel(over: Partial<PanelContribution> = {}): PanelContribution {
 }
 
 // Test double for the renderer plugin bridge; only the methods the slot path
-// exercises. The global test setup defines window.maestro without `plugins`.
+// exercises. The global test setup defines window.cldex without `plugins`.
 const pluginBridge = {
 	contributions: vi.fn<() => Promise<AggregatedContributions>>(),
 	onChanged: vi.fn(() => () => {}),
@@ -54,7 +54,7 @@ const pluginBridge = {
 beforeEach(() => {
 	// Structurally-compatible test double; the real type carries extra management
 	// methods the docked-panel path never calls.
-	window.maestro.plugins = pluginBridge as unknown as typeof window.maestro.plugins;
+	window.cldex.plugins = pluginBridge as unknown as typeof window.cldex.plugins;
 	pluginBridge.contributions.mockReset().mockResolvedValue(EMPTY);
 	pluginBridge.onChanged.mockClear();
 	// The collapsed-panel set is a module-level store singleton; reset it so one

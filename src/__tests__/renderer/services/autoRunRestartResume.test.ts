@@ -57,8 +57,8 @@ beforeEach(() => {
 			createMockSession({ id: 'agent-b', name: 'Beta' }),
 		],
 	});
-	vi.mocked(window.maestro.autorun.saveRestartResume).mockReset().mockResolvedValue(0);
-	vi.mocked(window.maestro.autorun.takeRestartResume).mockReset().mockResolvedValue([]);
+	vi.mocked(window.cldex.autorun.saveRestartResume).mockReset().mockResolvedValue(0);
+	vi.mocked(window.cldex.autorun.takeRestartResume).mockReset().mockResolvedValue([]);
 });
 
 describe('selectResumableAutoRunIds', () => {
@@ -171,21 +171,21 @@ describe('buildRestartEntries', () => {
 describe('saveAutoRunsForRestart', () => {
 	it('does not touch main when nothing is running', async () => {
 		expect(await saveAutoRunsForRestart('update')).toBe(0);
-		expect(window.maestro.autorun.saveRestartResume).not.toHaveBeenCalled();
+		expect(window.cldex.autorun.saveRestartResume).not.toHaveBeenCalled();
 	});
 
 	it('sends every resumable run to main', async () => {
-		vi.mocked(window.maestro.autorun.saveRestartResume).mockResolvedValue(1);
+		vi.mocked(window.cldex.autorun.saveRestartResume).mockResolvedValue(1);
 		trackAutoRunLaunch('agent-a', docConfig, '/folder');
 		setRuns({ 'agent-a': runState() });
 
 		expect(await saveAutoRunsForRestart('update')).toBe(1);
-		const [entries] = vi.mocked(window.maestro.autorun.saveRestartResume).mock.calls[0];
+		const [entries] = vi.mocked(window.cldex.autorun.saveRestartResume).mock.calls[0];
 		expect(entries.map((e) => e.sessionId)).toEqual(['agent-a']);
 	});
 
 	it('rejects when main cannot save, so the caller can cancel the restart', async () => {
-		vi.mocked(window.maestro.autorun.saveRestartResume).mockRejectedValue(new Error('disk full'));
+		vi.mocked(window.cldex.autorun.saveRestartResume).mockRejectedValue(new Error('disk full'));
 		trackAutoRunLaunch('agent-a', docConfig, '/folder');
 		setRuns({ 'agent-a': runState() });
 		await expect(saveAutoRunsForRestart('update')).rejects.toThrow('disk full');
@@ -237,7 +237,7 @@ describe('resumeAutoRunsAfterRestart', () => {
 
 	it('starts each saved run at its resume point without waiting for it to finish', async () => {
 		const now = 10_000;
-		vi.mocked(window.maestro.autorun.takeRestartResume).mockResolvedValue([saved('agent-a', now)]);
+		vi.mocked(window.cldex.autorun.takeRestartResume).mockResolvedValue([saved('agent-a', now)]);
 		// A run promise that never settles: the resume must not block on it.
 		const startBatchRun = vi.fn(() => new Promise<void>(() => {}));
 
@@ -251,7 +251,7 @@ describe('resumeAutoRunsAfterRestart', () => {
 
 	it('skips stale entries, deleted agents, and agents already running Auto Run', async () => {
 		const now = AUTO_RUN_RESTART_RESUME_TTL_MS * 3;
-		vi.mocked(window.maestro.autorun.takeRestartResume).mockResolvedValue([
+		vi.mocked(window.cldex.autorun.takeRestartResume).mockResolvedValue([
 			saved('agent-a', 0),
 			saved('gone', now),
 			saved('agent-b', now),

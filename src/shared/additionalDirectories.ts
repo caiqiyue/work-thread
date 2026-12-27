@@ -8,7 +8,7 @@
  *   1. `normalizeAdditionalDirectories` - what gets persisted on the session
  *      (tilde-expanded, trimmed, de-duped).
  *   2. `formatAdditionalDirectoriesForPrompt` - the markdown block substituted
- *      into `{{ADDITIONAL_DIRECTORIES}}` in the Maestro system prompt. EVERY
+ *      into `{{ADDITIONAL_DIRECTORIES}}` in the Cldex system prompt. EVERY
  *      agent gets this, whether or not its CLI can enforce anything.
  *   3. `dirsWithAnyAccess` / `dirsWithWriteAccess` / `repeatDirFlag` - the
  *      building blocks each provider's `additionalDirArgs` uses in

@@ -56,7 +56,7 @@ describe('handleCreateSession - context window provenance (finding AD1)', () => 
 
 		expect(config?.customContextWindow).toBe(120000);
 		// Without the allowlist entry the number arrives but its provenance does
-		// not, so `maestro-cli create-agent --context-window` is silently
+		// not, so `cldex-cli create-agent --context-window` is silently
 		// overridden by the provider's report - the harm AD1 exists to remove.
 		expect(config?.contextWindowSource).toBe('user-edited');
 	});

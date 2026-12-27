@@ -41,7 +41,7 @@ export function useBatchBroadcast({ dispatch }: UseBatchBroadcastDeps): UseBatch
 			state &&
 			(state.isRunning || state.completedTasks > 0 || state.completedTasksAcrossAllDocs > 0)
 		) {
-			window.maestro.web.broadcastAutoRunState(sessionId, {
+			window.cldex.web.broadcastAutoRunState(sessionId, {
 				isRunning: state.isRunning,
 				totalTasks: state.totalTasks,
 				completedTasks: state.completedTasks,
@@ -80,7 +80,7 @@ export function useBatchBroadcast({ dispatch }: UseBatchBroadcastDeps): UseBatch
 				loopIteration: state.loopIteration,
 			});
 		} else {
-			window.maestro.web.broadcastAutoRunState(sessionId, null);
+			window.cldex.web.broadcastAutoRunState(sessionId, null);
 		}
 	}, []);
 

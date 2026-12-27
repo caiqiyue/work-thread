@@ -70,7 +70,7 @@ const defaultProps = {
 	onCopyFileName: vi.fn(),
 	onDownloadFile: vi.fn(),
 	onOpenInDefaultApp: vi.fn(),
-	onOpenInMaestroBrowser: vi.fn(),
+	onOpenInCldexBrowser: vi.fn(),
 	onOpenInExplorer: vi.fn(),
 	onOpenNewFile: vi.fn(),
 	onOpenNewFolder: vi.fn(),
@@ -88,17 +88,17 @@ const defaultProps = {
 	onOpenDelete: vi.fn(),
 };
 
-const origMaestro = (window as any).maestro;
+const origCldex = (window as any).cldex;
 
 describe('FileTreeContextMenu', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mockUsePhoneLayout.mockReturnValue(false);
-		(window as any).maestro = { platform: 'darwin' };
+		(window as any).cldex = { platform: 'darwin' };
 	});
 
 	afterEach(() => {
-		(window as any).maestro = origMaestro;
+		(window as any).cldex = origCldex;
 	});
 
 	it('shows Preview + Open in Default App + Copy Path + Reveal + Rename + Delete for a file', () => {
@@ -221,12 +221,12 @@ describe('FileTreeContextMenu', () => {
 		expect(screen.queryByText(/Preview All .* in Folder/)).toBeNull();
 	});
 
-	it('shows "Open in Maestro Browser" for HTML files (local only)', () => {
+	it('shows "Open in Cldex Browser" for HTML files (local only)', () => {
 		render(<FileTreeContextMenu {...defaultProps} contextMenu={makeContextMenu(htmlNode)} />);
-		expect(screen.getByText('Open in Maestro Browser')).toBeTruthy();
+		expect(screen.getByText('Open in Cldex Browser')).toBeTruthy();
 	});
 
-	it('hides "Open in Maestro Browser" when sshRemoteId is set', () => {
+	it('hides "Open in Cldex Browser" when sshRemoteId is set', () => {
 		render(
 			<FileTreeContextMenu
 				{...defaultProps}
@@ -234,7 +234,7 @@ describe('FileTreeContextMenu', () => {
 				sshRemoteId="remote-1"
 			/>
 		);
-		expect(screen.queryByText('Open in Maestro Browser')).toBeNull();
+		expect(screen.queryByText('Open in Cldex Browser')).toBeNull();
 	});
 
 	it('shows "Document Graph" for markdown files when callback is provided', () => {
@@ -384,7 +384,7 @@ describe('FileTreeContextMenu', () => {
 	});
 
 	it('renders reveal action when the preload bridge is missing', () => {
-		(window as any).maestro = undefined;
+		(window as any).cldex = undefined;
 		render(<FileTreeContextMenu {...defaultProps} contextMenu={makeContextMenu(fileNode)} />);
 		expect(screen.getByText('Reveal in Finder')).toBeTruthy();
 	});

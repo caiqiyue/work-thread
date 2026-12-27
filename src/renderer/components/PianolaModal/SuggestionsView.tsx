@@ -46,7 +46,7 @@ export function SuggestionsView({
 					className="px-1 rounded"
 					style={{ backgroundColor: theme.colors.bgActivity, color: theme.colors.textMain }}
 				>
-					maestro pianola learn
+					cldex pianola learn
 				</code>{' '}
 				or wait for the scheduled re-learn, then refresh.
 			</div>

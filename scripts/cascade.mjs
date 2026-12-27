@@ -8,7 +8,7 @@
  *
  * Each stage waits for the branch's agent to go idle, opens one tab in it, and
  * sends the maintainer's own slash commands there (/commit, the sync command,
- * /maestro-build). Between the commit and the sync, main and rc also take their
+ * /cldex-build). Between the commit and the sync, main and rc also take their
  * recent pull requests: the agent reviews the ones that lib/cascade-prs.mjs lets
  * through and merges those it approves. This script decides only what to send
  * and whether it worked.
@@ -68,9 +68,8 @@ import { newRun, reportBlocks, runNotes } from './lib/cascade-report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WAIT_SCRIPT = path.join(ROOT, 'scripts', 'wait-for-agent.mjs');
-const CLI =
-	process.env.MAESTRO_CLI || '/Applications/Maestro.app/Contents/Resources/maestro-cli.js';
-const LOCK = path.join(os.tmpdir(), 'maestro-cascade.lock');
+const CLI = process.env.CLDEX_CLI || '/Applications/Cldex.app/Contents/Resources/cldex-cli.js';
+const LOCK = path.join(os.tmpdir(), 'cldex-cascade.lock');
 const WAIT_TIMEOUT_SEC = 2 * 60 * 60;
 const TAB_NAME = 'Cascade';
 const TAB_VISIBLE_TIMEOUT_MS = 30_000;

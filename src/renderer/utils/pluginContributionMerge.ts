@@ -2,7 +2,7 @@
  * Renderer-side adapter over the shared contribution-registry substrate.
  *
  * The ONE place plugin-contributed UI surfaces (command-palette commands, docked
- * panels, themes, ...) get merged with Maestro's first-party built-ins. It wraps
+ * panels, themes, ...) get merged with Cldex's first-party built-ins. It wraps
  * `mergeContributions` so every consumer inherits the SAME contract, identical to
  * the seam that already worked for themes/agents:
  *  - BUILT-IN ALWAYS WINS a collision (a plugin can never shadow or impersonate a

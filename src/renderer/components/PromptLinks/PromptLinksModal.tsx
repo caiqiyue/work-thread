@@ -25,7 +25,7 @@ export function PromptLinksModal({ theme, data, onClose }: PromptLinksModalProps
 		<Modal
 			theme={theme}
 			title="Prompt Links"
-			subtitle="maestro://run links that send a prompt to an agent"
+			subtitle="cldex://run links that send a prompt to an agent"
 			priority={MODAL_PRIORITIES.PROMPT_LINKS}
 			onClose={onClose}
 			width={880}

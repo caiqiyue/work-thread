@@ -21,7 +21,7 @@ import {
 	statRemote,
 	listTreeRemote,
 } from '../../utils/remote-fs';
-import { PLAYBOOKS_DIR, LEGACY_PLAYBOOKS_DIR, STATUS_PATH } from '../../../shared/maestro-paths';
+import { PLAYBOOKS_DIR, LEGACY_PLAYBOOKS_DIR, STATUS_PATH } from '../../../shared/cldex-paths';
 import { capAutoRunDocumentTree } from '../../../shared/autoRunDocumentLimit';
 import { countMarkdownTasks } from '../../../shared/markdownTaskScan';
 import {
@@ -86,7 +86,7 @@ const clearPendingChangesForFolder = (folderPath: string) => {
 };
 
 // Playbook STATUS.json watchers, keyed by project path. A running playbook can
-// write .maestro/STATUS.json to surface live progress; we watch the file and
+// write .cldex/STATUS.json to surface live progress; we watch the file and
 // push each parsed update to the renderer. Cleaned up on unwatch, and on quit.
 //
 // Reference-counted by subscriber, because several agents can run Auto Run
@@ -1028,7 +1028,7 @@ export function registerAutorunHandlers(
 	);
 
 	// Delete the playbooks folder (for wizard "start fresh" feature)
-	// Checks canonical .maestro/playbooks first, then legacy Auto Run Docs
+	// Checks canonical .cldex/playbooks first, then legacy Auto Run Docs
 	ipcMain.handle(
 		'autorun:deleteFolder',
 		createIpcHandler(handlerOpts('deleteFolder'), async (projectPath: string) => {
@@ -1125,7 +1125,7 @@ export function registerAutorunHandlers(
 				// Start watching the folder recursively using chokidar (cross-platform)
 				const watcher = chokidar.watch(folderPath, {
 					ignored: [
-						// Below the root only (it usually sits inside `.maestro`): dotfiles,
+						// Below the root only (it usually sits inside `.cldex`): dotfiles,
 						// dependency trees, and any file that is not `.md`, which the
 						// handlers below would discard anyway. See ignoreUnderRoot.
 						ignoreUnderRoot(folderPath, {
@@ -1605,8 +1605,8 @@ export function registerAutorunHandlers(
 		safeSend('autorun:statusChanged', { projectPath, status });
 	};
 
-	// Watch for .maestro/STATUS.json changes in a project directory. This is a
-	// read-only watcher: it never creates the .maestro directory. chokidar watches
+	// Watch for .cldex/STATUS.json changes in a project directory. This is a
+	// read-only watcher: it never creates the .cldex directory. chokidar watches
 	// the path even if it does not exist yet and fires once the playbook writes it.
 	ipcMain.handle(
 		'autorun:watchStatus',

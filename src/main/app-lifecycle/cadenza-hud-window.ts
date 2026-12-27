@@ -49,7 +49,7 @@ let hudWindow: BrowserWindow | null = null;
 /** Registry id for the HUD window, so its `closed` handler can deregister it. */
 let hudWindowId: string | null = null;
 /**
- * The Maestro main window that owns the HUD conceptually. The HUD is deliberately
+ * The Cldex main window that owns the HUD conceptually. The HUD is deliberately
  * NOT an OS child (`parent`) window: on Windows, clicking an owned window can
  * activate its owner, which pulls foreground away from whatever app the user is
  * working in (e.g. a browser playing a video pauses on blur). Instead we keep a
@@ -160,7 +160,7 @@ function ensureHudListeners(): void {
 
 	// Expand a file cadenza into the main window's File Preview tab. Forward to
 	// the parent (main) renderer's existing remote open-file path, and raise it -
-	// expanding is a deliberate "take me to Maestro", unlike ordinary card hover.
+	// expanding is a deliberate "take me to Cldex", unlike ordinary card hover.
 	ipcMain.on('cadenza-hud:open-file', (event, sessionId: string, filePath: string) => {
 		const win = getCadenzaHudWindow();
 		if (!win || event.sender !== win.webContents) return;
@@ -170,7 +170,7 @@ function ensureHudListeners(): void {
 		ownerWindow.focus();
 	});
 
-	// Keep the HUD covering Maestro's monitor as displays change (resolution or
+	// Keep the HUD covering Cldex's monitor as displays change (resolution or
 	// scale change, monitor added/removed).
 	const resizeToDisplay = () => {
 		const win = getCadenzaHudWindow();
@@ -187,7 +187,7 @@ function withHudFlag(url: string): string {
 }
 
 /**
- * Full bounds (NOT work area) of the display Maestro is on, so the HUD covers the
+ * Full bounds (NOT work area) of the display Cldex is on, so the HUD covers the
  * whole monitor edge to edge - including behind the taskbar - and the cursor can
  * hover a card anywhere on screen.
  *
@@ -226,7 +226,7 @@ export function ensureCadenzaHudWindow(
 	lastInteractive = false;
 	ensureHudListeners();
 
-	// Cover the full monitor Maestro is on (bounds, not work area) so cards float
+	// Cover the full monitor Cldex is on (bounds, not work area) so cards float
 	// and are hoverable edge to edge.
 	const { x, y, width, height } = computeHudBounds(parent);
 

@@ -41,6 +41,6 @@ describe('AboutTab', () => {
 	it('renders independent project copy', () => {
 		render(<AboutTab theme={theme} />);
 		expect(screen.getByText(/independent open-source workspace/i)).toBeInTheDocument();
-		expect(screen.queryByText(/Austin|Discord|Swag|Privacy/i)).not.toBeInTheDocument();
+		expect(screen.queryByText(/Workflow|Discord|Swag|Privacy/i)).not.toBeInTheDocument();
 	});
 });

@@ -36,7 +36,7 @@ const CODEX_AGENT = {
 };
 
 /**
- * Wire the window.maestro surface the manager talks to, exposing the listener
+ * Wire the window.cldex surface the manager talks to, exposing the listener
  * callbacks so a test can drive the process lifecycle by hand.
  */
 function installProcessMocks(agent: unknown) {
@@ -47,7 +47,7 @@ function installProcessMocks(agent: unknown) {
 	} = {};
 	const spawn = vi.fn();
 
-	(window as any).maestro = {
+	(window as any).cldex = {
 		agents: { get: vi.fn().mockResolvedValue(agent) },
 		process: {
 			spawn,
@@ -227,20 +227,20 @@ describe('FeedbackConversationManager diagnostics', () => {
 
 		listeners.tool?.(sessionId, {
 			toolName: 'Bash',
-			state: { status: 'running', input: { command: 'maestro-cli doctor' } },
+			state: { status: 'running', input: { command: 'cldex-cli doctor' } },
 			timestamp: 1,
 			toolCallId: 'call-1',
 		});
 		// A single call is reported again as it completes; the user should see it once.
 		listeners.tool?.(sessionId, {
 			toolName: 'Bash',
-			state: { status: 'completed', input: { command: 'maestro-cli doctor' } },
+			state: { status: 'completed', input: { command: 'cldex-cli doctor' } },
 			timestamp: 2,
 			toolCallId: 'call-1',
 		});
 		listeners.tool?.(sessionId, {
 			toolName: 'Read',
-			state: { status: 'running', input: { file_path: '/tmp/maestro.log' } },
+			state: { status: 'running', input: { file_path: '/tmp/cldex.log' } },
 			timestamp: 3,
 			toolCallId: 'call-2',
 		});
@@ -249,7 +249,7 @@ describe('FeedbackConversationManager diagnostics', () => {
 		await pending;
 
 		expect(seen).toHaveLength(2);
-		expect(seen[0]).toMatchObject({ toolName: 'Bash', command: 'maestro-cli doctor' });
+		expect(seen[0]).toMatchObject({ toolName: 'Bash', command: 'cldex-cli doctor' });
 		// No command in the input - the UI falls back to naming the tool.
 		expect(seen[1]).toMatchObject({ toolName: 'Read', command: undefined });
 	});

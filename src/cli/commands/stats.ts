@@ -1,21 +1,21 @@
 // Stats commands - introspect the Usage Dashboard.
 //
-//   maestro-cli stats [--range <r>] [--json]            -> aggregated dashboard metrics
-//   maestro-cli stats-query "<sql>" [--json]             -> arbitrary read-only SQL
-//   maestro-cli stats-tokens [--range <r>] [--json]      -> Tokens tab: totals + speed
-//   maestro-cli stats-indexing [--wait] [--json]         -> progress of a usage-data scan
-//   maestro-cli stats-delegation [--range <r>] [--json]  -> interactive vs Auto Run vs Cue
-//   maestro-cli stats-cue [--range <r>] [--json]         -> Cue tab statistics
-//   maestro-cli stats-plan-usage [--json]                -> Anthropic / OpenAI plan usage
-//   maestro-cli stats-agents [--range <r>] [--json]      -> Agents Over Time
-//   maestro-cli stats-activity [--range <r>] [--json]    -> Auto Run, wizard, resilience, shortcuts
-//   maestro-cli stats-export --format <f> --output <p>   -> the dashboard's Export button
+//   cldex-cli stats [--range <r>] [--json]            -> aggregated dashboard metrics
+//   cldex-cli stats-query "<sql>" [--json]             -> arbitrary read-only SQL
+//   cldex-cli stats-tokens [--range <r>] [--json]      -> Tokens tab: totals + speed
+//   cldex-cli stats-indexing [--wait] [--json]         -> progress of a usage-data scan
+//   cldex-cli stats-delegation [--range <r>] [--json]  -> interactive vs Auto Run vs Cue
+//   cldex-cli stats-cue [--range <r>] [--json]         -> Cue tab statistics
+//   cldex-cli stats-plan-usage [--json]                -> Anthropic / OpenAI plan usage
+//   cldex-cli stats-agents [--range <r>] [--json]      -> Agents Over Time
+//   cldex-cli stats-activity [--range <r>] [--json]    -> Auto Run, wizard, resilience, shortcuts
+//   cldex-cli stats-export --format <f> --output <p>   -> the dashboard's Export button
 //
 // All route through the running desktop app over the WebSocket bridge, which
 // calls the same main-process function the dashboard panel does. The SQL path is
 // read-only enforced in the main process.
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { errorFrameMessage } from '../services/session-command';
 import { formatError } from '../output/formatter';
 import { resolveCliPath } from '../utils/parse';
@@ -88,7 +88,7 @@ interface StatsQueryResponse {
 }
 
 /**
- * `maestro-cli stats` - aggregated Usage Dashboard metrics for a time range.
+ * `cldex-cli stats` - aggregated Usage Dashboard metrics for a time range.
  */
 export async function stats(options: StatsOptions): Promise<void> {
 	const range = (options.range || 'week') as StatsRange;
@@ -104,7 +104,7 @@ export async function stats(options: StatsOptions): Promise<void> {
 	}
 
 	try {
-		const result = await withMaestroClient(async (client) => {
+		const result = await withCldexClient(async (client) => {
 			return client.sendCommand<AggregationResponse>(
 				{ type: 'get_stats_aggregation', range },
 				'stats_aggregation'
@@ -123,7 +123,7 @@ export async function stats(options: StatsOptions): Promise<void> {
 }
 
 /**
- * `maestro-cli stats-tokens` - the Usage Dashboard's Tokens tab: token and cost
+ * `cldex-cli stats-tokens` - the Usage Dashboard's Tokens tab: token and cost
  * totals plus tokens per second (average and peak, input/output/total) overall,
  * per provider, and per model. `--refresh` re-reads changed transcripts instead
  * of serving the app's short-lived in-memory result.
@@ -139,7 +139,7 @@ export async function statsTokens(options: StatsTokensOptions): Promise<void> {
 	}
 
 	try {
-		const result = await withMaestroClient(async (client) => {
+		const result = await withCldexClient(async (client) => {
 			return client.sendCommand<TokenUsageResponse>(
 				{ type: 'get_token_usage', range, force: options.refresh === true },
 				'token_usage'
@@ -218,7 +218,7 @@ interface StatsIndexingResponse {
 const STATS_INDEXING_POLL_MS = 1000;
 
 /**
- * `maestro-cli stats-indexing` - how far the app's usage-data scan has got: a
+ * `cldex-cli stats-indexing` - how far the app's usage-data scan has got: a
  * one-time re-read of session history after an upgrade, or a first index. The
  * read half of the progress modal; `--wait` blocks until nothing is scanning,
  * so an agent can wait for accurate totals before reading them.
@@ -230,7 +230,7 @@ export async function statsIndexing(options: StatsIndexingOptions): Promise<void
 	}
 
 	try {
-		const summary = await withMaestroClient(async (client) => {
+		const summary = await withCldexClient(async (client) => {
 			const read = async () => {
 				const response = await client.sendCommand<StatsIndexingResponse>(
 					{ type: 'get_stats_indexing' },
@@ -275,14 +275,14 @@ function describeIndexing(summary: StatsIndexingSummary): string {
 }
 
 /**
- * `maestro-cli stats-query` - run a single read-only SQL statement against the
+ * `cldex-cli stats-query` - run a single read-only SQL statement against the
  * stats database. Positional `?` placeholders bind to repeated `--param` values.
  */
 export async function statsQuery(sql: string, options: StatsQueryOptions): Promise<void> {
 	const params = options.param ?? [];
 
 	try {
-		const result = await withMaestroClient(async (client) => {
+		const result = await withCldexClient(async (client) => {
 			return client.sendCommand<StatsQueryResponse>(
 				{ type: 'stats_query', sql, params },
 				'stats_query_result'
@@ -454,7 +454,7 @@ async function readFromApp<T>(
 	responseType: string,
 	timeoutMs?: number
 ): Promise<T> {
-	const reply = await withMaestroClient((client) =>
+	const reply = await withCldexClient((client) =>
 		client.sendCommand<DataResponse<T>>(payload, responseType, timeoutMs)
 	);
 	const failure = errorFrameMessage(reply);
@@ -467,7 +467,7 @@ function windowLine(window: { startYmd: string; endYmd: string }): string {
 }
 
 /**
- * `maestro-cli stats-delegation` - the Overview delegation score and the
+ * `cldex-cli stats-delegation` - the Overview delegation score and the
  * Activity tab's delegation trend: interactive turns vs Auto Run tasks vs Cue
  * runs, for the range and per day.
  */
@@ -525,7 +525,7 @@ function cueGroupLines(title: string, groups: CueStatsByGroup[]): string[] {
 }
 
 /**
- * `maestro-cli stats-cue` - the Cue tab: run totals, duration percentiles, and
+ * `cldex-cli stats-cue` - the Cue tab: run totals, duration percentiles, and
  * the per-pipeline / per-agent / per-trigger breakdowns. `--exclude-trigger`
  * hides a trigger type the way the tab's filter chips do.
  */
@@ -595,7 +595,7 @@ function planAccountLines(account: PlanUsageAccount): string[] {
 }
 
 /**
- * `maestro-cli stats-plan-usage` - the Anthropic Usage and OpenAI Usage tabs:
+ * `cldex-cli stats-plan-usage` - the Anthropic Usage and OpenAI Usage tabs:
  * the last sampled plan quota per account. Reads the cached snapshots; it does
  * not re-sample.
  */
@@ -636,7 +636,7 @@ export async function statsPlanUsage(options: StatsPlanUsageOptions): Promise<vo
 }
 
 /**
- * `maestro-cli stats-agents` - Agent Overview's Agents Over Time: how many
+ * `cldex-cli stats-agents` - Agent Overview's Agents Over Time: how many
  * agents existed at the end of each day, plus how many were created and
  * deleted in the range.
  */
@@ -673,7 +673,7 @@ export async function statsAgents(options: RangeOptions): Promise<void> {
 }
 
 /**
- * `maestro-cli stats-activity` - the Auto Run tab (runs, wizard runs), Agent
+ * `cldex-cli stats-activity` - the Auto Run tab (runs, wizard runs), Agent
  * Resilience, and the Shortcuts tab's press counts, as range totals and daily
  * counts.
  */
@@ -735,7 +735,7 @@ interface StatsExportOptions extends RangeOptions {
 const EXPORT_FORMATS = ['csv', 'json'] as const;
 
 /**
- * `maestro-cli stats-export` - the Usage Dashboard's Export button. Main writes
+ * `cldex-cli stats-export` - the Usage Dashboard's Export button. Main writes
  * the file (JSON, or a zip of CSVs) to `--output`, resolved against the
  * current directory; no save dialog.
  */

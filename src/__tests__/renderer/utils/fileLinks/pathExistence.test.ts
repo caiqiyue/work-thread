@@ -6,7 +6,7 @@ import {
 	subscribePathExistence,
 } from '../../../../renderer/utils/fileLinks/pathExistence';
 
-const stat = () => vi.mocked(window.maestro.fs.stat);
+const stat = () => vi.mocked(window.cldex.fs.stat);
 
 /** Lets queued stat promises and their follow-ups settle. */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));

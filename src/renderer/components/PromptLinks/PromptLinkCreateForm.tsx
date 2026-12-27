@@ -107,7 +107,7 @@ export function PromptLinkCreateForm({
 		}
 		setCreating(true);
 		try {
-			const result = await window.maestro.promptLinks.create(input);
+			const result = await window.cldex.promptLinks.create(input);
 			setError(null);
 			onCreated(result);
 		} catch (err) {
@@ -335,7 +335,7 @@ export function PromptLinkCreatedView({
 			</div>
 
 			<p className="text-2xs max-w-sm" style={{ color: theme.colors.warning }}>
-				Copy it now. Maestro keeps only a fingerprint of this URL, so it cannot be shown again.
+				Copy it now. Cldex keeps only a fingerprint of this URL, so it cannot be shown again.
 			</p>
 
 			<div className="flex items-center gap-4 text-xs">

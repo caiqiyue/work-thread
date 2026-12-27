@@ -53,8 +53,8 @@ export function useAutoInstallUpdates(): void {
 			const version = status.status === 'downloaded' ? status.info?.version : undefined;
 			setDownloadedVersion(isForwardUpdate(version, __APP_VERSION__) ? (version as string) : null);
 		};
-		void window.maestro.updates.getStatus().then(apply);
-		const unsubscribe = window.maestro.updates.onStatus(apply);
+		void window.cldex.updates.getStatus().then(apply);
+		const unsubscribe = window.cldex.updates.onStatus(apply);
 		return () => {
 			cancelled = true;
 			unsubscribe();
@@ -68,9 +68,9 @@ export function useAutoInstallUpdates(): void {
 		announcedRef.current = downloadedVersion;
 		notifyToast({
 			type: 'info',
-			title: `Maestro ${downloadedVersion} Ready`,
+			title: `Cldex ${downloadedVersion} Ready`,
 			message:
-				'Maestro will restart into the update once agents are idle. Long Auto Runs resume where they left off.',
+				'Cldex will restart into the update once agents are idle. Long Auto Runs resume where they left off.',
 		});
 	}, [active, downloadedVersion]);
 

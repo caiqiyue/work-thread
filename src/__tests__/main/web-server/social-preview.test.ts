@@ -79,10 +79,10 @@ describe('buildSocialPreviewTags', () => {
 	const tags = buildSocialPreviewTags(origin);
 
 	it('names the product without a build qualifier', () => {
-		// "Maestro (Web Desktop)" named the bundle rather than the product, and
+		// "Cldex (Web Desktop)" named the bundle rather than the product, and
 		// that parenthetical was the headline of every shared link.
-		expect(SOCIAL_TITLE).toBe('Maestro');
-		expect(tags).toContain('<meta property="og:title" content="Maestro" />');
+		expect(SOCIAL_TITLE).toBe('Cldex');
+		expect(tags).toContain('<meta property="og:title" content="Cldex" />');
 		expect(tags).not.toContain('Web Desktop');
 	});
 

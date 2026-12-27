@@ -1,6 +1,6 @@
 /**
  * @file ask.test.ts
- * @description Tests for the `maestro-cli ask` command.
+ * @description Tests for the `cldex-cli ask` command.
  *
  * `ask` is the agent-to-agent QUESTION verb. It must never reach the dispatch
  * path: a dispatch lands in the target's active tab, which interrupts whatever
@@ -9,13 +9,13 @@
  */
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
-import type * as MaestroClientModule from '../../../cli/services/maestro-client';
+import type * as CldexClientModule from '../../../cli/services/cldex-client';
 
-vi.mock('../../../cli/services/maestro-client', async (importOriginal) => {
-	const actual = await importOriginal<typeof MaestroClientModule>();
+vi.mock('../../../cli/services/cldex-client', async (importOriginal) => {
+	const actual = await importOriginal<typeof CldexClientModule>();
 	return {
 		...actual,
-		withMaestroClient: vi.fn(),
+		withCldexClient: vi.fn(),
 	};
 });
 
@@ -24,23 +24,21 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { ask } from '../../../cli/commands/ask';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { resolveAgentId } from '../../../cli/services/storage';
 import { isolateAgentEnv } from '../../helpers/agentEnvIsolation';
 import { CALLER_AGENT_ID_ENV_VAR, CALLER_TAB_ID_ENV_VAR } from '../../../shared/agentDelegation';
 
-/** Wire `withMaestroClient` to a stub client and hand back its sendCommand spy. */
+/** Wire `withCldexClient` to a stub client and hand back its sendCommand spy. */
 function mockClient(response: Record<string, unknown>) {
 	const sendCommand = vi.fn().mockResolvedValue(response);
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
-		action({ sendCommand } as never)
-	);
+	vi.mocked(withCldexClient).mockImplementation(async (action) => action({ sendCommand } as never));
 	return sendCommand;
 }
 
 describe('ask command', () => {
 	// `--from` defaults to the caller identity in the environment, and the suite
-	// runs in whatever shell launched it - inside a Maestro agent that is a real id.
+	// runs in whatever shell launched it - inside a Cldex agent that is a real id.
 	isolateAgentEnv([CALLER_AGENT_ID_ENV_VAR, CALLER_TAB_ID_ENV_VAR]);
 
 	let logSpy: MockInstance;
@@ -100,7 +98,7 @@ describe('ask command', () => {
 
 	it('waits longer than the desktop does so the desktop timeout is the one reported', async () => {
 		// A client-side timeout can only say "the app did not answer", which sends
-		// the caller debugging Maestro instead of the consult that went quiet.
+		// the caller debugging Cldex instead of the consult that went quiet.
 		const sendCommand = mockClient({ success: true, answer: 'ok' });
 		await ask('pedtome', 'q', { timeout: '60' });
 		const [, responseType, clientTimeout] = sendCommand.mock.calls[0];

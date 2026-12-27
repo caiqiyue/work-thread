@@ -1,4 +1,4 @@
-// Harness rules: the rules one maestro-p run answers with. Built-ins, then the
+// Harness rules: the rules one cldex-p run answers with. Built-ins, then the
 // downloaded rules that apply to the detected Claude Code version. A missing,
 // invalid or expired pack leaves the built-ins alone in force.
 
@@ -24,7 +24,7 @@ export interface ResolveHarnessRulesInput {
 	source: HarnessRulesPackSource | null;
 	/** Read only when a pack is handed over, so a run with none never asks claude its version. */
 	claudeVersion: () => string | null;
-	maestroVersion: string | null;
+	cldexVersion: string | null;
 	now: number;
 	publicKeys?: Readonly<Record<string, string | null>>;
 }
@@ -45,7 +45,7 @@ export function resolveHarnessRules(input: ResolveHarnessRulesInput): ResolvedHa
 	if (!verdict.ok) return builtInsOnly(verdict.reason);
 	const versions: HarnessRuleVersions = {
 		claudeVersion: verdict.pack.rules.some((rule) => rule.claude) ? input.claudeVersion() : null,
-		maestroVersion: input.maestroVersion,
+		cldexVersion: input.cldexVersion,
 	};
 	const merged = mergeHarnessRules(BUILT_IN_HARNESS_RULES, verdict.pack.rules, versions);
 	return {

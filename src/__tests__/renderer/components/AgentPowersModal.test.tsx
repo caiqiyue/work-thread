@@ -82,7 +82,7 @@ describe('AgentPowersModal', () => {
 	});
 
 	it('names the advanced features the agent is taught, as proof of the claim', () => {
-		// "Your agent knows how to drive Maestro" is only worth saying if it names
+		// "Your agent knows how to drive Cldex" is only worth saying if it names
 		// something the user would not expect it to reach on its own.
 		renderModal();
 

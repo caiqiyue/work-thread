@@ -149,7 +149,7 @@ vi.mock('fs', () => ({
 	copyFileSync: vi.fn(),
 }));
 
-// shell.openPath never settles on Linux (MAESTRO-QH), so the handlers branch on
+// shell.openPath never settles on Linux (CLDEX-QH), so the handlers branch on
 // the platform. Default to "not Linux" so the rest of the suite is platform-neutral
 // on every CI leg; the Linux cases flip it explicitly.
 const { mockIsLinux } = vi.hoisted(() => ({ mockIsLinux: vi.fn(() => false) }));
@@ -858,7 +858,7 @@ describe('system IPC handlers', () => {
 
 		it('should silently ignore non-URL strings like relative file paths', async () => {
 			const handler = handlers.get('shell:openExternal');
-			// These should return gracefully instead of throwing - Fixes MAESTRO-F4/E5
+			// These should return gracefully instead of throwing - Fixes CLDEX-F4/E5
 			await expect(handler!({} as any, 'LICENSE')).resolves.toBeUndefined();
 			await expect(handler!({} as any, './README.md')).resolves.toBeUndefined();
 			await expect(handler!({} as any, '../docs/guide.md')).resolves.toBeUndefined();
@@ -938,7 +938,7 @@ describe('system IPC handlers', () => {
 		it('should resolve gracefully (no throw) for non-existent path', async () => {
 			// Stale paths are user-caused (file deleted between display and click);
 			// handler should log + return rather than reject the IPC. Fixes
-			// MAESTRO-K1/HN/HS.
+			// CLDEX-K1/HN/HS.
 			vi.mocked(fsSync.existsSync).mockReturnValue(false);
 
 			const handler = handlers.get('shell:showItemInFolder');
@@ -966,7 +966,7 @@ describe('system IPC handlers', () => {
 
 		it('should resolve gracefully (no throw) for non-existent path', async () => {
 			// File already gone → user's intent is satisfied; treat as no-op
-			// instead of rejecting the IPC. Fixes MAESTRO-JD/JC.
+			// instead of rejecting the IPC. Fixes CLDEX-JD/JC.
 			vi.mocked(fsSync.existsSync).mockReturnValue(false);
 			const handler = handlers.get('shell:trashItem');
 			await expect(handler!({} as any, '/non/existent/path')).resolves.toBeUndefined();
@@ -1025,7 +1025,7 @@ describe('system IPC handlers', () => {
 			await expect(handler!({} as any, '/path/to/file.xyz')).resolves.toBeUndefined();
 		});
 
-		// MAESTRO-QH: Electron's Linux openPath never runs its completion callback,
+		// CLDEX-QH: Electron's Linux openPath never runs its completion callback,
 		// so awaiting it left the invoke unanswered ("reply was never sent").
 		it('replies on Linux even though shell.openPath never settles there', async () => {
 			mockIsLinux.mockReturnValue(true);
@@ -1077,8 +1077,8 @@ describe('system IPC handlers', () => {
 		it('refuses to save before Live Mode is wired with its machine-local store', async () => {
 			const handler = handlers.get('tunnel:setNamedTunnel');
 			const result = await handler!({} as any, {
-				hostname: 'maestro.example.com',
-				tunnel: 'maestro',
+				hostname: 'cldex.example.com',
+				tunnel: 'cldex',
 			});
 			expect(result).toMatchObject({ success: false, namedTunnel: null });
 		});
@@ -1494,7 +1494,7 @@ describe('system IPC handlers', () => {
 			const targets = {
 				currentVersion: '1.0.0',
 				releases: [],
-				releasesUrl: 'https://github.com/RunMaestro/Maestro/releases',
+				releasesUrl: 'https://github.com/caiqiyue/work-thread/releases',
 			};
 			vi.mocked(listRollbackTargets).mockResolvedValue(targets);
 
@@ -1509,7 +1509,7 @@ describe('system IPC handlers', () => {
 			vi.mocked(listRollbackTargets).mockResolvedValue({
 				currentVersion: '1.0.0',
 				releases: [],
-				releasesUrl: 'https://github.com/RunMaestro/Maestro/releases',
+				releasesUrl: 'https://github.com/caiqiyue/work-thread/releases',
 			});
 
 			const handler = handlers.get('updates:listRollbackTargets');
@@ -1712,12 +1712,12 @@ describe('system IPC handlers', () => {
 
 	describe('logger:getLogFilePath', () => {
 		it('should return log file path', async () => {
-			vi.mocked(logger.getLogFilePath).mockReturnValue('/tmp/maestro-debug.log');
+			vi.mocked(logger.getLogFilePath).mockReturnValue('/tmp/cldex-debug.log');
 
 			const handler = handlers.get('logger:getLogFilePath');
 			const result = await handler!({} as any);
 
-			expect(result).toBe('/tmp/maestro-debug.log');
+			expect(result).toBe('/tmp/cldex-debug.log');
 		});
 	});
 
@@ -1743,13 +1743,13 @@ describe('system IPC handlers', () => {
 
 	describe('sync:getDefaultPath', () => {
 		it('should return default user data path', async () => {
-			mockApp.getPath.mockReturnValue('/Users/test/Library/Application Support/Maestro');
+			mockApp.getPath.mockReturnValue('/Users/test/Library/Application Support/Cldex');
 
 			const handler = handlers.get('sync:getDefaultPath');
 			const result = await handler!({} as any);
 
 			expect(mockApp.getPath).toHaveBeenCalledWith('userData');
-			expect(result).toBe('/Users/test/Library/Application Support/Maestro');
+			expect(result).toBe('/Users/test/Library/Application Support/Cldex');
 		});
 	});
 
@@ -1821,7 +1821,7 @@ describe('system IPC handlers', () => {
 		it('should open dialog and return selected folder', async () => {
 			vi.mocked(dialog.showOpenDialog).mockResolvedValue({
 				canceled: false,
-				filePaths: ['/iCloud/Maestro'],
+				filePaths: ['/iCloud/Cldex'],
 			});
 
 			const handler = handlers.get('sync:selectSyncFolder');
@@ -1831,9 +1831,9 @@ describe('system IPC handlers', () => {
 				properties: ['openDirectory', 'createDirectory'],
 				title: 'Select Settings Folder',
 				message:
-					'Choose a folder for Maestro settings. Use a synced folder (iCloud Drive, Dropbox, OneDrive) to share settings across devices.',
+					'Choose a folder for Cldex settings. Use a synced folder (iCloud Drive, Dropbox, OneDrive) to share settings across devices.',
 			});
-			expect(result).toBe('/iCloud/Maestro');
+			expect(result).toBe('/iCloud/Cldex');
 		});
 
 		it('should return null when dialog cancelled', async () => {
@@ -1926,7 +1926,7 @@ describe('system IPC handlers', () => {
 
 		it('should reject a path inside the install directory (#1875)', async () => {
 			mockBootstrapStore.get.mockReturnValue(null);
-			const exe = path.join(path.resolve('/apps/Maestro'), 'Maestro.exe');
+			const exe = path.join(path.resolve('/apps/Cldex'), 'Cldex.exe');
 			mockApp.getPath.mockImplementation((name: string) =>
 				name === 'exe' ? exe : '/default/path'
 			);

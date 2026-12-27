@@ -2,7 +2,7 @@
 
 # Test Patterns
 
-Test infrastructure, conventions, mock setup, and patterns for the Maestro codebase.
+Test infrastructure, conventions, mock setup, and patterns for the Cldex codebase.
 
 ---
 
@@ -36,18 +36,18 @@ npm run test          # Unit tests (excludes integration/e2e/performance)
 npm run test:watch    # Watch mode
 ```
 
-### maestro-p Live Suite
+### cldex-p Live Suite
 
-The maestro-p unit tests (`src/__tests__/maestro-p/`) mock the PTY. The behavior that breaks in the field (envelopes, exit codes, slash commands, trust dialogs, `--continue`, process cleanup) only shows against a real `claude` TUI, so `scripts/maestro-p-suite.mjs` runs the binary end to end. Each case runs a real turn on the account it runs as. Run it after any change to `src/maestro-p/`, and add a case when you fix a bug only a live run can see.
+The cldex-p unit tests (`src/__tests__/cldex-p/`) mock the PTY. The behavior that breaks in the field (envelopes, exit codes, slash commands, trust dialogs, `--continue`, process cleanup) only shows against a real `claude` TUI, so `scripts/cldex-p-suite.mjs` runs the binary end to end. Each case runs a real turn on the account it runs as. Run it after any change to `src/cldex-p/`, and add a case when you fix a bug only a live run can see.
 
 ```bash
-npm run test:maestro-p:live -- --local                          # build this checkout and test it
-npm run test:maestro-p:live -- --local --only T18,T20           # a subset
-npm run test:maestro-p:live -- --config-dir ~/.claude-work      # another account
-npm run test:maestro-p:live -- --cli <Resources>/maestro-cli.js --cli-agent <id>   # adds T22, the CLI send path
+npm run test:cldex-p:live -- --local                          # build this checkout and test it
+npm run test:cldex-p:live -- --local --only T18,T20           # a subset
+npm run test:cldex-p:live -- --config-dir ~/.claude-work      # another account
+npm run test:cldex-p:live -- --cli <Resources>/cldex-cli.js --cli-agent <id>   # adds T22, the CLI send path
 ```
 
-Test folders go under `.maestro/scratch/maestro-p-suite` (override with `--root`), which must sit inside a folder claude already trusts on that account. Exit code: `0` all pass, `2` only known-issue failures (`KNOWN` in the script), `1` anything unexpected. Raw stdout and stderr of every failing run are kept under `<root>/logs/`.
+Test folders go under `.cldex/scratch/cldex-p-suite` (override with `--root`), which must sit inside a folder claude already trusts on that account. Exit code: `0` all pass, `2` only known-issue failures (`KNOWN` in the script), `1` anything unexpected. Raw stdout and stderr of every failing run are kept under `<root>/logs/`.
 
 ---
 
@@ -196,12 +196,12 @@ Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
 });
 ```
 
-### 4. `window.maestro` Mock (IPC Bridge)
+### 4. `window.cldex` Mock (IPC Bridge)
 
-The complete Electron IPC bridge is mocked globally. This is the most important mock - it covers all `window.maestro.*` namespaces:
+The complete Electron IPC bridge is mocked globally. This is the most important mock - it covers all `window.cldex.*` namespaces:
 
 ```typescript
-const mockMaestro = {
+const mockCldex = {
 	settings: {
 		get: vi.fn().mockResolvedValue(undefined),
 		set: vi.fn().mockResolvedValue(undefined),
@@ -232,13 +232,13 @@ const mockMaestro = {
 	platform: 'darwin',  // synchronous string
 };
 
-window.maestro = mockMaestro;
+window.cldex = mockCldex;
 ```
 
 Individual tests can override specific methods:
 
 ```typescript
-vi.mocked(window.maestro.settings.get).mockResolvedValue('custom-value');
+vi.mocked(window.cldex.settings.get).mockResolvedValue('custom-value');
 ```
 
 ---
@@ -344,7 +344,7 @@ machine only.
 This has already bitten once: Claude Code exports
 `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=0` into the shells it runs, so the two
 `agent-spawner.test.ts` tests asserting the `'1'` default failed for anyone
-running the suite from a Maestro terminal or an agent shell, passed in CI, and
+running the suite from a Cldex terminal or an agent shell, passed in CI, and
 blocked the pre-push hook on a phantom failure.
 
 Call `isolateAgentEnv()` in the body of any `describe` that asserts a default
@@ -400,7 +400,7 @@ unchanged, and only a second test proves that.
 The editor wraps CodeMirror 6, which measures DOM text to lay itself out. jsdom
 returns zeros and CM6 throws (`textRange(...).getClientRects is not a function`),
 so **every suite that renders a surface containing the editor must mock the
-module** - Auto Run, Maestro Prompts, the memory viewer, and anything that
+module** - Auto Run, Cldex Prompts, the memory viewer, and anything that
 embeds them.
 
 Use the one shared double rather than a per-suite stub:
@@ -651,7 +651,7 @@ it('locks editing during batch run', async () => {
 ```typescript
 it('syncs sessions across providers', async () => {
 	// Setup mocks for IPC communication
-	vi.mocked(window.maestro.process.spawn).mockResolvedValue({ pid: 111 });
+	vi.mocked(window.cldex.process.spawn).mockResolvedValue({ pid: 111 });
 
 	// Render with full provider tree
 	render(
@@ -931,7 +931,7 @@ describe('myStore', () => {
 2. **Use `vi.clearAllMocks()`** in `beforeEach` and `vi.restoreAllMocks()` in `afterEach`.
 3. **Reset Zustand stores** with `resetAllStores()` (or `resetStore` / `resetStores`) from `src/__tests__/helpers` since stores persist across tests.
 4. **Use `vi.useFakeTimers()`** when testing timeouts, intervals, or debouncing.
-5. **Mock `window.maestro`** at the setup level; override specific methods per test.
+5. **Mock `window.cldex`** at the setup level; override specific methods per test.
 6. **Use `data-testid`** for elements that lack accessible roles.
 7. **Prefer `screen.getByRole`** and `screen.getByText` for queries (follows Testing Library best practices).
 8. **Use `waitFor`** for async assertions and `act` for state updates.

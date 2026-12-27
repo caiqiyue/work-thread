@@ -29,8 +29,8 @@ let push: (event: SshReachabilityEvent) => void;
 beforeEach(() => {
 	notifyToast.mockReset();
 	useSshOutageStore.setState({ outages: {} });
-	(window as any).maestro = {
-		...((window as any).maestro || {}),
+	(window as any).cldex = {
+		...((window as any).cldex || {}),
 		sshRemote: {
 			getReachability: vi.fn().mockResolvedValue({ success: true, unreachable: [] }),
 			onReachability: (cb: (event: SshReachabilityEvent) => void) => {
@@ -43,7 +43,7 @@ beforeEach(() => {
 
 describe('useSshReachability', () => {
 	it('hydrates the remotes already down', async () => {
-		(window as any).maestro.sshRemote.getReachability.mockResolvedValue({
+		(window as any).cldex.sshRemote.getReachability.mockResolvedValue({
 			success: true,
 			unreachable: [down],
 		});

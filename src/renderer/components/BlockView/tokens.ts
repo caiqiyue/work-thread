@@ -1,7 +1,7 @@
 /**
  * BlockView design tokens - the fixed, mandated styling vocabulary. Agents pick
  * from these semantic names; the app resolves them to concrete theme values so
- * agent-authored views always match the active Maestro theme and never carry raw
+ * agent-authored views always match the active Cldex theme and never carry raw
  * CSS.
  */
 

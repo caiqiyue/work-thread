@@ -2,7 +2,7 @@
  * Token throughput (tokens per second) measured per API call from provider
  * transcripts.
  *
- * Why per call and not per turn: a Maestro turn spans tool runs, subagent
+ * Why per call and not per turn: a Cldex turn spans tool runs, subagent
  * fan-out, and the user reading the screen, so `tokens / turn duration` measures
  * how busy the agent was, not how fast the model produced tokens. A transcript
  * stamps every line, so one API call can be timed from the line that sent its

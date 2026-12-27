@@ -2,7 +2,7 @@
  * Keyboard Mastery progress (`keyboardMasteryStats`) only ever grows.
  *
  * The used-shortcut list is a lifetime record: once a shortcut has been fired
- * it stays mastered. The level fields are high-water marks. Nothing in Maestro
+ * it stays mastered. The level fields are high-water marks. Nothing in Cldex
  * lowers them on purpose.
  *
  * They were still lost, the same way `usageStats` peaks and `autoRunStats`

@@ -132,7 +132,7 @@ export interface AgentConfig extends BaseAgentConfig {
 	workingDirArgs?: (dir: string) => string[]; // Function to build working directory args (e.g., ['-C', dir])
 	/**
 	 * Build the CLI args that grant the agent access to directories outside its
-	 * working directory (Maestro's "Additional Directories").
+	 * working directory (Cldex's "Additional Directories").
 	 *
 	 * The provider owns the whole mapping, not just one path, because the CLIs do
 	 * NOT agree on what a grant means:
@@ -160,7 +160,7 @@ export interface AgentConfig extends BaseAgentConfig {
 	noPromptSeparator?: boolean; // If true, don't add '--' before the prompt in batch mode (OpenCode doesn't support it)
 	defaultEnvVars?: Record<string, string>; // Default environment variables for this agent (merged with user customEnvVars)
 	readOnlyEnvOverrides?: Record<string, string>; // Env var overrides applied in read-only mode (replaces keys from defaultEnvVars)
-	batchModeEnvVars?: Record<string, string>; // Env vars applied ONLY to CLI batch spawns (maestro-cli send). Not applied to desktop UI or --live path. Use for settings that only make sense in short-lived non-interactive sessions (e.g., disabling background tasks).
+	batchModeEnvVars?: Record<string, string>; // Env vars applied ONLY to CLI batch spawns (cldex-cli send). Not applied to desktop UI or --live path. Use for settings that only make sense in short-lived non-interactive sessions (e.g., disabling background tasks).
 
 	/**
 	 * Binary used when this agent is spawned in API/headless mode (e.g. `claude --print`).
@@ -178,7 +178,7 @@ export interface AgentConfig extends BaseAgentConfig {
 
 	/**
 	 * Binary used when this agent is spawned in interactive mode. For `claude-code`, this is
-	 * `maestro-p` - a wrapper that drives Claude's TUI to preserve the user's Max plan quota.
+	 * `cldex-p` - a wrapper that drives Claude's TUI to preserve the user's Max plan quota.
 	 * SSH-enabled tabs always skip this and use `apiCommand` instead, since interactive mode
 	 * requires the real claude TUI binary to be present locally.
 	 */
@@ -186,7 +186,7 @@ export interface AgentConfig extends BaseAgentConfig {
 
 	/**
 	 * Args used in interactive mode. Composed with custom args, model args, resume args, etc.
-	 * just like `args`/`apiModeArgs`. For `claude-code`, these are forwarded by `maestro-p`
+	 * just like `args`/`apiModeArgs`. For `claude-code`, these are forwarded by `cldex-p`
 	 * into the underlying claude TUI invocation.
 	 */
 	interactiveModeArgs?: string[];
@@ -229,17 +229,17 @@ export const AGENT_DEFINITIONS: AgentDefinition[] = [
 		args: ['--print', '--verbose', '--output-format', 'stream-json'],
 		apiCommand: 'claude',
 		apiModeArgs: ['--print', '--verbose', '--output-format', 'stream-json'],
-		interactiveCommand: 'maestro-p',
-		// maestro-p forwards these to the underlying claude TUI invocation.
+		interactiveCommand: 'cldex-p',
+		// cldex-p forwards these to the underlying claude TUI invocation.
 		interactiveModeArgs: [],
 		// Full permission mode: bypass all Claude permission checks. In 'standard'
 		// mode the permission relay mediates each tool call instead.
 		fullAccessArgs: ['--dangerously-skip-permissions'],
-		resumeArgs: (sessionId: string) => ['--resume', sessionId], // Resume with session ID; works for both api and interactive (forwarded by maestro-p)
+		resumeArgs: (sessionId: string) => ['--resume', sessionId], // Resume with session ID; works for both api and interactive (forwarded by cldex-p)
 		// `--fork-session` gives the resumed turn a new session id, so the original
 		// transcript is never appended to; `--no-session-persistence` stops the fork
 		// itself from being written, so nothing shows up in the session browser.
-		// Print mode only: maestro-p tails the transcript it resumed, which a fork
+		// Print mode only: cldex-p tails the transcript it resumed, which a fork
 		// never writes, so side questions always run `claude --print`.
 		ephemeralForkArgs: ['--fork-session', '--no-session-persistence'],
 		noPersistenceArgs: ['--no-session-persistence'],
@@ -304,7 +304,7 @@ export const AGENT_DEFINITIONS: AgentDefinition[] = [
 		// `-C` is a root-level global flag and MUST appear before the `exec` subcommand
 		// or Codex silently ignores it (see #959). buildAgentArgs prepends workingDirArgs accordingly.
 		// Sandbox modes:
-		//   - Default (YOLO): --dangerously-bypass-approvals-and-sandbox (full system access, required by Maestro)
+		//   - Default (YOLO): --dangerously-bypass-approvals-and-sandbox (full system access, required by Cldex)
 		//   - Read-only: --sandbox read-only (can only read files)
 		batchModePrefix: ['exec'], // Codex uses 'exec' subcommand for batch mode
 		batchModeArgs: ['--dangerously-bypass-approvals-and-sandbox', '--skip-git-repo-check'], // Args only valid on 'exec' subcommand
@@ -472,7 +472,7 @@ export const AGENT_DEFINITIONS: AgentDefinition[] = [
 		imageArgs: undefined,
 		modelArgs: (modelId: string) => ['--model', modelId],
 		promptArgs: (prompt: string) => ['-p', prompt],
-		// Where Maestro delivers the prompt over stdin (Windows, or an argv too long
+		// Where Cldex delivers the prompt over stdin (Windows, or an argv too long
 		// for the OS), `agy` reads it as stream-json input: one JSON object per line,
 		// `{"event":"user","message":{"content":"..."}}`. In that mode a prompt passed
 		// by flag is dropped, and the run stays open until stdin closes, then exits
@@ -637,7 +637,7 @@ export const AGENT_DEFINITIONS: AgentDefinition[] = [
 		args: [],
 		batchModePrefix: ['-p'],
 		jsonOutputArgs: ['--mode', 'json'],
-		// No noPromptSeparator: use Maestro's default '--' end-of-options separator
+		// No noPromptSeparator: use Cldex's default '--' end-of-options separator
 		// before the prompt. omp supports '--', so prompts beginning with '-' or
 		// '---' (markdown front matter) reach the model instead of being parsed as flags.
 		resumeArgs: (sessionId: string) => ['--resume', sessionId],
@@ -744,7 +744,7 @@ export const AGENT_DEFINITIONS: AgentDefinition[] = [
 		// Batch mode: droid exec [options] "prompt"
 		batchModePrefix: ['exec'],
 		// Always skip permissions in batch mode (like Claude Code's --dangerously-skip-permissions)
-		// Maestro requires full access to work properly
+		// Cldex requires full access to work properly
 		batchModeArgs: ['--skip-permissions-unsafe'],
 
 		// JSON output for parsing
@@ -774,7 +774,7 @@ export const AGENT_DEFINITIONS: AgentDefinition[] = [
 
 		// UI config options
 		// Model IDs from droid CLI (exact IDs required)
-		// NOTE: autonomyLevel is NOT configurable - Maestro always uses --skip-permissions-unsafe
+		// NOTE: autonomyLevel is NOT configurable - Cldex always uses --skip-permissions-unsafe
 		// which conflicts with --auto. This matches Claude Code's behavior.
 		configOptions: [
 			{
@@ -903,15 +903,15 @@ export const AGENT_DEFINITIONS: AgentDefinition[] = [
 		command: 'grok',
 		args: [], // Base args for interactive mode (default grok TUI)
 		requiresPty: false, // Batch mode (-p/--single) works over plain pipes
-		// Known limitation: like Codex, Maestro drives grok in batch mode only
+		// Known limitation: like Codex, Cldex drives grok in batch mode only
 		// (-p/--single per turn, --resume to chain turns). There is no interactive
-		// PTY integration - the grok TUI is not wired into Maestro's terminal
+		// PTY integration - the grok TUI is not wired into Cldex's terminal
 		// (capabilities: requiresPromptToStart: true).
 		//
 		// Grok CLI argument builders (verified against `grok --help` v0.2.93)
 		// Batch mode: grok --cwd <dir> -p "prompt" --output-format streaming-json --always-approve
 		batchModePrefix: [], // No subcommand needed; -p/--single triggers headless mode
-		// YOLO required by Maestro, mirroring Claude Code's --dangerously-skip-permissions.
+		// YOLO required by Cldex, mirroring Claude Code's --dangerously-skip-permissions.
 		// --always-approve (boolean auto-approve), NOT ['--permission-mode',
 		// 'bypassPermissions'], for two reasons (same pattern as Copilot's --allow-all):
 		// 1. grok's clap hard-errors on a repeated --permission-mode ("cannot be

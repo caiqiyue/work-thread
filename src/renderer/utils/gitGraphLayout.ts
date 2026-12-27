@@ -31,7 +31,7 @@ import type { GitGraphNode } from '../services/git';
 // so name it through the one factory that produces one.
 type GitGraphTemplate = ReturnType<typeof templateExtend>;
 
-// Maestro's monospace stack (mirrors `--font-mono` in index.css / tailwind.config).
+// Cldex's monospace stack (mirrors `--font-mono` in index.css / tailwind.config).
 // SVG font strings need a size prefix, so callers build `<px>px ${MONO_FONT}`.
 const MONO_FONT = "'JetBrains Mono', 'Fira Code', 'Courier New', monospace";
 
@@ -50,7 +50,7 @@ export const GIT_GRAPH_BRANCH_COLORS = (theme: Theme): string[] => [
 ];
 
 /**
- * Build the @gitgraph template from the active Maestro theme. Pure and
+ * Build the @gitgraph template from the active Cldex theme. Pure and
  * exported so its typography/color choices are unit-testable without mounting
  * an SVG (jsdom lacks getBBox, which @gitgraph's label layout needs).
  *

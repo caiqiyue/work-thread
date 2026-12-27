@@ -44,7 +44,7 @@ export const CORE_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	allowConcurrentSend: {
 		description:
-			'Allow `maestro-cli dispatch --force` to write into a tab that is itself mid-turn. Off by default because two answers interleave in one conversation. An idle tab of a busy agent needs no setting: it runs its own turn in parallel.',
+			'Allow `cldex-cli dispatch --force` to write into a tab that is itself mid-turn. Off by default because two answers interleave in one conversation. An idle tab of a busy agent needs no setting: it runs its own turn in parallel.',
 		type: 'boolean',
 		default: false,
 		category: 'advanced',

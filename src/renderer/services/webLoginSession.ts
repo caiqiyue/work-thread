@@ -2,7 +2,7 @@
  * The signed-in Web Login account for THIS browser, and the way out of it.
  *
  * Both halves are tiny and both are awkward where they are needed: the acting
- * user arrives on `window.__MAESTRO_CONFIG__` (the server stamps it into the
+ * user arrives on `window.__CLDEX_CONFIG__` (the server stamps it into the
  * served page, so the renderer knows who it is before the bridge is up), and
  * signing out is a POST plus a full navigation, which a menu component should
  * not be spelling out inline. Keeping them here is what makes both testable.
@@ -13,7 +13,7 @@
  * navigation to `/<token>/login` is the explanation.
  *
  * Read through a local structural type rather than the shared
- * `MaestroWebClientConfig`: the same global is declared with a stricter shape
+ * `CldexWebClientConfig`: the same global is declared with a stricter shape
  * in more than one bundle, and this module only needs two fields off it.
  */
 
@@ -31,7 +31,7 @@ interface WebLoginConfigShape {
 
 function readConfig(): WebLoginConfigShape | undefined {
 	if (typeof window === 'undefined') return undefined;
-	return (window as { __MAESTRO_CONFIG__?: WebLoginConfigShape }).__MAESTRO_CONFIG__;
+	return (window as { __CLDEX_CONFIG__?: WebLoginConfigShape }).__CLDEX_CONFIG__;
 }
 
 /**

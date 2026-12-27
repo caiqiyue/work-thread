@@ -12,19 +12,19 @@ export type LogLevel = BaseLogLevel;
 
 class RendererLogger {
 	debug(message: string, context?: string, data?: unknown): void {
-		window.maestro?.logger?.log('debug', message, context, toLoggableData(data));
+		window.cldex?.logger?.log('debug', message, context, toLoggableData(data));
 	}
 
 	info(message: string, context?: string, data?: unknown): void {
-		window.maestro?.logger?.log('info', message, context, toLoggableData(data));
+		window.cldex?.logger?.log('info', message, context, toLoggableData(data));
 	}
 
 	warn(message: string, context?: string, data?: unknown): void {
-		window.maestro?.logger?.log('warn', message, context, toLoggableData(data));
+		window.cldex?.logger?.log('warn', message, context, toLoggableData(data));
 	}
 
 	error(message: string, context?: string, data?: unknown): void {
-		window.maestro?.logger?.log('error', message, context, toLoggableData(data));
+		window.cldex?.logger?.log('error', message, context, toLoggableData(data));
 	}
 }
 

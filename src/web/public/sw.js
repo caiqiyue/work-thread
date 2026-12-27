@@ -1,5 +1,5 @@
 /**
- * Maestro Web Service Worker
+ * Cldex Web Service Worker
  *
  * Provides light offline resilience for the web-desktop bundle served through
  * the embedded web server. The bundle's JS/CSS assets are content-hashed and
@@ -25,13 +25,13 @@
  * answer the overflow with an empty 429 (`cf-int-tunnel-request-limit-hit`).
  * Booting the bundle costs about a hundred module requests, and the bridge
  * reloads every open tab when its WebSocket reconnects (iOS drops sockets on
- * wake), so a phone with a few Maestro tabs overflows the tunnel and a module
+ * wake), so a phone with a few Cldex tabs overflows the tunnel and a module
  * import fails mid-boot. The asset strategies below therefore retry a 429 with
  * a short backoff - the burst drains in a second or two - instead of handing
  * the failure to the page.
  */
 
-const CACHE_NAME = 'maestro-webdesktop-v1';
+const CACHE_NAME = 'cldex-webdesktop-v1';
 
 // Content-hashed bundle files: Vite's `[name]-[hash].[ext]` directly under
 // assets/ (assets/fonts/ is copied in under stable names). Mirrors
@@ -62,7 +62,7 @@ self.addEventListener('activate', (event) => {
 			.then((cacheNames) => {
 				return Promise.all(
 					cacheNames
-						.filter((name) => name.startsWith('maestro-') && name !== CACHE_NAME)
+						.filter((name) => name.startsWith('cldex-') && name !== CACHE_NAME)
 						.map((name) => {
 							console.log('[SW] Deleting old cache:', name);
 							return caches.delete(name);

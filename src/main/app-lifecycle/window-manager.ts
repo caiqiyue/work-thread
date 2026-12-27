@@ -29,8 +29,8 @@ import { attachWindowCrashHandlers } from './window-crash-handlers';
 import { registerDevAutoUpdaterStubs } from './dev-auto-updater-stubs';
 import { resolveVisibleWindowPosition, resolveWindowSizeConstraints } from './window-position';
 import { resolveLinuxWindowIconPath } from './app-icon';
-import { resolveBundledCliPathSync } from '../maestro-cli-manager';
-import { MAESTRO_CLI_PATH_ARG_PREFIX } from '../../shared/maestro-cli';
+import { resolveBundledCliPathSync } from '../cldex-cli-manager';
+import { CLDEX_CLI_PATH_ARG_PREFIX } from '../../shared/cldex-cli';
 
 /** Bounds/state used to size and position a window at creation time. */
 interface WindowCreationBounds {
@@ -127,9 +127,9 @@ export function createWindowManager(deps: WindowManagerDependencies): WindowMana
 		windowRegistry,
 		getIsQuitting,
 	} = deps;
-	const maestroCliPath = resolveBundledCliPathSync();
-	const preloadAdditionalArguments = maestroCliPath
-		? [`${MAESTRO_CLI_PATH_ARG_PREFIX}${maestroCliPath}`]
+	const cldexCliPath = resolveBundledCliPathSync();
+	const preloadAdditionalArguments = cldexCliPath
+		? [`${CLDEX_CLI_PATH_ARG_PREFIX}${cldexCliPath}`]
 		: [];
 
 	/**

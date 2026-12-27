@@ -1,7 +1,7 @@
 /**
  * agentDelegation - mark an agent's own hand-offs in its transcript.
  *
- * When an agent runs `maestro-cli dispatch` or `maestro-cli ask` from its shell,
+ * When an agent runs `cldex-cli dispatch` or `cldex-cli ask` from its shell,
  * the conversation that did it gets a pill naming the agent the work or question
  * went to - the same fact a typed `@mention` shows through its reply's
  * attribution header. How the caller and its tab are identified in the first

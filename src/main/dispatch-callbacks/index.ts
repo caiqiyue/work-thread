@@ -1,5 +1,5 @@
 /**
- * Dispatch callbacks - `maestro-cli dispatch --notify-on-complete <caller>`.
+ * Dispatch callbacks - `cldex-cli dispatch --notify-on-complete <caller>`.
  *
  * See dispatch-callback-registry.ts for the correlation model and
  * dispatch-callback-service.ts for the delivery seam.

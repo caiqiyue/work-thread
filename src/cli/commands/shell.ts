@@ -4,7 +4,7 @@
 // halves: what the card shows, and its Stop button. They work on any card in the
 // chat, including one the user started, because the run lives in the transcript.
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { failCommand, resolveAgentOrFail, sendSimpleCommand } from '../services/session-command';
 import { formatSuccess } from '../output/formatter';
 import { isQuiet } from '../output/verbosity';
@@ -43,7 +43,7 @@ function describeStatus(run: ChatShellRun): string {
 	return parts.join(', ');
 }
 
-/** `maestro-cli shell read <agent-id> [run-id]` */
+/** `cldex-cli shell read <agent-id> [run-id]` */
 export async function shellRead(
 	agentIdArg: string,
 	runId: string | undefined,
@@ -70,7 +70,7 @@ export async function shellRead(
 
 	let result: ChatShellCommandResult;
 	try {
-		result = await withMaestroClient(async (client) => {
+		result = await withCldexClient(async (client) => {
 			const deadline = Date.now() + waitSeconds * 1000;
 			let request: ChatShellCommandRequest = {
 				action: 'read',
@@ -117,7 +117,7 @@ export async function shellRead(
 	if (timedOut) process.exit(1);
 }
 
-/** `maestro-cli shell stop <agent-id> [run-id]` */
+/** `cldex-cli shell stop <agent-id> [run-id]` */
 export async function shellStop(
 	agentIdArg: string,
 	runId: string | undefined,

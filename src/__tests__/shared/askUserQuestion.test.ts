@@ -1,8 +1,8 @@
 /**
  * @file askUserQuestion.test.ts
  * @description Tests for src/shared/askUserQuestion.ts: the defensive parser
- * both the permission relay and maestro-p read AskUserQuestion input with, and
- * the reply-text rendering maestro-p shows on the TUI path.
+ * both the permission relay and cldex-p read AskUserQuestion input with, and
+ * the reply-text rendering cldex-p shows on the TUI path.
  */
 
 import { describe, it, expect } from 'vitest';

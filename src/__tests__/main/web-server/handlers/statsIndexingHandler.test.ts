@@ -1,4 +1,4 @@
-// Covers the get_stats_indexing WebSocket command behind `maestro-cli
+// Covers the get_stats_indexing WebSocket command behind `cldex-cli
 // stats-indexing`: it answers straight from the main-process registry, with the
 // request id echoed so the CLI can match the reply.
 

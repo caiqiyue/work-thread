@@ -1,7 +1,7 @@
 /**
  * What a programmatic "open this in a browser tab" request may carry.
  *
- * Shared by `maestro-cli open-browser` and the `open_browser_tab` WebSocket
+ * Shared by `cldex-cli open-browser` and the `open_browser_tab` WebSocket
  * handler so the two can never disagree about what a URL means. The address
  * bar has its own, looser rules (search fallback) in
  * `src/renderer/utils/browserTabPersistence.ts`.

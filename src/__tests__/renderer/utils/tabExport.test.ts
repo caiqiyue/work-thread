@@ -78,7 +78,7 @@ describe('tabExport', () => {
 				const tab = createMockTab({ name: 'My Custom Tab' });
 				const html = generateTabExportHtml(tab, mockSession, mockTheme);
 
-				expect(html).toContain('<title>My Custom Tab - Maestro Tab Export</title>');
+				expect(html).toContain('<title>My Custom Tab - Cldex Tab Export</title>');
 				// Also check the header h1
 				expect(html).toContain('My Custom Tab');
 			});
@@ -91,7 +91,7 @@ describe('tabExport', () => {
 				const html = generateTabExportHtml(tab, mockSession, mockTheme);
 
 				expect(html).toContain('ABC12345');
-				expect(html).toContain('<title>ABC12345 - Maestro Tab Export</title>');
+				expect(html).toContain('<title>ABC12345 - Cldex Tab Export</title>');
 			});
 
 			it('falls back to "New Session" when no name or session ID', () => {
@@ -100,7 +100,7 @@ describe('tabExport', () => {
 
 				// getTabDisplayName returns 'New Session' for unnamed tabs without agentSessionId
 				expect(html).toContain('New Session');
-				expect(html).toContain('<title>New Session - Maestro Tab Export</title>');
+				expect(html).toContain('<title>New Session - Cldex Tab Export</title>');
 			});
 		});
 
@@ -690,12 +690,12 @@ describe('tabExport', () => {
 		});
 
 		describe('branding section', () => {
-			it('includes Maestro branding section', () => {
+			it('includes Cldex branding section', () => {
 				const tab = createMockTab();
 				const html = generateTabExportHtml(tab, mockSession, mockTheme);
 
 				expect(html).toContain('class="branding"');
-				expect(html).toContain('Maestro');
+				expect(html).toContain('Cldex');
 			});
 
 			it('includes tagline about multi-agent orchestration', () => {
@@ -705,23 +705,23 @@ describe('tabExport', () => {
 				expect(html).toContain('Multi-agent orchestration');
 			});
 
-			it('includes runmaestro.ai link', () => {
+			it('includes github.com/caiqiyue/work-thread link', () => {
 				const tab = createMockTab();
 				const html = generateTabExportHtml(tab, mockSession, mockTheme);
 
-				expect(html).toContain('href="https://runmaestro.ai"');
-				expect(html).toContain('runmaestro.ai');
+				expect(html).toContain('href="https://github.com/caiqiyue/work-thread"');
+				expect(html).toContain('github.com/caiqiyue/work-thread');
 			});
 
 			it('includes GitHub link', () => {
 				const tab = createMockTab();
 				const html = generateTabExportHtml(tab, mockSession, mockTheme);
 
-				expect(html).toContain('href="https://github.com/RunMaestro/Maestro"');
+				expect(html).toContain('href="https://github.com/caiqiyue/work-thread"');
 				expect(html).toContain('GitHub');
 			});
 
-			it('includes Maestro logo image', () => {
+			it('includes Cldex logo image', () => {
 				const tab = createMockTab();
 				const html = generateTabExportHtml(tab, mockSession, mockTheme);
 
@@ -731,13 +731,13 @@ describe('tabExport', () => {
 		});
 
 		describe('footer', () => {
-			it('includes Maestro attribution with runmaestro.ai link', () => {
+			it('includes Cldex attribution with github.com/caiqiyue/work-thread link', () => {
 				const tab = createMockTab();
 				const html = generateTabExportHtml(tab, mockSession, mockTheme);
 
 				expect(html).toContain('class="footer"');
 				expect(html).toContain('Exported from');
-				expect(html).toContain('href="https://runmaestro.ai"');
+				expect(html).toContain('href="https://github.com/caiqiyue/work-thread"');
 			});
 
 			it('includes theme name in footer', () => {

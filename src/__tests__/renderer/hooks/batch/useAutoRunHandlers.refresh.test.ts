@@ -55,7 +55,7 @@ describe('handleAutoRunRefresh', () => {
 			])
 		);
 		// The main process counts tasks; stand in for it over DOC_CONTENT.
-		vi.mocked(window.maestro.autorun.countTasks).mockImplementation(
+		vi.mocked(window.cldex.autorun.countTasks).mockImplementation(
 			async (_folder: string, docs: string[]) => ({
 				success: true,
 				counts: Object.fromEntries(
@@ -71,7 +71,7 @@ describe('handleAutoRunRefresh', () => {
 	});
 
 	it('re-reads the task counts from disk so edited documents show fresh counts', async () => {
-		vi.mocked(window.maestro.autorun.listDocs).mockResolvedValueOnce({
+		vi.mocked(window.cldex.autorun.listDocs).mockResolvedValueOnce({
 			success: true,
 			files: ['Phase 1', 'Phase 2'],
 			tree: [],
@@ -85,14 +85,14 @@ describe('handleAutoRunRefresh', () => {
 
 		expect(deps.setAutoRunDocumentList).toHaveBeenCalledWith(['Phase 1', 'Phase 2']);
 		// One main-process call for every document, not a readDoc per document.
-		expect(window.maestro.autorun.countTasks).toHaveBeenCalledTimes(1);
-		expect(window.maestro.autorun.countTasks).toHaveBeenCalledWith(
+		expect(window.cldex.autorun.countTasks).toHaveBeenCalledTimes(1);
+		expect(window.cldex.autorun.countTasks).toHaveBeenCalledWith(
 			'/projects/autorun-docs',
 			['Phase 1', 'Phase 2'],
 			undefined,
 			undefined
 		);
-		expect(window.maestro.autorun.readDoc).not.toHaveBeenCalled();
+		expect(window.cldex.autorun.readDoc).not.toHaveBeenCalled();
 		const counts = useBatchStore.getState().documentTaskCounts;
 		expect(counts.get('Phase 1')).toEqual({ completed: 1, total: 3 });
 		expect(counts.get('Phase 2')).toEqual({ completed: 2, total: 2 });
@@ -100,7 +100,7 @@ describe('handleAutoRunRefresh', () => {
 	});
 
 	it('keeps the cached task counts when listing the folder fails', async () => {
-		vi.mocked(window.maestro.autorun.listDocs).mockResolvedValueOnce({
+		vi.mocked(window.cldex.autorun.listDocs).mockResolvedValueOnce({
 			success: false,
 			error: 'boom',
 		});
@@ -112,7 +112,7 @@ describe('handleAutoRunRefresh', () => {
 		});
 
 		expect(deps.setAutoRunDocumentList).not.toHaveBeenCalled();
-		expect(window.maestro.autorun.countTasks).not.toHaveBeenCalled();
+		expect(window.cldex.autorun.countTasks).not.toHaveBeenCalled();
 		expect(useBatchStore.getState().documentTaskCounts.get('Phase 1')).toEqual({
 			completed: 1,
 			total: 4,
@@ -122,7 +122,7 @@ describe('handleAutoRunRefresh', () => {
 	it('leaves the loading flag to the newer refresh when an older one settles late', async () => {
 		type ListResult = { success: boolean; files: string[]; tree: never[] };
 		const resolvers: Array<(value: ListResult) => void> = [];
-		vi.mocked(window.maestro.autorun.listDocs).mockImplementation(
+		vi.mocked(window.cldex.autorun.listDocs).mockImplementation(
 			() =>
 				new Promise<ListResult>((resolve) => {
 					resolvers.push(resolve);
@@ -159,7 +159,7 @@ describe('handleAutoRunRefresh', () => {
 			files: string[];
 			tree: never[];
 		}) => void = () => {};
-		vi.mocked(window.maestro.autorun.listDocs).mockReturnValueOnce(
+		vi.mocked(window.cldex.autorun.listDocs).mockReturnValueOnce(
 			new Promise((resolve) => {
 				resolveList = resolve;
 			})
@@ -179,7 +179,7 @@ describe('handleAutoRunRefresh', () => {
 		});
 
 		expect(deps.setAutoRunDocumentList).not.toHaveBeenCalled();
-		expect(window.maestro.autorun.countTasks).not.toHaveBeenCalled();
+		expect(window.cldex.autorun.countTasks).not.toHaveBeenCalled();
 		expect(useBatchStore.getState().documentTaskCounts.get('Phase 1')).toEqual({
 			completed: 1,
 			total: 4,
@@ -188,7 +188,7 @@ describe('handleAutoRunRefresh', () => {
 	});
 
 	it('records that the folder held more documents than the listing carries', async () => {
-		vi.mocked(window.maestro.autorun.listDocs).mockResolvedValueOnce({
+		vi.mocked(window.cldex.autorun.listDocs).mockResolvedValueOnce({
 			success: true,
 			files: ['Phase 1', 'Phase 2'],
 			tree: [],

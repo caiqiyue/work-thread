@@ -21,7 +21,7 @@ export function shouldOpenExternally(filename: string): boolean {
 		return false;
 	}
 
-	// Same for audio/video Maestro can play itself. Only the containers Chromium
+	// Same for audio/video Cldex can play itself. Only the containers Chromium
 	// can actually decode qualify, so the formats it cannot demux (mkv, avi, wmv,
 	// flv, wma) stay in the list below and keep opening in the system player.
 	if (isMediaFile(filename)) {
@@ -54,7 +54,7 @@ export function shouldOpenExternally(filename: string): boolean {
 		'sketch',
 		'fig',
 		'xd',
-		// Video/audio Chromium cannot demux, so Maestro's own player can't help.
+		// Video/audio Chromium cannot demux, so Cldex's own player can't help.
 		// Playable formats are handled by the isMediaFile check above and must not
 		// be listed here.
 		'avi',
@@ -160,7 +160,7 @@ interface LoadingState {
 	maxEntries: number;
 	/**
 	 * Files counted toward the entry cap. Files inside an always-visible subtree
-	 * (e.g. `.maestro`) are excluded so prioritized content can never starve
+	 * (e.g. `.cldex`) are excluded so prioritized content can never starve
 	 * sibling directories of their budget.
 	 */
 	budgetUsed: number;
@@ -194,7 +194,7 @@ export interface FileTreeLoadResult {
 }
 
 /** Files that should always appear in the file tree regardless of ignore patterns */
-const ALWAYS_VISIBLE_FILES = new Set(['.maestro']);
+const ALWAYS_VISIBLE_FILES = new Set(['.cldex']);
 
 /** Options for local (non-SSH) file tree loading */
 export interface LocalFileTreeOptions {
@@ -270,12 +270,12 @@ function withFolderChildren(
  *   counted). Once reached, further files are skipped and the returned result
  *   is flagged `truncated`. Pass `Infinity` to disable.
  *
- * Entries listed in {@link ALWAYS_VISIBLE_FILES} (e.g. `.maestro`) are
+ * Entries listed in {@link ALWAYS_VISIBLE_FILES} (e.g. `.cldex`) are
  * processed before other entries at every level and walked with an unlimited
  * budget - their files do not count toward `maxEntries`. This guarantees that
  * project-critical content survives even on SSH remotes where the cap has
  * been reduced. They still stop at the hard `ALWAYS_VISIBLE_MAX_ENTRIES`
- * ceiling, so a runaway `.maestro` cannot flood the renderer.
+ * ceiling, so a runaway `.cldex` cannot flood the renderer.
  *
  * @param dirPath - The directory path to load
  * @param maxDepth - Maximum recursion depth (default: 5)
@@ -306,7 +306,7 @@ export async function loadFileTree(
 	// a walk worth ~100ms of disk work stretched into minutes of spinner.
 	if (!isRemote) {
 		if (signal?.aborted) throw new FileTreeAbortError();
-		const result = await window.maestro.fs.readDirTree(dirPath, {
+		const result = await window.cldex.fs.readDirTree(dirPath, {
 			maxDepth,
 			maxEntries: Number.isFinite(maxEntries) ? maxEntries : undefined,
 			ignorePatterns: localOptions?.ignorePatterns,
@@ -348,7 +348,7 @@ export async function loadFileTree(
 		// If honor gitignore is enabled, try to parse the local .gitignore
 		if (localOptions?.honorGitignore) {
 			try {
-				const content = await window.maestro.fs.readFile(`${dirPath}/.gitignore`);
+				const content = await window.cldex.fs.readFile(`${dirPath}/.gitignore`);
 				if (content) {
 					ignorePatterns = [...ignorePatterns, ...parseGitignoreContent(content)];
 				}
@@ -387,7 +387,7 @@ async function fetchRemoteGitignorePatterns(
 	sshRemoteId: string
 ): Promise<string[]> {
 	try {
-		const content = await window.maestro.fs.readFile(`${dirPath}/.gitignore`, sshRemoteId);
+		const content = await window.cldex.fs.readFile(`${dirPath}/.gitignore`, sshRemoteId);
 		return content ? parseGitignoreContent(content) : [];
 	} catch {
 		return [];
@@ -399,7 +399,7 @@ async function fetchRemoteGitignorePatterns(
  *
  * @param unlimitedBudget When true, the entry cap is bypassed for this subtree
  *   and its descendants. Used to fully load always-visible directories like
- *   `.maestro` even when the SSH-reduced cap has been reached elsewhere. The
+ *   `.cldex` even when the SSH-reduced cap has been reached elsewhere. The
  *   subtree still stops at the hard ALWAYS_VISIBLE_MAX_ENTRIES ceiling.
  */
 async function loadFileTreeRecursive(
@@ -414,7 +414,7 @@ async function loadFileTreeRecursive(
 	if (state.signal?.aborted) throw new FileTreeAbortError();
 
 	try {
-		const entries = await window.maestro.fs.readDir(dirPath, sshContext?.sshRemoteId);
+		const entries = await window.cldex.fs.readDir(dirPath, sshContext?.sshRemoteId);
 		if (state.signal?.aborted) throw new FileTreeAbortError();
 		const tree: FileTreeNode[] = [];
 
@@ -434,7 +434,7 @@ async function loadFileTreeRecursive(
 		// where the OS or IPC layer returns the same entry more than once).
 		const seen = new Set<string>();
 
-		// Process always-visible directories (e.g. `.maestro`) first so they're
+		// Process always-visible directories (e.g. `.cldex`) first so they're
 		// loaded ahead of bulk content - important on SSH where each dir is its
 		// own round-trip and the entry cap may be reduced.
 		const orderedEntries = [...entries].sort((a, b) => {
@@ -461,7 +461,7 @@ async function loadFileTreeRecursive(
 			}
 
 			// Always-visible directories propagate unlimited-budget to descendants so
-			// e.g. all of `.maestro/playbooks/**` survives the cap.
+			// e.g. all of `.cldex/playbooks/**` survives the cap.
 			const childUnlimited =
 				unlimitedBudget || (entry.isDirectory && ALWAYS_VISIBLE_FILES.has(entry.name));
 			const hasBudget = childUnlimited
@@ -633,21 +633,21 @@ export function buildTreeFromPaths(directories: string[], files: string[]): File
 }
 
 /**
- * Splice a `.maestro` subtree (loaded in its own phase) into the rest-of-tree
- * result. The rest tree should have been loaded with `excludePaths: ['.maestro']`
- * so it doesn't already contain `.maestro` - this helper guards against that
+ * Splice a `.cldex` subtree (loaded in its own phase) into the rest-of-tree
+ * result. The rest tree should have been loaded with `excludePaths: ['.cldex']`
+ * so it doesn't already contain `.cldex` - this helper guards against that
  * anyway by filtering it out.
  */
-export function spliceMaestroIntoTree(
+export function spliceCldexIntoTree(
 	restTree: FileTreeNode[],
-	maestroChildren: FileTreeNode[] | undefined
+	cldexChildren: FileTreeNode[] | undefined
 ): FileTreeNode[] {
-	const filtered = restTree.filter((n) => n.name !== '.maestro');
-	if (maestroChildren && maestroChildren.length > 0) {
+	const filtered = restTree.filter((n) => n.name !== '.cldex');
+	if (cldexChildren && cldexChildren.length > 0) {
 		filtered.push({
-			name: '.maestro',
+			name: '.cldex',
 			type: 'folder',
-			children: maestroChildren,
+			children: cldexChildren,
 		});
 	}
 	return filtered.sort((a, b) => {
@@ -690,11 +690,11 @@ export interface RemoteBatchedLoadOptions {
 	/**
 	 * Optional callback fired when an intermediate phase completes, so the
 	 * renderer can paint partial results before the final phase resolves.
-	 * Called with: ('maestro', maestroSubtree) and ('rest', restTree).
+	 * Called with: ('cldex', cldexSubtree) and ('rest', restTree).
 	 */
 	onPhase?: (
-		phase: 'maestro' | 'rest',
-		partial: { maestro?: FileTreeNode[]; rest?: FileTreeNode[] }
+		phase: 'cldex' | 'rest',
+		partial: { cldex?: FileTreeNode[]; rest?: FileTreeNode[] }
 	) => void;
 }
 
@@ -702,11 +702,11 @@ export interface RemoteBatchedLoadOptions {
  * Load a remote file tree using batched `find` calls.
  *
  * Issues two SSH round-trips total:
- *  1. **Maestro phase** - enumerate `<root>/.maestro` (unlimited budget). Loads
- *     first because `.maestro` drives Cue, playbooks, and other features that
+ *  1. **Cldex phase** - enumerate `<root>/.cldex` (unlimited budget). Loads
+ *     first because `.cldex` drives Cue, playbooks, and other features that
  *     should be available as soon as possible.
  *  2. **Rest phase** - enumerate the rest of the tree with the file cap and
- *     `.maestro` pruned out (we already have it).
+ *     `.cldex` pruned out (we already have it).
  *
  * Replaces the per-directory recursive `readDir` walk that issued one SSH call
  * per remote directory (hundreds of calls on a moderately-sized project).
@@ -744,60 +744,56 @@ export async function loadFileTreeRemoteBatched(
 
 	if (signal?.aborted) throw new FileTreeAbortError();
 
-	const partial: { maestro?: FileTreeNode[]; rest?: FileTreeNode[] } = {};
+	const partial: { cldex?: FileTreeNode[]; rest?: FileTreeNode[] } = {};
 
-	// Phase 1: .maestro subtree (unlimited budget). May fail benignly if the
-	// directory doesn't exist (most projects without Maestro state). The whole
-	// phase is best-effort: a missing or unreadable `.maestro` should not block
+	// Phase 1: .cldex subtree (unlimited budget). May fail benignly if the
+	// directory doesn't exist (most projects without Cldex state). The whole
+	// phase is best-effort: a missing or unreadable `.cldex` should not block
 	// the rest of the tree from loading.
 	if (onProgress) {
 		onProgress({
 			directoriesScanned: 0,
 			filesFound: 0,
-			currentDirectory: `${rootPath}/.maestro`,
+			currentDirectory: `${rootPath}/.cldex`,
 		});
 	}
-	let maestroChildren: FileTreeNode[] = [];
-	let maestroDirsScanned = 0;
-	let maestroFilesFound = 0;
-	let maestroTruncated = false;
+	let cldexChildren: FileTreeNode[] = [];
+	let cldexDirsScanned = 0;
+	let cldexFilesFound = 0;
+	let cldexTruncated = false;
 	try {
-		const maestroResult = await window.maestro.fs.listTreeRemote(
-			`${rootPath}/.maestro`,
-			sshRemoteId,
-			{
-				maxDepth,
-				ignorePatterns: [],
-				// Exempt from the user's entry cap, but never unbounded: a `.maestro`
-				// holding thousands of Auto Run documents must not stall the tree.
-				maxFiles: ALWAYS_VISIBLE_MAX_ENTRIES,
-			}
-		);
+		const cldexResult = await window.cldex.fs.listTreeRemote(`${rootPath}/.cldex`, sshRemoteId, {
+			maxDepth,
+			ignorePatterns: [],
+			// Exempt from the user's entry cap, but never unbounded: a `.cldex`
+			// holding thousands of Auto Run documents must not stall the tree.
+			maxFiles: ALWAYS_VISIBLE_MAX_ENTRIES,
+		});
 		if (signal?.aborted) throw new FileTreeAbortError();
-		maestroChildren = buildTreeFromPaths(maestroResult.directories, maestroResult.files);
-		maestroDirsScanned = maestroResult.directories.length;
-		maestroFilesFound = maestroResult.files.length;
-		maestroTruncated = maestroResult.truncated;
-		partial.maestro = maestroChildren;
-		onPhase?.('maestro', partial);
+		cldexChildren = buildTreeFromPaths(cldexResult.directories, cldexResult.files);
+		cldexDirsScanned = cldexResult.directories.length;
+		cldexFilesFound = cldexResult.files.length;
+		cldexTruncated = cldexResult.truncated;
+		partial.cldex = cldexChildren;
+		onPhase?.('cldex', partial);
 	} catch (err) {
 		if (err instanceof FileTreeAbortError) throw err;
-		// .maestro missing/unreadable - log and continue with empty subtree
-		logger.debug('[loadFileTreeRemoteBatched] .maestro phase failed:', undefined, err);
+		// .cldex missing/unreadable - log and continue with empty subtree
+		logger.debug('[loadFileTreeRemoteBatched] .cldex phase failed:', undefined, err);
 	}
 
-	// Phase 2: rest of tree with .maestro pruned and file cap applied.
+	// Phase 2: rest of tree with .cldex pruned and file cap applied.
 	if (onProgress) {
 		onProgress({
-			directoriesScanned: maestroDirsScanned,
-			filesFound: maestroFilesFound,
+			directoriesScanned: cldexDirsScanned,
+			filesFound: cldexFilesFound,
 			currentDirectory: rootPath,
 		});
 	}
-	const restResult = await window.maestro.fs.listTreeRemote(rootPath, sshRemoteId, {
+	const restResult = await window.cldex.fs.listTreeRemote(rootPath, sshRemoteId, {
 		maxDepth,
 		ignorePatterns: effectiveIgnorePatterns,
-		excludePaths: ['.maestro'],
+		excludePaths: ['.cldex'],
 		maxFiles: maxEntries > 0 && Number.isFinite(maxEntries) ? maxEntries : undefined,
 	});
 	if (signal?.aborted) throw new FileTreeAbortError();
@@ -806,7 +802,7 @@ export async function loadFileTreeRemoteBatched(
 	partial.rest = restTree;
 	onPhase?.('rest', partial);
 
-	let finalTree = spliceMaestroIntoTree(restTree, maestroChildren);
+	let finalTree = spliceCldexIntoTree(restTree, cldexChildren);
 
 	// Phase 3: folders the user expanded past the depth cap. `find -maxdepth`
 	// lists such a folder but not its contents, so each gets a one-level listing
@@ -823,19 +819,15 @@ export async function loadFileTreeRemoteBatched(
 		if (deepListings >= MAX_REMOTE_DEEP_FOLDER_LISTINGS) break;
 		if (!isDepthCappedFolder(finalTree, relPath, maxDepth)) continue;
 		deepListings++;
-		const inMaestro = relPath === '.maestro' || relPath.startsWith('.maestro/');
+		const inCldex = relPath === '.cldex' || relPath.startsWith('.cldex/');
 		try {
-			const listing = await window.maestro.fs.listTreeRemote(
-				`${rootPath}/${relPath}`,
-				sshRemoteId,
-				{
-					maxDepth: 1,
-					// `.maestro` is never subject to ignore patterns, at any depth,
-					// but it keeps the same hard ceiling as its top-level listing.
-					ignorePatterns: inMaestro ? [] : effectiveIgnorePatterns,
-					maxFiles: inMaestro ? ALWAYS_VISIBLE_MAX_ENTRIES : undefined,
-				}
-			);
+			const listing = await window.cldex.fs.listTreeRemote(`${rootPath}/${relPath}`, sshRemoteId, {
+				maxDepth: 1,
+				// `.cldex` is never subject to ignore patterns, at any depth,
+				// but it keeps the same hard ceiling as its top-level listing.
+				ignorePatterns: inCldex ? [] : effectiveIgnorePatterns,
+				maxFiles: inCldex ? ALWAYS_VISIBLE_MAX_ENTRIES : undefined,
+			});
 			if (signal?.aborted) throw new FileTreeAbortError();
 			if (listing.truncated) deepTruncated = true;
 			finalTree = withFolderChildren(
@@ -852,11 +844,11 @@ export async function loadFileTreeRemoteBatched(
 		}
 	}
 
-	const totalFiles = maestroFilesFound + restResult.files.length + deepFilesFound;
+	const totalFiles = cldexFilesFound + restResult.files.length + deepFilesFound;
 
 	if (onProgress) {
 		onProgress({
-			directoriesScanned: maestroDirsScanned + restResult.directories.length + deepDirsScanned,
+			directoriesScanned: cldexDirsScanned + restResult.directories.length + deepDirsScanned,
 			filesFound: totalFiles,
 			currentDirectory: rootPath,
 		});
@@ -864,7 +856,7 @@ export async function loadFileTreeRemoteBatched(
 
 	return {
 		tree: finalTree,
-		truncated: restResult.truncated || maestroTruncated || deepTruncated,
+		truncated: restResult.truncated || cldexTruncated || deepTruncated,
 		filesFound: totalFiles,
 	};
 }

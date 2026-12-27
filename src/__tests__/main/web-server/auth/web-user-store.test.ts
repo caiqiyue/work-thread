@@ -27,9 +27,9 @@ describe('WebUserStore', () => {
 
 	it('creates an account, never exposes the hash, and persists', async () => {
 		const store = new WebUserStore(file);
-		const u = await store.createUser({ username: 'Pedram', password: 'hunter2hunter2' });
-		expect(u.username).toBe('pedram');
-		expect(u.displayName).toBe('pedram');
+		const u = await store.createUser({ username: 'Developer', password: 'hunter2hunter2' });
+		expect(u.username).toBe('developer');
+		expect(u.displayName).toBe('developer');
 		expect('passwordHash' in u).toBe(false);
 		await store.flush();
 		expect(existsSync(file)).toBe(true);
@@ -45,24 +45,35 @@ describe('WebUserStore', () => {
 		await expect(store.createUser({ username: 'p', password: 'hunter2hunter2' })).rejects.toThrow(
 			/at least/
 		);
-		await expect(store.createUser({ username: 'pedram', password: 'short' })).rejects.toThrow(
+		await expect(store.createUser({ username: 'developer', password: 'short' })).rejects.toThrow(
 			/at least/
 		);
-		await store.createUser({ username: 'pedram', password: 'hunter2hunter2' });
+		await store.createUser({ username: 'developer', password: 'hunter2hunter2' });
 		await expect(
-			store.createUser({ username: 'PEDRAM', password: 'hunter2hunter2' })
+			store.createUser({ username: 'DEVELOPER', password: 'hunter2hunter2' })
 		).rejects.toThrow(/already exists/);
 	});
 
 	it('logs in with the right password only, case-insensitive on username', async () => {
 		const store = new WebUserStore(file);
-		await store.createUser({ username: 'pedram', password: 'hunter2hunter2', displayName: 'P' });
-		expect(await store.login('pedram', 'nope-nope-nope')).toEqual({ ok: false, reason: 'invalid' });
+		await store.createUser({
+			username: 'developer',
+			password: 'hunter2hunter2',
+			displayName: 'P',
+		});
+		expect(await store.login('developer', 'nope-nope-nope')).toEqual({
+			ok: false,
+			reason: 'invalid',
+		});
 		expect(await store.login('nobody', 'hunter2hunter2')).toEqual({ ok: false, reason: 'invalid' });
-		const res = await store.login('Pedram', 'hunter2hunter2');
+		const res = await store.login('Developer', 'hunter2hunter2');
 		expect(res.ok).toBe(true);
 		if (!res.ok) throw new Error('unreachable');
-		expect(res.user).toEqual({ id: expect.any(String), username: 'pedram', displayName: 'P' });
+		expect(res.user).toEqual({
+			id: expect.any(String),
+			username: 'developer',
+			displayName: 'P',
+		});
 		expect(store.resolveSession(res.sessionId)).toEqual(res.user);
 		expect(store.listUsers()[0].lastLoginAt).toEqual(expect.any(Number));
 	});
@@ -74,8 +85,8 @@ describe('WebUserStore', () => {
 
 	it('resolves nothing for an unknown, expired, or logged-out session', async () => {
 		const store = new WebUserStore(file);
-		await store.createUser({ username: 'pedram', password: 'hunter2hunter2' });
-		const res = await store.login('pedram', 'hunter2hunter2');
+		await store.createUser({ username: 'developer', password: 'hunter2hunter2' });
+		const res = await store.login('developer', 'hunter2hunter2');
 		if (!res.ok) throw new Error('unreachable');
 		expect(store.resolveSession(undefined)).toBeUndefined();
 		expect(store.resolveSession('bogus')).toBeUndefined();
@@ -83,7 +94,7 @@ describe('WebUserStore', () => {
 		await store.logout(res.sessionId);
 		expect(store.resolveSession(res.sessionId)).toBeUndefined();
 
-		const again = await store.login('pedram', 'hunter2hunter2');
+		const again = await store.login('developer', 'hunter2hunter2');
 		if (!again.ok) throw new Error('unreachable');
 		const now = Date.now();
 		vi.spyOn(Date, 'now').mockReturnValue(now + WEB_SESSION_TTL_MS + 1);
@@ -93,26 +104,29 @@ describe('WebUserStore', () => {
 
 	it('a password reset, a disable, and a delete all end the account sessions', async () => {
 		const store = new WebUserStore(file);
-		const u = await store.createUser({ username: 'pedram', password: 'hunter2hunter2' });
+		const u = await store.createUser({ username: 'developer', password: 'hunter2hunter2' });
 
-		let res = await store.login('pedram', 'hunter2hunter2');
+		let res = await store.login('developer', 'hunter2hunter2');
 		if (!res.ok) throw new Error('unreachable');
 		await store.setPassword(u.id, 'new-password-1');
 		expect(store.resolveSession(res.sessionId)).toBeUndefined();
-		expect(await store.login('pedram', 'hunter2hunter2')).toEqual({ ok: false, reason: 'invalid' });
+		expect(await store.login('developer', 'hunter2hunter2')).toEqual({
+			ok: false,
+			reason: 'invalid',
+		});
 
-		res = await store.login('pedram', 'new-password-1');
+		res = await store.login('developer', 'new-password-1');
 		if (!res.ok) throw new Error('unreachable');
 		await store.setDisabled(u.id, true);
 		expect(store.resolveSession(res.sessionId)).toBeUndefined();
-		expect(await store.login('pedram', 'new-password-1')).toEqual({
+		expect(await store.login('developer', 'new-password-1')).toEqual({
 			ok: false,
 			reason: 'disabled',
 		});
 		expect(store.listUsers()[0].disabled).toBe(true);
 
 		await store.setDisabled(u.id, false);
-		res = await store.login('pedram', 'new-password-1');
+		res = await store.login('developer', 'new-password-1');
 		if (!res.ok) throw new Error('unreachable');
 		await store.deleteUser(u.id);
 		expect(store.resolveSession(res.sessionId)).toBeUndefined();
@@ -124,10 +138,10 @@ describe('WebUserStore', () => {
 		const store = new WebUserStore(file);
 		const seen = vi.fn();
 		store.onChange(seen);
-		const u = await store.createUser({ username: 'pedram', password: 'hunter2hunter2' });
-		await store.setDisplayName(u.id, 'Pedram A');
+		const u = await store.createUser({ username: 'developer', password: 'hunter2hunter2' });
+		await store.setDisplayName(u.id, 'Developer A');
 		expect(seen).toHaveBeenCalledTimes(2);
-		expect(store.getUser(u.id)?.displayName).toBe('Pedram A');
+		expect(store.getUser(u.id)?.displayName).toBe('Developer A');
 	});
 
 	it('survives a corrupt file by starting empty', () => {

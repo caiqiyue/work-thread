@@ -1,4 +1,4 @@
-// Open/close browser commands - manage browser tabs in the Maestro desktop app.
+// Open/close browser commands - manage browser tabs in the Cldex desktop app.
 //
 // `--background` creates the tab without moving the user: the active agent is
 // left alone and the new tab does not become the visible one. This verb has had
@@ -7,7 +7,7 @@
 
 import { statSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { withMaestroClient, resolveSessionId } from '../services/maestro-client';
+import { withCldexClient, resolveSessionId } from '../services/cldex-client';
 import { resolveAgentId } from '../services/storage';
 import { failCommand, resolveAgentOrActive } from '../services/session-command';
 import { resolveBackgroundFlag } from '../../shared/focusPlacement';
@@ -141,7 +141,7 @@ export async function openBrowser(url: string, options: OpenBrowserOptions): Pro
 	const background = resolveBackgroundFlag(options, 'open-browser');
 
 	try {
-		const result = await withMaestroClient(async (client) => {
+		const result = await withCldexClient(async (client) => {
 			return client.sendCommand<{
 				type: string;
 				success: boolean;
@@ -165,7 +165,7 @@ export async function openBrowser(url: string, options: OpenBrowserOptions): Pro
 					})
 				);
 			} else {
-				console.log(`Opened ${openUrl} in Maestro${background ? ' (background tab)' : ''}`);
+				console.log(`Opened ${openUrl} in Cldex${background ? ' (background tab)' : ''}`);
 				// Surface the id in plain output too - it's the handle for
 				// `close-browser`, and agents shouldn't need --json just to clean up.
 				if (result.tabId) console.log(`  Tab: ${result.tabId}`);
@@ -196,7 +196,7 @@ export async function closeBrowser(tabId: string, options: CloseBrowserOptions):
 	}
 
 	try {
-		const result = await withMaestroClient(async (client) => {
+		const result = await withCldexClient(async (client) => {
 			return client.sendCommand<{ type: string; success: boolean; error?: string }>(
 				{ type: 'close_browser_tab', tabId: trimmed },
 				'close_browser_tab_result'
@@ -319,7 +319,7 @@ export async function browserPick(tab: string, options: BrowserPickOptions): Pro
 
 	let result: BrowserPickResult;
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand<BrowserPickResult>(
 				{
 					type: 'pick_browser_element',
@@ -446,7 +446,7 @@ export async function browserPicks(options: BrowserPicksOptions): Promise<void> 
 			: { action: 'list', sessionId };
 	let result: DesignPickCommandResult;
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand<DesignPickCommandResult>(
 				{ type: 'design_pick_command', ...request },
 				'design_pick_command_result'
@@ -557,7 +557,7 @@ export async function browserViewport(
 
 	let result: BrowserViewportReply;
 	try {
-		result = await withMaestroClient((client) =>
+		result = await withCldexClient((client) =>
 			client.sendCommand<BrowserViewportReply>(
 				{
 					type: 'browser_viewport',
@@ -579,7 +579,7 @@ export async function browserViewport(
 	const current = parseBrowserViewportPreset(result.preset);
 	const previous = parseBrowserViewportPreset(result.previous);
 	if (!current || !previous) {
-		return failCommand("Maestro did not report the tab's viewport", json);
+		return failCommand("Cldex did not report the tab's viewport", json);
 	}
 	const changed = current !== previous;
 

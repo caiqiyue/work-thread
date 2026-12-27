@@ -97,7 +97,7 @@ function liveSlotHoldsTab(sessionId: string, tabId: string): boolean {
  */
 function revealComposerTab(sessionId: string, tabId: string, inGroup: boolean): void {
 	if (!isActiveAgent(sessionId)) {
-		// A caller outside the agent on screen (`maestro-cli browser-pick
+		// A caller outside the agent on screen (`cldex-cli browser-pick
 		// --focus` into a background browser, a diff review for another
 		// agent) must also bring that agent up, or the focus request below
 		// lands in the visible agent's composer. The switch loads the tab's

@@ -1,5 +1,5 @@
 /**
- * Run the GitHub CLI login for `maestro-cli feedback login`, attached to the
+ * Run the GitHub CLI login for `cldex-cli feedback login`, attached to the
  * caller's terminal. Its own module so tests can stand in for the process.
  */
 

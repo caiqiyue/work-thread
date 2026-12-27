@@ -970,7 +970,7 @@ export class WebSocketMessageHandler {
 	 */
 	/**
 	 * Handle get_app_info message - report the running desktop app's version, the
-	 * git commit hash it was built from, and when it started (for `maestro-cli
+	 * git commit hash it was built from, and when it started (for `cldex-cli
 	 * version` / `status`). commitHash is '' when the build couldn't determine it
 	 * (see utils/build-info.ts).
 	 */

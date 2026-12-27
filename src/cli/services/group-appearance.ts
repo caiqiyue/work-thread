@@ -5,7 +5,7 @@
 // `{ success: true }` as soon as the renderer accepted the message, and an
 // older desktop that does not know the `icon` / `color` fields accepts the
 // message and drops them - reporting success for a change that never happened.
-// So after every write we read `maestro-groups.json` back and compare the
+// So after every write we read `cldex-groups.json` back and compare the
 // stored values against what was asked for. That catches a version mismatch, a
 // silently ignored field, and a clear that did not take, all with one check,
 // and it does not rely on the desktop echoing anything back to us.
@@ -29,7 +29,7 @@ export interface ExpectedGroupState {
 export const DEFAULT_GROUP_EMOJI = '\u{1F4C2}';
 
 const VERSION_MISMATCH_HINT =
-	'The running Maestro desktop app accepted the command but did not store it. This usually means the desktop app is older than this CLI and silently ignored the new fields - update the desktop app and retry.';
+	'The running Cldex desktop app accepted the command but did not store it. This usually means the desktop app is older than this CLI and silently ignored the new fields - update the desktop app and retry.';
 
 /**
  * Read the group back from disk and confirm it matches what was requested.

@@ -357,7 +357,7 @@ describe('normalizer - github re-trigger field passthrough', () => {
 		event: 'github.issue',
 		prompt: 'Someone replied',
 		enabled: true,
-		repo: 'RunMaestro/Maestro',
+		repo: 'caiqiyue/work-thread',
 		filter: { is_retrigger: true },
 	};
 

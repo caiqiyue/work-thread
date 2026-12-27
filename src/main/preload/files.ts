@@ -1,7 +1,7 @@
 /**
  * Preload API for file operations
  *
- * Provides the window.maestro.tempfile, history, and cli namespaces for:
+ * Provides the window.cldex.tempfile, history, and cli namespaces for:
  * - Temporary file operations
  * - History persistence
  * - CLI activity monitoring
@@ -57,7 +57,7 @@ export interface HistoryEntry {
 	hostname?: string;
 	/** Cross-agent attribution: the agent that consulted this one via `@mention`. */
 	sourceAgentName?: string;
-	/** Claude-only, per-turn: `interactive` = maestro-p TUI, `api` = `claude --print`. */
+	/** Claude-only, per-turn: `interactive` = cldex-p TUI, `api` = `claude --print`. */
 	tokenSource?: 'interactive' | 'api';
 	/** Claude-only, per-turn: `auto` = user/usage selected, `limit` = forced API fallback. */
 	tokenSourceReason?: 'auto' | 'limit';
@@ -167,7 +167,7 @@ export function createHistoryApi() {
 				types
 			),
 
-		/** Whether this project's `.maestro/history/` holds entries from other hosts. */
+		/** Whether this project's `.cldex/history/` holds entries from other hosts. */
 		hasLocalShared: (projectPath: string): Promise<boolean> =>
 			ipcRenderer.invoke('history:hasLocalShared', projectPath),
 

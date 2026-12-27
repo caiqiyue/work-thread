@@ -465,7 +465,7 @@ describe('app-lifecycle/quit-handler', () => {
 			quitHandler.setup();
 			// The Linux updaters finish inside quitAndInstall (package manager run and
 			// app.relaunch() armed, or the new AppImage spawned). The graceful quit
-			// could be cancelled by a refused window close, leaving Maestro running
+			// could be cancelled by a refused window close, leaving Cldex running
 			// with the update modal open (#2223), so Linux hard-exits like macOS.
 			quitHandler.confirmQuit();
 

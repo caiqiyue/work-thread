@@ -20,7 +20,7 @@ import type {
 	Shortcut,
 	CustomAICommand,
 	AutoRunStats,
-	MaestroUsageStats,
+	CldexUsageStats,
 	OnboardingStats,
 	LeaderboardRegistration,
 	ContextManagementSettings,
@@ -67,7 +67,7 @@ export interface UseSettingsReturn {
 	conductorProfile: string;
 	setConductorProfile: (value: string) => void;
 
-	// Global show-Maestro hotkey (system-wide). Empty array = unset.
+	// Global show-Cldex hotkey (system-wide). Empty array = unset.
 	globalShowHotkey: string[];
 	setGlobalShowHotkey: (value: string[]) => void;
 
@@ -277,9 +277,9 @@ export interface UseSettingsReturn {
 	getUnacknowledgedBadgeLevel: () => number | null;
 
 	// Usage Stats (peak tracking for achievements image)
-	usageStats: MaestroUsageStats;
-	setUsageStats: (value: MaestroUsageStats) => void;
-	updateUsageStats: (currentValues: Partial<MaestroUsageStats>) => void;
+	usageStats: CldexUsageStats;
+	setUsageStats: (value: CldexUsageStats) => void;
+	updateUsageStats: (currentValues: Partial<CldexUsageStats>) => void;
 
 	// UI collapse states (persistent)
 	ungroupedCollapsed: boolean;
@@ -502,7 +502,7 @@ export interface UseSettingsReturn {
 	directorNotesSettings: DirectorNotesSettings;
 	setDirectorNotesSettings: (value: DirectorNotesSettings) => void;
 
-	// Maestro Cue history retention (days kept in cue.db)
+	// Cldex Cue history retention (days kept in cue.db)
 	cueHistoryRetentionDays: number;
 	setCueHistoryRetentionDays: (value: number) => void;
 
@@ -624,7 +624,7 @@ export function useSettingsValues(): SettingsStore {
 	// only flips one field doesn't re-render every consumer of useSettings. Critically,
 	// when an action calls `set({ x: value })` where `x === value` already, the resulting
 	// state object has a new reference but identical fields - shallow equality stops the
-	// re-render cascade through MaestroConsoleInner → GitStatusProvider → workspace tree.
+	// re-render cascade through CldexConsoleInner → GitStatusProvider → workspace tree.
 	return useStoreWithEqualityFn(useSettingsStore, selectAllSettings, shallow);
 }
 
@@ -643,22 +643,22 @@ export function useSettings(): UseSettingsReturn {
 
 	// Reload settings when system resumes from sleep/suspend
 	useEffect(() => {
-		if (!window.maestro?.app?.onSystemResume) {
+		if (!window.cldex?.app?.onSystemResume) {
 			return;
 		}
-		const cleanup = window.maestro.app.onSystemResume(() => {
+		const cleanup = window.cldex.app.onSystemResume(() => {
 			logger.info('[Settings] System resumed from sleep, reloading settings');
 			loadAllSettings();
 		});
 		return cleanup;
 	}, []);
 
-	// Reload settings when external change detected (e.g., maestro-cli settings set)
+	// Reload settings when external change detected (e.g., cldex-cli settings set)
 	useEffect(() => {
-		if (!window.maestro?.settings?.onExternalChange) {
+		if (!window.cldex?.settings?.onExternalChange) {
 			return;
 		}
-		const cleanup = window.maestro.settings.onExternalChange(() => {
+		const cleanup = window.cldex.settings.onExternalChange(() => {
 			logger.info('[Settings] External settings change detected, reloading');
 			loadAllSettings();
 		});
@@ -723,8 +723,8 @@ export function useSettings(): UseSettingsReturn {
 	// Surface global-hotkey registration failures (e.g. combo already owned by
 	// another app). Mounted here so the toast fires even when Settings is closed.
 	useEffect(() => {
-		if (!window.maestro?.app?.onGlobalHotkeyRegistrationFailed) return;
-		const cleanup = window.maestro.app.onGlobalHotkeyRegistrationFailed((keys) => {
+		if (!window.cldex?.app?.onGlobalHotkeyRegistrationFailed) return;
+		const cleanup = window.cldex.app.onGlobalHotkeyRegistrationFailed((keys) => {
 			const combo = keys.length > 0 ? formatShortcutKeys(keys) : '(none)';
 			logger.warn(`[Settings] Global hotkey registration failed: ${combo}`);
 			notifyToast({

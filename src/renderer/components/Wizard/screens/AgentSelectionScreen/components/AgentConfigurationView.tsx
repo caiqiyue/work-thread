@@ -40,13 +40,13 @@ interface AgentConfigurationViewProps {
 	onRefreshAgent: () => Promise<void>;
 	refreshingAgent: boolean;
 	// Claude Token Source (claude-code only; AgentConfigPanel gates on agent.id)
-	enableMaestroP?: boolean;
-	onEnableMaestroPChange: (value: boolean | undefined) => void;
-	maestroPMode?: 'interactive' | 'dynamic';
-	onMaestroPModeChange: (mode: 'interactive' | 'dynamic') => void;
-	maestroPPath: string;
-	onMaestroPPathChange: (value: string) => void;
-	detectedMaestroPPath?: string;
+	enableCldexP?: boolean;
+	onEnableCldexPChange: (value: boolean | undefined) => void;
+	cldexPMode?: 'interactive' | 'dynamic';
+	onCldexPModeChange: (mode: 'interactive' | 'dynamic') => void;
+	cldexPPath: string;
+	onCldexPPathChange: (value: string) => void;
+	detectedCldexPPath?: string;
 }
 
 export function AgentConfigurationView({
@@ -82,13 +82,13 @@ export function AgentConfigurationView({
 	onRefreshModels,
 	onRefreshAgent,
 	refreshingAgent,
-	enableMaestroP,
-	onEnableMaestroPChange,
-	maestroPMode,
-	onMaestroPModeChange,
-	maestroPPath,
-	onMaestroPPathChange,
-	detectedMaestroPPath,
+	enableCldexP,
+	onEnableCldexPChange,
+	cldexPMode,
+	onCldexPModeChange,
+	cldexPPath,
+	onCldexPPathChange,
+	detectedCldexPPath,
 }: AgentConfigurationViewProps): JSX.Element {
 	const isSshEnabled = !!(sshRemoteConfig?.enabled && sshRemoteConfig?.remoteId);
 	const sshRemoteId = sshRemoteConfig?.remoteId ?? undefined;
@@ -171,16 +171,16 @@ export function AgentConfigurationView({
 						showBuiltInEnvVars
 						isSshEnabled={isSshEnabled}
 						sshRemoteId={sshRemoteId}
-						enableMaestroP={enableMaestroP}
-						onEnableMaestroPChange={onEnableMaestroPChange}
-						maestroPMode={maestroPMode}
-						onMaestroPModeChange={onMaestroPModeChange}
-						maestroPPath={maestroPPath}
-						onMaestroPPathChange={onMaestroPPathChange}
-						onMaestroPPathBlur={() => {
+						enableCldexP={enableCldexP}
+						onEnableCldexPChange={onEnableCldexPChange}
+						cldexPMode={cldexPMode}
+						onCldexPModeChange={onCldexPModeChange}
+						cldexPPath={cldexPPath}
+						onCldexPPathChange={onCldexPPathChange}
+						onCldexPPathBlur={() => {
 							/* Persisted when the wizard creates the session */
 						}}
-						detectedMaestroPPath={detectedMaestroPPath}
+						detectedCldexPPath={detectedCldexPPath}
 					/>
 				</div>
 			</div>

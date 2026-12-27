@@ -1,7 +1,7 @@
 /**
  * Main-process registry and protocol response for interactive Concerto HTML.
  * Documents stay in memory and are served under a dedicated scheme so their
- * own restrictive CSP can permit inline scripts without weakening Maestro's
+ * own restrictive CSP can permit inline scripts without weakening Cldex's
  * renderer CSP.
  */
 
@@ -156,7 +156,7 @@ let nextDocumentRevision = 1;
 /**
  * Runs inside the sandboxed mockup. It exposes a narrow designer harness to
  * the parent renderer: lifecycle/console diagnostics plus click and type by
- * CSS selector. It cannot access Maestro, Node.js, Electron, or the network.
+ * CSS selector. It cannot access Cldex, Node.js, Electron, or the network.
  */
 const CONCERTO_DESIGNER_BOOTSTRAP = `<script>
 (() => {

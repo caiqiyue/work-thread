@@ -31,7 +31,7 @@ import {
 	COWORKING_SESSION_ID_ENV_VAR,
 	COWORKING_SOCKET_OVERRIDE_ENV_VAR,
 } from '../coworking/coworking-types';
-import { resolveOwningMaestroSessionId } from '../coworking/coworking-session-id';
+import { resolveOwningCldexSessionId } from '../coworking/coworking-session-id';
 import { getBridgeSocketPath } from '../coworking/coworking-socket-path';
 import { killPty } from './utils/commandKill';
 import { emitAgentErrorAfterOutput } from './utils/agentErrorEmit';
@@ -215,7 +215,7 @@ export class ProcessManager extends EventEmitter {
 		// Decide the OpenCode SDK-serve path on the RAW config, before any coworking
 		// env injection. The serve transport uses a single, process-wide `opencode
 		// serve` keyed by an env fingerprint (OpencodeServerManager.buildServerKey);
-		// injecting the per-session MAESTRO_COWORKING_SESSION_ID here would fingerprint
+		// injecting the per-session CLDEX_COWORKING_SESSION_ID here would fingerprint
 		// into a distinct server per session, fragmenting the shared server. Coworking
 		// over the serve transport needs a per-request mechanism (tracked follow-up),
 		// so we skip injection on this path. The coworking bridge fails closed for the
@@ -225,7 +225,7 @@ export class ProcessManager extends EventEmitter {
 			return this.opencodeServerSpawner.spawn(config);
 		}
 
-		// Inject the *owning Maestro session id* into the agent CLI's env so the
+		// Inject the *owning Cldex session id* into the agent CLI's env so the
 		// coworking MCP subprocess (spawned by the agent's MCP client, inheriting
 		// parent env) can announce the correct caller key to the bridge. We must
 		// strip the `-ai-{tabId}[-fp-{ts}]` composite suffix that ProcessManager
@@ -237,7 +237,7 @@ export class ProcessManager extends EventEmitter {
 		// override by passing the var explicitly in customEnvVars.
 		//
 		// We ALSO inject the owning window's bridge socket path
-		// (MAESTRO_COWORKING_SOCKET_OVERRIDE). The socket baked into the shared
+		// (CLDEX_COWORKING_SOCKET_OVERRIDE). The socket baked into the shared
 		// user-level MCP config is a single global value (last install wins), so
 		// with multiple windows open an agent could dial the wrong window's bridge.
 		// This override is recomputed per spawn from THIS window's userData and the
@@ -251,7 +251,7 @@ export class ProcessManager extends EventEmitter {
 				: {
 						...config,
 						customEnvVars: {
-							[COWORKING_SESSION_ID_ENV_VAR]: resolveOwningMaestroSessionId(config.sessionId),
+							[COWORKING_SESSION_ID_ENV_VAR]: resolveOwningCldexSessionId(config.sessionId),
 							[COWORKING_SOCKET_OVERRIDE_ENV_VAR]: getBridgeSocketPath(),
 							...(config.customEnvVars ?? {}),
 						},
@@ -467,7 +467,7 @@ export class ProcessManager extends EventEmitter {
 	 * thread is still posting via napi_threadsafe_function while Electron
 	 * begins tearing down the Node environment - that race aborts inside
 	 * `ThreadSafeFunction::~ThreadSafeFunction → uv_mutex_lock` on macOS
-	 * (Sentry MAESTRO-3B). A SIGTERM grace period serves no purpose during
+	 * (Sentry CLDEX-3B). A SIGTERM grace period serves no purpose during
 	 * shutdown anyway since the user has already confirmed quit.
 	 */
 	kill(
@@ -684,10 +684,10 @@ export class ProcessManager extends EventEmitter {
 	}
 
 	/**
-	 * Look up the *owning Maestro session id* for a given OS PID, or null if
+	 * Look up the *owning Cldex session id* for a given OS PID, or null if
 	 * the PID does not match any tracked agent-CLI process. Used by the
 	 * coworking bridge to bind a connection when an agent CLI (e.g. Codex)
-	 * does not propagate `MAESTRO_COWORKING_SESSION_ID` into the MCP
+	 * does not propagate `CLDEX_COWORKING_SESSION_ID` into the MCP
 	 * subprocess it spawned - the subprocess instead sends `process.ppid`
 	 * during handshake and we walk the parent chain to find the owning agent.
 	 *
@@ -699,7 +699,7 @@ export class ProcessManager extends EventEmitter {
 		if (!Number.isInteger(pid) || pid <= 0) return null;
 		for (const proc of this.processes.values()) {
 			if (proc.pid === pid && proc.toolType !== 'terminal') {
-				return resolveOwningMaestroSessionId(proc.sessionId);
+				return resolveOwningCldexSessionId(proc.sessionId);
 			}
 		}
 		return null;

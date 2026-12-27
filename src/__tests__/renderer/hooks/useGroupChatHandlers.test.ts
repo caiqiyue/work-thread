@@ -20,7 +20,7 @@ import type { GroupChatMessage } from '../../../shared/group-chat-types';
 type ChatMessageHandler = (chatId: string, message: GroupChatMessage) => void;
 
 // ---------------------------------------------------------------------------
-// Mock window.maestro.groupChat (not in global setup)
+// Mock window.cldex.groupChat (not in global setup)
 // ---------------------------------------------------------------------------
 const mockGroupChat = {
 	load: vi.fn().mockResolvedValue(null),
@@ -80,10 +80,10 @@ beforeEach(() => {
 	useUIStore.setState({ activeFocus: 'main' });
 
 	// Attach groupChat mock
-	if (!(window.maestro as any).groupChat) {
-		(window.maestro as any).groupChat = mockGroupChat;
+	if (!(window.cldex as any).groupChat) {
+		(window.cldex as any).groupChat = mockGroupChat;
 	}
-	Object.assign((window.maestro as any).groupChat, mockGroupChat);
+	Object.assign((window.cldex as any).groupChat, mockGroupChat);
 });
 
 // ===========================================================================
@@ -301,7 +301,7 @@ describe('useGroupChatHandlers', () => {
 			mockGroupChat.load.mockResolvedValueOnce(chat);
 			mockGroupChat.getMessages.mockResolvedValueOnce([]);
 			mockGroupChat.startModerator.mockResolvedValueOnce(null);
-			(window.maestro.settings.get as any).mockResolvedValueOnce('history');
+			(window.cldex.settings.get as any).mockResolvedValueOnce('history');
 
 			const { result } = renderHook(() => useGroupChatHandlers());
 			await act(async () => {
@@ -1001,7 +1001,7 @@ describe('useGroupChatHandlers', () => {
 			act(() => result.current.handleGroupChatRightTabChange('history'));
 
 			expect(useGroupChatStore.getState().groupChatRightTab).toBe('history');
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('groupChatRightTab:gc-1', 'history');
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('groupChatRightTab:gc-1', 'history');
 		});
 	});
 
@@ -1591,7 +1591,7 @@ describe('useGroupChatHandlers', () => {
 			act(() => result.current.handleGroupChatRightTabChange('history'));
 
 			expect(useGroupChatStore.getState().groupChatRightTab).toBe('history');
-			expect(window.maestro.settings.set).not.toHaveBeenCalled();
+			expect(window.cldex.settings.set).not.toHaveBeenCalled();
 		});
 	});
 });

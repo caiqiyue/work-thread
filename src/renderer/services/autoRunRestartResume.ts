@@ -154,7 +154,7 @@ export function buildRestartEntries(
 export async function saveAutoRunsForRestart(reason: AutoRunRestartReason): Promise<number> {
 	const entries = buildRestartEntries(reason);
 	if (entries.length === 0) return 0;
-	const saved = await window.maestro.autorun.saveRestartResume(entries);
+	const saved = await window.cldex.autorun.saveRestartResume(entries);
 	logger.info(`${LOG_CONTEXT} Saved Auto Runs for restart`, undefined, {
 		reason,
 		sessionIds: entries.map((e) => e.sessionId),
@@ -197,7 +197,7 @@ export async function resumeAutoRunsAfterRestart(
 	now: number = Date.now()
 ): Promise<number> {
 	const entries =
-		(await window.maestro.autorun.takeRestartResume()) as AutoRunRestartEntry<BatchRunConfig>[];
+		(await window.cldex.autorun.takeRestartResume()) as AutoRunRestartEntry<BatchRunConfig>[];
 	if (entries.length === 0) return 0;
 
 	const resumed: string[] = [];
@@ -234,7 +234,7 @@ export async function resumeAutoRunsAfterRestart(
 		notifyToast({
 			type: 'success',
 			title: resumed.length === 1 ? 'Auto Run Resumed' : `${resumed.length} Auto Runs Resumed`,
-			message: `Picked up where Maestro left off before it quit: ${resumed.join(', ')}`,
+			message: `Picked up where Cldex left off before it quit: ${resumed.join(', ')}`,
 		});
 	}
 	if (skipped.length > 0) {

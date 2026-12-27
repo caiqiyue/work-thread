@@ -13,7 +13,7 @@
  * order, so an orphan left on disk comes back as a chip on the next launch.
  *
  * Pure and structural (no renderer types), because three places must agree
- * exactly: `maestro-cli session list` (main, from the store), the Usage
+ * exactly: `cldex-cli session list` (main, from the store), the Usage
  * Dashboard "Open Tabs" card (renderer, from memory), and the load-time repair
  * that clears orphans from the store.
  */
@@ -164,7 +164,7 @@ export function countTabStrip(record: object): TabStripCounts {
 
 /**
  * Tabs the strip draws a chip for, every kind together. The Usage Dashboard
- * "Open Tabs" card and the default `maestro-cli session list --type all` count
+ * "Open Tabs" card and the default `cldex-cli session list --type all` count
  * both come from this, so the two numbers agree.
  */
 export function countOpenTabs(session: object): number {

@@ -5,7 +5,7 @@ import { ignoreDotfilesUnder, ignoreUnderRoot } from '../../../main/utils/watche
 describe('ignoreDotfilesUnder', () => {
 	// The default Auto Run folder sits inside a dot-directory; the bare dotfile
 	// regex matched every path under it and the watcher reported nothing.
-	const root = path.join(path.sep, 'repo', '.maestro', 'playbooks');
+	const root = path.join(path.sep, 'repo', '.cldex', 'playbooks');
 	const ignored = ignoreDotfilesUnder(root);
 
 	it('does not ignore the root even when an ancestor is a dot-directory', () => {
@@ -29,7 +29,7 @@ describe('ignoreDotfilesUnder', () => {
 });
 
 describe('ignoreUnderRoot', () => {
-	const root = path.join(path.sep, 'repo', '.maestro', 'playbooks');
+	const root = path.join(path.sep, 'repo', '.cldex', 'playbooks');
 	const file = { isFile: () => true };
 	const dir = { isFile: () => false };
 	const ignored = ignoreUnderRoot(root, {

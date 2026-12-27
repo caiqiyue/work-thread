@@ -2,7 +2,7 @@
 /**
  * Tests for src/main/cue/cue-engine-lease.ts
  *
- * Real files in a temp dir and real child processes as the "other Maestro":
+ * Real files in a temp dir and real child processes as the "other Cldex":
  * whether a holder is alive, dead, or an unrelated process that inherited its
  * pid can only be shown with actual processes.
  */
@@ -31,7 +31,7 @@ describe('cue-engine-lease', () => {
 	let lockPath: string;
 	const children: ChildProcess[] = [];
 
-	/** A live process standing in for another Maestro holding the lease. */
+	/** A live process standing in for another Cldex holding the lease. */
 	function otherProcess(): ChildProcess {
 		const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], {
 			stdio: 'ignore',
@@ -53,7 +53,7 @@ describe('cue-engine-lease', () => {
 	}
 
 	beforeEach(() => {
-		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-cue-lease-'));
+		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-cue-lease-'));
 		lockPath = path.join(dir, 'cue-engine.lock');
 	});
 

@@ -114,14 +114,14 @@ export interface WebServerFactoryDependencies {
 	 *  `health` / `failureStreak` fields of `cue list`. Absent = every
 	 *  subscription reports `health: 'ok'`. */
 	getCueFailureStreaks?: () => CueFailureStreak[];
-	/** The Cue fleet summary (and one hour's runs) for `maestro-cli cue fleet`.
+	/** The Cue fleet summary (and one hour's runs) for `cldex-cli cue fleet`.
 	 *  `null` while the engine is not initialized. */
 	getCueFleet?: (request: CueFleetRequest) => CueFleetResponse | null;
-	/** Collectors for a support package (`maestro-cli support-package`,
+	/** Collectors for a support package (`cldex-cli support-package`,
 	 *  `feedback submit --support-package`). Absent = the CLI reports the
 	 *  feature as unconfigured instead of shipping a hollow zip. */
 	getDebugPackageDeps?: () => DebugPackageDependencies;
-	/** Direct group chat participant add by agent GUID (`maestro-cli group-chat add`).
+	/** Direct group chat participant add by agent GUID (`cldex-cli group-chat add`).
 	 *  Answered in main by the router, which owns participants. */
 	addGroupChatParticipant?: AddGroupChatParticipantCallback;
 }
@@ -136,7 +136,7 @@ export function createWebServerFactory(deps: WebServerFactoryDependencies) {
 	/**
 	 * Create and configure the web server with all necessary callbacks.
 	 * Pass `lanAccess` only for Live Mode; the default is the loopback-only
-	 * server that backs maestro-cli.
+	 * server that backs cldex-cli.
 	 */
 	return function createWebServer(options: WebServerOptions = {}): WebServer {
 		// Use custom port if enabled, otherwise 0 for random port assignment.

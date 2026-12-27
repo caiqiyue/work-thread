@@ -2,7 +2,7 @@
  * Tests for cue-cli-executor.
  *
  * Verifies that subscriptions with `action: command` + `command.mode: 'cli'`
- * shell out to `node maestro-cli.js send <target> <message> --live`, with
+ * shell out to `node cldex-cli.js send <target> <message> --live`, with
  * template substitution applied to both target and (optional) message.
  */
 
@@ -147,7 +147,7 @@ describe('cue-cli-executor', () => {
 		mockIsWindows.mockReturnValue(false);
 	});
 
-	it('substitutes {{CUE_FROM_AGENT}} in target before invoking maestro-cli dispatch', async () => {
+	it('substitutes {{CUE_FROM_AGENT}} in target before invoking cldex-cli dispatch', async () => {
 		const config = createConfig();
 		const promise = executeCueCli(config as any);
 		// Let the microtask scheduler register the close handler before we emit.
@@ -157,7 +157,7 @@ describe('cue-cli-executor', () => {
 
 		expect(mockSpawn).toHaveBeenCalledTimes(1);
 		const args = mockSpawn.mock.calls[0][1] as string[];
-		expect(args[0]).toContain('maestro-cli.js');
+		expect(args[0]).toContain('cldex-cli.js');
 		// PR1: Cue migrated from `send --live` to the dedicated `dispatch` verb.
 		// `dispatch` accepts the same positional args (target, message) without
 		// the `--live` flag, since "live" is now its only mode.
@@ -201,7 +201,7 @@ describe('cue-cli-executor', () => {
 	it('spawns with ELECTRON_RUN_AS_NODE=1 so packaged Electron runs Node, not the app', async () => {
 		// In packaged Electron, `process.execPath` is the app binary. Without
 		// this env flag the spawn would relaunch the app instead of running
-		// maestro-cli.js, silently breaking Cue output delivery in production.
+		// cldex-cli.js, silently breaking Cue output delivery in production.
 		const config = createConfig();
 		const promise = executeCueCli(config as any);
 		await Promise.resolve();
@@ -242,7 +242,7 @@ describe('cue-cli-executor', () => {
 		expect(result.stderr).toMatch(/empty string/i);
 	});
 
-	it('reports failed status when maestro-cli exits non-zero', async () => {
+	it('reports failed status when cldex-cli exits non-zero', async () => {
 		const config = createConfig({
 			cli: { command: 'send' as const, target: 'literal-session-id' },
 		});
@@ -309,7 +309,7 @@ describe('cue-cli-executor', () => {
 		);
 	});
 
-	it('lists a running maestro-cli call in the shared Cue registry until it settles', async () => {
+	it('lists a running cldex-cli call in the shared Cue registry until it settles', async () => {
 		const config = createConfig();
 		const promise = executeCueCli(config as any);
 		await Promise.resolve();
@@ -371,7 +371,7 @@ describe('cue-cli-executor', () => {
 			const result = await promise;
 
 			expect(mockSpawn.mock.calls[0][1]).toEqual([
-				expect.stringContaining('maestro-cli.js'),
+				expect.stringContaining('cldex-cli.js'),
 				'dispatch',
 				'agent-A',
 				'follow up',
@@ -455,10 +455,7 @@ describe('cue-cli-executor', () => {
 			});
 			const promise = executeCueCli(config as any);
 			await Promise.resolve();
-			mockChild.stdout.emit(
-				'data',
-				JSON.stringify({ success: false, code: 'MAESTRO_NOT_RUNNING' })
-			);
+			mockChild.stdout.emit('data', JSON.stringify({ success: false, code: 'CLDEX_NOT_RUNNING' }));
 			mockChild.emit('close', 1);
 			const result = await promise;
 

@@ -2,7 +2,7 @@
  * Feedback IPC Handlers
  *
  * Thin IPC wrappers over the feedback service in `src/main/feedback`, which
- * owns the logic so `maestro-cli feedback` (over the WS bridge) files the
+ * owns the logic so `cldex-cli feedback` (over the WS bridge) files the
  * identical issue the desktop modal does.
  */
 
@@ -10,7 +10,7 @@ import { ipcMain } from 'electron';
 import { logger } from '../../utils/logger';
 import { withIpcErrorLogging, CreateHandlerOptions } from '../../utils/ipcHandler';
 import type { DebugPackageDependencies } from '../../debug-package';
-import type { MaestroCliManager } from '../../maestro-cli-manager';
+import type { CldexCliManager } from '../../cldex-cli-manager';
 import {
 	buildFeedbackConversationPrompt,
 	checkFeedbackGhAuth,
@@ -50,12 +50,12 @@ export interface FeedbackHandlerDependencies {
 	getProcessManager: () => unknown;
 	debugPackageDeps?: DebugPackageDependencies;
 	/**
-	 * Resolves the maestro-cli install status so the conversation prompt can tell
+	 * Resolves the cldex-cli install status so the conversation prompt can tell
 	 * the feedback agent whether live diagnostics are actually available. Optional:
 	 * without it the prompt simply omits the CLI from the environment block and the
 	 * agent falls back to reading logs directly.
 	 */
-	getMaestroCliManager?: () => MaestroCliManager;
+	getCldexCliManager?: () => CldexCliManager;
 }
 
 /**
@@ -96,7 +96,7 @@ export function registerFeedbackHandlers(deps: FeedbackHandlerDependencies): voi
 	ipcMain.handle(
 		'feedback:get-conversation-prompt',
 		withIpcErrorLogging(handlerOpts('get-conversation-prompt'), () =>
-			buildFeedbackConversationPrompt(deps.getMaestroCliManager?.())
+			buildFeedbackConversationPrompt(deps.getCldexCliManager?.())
 		)
 	);
 

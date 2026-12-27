@@ -5,8 +5,8 @@
  * its chat message to point the user at a view it composed, instead of
  * re-typing the view's contents:
  *
- *   [watch the deploy](maestro://concerto/movement/deploy-status)
- *   [the failing suite](maestro://concerto/cadenza/tests)
+ *   [watch the deploy](cldex://concerto/movement/deploy-status)
+ *   [the failing suite](cldex://concerto/cadenza/tests)
  *
  * The chat Markdown renderer turns these into an inline chip; clicking it
  * un-stashes + pulses the referenced Movement panel, or pulses the referenced
@@ -22,9 +22,9 @@ export interface ConcertoTarget {
 	id: string;
 }
 
-/** Matches `maestro://concerto/<surface>/<id>` (canonical, survives sanitize) and
+/** Matches `cldex://concerto/<surface>/<id>` (canonical, survives sanitize) and
  *  the bare `concerto:<surface>/<id>` fallback. The id may be URL-encoded. */
-const CONCERTO_HREF = /^(?:maestro:\/\/concerto\/|concerto:)(movement|cadenza)\/(.+)$/i;
+const CONCERTO_HREF = /^(?:cldex:\/\/concerto\/|concerto:)(movement|cadenza)\/(.+)$/i;
 
 /** Parse a `concerto:` href into its surface + id, or null if it isn't one. */
 export function parseConcertoHref(href: string | undefined | null): ConcertoTarget | null {
@@ -55,9 +55,9 @@ export async function flashConcertoTarget(href: string | undefined | null): Prom
 
 		let revision: number | undefined;
 		if (dismissed.viewType === 'html') {
-			if (!dismissed.html || !window.maestro?.process?.restoreConcertoHtmlDocument) return false;
+			if (!dismissed.html || !window.cldex?.process?.restoreConcertoHtmlDocument) return false;
 			try {
-				revision = await window.maestro.process.restoreConcertoHtmlDocument(
+				revision = await window.cldex.process.restoreConcertoHtmlDocument(
 					'movement',
 					target.id,
 					dismissed.html
@@ -73,7 +73,7 @@ export async function flashConcertoTarget(href: string | undefined | null): Prom
 		// runs in the main window, which is the only writer of the stash latch, so
 		// the in-app layer and the HUD window stay in agreement.
 		setAllCadenzasHidden(false);
-		window.maestro?.process?.flashCadenza?.(target.id);
+		window.cldex?.process?.flashCadenza?.(target.id);
 	}
 	return true;
 }

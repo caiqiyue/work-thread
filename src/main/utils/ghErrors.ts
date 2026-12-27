@@ -37,8 +37,8 @@ export function ghErrorHaystack(err: unknown): string {
  * documented and unit-tested as *not* matching auth/configuration failures, and
  * the two want different user-facing guidance ("GitHub is unreachable, we'll
  * retry" vs "re-authenticate `gh`"). What they share is that neither is a
- * Maestro bug, so neither should page Sentry. Without this, one install whose
- * token went stale files an event on every poll tick indefinitely - MAESTRO-KE
+ * Cldex bug, so neither should page Sentry. Without this, one install whose
+ * token went stale files an event on every poll tick indefinitely - CLDEX-KE
  * collected 924 of them from a single trigger.
  */
 export function isGitHubAuthError(err: unknown): boolean {

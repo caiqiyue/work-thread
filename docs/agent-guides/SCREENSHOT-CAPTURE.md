@@ -1,6 +1,6 @@
 # Capturing the Screenshot Set
 
-How every screenshot in `docs/` and on runmaestro.ai gets made: Showcase Mode
+How every screenshot in `docs/` and on cldex.invalid gets made: Showcase Mode
 seeds a fake workspace, and `capture.js` drives the running app over Chrome
 DevTools Protocol to photograph each surface in each theme.
 
@@ -37,7 +37,7 @@ npm run capture:showcase -- --themes pedurple
 npm run capture:showcase -- --themes dracula --only main-screen,cue-dashboard --keep
 
 # A set destined for the website, shot against a neutrally-located checkout
-npm run capture:showcase -- --cwd /Users/maestro/Projects/Maestro
+npm run capture:showcase -- --cwd /Users/cldex/Projects/Cldex
 ```
 
 | Flag           | Default                             | What it does                                                              |
@@ -69,10 +69,10 @@ later defaults to unseen. `setup.js` reads `ONBOARDING_STEPS` out of
 `src/shared/onboardingSeries.ts` and refuses to seed when the settings file does
 not dismiss every one, which turns a ruined run into a loud error. If you see
 that error, add the named flag to
-`scripts/showcase/seed/data/maestro-settings.json`.
+`scripts/showcase/seed/data/cldex-settings.json`.
 
 **The set is shot in the Default typography preset, not the store default.**
-Maestro was monospace everywhere before per-surface fonts existed, and the
+Cldex was monospace everywhere before per-surface fonts existed, and the
 store still defaults that way so a returning user's app does not change
 underneath them; a new install is steered to the proportional `default` preset
 by the typography step of the onboarding series. This seed dismisses that step,
@@ -86,7 +86,7 @@ Pass `--typography hacker` to shoot the monospace look deliberately.
 `rightPanelWidth` in the seed settings are 470 and 575 against app defaults of
 256 and 384. The app's defaults are the MINIMUM each panel supports, and at the
 minimum both are visibly degraded in ways that photograph badly: the Left Bar
-drops the MAESTRO wordmark entirely (it renders in full or not at all, so there
+drops the CLDEX wordmark entirely (it renders in full or not at all, so there
 is no partial state) and wraps "UNGROUPED AGENTS" onto two lines, while the
 Files toolbar sheds its button labels and the footer sheds the words around its
 counts. A screenshot is read as what the product looks like, so the published
@@ -113,7 +113,7 @@ the viewport it got. `2480x1400` needs a display of at least about 2560x1440
 logical; pass a smaller `--size` on a laptop panel rather than letting it clamp.
 
 **The seeded execution queue is HELD, and it has to be.** Twelve items are
-seeded across three agents (7 on Maestro, the active one, plus 2 and 3
+seeded across three agents (7 on Cldex, the active one, plus 2 and 3
 elsewhere) so the Execution Queue reads `Current Agent (7)` against
 `All Agents (12)` rather than the same number twice. Every one of them carries
 `paused: true`.
@@ -156,7 +156,7 @@ splash's own progress line, which names the gate that stalled.
 
 **The app window has to be in front, or nothing finishes.** Chromium suspends
 `requestAnimationFrame` in a window it thinks is hidden or fully occluded, and
-Maestro lifts its splash from inside a double rAF. The first launch of a run
+Cldex lifts its splash from inside a double rAF. The first launch of a run
 comes to the front on its own and every launch after it opens behind your
 terminal, so themes two and three used to load completely and then sit on the
 splash until the driver gave up. The driver calls `Page.bringToFront` on every
@@ -225,7 +225,7 @@ the shot list is what is worth publishing.
 
 - `name` is the output basename. Renaming one orphans every doc embedding it.
 - `surface` is a `UI_SURFACES` id, opened through the same `open_modal` path
-  `maestro-cli open` uses. Omit it for the main window with nothing open.
+  `cldex-cli open` uses. Omit it for the main window with nothing open.
 - `settleMs` buys time for a surface that loads async (charts, the Cue canvas).
 
 ---
@@ -233,7 +233,7 @@ the shot list is what is worth publishing.
 ## Why it is built this way
 
 **The bridge opens, CDP only shoots.** Surfaces are opened over the WebSocket
-bridge because that is the same path `maestro-cli open` takes, so it honors
+bridge because that is the same path `cldex-cli open` takes, so it honors
 Encore gating and the modal layer stack: a shot can never capture a state a user
 could not reach. CDP is confined to `Page.captureScreenshot` and an Escape
 keypress, so the driver cannot drift from what the app supports.

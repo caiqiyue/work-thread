@@ -169,7 +169,7 @@ function asConfigList(
  * The Claude Code state directory this machine's CLI actually writes to:
  * `$CLAUDE_CONFIG_DIR` when set, `~/.claude` otherwise.
  *
- * Maestro supports several Claude accounts at once by pointing agents at
+ * Cldex supports several Claude accounts at once by pointing agents at
  * different config dirs, so discovery that hardcoded `~/.claude` would offer
  * one account's models while the agent runs as another.
  *
@@ -224,7 +224,7 @@ function readCatalogSurfaceModelIds(file: ClaudeCatalogFile): string[] {
  *
  * This is the list Claude Code's own `/model` picker renders. Anthropic
  * publishes the catalog and the CLI refreshes it on its own schedule, so new
- * models reach the dropdown without a Maestro release.
+ * models reach the dropdown without a Cldex release.
  *
  * Every `.json` in the directory is a candidate: the file naming has already
  * changed once (`published-<hash>.json` -> `<uuid>-<hash>-cc.json`) between two
@@ -686,7 +686,7 @@ export class AgentDetector {
 
 					// 1. The CLI's own model catalog - the same list its `/model` picker
 					//    renders. Anthropic publishes it, the CLI caches it, so new models
-					//    appear here without a Maestro release.
+					//    appear here without a Cldex release.
 					for (const modelId of readClaudeCatalogModelIds()) {
 						add(modelId);
 					}
@@ -1014,7 +1014,7 @@ export class AgentDetector {
 						//     `Warning: Unknown --effort value 'x' - ignoring it and using the default effort. Valid values: low, medium, high, xhigh, max.`
 						const probe = await execFileNoThrow(
 							command,
-							['--effort', '__maestro_probe__', '--version'],
+							['--effort', '__cldex_probe__', '--version'],
 							undefined,
 							env
 						);

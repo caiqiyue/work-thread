@@ -89,7 +89,7 @@ export function getParticipantSystemPrompt(
  * Session-specific overrides for participant agent configuration.
  */
 export interface SessionOverrides {
-	/** GUID of the Maestro agent the participant is added from. */
+	/** GUID of the Cldex agent the participant is added from. */
 	sourceSessionId?: string;
 	customModel?: string;
 	customArgs?: string;

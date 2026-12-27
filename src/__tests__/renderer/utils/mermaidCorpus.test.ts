@@ -72,7 +72,7 @@ All 5,330 slots (TRIALS.jsonl),refusal 42,42`,
     title Where it sits
     x-axis Single vendor --> Any agent
     y-axis Local UI only --> Cloud
-    Maestro: [0.85, 0.62]
+    Cldex: [0.85, 0.62]
     Vibe Kanban (dead): [0.7, 0.2]`,
 
 	'erDiagram: keyword relationship labels': `erDiagram
@@ -81,13 +81,13 @@ All 5,330 slots (TRIALS.jsonl),refusal 42,42`,
     NODE }o--|| GRAPH : one`,
 
 	'flowchart: @handle in a label': `flowchart LR
-    C -->|@maestro from user| E[send]`,
+    C -->|@cldex from user| E[send]`,
 
 	'flowchart: brackets in a node label': `flowchart LR
     A[reads (json)] --> B[writes {yaml}]`,
 
 	'flowchart: . in a dotted-link label': `flowchart LR
-    TAB -. persists in maestro-sessions.json .-> STORE`,
+    TAB -. persists in cldex-sessions.json .-> STORE`,
 
 	'flowchart: invalid header direction': `flowchart LD
     A --> B`,
@@ -179,7 +179,7 @@ const HEALTHY: Record<string, string> = {
     title Onboarding
     section Install
       Download: 5: User
-      First run: 3: User, Maestro`,
+      First run: 3: User, Cldex`,
 
 	gitGraph: `gitGraph
     commit
@@ -190,7 +190,7 @@ const HEALTHY: Record<string, string> = {
     merge rc`,
 
 	mindmap: `mindmap
-  root((Maestro))
+  root((Cldex))
     Agents
       Claude
       Codex
@@ -198,19 +198,19 @@ const HEALTHY: Record<string, string> = {
       Cue`,
 
 	timeline: `timeline
-    title Maestro
+    title Cldex
     2025 : First release
     2026 : Cue : Group Chat`,
 
 	quadrant: `quadrantChart
-    title Where Maestro Sits
+    title Where Cldex Sits
     x-axis Single vendor --> Any agent
     y-axis Local UI only --> Cloud and automation
     quadrant-1 Contested
     quadrant-2 Platform-owned
     quadrant-3 Commodity
     quadrant-4 Neutral local tools
-    Maestro: [0.85, 0.62]
+    Cldex: [0.85, 0.62]
     AT&T, Inc.: [0.3, 0.6]
     "Quoted (already)": [0.2, 0.2]`,
 
@@ -241,8 +241,8 @@ Total,unsupported,1243
 	c4: `C4Context
     title System Context
     Person(user, "User")
-    System(maestro, "Maestro")
-    Rel(user, maestro, "Uses")`,
+    System(cldex, "Cldex")
+    Rel(user, cldex, "Uses")`,
 
 	block: `block-beta
     columns 3

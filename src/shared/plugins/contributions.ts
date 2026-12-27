@@ -1,7 +1,7 @@
 /**
  * Tier 0 (data-only) plugin contributions.
  *
- * A plugin declares what it adds to Maestro under `contributes` in its
+ * A plugin declares what it adds to Cldex under `contributes` in its
  * plugin.json. Tier 0 contributions are pure data - no code executes - so they
  * are validated with the same hand-rolled, bundle-safe approach as the manifest
  * itself, then aggregated across all active plugins into typed buckets the host
@@ -164,7 +164,7 @@ export interface CueTriggerContribution {
 /**
  * A command a (tier-1) plugin exposes to the command palette. Invoking it sends
  * an `invokeCommand` RPC to the plugin's sandbox, where the plugin registered a
- * handler via `maestro.commands.register(localId, fn)`. Distinct from a
+ * handler via `cldex.commands.register(localId, fn)`. Distinct from a
  * commandMacro (tier-0, just dispatches a prompt - no code).
  */
 export interface CommandContribution {

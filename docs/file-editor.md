@@ -4,7 +4,7 @@ description: The File Preview has a built-in code editor - completion, auto-clos
 icon: code
 ---
 
-Any text file you open in the File Preview can be edited in place. Press `Cmd+E` / `Ctrl+E` (or the edit button in the toolbar) to switch from the preview to the editor, and `Cmd+S` / `Ctrl+S` to save. `Esc` or `Cmd+E` takes you back to the preview. If you try to leave a file with unsaved changes, Maestro asks first.
+Any text file you open in the File Preview can be edited in place. Press `Cmd+E` / `Ctrl+E` (or the edit button in the toolbar) to switch from the preview to the editor, and `Cmd+S` / `Ctrl+S` to save. `Esc` or `Cmd+E` takes you back to the preview. If you try to leave a file with unsaved changes, Cldex asks first.
 
 The editor is built on CodeMirror 6. It edits source code, markdown, config files, and plain text, and it follows your theme and your **File Editor** font settings.
 
@@ -48,7 +48,7 @@ Everything you type goes to every cursor at once.
 
 - `Opt+Click` / `Alt+Click` adds a cursor where you click. Your platform's usual `Cmd+Click` / `Ctrl+Click` works too.
 - `Cmd+D` / `Ctrl+D` selects the next occurrence of the current selection, with its own cursor. Press it again for the one after that.
-- `Cmd+Shift+D` / `Ctrl+Shift+D` does the same backward, adding the previous occurrence. With nothing selected it stays Git: View Diff. Both chords also work in every other text box in Maestro (see [Keyboard Shortcuts](./keyboard-shortcuts#editing-several-matches-at-once)).
+- `Cmd+Shift+D` / `Ctrl+Shift+D` does the same backward, adding the previous occurrence. With nothing selected it stays Git: View Diff. Both chords also work in every other text box in Cldex (see [Keyboard Shortcuts](./keyboard-shortcuts#editing-several-matches-at-once)).
 - `Shift+Opt+Drag` / `Shift+Alt+Drag` draws a rectangular (column) selection, one cursor per line.
 - `Esc` goes back to a single cursor. A second `Esc` leaves the editor.
 
@@ -74,7 +74,7 @@ Everything you type goes to every cursor at once.
 | Undo / redo                   | `Cmd+Z` / `Cmd+Shift+Z` | `Ctrl+Z` / `Ctrl+Y`     |
 | Save                          | `Cmd+S`                 | `Ctrl+S`                |
 
-`Cmd+/` is Show Shortcuts everywhere else in Maestro; while the editor has focus it toggles a comment. `Cmd+[` and `Cmd+]` keep switching agents, so indent with `Tab` and `Shift+Tab`. The full list is on the [Keyboard Shortcuts](./keyboard-shortcuts#file-editor) page.
+`Cmd+/` is Show Shortcuts everywhere else in Cldex; while the editor has focus it toggles a comment. `Cmd+[` and `Cmd+]` keep switching agents, so indent with `Tab` and `Shift+Tab`. The full list is on the [Keyboard Shortcuts](./keyboard-shortcuts#file-editor) page.
 
 ## Hand a selection to an agent
 

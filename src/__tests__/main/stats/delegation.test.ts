@@ -14,7 +14,7 @@ import * as path from 'path';
 vi.mock('electron', () => ({
 	app: {
 		getPath: vi.fn((name: string) =>
-			name === 'userData' ? path.join(os.tmpdir(), 'maestro-test-delegation') : os.tmpdir()
+			name === 'userData' ? path.join(os.tmpdir(), 'cldex-test-delegation') : os.tmpdir()
 		),
 	},
 }));

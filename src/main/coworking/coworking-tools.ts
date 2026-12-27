@@ -110,7 +110,7 @@ export function setBrowserResolver(resolver: BrowserResolver | null): void {
 }
 
 /**
- * Run a browser op on behalf of the HOST (the desktop app or `maestro-cli`), not
+ * Run a browser op on behalf of the HOST (the desktop app or `cldex-cli`), not
  * an MCP agent. Same resolver, so the CLI reaches the same renderer code and the
  * same tab resolution the agent tools use. The caller resolves `tabUuid` itself
  * and is responsible for any permission check its surface needs; today the only

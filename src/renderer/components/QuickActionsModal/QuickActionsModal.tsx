@@ -197,7 +197,7 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 		onOpenCurrentFileInGraph,
 		onOpenSymphony,
 		onOpenDirectorNotes,
-		onOpenMaestroCue,
+		onOpenCldexCue,
 		onOpenPianola,
 		setAgentRunDashboardOpen,
 		onConfigureCue,
@@ -363,7 +363,7 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 		let cancelled = false;
 		// Optional-chained: this runs on every palette open, so tolerate a bridge
 		// that isn't ready rather than throwing out of the effect.
-		const statusPromise = window.maestro?.debug?.getProfilingStatus?.();
+		const statusPromise = window.cldex?.debug?.getProfilingStatus?.();
 		if (!statusPromise) return;
 		statusPromise
 			.then((res) => {
@@ -608,8 +608,8 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 			deleteSession,
 			openWizard,
 			getOpenInLabel,
-			platform: window.maestro?.platform || 'darwin',
-			openPath: window.maestro?.shell?.openPath,
+			platform: window.cldex?.platform || 'darwin',
+			openPath: window.cldex?.shell?.openPath,
 			onGoToNextUnread,
 			onGoToPreviousUnread,
 			onNavBack,
@@ -793,7 +793,7 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 			onOpenPlaybookExchange,
 			onOpenSymphony,
 			onOpenDirectorNotes,
-			onOpenMaestroCue,
+			onOpenCldexCue,
 			onOpenPianola,
 			onConfigureCue,
 			onOpenLastDocumentGraph,
@@ -859,7 +859,7 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 			notifyCenterFlash,
 			appStartedAt,
 			openUrl,
-			toggleDevtools: () => window.maestro.devtools.toggle(),
+			toggleDevtools: () => window.cldex.devtools.toggle(),
 			shortcuts: {
 				settings: shortcuts.settings,
 				help: shortcuts.help,
@@ -951,7 +951,7 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 			profilingBufferPercent,
 			onStartProfiling: handleStartProfiling,
 			onStopProfiling: handleStopProfiling,
-			getInstallationId: () => window.maestro.leaderboard.getInstallationId(),
+			getInstallationId: () => window.cldex.leaderboard.getInstallationId(),
 			safeClipboardWrite,
 			flashCopiedToClipboard,
 			notifyToast,
@@ -969,7 +969,7 @@ export const QuickActionsModal = memo(function QuickActionsModal(props: QuickAct
 		macros: pluginContributions.commandMacros,
 		uiItems: pluginContributions.uiItems,
 		onRunPromptMacro,
-		invokeCommand: (commandId) => window.maestro.plugins.invokeCommand(commandId),
+		invokeCommand: (commandId) => window.cldex.plugins.invokeCommand(commandId),
 		onCommandResult: ({ dispatched, title }) =>
 			notifyToast({
 				color: dispatched ? 'green' : 'orange',

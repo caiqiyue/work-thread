@@ -1,7 +1,7 @@
 /**
  * Preload API for side questions (`/btw`)
  *
- * Provides the window.maestro.sideQuestion namespace: ask the tab's model a
+ * Provides the window.cldex.sideQuestion namespace: ask the tab's model a
  * question about its conversation through a throwaway fork of the session, so
  * the answer never lands in the tab's history.
  */

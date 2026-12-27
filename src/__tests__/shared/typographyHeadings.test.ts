@@ -14,8 +14,8 @@ import {
 
 describe('heading typography registry', () => {
 	it('names one font and one size variable per level', () => {
-		expect(headingFontVar('h1')).toBe('--maestro-heading-h1-font');
-		expect(headingSizeVar('h6')).toBe('--maestro-heading-h6-size');
+		expect(headingFontVar('h1')).toBe('--cldex-heading-h1-font');
+		expect(headingSizeVar('h6')).toBe('--cldex-heading-h6-size');
 	});
 
 	it('keeps the stylesheet size as the fallback and gives the family none', () => {
@@ -24,7 +24,7 @@ describe('heading typography registry', () => {
 		// The override is scaled by the pane zoom on the heading itself; with no
 		// override the helper property is invalid and the em fallback wins.
 		expect(headingFontCss('h2', '1.5em')).toBe(
-			'--maestro-heading-h2-scaled-size: calc(var(--maestro-heading-h2-size) * var(--fp-font-scale, 1)); font-size: var(--maestro-heading-h2-scaled-size, 1.5em); font-family: var(--maestro-heading-h2-font);'
+			'--cldex-heading-h2-scaled-size: calc(var(--cldex-heading-h2-size) * var(--fp-font-scale, 1)); font-size: var(--cldex-heading-h2-scaled-size, 1.5em); font-family: var(--cldex-heading-h2-font);'
 		);
 	});
 

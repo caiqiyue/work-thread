@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
-$packageName  = 'maestro-ai'
-$softwareName = 'Maestro*'
+$packageName  = 'cldex-ai'
+$softwareName = 'Cldex*'
 
 [array]$key = Get-UninstallRegistryKey -SoftwareName $softwareName
 

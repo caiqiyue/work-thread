@@ -19,10 +19,10 @@ describe('useSessionSwitchCallbacks', () => {
 	beforeEach(() => {
 		resetTabHandlerStores();
 		clearDesktopAiTabSelections();
-		if (!window.maestro.app.onDeepLink) {
-			(window.maestro.app as any).onDeepLink = vi.fn();
+		if (!window.cldex.app.onDeepLink) {
+			(window.cldex.app as any).onDeepLink = vi.fn();
 		}
-		vi.mocked(window.maestro.app.onDeepLink).mockReturnValue(() => {});
+		vi.mocked(window.cldex.app.onDeepLink).mockReturnValue(() => {});
 	});
 
 	afterEach(() => {

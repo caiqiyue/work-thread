@@ -1,4 +1,4 @@
-import type { AutoRunStats, LeaderboardRegistration, MaestroUsageStats, Theme } from '../../types';
+import type { AutoRunStats, LeaderboardRegistration, CldexUsageStats, Theme } from '../../types';
 import type { ConductorBadge } from '../../constants/conductorBadges';
 
 export interface GlobalStatsSubset {
@@ -19,7 +19,7 @@ export interface AchievementCardProps {
 	theme: Theme;
 	autoRunStats: AutoRunStats;
 	globalStats?: GlobalStatsSubset | null;
-	usageStats?: MaestroUsageStats | null;
+	usageStats?: CldexUsageStats | null;
 	handsOnTimeMs?: number;
 	leaderboardRegistration?: LeaderboardRegistration | null;
 }

@@ -26,7 +26,7 @@ describe('useResizablePanel', () => {
 		panel = document.createElement('div');
 		document.body.appendChild(handle);
 		document.body.appendChild(panel);
-		(window.maestro.settings.set as ReturnType<typeof vi.fn>).mockClear();
+		(window.cldex.settings.set as ReturnType<typeof vi.fn>).mockClear();
 	});
 
 	afterEach(() => {
@@ -97,7 +97,7 @@ describe('useResizablePanel', () => {
 		});
 		expect(setWidth).toHaveBeenCalledTimes(1);
 		expect(setWidth).toHaveBeenCalledWith(300);
-		expect(window.maestro.settings.set).not.toHaveBeenCalled();
+		expect(window.cldex.settings.set).not.toHaveBeenCalled();
 		expect(result.current.isResizing).toBe(false);
 	});
 
@@ -123,7 +123,7 @@ describe('useResizablePanel', () => {
 			handle.dispatchEvent(pointer('pointerup', 400));
 		});
 		expect(setWidth).toHaveBeenCalledWith(150);
-		expect(window.maestro.settings.set).not.toHaveBeenCalled();
+		expect(window.cldex.settings.set).not.toHaveBeenCalled();
 	});
 
 	describe('committing the rendered width', () => {

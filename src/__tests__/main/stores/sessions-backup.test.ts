@@ -22,7 +22,7 @@ import { atomicWriteJson } from '../../../main/utils/atomic-json-store';
 import type { StoredSession } from '../../../main/stores/types';
 
 const mockWrite = atomicWriteJson as unknown as ReturnType<typeof vi.fn>;
-const STORE_PATH = '/tmp/maestro-test/maestro-sessions.json';
+const STORE_PATH = '/tmp/cldex-test/cldex-sessions.json';
 
 function makeSession(id: string): StoredSession {
 	return { id, name: `Agent ${id}`, toolType: 'claude-code', cwd: '/tmp' } as StoredSession;

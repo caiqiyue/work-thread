@@ -84,7 +84,7 @@ describe('LeaderboardRegistrationModal', () => {
 		onSave = vi.fn();
 
 		// Mock leaderboard API
-		vi.mocked(window.maestro.leaderboard.submit).mockResolvedValue({
+		vi.mocked(window.cldex.leaderboard.submit).mockResolvedValue({
 			success: true,
 			rank: 42,
 		});
@@ -351,7 +351,7 @@ describe('LeaderboardRegistrationModal', () => {
 			});
 
 			await waitFor(() => {
-				expect(window.maestro.leaderboard.submit).toHaveBeenCalledWith(
+				expect(window.cldex.leaderboard.submit).toHaveBeenCalledWith(
 					expect.objectContaining({
 						blueskyHandle: 'testuser.bsky.social',
 					})
@@ -388,7 +388,7 @@ describe('LeaderboardRegistrationModal', () => {
 			});
 
 			await waitFor(() => {
-				expect(window.maestro.leaderboard.submit).toHaveBeenCalledWith(
+				expect(window.cldex.leaderboard.submit).toHaveBeenCalledWith(
 					expect.objectContaining({
 						blueskyHandle: 'user.example.com',
 					})
@@ -409,7 +409,7 @@ describe('LeaderboardRegistrationModal', () => {
 			);
 
 			// Fill required fields
-			const displayNameInput = screen.getByPlaceholderText('ConductorPedram');
+			const displayNameInput = screen.getByPlaceholderText('ConductorDeveloper');
 			await act(async () => {
 				fireEvent.change(displayNameInput, { target: { value: 'Test User' } });
 			});
@@ -432,7 +432,7 @@ describe('LeaderboardRegistrationModal', () => {
 			});
 
 			await waitFor(() => {
-				expect(window.maestro.leaderboard.submit).toHaveBeenCalledWith(
+				expect(window.cldex.leaderboard.submit).toHaveBeenCalledWith(
 					expect.objectContaining({
 						blueskyHandle: undefined,
 					})
@@ -613,12 +613,12 @@ describe('LeaderboardRegistrationModal install binding (#2011)', () => {
 	});
 
 	it('starts a changed email on a fresh clientToken without the old auth token', async () => {
-		vi.mocked(window.maestro.leaderboard.submit).mockResolvedValueOnce({
+		vi.mocked(window.cldex.leaderboard.submit).mockResolvedValueOnce({
 			success: true,
 			message: 'ok',
 			pendingEmailConfirmation: true,
 		});
-		vi.mocked(window.maestro.leaderboard.pollAuthStatus).mockResolvedValue({
+		vi.mocked(window.cldex.leaderboard.pollAuthStatus).mockResolvedValue({
 			status: 'pending',
 		});
 		renderModal({ ...baseRegistration(), email: 'old@example.com' });
@@ -629,13 +629,13 @@ describe('LeaderboardRegistrationModal install binding (#2011)', () => {
 			fireEvent.click(screen.getByText('Push Up'));
 		});
 
-		await waitFor(() => expect(window.maestro.leaderboard.submit).toHaveBeenCalled());
-		const sent = vi.mocked(window.maestro.leaderboard.submit).mock.calls[0][0];
+		await waitFor(() => expect(window.cldex.leaderboard.submit).toHaveBeenCalled());
+		const sent = vi.mocked(window.cldex.leaderboard.submit).mock.calls[0][0];
 		expect(sent.email).toBe('new@example.com');
 		expect(sent.authToken).toBeUndefined();
 		expect(sent.clientToken).toBeTruthy();
 		expect(sent.clientToken).not.toBe(OLD_CLIENT_TOKEN);
-		expect(window.maestro.leaderboard.pollAuthStatus).toHaveBeenCalledWith(sent.clientToken);
+		expect(window.cldex.leaderboard.pollAuthStatus).toHaveBeenCalledWith(sent.clientToken);
 	});
 
 	it('keeps the clientToken and auth token when only the email case differs', async () => {
@@ -645,20 +645,20 @@ describe('LeaderboardRegistrationModal install binding (#2011)', () => {
 			fireEvent.click(screen.getByText('Push Up'));
 		});
 
-		await waitFor(() => expect(window.maestro.leaderboard.submit).toHaveBeenCalled());
-		const sent = vi.mocked(window.maestro.leaderboard.submit).mock.calls[0][0];
+		await waitFor(() => expect(window.cldex.leaderboard.submit).toHaveBeenCalled());
+		const sent = vi.mocked(window.cldex.leaderboard.submit).mock.calls[0][0];
 		expect(sent.clientToken).toBe(OLD_CLIENT_TOKEN);
 		expect(sent.authToken).toBe('old-email-token');
 	});
 
 	it('rebinds instead of retrying when a 401 recovery returns another email token', async () => {
-		vi.mocked(window.maestro.leaderboard.submit).mockResolvedValueOnce({
+		vi.mocked(window.cldex.leaderboard.submit).mockResolvedValueOnce({
 			success: false,
 			message: 'Authentication required',
 			error: 'Invalid auth token',
 			authTokenRequired: true,
 		});
-		vi.mocked(window.maestro.leaderboard.pollAuthStatus).mockResolvedValueOnce({
+		vi.mocked(window.cldex.leaderboard.pollAuthStatus).mockResolvedValueOnce({
 			status: 'confirmed',
 			authToken: 'old-email-token',
 			email: 'old@example.com',
@@ -673,7 +673,7 @@ describe('LeaderboardRegistrationModal install binding (#2011)', () => {
 			expect(screen.getByRole('button', { name: /Resend Confirmation Email/ })).toBeInTheDocument()
 		);
 		// No retry with the wrong token.
-		expect(window.maestro.leaderboard.submit).toHaveBeenCalledTimes(1);
+		expect(window.cldex.leaderboard.submit).toHaveBeenCalledTimes(1);
 		const saved = onSave.mock.calls.at(-1)?.[0] as LeaderboardRegistration;
 		expect(saved.authToken).toBeUndefined();
 		expect(saved.clientToken).toBeTruthy();
@@ -683,19 +683,19 @@ describe('LeaderboardRegistrationModal install binding (#2011)', () => {
 		await act(async () => {
 			fireEvent.click(screen.getByRole('button', { name: /Resend Confirmation Email/ }));
 		});
-		expect(window.maestro.leaderboard.resendConfirmation).toHaveBeenCalledWith({
+		expect(window.cldex.leaderboard.resendConfirmation).toHaveBeenCalledWith({
 			email: 'new@example.com',
 			clientToken: saved.clientToken,
 		});
 	});
 
 	it('does not store a polled token that belongs to another email', async () => {
-		vi.mocked(window.maestro.leaderboard.submit).mockResolvedValueOnce({
+		vi.mocked(window.cldex.leaderboard.submit).mockResolvedValueOnce({
 			success: true,
 			message: 'ok',
 			pendingEmailConfirmation: true,
 		});
-		vi.mocked(window.maestro.leaderboard.pollAuthStatus).mockResolvedValueOnce({
+		vi.mocked(window.cldex.leaderboard.pollAuthStatus).mockResolvedValueOnce({
 			status: 'confirmed',
 			authToken: 'old-email-token',
 			email: 'old@example.com',
@@ -716,7 +716,7 @@ describe('LeaderboardRegistrationModal install binding (#2011)', () => {
 	});
 
 	it('surfaces a Pull Down 401 and offers Resend Confirmation', async () => {
-		vi.mocked(window.maestro.leaderboard.sync).mockResolvedValueOnce({
+		vi.mocked(window.cldex.leaderboard.sync).mockResolvedValueOnce({
 			success: false,
 			found: false,
 			error: 'Invalid auth token',

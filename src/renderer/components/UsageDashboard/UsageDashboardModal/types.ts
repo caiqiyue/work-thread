@@ -3,7 +3,7 @@ import type {
 	Theme,
 	Session,
 	AutoRunStats as AutoRunStatsType,
-	MaestroUsageStats,
+	CldexUsageStats,
 	LeaderboardRegistration,
 	UsageDashboardViewMode as ViewMode,
 } from '../../../types';
@@ -23,8 +23,8 @@ export interface UsageDashboardModalProps {
 	autoRunStats?: AutoRunStatsType;
 	/** Optional global stats used by the share image. */
 	globalStats?: AchievementShareGlobalStats | null;
-	/** Maestro peak-usage stats used by the share image. */
-	usageStats?: MaestroUsageStats | null;
+	/** Cldex peak-usage stats used by the share image. */
+	usageStats?: CldexUsageStats | null;
 	/** Global hands-on time, in ms, sourced from settings. */
 	handsOnTimeMs?: number;
 	/** Leaderboard registration for personalization. */

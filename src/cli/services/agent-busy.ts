@@ -20,9 +20,9 @@ export interface BusyCheckResult {
 /**
  * Check if the desktop app has the session in a busy state.
  *
- * NOTE: This reads the desktop app's lowercase "maestro" config directory (the
- * electron-store default from package.json "name": "maestro"), which is
- * intentionally different from cli/services/storage.ts using "Maestro"
+ * NOTE: This reads the desktop app's lowercase "cldex" config directory (the
+ * electron-store default from package.json "name": "cldex"), which is
+ * intentionally different from cli/services/storage.ts using "Cldex"
  * (capitalized) for CLI-specific storage. We need the desktop's session state,
  * not CLI storage.
  */
@@ -33,17 +33,14 @@ export function isSessionBusyInDesktop(sessionId: string): BusyCheckResult {
 		let configDir: string;
 
 		if (platform === 'darwin') {
-			configDir = path.join(home, 'Library', 'Application Support', 'maestro');
+			configDir = path.join(home, 'Library', 'Application Support', 'cldex');
 		} else if (platform === 'win32') {
-			configDir = path.join(
-				process.env.APPDATA || path.join(home, 'AppData', 'Roaming'),
-				'maestro'
-			);
+			configDir = path.join(process.env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'cldex');
 		} else {
-			configDir = path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'maestro');
+			configDir = path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'cldex');
 		}
 
-		const sessionsPath = path.join(configDir, 'maestro-sessions.json');
+		const sessionsPath = path.join(configDir, 'cldex-sessions.json');
 		const content = fs.readFileSync(sessionsPath, 'utf-8');
 		const data = JSON.parse(content);
 		const sessions = data.sessions || [];

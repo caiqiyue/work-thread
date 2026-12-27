@@ -1,24 +1,24 @@
 /**
- * OpenCode permission config that Maestro injects through
+ * OpenCode permission config that Cldex injects through
  * `OPENCODE_CONFIG_CONTENT`, and the user's own deny rules that must survive it.
  *
- * Maestro drives OpenCode headless (`opencode run`), where a permission
- * prompt ("ask") has nobody to answer it and hangs the turn. So Maestro sends
+ * Cldex drives OpenCode headless (`opencode run`), where a permission
+ * prompt ("ask") has nobody to answer it and hangs the turn. So Cldex sends
  * an inline config that allows every tool and every external directory.
  *
  * OpenCode loads the inline config after every config file and resolves a
- * permission by the LAST rule that matches. Sent alone, Maestro's blanket
+ * permission by the LAST rule that matches. Sent alone, Cldex's blanket
  * allow therefore overrides every `deny` the user wrote in their own
  * opencode.json, such as `"external_directory": { "~/Desktop/**": "deny" }`
  * (issue #2265). A deny never prompts, so it cannot hang a headless turn:
  * {@link composeOpencodeAutoApproveConfig} appends the user's deny rules after
- * Maestro's allows, so OpenCode still enforces them.
+ * Cldex's allows, so OpenCode still enforces them.
  *
  * Pure and CLI-safe. Reading the config files lives in
  * `src/main/agents/opencode-config.ts`.
  */
 
-/** The permission block Maestro sends when the user has written no deny rule. */
+/** The permission block Cldex sends when the user has written no deny rule. */
 export const OPENCODE_AUTO_APPROVE_PERMISSION: Readonly<Record<string, string>> = Object.freeze({
 	'*': 'allow',
 	external_directory: 'allow',
@@ -26,14 +26,14 @@ export const OPENCODE_AUTO_APPROVE_PERMISSION: Readonly<Record<string, string>> 
 	question: 'deny',
 });
 
-/** The tools block Maestro sends: the question tool is off (it waits for stdin). */
+/** The tools block Cldex sends: the question tool is off (it waits for stdin). */
 const OPENCODE_DISABLED_TOOLS: Readonly<Record<string, boolean>> = Object.freeze({
 	question: false,
 });
 
 /**
  * The exact `OPENCODE_CONFIG_CONTENT` value in OpenCode's agent definition.
- * A spawn whose env still holds this value got Maestro's default (the user did
+ * A spawn whose env still holds this value got Cldex's default (the user did
  * not set their own), so it is safe to rewrite with
  * {@link composeOpencodeAutoApproveConfig}.
  */
@@ -62,7 +62,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  *   `{ tool: { pattern: "deny" } }`.
  * - `permissions` (list form): `[{ action, resource, effect: "deny" }]`.
  *
- * Rules other than `deny` are ignored: Maestro turns `ask` into `allow` on
+ * Rules other than `deny` are ignored: Cldex turns `ask` into `allow` on
  * purpose, because a prompt would hang the headless turn.
  */
 export function collectOpencodeDenyRules(config: unknown): OpencodeDenyRule[] {
@@ -99,7 +99,7 @@ export function collectOpencodeDenyRules(config: unknown): OpencodeDenyRule[] {
 }
 
 /**
- * Build the `OPENCODE_CONFIG_CONTENT` value: Maestro's auto-approve, then the
+ * Build the `OPENCODE_CONFIG_CONTENT` value: Cldex's auto-approve, then the
  * user's deny rules after it, so the deny rules match last and win. With no
  * deny rules, returns {@link OPENCODE_AUTO_APPROVE_CONFIG_CONTENT} unchanged.
  */
@@ -111,7 +111,7 @@ export function composeOpencodeAutoApproveConfig(denyRules: readonly OpencodeDen
 	};
 	const addDeny = (tool: string, pattern: string): void => {
 		const current = permission[tool];
-		// Keep Maestro's own action for the tool as the first pattern, so the
+		// Keep Cldex's own action for the tool as the first pattern, so the
 		// deny patterns added after it are the ones that match last.
 		const patterns: Record<string, string> =
 			typeof current === 'string' ? { '*': current } : { ...(current ?? {}) };
@@ -122,7 +122,7 @@ export function composeOpencodeAutoApproveConfig(denyRules: readonly OpencodeDen
 	};
 	for (const { tool, pattern } of denyRules) addDeny(tool, pattern);
 	// Keys are matched in order, so a deny on every tool ('*') sits ahead of
-	// Maestro's per-tool allows (external_directory). Repeat it at the end of
+	// Cldex's per-tool allows (external_directory). Repeat it at the end of
 	// each other tool so it is the last match there too.
 	for (const { tool, pattern } of denyRules) {
 		if (tool !== '*') continue;

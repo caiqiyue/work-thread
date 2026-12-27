@@ -107,7 +107,7 @@ export function readClaudeSubagentTranscriptsSync(sessionFilePath: string): stri
  * subagents'. The parser counts each API response once across all of them, so
  * the result is the same as pricing them as one document. They are never joined
  * into one: on a long session with many subagents the joined string can pass
- * V8's maximum string length (MAESTRO-17M).
+ * V8's maximum string length (CLDEX-17M).
  */
 export function computeClaudeUsageWithSubagents(
 	parentContent: string,

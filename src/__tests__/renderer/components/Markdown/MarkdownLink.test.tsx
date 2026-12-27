@@ -4,18 +4,18 @@ import { createMarkdownLink } from '../../../../renderer/components/Markdown/com
 // Mock the URL openers so we can assert routing without touching the shell.
 vi.mock('../../../../renderer/utils/openUrl', () => ({
 	openUrl: vi.fn(),
-	openInMaestroBrowser: vi.fn(),
+	openInCldexBrowser: vi.fn(),
 	openInSystemBrowser: vi.fn(),
 }));
-vi.mock('../../../../renderer/utils/openMaestroLink', () => ({
-	openMaestroLink: vi.fn(),
+vi.mock('../../../../renderer/utils/openCldexLink', () => ({
+	openCldexLink: vi.fn(),
 }));
 vi.mock('../../../../renderer/stores/notificationStore', () => ({
 	notifyToast: vi.fn(),
 }));
 
 import { openUrl } from '../../../../renderer/utils/openUrl';
-import { openMaestroLink } from '../../../../renderer/utils/openMaestroLink';
+import { openCldexLink } from '../../../../renderer/utils/openCldexLink';
 import { notifyToast } from '../../../../renderer/stores/notificationStore';
 
 const theme = { colors: { accent: '#3366ff', accentText: '#88aaff' } } as any;
@@ -43,8 +43,8 @@ function renderLink(
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	(window as any).maestro = {
-		...(window as any).maestro,
+	(window as any).cldex = {
+		...(window as any).cldex,
 		shell: { openPath: vi.fn(), openExternal: vi.fn() },
 	};
 });
@@ -53,7 +53,7 @@ describe('createMarkdownLink - shared targets', () => {
 	it('reports when a Concerto chip points to an unavailable Movement', async () => {
 		const el = renderLink(
 			{ theme },
-			{ href: 'maestro://concerto/movement/missing', children: 'open it' }
+			{ href: 'cldex://concerto/movement/missing', children: 'open it' }
 		);
 
 		el.props.onClick(makeEvent());
@@ -65,28 +65,28 @@ describe('createMarkdownLink - shared targets', () => {
 		);
 	});
 
-	it('routes maestro:// through openMaestroLink', () => {
-		const el = renderLink({ theme }, { href: 'maestro://settings', children: 'x' });
+	it('routes cldex:// through openCldexLink', () => {
+		const el = renderLink({ theme }, { href: 'cldex://settings', children: 'x' });
 		el.props.onClick(makeEvent());
-		expect(openMaestroLink).toHaveBeenCalledWith('maestro://settings');
+		expect(openCldexLink).toHaveBeenCalledWith('cldex://settings');
 	});
 
-	it('opens a maestro-file:// link via onFileClick', () => {
+	it('opens a cldex-file:// link via onFileClick', () => {
 		const onFileClick = vi.fn();
 		const el = renderLink(
 			{ theme, onFileClick },
-			{ href: 'maestro-file://src/app.ts', children: 'x' }
+			{ href: 'cldex-file://src/app.ts', children: 'x' }
 		);
 		el.props.onClick(makeEvent());
 		expect(onFileClick).toHaveBeenCalled();
 		expect(onFileClick.mock.calls[0][0]).toBe('src/app.ts');
 	});
 
-	it('detects file links via the data-maestro-file attribute fallback', () => {
+	it('detects file links via the data-cldex-file attribute fallback', () => {
 		const onFileClick = vi.fn();
 		const el = renderLink(
 			{ theme, onFileClick },
-			{ href: '#', 'data-maestro-file': 'report.csv', children: 'report.csv' }
+			{ href: '#', 'data-cldex-file': 'report.csv', children: 'report.csv' }
 		);
 		el.props.onClick(makeEvent());
 		expect(onFileClick.mock.calls[0][0]).toBe('report.csv');
@@ -109,7 +109,7 @@ describe('createMarkdownLink - chat behavior (directExternal, accentText, contex
 	it('calls onFileClick WITHOUT options (preserves historical chat call shape)', () => {
 		const onFileClick = vi.fn();
 		const el = renderLink(chat({ onFileClick }), {
-			href: 'maestro-file://a.ts',
+			href: 'cldex-file://a.ts',
 			children: 'x',
 		});
 		el.props.onClick(makeEvent({ metaKey: true }));
@@ -130,28 +130,28 @@ describe('createMarkdownLink - chat behavior (directExternal, accentText, contex
 	});
 
 	it('hands a routing-hinted link to openUrl unstripped, so openUrl decides', () => {
-		const el = renderLink(chat(), { href: 'maestro+http://localhost:5173/x', children: 'x' });
+		const el = renderLink(chat(), { href: 'cldex+http://localhost:5173/x', children: 'x' });
 		el.props.onClick(makeEvent());
-		expect(openUrl).toHaveBeenCalledWith('maestro+http://localhost:5173/x', { ctrlKey: false });
+		expect(openUrl).toHaveBeenCalledWith('cldex+http://localhost:5173/x', { ctrlKey: false });
 	});
 
 	it('opens nothing for a hint in front of a non-http scheme', () => {
-		const el = renderLink(chat(), { href: 'maestro+javascript:void(0)', children: 'x' });
+		const el = renderLink(chat(), { href: 'cldex+javascript:void(0)', children: 'x' });
 		el.props.onClick(makeEvent());
 		expect(openUrl).not.toHaveBeenCalled();
-		expect((window as any).maestro.shell.openExternal).not.toHaveBeenCalled();
+		expect((window as any).cldex.shell.openExternal).not.toHaveBeenCalled();
 	});
 
 	it('opens file:// links via the shell', () => {
 		const el = renderLink(chat(), { href: 'file:///tmp/x.txt', children: 'x' });
 		el.props.onClick(makeEvent());
-		expect((window as any).maestro.shell.openPath).toHaveBeenCalledWith('/tmp/x.txt');
+		expect((window as any).cldex.shell.openPath).toHaveBeenCalledWith('/tmp/x.txt');
 	});
 
-	it('plays a file:// media link in Maestro rather than the OS default app', () => {
+	it('plays a file:// media link in Cldex rather than the OS default app', () => {
 		// Files outside the project root are linked as file://, which used to send
 		// an MP3 straight to the system player - a second app over the workspace to
-		// do what Maestro's own player already does.
+		// do what Cldex's own player already does.
 		const onFileClick = vi.fn();
 		const el = renderLink(chat({ onFileClick }), {
 			href: 'file:///Users/me/Scratch/ndr-identity.mp3',
@@ -160,7 +160,7 @@ describe('createMarkdownLink - chat behavior (directExternal, accentText, contex
 		el.props.onClick(makeEvent());
 
 		expect(onFileClick).toHaveBeenCalledWith('/Users/me/Scratch/ndr-identity.mp3');
-		expect((window as any).maestro.shell.openPath).not.toHaveBeenCalled();
+		expect((window as any).cldex.shell.openPath).not.toHaveBeenCalled();
 	});
 
 	it('sends a file:// video link to the player too', () => {
@@ -179,14 +179,14 @@ describe('createMarkdownLink - chat behavior (directExternal, accentText, contex
 		const el = renderLink(chat({ onFileClick }), { href: 'file:///tmp/movie.mkv', children: 'x' });
 		el.props.onClick(makeEvent());
 
-		expect((window as any).maestro.shell.openPath).toHaveBeenCalledWith('/tmp/movie.mkv');
+		expect((window as any).cldex.shell.openPath).toHaveBeenCalledWith('/tmp/movie.mkv');
 		expect(onFileClick).not.toHaveBeenCalled();
 	});
 
 	it('falls back to the OS when the surface has no file-click handler', () => {
 		const el = renderLink(chat(), { href: 'file:///tmp/song.mp3', children: 'x' });
 		el.props.onClick(makeEvent());
-		expect((window as any).maestro.shell.openPath).toHaveBeenCalledWith('/tmp/song.mp3');
+		expect((window as any).cldex.shell.openPath).toHaveBeenCalledWith('/tmp/song.mp3');
 	});
 
 	it('converts git@ URLs to https and opens them', () => {
@@ -206,7 +206,7 @@ describe('createMarkdownLink - chat behavior (directExternal, accentText, contex
 		const onFileContextMenu = vi.fn();
 		const el = renderLink(chat({ projectRoot: '/Users/me/proj', onFileContextMenu }), {
 			href: '#',
-			'data-maestro-file': 'docs/readme.md',
+			'data-cldex-file': 'docs/readme.md',
 			children: 'x',
 		});
 		el.props.onContextMenu(makeEvent());
@@ -246,7 +246,7 @@ describe('createMarkdownLink - chat behavior (directExternal, accentText, contex
 		const onFileContextMenu = vi.fn();
 		const el = renderLink(chat({ projectRoot: '/Users/me/proj', onFileContextMenu }), {
 			href: '#',
-			'data-maestro-file': '\\notes.md',
+			'data-cldex-file': '\\notes.md',
 			children: 'x',
 		});
 		el.props.onContextMenu(makeEvent());
@@ -257,7 +257,7 @@ describe('createMarkdownLink - chat behavior (directExternal, accentText, contex
 		const onFileContextMenu = vi.fn();
 		const el = renderLink(chat({ projectRoot: 'C:\\repo', onFileContextMenu }), {
 			href: '#',
-			'data-maestro-file': '\\shared\\a.md',
+			'data-cldex-file': '\\shared\\a.md',
 			children: 'x',
 		});
 		el.props.onContextMenu(makeEvent());
@@ -296,9 +296,9 @@ describe('createMarkdownLink - document behavior (anchors, relativeAsFile, callb
 		expect(el.props.onContextMenu).toBeUndefined();
 	});
 
-	it('calls onFileClick WITH openInNewTab for maestro-file links', () => {
+	it('calls onFileClick WITH openInNewTab for cldex-file links', () => {
 		const onFileClick = vi.fn();
-		const el = renderLink(doc({ onFileClick }), { href: 'maestro-file://a.ts', children: 'x' });
+		const el = renderLink(doc({ onFileClick }), { href: 'cldex-file://a.ts', children: 'x' });
 		el.props.onClick(makeEvent({ metaKey: true }));
 		expect(onFileClick).toHaveBeenCalledWith('a.ts', { openInNewTab: true });
 	});

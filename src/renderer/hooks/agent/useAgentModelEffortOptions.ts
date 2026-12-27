@@ -108,7 +108,7 @@ export function useAgentModelEffortOptions(
 		const generation = forcedModelsGenerationRef.current;
 		const superseded = () => stale || forcedModelsGenerationRef.current !== generation;
 
-		const modelsDone = window.maestro.agents
+		const modelsDone = window.cldex.agents
 			.getModels(agentId)
 			.then((fetched) => {
 				if (!superseded()) setModels(fetched);
@@ -118,10 +118,8 @@ export function useAgentModelEffortOptions(
 			});
 
 		const effortsDone = Promise.all([
-			window.maestro.agents.getConfigOptions(agentId, 'effort').catch(() => [] as string[]),
-			window.maestro.agents
-				.getConfigOptions(agentId, 'reasoningEffort')
-				.catch(() => [] as string[]),
+			window.cldex.agents.getConfigOptions(agentId, 'effort').catch(() => [] as string[]),
+			window.cldex.agents.getConfigOptions(agentId, 'reasoningEffort').catch(() => [] as string[]),
 		])
 			.then(([effortOpts, reasoningOpts]) => {
 				if (stale) return;
@@ -131,7 +129,7 @@ export function useAgentModelEffortOptions(
 				if (!stale) setEfforts([]);
 			});
 
-		const defaultsDone = window.maestro.agents
+		const defaultsDone = window.cldex.agents
 			.getConfig(agentId)
 			.then((config) => {
 				if (stale) return;
@@ -158,7 +156,7 @@ export function useAgentModelEffortOptions(
 	// does not remount per tab - kept the list it fetched on first render.
 	useEffect(() => {
 		if (!agentId) return;
-		return window.maestro.agents.onModelsRefreshed((payload) => {
+		return window.cldex.agents.onModelsRefreshed((payload) => {
 			// This hook discovers on this machine, so a remote host's list is not ours.
 			if (payload.agentId !== agentId || payload.sshRemoteId !== null) return;
 			forcedModelsGenerationRef.current += 1;
@@ -173,7 +171,7 @@ export function useAgentModelEffortOptions(
 		forcedModelsGenerationRef.current += 1;
 		setRefreshingModels(true);
 		try {
-			const next = await window.maestro.agents.getModels(target, true);
+			const next = await window.cldex.agents.getModels(target, true);
 			if (agentIdRef.current !== target) return;
 			setModels(next);
 			notifyCenterFlash({

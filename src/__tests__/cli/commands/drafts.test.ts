@@ -1,5 +1,5 @@
 /**
- * Tests for the `maestro-cli drafts` verbs.
+ * Tests for the `cldex-cli drafts` verbs.
  *
  * The CLI's own half is what is pinned here:
  *
@@ -12,8 +12,8 @@
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 vi.mock('../../../cli/services/storage', () => ({
@@ -25,7 +25,7 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { draftsDelete, draftsEdit, draftsList, draftsSend } from '../../../cli/commands/drafts';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import type { DraftMessageSummary } from '../../../shared/draftCommands';
 
 const draft = (tabId: string, agentId: string): DraftMessageSummary => ({
@@ -51,7 +51,7 @@ let sent: Array<Record<string, unknown>>;
 let failingAgents: string[];
 
 function stubDesktop(): void {
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((msg: Record<string, unknown>) => {
 				sent.push(msg);
@@ -71,7 +71,7 @@ function stubDesktop(): void {
 
 const writes = () => sent.filter((m) => m.type === 'draft_command' && m.action !== 'list');
 
-describe('maestro-cli drafts', () => {
+describe('cldex-cli drafts', () => {
 	let exitSpy: MockInstance;
 	let logSpy: MockInstance;
 

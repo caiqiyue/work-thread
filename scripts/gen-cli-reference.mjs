@@ -1,7 +1,7 @@
 // Generate docs/cli-reference.md from the live CLI command tree.
 //
 // Builds the CLI bundle (so the reference reflects the current source) then runs
-// `maestro-cli reference` and writes the Markdown to docs/cli-reference.md. The
+// `cldex-cli reference` and writes the Markdown to docs/cli-reference.md. The
 // reference is introspected from Commander, so it can never drift from the
 // registered commands.
 //
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
-const cliBundle = join(rootDir, 'dist/cli/maestro-cli.js');
+const cliBundle = join(rootDir, 'dist/cli/cldex-cli.js');
 const outFile = join(rootDir, 'docs/cli-reference.md');
 
 console.log('Building CLI bundle...');
@@ -27,11 +27,11 @@ const markdown = execFileSync('node', [cliBundle, 'reference'], {
 
 // Mintlify reads the page title and sidebar icon out of frontmatter; without it
 // the nav falls back to the filename and renders "Cli reference" with no icon.
-// `maestro-cli reference` stays docs-agnostic, so the frontmatter is added here.
+// `cldex-cli reference` stays docs-agnostic, so the frontmatter is added here.
 const frontmatter = [
 	'---',
 	'title: CLI Reference',
-	'description: Every maestro-cli command, argument, and option, generated from the live command tree.',
+	'description: Every cldex-cli command, argument, and option, generated from the live command tree.',
 	'icon: book',
 	'---',
 	'',

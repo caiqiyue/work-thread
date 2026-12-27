@@ -30,7 +30,7 @@ vi.mock('../../../renderer/services/wizardIntentParser', () => ({
 vi.mock('../../../renderer/utils/existingDocsDetector', () => ({
 	hasExistingAutoRunDocs: vi.fn(),
 	getExistingAutoRunDocs: vi.fn(),
-	getAutoRunFolderPath: vi.fn((projectPath: string) => `${projectPath}/.maestro/playbooks`),
+	getAutoRunFolderPath: vi.fn((projectPath: string) => `${projectPath}/.cldex/playbooks`),
 }));
 
 // Mock inlineWizardConversation service
@@ -60,8 +60,8 @@ vi.mock('../../../renderer/services/inlineWizardDocumentGeneration', () => ({
 	extractDisplayTextFromChunk: vi.fn((chunk) => chunk),
 }));
 
-// Mock window.maestro
-Object.defineProperty(window, 'maestro', {
+// Mock window.cldex
+Object.defineProperty(window, 'cldex', {
 	value: {
 		agents: {
 			get: vi.fn().mockResolvedValue({
@@ -142,7 +142,7 @@ describe('useInlineWizard - Session Overrides', () => {
 			success: true,
 			files: ['doc1.md'],
 		});
-		window.maestro.autorun.listDocs = mockListDocs;
+		window.cldex.autorun.listDocs = mockListDocs;
 		mockParseWizardIntent.mockReturnValue({ mode: 'ask' });
 
 		const overrides = {

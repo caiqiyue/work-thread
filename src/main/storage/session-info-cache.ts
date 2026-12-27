@@ -159,7 +159,7 @@ export class SessionInfoCache {
 				// A missing file is the expected cold-start case; a corrupt one just
 				// costs a reparse. Neither should break listing, so both degrade to an
 				// empty scope. The rest of the environmental set (EACCES/EPERM on a
-				// userData dir we cannot read, EISDIR, ...) is the same MAESTRO-YH
+				// userData dir we cannot read, EISDIR, ...) is the same CLDEX-YH
 				// boundary the transcript reads guard, so it stays local too.
 				if (!isExpectedSessionReadError(error)) {
 					logger.warn(`Failed to read cache for scope ${scopeKey}`, LOG_CONTEXT, { error });

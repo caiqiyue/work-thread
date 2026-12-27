@@ -65,7 +65,7 @@ interface DraftMessagesModalProps {
  * header, the Current Agent / All Agents bar, one card per draft. Drafts can be
  * edited and deleted in place; a checked set (or all of them) is sent or
  * deleted behind a confirmation. All of it runs through `services/draftMessages`,
- * the same functions `maestro-cli drafts` calls.
+ * the same functions `cldex-cli drafts` calls.
  */
 export function DraftMessagesModal({ theme, onClose }: DraftMessagesModalProps) {
 	const sessions = useSessionStore((s) => s.sessions);

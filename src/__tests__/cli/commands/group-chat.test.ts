@@ -8,8 +8,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 vi.mock('../../../cli/services/storage', () => ({
@@ -31,7 +31,7 @@ import {
 	groupChatAdd,
 	resolveChatRef,
 } from '../../../cli/commands/group-chat';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import type { RemoteGroupChatState } from '../../../shared/groupChatRemote';
 
 function chat(id: string, topic: string, extra: Partial<RemoteGroupChatState> = {}) {
@@ -50,7 +50,7 @@ function chat(id: string, topic: string, extra: Partial<RemoteGroupChatState> = 
 function mockBridge(replies: Record<string, unknown>) {
 	const sent: Array<Record<string, unknown>> = [];
 	const timeouts: Array<number | undefined> = [];
-	vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+	vi.mocked(withCldexClient).mockImplementation(async (action) => {
 		const client = {
 			sendCommand: vi.fn(async (payload: Record<string, unknown>, _type: string, t?: number) => {
 				sent.push(payload);
@@ -79,7 +79,7 @@ describe('group-chat commands', () => {
 
 	describe('resolveChatRef', () => {
 		const chats = [
-			chat('aaaa1111', 'Maestro Release'),
+			chat('aaaa1111', 'Cldex Release'),
 			chat('aaaa2222', 'Other'),
 			chat('bbbb3333', 'Old', { archived: true }),
 		];
@@ -87,7 +87,7 @@ describe('group-chat commands', () => {
 		it('matches a full id, a unique prefix, or an exact name', () => {
 			expect(resolveChatRef('aaaa2222', chats)).toBe('aaaa2222');
 			expect(resolveChatRef('bbbb', chats)).toBe('bbbb3333');
-			expect(resolveChatRef('maestro release', chats)).toBe('aaaa1111');
+			expect(resolveChatRef('cldex release', chats)).toBe('aaaa1111');
 		});
 
 		it('refuses an ambiguous prefix and lists the matches', () => {
@@ -106,7 +106,7 @@ describe('group-chat commands', () => {
 			});
 
 			await groupChatStart('Release rc', {
-				participant: ['rc', 'RunMaestro.ai'],
+				participant: ['rc', 'cldex.invalid'],
 				moderator: 'claude-code',
 				message: 'cut it',
 			});
@@ -114,7 +114,7 @@ describe('group-chat commands', () => {
 			expect(sent[0]).toEqual({
 				type: 'start_group_chat',
 				topic: 'Release rc',
-				participantIds: ['id-rc', 'id-RunMaestro.ai'],
+				participantIds: ['id-rc', 'id-cldex.invalid'],
 				moderatorAgentId: 'claude-code',
 				message: 'cut it',
 			});
@@ -148,7 +148,7 @@ describe('group-chat commands', () => {
 		it('requires at least one participant', async () => {
 			await expect(groupChatStart('R', { participant: [] })).rejects.toThrow('process.exit');
 			expect(errorSpy).toHaveBeenCalledWith('Error: At least one --participant is required');
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('fails before contacting the app when a participant does not resolve', async () => {
@@ -156,7 +156,7 @@ describe('group-chat commands', () => {
 				'process.exit'
 			);
 			expect(errorSpy).toHaveBeenCalledWith('Error: Agent not found: missing');
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('reports the chat id when the chat exists but the opening message failed', async () => {
@@ -216,7 +216,7 @@ describe('group-chat commands', () => {
 
 		it('rejects an empty message', async () => {
 			await expect(groupChatSend('abc', '  ', {})).rejects.toThrow('process.exit');
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 	});
 

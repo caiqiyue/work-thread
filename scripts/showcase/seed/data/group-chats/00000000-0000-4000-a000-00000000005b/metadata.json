@@ -1,6 +1,6 @@
 {
 	"id": "00000000-0000-4000-a000-00000000005b",
-	"name": "w/ @pedramamini",
+	"name": "w/ @developer",
 	"createdAt": 1775296800000,
 	"updatedAt": 1775297100000,
 	"moderatorAgentId": "claude-code",
@@ -9,9 +9,9 @@
 	"moderatorConfig": {},
 	"participants": [
 		{
-			"name": "Maestro",
+			"name": "Cldex",
 			"agentId": "claude-code",
-			"sessionId": "group-chat-00000000-0000-4000-a000-00000000005b-Maestro",
+			"sessionId": "group-chat-00000000-0000-4000-a000-00000000005b-Cldex",
 			"agentSessionId": "00000000-0000-4000-a000-00000000005d",
 			"addedAt": 1775296800000,
 			"lastActivity": 1775296920000,

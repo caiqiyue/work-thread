@@ -25,7 +25,7 @@ interface RunPlaybookOptions {
 	 */
 	model?: string;
 	effort?: string;
-	/** Skip the documents' MAESTRO:MODEL markers for this run (--ignore-model-hints). */
+	/** Skip the documents' CLDEX:MODEL markers for this run (--ignore-model-hints). */
 	ignoreModelHints?: boolean;
 }
 

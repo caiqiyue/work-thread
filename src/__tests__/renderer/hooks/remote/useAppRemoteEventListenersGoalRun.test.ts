@@ -1,6 +1,6 @@
 /**
- * Covers the `maestro:launchGoalRun` listener - the renderer end of
- * `maestro-cli goal-run --visible` (issue #1286).
+ * Covers the `cldex:launchGoalRun` listener - the renderer end of
+ * `cldex-cli goal-run --visible` (issue #1286).
  *
  * The invariant under test is that the reply is TRUE. Unlike the sibling
  * `configureAutoRun` bridge, which acks up front because its run is long, this
@@ -57,7 +57,7 @@ function makeSession(): Session {
 		id: SESSION_ID,
 		name: 'Worker',
 		activeTabId: 'tab-7',
-		autoRunFolderPath: '/repo/.maestro',
+		autoRunFolderPath: '/repo/.cldex',
 	}) as Session;
 }
 
@@ -82,7 +82,7 @@ function setup(startBatchRun: ReturnType<typeof vi.fn>, sessions: Session[] = [m
 
 function launch(sessionId = SESSION_ID, config: Record<string, unknown> = { goal: 'ship it' }) {
 	window.dispatchEvent(
-		new CustomEvent('maestro:launchGoalRun', {
+		new CustomEvent('cldex:launchGoalRun', {
 			detail: { sessionId, config, responseChannel: 'ch' },
 		})
 	);
@@ -102,13 +102,13 @@ beforeEach(() => {
 	clearGoalRunLaunches();
 	useBatchStore.setState({ batchRunStates: {} });
 	autoRunDisabled.value = false;
-	(window as any).maestro = {
+	(window as any).cldex = {
 		process: { sendRemoteLaunchGoalRunResponse: ack },
 		logger: { log: vi.fn() },
 	};
 });
 
-describe('maestro:launchGoalRun', () => {
+describe('cldex:launchGoalRun', () => {
 	it('routes to startBatchRun with a goalConfig, which is what selects goal mode', async () => {
 		const startBatchRun = vi.fn(() => new Promise<void>(() => {}));
 		setup(startBatchRun);
@@ -130,7 +130,7 @@ describe('maestro:launchGoalRun', () => {
 				model: 'opus',
 				effort: 'high',
 			}),
-			'/repo/.maestro'
+			'/repo/.cldex'
 		);
 	});
 

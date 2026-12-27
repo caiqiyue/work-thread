@@ -30,7 +30,7 @@ multi-process reality it already lives in:
 
 1. **Only `pianola orchestrate` auto-writes runs.** `pianola-orchestrate.ts:218` upserts runs and
    `:219` appends events. Manual `agent-run` CLI and the IPC handlers also write, but those are
-   user-driven, not lifecycle capture. Real Maestro agent sessions never create a run.
+   user-driven, not lifecycle capture. Real Cldex agent sessions never create a run.
 2. **Two spawn paths, neither captured.** Desktop sessions route through
    `ProcessManager.spawn(config)` (`ProcessManager.ts:59-78`); CLI-owned runs (`send`, autorun
    batch, goal-runner, synopsis) route through `spawnAgent` (`src/cli/services/agent-spawner.ts:927`,
@@ -56,7 +56,7 @@ multi-process reality it already lives in:
 
 ## Vision
 
-Open the AgentRun Dashboard and see **every** interactive and CLI agent Maestro has run (group-chat
+Open the AgentRun Dashboard and see **every** interactive and CLI agent Cldex has run (group-chat
 sessions excluded this iteration, D9), desktop or CLI, appearing
 and updating **live** as they spawn, work, wait, get reviewed, and finish. Each run is a complete
 record: which provider/model, on which branch and worktree, which files it touched, which checks
@@ -131,7 +131,7 @@ write it at once without losing a record, and it never slows a session down or l
 ## Goal
 
 Turn the agentRun ledger from a Pianola-only record into a **universal, live, actionable, and
-crash-safe agent control plane**: every real Maestro agent session other than group-chat (excluded
+crash-safe agent control plane**: every real Cldex agent session other than group-chat (excluded
 this iteration, D9), whether spawned via the desktop `ProcessManager.spawn` seam or the CLI
 `spawnAgent` seam, is captured from spawn to
 terminal state with its rich fields (touched files, checks, reviews, PR, merge, usage) populated
@@ -404,10 +404,10 @@ its acceptance probe; UI features extend the e2e harness.
 - 2026-07-01 D7 (refined, from codex audit): the ledger captures CLI-owned runs, not only desktop
   ProcessManager runs. A capture hook wraps `spawnAgent` (`agent-spawner.ts:927`) so send, autorun
   batch, goal-runner, and synopsis runs enter the ledger. Without this the Goal's "every real
-  Maestro agent session" is false, since those paths use `child_process.spawn` directly and never
+  Cldex agent session" is false, since those paths use `child_process.spawn` directly and never
   touch ProcessManager.
 - 2026-07-01 D8 (from codex audit): store write authority. The main process is the sole writer
-  while the app is running; the CLI routes writes through the existing Maestro client/IPC path when
+  while the app is running; the CLI routes writes through the existing Cldex client/IPC path when
   the app is up, and falls back to a cross-process file lock + compare-and-set when it is not. This
   closes the read-modify-write lost-update hole between the main process and the `pianola
 orchestrate`/`send` CLI (`agent-run-store.ts:218,226`).
@@ -437,7 +437,7 @@ orchestrate`/`send` CLI (`agent-run-store.ts:218,226`).
 
 ## Changelog
 
-- conjectured: capturing every Maestro agent run needs exactly two seams -- START at
+- conjectured: capturing every Cldex agent run needs exactly two seams -- START at
   `ProcessManager.spawn` and COMPLETE at `exit-listener.ts:565-573` -- and the existing JSON/JSONL
   store is safe to keep as-is.
   refuted by: codex (gpt-5.5, high-effort, read-only) completeness audit 2026-07-01, grounded in

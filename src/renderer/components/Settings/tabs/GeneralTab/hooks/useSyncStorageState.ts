@@ -21,9 +21,9 @@ export function useSyncStorageState({ isOpen }: UseSyncStorageStateArgs): SyncSt
 		if (!isOpen) return;
 
 		Promise.all([
-			window.maestro.sync.getDefaultPath(),
-			window.maestro.sync.getSettings(),
-			window.maestro.sync.getCurrentStoragePath(),
+			window.cldex.sync.getDefaultPath(),
+			window.cldex.sync.getSettings(),
+			window.cldex.sync.getCurrentStoragePath(),
 		])
 			.then(([defaultPath, settings, currentPath]) => {
 				setDefaultStoragePath(defaultPath);
@@ -44,14 +44,14 @@ export function useSyncStorageState({ isOpen }: UseSyncStorageStateArgs): SyncSt
 
 	const chooseSyncFolder = useCallback(async () => {
 		try {
-			const folder = await window.maestro.sync.selectSyncFolder();
+			const folder = await window.cldex.sync.selectSyncFolder();
 			if (!folder) return;
 
 			setSyncMigrating(true);
 			setSyncError(null);
 			setSyncMigratedCount(null);
 			try {
-				const result = await window.maestro.sync.setCustomPath(folder);
+				const result = await window.cldex.sync.setCustomPath(folder);
 				if (result.success) {
 					setCustomSyncPath(folder);
 					setCurrentStoragePath(folder);
@@ -77,7 +77,7 @@ export function useSyncStorageState({ isOpen }: UseSyncStorageStateArgs): SyncSt
 		setSyncError(null);
 		setSyncMigratedCount(null);
 		try {
-			const result = await window.maestro.sync.setCustomPath(null);
+			const result = await window.cldex.sync.setCustomPath(null);
 			if (result.success) {
 				setCustomSyncPath(undefined);
 				setCurrentStoragePath(defaultStoragePath);
@@ -98,7 +98,7 @@ export function useSyncStorageState({ isOpen }: UseSyncStorageStateArgs): SyncSt
 	const openStorageFolder = useCallback(() => {
 		const folderPath = customSyncPath || defaultStoragePath;
 		if (folderPath) {
-			window.maestro?.shell?.openPath(folderPath);
+			window.cldex?.shell?.openPath(folderPath);
 		}
 	}, [customSyncPath, defaultStoragePath]);
 

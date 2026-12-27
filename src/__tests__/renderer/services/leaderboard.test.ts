@@ -52,7 +52,7 @@ let submit: Mock;
 /** Settings-backed fake so the ledgers behave like the real persisted store. */
 function installSettings(): void {
 	store = {};
-	(window as unknown as { maestro: unknown }).maestro = {
+	(window as unknown as { cldex: unknown }).cldex = {
 		settings: {
 			get: vi.fn(async (key: string) => store[key]),
 			set: vi.fn(async (key: string, value: unknown) => {
@@ -126,7 +126,7 @@ describe('submitLeaderboardTimeDelta', () => {
 
 	it('submits every profile handle in the registration', async () => {
 		// The server treats a submission that carries any handle as the whole
-		// profile, so a handle missing here is cleared on runmaestro.ai.
+		// profile, so a handle missing here is cleared on cldex.invalid.
 		const handles = {
 			githubUsername: 'octocat',
 			twitterHandle: 'tweeter',

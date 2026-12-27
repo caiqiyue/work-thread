@@ -10,7 +10,7 @@
  */
 
 import { spawn, type ChildProcess } from 'child_process';
-import { resolveMaestroCliScriptPath } from '../cue/cue-cli-executor';
+import { resolveCldexCliScriptPath } from '../cue/cue-cli-executor';
 import { PianolaSupervisor } from './pianola-supervisor';
 import { PianolaRelearnScheduler } from './pianola-relearn-scheduler';
 import { runRelearnJob } from './pianola-relearn';
@@ -29,7 +29,7 @@ const RELEARN_MAX_PAIRS = 100_000;
  * failure so a failed mine leaves the previously staged suggestions untouched.
  */
 export function mineDecisionPairsViaCli(): Promise<DecisionPair[]> {
-	const cliScriptPath = resolveMaestroCliScriptPath();
+	const cliScriptPath = resolveCldexCliScriptPath();
 	return new Promise<DecisionPair[]>((resolve, reject) => {
 		let child: ChildProcess;
 		try {
@@ -42,7 +42,7 @@ export function mineDecisionPairsViaCli(): Promise<DecisionPair[]> {
 						// In packaged Electron, process.execPath is the app binary, not
 						// Node; without this it would launch the app instead of the CLI.
 						ELECTRON_RUN_AS_NODE: '1',
-						MAESTRO_CLI_JS: cliScriptPath,
+						CLDEX_CLI_JS: cliScriptPath,
 					},
 					stdio: ['ignore', 'pipe', 'pipe'],
 				}

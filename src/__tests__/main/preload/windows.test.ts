@@ -1,7 +1,7 @@
 /**
  * Tests for the windows preload API.
  *
- * Verifies each method on window.maestro.windows forwards to the matching
+ * Verifies each method on window.cldex.windows forwards to the matching
  * `windows:*` IPC channel with the expected arguments and returns the invoke
  * result unchanged.
  */

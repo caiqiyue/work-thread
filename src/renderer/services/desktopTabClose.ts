@@ -10,7 +10,7 @@ import { logger } from '../utils/logger';
  */
 export async function requestDesktopTabClose(sessionId: string, tabId: string): Promise<boolean> {
 	try {
-		const sent = await window.maestro.web.requestCloseTab(sessionId, tabId);
+		const sent = await window.cldex.web.requestCloseTab(sessionId, tabId);
 		if (!sent) throw new Error('The desktop could not receive the close request.');
 		clearLiveDraft(tabId);
 		return true;

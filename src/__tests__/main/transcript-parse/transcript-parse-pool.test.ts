@@ -40,7 +40,7 @@ let dir: string;
 let workerScript: string;
 
 beforeAll(async () => {
-	dir = await fs.mkdtemp(path.join(os.tmpdir(), 'maestro-parse-pool-'));
+	dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cldex-parse-pool-'));
 	workerScript = path.join(dir, 'fixture-worker.js');
 	await fs.writeFile(workerScript, FIXTURE_WORKER);
 });

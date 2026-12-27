@@ -1,8 +1,8 @@
 /**
- * @maestro/plugin-sdk
+ * @cldex/plugin-sdk
  *
- * Self-contained, dependency-free authoring surface for Maestro plugins. Every
- * contract below is VENDORED verbatim from Maestro's frozen, pure, bundle-safe
+ * Self-contained, dependency-free authoring surface for Cldex plugins. Every
+ * contract below is VENDORED verbatim from Cldex's frozen, pure, bundle-safe
  * plugin contracts (src/shared/plugins/*), which are explicitly designed to be
  * copied (renderer/main/cli already duplicate them). So this package ships
  * standalone with ZERO imports and ZERO runtime dependencies: a plain `tsc`
@@ -78,9 +78,9 @@ export type PluginCapability =
 	| 'settings:read' // read non-secret settings
 	| 'settings:write' // write the plugin's OWN namespaced (plugins.<id>.*) non-secret settings
 	| 'sessions:read' // list sessions + read their metadata (NEVER raw transcript content)
-	| 'sessions:create' // create a new Maestro session/tab shell (no implicit dispatch)
+	| 'sessions:create' // create a new Cldex session/tab shell (no implicit dispatch)
 	| 'sessions:write' // update/remove session metadata/state
-	| 'sessions:focus' // move Maestro's focus to an existing session (never reads content, never mutates it)
+	| 'sessions:focus' // move Cldex's focus to an existing session (never reads content, never mutates it)
 	| 'history:read' // read metadata-only history entries (never raw transcript content)
 	| 'transcripts:read' // read PROJECTED session content (consented, audited, egress-locked)
 	| 'transcripts:write' // append/update brokered transcript entries for a session
@@ -88,15 +88,15 @@ export type PluginCapability =
 	| 'storage:write' // write the plugin's OWN private key-value store
 	| 'storage:sql' // query the plugin's OWN private SQLite store
 	| 'fs:watch' // watch files under a path scope
-	| 'ui:command' // invoke a registered Maestro command (a palette action)
-	| 'tabs:manage' // create/focus/close Maestro tabs
+	| 'ui:command' // invoke a registered Cldex command (a palette action)
+	| 'tabs:manage' // create/focus/close Cldex tabs
 	| 'events:subscribe' // subscribe to host event topics (metadata-only payloads)
 	| 'shell:openExternal' // ask the OS to open a URL with its default handler
 	| 'process:spawn' // run a shell command (highest risk)
 	| 'decisions:write' // record brokered user/plugin decisions
 	| 'power:preventSleep' // request/release host wake locks while work is active
 	| 'background:service' // register supervised background service work
-	| 'ui:contribute' // add host-rendered items to Maestro's UI (menus, panels, theming, …)
+	| 'ui:contribute' // add host-rendered items to Cldex's UI (menus, panels, theming, …)
 	| 'ui:panel' // show its own sandboxed interactive panels
 	| 'ui:hostView' // contribute and update host-rendered BlockView data
 	| 'ui:grouping' // publish virtual session grouping snapshots (presentation only)
@@ -368,11 +368,11 @@ export function describeCapability(capability: PluginCapability): string {
 		case 'sessions:read':
 			return 'See your sessions and their details (not the message contents)';
 		case 'sessions:create':
-			return 'Create Maestro sessions';
+			return 'Create Cldex sessions';
 		case 'sessions:write':
-			return 'Modify Maestro sessions';
+			return 'Modify Cldex sessions';
 		case 'sessions:focus':
-			return 'Switch Maestro to one of your existing sessions';
+			return 'Switch Cldex to one of your existing sessions';
 		case 'history:read':
 			return 'Read metadata-only history entries';
 		case 'storage:read':
@@ -384,17 +384,17 @@ export function describeCapability(capability: PluginCapability): string {
 		case 'fs:watch':
 			return 'Watch files for changes';
 		case 'ui:command':
-			return 'Run Maestro commands available in the command palette';
+			return 'Run Cldex commands available in the command palette';
 		case 'tabs:manage':
-			return 'Create, focus, and close Maestro tabs';
+			return 'Create, focus, and close Cldex tabs';
 		case 'events:subscribe':
-			return 'Be notified when things happen in Maestro (session, history, agent, and cue events)';
+			return 'Be notified when things happen in Cldex (session, history, agent, and cue events)';
 		case 'shell:openExternal':
 			return 'Open URLs with the operating system';
 		case 'process:spawn':
 			return 'Run the named host-approved programs on your machine - this is ARBITRARY CODE EXECUTION (not just "run a command")';
 		case 'decisions:write':
-			return 'Record decisions in Maestro';
+			return 'Record decisions in Cldex';
 		case 'power:preventSleep':
 			return 'Keep the computer awake while work is active';
 		case 'background:service':
@@ -404,11 +404,11 @@ export function describeCapability(capability: PluginCapability): string {
 		case 'transcripts:write':
 			return 'Write brokered entries into session transcripts';
 		case 'ui:contribute':
-			return "Add declarative items to Maestro's approved host surfaces";
+			return "Add declarative items to Cldex's approved host surfaces";
 		case 'ui:panel':
-			return 'Show its own panels inside approved Maestro regions';
+			return 'Show its own panels inside approved Cldex regions';
 		case 'ui:hostView':
-			return 'Show and update host-rendered BlockView data in Maestro';
+			return 'Show and update host-rendered BlockView data in Cldex';
 		case 'ui:grouping':
 			return 'Organize session metadata into virtual sidebar groups';
 		case 'ui:render-unsafe':
@@ -419,7 +419,7 @@ export function describeCapability(capability: PluginCapability): string {
 // --- Host API version (from shared/plugins/host-api.ts) ---------------------
 
 /**
- * The host API version this Maestro build implements. Bumped to 1.16.0 for three
+ * The host API version this Cldex build implements. Bumped to 1.16.0 for three
  * backward-compatible additions: the metadata-only `session.activated` event
  * topic (`{ sessionId, tabId? }`, opaque ids only, fired when the focused agent
  * changes), the `sessions.focus` method plus its narrow `sessions:focus`
@@ -580,8 +580,8 @@ export function isPluginCategory(value: unknown): value is PluginCategory {
 	return typeof value === 'string' && (PLUGIN_CATEGORIES as readonly string[]).includes(value);
 }
 
-/** The `maestro` compatibility block of a manifest. */
-export interface PluginMaestroBlock {
+/** The `cldex` compatibility block of a manifest. */
+export interface PluginCldexBlock {
 	/** Minimum host API version this plugin requires (semver). */
 	minHostApi: string;
 }
@@ -592,7 +592,7 @@ export interface PluginManifest {
 	name: string;
 	version: string;
 	tier: PluginTier;
-	maestro: PluginMaestroBlock;
+	cldex: PluginCldexBlock;
 	description?: string;
 	author?: string;
 	license?: string;
@@ -639,7 +639,7 @@ export function validatePluginManifest(input: unknown): ManifestValidationResult
 		name,
 		version,
 		tier,
-		maestro,
+		cldex,
 		description,
 		author,
 		license,
@@ -678,15 +678,15 @@ export function validatePluginManifest(input: unknown): ManifestValidationResult
 		normalizedTier = tier;
 	}
 
-	let normalizedMaestro: PluginMaestroBlock = { minHostApi: '' };
-	if (!isPlainObject(maestro)) {
-		errors.push('maestro block is required (an object with minHostApi)');
-	} else if (!isNonEmptyString(maestro.minHostApi)) {
-		errors.push('maestro.minHostApi is required and must be a non-empty string');
-	} else if (!SEMVER_PATTERN.test(maestro.minHostApi)) {
-		errors.push(`maestro.minHostApi "${maestro.minHostApi}" is not a valid semver version`);
+	let normalizedCldex: PluginCldexBlock = { minHostApi: '' };
+	if (!isPlainObject(cldex)) {
+		errors.push('cldex block is required (an object with minHostApi)');
+	} else if (!isNonEmptyString(cldex.minHostApi)) {
+		errors.push('cldex.minHostApi is required and must be a non-empty string');
+	} else if (!SEMVER_PATTERN.test(cldex.minHostApi)) {
+		errors.push(`cldex.minHostApi "${cldex.minHostApi}" is not a valid semver version`);
 	} else {
-		normalizedMaestro = { minHostApi: maestro.minHostApi };
+		normalizedCldex = { minHostApi: cldex.minHostApi };
 	}
 
 	if (description !== undefined && typeof description !== 'string') {
@@ -759,7 +759,7 @@ export function validatePluginManifest(input: unknown): ManifestValidationResult
 		name: (name as string).trim(),
 		version: (version as string).trim(),
 		tier: normalizedTier,
-		maestro: normalizedMaestro,
+		cldex: normalizedCldex,
 		...(isNonEmptyString(description) ? { description: (description as string).trim() } : {}),
 		...(isNonEmptyString(author) ? { author: (author as string).trim() } : {}),
 		...(isNonEmptyString(license) ? { license: (license as string).trim() } : {}),
@@ -785,7 +785,7 @@ function isSafeRelativeEntry(entry: string): boolean {
 
 /** Convenience: is this manifest loadable on the given host API version? */
 export function isManifestHostCompatible(manifest: PluginManifest, hostVersion?: string): boolean {
-	return isHostApiCompatible(manifest.maestro.minHostApi, hostVersion).compatible;
+	return isHostApiCompatible(manifest.cldex.minHostApi, hostVersion).compatible;
 }
 
 // --- Contributions (types) (from shared/plugins/contributions.ts) -----------
@@ -1174,7 +1174,7 @@ export const PLUGIN_EVENT_TOPICS = [
 	'session.removed',
 	'agent.awaiting', // an agent is blocked waiting on input (no prompt text)
 	'agent.statusChanged',
-	'cue.fired', // a Maestro Cue trigger fired (type only)
+	'cue.fired', // a Cldex Cue trigger fired (type only)
 	'agent.exited', // an agent process exited (sessionId + exit code, no output)
 	'agent.error', // an agent surfaced an error (type + recoverable, no message body)
 	'usage.updated', // token/cost usage update for a session (counts only)
@@ -1373,7 +1373,7 @@ export function isHostMethod(value: unknown): value is HostMethod {
 //     shapes the host keeps internal are typed structurally (`unknown`). -----
 
 /** Session metadata visible to plugins. Never includes transcript/message bodies. */
-export interface MaestroSessionMetadata {
+export interface CldexSessionMetadata {
 	id: string;
 	title?: string;
 	agentId?: string;
@@ -1385,7 +1385,7 @@ export interface MaestroSessionMetadata {
 }
 
 /** Metadata-only history entry visible to plugins. Never includes raw transcript content. */
-export interface MaestroHistoryEntry {
+export interface CldexHistoryEntry {
 	id: string;
 	sessionId?: string;
 	agentId?: string;
@@ -1397,7 +1397,7 @@ export interface MaestroHistoryEntry {
 	metadata?: Record<string, unknown>;
 }
 
-export interface MaestroTab {
+export interface CldexTab {
 	id: string;
 	title?: string;
 	sessionId?: string;
@@ -1406,39 +1406,39 @@ export interface MaestroTab {
 	projectPath?: string;
 }
 
-export interface MaestroSqlResult<Row extends Record<string, unknown> = Record<string, unknown>> {
+export interface CldexSqlResult<Row extends Record<string, unknown> = Record<string, unknown>> {
 	rows: Row[];
 	rowsAffected?: number;
 	lastInsertRowid?: number | string;
 }
 
-export interface MaestroSleepHandle {
+export interface CldexSleepHandle {
 	id: string;
 }
 
 /** Wire shape of a successful `background.register` call. (Fixed alongside
  * 1.8.0: the host has always returned `serviceId`, not `id`.) */
-export interface MaestroBackgroundServiceRegistration {
+export interface CldexBackgroundServiceRegistration {
 	serviceId: string;
 }
 
 /** Supervision state of a plugin's background services. */
-export type MaestroBackgroundState = 'running' | 'restarting' | 'failed-permanent' | 'stopped';
+export type CldexBackgroundState = 'running' | 'restarting' | 'failed-permanent' | 'stopped';
 
 /** Health snapshot returned by `background.list` (the calling plugin's own
  * services only). `restarts` counts consecutive crash-restart attempts in the
  * current failure streak; `failed-permanent` means the host gave up restarting
  * until the plugin is re-enabled. */
-export interface MaestroBackgroundHealth {
+export interface CldexBackgroundHealth {
 	pluginId: string;
-	state: MaestroBackgroundState;
+	state: CldexBackgroundState;
 	restarts: number;
 	services: Array<{ id: string; name?: string; registeredAt?: number }>;
 	lastError?: string;
 }
 
 /** Read/write/watch files inside the plugin's granted path scopes. */
-export interface MaestroFsApi {
+export interface CldexFsApi {
 	read(path: string): Promise<string>;
 	write(path: string, contents: string): Promise<void>;
 	watch(path: string, opts?: unknown): Promise<unknown>;
@@ -1450,7 +1450,7 @@ export interface MaestroFsApi {
  * on `net.connect:<socketId>`. `send` writes a frame and `close` tears the
  * socket down. Both `send`/`close` reference the socket by its handle; the host
  * re-authorizes the socket's origin host. */
-export interface MaestroNetApi {
+export interface CldexNetApi {
 	fetch(url: string, init?: unknown): Promise<unknown>;
 	connect(
 		url: string,
@@ -1461,49 +1461,49 @@ export interface MaestroNetApi {
 }
 
 /** List/read agents (`agents:read`) and dispatch prompts (`agents:dispatch`). */
-export interface MaestroAgentsApi {
+export interface CldexAgentsApi {
 	list(): Promise<unknown>;
 	get(agentId: string): Promise<unknown>;
 	dispatch(agentId: string, prompt: string, opts?: unknown): Promise<unknown>;
 }
 
 /** Read metadata-only history entries (`history:read`). */
-export interface MaestroHistoryApi {
+export interface CldexHistoryApi {
 	list(params?: {
 		sessionId?: string;
 		projectPath?: string;
 		kind?: string;
 		limit?: number;
 		before?: string | number;
-	}): Promise<MaestroHistoryEntry[]>;
-	get(entryId: string): Promise<MaestroHistoryEntry | null>;
+	}): Promise<CldexHistoryEntry[]>;
+	get(entryId: string): Promise<CldexHistoryEntry | null>;
 }
 
 /** Raise a toast notification (`notifications:toast`). */
-export interface MaestroNotificationsApi {
+export interface CldexNotificationsApi {
 	toast(message: string, opts?: unknown): Promise<void>;
 }
 
 /** Read non-secret settings (`settings:read`) and write the plugin's OWN
  * namespaced settings (`settings:write`). */
-export interface MaestroSettingsApi {
+export interface CldexSettingsApi {
 	get(key: string): Promise<unknown>;
 	set(key: string, value: unknown): Promise<void>;
 }
 
 /** List/read session metadata (`sessions:read`), create sessions
  * (`sessions:create`), and update/remove session metadata (`sessions:write`).
- * NEVER raw transcript content - see MaestroTranscriptsApi for that. */
-export interface MaestroSessionsApi {
-	list(): Promise<MaestroSessionMetadata[]>;
-	get(sessionId: string): Promise<MaestroSessionMetadata | null>;
+ * NEVER raw transcript content - see CldexTranscriptsApi for that. */
+export interface CldexSessionsApi {
+	list(): Promise<CldexSessionMetadata[]>;
+	get(sessionId: string): Promise<CldexSessionMetadata | null>;
 	create(params?: {
 		title?: string;
 		agentId?: string;
 		projectPath?: string;
 		tabId?: string;
 		metadata?: Record<string, unknown>;
-	}): Promise<MaestroSessionMetadata>;
+	}): Promise<CldexSessionMetadata>;
 	update(
 		sessionId: string,
 		patch: {
@@ -1512,7 +1512,7 @@ export interface MaestroSessionsApi {
 			projectPath?: string;
 			metadata?: Record<string, unknown>;
 		}
-	): Promise<MaestroSessionMetadata>;
+	): Promise<CldexSessionMetadata>;
 	delete(sessionId: string): Promise<void>;
 	/** Move the user's focus to an existing session (`sessions:focus`), landing on
 	 * its AI tab. Omit `tabId` to keep whichever AI tab that session already had
@@ -1524,7 +1524,7 @@ export interface MaestroSessionsApi {
  * append brokered transcript entries (`transcripts:write`). Pass `projectPath`
  * (from session metadata) so a project-scoped grant authorizes; omit it only
  * with an unscoped grant. */
-export interface MaestroTranscriptsApi {
+export interface CldexTranscriptsApi {
 	read(params: {
 		sessionId: string;
 		fields: string[];
@@ -1540,7 +1540,7 @@ export interface MaestroTranscriptsApi {
 }
 
 /** The plugin's OWN private stores (`storage:read` / `storage:write` / `storage:sql`). */
-export interface MaestroStorageApi {
+export interface CldexStorageApi {
 	get(key: string): Promise<unknown>;
 	set(key: string, value: string): Promise<void>;
 	delete(key: string): Promise<unknown>;
@@ -1548,18 +1548,18 @@ export interface MaestroStorageApi {
 	sql<Row extends Record<string, unknown> = Record<string, unknown>>(
 		query: string,
 		params?: readonly unknown[]
-	): Promise<MaestroSqlResult<Row>>;
+	): Promise<CldexSqlResult<Row>>;
 }
 
 /** Update or remove a previously declared host-rendered BlockView (`ui:hostView`). */
-export interface MaestroHostViewApi {
+export interface CldexHostViewApi {
 	update(id: string, blocks: HostViewBlocks): Promise<void>;
 	remove(id: string): Promise<void>;
 }
 
 /** Invoke a registered command-palette command (`ui:command`) or access
  * host-rendered BlockViews. */
-export interface MaestroGroupingApi {
+export interface CldexGroupingApi {
 	publish(params: {
 		id: string;
 		groups: readonly { id: string; label: string; parentId?: string }[];
@@ -1568,12 +1568,12 @@ export interface MaestroGroupingApi {
 	clear(id: string): Promise<void>;
 }
 
-export interface MaestroUiApi {
+export interface CldexUiApi {
 	runCommand(commandId: string, args?: unknown): Promise<unknown>;
-	readonly hostView: MaestroHostViewApi;
-	readonly grouping: MaestroGroupingApi;
+	readonly hostView: CldexHostViewApi;
+	readonly grouping: CldexGroupingApi;
 	/** Push a live JSON snapshot to one of this plugin's own declared panels
-	 * (`ui:panel`). Delivered to the panel page as a `maestro:panelData` window
+	 * (`ui:panel`). Delivered to the panel page as a `cldex:panelData` window
 	 * message; JSON-only, capped at MAX_PANEL_POST_BYTES, no reply channel. */
 	panelPost(panelId: string, data: unknown): Promise<void>;
 	/** Show one of this plugin's OWN `modal` panels as a host-drawn overlay
@@ -1587,55 +1587,55 @@ export interface MaestroUiApi {
 	togglePanel(panelId: string): Promise<void>;
 }
 
-/** Manage Maestro tabs (`tabs:manage`). */
-export interface MaestroTabsApi {
-	list(): Promise<MaestroTab[]>;
+/** Manage Cldex tabs (`tabs:manage`). */
+export interface CldexTabsApi {
+	list(): Promise<CldexTab[]>;
 	create(params?: {
 		title?: string;
 		sessionId?: string;
 		agentId?: string;
 		projectPath?: string;
-	}): Promise<MaestroTab>;
+	}): Promise<CldexTab>;
 	focus(tabId: string): Promise<void>;
 	close(tabId: string): Promise<void>;
 }
 
 /** A plugin's local handler for a delivered host event (metadata-only payload). */
-export type MaestroEventHandler<T extends PluginEventTopic = PluginEventTopic> = (
+export type CldexEventHandler<T extends PluginEventTopic = PluginEventTopic> = (
 	payload: PluginEventPayloads[T],
 	meta: { topic: T; at: string }
 ) => void;
 
 /** Subscribe to host event topics (`events:subscribe`). Payloads are
  * metadata-only; topics are the fixed PluginEventTopic catalog. */
-export interface MaestroEventsApi {
-	on<T extends PluginEventTopic>(topic: T, handler: MaestroEventHandler<T>): void;
+export interface CldexEventsApi {
+	on<T extends PluginEventTopic>(topic: T, handler: CldexEventHandler<T>): void;
 	subscribe(topics: readonly PluginEventTopic[]): Promise<unknown>;
 	unsubscribe(topics?: readonly PluginEventTopic[]): Promise<unknown>;
 }
 
 /** Register handlers for commands the host dispatches to this plugin. */
-export interface MaestroCommandsApi {
+export interface CldexCommandsApi {
 	register(commandId: string, handler: (args: unknown) => unknown): void;
 }
 
 /** Register handlers for agent tools the host invokes on this plugin. */
-export interface MaestroToolsApi {
+export interface CldexToolsApi {
 	register(localId: string, handler: (args: unknown) => unknown): void;
 }
 
 /** Ask the OS to open an external URL (`shell:openExternal`). */
-export interface MaestroShellApi {
+export interface CldexShellApi {
 	openExternal(url: string, opts?: unknown): Promise<void>;
 }
 
 /** Run a shell command (`process:spawn`, highest risk). */
-export interface MaestroProcessApi {
+export interface CldexProcessApi {
 	spawn(command: string, opts?: unknown): Promise<unknown>;
 }
 
 /** Record brokered decisions (`decisions:write`). */
-export interface MaestroDecisionsApi {
+export interface CldexDecisionsApi {
 	record(decision: {
 		id?: string;
 		kind: string;
@@ -1646,55 +1646,55 @@ export interface MaestroDecisionsApi {
 }
 
 /** Request/release a host wake lock (`power:preventSleep`). */
-export interface MaestroPowerApi {
-	preventSleep(reason: string, opts?: unknown): Promise<MaestroSleepHandle>;
+export interface CldexPowerApi {
+	preventSleep(reason: string, opts?: unknown): Promise<CldexSleepHandle>;
 	releaseSleep(handleId: string): Promise<void>;
 }
 
 /** Register supervised background work (`background:service`). Registration
  * survives sandbox crashes: the host restarts the plugin with bounded backoff
  * and the plugin's activate path re-registers. */
-export interface MaestroBackgroundApi {
+export interface CldexBackgroundApi {
 	register(service: {
 		id: string;
 		name?: string;
 		description?: string;
 		triggers?: readonly string[];
-	}): Promise<MaestroBackgroundServiceRegistration>;
+	}): Promise<CldexBackgroundServiceRegistration>;
 	unregister(serviceId: string): Promise<void>;
 	/** Supervised health of this plugin's own background services. */
-	list(): Promise<MaestroBackgroundHealth>;
+	list(): Promise<CldexBackgroundHealth>;
 }
 
-/** The full `maestro` runtime surface handed to `activate(maestro)`. Frozen and
+/** The full `cldex` runtime surface handed to `activate(cldex)`. Frozen and
  * namespaced exactly as the host injects it. */
-export interface MaestroSdk {
+export interface CldexSdk {
 	readonly pluginId: string;
-	readonly fs: MaestroFsApi;
-	readonly net: MaestroNetApi;
-	readonly agents: MaestroAgentsApi;
-	readonly history: MaestroHistoryApi;
-	readonly notifications: MaestroNotificationsApi;
-	readonly settings: MaestroSettingsApi;
-	readonly sessions: MaestroSessionsApi;
-	readonly transcripts: MaestroTranscriptsApi;
-	readonly storage: MaestroStorageApi;
-	readonly ui: MaestroUiApi;
-	readonly tabs: MaestroTabsApi;
-	readonly events: MaestroEventsApi;
-	readonly commands: MaestroCommandsApi;
-	readonly tools: MaestroToolsApi;
-	readonly shell: MaestroShellApi;
-	readonly process: MaestroProcessApi;
-	readonly decisions: MaestroDecisionsApi;
-	readonly power: MaestroPowerApi;
-	readonly background: MaestroBackgroundApi;
+	readonly fs: CldexFsApi;
+	readonly net: CldexNetApi;
+	readonly agents: CldexAgentsApi;
+	readonly history: CldexHistoryApi;
+	readonly notifications: CldexNotificationsApi;
+	readonly settings: CldexSettingsApi;
+	readonly sessions: CldexSessionsApi;
+	readonly transcripts: CldexTranscriptsApi;
+	readonly storage: CldexStorageApi;
+	readonly ui: CldexUiApi;
+	readonly tabs: CldexTabsApi;
+	readonly events: CldexEventsApi;
+	readonly commands: CldexCommandsApi;
+	readonly tools: CldexToolsApi;
+	readonly shell: CldexShellApi;
+	readonly process: CldexProcessApi;
+	readonly decisions: CldexDecisionsApi;
+	readonly power: CldexPowerApi;
+	readonly background: CldexBackgroundApi;
 }
 
 /** The default export shape a tier >= 1 plugin's entry module assigns. Both
  * hooks are optional; `activate` receives the brokered SDK. */
 export interface PluginModule {
-	activate?(maestro: MaestroSdk): void | Promise<void>;
+	activate?(cldex: CldexSdk): void | Promise<void>;
 	deactivate?(): void | Promise<void>;
 }
 

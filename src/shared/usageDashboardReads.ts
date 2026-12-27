@@ -1,5 +1,5 @@
 /**
- * Payload shapes for the Usage Dashboard reads `maestro-cli` reaches over the
+ * Payload shapes for the Usage Dashboard reads `cldex-cli` reaches over the
  * WebSocket bridge (`stats-delegation`, `stats-activity`, `stats-agents`,
  * `stats-plan-usage`), plus the pure builders behind them.
  *

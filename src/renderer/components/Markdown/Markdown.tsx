@@ -20,7 +20,7 @@ import type { PluggableList } from 'unified';
 import type { Theme } from '../../types';
 import type { FileNode } from '../../types/fileTree';
 import { buildFileTreeIndices } from '../../utils/remarkFileLinks';
-import { urlTransformAllowingMaestro } from '../../utils/markdownUrlTransform';
+import { urlTransformAllowingCldex } from '../../utils/markdownUrlTransform';
 import { getHomeDir, getHomeDirAsync } from '../../utils/homeDir';
 import { usePathExistence } from '../../hooks/utils/usePathExistence';
 import { copyTextWithFlash } from '../../utils/inlineCodeCopy';
@@ -325,7 +325,7 @@ export const Markdown = memo(function Markdown({
 			<ReactMarkdown
 				remarkPlugins={remarkPlugins}
 				rehypePlugins={rehypePlugins}
-				urlTransform={urlTransformAllowingMaestro}
+				urlTransform={urlTransformAllowingCldex}
 				components={components}
 			>
 				{processedContent}

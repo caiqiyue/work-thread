@@ -31,7 +31,7 @@ import { safeStorageGet, safeStorageSet } from '../utils/safeLocalStorage';
 // the two while the modal is open, so this lives in the store (shared by the
 // keyboard handler and the modal) rather than as component-local state.
 
-const PROMPT_COMPOSER_FULLSCREEN_KEY = 'maestro.promptComposer.fullscreen';
+const PROMPT_COMPOSER_FULLSCREEN_KEY = 'cldex.promptComposer.fullscreen';
 
 function readStoredPromptComposerFullscreen(): boolean {
 	return safeStorageGet(PROMPT_COMPOSER_FULLSCREEN_KEY) === 'true';
@@ -275,7 +275,7 @@ export interface CueModalData {
 	/**
 	 * Agent to highlight and scroll to in the dashboard's session table.
 	 *
-	 * The Left Bar's per-agent "Configure Maestro Cue" opens a table of EVERY
+	 * The Left Bar's per-agent "Configure Cldex Cue" opens a table of EVERY
 	 * Cue-enabled agent, so without this the menu item promises one agent and
 	 * delivers a list with nothing marking which row you asked for.
 	 *
@@ -482,7 +482,7 @@ export type ModalId =
 	| 'typographyChoice'
 	// Director's Notes
 	| 'directorNotes'
-	// Maestro Cue
+	// Cldex Cue
 	| 'cueModal'
 	| 'cueYamlEditor'
 	// Pianola (autonomous manager)
@@ -509,7 +509,7 @@ export type ModalId =
  *
  * Membership test: does it fill the window, own its own header/tabs, and is it
  * reachable on its own from a hotkey, the command palette, the Left Bar footer,
- * or `maestro-cli open`? Dialogs that answer a question ABOUT the surface
+ * or `cldex-cli open`? Dialogs that answer a question ABOUT the surface
  * beneath them are not members and are meant to layer: confirmations, rename
  * prompts, the Cue YAML editor, the Playbook name box, the Usage Dashboard's
  * per-agent detail, the Symphony agent picker.
@@ -1278,12 +1278,12 @@ export function getModalActions() {
 		setDirectorNotesOpen: (open: boolean) =>
 			open ? openModal('directorNotes') : closeModal('directorNotes'),
 
-		// Maestro Cue Modal
+		// Cldex Cue Modal
 		setCueModalOpen: (open: boolean) => (open ? openModal('cueModal') : closeModal('cueModal')),
 		openCueModalWithTab: (tab: NonNullable<CueModalData['initialTab']>, focusSessionId?: string) =>
 			openModal('cueModal', { initialTab: tab, focusSessionId }),
 
-		// Maestro Cue YAML Editor (standalone, bypasses CueModal dashboard)
+		// Cldex Cue YAML Editor (standalone, bypasses CueModal dashboard)
 		openCueYamlEditor: (sessionId: string, projectRoot: string) =>
 			openModal('cueYamlEditor', { sessionId, projectRoot }),
 		closeCueYamlEditor: () => closeModal('cueYamlEditor'),
@@ -1609,10 +1609,10 @@ export function useModalActions() {
 		// Director's Notes Modal
 		directorNotesOpen,
 
-		// Maestro Cue Modal
+		// Cldex Cue Modal
 		cueModalOpen,
 
-		// Maestro Cue YAML Editor (standalone)
+		// Cldex Cue YAML Editor (standalone)
 		cueYamlEditorOpen,
 		cueYamlEditorSessionId: cueYamlEditorData?.sessionId ?? null,
 		cueYamlEditorProjectRoot: cueYamlEditorData?.projectRoot ?? null,

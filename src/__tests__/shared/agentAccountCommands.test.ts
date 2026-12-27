@@ -1,6 +1,6 @@
 /**
  * Tests for shared/agentAccountCommands - the wire contract behind
- * `maestro-cli account`. A switch with no target account must never reach the
+ * `cldex-cli account`. A switch with no target account must never reach the
  * renderer, and a malformed reply must read as a failure, never as a success.
  */
 

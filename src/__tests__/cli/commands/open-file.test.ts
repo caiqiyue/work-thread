@@ -6,7 +6,7 @@
  * - Opening a valid file with explicit agent
  * - Opening a valid file with default agent resolution
  * - Error handling for non-existent files
- * - Error handling when Maestro app is not running
+ * - Error handling when Cldex app is not running
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
@@ -17,9 +17,9 @@ vi.mock('fs', () => ({
 	existsSync: vi.fn(),
 }));
 
-// Mock maestro-client
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+// Mock cldex-client
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 // Mock storage (used for resolving the owning agent and target's cwd)
@@ -37,7 +37,7 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { openFile } from '../../../cli/commands/open-file';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { existsSync } from 'fs';
 
 describe('open-file command', () => {
@@ -50,10 +50,10 @@ describe('open-file command', () => {
 		consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 		consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		processExitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
-		// The suite may run inside a Maestro agent or terminal tab; its own shell
+		// The suite may run inside a Cldex agent or terminal tab; its own shell
 		// identity would otherwise pick the target agent.
-		vi.stubEnv('MAESTRO_CALLER_AGENT_ID', '');
-		vi.stubEnv('MAESTRO_TERMINAL_AGENT_ID', '');
+		vi.stubEnv('CLDEX_CALLER_AGENT_ID', '');
+		vi.stubEnv('CLDEX_TERMINAL_AGENT_ID', '');
 	});
 
 	afterEach(() => {
@@ -62,9 +62,9 @@ describe('open-file command', () => {
 
 	it("defaults to the terminal tab's agent for a file outside every workspace", async () => {
 		vi.mocked(existsSync).mockReturnValue(true);
-		vi.stubEnv('MAESTRO_TERMINAL_AGENT_ID', 'session-123');
+		vi.stubEnv('CLDEX_TERMINAL_AGENT_ID', 'session-123');
 		let captured: { sessionId?: string; filePath?: string } = {};
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = {
 				sendCommand: vi.fn().mockImplementation((msg) => {
 					captured = msg;
@@ -85,7 +85,7 @@ describe('open-file command', () => {
 	it('should open a valid file with explicit agent', async () => {
 		vi.mocked(existsSync).mockReturnValue(true);
 		let captured: { sessionId?: string; background?: boolean; switchToAgent?: boolean } = {};
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = {
 				sendCommand: vi.fn().mockImplementation((msg) => {
 					captured = msg;
@@ -102,14 +102,14 @@ describe('open-file command', () => {
 		// additive, so an unflagged call must still switch and still focus.
 		expect(captured.background).toBe(false);
 		expect(captured.switchToAgent).toBe(true);
-		expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('Opened file.ts in Maestro'));
+		expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('Opened file.ts in Cldex'));
 		expect(processExitSpy).not.toHaveBeenCalled();
 	});
 
 	describe('http(s) URLs stream in the media player', () => {
 		function captureSend() {
 			const sent: Array<Record<string, unknown>> = [];
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = {
 					sendCommand: vi.fn().mockImplementation((msg) => {
 						sent.push(msg);
@@ -158,7 +158,7 @@ describe('open-file command', () => {
 		function captureMessage() {
 			vi.mocked(existsSync).mockReturnValue(true);
 			const captured: Record<string, unknown> = {};
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = {
 					sendCommand: vi.fn().mockImplementation((msg) => {
 						Object.assign(captured, msg);
@@ -213,7 +213,7 @@ describe('open-file command', () => {
 			const sendCommand = vi
 				.fn()
 				.mockImplementation(() => Promise.resolve({ type: 'open_file_tab_result', success: true }));
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand } as never)
 			);
 			return sendCommand;
@@ -255,7 +255,7 @@ describe('open-file command', () => {
 		// Relative paths are resolved against process.cwd(); pin it inside the
 		// mock session's cwd so the ownership check passes.
 		vi.spyOn(process, 'cwd').mockReturnValue('/home/user/project');
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = {
 				sendCommand: vi.fn().mockImplementation((msg) => {
 					// Verify absolute path was sent
@@ -268,7 +268,7 @@ describe('open-file command', () => {
 
 		await openFile('relative/file.ts', { agent: 'session-123' });
 
-		expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('Opened file.ts in Maestro'));
+		expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('Opened file.ts in Cldex'));
 	});
 
 	it('should error when file does not exist', async () => {
@@ -280,21 +280,21 @@ describe('open-file command', () => {
 		expect(processExitSpy).toHaveBeenCalledWith(1);
 	});
 
-	it('should error gracefully when Maestro app is not running', async () => {
+	it('should error gracefully when Cldex app is not running', async () => {
 		vi.mocked(existsSync).mockReturnValue(true);
-		vi.mocked(withMaestroClient).mockRejectedValue(new Error('Maestro desktop app is not running'));
+		vi.mocked(withCldexClient).mockRejectedValue(new Error('Cldex desktop app is not running'));
 
 		await openFile('/home/user/project/file.ts', { agent: 'session-123' });
 
 		expect(consoleErrorSpy).toHaveBeenCalledWith(
-			expect.stringContaining('Maestro desktop app is not running')
+			expect.stringContaining('Cldex desktop app is not running')
 		);
 		expect(processExitSpy).toHaveBeenCalledWith(1);
 	});
 
 	it('should error when server returns failure', async () => {
 		vi.mocked(existsSync).mockReturnValue(true);
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = {
 				sendCommand: vi.fn().mockResolvedValue({
 					type: 'open_file_tab_result',

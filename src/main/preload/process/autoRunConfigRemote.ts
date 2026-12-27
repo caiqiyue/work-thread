@@ -118,7 +118,7 @@ export function createAutoRunConfigRemoteApi() {
 		/**
 		 * Subscribe to remote set Auto Run folder from web interface
 		 * (request-response). Web clients use this to repoint a session at a
-		 * different `.maestro/` folder, mirroring desktop's `dialog.selectFolder`
+		 * different `.cldex/` folder, mirroring desktop's `dialog.selectFolder`
 		 * + `handleAutoRunFolderSelected` flow.
 		 */
 		onRemoteSetAutoRunFolder: (

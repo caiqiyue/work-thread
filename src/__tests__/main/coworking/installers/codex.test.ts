@@ -7,7 +7,7 @@ import { codexInstaller } from '../../../../main/coworking/installers/codex';
 const SPEC = {
 	command: '/abs/path/coworking-mcp-server.js',
 	args: ['/abs/path/coworking-mcp-server.js'],
-	env: { MAESTRO_COWORKING_SOCKET: '/tmp/maestro-coworking.sock' },
+	env: { CLDEX_COWORKING_SOCKET: '/tmp/cldex-coworking.sock' },
 };
 
 describe('codexInstaller', () => {
@@ -16,7 +16,7 @@ describe('codexInstaller', () => {
 	let originalUserProfile: string | undefined;
 
 	beforeEach(() => {
-		tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-coworking-codex-'));
+		tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-coworking-codex-'));
 		originalHome = process.env.HOME;
 		originalUserProfile = process.env.USERPROFILE;
 		process.env.HOME = tmpHome;
@@ -58,9 +58,9 @@ auto_save = true
 		await codexInstaller.install(SPEC);
 		const installed = fs.readFileSync(cfgPath(), 'utf8');
 		expect(installed).toContain(userContent.trimEnd());
-		expect(installed).toContain('# >>> maestro-coworking BEGIN');
-		expect(installed).toContain('[mcp_servers.maestro-coworking]');
-		expect(installed).toContain('# <<< maestro-coworking END');
+		expect(installed).toContain('# >>> cldex-coworking BEGIN');
+		expect(installed).toContain('[mcp_servers.cldex-coworking]');
+		expect(installed).toContain('# <<< cldex-coworking END');
 
 		await codexInstaller.uninstall();
 		const restored = fs.readFileSync(cfgPath(), 'utf8');
@@ -71,8 +71,8 @@ auto_save = true
 		await codexInstaller.install(SPEC);
 		await codexInstaller.install(SPEC);
 		const content = fs.readFileSync(cfgPath(), 'utf8');
-		const begins = content.match(/maestro-coworking BEGIN/g) ?? [];
-		const ends = content.match(/maestro-coworking END/g) ?? [];
+		const begins = content.match(/cldex-coworking BEGIN/g) ?? [];
+		const ends = content.match(/cldex-coworking END/g) ?? [];
 		expect(begins.length).toBe(1);
 		expect(ends.length).toBe(1);
 	});
@@ -80,10 +80,10 @@ auto_save = true
 	it('emitted block is valid TOML structure (sentinel-delimited)', async () => {
 		await codexInstaller.install(SPEC);
 		const content = fs.readFileSync(cfgPath(), 'utf8');
-		expect(content).toMatch(/\[mcp_servers\.maestro-coworking\]/);
+		expect(content).toMatch(/\[mcp_servers\.cldex-coworking\]/);
 		expect(content).toMatch(/command = ".*coworking-mcp-server\.js"/);
 		expect(content).toMatch(/args = \[".*"\]/);
-		expect(content).toMatch(/MAESTRO_COWORKING_SOCKET/);
+		expect(content).toMatch(/CLDEX_COWORKING_SOCKET/);
 	});
 
 	it('uninstall on a non-installed config is a no-op', async () => {

@@ -2,7 +2,7 @@
  * AccountSwitcherModal - run an agent on another provider account without
  * logging in again.
  *
- * Lists every account directory Maestro can see for the agent's provider,
+ * Lists every account directory Cldex can see for the agent's provider,
  * labeled by WHO is signed in (directory names are picked once and nothing
  * keeps them honest), with each account's live quota from the same snapshots
  * the Usage Dashboard draws. The ordering puts the account worth switching to
@@ -171,10 +171,10 @@ export function AccountSwitcherModal({ theme, session, onClose }: AccountSwitche
 		setRefreshing(true);
 		try {
 			if (session.toolType === 'claude-code') {
-				await window.maestro.agents.refreshClaudeUsageSnapshots();
+				await window.cldex.agents.refreshClaudeUsageSnapshots();
 				await useClaudeUsageStore.getState().refresh();
 			} else if (session.toolType === 'codex') {
-				await window.maestro.agents.refreshCodexUsageSnapshots();
+				await window.cldex.agents.refreshCodexUsageSnapshots();
 				await useCodexUsageStore.getState().refresh();
 			}
 		} finally {
@@ -281,7 +281,7 @@ export function AccountSwitcherModal({ theme, session, onClose }: AccountSwitche
 
 				{context && !context.blocker && accounts.length <= 1 && config && (
 					<div className="text-sm px-1" style={{ color: theme.colors.textDim }}>
-						No other {providerName} accounts found. Maestro lists every{' '}
+						No other {providerName} accounts found. Cldex lists every{' '}
 						<code>~/{config.defaultSubdir}-*</code> directory; sign one in by running the CLI with{' '}
 						<code>{config.envVar}</code> pointed at it.
 					</div>

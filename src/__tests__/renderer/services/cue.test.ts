@@ -48,7 +48,7 @@ const mockLogger = {
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	(window as any).maestro = { cue: mockCue, logger: mockLogger };
+	(window as any).cldex = { cue: mockCue, logger: mockLogger };
 });
 
 // ─── Read methods ─────────────────────────────────────────────────────────────
@@ -320,7 +320,7 @@ describe('cueService - write methods', () => {
 		const result = {
 			renamed: true,
 			subscriptionsUpdated: 3,
-			filesWritten: ['/a/.maestro/cue.yaml', '/b/.maestro/cue.yaml'],
+			filesWritten: ['/a/.cldex/cue.yaml', '/b/.cldex/cue.yaml'],
 			warnings: [],
 		};
 		mockCue.renamePipeline.mockResolvedValue(result);
@@ -351,7 +351,7 @@ describe('cueService - write methods', () => {
 // ─── Event passthrough ────────────────────────────────────────────────────────
 
 describe('cueService - onActivityUpdate', () => {
-	it('is a direct passthrough to window.maestro.cue.onActivityUpdate', () => {
+	it('is a direct passthrough to window.cldex.cue.onActivityUpdate', () => {
 		const unsubscribe = vi.fn();
 		mockCue.onActivityUpdate.mockReturnValue(unsubscribe);
 		const callback = vi.fn();

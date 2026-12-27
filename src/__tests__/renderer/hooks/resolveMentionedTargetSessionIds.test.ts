@@ -107,24 +107,24 @@ describe('resolveMentionedTargetSessionIds', () => {
 		]);
 	});
 
-	it('resolves an agent whose name contains a dot (the @RunMaestro.ai regression)', () => {
-		const sessions = [agent('rm', 'RunMaestro.ai'), agent('other', 'Other')];
-		expect(resolveMentionedTargetSessionIds('@RunMaestro.ai status?', sessions, [], 'cur')).toEqual(
+	it('resolves an agent whose name contains a dot (the @cldex.invalid regression)', () => {
+		const sessions = [agent('rm', 'cldex.invalid'), agent('other', 'Other')];
+		expect(resolveMentionedTargetSessionIds('@cldex.invalid status?', sessions, [], 'cur')).toEqual(
 			['rm']
 		);
 	});
 
 	it('routes all three when a dotted agent name is mentioned alongside two others', () => {
-		// The exact reported case: `@RunMaestro.ai` used to drop because the dot
+		// The exact reported case: `@cldex.invalid` used to drop because the dot
 		// classified it as a file, so only 2 of the 3 agents responded.
 		const sessions = [
-			agent('mm', 'Maestro-Marketing'),
-			agent('rm', 'RunMaestro.ai'),
+			agent('mm', 'Cldex-Marketing'),
+			agent('rm', 'cldex.invalid'),
 			agent('pp', 'PedTome-Pedsidian'),
 		];
 		expect(
 			resolveMentionedTargetSessionIds(
-				'where are we at? @Maestro-Marketing @RunMaestro.ai @PedTome-Pedsidian',
+				'where are we at? @Cldex-Marketing @cldex.invalid @PedTome-Pedsidian',
 				sessions,
 				[],
 				'cur'

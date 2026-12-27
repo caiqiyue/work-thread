@@ -502,7 +502,7 @@ describe('utils/safe-send', () => {
 			expect(broadcastBridgeEvent).not.toHaveBeenCalled();
 		});
 
-		// MAESTRO-14Y: the web-desktop bridge invokes handlers with a synthetic
+		// CLDEX-14Y: the web-desktop bridge invokes handlers with a synthetic
 		// event that has no `sender`. Reading `sender.isDestroyed()` threw.
 		it('falls back to the bridge fan-out for an event with no sender', () => {
 			expect(() =>

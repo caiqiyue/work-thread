@@ -52,7 +52,7 @@ export function useAITabHandlers(
 			// on a phone means tapping the composer anyway. The textarea is not
 			// keyed on the tab, so it keeps focus through the switch below.
 			inputRef?.current?.focus();
-			void window.maestro.web
+			void window.cldex.web
 				.requestNewTab(activeSessionId, false)
 				.then((result) => {
 					if (!result?.tabId) return;
@@ -134,7 +134,7 @@ export function useAITabHandlers(
 			const wasWizardTab = !!tabBeforeClose && hasActiveWizard(tabBeforeClose);
 
 			// Closing a starred tab is a context-loss boundary: capture the provider
-			// transcript into Maestro's own mirror now, so it survives even if the
+			// transcript into Cldex's own mirror now, so it survives even if the
 			// provider later deletes its copy. Fire-and-forget; no-op for unstarred
 			// tabs or tabs that never got a provider session id.
 			if (
@@ -143,7 +143,7 @@ export function useAITabHandlers(
 				tabBeforeClose.agentSessionId &&
 				sessionBeforeClose.projectRoot
 			) {
-				window.maestro.agentSessions
+				window.cldex.agentSessions
 					.snapshotStarredTranscript(
 						sessionBeforeClose.toolType || 'claude-code',
 						sessionBeforeClose.projectRoot,

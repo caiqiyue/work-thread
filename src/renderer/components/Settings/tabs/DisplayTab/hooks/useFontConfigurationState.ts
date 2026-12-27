@@ -21,7 +21,7 @@ function publishCustomFonts(next: string[]): void {
 
 function writeCustomFonts(next: string[]): void {
 	customFontsWrites += 1;
-	window.maestro.settings.set('customFonts', next);
+	window.cldex.settings.set('customFonts', next);
 	publishCustomFonts(next);
 }
 
@@ -58,7 +58,7 @@ export function useFontConfigurationState(): FontConfigurationState {
 		const writesAtStart = customFontsWrites;
 		void (async () => {
 			try {
-				const saved = (await window.maestro.settings.get('customFonts')) as string[] | undefined;
+				const saved = (await window.cldex.settings.get('customFonts')) as string[] | undefined;
 				if (cancelled || customFontsWrites !== writesAtStart || !Array.isArray(saved)) return;
 				publishCustomFonts(saved);
 			} catch (error) {

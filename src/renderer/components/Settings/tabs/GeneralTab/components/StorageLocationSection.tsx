@@ -34,12 +34,12 @@ export function StorageLocationSection({ theme, syncStorage }: StorageLocationSe
 						Settings folder
 					</p>
 					<p className="text-xs opacity-70 mt-0.5">
-						Choose where Maestro stores settings, sessions, and groups (including global environment
+						Choose where Cldex stores settings, sessions, and groups (including global environment
 						variables, agents, and configurations). Use a synced folder (iCloud Drive, Dropbox,
 						OneDrive) to share across devices.
 					</p>
 					<p className="text-xs opacity-70 mt-1 italic">
-						Note: Only run Maestro on one device at a time to avoid sync conflicts.
+						Note: Only run Cldex on one device at a time to avoid sync conflicts.
 					</p>
 				</div>
 
@@ -141,7 +141,7 @@ export function StorageLocationSection({ theme, syncStorage }: StorageLocationSe
 						}}
 					>
 						<RotateCcw className="w-3 h-3" />
-						Restart Maestro for changes to take effect
+						Restart Cldex for changes to take effect
 					</div>
 				)}
 
@@ -154,7 +154,7 @@ export function StorageLocationSection({ theme, syncStorage }: StorageLocationSe
 						title={customSyncPath || defaultStoragePath}
 					>
 						<ExternalLink className="w-3 h-3" />
-						{getOpenInLabel(window.maestro?.platform || 'darwin')}
+						{getOpenInLabel(window.cldex?.platform || 'darwin')}
 					</button>
 				</div>
 			</div>

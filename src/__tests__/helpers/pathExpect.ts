@@ -31,7 +31,7 @@ export function asarNodePath(resources: string): string {
  * Run `fn` with `process.platform` overridden, restoring it afterward.
  * Supports async callbacks: when `fn` returns a promise, restoration waits for
  * it to settle. `platformDetection.getPlatform()` reads `process.platform`
- * first (before `window.maestro.platform`) under Node, so Unix-branch tests
+ * first (before `window.cldex.platform`) under Node, so Unix-branch tests
  * must force it.
  */
 export function withPlatform(value: NodeJS.Platform, fn: () => void): void;

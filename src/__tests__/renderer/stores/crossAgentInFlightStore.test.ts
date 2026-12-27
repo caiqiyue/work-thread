@@ -79,10 +79,10 @@ describe('selectConsultedSessionIds', () => {
 	it('collects every agent currently answering a consult', () => {
 		const requests: Record<string, InFlightCrossAgentRequest> = {
 			a: req({ requestId: 'a', targetSessionId: 'rc' }),
-			b: req({ requestId: 'b', targetSessionId: 'maestro' }),
+			b: req({ requestId: 'b', targetSessionId: 'cldex' }),
 		};
 
-		expect([...selectConsultedSessionIds(requests)].sort()).toEqual(['maestro', 'rc']);
+		expect([...selectConsultedSessionIds(requests)].sort()).toEqual(['cldex', 'rc']);
 	});
 
 	// One agent fielding two consults must not double-count or flicker when the

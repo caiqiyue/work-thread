@@ -1,8 +1,8 @@
 /**
  * Per-agent ephemeral MCP-config adapters (pure, bundle-safe).
  *
- * Maestro exposes registered plugin tools to a spawned agent's model by pointing
- * the agent at an MCP server it launches over stdio (`maestro-cli mcp serve`).
+ * Cldex exposes registered plugin tools to a spawned agent's model by pointing
+ * the agent at an MCP server it launches over stdio (`cldex-cli mcp serve`).
  * Crucially there is **no global config mutation**: each agent ingests the server
  * spec via an ephemeral, per-invocation mechanism (a CLI flag, a `-c` override, or
  * an env var pointing at a temp file we own). This module is the single source of
@@ -11,7 +11,7 @@
  * The installed agents claude + codex were verified against the live CLIs and
  * auto-inject: claude uses `--mcp-config <json>` (additive - the user's own MCP servers stay loaded); codex has
  * `-c, --config <key=value>` overrides that also apply to `exec` (both additive /
- * isolated, so they can't disturb Maestro's existing spawn flags). opencode and
+ * isolated, so they can't disturb Cldex's existing spawn flags). opencode and
  * the remaining agents are best-guess (`verified: false`) and are NOT auto-injected
  * - the spawn wiring only injects verified strategies.
  *
@@ -72,9 +72,9 @@ export interface BuildMcpInjectionOpts {
 }
 
 /** Fixed server name used across every strategy's config payload. */
-export const MCP_SERVER_NAME = 'maestro';
+export const MCP_SERVER_NAME = 'cldex';
 
-/** `{ mcpServers: { maestro: { command, args, env? } } }` - the claude/generic shape. */
+/** `{ mcpServers: { cldex: { command, args, env? } } }` - the claude/generic shape. */
 function mcpServersJson(spec: McpServerSpec): string {
 	const entry: Record<string, unknown> = { command: spec.command, args: spec.args };
 	if (spec.env && Object.keys(spec.env).length > 0) entry.env = spec.env;
@@ -154,7 +154,7 @@ export function buildMcpInjection(
 }
 
 /**
- * MCP-config strategy per Maestro agent id. claude + codex were verified against
+ * MCP-config strategy per Cldex agent id. claude + codex were verified against
  * `--help` and auto-inject; the rest (incl. opencode - see its note) are
  * best-guess, flagged `verified: false`. The spawn wiring auto-injects ONLY
  * verified strategies, so a wrong/uncertain shape can never break an agent's
@@ -167,7 +167,7 @@ export const MCP_CONFIG_BY_AGENT: Record<string, McpConfigCapability> = {
 	// Verified against the installed CLIs.
 	'claude-code': { strategy: 'claude-mcp-config', verified: true },
 	codex: { strategy: 'codex-config-override', verified: true },
-	// opencode: installed, and the config strategy is written + tested - BUT Maestro
+	// opencode: installed, and the config strategy is written + tested - BUT Cldex
 	// drives opencode in batch mode via `OPENCODE_CONFIG_CONTENT` (inline JSON that
 	// sets permission/`question: deny` to stop prompt hangs). It is unconfirmed
 	// whether a separate `OPENCODE_CONFIG` file MERGES with that inline content or
@@ -177,26 +177,26 @@ export const MCP_CONFIG_BY_AGENT: Record<string, McpConfigCapability> = {
 		strategy: 'opencode-env-config',
 		verified: false,
 		envVar: 'OPENCODE_CONFIG',
-		fileName: 'maestro-opencode-mcp.json',
+		fileName: 'cldex-opencode-mcp.json',
 	},
 	// Best-guess (not auto-injected): gemini/qwen read a `{ mcpServers }` settings
 	// file; copilot/droid likewise expose an MCP config file. Shapes are our best
 	// reading of their docs and need live verification before flipping `verified`.
-	'gemini-cli': { strategy: 'mcp-json-file', verified: false, fileName: 'maestro-gemini-mcp.json' },
-	'qwen3-coder': { strategy: 'mcp-json-file', verified: false, fileName: 'maestro-qwen-mcp.json' },
+	'gemini-cli': { strategy: 'mcp-json-file', verified: false, fileName: 'cldex-gemini-mcp.json' },
+	'qwen3-coder': { strategy: 'mcp-json-file', verified: false, fileName: 'cldex-qwen-mcp.json' },
 	'copilot-cli': {
 		strategy: 'mcp-json-file',
 		verified: false,
-		fileName: 'maestro-copilot-mcp.json',
+		fileName: 'cldex-copilot-mcp.json',
 	},
 	'factory-droid': {
 		strategy: 'mcp-json-file',
 		verified: false,
-		fileName: 'maestro-droid-mcp.json',
+		fileName: 'cldex-droid-mcp.json',
 	},
 	// hermes / pi: MCP support is unconfirmed. Carried as inert best-guess entries
 	// (the generic `{ mcpServers }` file shape) so the map covers every shipping
 	// agent id; never auto-injected while `verified: false`.
-	hermes: { strategy: 'mcp-json-file', verified: false, fileName: 'maestro-hermes-mcp.json' },
-	pi: { strategy: 'mcp-json-file', verified: false, fileName: 'maestro-pi-mcp.json' },
+	hermes: { strategy: 'mcp-json-file', verified: false, fileName: 'cldex-hermes-mcp.json' },
+	pi: { strategy: 'mcp-json-file', verified: false, fileName: 'cldex-pi-mcp.json' },
 };

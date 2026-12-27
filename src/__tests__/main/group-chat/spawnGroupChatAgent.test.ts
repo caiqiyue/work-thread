@@ -1,8 +1,8 @@
 /**
  * @file spawnGroupChatAgent.test.ts
  * @description Verifies the Group Chat spawn helper forwards `maxWaitSeconds`
- * into maestro-p's `--max-wait`. Without this the interactive (TUI) path falls
- * back to maestro-p's 300s idle default and silently kills a still-working
+ * into cldex-p's `--max-wait`. Without this the interactive (TUI) path falls
+ * back to cldex-p's 300s idle default and silently kills a still-working
  * moderator/participant whose JSONL output stalls past 300s, even though the
  * router would wait the full supervising timeout. Regression guard for that.
  */
@@ -12,7 +12,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // Keep applyClaudeSpawnDecision + buildRemoteInteractiveSpawn REAL (they own the
 // actual `--max-wait` arg injection, which is what we want to assert lands in
 // the spawn). Only stub resolveClaudeSpawnMode so it deterministically resolves
-// to the local interactive (maestro-p) path without needing a real binary or a
+// to the local interactive (cldex-p) path without needing a real binary or a
 // usage snapshot.
 const mockResolve = vi.fn();
 vi.mock('../../../main/agents/resolveClaudeSpawnMode', async () => {
@@ -37,8 +37,8 @@ vi.mock('../../../main/utils/ssh-spawn-wrapper', async () => {
 		wrapSpawnWithSsh: (...args: unknown[]) => mockWrapSpawnWithSsh(...args),
 	};
 });
-vi.mock('../../../main/agents/probeRemoteMaestroP', () => ({
-	ensureRemoteMaestroPProbed: vi.fn().mockResolvedValue(undefined),
+vi.mock('../../../main/agents/probeRemoteCldexP', () => ({
+	ensureRemoteCldexPProbed: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../../../main/utils/ssh-remote-resolver', () => ({
 	getSshRemoteConfig: vi.fn(() => ({ config: null, source: 'session' })),
@@ -71,12 +71,12 @@ describe('spawnGroupChatAgent', () => {
 		} as unknown as IProcessManager;
 	});
 
-	it('forwards maxWaitSeconds as --max-wait on the interactive maestro-p spawn', async () => {
-		// Decision: local interactive, with a resolved maestro-p script path.
+	it('forwards maxWaitSeconds as --max-wait on the interactive cldex-p spawn', async () => {
+		// Decision: local interactive, with a resolved cldex-p script path.
 		mockResolve.mockReturnValue({
 			mode: 'interactive',
 			reason: 'auto',
-			maestroPBinPath: '/bundled/maestro-p.js',
+			cldexPBinPath: '/bundled/cldex-p.js',
 			claudeRealBinPath: '/usr/local/bin/claude',
 		});
 
@@ -95,7 +95,7 @@ describe('spawnGroupChatAgent', () => {
 
 		expect(spawnSpy).toHaveBeenCalledTimes(1);
 		const spawned = spawnSpy.mock.calls[0][0] as { command: string; args: string[] };
-		// process.execPath drives the maestro-p script under ELECTRON_RUN_AS_NODE.
+		// process.execPath drives the cldex-p script under ELECTRON_RUN_AS_NODE.
 		expect(spawned.command).toBe(process.execPath);
 		// --max-wait must land after the script but before the batch args/prompt.
 		const i = spawned.args.indexOf('--max-wait');
@@ -108,7 +108,7 @@ describe('spawnGroupChatAgent', () => {
 		mockResolve.mockReturnValue({
 			mode: 'interactive',
 			reason: 'auto',
-			maestroPBinPath: '/bundled/maestro-p.js',
+			cldexPBinPath: '/bundled/cldex-p.js',
 			claudeRealBinPath: '/usr/local/bin/claude',
 		});
 
@@ -132,12 +132,12 @@ describe('spawnGroupChatAgent', () => {
 		[true, '1'],
 		[undefined, undefined],
 	])(
-		'acceptWorkspaceTrust=%s sets MAESTRO_P_ACCEPT_WORKSPACE_TRUST=%s on the maestro-p spawn',
+		'acceptWorkspaceTrust=%s sets CLDEX_P_ACCEPT_WORKSPACE_TRUST=%s on the cldex-p spawn',
 		async (acceptWorkspaceTrust, expected) => {
 			mockResolve.mockReturnValue({
 				mode: 'interactive',
 				reason: 'auto',
-				maestroPBinPath: '/bundled/maestro-p.js',
+				cldexPBinPath: '/bundled/cldex-p.js',
 				claudeRealBinPath: '/usr/local/bin/claude',
 			});
 
@@ -154,12 +154,12 @@ describe('spawnGroupChatAgent', () => {
 			});
 
 			const spawned = spawnSpy.mock.calls[0][0] as { customEnvVars?: Record<string, string> };
-			expect(spawned.customEnvVars?.MAESTRO_P_ACCEPT_WORKSPACE_TRUST).toBe(expected);
+			expect(spawned.customEnvVars?.CLDEX_P_ACCEPT_WORKSPACE_TRUST).toBe(expected);
 		}
 	);
 
-	it('does not inject --max-wait on the API path (no maestro-p)', async () => {
-		mockResolve.mockReturnValue({ mode: 'api', reason: 'auto', maestroPBinPath: null });
+	it('does not inject --max-wait on the API path (no cldex-p)', async () => {
+		mockResolve.mockReturnValue({ mode: 'api', reason: 'auto', cldexPBinPath: null });
 
 		await spawnGroupChatAgent({
 			sessionId: 'sess-3',
@@ -183,7 +183,7 @@ describe('spawnGroupChatAgent', () => {
 		const sshStore = {} as never;
 
 		beforeEach(() => {
-			mockResolve.mockReturnValue({ mode: 'api', reason: 'auto', maestroPBinPath: null });
+			mockResolve.mockReturnValue({ mode: 'api', reason: 'auto', cldexPBinPath: null });
 		});
 
 		it('fails loudly instead of silently spawning locally when the remote cannot be resolved', async () => {

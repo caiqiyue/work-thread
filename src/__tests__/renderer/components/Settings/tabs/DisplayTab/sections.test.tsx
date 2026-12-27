@@ -95,7 +95,7 @@ describe('DisplayTab section components', () => {
 		render(
 			<LeftSidePanelSection
 				theme={mockTheme}
-				maestroCueEnabled={false}
+				cldexCueEnabled={false}
 				showStarredSessionsSection={true}
 				showLeftPanelGroupMemberCount={false}
 				showLeftPanelCollapsedInitials={true}
@@ -196,7 +196,7 @@ describe('DisplayTab section components', () => {
 			setShowWorktreeBranchName: vi.fn(),
 		};
 
-		render(<LeftSidePanelSection {...props} maestroCueEnabled />);
+		render(<LeftSidePanelSection {...props} cldexCueEnabled />);
 
 		fireEvent.click(screen.getByRole('switch', { name: 'Show Cue indicator in left side bar' }));
 		expect(props.setShowLeftPanelCueIndicator).toHaveBeenCalledWith(true);
@@ -254,14 +254,14 @@ describe('DisplayTab section components', () => {
 		['win32', 'Reveal in Explorer'],
 		['linux', 'Reveal in File Manager'],
 	])('file preview toolbar on %s', (platform, expectedLabel) => {
-		const originalPlatform = (window as any).maestro?.platform;
+		const originalPlatform = (window as any).cldex?.platform;
 
 		afterEach(() => {
-			(window as any).maestro.platform = originalPlatform;
+			(window as any).cldex.platform = originalPlatform;
 		});
 
 		it(`labels the reveal toggle "${expectedLabel}"`, () => {
-			(window as any).maestro.platform = platform;
+			(window as any).cldex.platform = platform;
 			const setFilePreviewToolbarButtonVisibility = vi.fn();
 
 			render(

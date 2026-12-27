@@ -12,7 +12,7 @@ import {
 } from '../../../renderer/stores/settingsStore';
 import type { SettingsStoreState } from '../../../renderer/stores/settingsStore';
 import { SETTINGS_METADATA } from '../../../shared/settingsMetadata';
-import { MAESTRO_FONT_STACK } from '../../../shared/fontStack';
+import { CLDEX_FONT_STACK } from '../../../shared/fontStack';
 import { DEFAULT_CUE_HISTORY_RETENTION_DAYS } from '../../../shared/cue/retention';
 import { useUIStore } from '../../../renderer/stores/uiStore';
 import { useNotificationStore } from '../../../renderer/stores/notificationStore';
@@ -95,7 +95,7 @@ function resetStore() {
 		shellArgs: '',
 		shellEnvVars: {},
 		ghPath: '',
-		fontFamily: MAESTRO_FONT_STACK,
+		fontFamily: CLDEX_FONT_STACK,
 		fontSize: 14,
 		activeThemeId: 'github-dark',
 		customThemeColors: DEFAULT_CUSTOM_THEME_COLORS,
@@ -129,7 +129,7 @@ function resetStore() {
 		notificationHistoryQueuedReplies: false,
 		notificationHistoryAutoRunTasks: false,
 		idleNotificationEnabled: false,
-		idleNotificationCommand: 'say Maestro is idle',
+		idleNotificationCommand: 'say Cldex is idle',
 		checkForUpdatesOnStartup: true,
 		autoInstallUpdates: false,
 		autoInstallUpdatesMaxWaitHours: 6,
@@ -193,12 +193,12 @@ describe('settingsStore', () => {
 		expect(SETTINGS_METADATA[key].default).toBe(false);
 		expect(useSettingsStore.getInitialState()[key]).toBe(false);
 		useSettingsStore.getState()[setter](true);
-		expect(window.maestro.settings.set).toHaveBeenCalledWith(key, true);
+		expect(window.cldex.settings.set).toHaveBeenCalledWith(key, true);
 		useSettingsStore.setState({ [key]: false });
-		vi.mocked(window.maestro.settings.getAll).mockResolvedValue({ [key]: true });
+		vi.mocked(window.cldex.settings.getAll).mockResolvedValue({ [key]: true });
 		await loadAllSettings();
 		expect(useSettingsStore.getState()[key]).toBe(true);
-		vi.mocked(window.maestro.settings.getAll).mockResolvedValue({ [key]: false });
+		vi.mocked(window.cldex.settings.getAll).mockResolvedValue({ [key]: false });
 		await loadAllSettings();
 		expect(useSettingsStore.getState()[key]).toBe(false);
 	});
@@ -207,8 +207,8 @@ describe('settingsStore', () => {
 		resetStore();
 
 		// Add power mock (not in global setup)
-		if (!window.maestro.power) {
-			(window.maestro as any).power = {
+		if (!window.cldex.power) {
+			(window.cldex as any).power = {
 				setEnabled: vi.fn().mockResolvedValue(undefined),
 				setKeepDisplayAwake: vi.fn().mockResolvedValue(undefined),
 			};
@@ -216,7 +216,7 @@ describe('settingsStore', () => {
 
 		// Cue stats mock (not in global setup). loadAllSettings calls this for the
 		// one-time cueTimeMs backfill; default to "no retained history".
-		(window.maestro as any).cueStats = {
+		(window.cldex as any).cueStats = {
 			getHistoricalConductorCredit: vi.fn().mockResolvedValue(0),
 		};
 
@@ -243,7 +243,7 @@ describe('settingsStore', () => {
 			expect(state.shellEnvVars).toEqual({});
 			expect(state.shellEnvVarsDisabled).toEqual({});
 			expect(state.ghPath).toBe('');
-			expect(state.fontFamily).toBe(MAESTRO_FONT_STACK);
+			expect(state.fontFamily).toBe(CLDEX_FONT_STACK);
 			// Every surface font defaults to empty, meaning "inherit the interface
 			// font", so a fresh install pins no surface to a face of its own.
 			expect(state.terminalFontFamily).toBe('');
@@ -344,13 +344,13 @@ describe('settingsStore', () => {
 			it('setDefaultShell updates state and persists', () => {
 				useSettingsStore.getState().setDefaultShell('bash');
 				expect(useSettingsStore.getState().defaultShell).toBe('bash');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('defaultShell', 'bash');
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('defaultShell', 'bash');
 			});
 
 			it('setCustomShellPath updates state and persists', () => {
 				useSettingsStore.getState().setCustomShellPath('/usr/local/bin/fish');
 				expect(useSettingsStore.getState().customShellPath).toBe('/usr/local/bin/fish');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(
+				expect(window.cldex.settings.set).toHaveBeenCalledWith(
 					'customShellPath',
 					'/usr/local/bin/fish'
 				);
@@ -359,21 +359,21 @@ describe('settingsStore', () => {
 			it('setShellArgs updates state and persists', () => {
 				useSettingsStore.getState().setShellArgs('--login');
 				expect(useSettingsStore.getState().shellArgs).toBe('--login');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('shellArgs', '--login');
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('shellArgs', '--login');
 			});
 
 			it('setShellEnvVars updates state and persists', () => {
 				const envVars = { NODE_ENV: 'development', PORT: '3000' };
 				useSettingsStore.getState().setShellEnvVars(envVars);
 				expect(useSettingsStore.getState().shellEnvVars).toEqual(envVars);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('shellEnvVars', envVars);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('shellEnvVars', envVars);
 			});
 
 			it('setShellEnvVarsDisabled updates state and persists', () => {
 				const parked = { HTTP_PROXY: 'http://proxy:8080' };
 				useSettingsStore.getState().setShellEnvVarsDisabled(parked);
 				expect(useSettingsStore.getState().shellEnvVarsDisabled).toEqual(parked);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('shellEnvVarsDisabled', parked);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('shellEnvVarsDisabled', parked);
 			});
 
 			it('keeps parked variables out of the effective shell env', () => {
@@ -387,7 +387,7 @@ describe('settingsStore', () => {
 			it('setGhPath updates state and persists', () => {
 				useSettingsStore.getState().setGhPath('/usr/local/bin/gh');
 				expect(useSettingsStore.getState().ghPath).toBe('/usr/local/bin/gh');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('ghPath', '/usr/local/bin/gh');
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('ghPath', '/usr/local/bin/gh');
 			});
 		});
 
@@ -395,7 +395,7 @@ describe('settingsStore', () => {
 			it('setFontFamily updates state and persists', () => {
 				useSettingsStore.getState().setFontFamily('Fira Code');
 				expect(useSettingsStore.getState().fontFamily).toBe('Fira Code');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('fontFamily', 'Fira Code');
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('fontFamily', 'Fira Code');
 			});
 
 			it.each([
@@ -412,7 +412,7 @@ describe('settingsStore', () => {
 				expect((useSettingsStore.getState() as unknown as Record<string, string>)[key]).toBe(
 					'Verdana'
 				);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(key, 'Verdana');
+				expect(window.cldex.settings.set).toHaveBeenCalledWith(key, 'Verdana');
 			});
 
 			it('applyTypographyPreset writes every font field in one state update', () => {
@@ -427,7 +427,7 @@ describe('settingsStore', () => {
 				expect(state.fileEditorFontFamily).toBe(preset.fileEditorFontFamily);
 
 				for (const [key, value] of Object.entries(preset)) {
-					expect(window.maestro.settings.set).toHaveBeenCalledWith(key, value);
+					expect(window.cldex.settings.set).toHaveBeenCalledWith(key, value);
 				}
 			});
 
@@ -457,7 +457,7 @@ describe('settingsStore', () => {
 				expect(snapshot?.fonts.fontFamily).toBe('Verdana');
 				expect(snapshot?.fonts.terminalFontFamily).toBe('Fira Code');
 				expect(snapshot?.sizes.fontSize).toBe(17);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('typographySnapshot', snapshot);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('typographySnapshot', snapshot);
 			});
 
 			it('restoreTypographySnapshot puts a saved setup back after a preset overwrote it', () => {
@@ -471,8 +471,8 @@ describe('settingsStore', () => {
 				useSettingsStore.getState().restoreTypographySnapshot();
 				expect(useSettingsStore.getState().fontFamily).toBe('Verdana');
 				expect(useSettingsStore.getState().fontSize).toBe(17);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('fontFamily', 'Verdana');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('fontSize', 17);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('fontFamily', 'Verdana');
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('fontSize', 17);
 			});
 
 			it('restoreTypographySnapshot is a no-op with nothing saved', () => {
@@ -484,35 +484,32 @@ describe('settingsStore', () => {
 			it('setTypographyPromptSeen updates state and persists', () => {
 				useSettingsStore.getState().setTypographyPromptSeen(true);
 				expect(useSettingsStore.getState().typographyPromptSeen).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('typographyPromptSeen', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('typographyPromptSeen', true);
 			});
 
 			it('setFontSize updates state and persists', () => {
 				useSettingsStore.getState().setFontSize(18);
 				expect(useSettingsStore.getState().fontSize).toBe(18);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('fontSize', 18);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('fontSize', 18);
 			});
 
 			it('setActiveThemeId updates state and persists', () => {
 				useSettingsStore.getState().setActiveThemeId('monokai' as any);
 				expect(useSettingsStore.getState().activeThemeId).toBe('monokai');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('activeThemeId', 'monokai');
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('activeThemeId', 'monokai');
 			});
 
 			it('setCustomThemeColors updates state and persists', () => {
 				const colors = { ...DEFAULT_CUSTOM_THEME_COLORS, background: '#111111' };
 				useSettingsStore.getState().setCustomThemeColors(colors);
 				expect(useSettingsStore.getState().customThemeColors).toEqual(colors);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('customThemeColors', colors);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('customThemeColors', colors);
 			});
 
 			it('setCustomThemeBaseId updates state and persists', () => {
 				useSettingsStore.getState().setCustomThemeBaseId('one-dark-pro' as any);
 				expect(useSettingsStore.getState().customThemeBaseId).toBe('one-dark-pro');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(
-					'customThemeBaseId',
-					'one-dark-pro'
-				);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('customThemeBaseId', 'one-dark-pro');
 			});
 		});
 
@@ -520,25 +517,25 @@ describe('settingsStore', () => {
 			it('setEnterToSendAI updates state and persists', () => {
 				useSettingsStore.getState().setEnterToSendAI(true);
 				expect(useSettingsStore.getState().enterToSendAI).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('enterToSendAI', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('enterToSendAI', true);
 			});
 
 			it('setDefaultSaveToHistory updates state and persists', () => {
 				useSettingsStore.getState().setDefaultSaveToHistory(false);
 				expect(useSettingsStore.getState().defaultSaveToHistory).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('defaultSaveToHistory', false);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('defaultSaveToHistory', false);
 			});
 
 			it('setDefaultShowThinking updates state and persists', () => {
 				useSettingsStore.getState().setDefaultShowThinking('on');
 				expect(useSettingsStore.getState().defaultShowThinking).toBe('on');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('defaultShowThinking', 'on');
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('defaultShowThinking', 'on');
 			});
 
 			it('setShowToolCalls updates state and persists', () => {
 				useSettingsStore.getState().setShowToolCalls(true);
 				expect(useSettingsStore.getState().showToolCalls).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('showToolCalls', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('showToolCalls', true);
 			});
 		});
 
@@ -546,7 +543,7 @@ describe('settingsStore', () => {
 			it('setRightPanelWidth updates state and persists', () => {
 				useSettingsStore.getState().setRightPanelWidth(500);
 				expect(useSettingsStore.getState().rightPanelWidth).toBe(500);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('rightPanelWidth', 500);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('rightPanelWidth', 500);
 			});
 		});
 
@@ -554,31 +551,31 @@ describe('settingsStore', () => {
 			it('setMarkdownEditMode updates state and persists', () => {
 				useSettingsStore.getState().setMarkdownEditMode(true);
 				expect(useSettingsStore.getState().markdownEditMode).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('markdownEditMode', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('markdownEditMode', true);
 			});
 
 			it('setChatRawTextMode updates state and persists', () => {
 				useSettingsStore.getState().setChatRawTextMode(true);
 				expect(useSettingsStore.getState().chatRawTextMode).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('chatRawTextMode', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('chatRawTextMode', true);
 			});
 
 			it('setGroupChatAutoScroll updates state and persists', () => {
 				useSettingsStore.getState().setGroupChatAutoScroll(false);
 				expect(useSettingsStore.getState().groupChatAutoScroll).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('groupChatAutoScroll', false);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('groupChatAutoScroll', false);
 			});
 
 			it('setShowHiddenFiles updates state and persists', () => {
 				useSettingsStore.getState().setShowHiddenFiles(false);
 				expect(useSettingsStore.getState().showHiddenFiles).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('showHiddenFiles', false);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('showHiddenFiles', false);
 			});
 
 			it('setFileExplorerIconTheme updates state and persists', () => {
 				useSettingsStore.getState().setFileExplorerIconTheme('rich');
 				expect(useSettingsStore.getState().fileExplorerIconTheme).toBe('rich');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('fileExplorerIconTheme', 'rich');
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('fileExplorerIconTheme', 'rich');
 			});
 
 			describe('setToastWidth', () => {
@@ -589,7 +586,7 @@ describe('settingsStore', () => {
 				it('updates state and persists', () => {
 					useSettingsStore.getState().setToastWidth('large');
 					expect(useSettingsStore.getState().toastWidth).toBe('large');
-					expect(window.maestro.settings.set).toHaveBeenCalledWith('toastWidth', 'large');
+					expect(window.cldex.settings.set).toHaveBeenCalledWith('toastWidth', 'large');
 				});
 
 				it('fires a preview toast naming the size that was picked', () => {
@@ -635,7 +632,7 @@ describe('settingsStore', () => {
 				it('updates state and persists', () => {
 					useSettingsStore.getState().setToastPosition('top-left');
 					expect(useSettingsStore.getState().toastPosition).toBe('top-left');
-					expect(window.maestro.settings.set).toHaveBeenCalledWith('toastPosition', 'top-left');
+					expect(window.cldex.settings.set).toHaveBeenCalledWith('toastPosition', 'top-left');
 				});
 
 				it('fires a preview toast naming the corner and stack direction', () => {
@@ -668,7 +665,7 @@ describe('settingsStore', () => {
 			it('setMaxOutputLines updates state and persists', () => {
 				useSettingsStore.getState().setMaxOutputLines(50);
 				expect(useSettingsStore.getState().maxOutputLines).toBe(50);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('maxOutputLines', 50);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('maxOutputLines', 50);
 			});
 		});
 
@@ -676,32 +673,32 @@ describe('settingsStore', () => {
 			it('setOsNotificationsEnabled updates state and persists', () => {
 				useSettingsStore.getState().setOsNotificationsEnabled(false);
 				expect(useSettingsStore.getState().osNotificationsEnabled).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('osNotificationsEnabled', false);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('osNotificationsEnabled', false);
 			});
 
 			it('setAudioFeedbackEnabled updates state and persists', () => {
 				useSettingsStore.getState().setAudioFeedbackEnabled(true);
 				expect(useSettingsStore.getState().audioFeedbackEnabled).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('audioFeedbackEnabled', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('audioFeedbackEnabled', true);
 			});
 
 			it('setAudioFeedbackCommand updates state and persists', () => {
 				useSettingsStore.getState().setAudioFeedbackCommand('afplay');
 				expect(useSettingsStore.getState().audioFeedbackCommand).toBe('afplay');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('audioFeedbackCommand', 'afplay');
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('audioFeedbackCommand', 'afplay');
 			});
 
 			it('setToastDuration updates state and persists', () => {
 				useSettingsStore.getState().setToastDuration(10);
 				expect(useSettingsStore.getState().toastDuration).toBe(10);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('toastDuration', 10);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('toastDuration', 10);
 			});
 
 			it('setToastDuration remembers the duration it switches off from', () => {
 				useSettingsStore.getState().setToastDuration(5);
 				useSettingsStore.getState().setToastDuration(-1);
 				expect(useSettingsStore.getState().toastDurationBeforeOff).toBe(5);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('toastDurationBeforeOff', 5);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('toastDurationBeforeOff', 5);
 			});
 
 			it('setToastDuration keeps the remembered duration when already off', () => {
@@ -715,7 +712,7 @@ describe('settingsStore', () => {
 				useSettingsStore.getState().setToastDuration(10);
 				useSettingsStore.getState().setToastsEnabled(false);
 				expect(useSettingsStore.getState().toastDuration).toBe(-1);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('toastDuration', -1);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('toastDuration', -1);
 			});
 
 			it('setToastsEnabled(true) restores the previous duration, including Never', () => {
@@ -727,10 +724,10 @@ describe('settingsStore', () => {
 
 			it('setToastsEnabled is a no-op when already in the requested state', () => {
 				useSettingsStore.getState().setToastDuration(30);
-				vi.mocked(window.maestro.settings.set).mockClear();
+				vi.mocked(window.cldex.settings.set).mockClear();
 				useSettingsStore.getState().setToastsEnabled(true);
 				expect(useSettingsStore.getState().toastDuration).toBe(30);
-				expect(window.maestro.settings.set).not.toHaveBeenCalled();
+				expect(window.cldex.settings.set).not.toHaveBeenCalled();
 			});
 		});
 
@@ -738,19 +735,19 @@ describe('settingsStore', () => {
 			it('setCheckForUpdatesOnStartup updates state and persists', () => {
 				useSettingsStore.getState().setCheckForUpdatesOnStartup(false);
 				expect(useSettingsStore.getState().checkForUpdatesOnStartup).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('checkForUpdatesOnStartup', false);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('checkForUpdatesOnStartup', false);
 			});
 
 			it('setAutoInstallUpdates updates state and persists', () => {
 				useSettingsStore.getState().setAutoInstallUpdates(true);
 				expect(useSettingsStore.getState().autoInstallUpdates).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('autoInstallUpdates', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('autoInstallUpdates', true);
 			});
 
 			it('setAutoInstallUpdatesMaxWaitHours keeps whole hours from 0 up', () => {
 				useSettingsStore.getState().setAutoInstallUpdatesMaxWaitHours(12.7);
 				expect(useSettingsStore.getState().autoInstallUpdatesMaxWaitHours).toBe(12);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(
+				expect(window.cldex.settings.set).toHaveBeenCalledWith(
 					'autoInstallUpdatesMaxWaitHours',
 					12
 				);
@@ -761,13 +758,13 @@ describe('settingsStore', () => {
 			it('setEnableBetaUpdates updates state and persists', () => {
 				useSettingsStore.getState().setEnableBetaUpdates(true);
 				expect(useSettingsStore.getState().enableBetaUpdates).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('enableBetaUpdates', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('enableBetaUpdates', true);
 			});
 
 			it('setCrashReportingEnabled updates state and persists', () => {
 				useSettingsStore.getState().setCrashReportingEnabled(false);
 				expect(useSettingsStore.getState().crashReportingEnabled).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('crashReportingEnabled', false);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('crashReportingEnabled', false);
 			});
 		});
 
@@ -776,7 +773,7 @@ describe('settingsStore', () => {
 				const levels = ['error', 'warn'];
 				useSettingsStore.getState().setLogViewerSelectedLevels(levels);
 				expect(useSettingsStore.getState().logViewerSelectedLevels).toEqual(levels);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('logViewerSelectedLevels', levels);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('logViewerSelectedLevels', levels);
 			});
 		});
 
@@ -788,7 +785,7 @@ describe('settingsStore', () => {
 				};
 				useSettingsStore.getState().setShortcuts(newShortcuts);
 				expect(useSettingsStore.getState().shortcuts).toEqual(newShortcuts);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('shortcuts', newShortcuts);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('shortcuts', newShortcuts);
 			});
 
 			it('setTabShortcuts updates state and persists', () => {
@@ -798,7 +795,7 @@ describe('settingsStore', () => {
 				};
 				useSettingsStore.getState().setTabShortcuts(newTabShortcuts);
 				expect(useSettingsStore.getState().tabShortcuts).toEqual(newTabShortcuts);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('tabShortcuts', newTabShortcuts);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('tabShortcuts', newTabShortcuts);
 			});
 
 			it('setCustomAICommands updates state and persists', () => {
@@ -814,7 +811,7 @@ describe('settingsStore', () => {
 				];
 				useSettingsStore.getState().setCustomAICommands(commands);
 				expect(useSettingsStore.getState().customAICommands).toEqual(commands);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('customAICommands', commands);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('customAICommands', commands);
 			});
 		});
 
@@ -822,44 +819,44 @@ describe('settingsStore', () => {
 			it('setUngroupedCollapsed updates state and persists', () => {
 				useSettingsStore.getState().setUngroupedCollapsed(true);
 				expect(useSettingsStore.getState().ungroupedCollapsed).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('ungroupedCollapsed', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('ungroupedCollapsed', true);
 			});
 
 			it('setGroupChatsExpanded updates state and persists', () => {
 				useSettingsStore.getState().setGroupChatsExpanded(false);
 				expect(useSettingsStore.getState().groupChatsExpanded).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('groupChatsExpanded', false);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('groupChatsExpanded', false);
 			});
 
 			it('setGroupChatSortAlphabetical updates state and persists', () => {
 				useSettingsStore.getState().setGroupChatSortAlphabetical(true);
 				expect(useSettingsStore.getState().groupChatSortAlphabetical).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('groupChatSortAlphabetical', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('groupChatSortAlphabetical', true);
 			});
 
 			it('setStarredSessionsCollapsed updates state and persists', () => {
 				useSettingsStore.getState().setStarredSessionsCollapsed(true);
 				expect(useSettingsStore.getState().starredSessionsCollapsed).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('starredSessionsCollapsed', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('starredSessionsCollapsed', true);
 			});
 
 			it('setTourCompleted updates state and persists', () => {
 				useSettingsStore.getState().setTourCompleted(true);
 				expect(useSettingsStore.getState().tourCompleted).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('tourCompleted', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('tourCompleted', true);
 			});
 
 			it('setFirstAutoRunCompleted updates state and persists', () => {
 				useSettingsStore.getState().setFirstAutoRunCompleted(true);
 				expect(useSettingsStore.getState().firstAutoRunCompleted).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('firstAutoRunCompleted', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('firstAutoRunCompleted', true);
 			});
 
 			it('setLeaderboardRegistration updates state and persists', () => {
 				const reg = { email: 'test@test.com', emailConfirmed: true, authToken: 'abc' };
 				useSettingsStore.getState().setLeaderboardRegistration(reg as any);
 				expect(useSettingsStore.getState().leaderboardRegistration).toEqual(reg);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('leaderboardRegistration', reg);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('leaderboardRegistration', reg);
 			});
 		});
 
@@ -867,13 +864,13 @@ describe('settingsStore', () => {
 			it('setWebInterfaceAutoStart updates state and persists', () => {
 				useSettingsStore.getState().setWebInterfaceAutoStart(true);
 				expect(useSettingsStore.getState().webInterfaceAutoStart).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('webInterfaceAutoStart', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('webInterfaceAutoStart', true);
 			});
 
 			it('setWebInterfaceUseCustomPort updates state and persists', () => {
 				useSettingsStore.getState().setWebInterfaceUseCustomPort(true);
 				expect(useSettingsStore.getState().webInterfaceUseCustomPort).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('webInterfaceUseCustomPort', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('webInterfaceUseCustomPort', true);
 			});
 		});
 
@@ -881,7 +878,7 @@ describe('settingsStore', () => {
 			it('setColorBlindMode updates state and persists', () => {
 				useSettingsStore.getState().setColorBlindMode(true);
 				expect(useSettingsStore.getState().colorBlindMode).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('colorBlindMode', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('colorBlindMode', true);
 			});
 		});
 
@@ -889,7 +886,7 @@ describe('settingsStore', () => {
 			it('setDocumentGraphShowExternalLinks updates state and persists', () => {
 				useSettingsStore.getState().setDocumentGraphShowExternalLinks(true);
 				expect(useSettingsStore.getState().documentGraphShowExternalLinks).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(
+				expect(window.cldex.settings.set).toHaveBeenCalledWith(
 					'documentGraphShowExternalLinks',
 					true
 				);
@@ -898,16 +895,13 @@ describe('settingsStore', () => {
 			it('setDocumentGraphLayoutType updates state and persists', () => {
 				useSettingsStore.getState().setDocumentGraphLayoutType('radial');
 				expect(useSettingsStore.getState().documentGraphLayoutType).toBe('radial');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(
-					'documentGraphLayoutType',
-					'radial'
-				);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('documentGraphLayoutType', 'radial');
 			});
 
 			it('setDocumentGraphLayoutType rejects invalid values and persists fallback', () => {
 				useSettingsStore.getState().setDocumentGraphLayoutType('invalid' as any);
 				expect(useSettingsStore.getState().documentGraphLayoutType).toBe('hierarchical');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(
+				expect(window.cldex.settings.set).toHaveBeenCalledWith(
 					'documentGraphLayoutType',
 					'hierarchical'
 				);
@@ -924,7 +918,7 @@ describe('settingsStore', () => {
 			it('setCueHistoryRetentionDays updates state and persists', () => {
 				useSettingsStore.getState().setCueHistoryRetentionDays(30);
 				expect(useSettingsStore.getState().cueHistoryRetentionDays).toBe(30);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('cueHistoryRetentionDays', 30);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('cueHistoryRetentionDays', 30);
 			});
 		});
 
@@ -939,7 +933,7 @@ describe('settingsStore', () => {
 			it('setGroupCueEntries updates state and persists', () => {
 				useSettingsStore.getState().setGroupCueEntries(false);
 				expect(useSettingsStore.getState().groupCueEntries).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('groupCueEntries', false);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('groupCueEntries', false);
 			});
 		});
 
@@ -947,13 +941,13 @@ describe('settingsStore', () => {
 			it('setStatsCollectionEnabled updates state and persists', () => {
 				useSettingsStore.getState().setStatsCollectionEnabled(false);
 				expect(useSettingsStore.getState().statsCollectionEnabled).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('statsCollectionEnabled', false);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('statsCollectionEnabled', false);
 			});
 
 			it('setDefaultStatsTimeRange updates state and persists', () => {
 				useSettingsStore.getState().setDefaultStatsTimeRange('month');
 				expect(useSettingsStore.getState().defaultStatsTimeRange).toBe('month');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('defaultStatsTimeRange', 'month');
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('defaultStatsTimeRange', 'month');
 			});
 		});
 
@@ -961,13 +955,13 @@ describe('settingsStore', () => {
 			it('setDisableGpuAcceleration updates state and persists', () => {
 				useSettingsStore.getState().setDisableGpuAcceleration(true);
 				expect(useSettingsStore.getState().disableGpuAcceleration).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('disableGpuAcceleration', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('disableGpuAcceleration', true);
 			});
 
 			it('setDisableConfetti updates state and persists', () => {
 				useSettingsStore.getState().setDisableConfetti(true);
 				expect(useSettingsStore.getState().disableConfetti).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('disableConfetti', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('disableConfetti', true);
 			});
 		});
 
@@ -976,16 +970,13 @@ describe('settingsStore', () => {
 				const patterns = ['.git', 'node_modules'];
 				useSettingsStore.getState().setSshRemoteIgnorePatterns(patterns);
 				expect(useSettingsStore.getState().sshRemoteIgnorePatterns).toEqual(patterns);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(
-					'sshRemoteIgnorePatterns',
-					patterns
-				);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('sshRemoteIgnorePatterns', patterns);
 			});
 
 			it('setSshRemoteHonorGitignore updates state and persists', () => {
 				useSettingsStore.getState().setSshRemoteHonorGitignore(false);
 				expect(useSettingsStore.getState().sshRemoteHonorGitignore).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('sshRemoteHonorGitignore', false);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('sshRemoteHonorGitignore', false);
 			});
 		});
 
@@ -993,22 +984,19 @@ describe('settingsStore', () => {
 			it('setAutomaticTabNamingEnabled updates state and persists', () => {
 				useSettingsStore.getState().setAutomaticTabNamingEnabled(false);
 				expect(useSettingsStore.getState().automaticTabNamingEnabled).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(
-					'automaticTabNamingEnabled',
-					false
-				);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('automaticTabNamingEnabled', false);
 			});
 
 			it('setShortenLongTabNames updates state and persists', () => {
 				useSettingsStore.getState().setShortenLongTabNames(true);
 				expect(useSettingsStore.getState().shortenLongTabNames).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('shortenLongTabNames', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('shortenLongTabNames', true);
 			});
 
 			it('setFileTabAutoRefreshEnabled updates state and persists', () => {
 				useSettingsStore.getState().setFileTabAutoRefreshEnabled(true);
 				expect(useSettingsStore.getState().fileTabAutoRefreshEnabled).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('fileTabAutoRefreshEnabled', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('fileTabAutoRefreshEnabled', true);
 			});
 
 			it('keeps designModeCollapsePanels on by default, in step with its metadata', () => {
@@ -1019,18 +1007,18 @@ describe('settingsStore', () => {
 			it('setDesignModeCollapsePanels updates state and persists', () => {
 				useSettingsStore.getState().setDesignModeCollapsePanels(false);
 				expect(useSettingsStore.getState().designModeCollapsePanels).toBe(false);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('designModeCollapsePanels', false);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('designModeCollapsePanels', false);
 			});
 
 			it('hydrates a saved designModeCollapsePanels and ignores a value that is not a boolean', async () => {
 				useSettingsStore.setState({ designModeCollapsePanels: true });
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					designModeCollapsePanels: false,
 				});
 				await loadAllSettings();
 				expect(useSettingsStore.getState().designModeCollapsePanels).toBe(false);
 
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					designModeCollapsePanels: 'no',
 				});
 				await loadAllSettings();
@@ -1040,20 +1028,20 @@ describe('settingsStore', () => {
 			it('setSuppressWindowsWarning updates state and persists', () => {
 				useSettingsStore.getState().setSuppressWindowsWarning(true);
 				expect(useSettingsStore.getState().suppressWindowsWarning).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('suppressWindowsWarning', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('suppressWindowsWarning', true);
 			});
 
 			it('setDirectorNotesSettings updates state and persists', () => {
 				const settings = { provider: 'codex' as const, defaultLookbackDays: 14 };
 				useSettingsStore.getState().setDirectorNotesSettings(settings);
 				expect(useSettingsStore.getState().directorNotesSettings).toEqual(settings);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('directorNotesSettings', settings);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('directorNotesSettings', settings);
 			});
 
 			it('setWakatimeApiKey updates state and persists', () => {
 				useSettingsStore.getState().setWakatimeApiKey('waka_test_key_123');
 				expect(useSettingsStore.getState().wakatimeApiKey).toBe('waka_test_key_123');
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(
+				expect(window.cldex.settings.set).toHaveBeenCalledWith(
 					'wakatimeApiKey',
 					'waka_test_key_123'
 				);
@@ -1062,7 +1050,7 @@ describe('settingsStore', () => {
 			it('setWakatimeEnabled updates state and persists', () => {
 				useSettingsStore.getState().setWakatimeEnabled(true);
 				expect(useSettingsStore.getState().wakatimeEnabled).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('wakatimeEnabled', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('wakatimeEnabled', true);
 			});
 		});
 
@@ -1070,16 +1058,13 @@ describe('settingsStore', () => {
 			it('setForcedParallelExecution updates state and persists', () => {
 				useSettingsStore.getState().setForcedParallelExecution(true);
 				expect(useSettingsStore.getState().forcedParallelExecution).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('forcedParallelExecution', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('forcedParallelExecution', true);
 			});
 
 			it('setForcedParallelAcknowledged updates state and persists', () => {
 				useSettingsStore.getState().setForcedParallelAcknowledged(true);
 				expect(useSettingsStore.getState().forcedParallelAcknowledged).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith(
-					'forcedParallelAcknowledged',
-					true
-				);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('forcedParallelAcknowledged', true);
 			});
 
 			it('forcedParallelExecution defaults to false', () => {
@@ -1093,7 +1078,7 @@ describe('settingsStore', () => {
 			it('setForcedParallelAlways updates state and persists', () => {
 				useSettingsStore.getState().setForcedParallelAlways(true);
 				expect(useSettingsStore.getState().forcedParallelAlways).toBe(true);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('forcedParallelAlways', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('forcedParallelAlways', true);
 			});
 
 			it('forcedParallelAlways defaults to false', () => {
@@ -1141,31 +1126,28 @@ describe('settingsStore', () => {
 			const longProfile = 'a'.repeat(6000);
 			useSettingsStore.getState().setConductorProfile(longProfile);
 			expect(useSettingsStore.getState().conductorProfile).toBe('a'.repeat(5000));
-			expect(window.maestro.settings.set).toHaveBeenCalledWith(
-				'conductorProfile',
-				'a'.repeat(5000)
-			);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('conductorProfile', 'a'.repeat(5000));
 		});
 
 		it('setLeftSidebarWidth clamps to 256-600', () => {
 			// Below minimum
 			useSettingsStore.getState().setLeftSidebarWidth(100);
 			expect(useSettingsStore.getState().leftSidebarWidth).toBe(256);
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('leftSidebarWidth', 256);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('leftSidebarWidth', 256);
 
 			vi.clearAllMocks();
 
 			// Above maximum
 			useSettingsStore.getState().setLeftSidebarWidth(800);
 			expect(useSettingsStore.getState().leftSidebarWidth).toBe(600);
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('leftSidebarWidth', 600);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('leftSidebarWidth', 600);
 
 			vi.clearAllMocks();
 
 			// Within range
 			useSettingsStore.getState().setLeftSidebarWidth(400);
 			expect(useSettingsStore.getState().leftSidebarWidth).toBe(400);
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('leftSidebarWidth', 400);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('leftSidebarWidth', 400);
 		});
 
 		it('setModalSize persists a normalized size by key', () => {
@@ -1174,7 +1156,7 @@ describe('settingsStore', () => {
 			expect(useSettingsStore.getState().modalSizes).toEqual({
 				settings: { width: 812, height: 621 },
 			});
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('modalSizes', {
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('modalSizes', {
 				settings: { width: 812, height: 621 },
 			});
 		});
@@ -1189,7 +1171,7 @@ describe('settingsStore', () => {
 			useSettingsStore.getState().resetModalSizes();
 
 			expect(useSettingsStore.getState().modalSizes).toEqual({});
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('modalSizes', {});
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('modalSizes', {});
 		});
 
 		it('resetModalSize drops one key and leaves the rest', () => {
@@ -1205,7 +1187,7 @@ describe('settingsStore', () => {
 			expect(useSettingsStore.getState().modalSizes).toEqual({
 				about: { width: 560, height: 420 },
 			});
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('modalSizes', {
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('modalSizes', {
 				about: { width: 560, height: 420 },
 			});
 		});
@@ -1215,28 +1197,28 @@ describe('settingsStore', () => {
 
 			useSettingsStore.getState().resetModalSize('never-resized');
 
-			expect(window.maestro.settings.set).not.toHaveBeenCalledWith('modalSizes', expect.anything());
+			expect(window.cldex.settings.set).not.toHaveBeenCalledWith('modalSizes', expect.anything());
 		});
 
 		it('setWebInterfaceCustomPort persists only valid 1024-65535', () => {
 			// Valid port
 			useSettingsStore.getState().setWebInterfaceCustomPort(3000);
 			expect(useSettingsStore.getState().webInterfaceCustomPort).toBe(3000);
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('webInterfaceCustomPort', 3000);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('webInterfaceCustomPort', 3000);
 
 			vi.clearAllMocks();
 
 			// Invalid port (below range) - state updates but no persist
 			useSettingsStore.getState().setWebInterfaceCustomPort(80);
 			expect(useSettingsStore.getState().webInterfaceCustomPort).toBe(80);
-			expect(window.maestro.settings.set).not.toHaveBeenCalled();
+			expect(window.cldex.settings.set).not.toHaveBeenCalled();
 
 			vi.clearAllMocks();
 
 			// Invalid port (above range) - state updates but no persist
 			useSettingsStore.getState().setWebInterfaceCustomPort(70000);
 			expect(useSettingsStore.getState().webInterfaceCustomPort).toBe(70000);
-			expect(window.maestro.settings.set).not.toHaveBeenCalled();
+			expect(window.cldex.settings.set).not.toHaveBeenCalled();
 		});
 
 		it('setDocumentGraphMaxNodes clamps to 50-1000', () => {
@@ -1276,31 +1258,31 @@ describe('settingsStore', () => {
 		it('setLogLevel updates state and calls logger.setLogLevel', async () => {
 			await useSettingsStore.getState().setLogLevel('debug');
 			expect(useSettingsStore.getState().logLevel).toBe('debug');
-			expect(window.maestro.logger.setLogLevel).toHaveBeenCalledWith('debug');
+			expect(window.cldex.logger.setLogLevel).toHaveBeenCalledWith('debug');
 		});
 
 		it('setMaxLogBuffer updates state and calls logger.setMaxLogBuffer', async () => {
 			await useSettingsStore.getState().setMaxLogBuffer(25000);
 			expect(useSettingsStore.getState().maxLogBuffer).toBe(25000);
-			expect(window.maestro.logger.setMaxLogBuffer).toHaveBeenCalledWith(25000);
+			expect(window.cldex.logger.setMaxLogBuffer).toHaveBeenCalledWith(25000);
 		});
 
 		it('setPreventSleepEnabled updates state, persists, and calls power.setEnabled', async () => {
 			await useSettingsStore.getState().setPreventSleepEnabled(true);
 			expect(useSettingsStore.getState().preventSleepEnabled).toBe(true);
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('preventSleepEnabled', true);
-			expect(window.maestro.power.setEnabled).toHaveBeenCalledWith(true);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('preventSleepEnabled', true);
+			expect(window.cldex.power.setEnabled).toHaveBeenCalledWith(true);
 		});
 
 		it('setPreventDisplaySleepEnabled updates state, persists, and calls power.setKeepDisplayAwake', async () => {
 			await useSettingsStore.getState().setPreventDisplaySleepEnabled(true);
 			expect(useSettingsStore.getState().preventDisplaySleepEnabled).toBe(true);
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('preventDisplaySleepEnabled', true);
-			expect(window.maestro.power.setKeepDisplayAwake).toHaveBeenCalledWith(true);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('preventDisplaySleepEnabled', true);
+			expect(window.cldex.power.setKeepDisplayAwake).toHaveBeenCalledWith(true);
 		});
 
 		it('setPreventDisplaySleepEnabled rolls back when the power call fails', async () => {
-			(window.maestro.power.setKeepDisplayAwake as any).mockRejectedValueOnce(new Error('boom'));
+			(window.cldex.power.setKeepDisplayAwake as any).mockRejectedValueOnce(new Error('boom'));
 
 			await expect(useSettingsStore.getState().setPreventDisplaySleepEnabled(true)).rejects.toThrow(
 				'boom'
@@ -1317,7 +1299,7 @@ describe('settingsStore', () => {
 		it('setTotalActiveTimeMs replaces the value and persists', () => {
 			useSettingsStore.getState().setTotalActiveTimeMs(120000);
 			expect(useSettingsStore.getState().totalActiveTimeMs).toBe(120000);
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('totalActiveTimeMs', 120000);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('totalActiveTimeMs', 120000);
 		});
 
 		it('addTotalActiveTimeMs increments the value and sends only the delta to main', () => {
@@ -1328,8 +1310,8 @@ describe('settingsStore', () => {
 			expect(useSettingsStore.getState().totalActiveTimeMs).toBe(60000);
 			// Main sums against the value on disk, so a peer client's stale copy
 			// can never overwrite this one (#2346).
-			expect(window.maestro.settings.addTotalActiveTimeMs).toHaveBeenCalledWith(10000);
-			expect(window.maestro.settings.set).not.toHaveBeenCalledWith(
+			expect(window.cldex.settings.addTotalActiveTimeMs).toHaveBeenCalledWith(10000);
+			expect(window.cldex.settings.set).not.toHaveBeenCalledWith(
 				'totalActiveTimeMs',
 				expect.anything()
 			);
@@ -1337,7 +1319,7 @@ describe('settingsStore', () => {
 
 		it('addTotalActiveTimeMs takes the total main returns, which includes other clients', async () => {
 			useSettingsStore.setState({ totalActiveTimeMs: 50000 });
-			vi.mocked(window.maestro.settings.addTotalActiveTimeMs).mockResolvedValueOnce(95000);
+			vi.mocked(window.cldex.settings.addTotalActiveTimeMs).mockResolvedValueOnce(95000);
 
 			useSettingsStore.getState().addTotalActiveTimeMs(10000);
 			await vi.waitFor(() => {
@@ -1361,7 +1343,7 @@ describe('settingsStore', () => {
 
 			useSettingsStore.getState().setTotalActiveTimeMs(0);
 			expect(useSettingsStore.getState().totalActiveTimeMs).toBe(0);
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('totalActiveTimeMs', 0);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('totalActiveTimeMs', 0);
 		});
 	});
 
@@ -1412,7 +1394,7 @@ describe('settingsStore', () => {
 
 			// Pass higher value - should persist
 			useSettingsStore.getState().updateUsageStats({ maxAgents: 10 });
-			expect(window.maestro.settings.set).toHaveBeenCalledWith(
+			expect(window.cldex.settings.set).toHaveBeenCalledWith(
 				'usageStats',
 				expect.objectContaining({ maxAgents: 10 })
 			);
@@ -1433,7 +1415,7 @@ describe('settingsStore', () => {
 
 			// Pass lower values - should NOT persist
 			useSettingsStore.getState().updateUsageStats({ maxAgents: 2, maxQueueDepth: 0 });
-			expect(window.maestro.settings.set).not.toHaveBeenCalled();
+			expect(window.cldex.settings.set).not.toHaveBeenCalled();
 
 			// State still updates (keeps existing maxes)
 			expect(useSettingsStore.getState().usageStats.maxAgents).toBe(5);
@@ -1504,7 +1486,7 @@ describe('settingsStore', () => {
 				maxQueueDepth: 1,
 			});
 
-			expect(window.maestro.settings.set).not.toHaveBeenCalled();
+			expect(window.cldex.settings.set).not.toHaveBeenCalled();
 			expect(useSettingsStore.getState().usageStats.maxAgents).toBe(0);
 		});
 	});
@@ -1522,7 +1504,7 @@ describe('settingsStore', () => {
 			};
 			useSettingsStore.getState().setAutoRunStats(newStats);
 			expect(useSettingsStore.getState().autoRunStats).toEqual(newStats);
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('autoRunStats', newStats);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('autoRunStats', newStats);
 		});
 
 		it('recordAutoRunComplete increments totalRuns', () => {
@@ -1878,13 +1860,13 @@ describe('settingsStore', () => {
 		// list over 113 mastered shortcuts.
 		it('recordShortcutUsage records nothing before settings have loaded', () => {
 			useSettingsStore.setState({ settingsLoaded: false });
-			vi.mocked(window.maestro.settings.set).mockClear();
+			vi.mocked(window.cldex.settings.set).mockClear();
 
 			const result = useSettingsStore.getState().recordShortcutUsage('toggleSidebar');
 
 			expect(result.newLevel).toBeNull();
 			expect(useSettingsStore.getState().keyboardMasteryStats.usedShortcuts).toEqual([]);
-			expect(window.maestro.settings.set).not.toHaveBeenCalledWith(
+			expect(window.cldex.settings.set).not.toHaveBeenCalledWith(
 				'keyboardMasteryStats',
 				expect.anything()
 			);
@@ -2028,7 +2010,7 @@ describe('settingsStore', () => {
 			};
 			useSettingsStore.getState().setContextManagementSettings(newSettings);
 			expect(useSettingsStore.getState().contextManagementSettings).toEqual(newSettings);
-			expect(window.maestro.settings.set).toHaveBeenCalledWith(
+			expect(window.cldex.settings.set).toHaveBeenCalledWith(
 				'contextManagementSettings',
 				newSettings
 			);
@@ -2055,7 +2037,7 @@ describe('settingsStore', () => {
 
 	describe('loadAllSettings', () => {
 		it('loads all settings from getAll() on success', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				fontFamily: 'JetBrains Mono',
 				chatFontFamily: 'Verdana',
 				filePreviewFontFamily: 'Georgia',
@@ -2084,7 +2066,7 @@ describe('settingsStore', () => {
 			// The snapshot is the only way back to a hand-tuned setup after a
 			// Factory Reset, so a save that did not survive a restart would be
 			// worse than no save at all.
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				typographySnapshot: {
 					savedAt: 1234,
 					fonts: { fontFamily: 'Verdana' },
@@ -2103,7 +2085,7 @@ describe('settingsStore', () => {
 		it('drops a malformed typographySnapshot rather than arming a destructive Restore', async () => {
 			// Restore overwrites live fonts, so a hand-edited settings file must
 			// not be able to produce a button that blanks them.
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				typographySnapshot: 'hacker' as any,
 			});
 
@@ -2116,7 +2098,7 @@ describe('settingsStore', () => {
 		// disk. App.tsx does a bare THEMES[activeThemeId] lookup, so letting the
 		// dead id through renders the whole app unstyled.
 		it('maps a retired theme id to its replacement on load', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				activeThemeId: 'inquest',
 				customThemeBaseId: 'inquest',
 			});
@@ -2129,7 +2111,7 @@ describe('settingsStore', () => {
 		});
 
 		it('falls back rather than storing a theme id that does not exist', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				activeThemeId: 'one-dark-pro',
 			});
 
@@ -2141,7 +2123,7 @@ describe('settingsStore', () => {
 		// Opting out has to survive a restart: a user who turned grouping off
 		// did so because they need to see every run.
 		it('loads a persisted Cue grouping opt-out', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				groupCueEntries: false,
 			});
 
@@ -2151,7 +2133,7 @@ describe('settingsStore', () => {
 		});
 
 		it('keeps Cue grouping on when nothing is stored', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({});
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({});
 
 			await loadAllSettings();
 
@@ -2159,7 +2141,7 @@ describe('settingsStore', () => {
 		});
 
 		it('loads a persisted Cue retention window', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				cueHistoryRetentionDays: 30,
 			});
 
@@ -2172,7 +2154,7 @@ describe('settingsStore', () => {
 		// text. The shared resolver parses it rather than discarding what the
 		// user asked for, so the store agrees with the engine's prune window.
 		it('parses a numeric string stored by a hand edit', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				cueHistoryRetentionDays: '30',
 			});
 
@@ -2191,7 +2173,7 @@ describe('settingsStore', () => {
 			['NaN', Number.NaN],
 			['null', null],
 		])('falls back to the default when the stored value is %s', async (_label, stored) => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				cueHistoryRetentionDays: stored,
 			});
 
@@ -2205,7 +2187,7 @@ describe('settingsStore', () => {
 		it('restores both halves of the environment editor', async () => {
 			// A parked variable that did not survive a restart would come back
 			// live, which is the opposite of what switching it off asked for.
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shellEnvVars: { KEEP: 'yes' },
 				shellEnvVarsDisabled: { PARKED: 'later' },
 			});
@@ -2218,7 +2200,7 @@ describe('settingsStore', () => {
 		});
 
 		it('loads fileExplorerIconTheme when the persisted value is valid', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				fileExplorerIconTheme: 'rich' satisfies FileExplorerIconTheme,
 			});
 
@@ -2228,7 +2210,7 @@ describe('settingsStore', () => {
 		});
 
 		it('ignores a non-boolean persisted webInterfaceAutoStart value', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				webInterfaceAutoStart: 'false' as any,
 			});
 
@@ -2239,7 +2221,7 @@ describe('settingsStore', () => {
 
 		it('migrates the pre-rename "default" icon theme id to flat', async () => {
 			useSettingsStore.setState({ fileExplorerIconTheme: 'rich' });
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				fileExplorerIconTheme: 'default' as unknown as FileExplorerIconTheme,
 			});
 
@@ -2250,7 +2232,7 @@ describe('settingsStore', () => {
 
 		it('falls back to rich for invalid fileExplorerIconTheme values', async () => {
 			useSettingsStore.setState({ fileExplorerIconTheme: 'flat' });
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				fileExplorerIconTheme: 'neon' as any,
 			});
 
@@ -2260,7 +2242,7 @@ describe('settingsStore', () => {
 		});
 
 		it('loads a valid persisted toastPosition', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({ toastPosition: 'top-left' });
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({ toastPosition: 'top-left' });
 
 			await loadAllSettings();
 
@@ -2269,7 +2251,7 @@ describe('settingsStore', () => {
 
 		it('falls back to bottom-right for an invalid toastPosition', async () => {
 			useSettingsStore.setState({ toastPosition: 'top-left' });
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({ toastPosition: 'middle' });
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({ toastPosition: 'middle' });
 
 			await loadAllSettings();
 
@@ -2282,7 +2264,7 @@ describe('settingsStore', () => {
 			// the older on-disk snapshot - that loses characters and, because the
 			// textarea is controlled, snaps the caret to the end of the field.
 			useSettingsStore.setState({ settingsLoaded: true, conductorProfile: 'abc' });
-			vi.mocked(window.maestro.settings.getAll).mockImplementation(async () => {
+			vi.mocked(window.cldex.settings.getAll).mockImplementation(async () => {
 				useSettingsStore.getState().setConductorProfile('abcdef');
 				return { conductorProfile: 'abc', fontSize: 16 };
 			});
@@ -2297,7 +2279,7 @@ describe('settingsStore', () => {
 
 		it('applies the disk value on the initial load even for touched keys', async () => {
 			useSettingsStore.setState({ settingsLoaded: false, conductorProfile: '' });
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				conductorProfile: 'from disk',
 			});
 
@@ -2308,7 +2290,7 @@ describe('settingsStore', () => {
 
 		describe('media player geometry', () => {
 			it('restores the position and each kind width', async () => {
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					mediaPlayerFloatRect: { top: 80, left: 90, widths: { audio: 420, video: 900 } },
 				});
 
@@ -2323,7 +2305,7 @@ describe('settingsStore', () => {
 				// Height is derived from the media now, and that width was saved
 				// without recording which kind it belonged to.
 				useMediaPlaybackStore.setState({ floatPosition: null, floatWidths: {} });
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					mediaPlayerFloatRect: { top: 10, left: 20, width: 480, height: 336 },
 				});
 
@@ -2353,7 +2335,7 @@ describe('settingsStore', () => {
 			};
 
 			it('restores the queue, the loaded item, and its position', async () => {
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					mediaPlayerQueue: stored,
 				});
 
@@ -2370,7 +2352,7 @@ describe('settingsStore', () => {
 			});
 
 			it('comes back hidden and silent, so nothing plays at launch', async () => {
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					mediaPlayerQueue: stored,
 				});
 
@@ -2392,7 +2374,7 @@ describe('settingsStore', () => {
 
 			it('leaves a player the user is already using alone', async () => {
 				// `loadAllSettings` is not a startup-only call: it re-runs on system
-				// resume, on an external settings edit (maestro-cli, a peer window),
+				// resume, on an external settings edit (cldex-cli, a peer window),
 				// and on a remote set-setting. Re-applying the on-disk snapshot there
 				// hid the widget AND suppressed the Left Bar pill, so a player that
 				// was mid-track simply vanished with no way back.
@@ -2405,7 +2387,7 @@ describe('settingsStore', () => {
 				});
 				useMediaPlaybackStore.setState({ playing: true, dismissed: false, dormant: false });
 
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					mediaPlayerQueue: stored,
 				});
 				await loadAllSettings();
@@ -2421,7 +2403,7 @@ describe('settingsStore', () => {
 
 			it('ignores a stored queue with nothing usable left in it', async () => {
 				useMediaPlaybackStore.setState({ items: [], activeItemId: null });
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					mediaPlayerQueue: { items: [], activeItemId: 'gone', resumeTimes: {} },
 				});
 
@@ -2432,13 +2414,13 @@ describe('settingsStore', () => {
 		});
 
 		it('uses defaults when settings are empty/undefined', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({});
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({});
 
 			await loadAllSettings();
 
 			const state = useSettingsStore.getState();
 			expect(state.settingsLoaded).toBe(true);
-			expect(state.fontFamily).toBe(MAESTRO_FONT_STACK);
+			expect(state.fontFamily).toBe(CLDEX_FONT_STACK);
 			expect(state.fontSize).toBe(14);
 		});
 
@@ -2449,11 +2431,11 @@ describe('settingsStore', () => {
 			const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 			it('re-attributes historical Cue credit into cueTimeMs', async () => {
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					concurrentAutoRunTimeMigrationApplied: true,
 					autoRunStats: { ...DEFAULT_AUTO_RUN_STATS, cumulativeTimeMs: 100 * HOUR },
 				});
-				(window.maestro as any).cueStats.getHistoricalConductorCredit.mockResolvedValue(25 * HOUR);
+				(window.cldex as any).cueStats.getHistoricalConductorCredit.mockResolvedValue(25 * HOUR);
 
 				await loadAllSettings();
 				await flush();
@@ -2462,15 +2444,15 @@ describe('settingsStore', () => {
 				expect(stats.cueTimeMs).toBe(25 * HOUR);
 				// Re-attribution only - the total must not grow.
 				expect(stats.cumulativeTimeMs).toBe(100 * HOUR);
-				expect(window.maestro.settings.set).toHaveBeenCalledWith('cueTimeBackfillApplied', true);
+				expect(window.cldex.settings.set).toHaveBeenCalledWith('cueTimeBackfillApplied', true);
 			});
 
 			it('never lets the Cue subtotal exceed the cumulative total', async () => {
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					concurrentAutoRunTimeMigrationApplied: true,
 					autoRunStats: { ...DEFAULT_AUTO_RUN_STATS, cumulativeTimeMs: 10 * HOUR },
 				});
-				(window.maestro as any).cueStats.getHistoricalConductorCredit.mockResolvedValue(50 * HOUR);
+				(window.cldex as any).cueStats.getHistoricalConductorCredit.mockResolvedValue(50 * HOUR);
 
 				await loadAllSettings();
 				await flush();
@@ -2479,14 +2461,14 @@ describe('settingsStore', () => {
 			});
 
 			it('keeps live-accrued credit when it already exceeds the historical total', async () => {
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					autoRunStats: {
 						...DEFAULT_AUTO_RUN_STATS,
 						cumulativeTimeMs: 100 * HOUR,
 						cueTimeMs: 30 * HOUR,
 					},
 				});
-				(window.maestro as any).cueStats.getHistoricalConductorCredit.mockResolvedValue(25 * HOUR);
+				(window.cldex as any).cueStats.getHistoricalConductorCredit.mockResolvedValue(25 * HOUR);
 
 				await loadAllSettings();
 				await flush();
@@ -2495,7 +2477,7 @@ describe('settingsStore', () => {
 			});
 
 			it('does not run once the backfill flag is set', async () => {
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					cueTimeBackfillApplied: true,
 					autoRunStats: { ...DEFAULT_AUTO_RUN_STATS, cumulativeTimeMs: 100 * HOUR },
 				});
@@ -2503,34 +2485,29 @@ describe('settingsStore', () => {
 				await loadAllSettings();
 				await flush();
 
-				expect(
-					(window.maestro as any).cueStats.getHistoricalConductorCredit
-				).not.toHaveBeenCalled();
+				expect((window.cldex as any).cueStats.getHistoricalConductorCredit).not.toHaveBeenCalled();
 				expect(useSettingsStore.getState().autoRunStats.cueTimeMs).toBe(0);
 			});
 
 			it('leaves the flag unset when the Cue database read fails, so it retries', async () => {
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					concurrentAutoRunTimeMigrationApplied: true,
 					autoRunStats: { ...DEFAULT_AUTO_RUN_STATS, cumulativeTimeMs: 100 * HOUR },
 				});
-				(window.maestro as any).cueStats.getHistoricalConductorCredit.mockRejectedValue(
+				(window.cldex as any).cueStats.getHistoricalConductorCredit.mockRejectedValue(
 					new Error('cue.db unavailable')
 				);
 
 				await loadAllSettings();
 				await flush();
 
-				expect(window.maestro.settings.set).not.toHaveBeenCalledWith(
-					'cueTimeBackfillApplied',
-					true
-				);
+				expect(window.cldex.settings.set).not.toHaveBeenCalledWith('cueTimeBackfillApplied', true);
 				expect(useSettingsStore.getState().autoRunStats.cueTimeMs).toBe(0);
 			});
 		});
 
 		it('loads persisted starredSessionsCollapsed into the settings store', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				starredSessionsCollapsed: true,
 			});
 
@@ -2542,7 +2519,7 @@ describe('settingsStore', () => {
 		it('sanitizes a corrupt persisted autoRunMaxTaskDurationMin to the default (never disables the cap)', async () => {
 			// A non-finite/negative stored value must NOT silently disable the
 			// absolute watchdog (which would let a chatty-but-stuck task hang the run).
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				autoRunMaxTaskDurationMin: -1 as any,
 			});
 
@@ -2554,7 +2531,7 @@ describe('settingsStore', () => {
 		});
 
 		it('preserves an explicit persisted 0 (unlimited) for autoRunMaxTaskDurationMin', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				autoRunMaxTaskDurationMin: 0,
 			});
 
@@ -2564,7 +2541,7 @@ describe('settingsStore', () => {
 		});
 
 		it('clamps an out-of-range persisted autoRunMaxTaskDurationMin', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				autoRunMaxTaskDurationMin: 99999,
 			});
 
@@ -2581,7 +2558,7 @@ describe('settingsStore', () => {
 			useSettingsStore.setState({
 				autoRunMaxTaskDurationMin: DEFAULT_AUTORUN_MAX_TASK_DURATION_MIN,
 			});
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				autoRunInactivityTimeoutMin: 0,
 				// autoRunMaxTaskDurationMin intentionally absent (pre-feature install)
 			});
@@ -2591,7 +2568,7 @@ describe('settingsStore', () => {
 			expect(useSettingsStore.getState().autoRunMaxTaskDurationMin).toBe(0);
 			// One-shot: the migrated value is persisted so this branch doesn't re-run
 			// on the next load (which would silently reset a cap the user set later).
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('autoRunMaxTaskDurationMin', 0);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('autoRunMaxTaskDurationMin', 0);
 		});
 
 		it('does NOT migrate when inactivity is a normal value and the cap is unset (keeps the default)', async () => {
@@ -2600,7 +2577,7 @@ describe('settingsStore', () => {
 			useSettingsStore.setState({
 				autoRunMaxTaskDurationMin: DEFAULT_AUTORUN_MAX_TASK_DURATION_MIN,
 			});
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				autoRunInactivityTimeoutMin: 240,
 			});
 
@@ -2613,7 +2590,7 @@ describe('settingsStore', () => {
 
 		it('hydrates persisted bookmarksCollapsed into the uiStore', async () => {
 			useUIStore.setState({ bookmarksCollapsed: false });
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				bookmarksCollapsed: true,
 			});
 
@@ -2623,7 +2600,7 @@ describe('settingsStore', () => {
 		});
 
 		it('sets settingsLoaded = true on failure', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockRejectedValue(new Error('IPC failure'));
+			vi.mocked(window.cldex.settings.getAll).mockRejectedValue(new Error('IPC failure'));
 
 			await loadAllSettings();
 
@@ -2631,7 +2608,7 @@ describe('settingsStore', () => {
 		});
 
 		it('migrates ThinkingMode boolean true to "on"', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				defaultShowThinking: true,
 			});
 
@@ -2641,7 +2618,7 @@ describe('settingsStore', () => {
 		});
 
 		it('migrates ThinkingMode boolean false to "off"', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				defaultShowThinking: false,
 			});
 
@@ -2651,7 +2628,7 @@ describe('settingsStore', () => {
 		});
 
 		it('clamps leftSidebarWidth on load', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				leftSidebarWidth: 100,
 			});
 
@@ -2661,7 +2638,7 @@ describe('settingsStore', () => {
 		});
 
 		it('sanitizes modalSizes on load', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				modalSizes: {
 					settings: { width: 900.2, height: 700.8 },
 					broken: { width: -1, height: 400 },
@@ -2677,7 +2654,7 @@ describe('settingsStore', () => {
 		});
 
 		it('converts maxOutputLines null to Infinity', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				maxOutputLines: null,
 			});
 
@@ -2691,7 +2668,7 @@ describe('settingsStore', () => {
 		// 'none' as a truthy string and silently forced every Usage Dashboard
 		// chart onto the colorblind palette. These guard the coercion.
 		it('coerces legacy colorBlindMode string "none" to false', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				colorBlindMode: 'none' as unknown as boolean,
 			});
 
@@ -2701,7 +2678,7 @@ describe('settingsStore', () => {
 		});
 
 		it('coerces legacy colorBlindMode string "enabled" to true', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				colorBlindMode: 'enabled' as unknown as boolean,
 			});
 
@@ -2711,7 +2688,7 @@ describe('settingsStore', () => {
 		});
 
 		it('coerces mobile colorBlindMode string "deuteranopia" to true', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				colorBlindMode: 'deuteranopia' as unknown as boolean,
 			});
 
@@ -2721,7 +2698,7 @@ describe('settingsStore', () => {
 		});
 
 		it('coerces legacy colorBlindMode string "false" to false', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				colorBlindMode: 'false' as unknown as boolean,
 			});
 
@@ -2731,7 +2708,7 @@ describe('settingsStore', () => {
 		});
 
 		it('passes boolean colorBlindMode through unchanged', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				colorBlindMode: true,
 			});
 
@@ -2741,7 +2718,7 @@ describe('settingsStore', () => {
 		});
 
 		it('migrates shortcut Alt-key macOS special characters', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					toggleSidebar: {
 						id: 'toggleSidebar',
@@ -2757,7 +2734,7 @@ describe('settingsStore', () => {
 			const shortcuts = useSettingsStore.getState().shortcuts;
 			expect(shortcuts.toggleSidebar.keys).not.toContain('¬');
 			// The migration should persist the corrected raw data
-			expect(window.maestro.settings.set).toHaveBeenCalledWith(
+			expect(window.cldex.settings.set).toHaveBeenCalledWith(
 				'shortcuts',
 				expect.objectContaining({
 					toggleSidebar: expect.objectContaining({
@@ -2781,7 +2758,7 @@ describe('settingsStore', () => {
 					keys: ['Meta', 'Shift', 'm'],
 				},
 			};
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: savedWithOldMoveToGroup,
 			});
 
@@ -2791,7 +2768,7 @@ describe('settingsStore', () => {
 			expect(shortcuts.moveToGroup.keys).toEqual(['Alt', 'Meta', 'm']);
 			// The persisted raw value must contain the NEW keys, otherwise the next
 			// load re-detects migration and we re-enter the loop.
-			expect(window.maestro.settings.set).toHaveBeenCalledWith(
+			expect(window.cldex.settings.set).toHaveBeenCalledWith(
 				'shortcuts',
 				expect.objectContaining({
 					moveToGroup: expect.objectContaining({
@@ -2804,23 +2781,23 @@ describe('settingsStore', () => {
 			// Feed back the value that was just persisted and confirm migration
 			// does not fire a second write.
 			const persistedCall = vi
-				.mocked(window.maestro.settings.set)
+				.mocked(window.cldex.settings.set)
 				.mock.calls.find(([k]) => k === 'shortcuts');
 			const persistedShortcuts = persistedCall?.[1] as Record<string, unknown>;
-			vi.mocked(window.maestro.settings.set).mockClear();
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.set).mockClear();
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: persistedShortcuts,
 			});
 
 			await loadAllSettings();
 
-			expect(
-				vi.mocked(window.maestro.settings.set).mock.calls.some(([k]) => k === 'shortcuts')
-			).toBe(false);
+			expect(vi.mocked(window.cldex.settings.set).mock.calls.some(([k]) => k === 'shortcuts')).toBe(
+				false
+			);
 		});
 
 		it('moves focusActiveTab off Opt+Cmd+F so cross-tab search can claim it', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					focusActiveTab: {
 						id: 'focusActiveTab',
@@ -2843,8 +2820,8 @@ describe('settingsStore', () => {
 			// reserved Cmd+Shift+Down, which the guard reverted: the output equalled
 			// the input but the flag stayed raised, so every load wrote and notified
 			// the peer window, which did the same. A no-op migration must not write.
-			vi.mocked(window.maestro.settings.set).mockClear();
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.set).mockClear();
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					nextUnreadTab: {
 						id: 'nextUnreadTab',
@@ -2857,7 +2834,7 @@ describe('settingsStore', () => {
 			await loadAllSettings();
 
 			expect(
-				vi.mocked(window.maestro.settings.set).mock.calls.filter(([k]) => k === 'shortcuts')
+				vi.mocked(window.cldex.settings.set).mock.calls.filter(([k]) => k === 'shortcuts')
 			).toHaveLength(0);
 			expect(useSettingsStore.getState().shortcuts.nextUnreadTab.keys).toEqual([
 				'Alt',
@@ -2867,7 +2844,7 @@ describe('settingsStore', () => {
 		});
 
 		it('strips a persisted Cmd+Shift+Down binding and restores the bundled default', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					nextUnreadTab: {
 						id: 'nextUnreadTab',
@@ -2879,7 +2856,7 @@ describe('settingsStore', () => {
 
 			await loadAllSettings();
 
-			// Cmd+Shift+Down is select-to-end in every text field; Maestro must not
+			// Cmd+Shift+Down is select-to-end in every text field; Cldex must not
 			// shadow it, so the action falls back to its own default instead.
 			expect(useSettingsStore.getState().shortcuts.nextUnreadTab.keys).toEqual([
 				'Alt',
@@ -2887,13 +2864,13 @@ describe('settingsStore', () => {
 				'ArrowDown',
 			]);
 			const persisted = vi
-				.mocked(window.maestro.settings.set)
+				.mocked(window.cldex.settings.set)
 				.mock.calls.find(([k]) => k === 'shortcuts')?.[1] as Record<string, { keys: string[] }>;
 			expect(persisted.nextUnreadTab.keys).toEqual(['Alt', 'Meta', 'ArrowDown']);
 		});
 
 		it('strips the Windows Ctrl+Shift+Down spelling of the same reserved chord', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					nextUnreadTab: {
 						id: 'nextUnreadTab',
@@ -2916,7 +2893,7 @@ describe('settingsStore', () => {
 			// tabShortcuts runs the same migration through a second call site with
 			// its own defaults table and its own settings key. A guard applied to
 			// only one of the two leaves half the bindings able to shadow the OS.
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				tabShortcuts: {
 					closeAllTabs: {
 						id: 'closeAllTabs',
@@ -2934,7 +2911,7 @@ describe('settingsStore', () => {
 				'w',
 			]);
 			const persisted = vi
-				.mocked(window.maestro.settings.set)
+				.mocked(window.cldex.settings.set)
 				.mock.calls.find(([k]) => k === 'tabShortcuts')?.[1] as Record<string, { keys: string[] }>;
 			expect(persisted.closeAllTabs.keys).toEqual(['Meta', 'Shift', 'w']);
 		});
@@ -2944,7 +2921,7 @@ describe('settingsStore', () => {
 			// Shortcuts tab has the whole map persisted, so New Group Chat would keep
 			// Opt+Cmd+C while Concerto's new default also claimed it, and whichever
 			// branch runs first in the keyboard handler would swallow the other.
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					newGroupChat: {
 						id: 'newGroupChat',
@@ -2968,7 +2945,7 @@ describe('settingsStore', () => {
 				['Alt', 'c'],
 				['Alt', 'Meta', 'v'],
 			]) {
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					shortcuts: {
 						toggleConcerto: {
 							id: 'toggleConcerto',
@@ -2996,7 +2973,7 @@ describe('settingsStore', () => {
 				['Alt', 'j'],
 				['Alt', 'Meta', 'ArrowDown'],
 			]) {
-				vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+				vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 					shortcuts: {
 						jumpToBottom: { id: 'jumpToBottom', label: 'Jump to Bottom', keys: oldKeys },
 					},
@@ -3016,7 +2993,7 @@ describe('settingsStore', () => {
 			// Cmd+Shift+J is the destination, so it must NOT appear in fromKeys -
 			// remapping a chord onto itself sets needsMigration on every load and
 			// re-enters the persist/file-watcher loop.
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					jumpToBottom: {
 						id: 'jumpToBottom',
@@ -3026,7 +3003,7 @@ describe('settingsStore', () => {
 				},
 			});
 
-			vi.mocked(window.maestro.settings.set).mockClear();
+			vi.mocked(window.cldex.settings.set).mockClear();
 			await loadAllSettings();
 
 			expect(useSettingsStore.getState().shortcuts.jumpToBottom.keys).toEqual([
@@ -3034,16 +3011,16 @@ describe('settingsStore', () => {
 				'Shift',
 				'j',
 			]);
-			expect(
-				vi.mocked(window.maestro.settings.set).mock.calls.some(([k]) => k === 'shortcuts')
-			).toBe(false);
+			expect(vi.mocked(window.cldex.settings.set).mock.calls.some(([k]) => k === 'shortcuts')).toBe(
+				false
+			);
 		});
 
 		it('gives the tiling family its Ctrl+Cmd defaults over a persisted unbound map', async () => {
 			// The merge keeps a saved `keys` whenever it is PRESENT, and `[]` is
 			// present. Anyone who opened Settings -> Shortcuts while these shipped
 			// unbound has empty arrays on disk and would never see the new defaults.
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					tileAiBelow: { id: 'tileAiBelow', label: 'Tile New AI Chat Below', keys: [] },
 					tileBrowserBelow: { id: 'tileBrowserBelow', label: 'Tile New Browser Below', keys: [] },
@@ -3067,7 +3044,7 @@ describe('settingsStore', () => {
 
 		it('moves Tile New Terminal off Cmd+Shift+J so Jump to Bottom can hold it', async () => {
 			// The one binding that would otherwise put two live actions on one key.
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					tileTerminalBelow: {
 						id: 'tileTerminalBelow',
@@ -3085,7 +3062,7 @@ describe('settingsStore', () => {
 		});
 
 		it('leaves a user-customized New Group Chat binding alone', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					newGroupChat: {
 						id: 'newGroupChat',
@@ -3105,7 +3082,7 @@ describe('settingsStore', () => {
 		});
 
 		it('leaves a user-customized focusActiveTab binding alone', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					focusActiveTab: {
 						id: 'focusActiveTab',
@@ -3128,7 +3105,7 @@ describe('settingsStore', () => {
 			['the original Cmd+Shift+2 default', ['Meta', 'Shift', '2']],
 			['the interim Cmd+Shift+E default', ['Meta', 'Shift', 'e']],
 		])('moves toggleAutoRunExpanded off %s onto Cmd+Shift+3', async (_label, fromKeys) => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					toggleAutoRunExpanded: {
 						id: 'toggleAutoRunExpanded',
@@ -3147,7 +3124,7 @@ describe('settingsStore', () => {
 		});
 
 		it('leaves a user-customized toggleAutoRunExpanded binding alone', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					toggleAutoRunExpanded: {
 						id: 'toggleAutoRunExpanded',
@@ -3167,7 +3144,7 @@ describe('settingsStore', () => {
 		});
 
 		it('merges shortcuts: preserves user keys but updates labels from defaults', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				shortcuts: {
 					toggleSidebar: {
 						id: 'toggleSidebar',
@@ -3189,7 +3166,7 @@ describe('settingsStore', () => {
 		});
 
 		it('merges custom AI commands: preserves user commands, skips /synopsis', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				customAICommands: [
 					{
 						id: 'synopsis',
@@ -3228,13 +3205,13 @@ describe('settingsStore', () => {
 			expect(commitCmd!.isBuiltIn).toBe(true);
 		});
 
-		// MAESTRO-YP/YQ/YR: settings.json is user/sync/legacy editable, so the
+		// CLDEX-YP/YQ/YR: settings.json is user/sync/legacy editable, so the
 		// persisted array is not guaranteed to be CustomAICommand[]. An entry with
 		// no id cannot be edited, saved, reset or deleted (all keyed by id) and was
 		// stored under the Map key `undefined`, then rendered anyway - which crashed
 		// the Settings modal. Drop it during hydration instead.
 		it('skips malformed customAICommands entries that have no id', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				customAICommands: [
 					{
 						command: '/legacy',
@@ -3268,9 +3245,9 @@ describe('settingsStore', () => {
 
 		// An id alone is not enough. The panel calls command.startsWith('/') and
 		// prompt.substring(...) directly, so an entry carrying an id but missing
-		// either one still crashes the Settings modal (MAESTRO-YP/YQ/YR).
+		// either one still crashes the Settings modal (CLDEX-YP/YQ/YR).
 		it('skips customAICommands entries whose command or prompt is unusable', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				customAICommands: [
 					{ id: 'no-command', description: 'Lost its command', prompt: 'x' },
 					{ id: 'no-prompt', command: '/nope', description: 'Lost its prompt' },
@@ -3302,7 +3279,7 @@ describe('settingsStore', () => {
 			// settings must not invent time: any local growth that does not also
 			// submit a leaderboard delta pushes the local total above the server's,
 			// which the server can never reconcile.
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				autoRunStats: {
 					...DEFAULT_AUTO_RUN_STATS,
 					cumulativeTimeMs: 100000,
@@ -3314,14 +3291,14 @@ describe('settingsStore', () => {
 
 			const stats = useSettingsStore.getState().autoRunStats;
 			expect(stats.cumulativeTimeMs).toBe(100000);
-			expect(window.maestro.settings.set).not.toHaveBeenCalledWith(
+			expect(window.cldex.settings.set).not.toHaveBeenCalledWith(
 				'concurrentAutoRunTimeMigrationApplied',
 				true
 			);
 		});
 
 		it('totalActiveTimeMs: leaves legacy globalStats to the main-process migration', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				globalStats: {
 					totalActiveTimeMs: 60000,
 				},
@@ -3330,14 +3307,14 @@ describe('settingsStore', () => {
 			await loadAllSettings();
 
 			expect(useSettingsStore.getState().totalActiveTimeMs).toBe(0);
-			expect(window.maestro.settings.set).not.toHaveBeenCalledWith(
+			expect(window.cldex.settings.set).not.toHaveBeenCalledWith(
 				'totalActiveTimeMs',
 				expect.anything()
 			);
 		});
 
 		it('totalActiveTimeMs: reads the standalone field, never legacy globalStats', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				totalActiveTimeMs: 99000,
 				globalStats: {
 					totalActiveTimeMs: 60000,
@@ -3350,7 +3327,7 @@ describe('settingsStore', () => {
 		});
 
 		it('totalActiveTimeMs migration: defaults to 0 when neither source exists', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({});
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({});
 
 			await loadAllSettings();
 
@@ -3358,7 +3335,7 @@ describe('settingsStore', () => {
 		});
 
 		it('validates documentGraphMaxNodes on load (rejects out-of-range)', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				documentGraphMaxNodes: 10, // below 50
 			});
 
@@ -3369,7 +3346,7 @@ describe('settingsStore', () => {
 		});
 
 		it('validates defaultStatsTimeRange on load', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				defaultStatsTimeRange: 'invalid-range',
 			});
 
@@ -3380,7 +3357,7 @@ describe('settingsStore', () => {
 		});
 
 		it('accepts quarter as valid defaultStatsTimeRange', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				defaultStatsTimeRange: 'quarter',
 			});
 
@@ -3390,7 +3367,7 @@ describe('settingsStore', () => {
 		});
 
 		it('validates documentGraphPreviewCharLimit on load (rejects out-of-range)', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				documentGraphPreviewCharLimit: 5000, // above 500
 			});
 
@@ -3404,7 +3381,7 @@ describe('settingsStore', () => {
 			// The "previews off" choice round-trips through settings on every
 			// launch. A floor of 50 in the load validator would discard it
 			// silently and the graph would come back as full cards each time.
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				documentGraphPreviewCharLimit: 0,
 			});
 
@@ -3414,7 +3391,7 @@ describe('settingsStore', () => {
 		});
 
 		it('validates documentGraphLayoutType on load (rejects invalid)', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				documentGraphLayoutType: 'invalid-layout',
 			});
 
@@ -3425,7 +3402,7 @@ describe('settingsStore', () => {
 		});
 
 		it('loads valid documentGraphLayoutType from settings', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				documentGraphLayoutType: 'force',
 			});
 
@@ -3482,11 +3459,11 @@ describe('settingsStore', () => {
 			await setPersistentWebLink(true);
 
 			expect(useSettingsStore.getState().persistentWebLink).toBe(true);
-			expect(window.maestro.live.persistCurrentToken).toHaveBeenCalledOnce();
+			expect(window.cldex.live.persistCurrentToken).toHaveBeenCalledOnce();
 		});
 
 		it('should rollback to false on soft IPC failure (result.success === false)', async () => {
-			vi.mocked(window.maestro.live.persistCurrentToken).mockResolvedValueOnce({
+			vi.mocked(window.cldex.live.persistCurrentToken).mockResolvedValueOnce({
 				success: false,
 				message: 'Web server is not running.',
 			});
@@ -3498,7 +3475,7 @@ describe('settingsStore', () => {
 		});
 
 		it('should rollback to false on hard IPC failure (thrown exception)', async () => {
-			vi.mocked(window.maestro.live.persistCurrentToken).mockRejectedValueOnce(
+			vi.mocked(window.cldex.live.persistCurrentToken).mockRejectedValueOnce(
 				new Error('IPC timeout')
 			);
 
@@ -3515,12 +3492,12 @@ describe('settingsStore', () => {
 			await setPersistentWebLink(false);
 
 			expect(useSettingsStore.getState().persistentWebLink).toBe(false);
-			expect(window.maestro.live.clearPersistentToken).toHaveBeenCalledOnce();
+			expect(window.cldex.live.clearPersistentToken).toHaveBeenCalledOnce();
 		});
 
 		it('should rollback to true on clearPersistentToken hard failure (thrown exception)', async () => {
 			useSettingsStore.setState({ persistentWebLink: true });
-			vi.mocked(window.maestro.live.clearPersistentToken).mockRejectedValueOnce(
+			vi.mocked(window.cldex.live.clearPersistentToken).mockRejectedValueOnce(
 				new Error('IPC timeout')
 			);
 
@@ -3532,7 +3509,7 @@ describe('settingsStore', () => {
 
 		it('should rollback to true on clearPersistentToken soft failure (result.success === false)', async () => {
 			useSettingsStore.setState({ persistentWebLink: true });
-			vi.mocked(window.maestro.live.clearPersistentToken).mockResolvedValueOnce({
+			vi.mocked(window.cldex.live.clearPersistentToken).mockResolvedValueOnce({
 				success: false,
 				message: 'Settings write failed.',
 			} as any);
@@ -3549,7 +3526,7 @@ describe('settingsStore', () => {
 			const slowEnable = new Promise((resolve) => {
 				resolveEnable = resolve;
 			});
-			vi.mocked(window.maestro.live.persistCurrentToken).mockReturnValueOnce(slowEnable as any);
+			vi.mocked(window.cldex.live.persistCurrentToken).mockReturnValueOnce(slowEnable as any);
 
 			const { setPersistentWebLink } = useSettingsStore.getState();
 
@@ -3566,7 +3543,7 @@ describe('settingsStore', () => {
 
 			// Final state should reflect the last user intent: disabled
 			expect(useSettingsStore.getState().persistentWebLink).toBe(false);
-			expect(window.maestro.live.clearPersistentToken).toHaveBeenCalled();
+			expect(window.cldex.live.clearPersistentToken).toHaveBeenCalled();
 		});
 
 		it('should handle rapid reverse toggle (disable then enable) correctly', async () => {
@@ -3578,7 +3555,7 @@ describe('settingsStore', () => {
 			const slowClear = new Promise((resolve) => {
 				resolveClear = resolve;
 			});
-			vi.mocked(window.maestro.live.clearPersistentToken).mockReturnValueOnce(slowClear as any);
+			vi.mocked(window.cldex.live.clearPersistentToken).mockReturnValueOnce(slowClear as any);
 
 			const { setPersistentWebLink } = useSettingsStore.getState();
 
@@ -3595,7 +3572,7 @@ describe('settingsStore', () => {
 
 			// Final state should reflect the last user intent: enabled
 			expect(useSettingsStore.getState().persistentWebLink).toBe(true);
-			expect(window.maestro.live.persistCurrentToken).toHaveBeenCalled();
+			expect(window.cldex.live.persistCurrentToken).toHaveBeenCalled();
 		});
 	});
 
@@ -3615,7 +3592,7 @@ describe('settingsStore', () => {
 
 			useSettingsStore.getState().setFontSize(22);
 			expect(useSettingsStore.getState().fontSize).toBe(22);
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('fontSize', 22);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('fontSize', 22);
 		});
 	});
 
@@ -3659,7 +3636,7 @@ describe('settingsStore', () => {
 	// The SETTINGS_METADATA default is a plain object literal, so TypeScript
 	// can't catch a key that drifts out of sync with the canonical key list the
 	// way it does for the Record<FilePreviewToolbarButton, ...> maps. `editImage`
-	// went missing here once already; `maestro-cli settings reset` writes this
+	// went missing here once already; `cldex-cli settings reset` writes this
 	// literal verbatim, so a gap ships an incomplete map to disk.
 	describe('filePreviewToolbarVisibility metadata parity', () => {
 		it('metadata default covers exactly the canonical toolbar button keys', () => {
@@ -3694,7 +3671,7 @@ describe('settingsStore', () => {
 
 	// The shipped default lives in three places: the store's initial state, the
 	// invalid-value fallback in loadAllSettings, and SETTINGS_METADATA (which is
-	// what `maestro-cli settings` reports and what a reset writes to disk). The
+	// what `cldex-cli settings` reports and what a reset writes to disk). The
 	// metadata description had already drifted far enough to advertise two theme
 	// values that never existed.
 	describe('fileExplorerIconTheme metadata parity', () => {
@@ -3706,7 +3683,7 @@ describe('settingsStore', () => {
 
 		it('metadata default matches the value an invalid setting falls back to', async () => {
 			useSettingsStore.setState({ fileExplorerIconTheme: 'flat' });
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				fileExplorerIconTheme: 'neon' as unknown as FileExplorerIconTheme,
 			});
 

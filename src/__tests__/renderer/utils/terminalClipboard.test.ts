@@ -1,7 +1,7 @@
 /**
  * Tests for parseOsc52 - the wire format a program in a PTY uses to ask the
  * terminal to copy text. This is what makes "press c to copy" work in a TUI
- * running inside a Maestro terminal, local or over SSH.
+ * running inside a Cldex terminal, local or over SSH.
  */
 
 import { describe, it, expect } from 'vitest';

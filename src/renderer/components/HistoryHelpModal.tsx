@@ -21,7 +21,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { getModalActions } from '../stores/modalStore';
 import { formatCount } from '../../shared/formatters';
 import { openUrl } from '../utils/openUrl';
-import { buildMaestroUrl } from '../utils/buildMaestroUrl';
+import { buildCldexUrl } from '../utils/buildCldexUrl';
 import { CUE_COLOR, AGENT_COLOR } from './History';
 
 /** `data-setting-id` of the Maximum Log Buffer control in Settings > Display. */
@@ -36,7 +36,7 @@ export const HistoryHelpModal = memo(function HistoryHelpModal({
 	theme,
 	onClose,
 }: HistoryHelpModalProps) {
-	const maestroCueEnabled = useSettingsStore((s) => s.encoreFeatures.maestroCue);
+	const cldexCueEnabled = useSettingsStore((s) => s.encoreFeatures.cldexCue);
 	const maxLogBuffer = useSettingsStore((s) => s.maxLogBuffer);
 
 	// Settings sits below this modal in the layer stack, so it would open
@@ -149,7 +149,7 @@ export const HistoryHelpModal = memo(function HistoryHelpModal({
 								entry names the calling agent and what it asked about.
 							</p>
 						</div>
-						{maestroCueEnabled && (
+						{cldexCueEnabled && (
 							<div className="flex items-start gap-3">
 								<span
 									className="flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-bold uppercase shrink-0"
@@ -163,7 +163,7 @@ export const HistoryHelpModal = memo(function HistoryHelpModal({
 									CUE
 								</span>
 								<p>
-									Entries created by Maestro Cue automations. These are triggered by events such as
+									Entries created by Cldex Cue automations. These are triggered by events such as
 									file changes, time intervals, agent completions, GitHub activity, or pending
 									tasks. Each entry records the trigger name and event type.
 								</p>
@@ -388,11 +388,15 @@ export const HistoryHelpModal = memo(function HistoryHelpModal({
 				>
 					<ExternalLink className="w-3.5 h-3.5" style={{ color: theme.colors.accent }} />
 					<button
-						onClick={() => openUrl(buildMaestroUrl('https://docs.runmaestro.ai/history'))}
+						onClick={() =>
+							openUrl(
+								buildCldexUrl('https://github.com/caiqiyue/work-thread/blob/main/docs/history.md')
+							)
+						}
 						className="text-xs hover:opacity-80 transition-colors"
 						style={{ color: theme.colors.accent }}
 					>
-						Read more at docs.runmaestro.ai/history
+						Read the cldex documentation
 					</button>
 				</div>
 			</div>

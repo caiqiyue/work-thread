@@ -1,17 +1,17 @@
 /**
  * @file stats-indexing.test.ts
- * @description `maestro-cli stats-indexing`: the read half of the usage-data
+ * @description `cldex-cli stats-indexing`: the read half of the usage-data
  * scan progress modal.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 import { statsIndexing } from '../../../cli/commands/stats';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import {
 	EMPTY_STATS_INDEXING_STATE,
 	STATS_INDEXING_VISIBLE_MIN_FILES,
@@ -42,9 +42,7 @@ function replyWith(...states: StatsIndexingState[]) {
 		sendCommand.mockResolvedValueOnce({ type: 'stats_indexing', data: state });
 	}
 	sendCommand.mockResolvedValue({ type: 'stats_indexing', data: states.at(-1) });
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
-		action({ sendCommand } as never)
-	);
+	vi.mocked(withCldexClient).mockImplementation(async (action) => action({ sendCommand } as never));
 	return sendCommand;
 }
 

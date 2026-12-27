@@ -35,7 +35,7 @@ function renderHeader(overrides: Record<string, unknown> = {}) {
 		file: {
 			name: 'MEET-07-30.md',
 			content: 'line one\nline two\n',
-			path: '/Users/pedram/Pedsidian/Meetings/MEET-07-30.md',
+			path: '/Users/developer/Pedsidian/Meetings/MEET-07-30.md',
 		},
 		theme: mockTheme,
 		isMarkdown: true,
@@ -55,7 +55,7 @@ function renderHeader(overrides: Record<string, unknown> = {}) {
 		tokenCount: 512,
 		taskCounts: null,
 		showStatsBar: true,
-		directoryPath: '/Users/pedram/Pedsidian/Meetings',
+		directoryPath: '/Users/developer/Pedsidian/Meetings',
 		showPath: true,
 		shortcuts: {},
 		onOpenInGraph: vi.fn(),
@@ -108,13 +108,13 @@ describe('FilePreviewHeader on a phone', () => {
 	it('moves the directory path and the stats out of the header and into the sheet', () => {
 		renderHeader();
 
-		expect(screen.queryByText('/Users/pedram/Pedsidian/Meetings')).not.toBeInTheDocument();
+		expect(screen.queryByText('/Users/developer/Pedsidian/Meetings')).not.toBeInTheDocument();
 		expect(screen.queryByText('Size:')).not.toBeInTheDocument();
 
 		openSheet();
 
 		const info = screen.getByTestId('file-preview-actions-sheet-info');
-		expect(info).toHaveTextContent('/Users/pedram/Pedsidian/Meetings');
+		expect(info).toHaveTextContent('/Users/developer/Pedsidian/Meetings');
 		expect(info).toHaveTextContent('Size:');
 		expect(info).toHaveTextContent('Lines:');
 		expect(info).toHaveTextContent('Tokens:');
@@ -187,11 +187,11 @@ describe('FilePreviewHeader on a desktop', () => {
 		expect(screen.getByTestId('reveal-in-folder-button')).toBeInTheDocument();
 		expect(screen.getByTestId('edit-text-toggle')).toBeInTheDocument();
 		expect(screen.getByTestId('preview-tier-chip-button')).toBeInTheDocument();
-		expect(screen.getByText('/Users/pedram/Pedsidian/Meetings')).toBeInTheDocument();
+		expect(screen.getByText('/Users/developer/Pedsidian/Meetings')).toBeInTheDocument();
 		expect(screen.getByText('Size:')).toBeInTheDocument();
 	});
 
-	// MAESTRO-YS: an Untitled (unsaved) tab has an empty path. Reveal handed that
+	// CLDEX-YS: an Untitled (unsaved) tab has an empty path. Reveal handed that
 	// empty string to shell:showItemInFolder, which rejects it.
 	it('offers no path-bound actions for an unsaved Untitled file', () => {
 		renderHeader({

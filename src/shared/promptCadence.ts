@@ -1,5 +1,5 @@
 /**
- * Prompt cadence - how often the user prompts an agent through Maestro.
+ * Prompt cadence - how often the user prompts an agent through Cldex.
  *
  * A PROMPT is an interactive turn: a `query_events` row whose source is not
  * `'auto'` (the same split `delegation.ts` draws). Auto Run tasks are excluded
@@ -16,7 +16,7 @@
  * morning would drag the average down and report today as the quietest day.
  *
  * Computed in the main process from raw prompt timestamps so the dashboard and
- * `maestro-cli stats` report the same numbers. Pure and import-free apart from
+ * `cldex-cli stats` report the same numbers. Pure and import-free apart from
  * its siblings, so the CLI bundle and tests can use it.
  */
 
@@ -103,7 +103,7 @@ export interface PromptCadenceInput {
  * The local day the window opens on: the dashboard range's first day
  * (`getTimeRangeStart`, so every tab reads the same calendar window), or the
  * first prompt ever for 'all'. Never earlier than the first prompt ever, so a
- * week-old install does not average a month over three weeks in which Maestro
+ * week-old install does not average a month over three weeks in which Cldex
  * did not exist.
  */
 export function promptWindowStart(

@@ -70,7 +70,7 @@ export function isSecureRequest(request: Pick<FastifyRequest, 'headers' | 'proto
  * Build the `Set-Cookie` value for a session.
  *
  * `Path=/<token>` scopes the cookie to this server's token, so a second
- * Maestro reached through the same host and port (a tunnel, a reverse proxy)
+ * Cldex reached through the same host and port (a tunnel, a reverse proxy)
  * cannot see it. `HttpOnly` keeps it away from any script the page runs, and
  * `SameSite=Strict` means a third-party page cannot drive the interface with
  * the user's own session. Pass `maxAgeSeconds: 0` to clear it.
@@ -184,7 +184,7 @@ export class AuthRoutes {
 		});
 
 		// What the renderer asks when it wants to draw who is signed in. Answers
-		// for maestro-cli too, where `user` is simply absent - it is admitted by
+		// for cldex-cli too, where `user` is simply absent - it is admitted by
 		// its secret, not signed in as somebody.
 		server.get(`/${token}/${WEB_LOGIN_PATHS.me}`, async (request, reply: FastifyReply) => {
 			const auth = resolveWebRequestAuth(request);

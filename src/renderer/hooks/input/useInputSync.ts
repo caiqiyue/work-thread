@@ -111,7 +111,7 @@ export interface UseInputSyncReturn {
  *
  * PERF: Resolves the active session via getState() when no explicit target is
  * passed. Callers must not pass a React-subscribed Session - that would
- * re-render App / MaestroConsoleInner on every streaming log or token update.
+ * re-render App / CldexConsoleInner on every streaming log or token update.
  *
  * Extracted from App.tsx to reduce file size and improve maintainability.
  * These are simple session state updates with no async operations.

@@ -38,8 +38,8 @@ describe('caller identity env', () => {
 		).toEqual({ agentId: 'agent-1' });
 	});
 
-	it('never reuses MAESTRO_AGENT_ID, which tells a pianola watch it is Pianola', () => {
-		expect(CALLER_AGENT_ID_ENV_VAR).not.toBe('MAESTRO_AGENT_ID');
+	it('never reuses CLDEX_AGENT_ID, which tells a pianola watch it is Pianola', () => {
+		expect(CALLER_AGENT_ID_ENV_VAR).not.toBe('CLDEX_AGENT_ID');
 	});
 });
 

@@ -1,7 +1,7 @@
 /**
  * @file pianola-supervise.test.ts
  * @description Tests for the Pianola supervise CLI registration commands. Uses a
- * temp MAESTRO_USER_DATA dir (with the Encore flag enabled on disk) so the real
+ * temp CLDEX_USER_DATA dir (with the Encore flag enabled on disk) so the real
  * supervisor store is exercised end to end.
  */
 
@@ -24,12 +24,12 @@ function lastTargetId(): string {
 }
 
 beforeEach(() => {
-	prevEnv = process.env.MAESTRO_USER_DATA;
+	prevEnv = process.env.CLDEX_USER_DATA;
 	tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pianola-supervise-'));
-	process.env.MAESTRO_USER_DATA = tmpDir;
+	process.env.CLDEX_USER_DATA = tmpDir;
 	// Enable the Encore flag on disk so ensurePianolaEnabled passes.
 	fs.writeFileSync(
-		path.join(tmpDir, 'maestro-settings.json'),
+		path.join(tmpDir, 'cldex-settings.json'),
 		JSON.stringify({ encoreFeatures: { pianola: true } }),
 		'utf-8'
 	);
@@ -40,8 +40,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-	if (prevEnv === undefined) delete process.env.MAESTRO_USER_DATA;
-	else process.env.MAESTRO_USER_DATA = prevEnv;
+	if (prevEnv === undefined) delete process.env.CLDEX_USER_DATA;
+	else process.env.CLDEX_USER_DATA = prevEnv;
 	fs.rmSync(tmpDir, { recursive: true, force: true });
 	vi.restoreAllMocks();
 });

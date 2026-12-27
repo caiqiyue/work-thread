@@ -22,11 +22,11 @@ src/shared/pianola/                  # PURE + runtime-agnostic (renderer<->main<
   storage.ts                # filenames, record type, RulesLoadResult, validators
 src/cli/
   services/pianola-store.ts # fs: read rules + RulesLoadResult, append/read decisions
-  commands/pianola.ts       # gated `maestro pianola watch|rules|log`
+  commands/pianola.ts       # gated `cldex pianola watch|rules|log`
 src/main/
   pianola/pianola-store-main.ts  # fs store (same files as CLI), reuses shared validators
   ipc/handlers/pianola.ts        # gated IPC: get-rules/save-rules/get-decisions
-  preload/pianola.ts             # window.maestro.pianola bridge
+  preload/pianola.ts             # window.cldex.pianola bridge
 src/renderer/components/PianolaModal/
   PianolaModal.tsx, RuleEditor.tsx # decision log + rules editor (Encore-gated modal)
 ```
@@ -72,7 +72,7 @@ optimization but is not needed for the feature to work.
 
 Refinement vs the original plan: the audit log is JSON Lines, not SQLite. Rationale
 (maintainability + CLI/desktop sharing): the CLI watcher and the desktop must read
-and write the same files in the Maestro config dir, and a JSONL append-only log
+and write the same files in the Cldex config dir, and a JSONL append-only log
 needs no native dependency (`better-sqlite3`), is human-readable, and appends
 safely from a plain Node process. The contract lives in `src/shared/pianola/storage.ts`
 (filenames, `PianolaDecisionRecord`, `RulesLoadResult`, and pure validators); the
@@ -83,7 +83,7 @@ id (intent + outcome).
 
 ### Step 4 - CLI `pianola watch` [DONE]
 
-Gated `maestro pianola watch <tab-id>` polls `get_session_history`, runs the shared
+Gated `cldex pianola watch <tab-id>` polls `get_session_history`, runs the shared
 `runWatchIteration` (enrich -> classify -> decide -> dispatch via `runDispatch`),
 and records to the audit log. Plus `pianola rules` and `pianola log` read views.
 Flags: `--agent`, `--interval`, `--dry-run`, `--once`, `--json`. This is the single
@@ -94,7 +94,7 @@ autonomous runtime (see decision below).
 Scoped to the desktop CONTROL CENTER, not a second runtime: main-process store +
 gated IPC (`pianola:get-rules|save-rules|get-decisions`) + preload, and a management
 modal (`PianolaModal` + `RuleEditor`) for reviewing decisions/escalations and editing
-rules. Wired like Maestro Cue: modalStore entry, lazy render in `AppStandaloneModals`,
+rules. Wired like Cldex Cue: modalStore entry, lazy render in `AppStandaloneModals`,
 encore gate + cleanup in `App.tsx`, Quick Actions command, and a hamburger entry.
 
 ### Architecture decision: one runtime (CLI watcher), desktop is the control center
@@ -113,14 +113,14 @@ deps - the brain and storage are already runtime-agnostic.
 ## v2 - conversational orchestrator (as built)
 
 Pianola became a pinned, chattable manager agent that orchestrates the user's other
-agents through the existing maestro-cli surface (the chosen action layer over MCP).
+agents through the existing cldex-cli surface (the chosen action layer over MCP).
 
 - L1: pinned `isPianola` claude-code agent at the top of the Left Bar (Encore-gated),
   excluded from categories, guarded from rename/duplicate/bookmark/move/delete.
 - L2-L4: a `pianola-system` prompt (identity, exact CLI invocations, task-dump
   orchestration, Hybrid confirmation discipline) appended for the Pianola agent;
-  spawn injects `MAESTRO_CLI_JS` + `MAESTRO_AGENT_ID` env so its Bash reaches the
-  bundled CLI; new `maestro-cli pianola add-rule` so a conversation becomes a rule.
+  spawn injects `CLDEX_CLI_JS` + `CLDEX_AGENT_ID` env so its Bash reaches the
+  bundled CLI; new `cldex-cli pianola add-rule` so a conversation becomes a rule.
   Babysitting reuses `pianola watch` (the one-runtime decision holds).
 
 ## v3 - learning from history (BUILT, hybrid decision engine)
@@ -142,7 +142,7 @@ Sources for v1 of learning: Claude Code + Codex native transcripts.
 
 Phases (each independently verifiable):
 
-1. Crawler CLI (`maestro-cli pianola learn`): scan Claude Code + Codex transcripts,
+1. Crawler CLI (`cldex-cli pianola learn`): scan Claude Code + Codex transcripts,
    pair each awaiting-input assistant turn with the user's reply, classify via the
    existing pure classifier, emit a labeled decision corpus (JSON) + aggregates.
 2. Synthesis: Pianola reads the corpus, writes the decision profile (markdown) and
@@ -187,7 +187,7 @@ Built per Plans/pianola-phase2-goal.md:
 - Step 0: consolidated the duplicate `AgentCapabilities` interface in `src/shared/types.ts` to one canonical declaration.
 - Step 1: capability/load-aware agent selection - pure `selectAgentForTask` (`src/shared/pianola/pianola-agent-select.ts`) filters to ready (status `ok`), not-busy, capability-matching candidates, picks lowest `inFlight` then a deterministic id tiebreak, and escalates when none qualify. Wired into the orchestrate CLI shell (`pianola-orchestrate.ts` ensureAgent) so it picks a ready, least-loaded tool type instead of always spawning the default.
 - Step 2: scheduled re-learn + relaunch - `runRelearnJob` (`src/main/pianola/pianola-relearn.ts`, pure composition, Encore-gated, PROPOSAL-only) mines via the CLI crawler, synthesizes staged suggestions, and relaunches stale supervised targets; driven by `PianolaRelearnScheduler` (6h cadence, self-gating) wired in `index.ts`. Stale detection is a pure `staleTargets` helper on the supervisor.
-- Step 3: in-app learning suggestions - pure `synthesizeSuggestions` (`src/shared/pianola/pianola-synthesis.ts`) turns the mined corpus into approvable low-risk auto_answer rule proposals (each valid per `validatePianolaRule`) plus a profile draft and diff, staged in `maestro-pianola-suggestions.json`. Gated IPC `pianola:get-suggestions` / `pianola:apply-suggestion` and a "Suggestions" tab in `PianolaModal` let the user approve a rule or profile one at a time. Approving only writes config; high-risk still escalates at `decide()`.
+- Step 3: in-app learning suggestions - pure `synthesizeSuggestions` (`src/shared/pianola/pianola-synthesis.ts`) turns the mined corpus into approvable low-risk auto_answer rule proposals (each valid per `validatePianolaRule`) plus a profile draft and diff, staged in `cldex-pianola-suggestions.json`. Gated IPC `pianola:get-suggestions` / `pianola:apply-suggestion` and a "Suggestions" tab in `PianolaModal` let the user approve a rule or profile one at a time. Approving only writes config; high-risk still escalates at `decide()`.
 - Optional (multi-writer audit-log hardening): SKIPPED. Single-tab supervision is the norm and the current best-effort compaction is acceptable for an audit log; the limitation stays documented in the stores.
 
 Invariants held: high-risk always escalates; audit-before-dispatch; Encore-gated with consent re-read each tick; pure core (selection/synthesis) free of fs/electron. Nothing auto-applies a suggestion.

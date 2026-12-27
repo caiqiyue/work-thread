@@ -10,10 +10,10 @@ vi.mock('../../../renderer/contexts/LayerStackContext', () => ({
 }));
 
 import { UpdatesChoiceModal } from '../../../renderer/components/UpdatesChoiceModal';
-import type { MaestroCliInstallResult, MaestroCliStatus } from '../../../shared/maestro-cli';
+import type { CldexCliInstallResult, CldexCliStatus } from '../../../shared/cldex-cli';
 import { mockTheme } from '../../helpers/mockTheme';
 
-function cliStatus(overrides: Partial<MaestroCliStatus> = {}): MaestroCliStatus {
+function cliStatus(overrides: Partial<CldexCliStatus> = {}): CldexCliStatus {
 	return {
 		expectedVersion: '1.0.0',
 		installed: false,
@@ -37,11 +37,11 @@ const INSTALLED = cliStatus({
 	needsInstallOrUpdate: false,
 });
 
-const maestroWindow = window as unknown as { maestro: Record<string, unknown> };
+const cldexWindow = window as unknown as { cldex: Record<string, unknown> };
 let originalCliApi: unknown;
 
-function mockCliApi(status: MaestroCliStatus) {
-	const installResult: MaestroCliInstallResult = {
+function mockCliApi(status: CldexCliStatus) {
+	const installResult: CldexCliInstallResult = {
 		success: true,
 		status: INSTALLED,
 		pathUpdated: false,
@@ -52,7 +52,7 @@ function mockCliApi(status: MaestroCliStatus) {
 		checkStatus: vi.fn().mockResolvedValue(status),
 		installOrUpdate: vi.fn().mockResolvedValue(installResult),
 	};
-	maestroWindow.maestro.maestroCli = api;
+	cldexWindow.cldex.cldexCli = api;
 	return api;
 }
 
@@ -74,13 +74,13 @@ function renderModal(overrides: Partial<React.ComponentProps<typeof UpdatesChoic
 }
 
 beforeEach(() => {
-	originalCliApi = maestroWindow.maestro.maestroCli;
-	maestroWindow.maestro.maestroCli = undefined;
+	originalCliApi = cldexWindow.cldex.cldexCli;
+	cldexWindow.cldex.cldexCli = undefined;
 });
 
 afterEach(() => {
 	cleanup();
-	maestroWindow.maestro.maestroCli = originalCliApi;
+	cldexWindow.cldex.cldexCli = originalCliApi;
 	vi.restoreAllMocks();
 });
 
@@ -148,12 +148,12 @@ describe('UpdatesChoiceModal', () => {
 		expect(onBack).toHaveBeenCalledTimes(1);
 	});
 
-	describe('Maestro CLI', () => {
+	describe('Cldex CLI', () => {
 		it('offers one button that installs the CLI when it is missing', async () => {
 			const api = mockCliApi(cliStatus());
 			renderModal();
 
-			const button = await screen.findByText('Install Maestro CLI');
+			const button = await screen.findByText('Install Cldex CLI');
 			fireEvent.click(button);
 
 			expect(api.installOrUpdate).toHaveBeenCalledTimes(1);
@@ -164,7 +164,7 @@ describe('UpdatesChoiceModal', () => {
 			mockCliApi(cliStatus({ installed: true, installedVersion: '0.9.0' }));
 			renderModal();
 
-			expect(await screen.findByText('Update Maestro CLI')).toBeInTheDocument();
+			expect(await screen.findByText('Update Cldex CLI')).toBeInTheDocument();
 		});
 
 		it('shows the CLI as installed when it already matches', async () => {
@@ -180,10 +180,10 @@ describe('UpdatesChoiceModal', () => {
 			api.installOrUpdate.mockRejectedValue(new Error('EACCES'));
 			renderModal();
 
-			fireEvent.click(await screen.findByText('Install Maestro CLI'));
+			fireEvent.click(await screen.findByText('Install Cldex CLI'));
 
 			await waitFor(() =>
-				expect(screen.getByRole('alert')).toHaveTextContent('Failed to install/update Maestro CLI')
+				expect(screen.getByRole('alert')).toHaveTextContent('Failed to install/update Cldex CLI')
 			);
 			expect(screen.queryByTestId('updates-choice-cli-installed')).not.toBeInTheDocument();
 		});

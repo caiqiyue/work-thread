@@ -1,6 +1,6 @@
 /**
  * Covers the remote group create/update handlers in useAppRemoteEventListeners -
- * the path `maestro-cli create-group` / `update-group` drive.
+ * the path `cldex-cli create-group` / `update-group` drive.
  *
  * The invariants under test: appearance is re-validated in the renderer (this
  * listener is reachable from any WebSocket client, not just our CLI), the group
@@ -71,7 +71,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function dispatchCreate(detail: Record<string, unknown>) {
 	window.dispatchEvent(
-		new CustomEvent('maestro:remoteCreateGroup', {
+		new CustomEvent('cldex:remoteCreateGroup', {
 			detail: { responseChannel: 'ch', ...detail },
 		})
 	);
@@ -79,7 +79,7 @@ function dispatchCreate(detail: Record<string, unknown>) {
 
 function dispatchUpdate(groupId: string, update: Record<string, unknown>) {
 	window.dispatchEvent(
-		new CustomEvent('maestro:remoteUpdateGroup', {
+		new CustomEvent('cldex:remoteUpdateGroup', {
 			detail: { groupId, update, responseChannel: 'ch' },
 		})
 	);
@@ -92,7 +92,7 @@ function group(overrides: Partial<Group> & { id: string }): Group {
 beforeEach(() => {
 	vi.clearAllMocks();
 	storeState.groups = [];
-	(window as any).maestro = {
+	(window as any).cldex = {
 		process: {
 			sendRemoteCreateGroupResponse: createAck,
 			sendRemoteUpdateGroupResponse: updateAck,
@@ -103,7 +103,7 @@ beforeEach(() => {
 	};
 });
 
-describe('maestro:remoteCreateGroup', () => {
+describe('cldex:remoteCreateGroup', () => {
 	it('stores a normalized icon and color and flushes before acking', async () => {
 		const { setGroups } = setup();
 
@@ -153,7 +153,7 @@ describe('maestro:remoteCreateGroup', () => {
 	});
 });
 
-describe('maestro:remoteUpdateGroup', () => {
+describe('cldex:remoteUpdateGroup', () => {
 	it('applies an icon and color and flushes before acking', async () => {
 		storeState.groups = [group({ id: 'g1' })];
 		const { setGroups } = setup();

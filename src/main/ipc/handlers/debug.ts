@@ -94,7 +94,7 @@ export function registerDebugHandlers(deps: DebugHandlerDependencies): void {
 
 			// Generate a default filename with timestamp
 			const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-			const defaultFilename = `maestro-debug-${timestamp}.zip`;
+			const defaultFilename = `cldex-debug-${timestamp}.zip`;
 
 			// Show save dialog
 			const result = await dialog.showSaveDialog(mainWindow, {
@@ -345,7 +345,7 @@ export function registerDebugHandlers(deps: DebugHandlerDependencies): void {
 			const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 			// Flush the trace to a temp file first so recording (and its overhead)
 			// ends immediately, before the user fiddles with the save dialog.
-			const tracePath = path.join(app.getPath('temp'), `maestro-trace-${timestamp}.json`);
+			const tracePath = path.join(app.getPath('temp'), `cldex-trace-${timestamp}.json`);
 			sendProgress({ phase: 'stopping' });
 			const outcome = await stopProfiling(tracePath);
 			const { durationMs } = outcome;
@@ -357,7 +357,7 @@ export function registerDebugHandlers(deps: DebugHandlerDependencies): void {
 				bufferExhausted: outcome.bufferExhausted,
 			};
 
-			const defaultPath = path.join(app.getPath('desktop'), `maestro-profile-${timestamp}.zip`);
+			const defaultPath = path.join(app.getPath('desktop'), `cldex-profile-${timestamp}.zip`);
 			let result: { canceled: boolean; filePath?: string };
 			if (profilingRunInBackground) {
 				result = { canceled: false, filePath: defaultPath };
@@ -429,10 +429,10 @@ export function registerDebugHandlers(deps: DebugHandlerDependencies): void {
 		'debug:stopProfilingToFile',
 		createIpcHandler(handlerOpts('stopProfilingToFile'), async () => {
 			const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-			const tracePath = path.join(app.getPath('temp'), `maestro-trace-${timestamp}.json`);
+			const tracePath = path.join(app.getPath('temp'), `cldex-trace-${timestamp}.json`);
 			const outcome = await stopProfiling(tracePath);
 			const { durationMs } = outcome;
-			const bundlePath = path.join(app.getPath('temp'), `maestro-profile-${timestamp}.zip`);
+			const bundlePath = path.join(app.getPath('temp'), `cldex-profile-${timestamp}.zip`);
 			try {
 				const finalized = await finalizeCapture(tracePath, bundlePath, outcome);
 				logger.info(`${LOG_CONTEXT} Performance profile captured for feedback: ${finalized.path}`);
@@ -450,7 +450,7 @@ export function registerDebugHandlers(deps: DebugHandlerDependencies): void {
 
 	// Delete a temp trace bundle produced by debug:stopProfilingToFile that the
 	// user abandoned (removed the attachment or discarded the report). Guarded to
-	// our own temp-dir naming so it can only unlink a maestro trace zip.
+	// our own temp-dir naming so it can only unlink a cldex trace zip.
 	ipcMain.handle(
 		'debug:discardTrace',
 		createIpcHandler(handlerOpts('discardTrace', false), async (filePath?: string) => {
@@ -458,7 +458,7 @@ export function registerDebugHandlers(deps: DebugHandlerDependencies): void {
 			if (
 				typeof filePath === 'string' &&
 				filePath.startsWith(tempDir) &&
-				/[/\\]maestro-profile-[^/\\]+\.zip$/.test(filePath)
+				/[/\\]cldex-profile-[^/\\]+\.zip$/.test(filePath)
 			) {
 				await fs.promises.unlink(filePath).catch(() => {});
 				return { success: true };

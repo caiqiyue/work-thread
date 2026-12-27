@@ -230,7 +230,7 @@ function LeftSidePanel({ theme }: SettingsSectionProps) {
 	return (
 		<LeftSidePanelSection
 			theme={theme}
-			maestroCueEnabled={settings.encoreFeatures.maestroCue}
+			cldexCueEnabled={settings.encoreFeatures.cldexCue}
 			showStarredSessionsSection={settings.showStarredSessionsSection}
 			setShowStarredSessionsSection={settings.setShowStarredSessionsSection}
 			showLeftPanelGroupMemberCount={settings.showLeftPanelGroupMemberCount}

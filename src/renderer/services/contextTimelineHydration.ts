@@ -53,7 +53,7 @@ export async function hydrateContextTimeline(
 	const store = useContextTimelineStore.getState();
 	if (store.buffers[baseSessionId]?.hydrated) return;
 
-	const api = window.maestro?.contextTimeline;
+	const api = window.cldex?.contextTimeline;
 	if (!api) {
 		// No capture surface (an older main, or a stripped test harness). Mark the
 		// buffer hydrated anyway so the panel stops waiting and shows its copy.
@@ -109,7 +109,7 @@ export function forgetContextTimelineCaptures(baseSessionId: string): void {
 	// Invalidate any fetch already in flight BEFORE the async clear, so a reply
 	// that arrives in between cannot restore what is being discarded.
 	discardEpoch.set(baseSessionId, (discardEpoch.get(baseSessionId) ?? 0) + 1);
-	void window.maestro?.contextTimeline?.clearCaptures(baseSessionId);
+	void window.cldex?.contextTimeline?.clearCaptures(baseSessionId);
 }
 
 /** Test-only: drop the epoch bookkeeping so cases don't leak into each other. */

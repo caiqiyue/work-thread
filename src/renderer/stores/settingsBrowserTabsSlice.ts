@@ -81,83 +81,83 @@ export const createBrowserTabsSlice: StateCreator<SettingsStore, [], [], Browser
 
 	setShowBrowserTabDomain: (value) => {
 		set({ showBrowserTabDomain: value });
-		window.maestro.settings.set('showBrowserTabDomain', value);
+		window.cldex.settings.set('showBrowserTabDomain', value);
 	},
 
 	setShowTabCountBadge: (value) => {
 		set({ showTabCountBadge: value });
-		window.maestro.settings.set('showTabCountBadge', value);
+		window.cldex.settings.set('showTabCountBadge', value);
 	},
 
 	setTabBarWheelScroll: (value) => {
 		set({ tabBarWheelScroll: value });
-		window.maestro.settings.set('tabBarWheelScroll', value);
+		window.cldex.settings.set('tabBarWheelScroll', value);
 	},
 
 	setUseSystemBrowser: (value) => {
 		set({ useSystemBrowser: value });
-		window.maestro.settings.set('useSystemBrowser', value);
+		window.cldex.settings.set('useSystemBrowser', value);
 	},
 
 	setBrowserHomeUrl: (value) => {
 		set({ browserHomeUrl: value });
-		window.maestro.settings.set('browserHomeUrl', value);
+		window.cldex.settings.set('browserHomeUrl', value);
 	},
 
 	setHtmlDoubleClickOpensInBrowser: (value) => {
 		set({ htmlDoubleClickOpensInBrowser: value });
-		window.maestro.settings.set('htmlDoubleClickOpensInBrowser', value);
+		window.cldex.settings.set('htmlDoubleClickOpensInBrowser', value);
 	},
 
 	setBrowserTabKeepAlive: (value) => {
 		set({ browserTabKeepAlive: value });
-		window.maestro.settings.set('browserTabKeepAlive', value);
+		window.cldex.settings.set('browserTabKeepAlive', value);
 	},
 
 	setBrowserTabKeepAliveLimit: (value) => {
 		const clamped = Math.max(1, Math.floor(value) || 1);
 		set({ browserTabKeepAliveLimit: clamped });
-		window.maestro.settings.set('browserTabKeepAliveLimit', clamped);
+		window.cldex.settings.set('browserTabKeepAliveLimit', clamped);
 	},
 
 	setDesignModeCollapsePanels: (value) => {
 		set({ designModeCollapsePanels: value });
-		window.maestro.settings.set('designModeCollapsePanels', value);
+		window.cldex.settings.set('designModeCollapsePanels', value);
 	},
 
 	setAutomaticTabNamingEnabled: (value) => {
 		set({ automaticTabNamingEnabled: value });
-		window.maestro.settings.set('automaticTabNamingEnabled', value);
+		window.cldex.settings.set('automaticTabNamingEnabled', value);
 	},
 
 	setShortenLongTabNames: (value) => {
 		set({ shortenLongTabNames: value });
-		window.maestro.settings.set('shortenLongTabNames', value);
+		window.cldex.settings.set('shortenLongTabNames', value);
 	},
 
 	setNewTabPlacement: (value) => {
 		set({ newTabPlacement: value });
-		window.maestro.settings.set('newTabPlacement', value);
+		window.cldex.settings.set('newTabPlacement', value);
 	},
 
 	setNewBrowserTabPlacement: (value) => {
 		set({ newBrowserTabPlacement: value });
-		window.maestro.settings.set('newBrowserTabPlacement', value);
+		window.cldex.settings.set('newBrowserTabPlacement', value);
 	},
 
 	setNewTerminalPlacement: (value) => {
 		set({ newTerminalPlacement: value });
-		window.maestro.settings.set('newTerminalPlacement', value);
+		window.cldex.settings.set('newTerminalPlacement', value);
 	},
 
 	setOpenedFilePlacement: (value) => {
 		set({ openedFilePlacement: value });
-		window.maestro.settings.set('openedFilePlacement', value);
+		window.cldex.settings.set('openedFilePlacement', value);
 	},
 
 	setFileTabAutoRefreshEnabled: (value) => {
 		set({ fileTabAutoRefreshEnabled: value });
-		window.maestro.settings.set('fileTabAutoRefreshEnabled', value);
+		window.cldex.settings.set('fileTabAutoRefreshEnabled', value);
 	},
 });
 

@@ -74,7 +74,7 @@ export function GitHubLoginModal({
 
 	useEffect(() => {
 		let cancelled = false;
-		window.maestro.feedback
+		window.cldex.feedback
 			.getGhLoginCommand()
 			.then((command) => {
 				if (cancelled) return;
@@ -109,7 +109,7 @@ export function GitHubLoginModal({
 	const verify = useCallback(async () => {
 		setPhase({ kind: 'verifying' });
 		try {
-			const result = await window.maestro.feedback.checkGhAuth({ fresh: true });
+			const result = await window.cldex.feedback.checkGhAuth({ fresh: true });
 			if (result.authenticated) {
 				onSignedIn();
 				return;

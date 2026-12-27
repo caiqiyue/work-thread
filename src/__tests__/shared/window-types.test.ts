@@ -59,9 +59,9 @@ describe('formatWindowTitle', () => {
 	});
 
 	it('appends a "[N]" badge for secondary windows (number >= 2)', () => {
-		expect(formatWindowTitle(2)).toBe('Maestro [2]');
-		expect(formatWindowTitle(3)).toBe('Maestro [3]');
-		expect(formatWindowTitle(10)).toBe('Maestro [10]');
+		expect(formatWindowTitle(2)).toBe('Cldex [2]');
+		expect(formatWindowTitle(3)).toBe('Cldex [3]');
+		expect(formatWindowTitle(10)).toBe('Cldex [10]');
 	});
 
 	it('falls back to the bare name for a non-positive/defensive number', () => {

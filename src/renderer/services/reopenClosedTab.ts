@@ -1,6 +1,6 @@
 /**
  * Reopen Closed Tab for a named agent - the renderer half of
- * `maestro-cli tab reopen`.
+ * `cldex-cli tab reopen`.
  *
  * The keyboard shortcut and the command palette reopen into the ACTIVE agent.
  * The remote path names its agent and may ask for background placement, so it

@@ -100,7 +100,7 @@ describe('extractCopilotUsageFromDisk', () => {
 				name: 'remote',
 				host: 'remote.example',
 				port: 22,
-				username: 'pedram',
+				username: 'developer',
 				privateKeyPath: '/tmp/key',
 			} as never
 		);
@@ -120,7 +120,7 @@ describe('extractCopilotUsageFromDisk', () => {
 			name: 'remote',
 			host: 'remote.example',
 			port: 22,
-			username: 'pedram',
+			username: 'developer',
 			privateKeyPath: '/tmp/key',
 		} as never);
 

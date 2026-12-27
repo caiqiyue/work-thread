@@ -45,7 +45,7 @@ describe('crossProcessLock', () => {
 	let dir: string;
 
 	beforeEach(() => {
-		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-lock-'));
+		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-lock-'));
 	});
 
 	afterEach(() => {

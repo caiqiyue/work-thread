@@ -38,7 +38,7 @@ export interface WebActingUser {
 }
 
 /** Name of the session cookie. Scoped to `/<token>` by the login route. */
-export const WEB_LOGIN_COOKIE = 'maestro_web_session';
+export const WEB_LOGIN_COOKIE = 'cldex_web_session';
 
 /** Path segments under `/<token>/`. */
 export const WEB_LOGIN_PATHS = {
@@ -56,17 +56,17 @@ export const WEB_LOGIN_PATHS = {
 export const WEB_LOGIN_WS_CLOSE_CODE = 4401;
 
 /**
- * Request header `maestro-cli` sends on its WebSocket upgrade, carrying the
+ * Request header `cldex-cli` sends on its WebSocket upgrade, carrying the
  * per-boot secret from `cli-server.json`. The gate admits it in place of a
  * session cookie. A browser cannot set a custom header on an upgrade, and a
  * remote caller cannot read the file, so this is what keeps the CLI working
  * without waving through everything else that arrives over loopback (the
  * Cloudflare tunnel does).
  */
-export const CLI_SECRET_HEADER = 'x-maestro-cli-secret';
+export const CLI_SECRET_HEADER = 'x-cldex-cli-secret';
 
 /** Environment variable stamped on every agent process a logged-in browser starts. */
-export const QUERY_USER_ENV_VAR = 'MAESTRO_QUERY_USER';
+export const QUERY_USER_ENV_VAR = 'CLDEX_QUERY_USER';
 
 export const WEB_LOGIN_USERNAME_MIN = 2;
 export const WEB_LOGIN_USERNAME_MAX = 32;
@@ -118,7 +118,7 @@ export function normalizeWebDisplayName(raw: string | undefined, username: strin
  * Encore flags a web client may never change. Switching Web Login is account
  * administration, and the desktop is the administrator (see the header): a
  * signed-in browser that could turn the gate off would keep its access after
- * the desktop disables its account. `maestro-cli` counts as the desktop.
+ * the desktop disables its account. `cldex-cli` counts as the desktop.
  */
 export const DESKTOP_ONLY_ENCORE_FLAGS = ['webLogin'] as const;
 
@@ -130,7 +130,7 @@ export function isDesktopOnlyEncoreFlag(flag: unknown): flag is DesktopOnlyEncor
 
 /** The error a web client gets for trying to switch a desktop-only flag. */
 export function desktopOnlyEncoreFlagError(flag: DesktopOnlyEncoreFlag): string {
-	return `Encore feature "${flag}" can only be changed from the Maestro desktop`;
+	return `Encore feature "${flag}" can only be changed from the Cldex desktop`;
 }
 
 const ENCORE_FEATURES_KEY = 'encoreFeatures';

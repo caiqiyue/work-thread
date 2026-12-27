@@ -155,7 +155,7 @@ export function ExtensionDetails({
 		}
 		// Requesting consent ensures the plugin holds the grants its settings back.
 		try {
-			await window.maestro.plugins.requestConsent(ext.id);
+			await window.cldex.plugins.requestConsent(ext.id);
 		} catch {
 			setConfigureOpen(false);
 			return;
@@ -163,7 +163,7 @@ export function ExtensionDetails({
 		setConfigureOpen(true);
 		const next: Record<string, boolean | string | number> = {};
 		for (const s of pluginSettings) {
-			const raw = await window.maestro.settings.get(`plugins.${ext.id}.${s.key}`);
+			const raw = await window.cldex.settings.get(`plugins.${ext.id}.${s.key}`);
 			let value: boolean | string | number = s.default;
 			if (s.type === 'boolean' && typeof raw === 'boolean') value = raw;
 			else if (s.type === 'string' && typeof raw === 'string') value = raw;
@@ -177,7 +177,7 @@ export function ExtensionDetails({
 		(key: string, value: boolean | string | number) => {
 			if (!canConfigurePlugin) return;
 			setSettingValues((prev) => ({ ...prev, [key]: value }));
-			void window.maestro.settings.set(`plugins.${ext.id}.${key}`, value);
+			void window.cldex.settings.set(`plugins.${ext.id}.${key}`, value);
 		},
 		[canConfigurePlugin, ext.id]
 	);

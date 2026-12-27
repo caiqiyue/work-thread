@@ -64,7 +64,7 @@ export type BrowserOp =
 /**
  * A box in a browser tab's viewport, in the page's CSS pixels from the
  * viewport's top-left corner: the region a `pick` names instead of an element
- * (`maestro-cli browser-pick --rect`). The page clips it to what is on screen.
+ * (`cldex-cli browser-pick --rect`). The page clips it to what is on screen.
  */
 export interface BrowserPickRect {
 	x: number;
@@ -89,7 +89,7 @@ export type BrowserPickTarget =
  * exactly as a click or a drag in Design Mode does. With `queue` it goes out as
  * its own queued message instead, exactly as the pick card's Queue button does.
  *
- * Not an MCP op. Only `maestro-cli browser-pick` sends it, through the same
+ * Not an MCP op. Only `cldex-cli browser-pick` sends it, through the same
  * resolver the MCP tools use, so the CLI and the agent tools address a tab the
  * same way. The MCP bridge never accepts it (`validateInteractionOp` is an
  * allowlist with no `pick` case). An agent can still reach it from its shell
@@ -188,7 +188,7 @@ export function readBrowserPickTarget(fields: {
 }
 
 /**
- * Set or read a browser tab's viewport preset (`maestro-cli browser-viewport`):
+ * Set or read a browser tab's viewport preset (`cldex-cli browser-viewport`):
  * the width the tab shows its page at, as the toolbar's viewport control and the
  * palette's `Browser: Viewport ...` entries choose it. With `preset` it sets it;
  * without, it only reads. Either way the result names the preset the tab shows
@@ -207,7 +207,7 @@ export interface BrowserViewportOp {
 /**
  * Op kinds that are never an interaction: `read` changes nothing, and the
  * host-only `pick` and `viewport` only reach the renderer from the desktop or
- * `maestro-cli`, never from an agent's MCP tool. None of them is gated behind
+ * `cldex-cli`, never from an agent's MCP tool. None of them is gated behind
  * the interaction permission or a per-call approval.
  */
 export const UNGATED_BROWSER_OP_KINDS = [
@@ -241,9 +241,9 @@ export interface BrowserOpResult {
 	ok: boolean;
 	/** `pick`: the AI tab whose composer holds the chip, or whose queue holds the message. */
 	aiTabId?: string;
-	/** `pick`: the staged chip's id (`maestro-cli browser-picks --remove`). Not set when queued. */
+	/** `pick`: the staged chip's id (`cldex-cli browser-picks --remove`). Not set when queued. */
 	pickId?: string;
-	/** `pick` with `queue`: the queued message's id (`maestro-cli queue remove`). */
+	/** `pick` with `queue`: the queued message's id (`cldex-cli queue remove`). */
 	queueItemId?: string;
 	/** `viewport`: the preset the tab shows after the op. */
 	viewportPreset?: BrowserViewportPreset;

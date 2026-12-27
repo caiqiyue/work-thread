@@ -15,7 +15,7 @@ import {
 } from '../plugins/plugin-panel-host';
 
 // `file:` is allowed so users can open local HTML they just generated
-// (Plotly dashboards, etc.) inside Maestro instead of bouncing to the system
+// (Plotly dashboards, etc.) inside Cldex instead of bouncing to the system
 // browser. The webview is still hardened (sandbox, no node, webSecurity true)
 // and only renders content the user explicitly opens.
 const ALLOWED_BROWSER_TAB_EMBED_PROTOCOLS = new Set(['http:', 'https:', 'file:']);
@@ -265,7 +265,7 @@ function attachBrowserTabContextMenu(
 
 /**
  * Restrict renderer-created webviews to the two sanctioned surfaces:
- * browser tabs (persist:maestro-browser-session-*) and plugin panels
+ * browser tabs (persist:cldex-browser-session-*) and plugin panels
  * (plugin:<id>, hardened by the plugin panel host). Anything else is
  * blocked before the guest exists.
  */
@@ -388,8 +388,8 @@ export function attachGuestWebviewSecurity(
 		// can handle them.  We preventDefault+stopPropagation so the page
 		// never sees the event, then forward it to the app via console.log.
 		const shortcutInjection = `(function(){
-			if(window.__maestroShortcutListenerInstalled)return;
-			window.__maestroShortcutListenerInstalled=true;
+			if(window.__cldexShortcutListenerInstalled)return;
+			window.__cldexShortcutListenerInstalled=true;
 			document.addEventListener('keydown',function(e){
 				var hasMod=e.metaKey||e.ctrlKey;
 				var hasAlt=e.altKey;
@@ -400,7 +400,7 @@ export function attachGuestWebviewSecurity(
 				if(te||re)return;
 				e.preventDefault();
 				e.stopPropagation();
-				console.log('__MAESTRO_KEY__'+JSON.stringify({
+				console.log('__CLDEX_KEY__'+JSON.stringify({
 					key:e.key,code:e.code,
 					meta:e.metaKey,control:e.ctrlKey,
 					alt:e.altKey,shift:e.shiftKey
@@ -415,7 +415,7 @@ export function attachGuestWebviewSecurity(
 		// console-message args: (event, level, message, line, sourceId)
 		guest.on('console-message', (...args: unknown[]) => {
 			const message = typeof args[2] === 'string' ? args[2] : String(args[2] ?? '');
-			const prefix = '__MAESTRO_KEY__';
+			const prefix = '__CLDEX_KEY__';
 			if (!message.startsWith(prefix)) return;
 			try {
 				const input = JSON.parse(message.slice(prefix.length));

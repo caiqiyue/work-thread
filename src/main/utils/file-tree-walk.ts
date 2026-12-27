@@ -16,9 +16,9 @@
  *
  * The traversal rules match the renderer's former implementation exactly:
  * ignore patterns, an optional root `.gitignore`, a depth cap, a soft entry cap
- * that folders are exempt from, and an always-visible `.maestro` subtree that
+ * that folders are exempt from, and an always-visible `.cldex` subtree that
  * is loaded regardless of the cap, up to the hard ALWAYS_VISIBLE_MAX_ENTRIES
- * ceiling so a runaway `.maestro` cannot flood the renderer (issue #2208).
+ * ceiling so a runaway `.cldex` cannot flood the renderer (issue #2208).
  */
 
 import fs from 'fs/promises';
@@ -33,7 +33,7 @@ import { resolveDirentType } from './dirent-utils';
 import { logger } from './logger';
 
 /** Directories that are always loaded, whatever the ignore patterns or entry cap say. */
-const ALWAYS_VISIBLE_FILES = new Set(['.maestro']);
+const ALWAYS_VISIBLE_FILES = new Set(['.cldex']);
 
 /** A node in the local file tree. Structurally identical to the renderer's `FileTreeNode`. */
 export interface LocalTreeNode {
@@ -145,7 +145,7 @@ export async function walkLocalFileTree(
  * @param relPath `/`-joined path from the scan root, matched against the
  *   expanded folders. Empty for the root itself.
  * @param unlimitedBudget When true this subtree and its descendants ignore the
- *   user's entry cap. Set for always-visible directories like `.maestro`, whose
+ *   user's entry cap. Set for always-visible directories like `.cldex`, whose
  *   contents drive Cue and Auto Run. They still stop at the hard
  *   ALWAYS_VISIBLE_MAX_ENTRIES ceiling.
  */

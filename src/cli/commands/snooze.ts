@@ -118,7 +118,7 @@ function describeSnooze(s: SnoozedTabSummary): string {
 }
 
 /**
- * `maestro-cli snooze tab <tab-id> <when>` - park a tab or tiled group.
+ * `cldex-cli snooze tab <tab-id> <when>` - park a tab or tiled group.
  *
  * The tab id is resolved against the open AI tabs first, which is what gives it
  * the `active` keyword and prefix matching. A file, terminal, browser, or group
@@ -173,7 +173,7 @@ export async function snoozeTabCommand(
 	if (result.snooze) console.log(`  Snooze: ${result.snooze.snoozeId}`);
 }
 
-/** `maestro-cli snooze list` - every parked tab, soonest wake first. */
+/** `cldex-cli snooze list` - every parked tab, soonest wake first. */
 export async function snoozeList(options: SnoozeOptions): Promise<void> {
 	const sessionId = options.agent ? resolveAgentOrFail(options.agent, options.json) : undefined;
 	const result = await sendSnooze(
@@ -225,7 +225,7 @@ async function snoozeIdAction(
 	if (!isQuiet()) console.log(formatSuccess(report(result)));
 }
 
-/** `maestro-cli snooze wake <snooze-id>` - bring a parked tab back right now. */
+/** `cldex-cli snooze wake <snooze-id>` - bring a parked tab back right now. */
 export async function snoozeWake(snoozeId: string, options: SnoozeOptions): Promise<void> {
 	await snoozeIdAction(snoozeId, options, (target) => ({
 		request: { action: 'wake', sessionId: target.agentId, targetId: target.snoozeId },
@@ -238,7 +238,7 @@ export async function snoozeWake(snoozeId: string, options: SnoozeOptions): Prom
 	}));
 }
 
-/** `maestro-cli snooze dismiss <snooze-id>` - drop a snooze and its tab. */
+/** `cldex-cli snooze dismiss <snooze-id>` - drop a snooze and its tab. */
 export async function snoozeDismiss(snoozeId: string, options: SnoozeOptions): Promise<void> {
 	await snoozeIdAction(snoozeId, options, (target) => ({
 		request: {
@@ -251,7 +251,7 @@ export async function snoozeDismiss(snoozeId: string, options: SnoozeOptions): P
 	}));
 }
 
-/** `maestro-cli snooze reschedule <snooze-id> <when>` - move a snooze. */
+/** `cldex-cli snooze reschedule <snooze-id> <when>` - move a snooze. */
 export async function snoozeReschedule(
 	snoozeId: string,
 	when: string,
@@ -270,7 +270,7 @@ export async function snoozeReschedule(
 	}));
 }
 
-/** `maestro-cli snooze history` - snoozes that have already resolved. */
+/** `cldex-cli snooze history` - snoozes that have already resolved. */
 export async function snoozeHistory(options: SnoozeOptions): Promise<void> {
 	let limit: number | undefined;
 	if (options.limit !== undefined) {

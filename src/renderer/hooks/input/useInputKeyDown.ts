@@ -44,7 +44,7 @@ import { useEventListener } from '../utils/useEventListener';
  * reimplementing the decision. Exported here, next to its only listener, so the
  * two ends of the bridge stay in one place.
  */
-export const FORCED_PARALLEL_SEND_EVENT = 'maestro:forcedParallelSend';
+export const FORCED_PARALLEL_SEND_EVENT = 'cldex:forcedParallelSend';
 
 // ============================================================================
 // Dependencies interface
@@ -166,7 +166,7 @@ export function useInputKeyDown(deps: InputKeyDownDeps): InputKeyDownReturn {
 		const activeTab = getActiveTab(activeSession);
 		if (getInputValue().trim().length === 0 && !(activeTab && hasStagedAttachments(activeTab))) {
 			logger.info('[ForcedParallel] Empty input, dispatching triggerForceSendQueued');
-			window.dispatchEvent(new CustomEvent('maestro:triggerForceSendQueued'));
+			window.dispatchEvent(new CustomEvent('cldex:triggerForceSendQueued'));
 			return;
 		}
 		logger.info('[ForcedParallel] Draft present, calling processInput');

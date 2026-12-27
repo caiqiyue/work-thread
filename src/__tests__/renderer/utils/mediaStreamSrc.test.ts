@@ -12,11 +12,11 @@ const STREAM_URL = buildMediaStreamUrl('media-token', '/tmp/clip.mp4');
 const HEX = STREAM_URL.split('/').pop();
 
 function setConfig(config: unknown): void {
-	(window as unknown as Record<string, unknown>).__MAESTRO_CONFIG__ = config;
+	(window as unknown as Record<string, unknown>).__CLDEX_CONFIG__ = config;
 }
 
 afterEach(() => {
-	delete (window as unknown as Record<string, unknown>).__MAESTRO_CONFIG__;
+	delete (window as unknown as Record<string, unknown>).__CLDEX_CONFIG__;
 	mockedIsWebDesktop.mockReturnValue(false);
 });
 

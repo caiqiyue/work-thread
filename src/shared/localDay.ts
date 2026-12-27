@@ -1,7 +1,7 @@
 /**
  * Local-calendar day keys (`YYYY-MM-DD`) and ISO week keys (`YYYY-Www`).
  *
- * Every per-day stat in Maestro buckets by the user's LOCAL calendar day, the
+ * Every per-day stat in Cldex buckets by the user's LOCAL calendar day, the
  * same boundary SQLite's `date(..., 'localtime')` draws. Never derive a key from
  * `toISOString()`: that is UTC, so everything west of Greenwich files an evening
  * under tomorrow. Never parse one with `new Date('2026-07-10')` either: that is

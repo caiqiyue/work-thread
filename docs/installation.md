@@ -1,12 +1,12 @@
 ---
 title: Installation
-description: Download and install Maestro on macOS, Windows, or Linux.
+description: Download and install Cldex on macOS, Windows, or Linux.
 icon: download
 ---
 
 ## Download
 
-Download the latest release for your platform from the [Releases](https://github.com/RunMaestro/Maestro/releases) page:
+Download the latest release for your platform from the [Releases](https://github.com/caiqiyue/work-thread/releases) page:
 
 - **macOS**: `.dmg` or `.zip` (available for both Intel and Apple Silicon)
 - **Windows**: `.exe` installer or portable `.exe` (no installation required)
@@ -15,26 +15,26 @@ Download the latest release for your platform from the [Releases](https://github
 
 ## Homebrew
 
-On macOS and Linux, you can install Maestro from the command line with [Homebrew](https://brew.sh):
+On macOS and Linux, you can install Cldex from the command line with [Homebrew](https://brew.sh):
 
 ```bash
-brew install --cask maestro
+brew install --cask cldex
 ```
 
-On Linux, this installs the AppImage as `~/Applications/Maestro.AppImage`.
+On Linux, this installs the AppImage as `~/Applications/Cldex.AppImage`.
 
-Maestro updates itself, so `brew upgrade` skips it by default. To upgrade through Homebrew instead, run `brew upgrade --cask --greedy maestro`.
+Cldex updates itself, so `brew upgrade` skips it by default. To upgrade through Homebrew instead, run `brew upgrade --cask --greedy cldex`.
 
-If you already installed Maestro on macOS from the `.dmg`, let Homebrew take over the existing app:
+If you already installed Cldex on macOS from the `.dmg`, let Homebrew take over the existing app:
 
 ```bash
-brew install --cask --adopt maestro
+brew install --cask --adopt cldex
 ```
 
-To uninstall, run `brew uninstall --cask maestro`. Your data stays in place.
+To uninstall, run `brew uninstall --cask cldex`. Your data stays in place.
 
 <Warning>
-`brew uninstall --zap --cask maestro` also moves your Maestro data (sessions, settings, playbooks, history) to the trash.
+`brew uninstall --zap --cask cldex` also moves your Cldex data (sessions, settings, playbooks, history) to the trash.
 </Warning>
 
 ## Requirements
@@ -53,13 +53,13 @@ To uninstall, run `brew uninstall --cask maestro`. Your data stays in place.
 - Git (optional, for git-aware features)
 
 <Note>
-Maestro is a pass-through to your provider. Your MCP tools, custom skills, permissions, and authentication all work in Maestro exactly as they do when running the provider directly - Maestro just orchestrates the conversation flow in batch mode.
+Cldex is a pass-through to your provider. Your MCP tools, custom skills, permissions, and authentication all work in Cldex exactly as they do when running the provider directly - Cldex just orchestrates the conversation flow in batch mode.
 </Note>
 
 ## WSL2 Users (Windows Subsystem for Linux)
 
 <Warning>
-When developing or running Maestro with WSL2, always clone and run from the **native Linux filesystem** (e.g., `/home/username/maestro`), NOT from Windows-mounted paths (`/mnt/c/...`, `/mnt/d/...`).
+When developing or running Cldex with WSL2, always clone and run from the **native Linux filesystem** (e.g., `/home/username/cldex`), NOT from Windows-mounted paths (`/mnt/c/...`, `/mnt/d/...`).
 </Warning>
 
 Using Windows mounts causes several critical issues:
@@ -76,8 +76,8 @@ Using Windows mounts causes several critical issues:
 ```bash
 # Clone to Linux filesystem (not /mnt/...)
 cd ~
-git clone https://github.com/RunMaestro/Maestro.git
-cd maestro
+git clone https://github.com/caiqiyue/work-thread.git
+cd cldex
 
 # Install dependencies
 npm install
@@ -91,7 +91,7 @@ npm run dev
 You can browse your WSL2 files from Windows Explorer using:
 
 ```
-\\wsl$\Ubuntu\home\<username>\maestro
+\\wsl$\Ubuntu\home\<username>\cldex
 ```
 
 ### Troubleshooting WSL2
@@ -106,15 +106,15 @@ For persistent issues, see [Troubleshooting](./troubleshooting) for additional W
 
 ## Building from Source
 
-If you prefer to build Maestro from source:
+If you prefer to build Cldex from source:
 
 ```bash
 # Prerequisites: Node.js 22.0.0 or higher
 node --version  # Verify version
 
 # Clone the repository
-git clone https://github.com/RunMaestro/Maestro.git
-cd maestro
+git clone https://github.com/caiqiyue/work-thread.git
+cd cldex
 
 # Install dependencies
 npm install

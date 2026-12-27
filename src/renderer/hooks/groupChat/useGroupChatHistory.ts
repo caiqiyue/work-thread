@@ -30,12 +30,12 @@ export function useGroupChatHistory(groupChatId: string | null): GroupChatHistor
 		setState({ entries: [], isLoading: true });
 
 		// Subscribe before loading, so a turn that ends mid-load is not lost.
-		const unsubscribe = window.maestro.groupChat.onHistoryEntry((chatId, entry) => {
+		const unsubscribe = window.cldex.groupChat.onHistoryEntry((chatId, entry) => {
 			if (chatId !== groupChatId) return;
 			setState((prev) => ({ ...prev, entries: [entry, ...prev.entries] }));
 		});
 
-		window.maestro.groupChat
+		window.cldex.groupChat
 			.getHistory(groupChatId)
 			.then((loaded) => {
 				if (cancelled) return;

@@ -58,7 +58,7 @@ export const ENCORE_SETTINGS: SearchableSetting[] = [
 		id: 'encore-symphony',
 		tab: 'encore',
 		tabLabel: 'Plugins',
-		label: 'Maestro Symphony',
+		label: 'Cldex Symphony',
 		description:
 			'Contribute to open source projects through curated repositories and playbook registries',
 		keywords: [
@@ -78,7 +78,7 @@ export const ENCORE_SETTINGS: SearchableSetting[] = [
 		id: 'encore-cue',
 		tab: 'encore',
 		tabLabel: 'Plugins',
-		label: 'Maestro Cue',
+		label: 'Cldex Cue',
 		description:
 			'Event-driven automation (Beta) - trigger agent prompts on timers, file changes, agent completions, GitHub PRs/issues, and pending tasks',
 		keywords: [
@@ -107,7 +107,7 @@ export const ENCORE_SETTINGS: SearchableSetting[] = [
 		tabLabel: 'Plugins',
 		label: 'Max concurrent commands',
 		description:
-			'Give Maestro Cue command subscriptions their own concurrency lane so a long agent prompt cannot delay a scheduled shell job',
+			'Give Cldex Cue command subscriptions their own concurrency lane so a long agent prompt cannot delay a scheduled shell job',
 		keywords: [
 			'cue',
 			'command',
@@ -128,7 +128,7 @@ export const ENCORE_SETTINGS: SearchableSetting[] = [
 		jumpToId: 'encore-cue',
 		label: 'Cue history retention',
 		description:
-			"How many days of Maestro Cue run history to keep. The control is in the Cue modal's Activity Log header; runs older than the window are pruned when the Cue engine starts.",
+			"How many days of Cldex Cue run history to keep. The control is in the Cue modal's Activity Log header; runs older than the window are pruned when the Cue engine starts.",
 		keywords: [
 			'cue',
 			'retention',

@@ -1,5 +1,5 @@
 /**
- * useAgentStderrListener - registers `window.maestro.process.onStderr`
+ * useAgentStderrListener - registers `window.cldex.process.onStderr`
  *
  * Routes stderr chunks to the matching session/tab via the batched updater
  * with the `isStderr` flag set so the renderer can style them differently
@@ -20,7 +20,7 @@ export interface UseAgentStderrListenerDeps {
 export function useAgentStderrListener(deps: UseAgentStderrListenerDeps): void {
 	const ownedGate = useOwnedSessionGate();
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onStderr((sessionId: string, data: string) => {
+		const unsubscribe = window.cldex.process.onStderr((sessionId: string, data: string) => {
 			// Window scoping: ignore agents this window doesn't own (broadcast events).
 			if (!ownedGate.current?.(sessionId)) return;
 			if (!data.trim()) return;

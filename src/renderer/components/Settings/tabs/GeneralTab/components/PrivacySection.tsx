@@ -19,7 +19,7 @@ export function PrivacySection({
 				icon={Bug}
 				sectionLabel="Privacy"
 				title="Send anonymous crash reports"
-				description="Help improve Maestro by automatically sending crash reports. No personal data is collected. Changes take effect after restart."
+				description="Help improve Cldex by automatically sending crash reports. No personal data is collected. Changes take effect after restart."
 				checked={crashReportingEnabled}
 				onChange={setCrashReportingEnabled}
 				theme={theme}

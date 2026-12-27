@@ -41,22 +41,22 @@ export interface SpawnProcessConfig {
 		remoteId: string | null;
 		workingDirOverride?: string;
 	};
-	// Batch Mode (Claude Code only). When true and a maestro-p binary resolves,
-	// the spawner picks between maestro-p (Time Limits / Max plan) and
+	// Batch Mode (Claude Code only). When true and a cldex-p binary resolves,
+	// the spawner picks between cldex-p (Time Limits / Max plan) and
 	// claude --print (API Limits) based on the latest usage snapshot.
-	enableMaestroP?: boolean;
-	// Refines the Adaptive opt-in: 'interactive' always drives the maestro-p
+	enableCldexP?: boolean;
+	// Refines the Adaptive opt-in: 'interactive' always drives the cldex-p
 	// TUI, 'dynamic' (default) auto-switches to API when over the usage
 	// limit. Authoritative value is read from the persisted session; this is
 	// only a fallback for callers that pass it inline.
-	maestroPMode?: 'interactive' | 'dynamic';
-	// Optional override for the maestro-p binary path. When unset/empty, the
-	// spawner falls back to the bundled maestro-p script.
-	maestroPPath?: string;
-	// maestro-p idle cap (`--max-wait`) for a TUI turn. Unset keeps maestro-p's
+	cldexPMode?: 'interactive' | 'dynamic';
+	// Optional override for the cldex-p binary path. When unset/empty, the
+	// spawner falls back to the bundled cldex-p script.
+	cldexPPath?: string;
+	// cldex-p idle cap (`--max-wait`) for a TUI turn. Unset keeps cldex-p's
 	// 300s default. Auto Run raises it to its own inactivity budget, or a long
 	// silent tool call (a test suite) is killed long before Auto Run would.
-	maestroPMaxWaitSeconds?: number;
+	cldexPMaxWaitSeconds?: number;
 	// System prompt delivery (separate from user message for token efficiency)
 	appendSystemPrompt?: string; // System prompt to pass via --append-system-prompt or embed in prompt
 	// Stats tracking options

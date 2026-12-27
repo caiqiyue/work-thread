@@ -135,7 +135,7 @@ export function planCrossAgentMentions(
 	if (targetSessionIds.length === 0) return null;
 
 	// Roster for the leading-mention check, so a message that leads with a
-	// file-shaped agent name (`@RunMaestro.ai fix this`) suppresses the local
+	// file-shaped agent name (`@cldex.invalid fix this`) suppresses the local
 	// send just like a bare `@Codex` does.
 	const knownMentionNames = buildKnownMentionNameSet(sessions, groups, sourceSessionId);
 	const routing: MentionRouting = messageStartsWithAgentMention(message, knownMentionNames)

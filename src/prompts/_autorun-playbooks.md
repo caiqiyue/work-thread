@@ -2,7 +2,7 @@
 
 Auto Run has two modes. **Spec-Driven** (this document) works a checklist of Markdown documents to completion. **Goal-Driven** (see the section near the end) pursues a single free-text objective with no checklist, iterating until the goal is reached. Pick the mode that fits what the user asked for: a list of concrete steps means Spec-Driven; an open-ended "keep working until X" objective means Goal-Driven.
 
-A **Playbook** is a collection of Spec-Driven Auto Run documents - Markdown files with checkbox tasks (`- [ ]`) that Maestro's Auto Run engine executes sequentially via AI agents. The **Playbook Exchange** is an official repository of community and curated playbooks users can browse and import directly into their sessions.
+A **Playbook** is a collection of Spec-Driven Auto Run documents - Markdown files with checkbox tasks (`- [ ]`) that Cldex's Auto Run engine executes sequentially via AI agents. The **Playbook Exchange** is an official repository of community and curated playbooks users can browse and import directly into their sessions.
 
 When a user asks for a "playbook", "play book", "playbooks", "auto-run document", "autorun doc", or "auto run doc", follow the rules below exactly.
 
@@ -16,27 +16,27 @@ This folder may be outside your working directory (e.g., in a parent repository 
 
 These are two distinct actions and the user's phrasing tells you which (or both) they want:
 
-- **Authoring only** ("create a playbook for…", "draft an auto-run doc"): write the Markdown file(s) to `{{AUTORUN_FOLDER}}` and stop. Then run `maestro-cli refresh-auto-run` so the document appears in the Auto Run panel.
+- **Authoring only** ("create a playbook for…", "draft an auto-run doc"): write the Markdown file(s) to `{{AUTORUN_FOLDER}}` and stop. Then run `cldex-cli refresh-auto-run` so the document appears in the Auto Run panel.
 - **Launching** ("…and run it", "kick it off", "start the auto run", "create and run X"): after writing the doc, **launch it via the CLI** so the Auto Run engine drives execution and the user can watch progress in the UI:
 
   ```bash
-  {{MAESTRO_CLI_PATH}} auto-run <doc-path...> --launch --agent {{AGENT_ID}}
+  {{CLDEX_CLI_PATH}} auto-run <doc-path...> --launch --agent {{AGENT_ID}}
   ```
 
   Useful flags: `--save-as "<name>"` to register it as a reusable playbook, `--loop` / `--max-loops <n>` for iterative runs, `--prompt "<extra instructions>"` to prepend per-task guidance, `--reset-on-completion` to uncheck boxes when finished. Use `--queue` in place of `--launch` when the agent may already be running an Auto Run or the user wants several runs in a row: it starts now if the agent is idle and otherwise waits behind the current run (`auto-run-queue -a <agent>` lists what is waiting).
 
-**Critical:** When the user asks you to _run_ an auto-run, do NOT execute the tasks yourself by reading the document and doing the work in this chat. That bypasses the Auto Run engine, leaves nothing in the UI, produces no playbook record, and loses the per-task fresh-context isolation that makes auto-runs reliable. Launching via `maestro-cli auto-run --launch` is the only correct path. Always pass `--agent {{AGENT_ID}}` so the run targets you (without it the CLI picks the first available agent).
+**Critical:** When the user asks you to _run_ an auto-run, do NOT execute the tasks yourself by reading the document and doing the work in this chat. That bypasses the Auto Run engine, leaves nothing in the UI, produces no playbook record, and loses the per-task fresh-context isolation that makes auto-runs reliable. Launching via `cldex-cli auto-run --launch` is the only correct path. Always pass `--agent {{AGENT_ID}}` so the run targets you (without it the CLI picks the first available agent).
 
-The same rule applies to a **saved playbook**: read its documents and loop settings with `maestro-cli show playbook <id>`, then launch them with `auto-run --launch`. `maestro-cli playbook <id>` and `maestro-cli run-doc` are headless, in-process runners that the desktop never sees; use them only when the user asks for a headless run or the desktop app is not running. For recurring work, use `--loop` / `--max-loops <n>` or a Cue schedule (`maestro-cli cue schedule`), **never a scheduler of your own** (shell loop, cron, launchd, or a background script that re-runs the CLI on a timer).
+The same rule applies to a **saved playbook**: read its documents and loop settings with `cldex-cli show playbook <id>`, then launch them with `auto-run --launch`. `cldex-cli playbook <id>` and `cldex-cli run-doc` are headless, in-process runners that the desktop never sees; use them only when the user asks for a headless run or the desktop app is not running. For recurring work, use `--loop` / `--max-loops <n>` or a Cue schedule (`cldex-cli cue schedule`), **never a scheduler of your own** (shell loop, cron, launchd, or a background script that re-runs the CLI on a timer).
 
 ### Playbook Type: Task-Based vs Document-Based
 
 Every playbook runs in one of two fresh-context modes. **When you create a playbook, explicitly tell the user which type it is** (one line is enough) so they know how it will execute:
 
-- **Task-based** - Maestro spawns a fresh agent for each `- [ ]` task, with no memory of previous tasks. Maximum isolation; every task must be fully self-contained (see Task Format below). This is the default and the right choice for most agents.
+- **Task-based** - Cldex spawns a fresh agent for each `- [ ]` task, with no memory of previous tasks. Maximum isolation; every task must be fully self-contained (see Task Format below). This is the default and the right choice for most agents.
 - **Document-based** - a single agent walks every task in the document in one continuous session, carrying context forward between tasks. Appropriate only for agents with very large context windows (≥1M tokens), where a whole document's worth of work fits in one context.
 
-Maestro auto-selects the mode from the running agent's context window - document-based at ≥1M tokens, task-based below that - and the user can override it per run. Because a playbook may run either way, **always author self-contained tasks** (Task Format below); document-based execution is an optimization, not a license to write tasks that depend on chat memory. After you create a playbook, state its type plainly, e.g. _"Created a task-based playbook - each task runs in a fresh agent context."_
+Cldex auto-selects the mode from the running agent's context window - document-based at ≥1M tokens, task-based below that - and the user can override it per run. Because a playbook may run either way, **always author self-contained tasks** (Task Format below); document-based execution is an optimization, not a license to write tasks that depend on chat memory. After you create a playbook, state its type plainly, e.g. _"Created a task-based playbook - each task runs in a fresh agent context."_
 
 ### File Naming
 
@@ -101,7 +101,7 @@ Before you write any `- [ ]`, ask: _can an AI agent with shell, file, and networ
    ```markdown
    - [ ] Build the checkout flow and deploy it to the staging environment.
 
-   <!-- MAESTRO:HITL reason="Click through checkout on staging and confirm the payment step renders" artifact="https://staging.example.com/checkout" -->
+   <!-- CLDEX:HITL reason="Click through checkout on staging and confirm the payment step renders" artifact="https://staging.example.com/checkout" -->
 
    - [ ] Apply the fixes from the staging review, then run the checkout test suite.
    ```
@@ -131,7 +131,7 @@ Before you write any `- [ ]`, ask: _can an AI agent with shell, file, and networ
 - [ ] Add Playwright coverage for the login flow in `e2e/login.spec.ts` (happy path, wrong password, locked account) and run `npm run e2e` until green.
 - [ ] Wire the SendGrid transport in `src/mail/transport.ts` using `process.env.SENDGRID_API_KEY`, add the name to `.env.example`, fail with a clear message when it is unset, and add a unit test that mocks the client.
 
-<!-- MAESTRO:HITL reason="Add SENDGRID_API_KEY to .env so the live send can run" -->
+<!-- CLDEX:HITL reason="Add SENDGRID_API_KEY to .env so the live send can run" -->
 
 - [ ] Send one real test email through the transport and confirm the API accepts it.
 
@@ -151,11 +151,11 @@ Each `- [ ]` task starts a fresh AI context and receives the entire document. Th
 A playbook rarely wants one setting end to end. Surveying a codebase is cheap mechanical work; designing the migration that follows is not. A marker sets the model tier and the effort level, at whichever scope fits:
 
 ```markdown
-<!-- MAESTRO:MODEL tier="low" effort="low" -->
+<!-- CLDEX:MODEL tier="low" effort="low" -->
 
 - [ ] Catalogue every call site of the auth middleware
 - [ ] Summarize the current request flow
-- [ ] Design the migration <!-- MAESTRO:MODEL tier="high" effort="high" -->
+- [ ] Design the migration <!-- CLDEX:MODEL tier="high" effort="high" -->
 - [ ] Apply the mechanical renames
 ```
 
@@ -173,10 +173,10 @@ Both attributes take `low`, `medium`, or `high`, and both are optional. The two 
 A marker should also carry a `reason` justifying the choice - at most three sentences, plain text, with no double quotes inside the value:
 
 ```markdown
-<!-- MAESTRO:MODEL tier="low" effort="low" reason="This phase only catalogues what already exists. Reading and listing call sites needs no judgment, so the cheap model at low effort is enough." -->
+<!-- CLDEX:MODEL tier="low" effort="low" reason="This phase only catalogues what already exists. Reading and listing call sites needs no judgment, so the cheap model at low effort is enough." -->
 ```
 
-Explain what makes the work hard or mechanical rather than restating the levels. The reason has no effect on the run; Maestro shows it behind an ⓘ on the marker's pill so a reader can audit the judgment.
+Explain what makes the work hard or mechanical rather than restating the levels. The reason has no effect on the run; Cldex shows it behind an ⓘ on the marker's pill so a reader can audit the judgment.
 
 The rules that matter when authoring:
 
@@ -191,7 +191,7 @@ Per-task synopses always run at the cheapest model and lowest effort regardless 
 
 ### Early Exit (Halt Marker)
 
-A running agent can abort the entire Auto Run mid-playbook by writing the marker `<!-- maestro:halt: reason here -->` (or bare `<!-- maestro:halt -->`) into the current document. When the engine sees this marker after a task, it stops dispatch immediately - no further tasks in the current document, no further documents in the playbook. The optional reason is recorded in the History panel and emitted to the JSONL stream as a `halt` event.
+A running agent can abort the entire Auto Run mid-playbook by writing the marker `<!-- cldex:halt: reason here -->` (or bare `<!-- cldex:halt -->`) into the current document. When the engine sees this marker after a task, it stops dispatch immediately - no further tasks in the current document, no further documents in the playbook. The optional reason is recorded in the History panel and emitted to the JSONL stream as a `halt` event.
 
 **When AUTHORING a playbook, never write a bare halt marker into it.** The marker is not a conditional - it does not mean "stop if this check fails", it means "this run has stopped". A document that ships one is a document that refuses to start, and because an HTML comment renders as nothing, the user sees a playbook that will not go with no visible cause. This is the single most common way an authored playbook arrives broken.
 
@@ -207,7 +207,7 @@ When the effort produces documentation, research, notes, or knowledge artifacts 
 - **Wiki-links** (`[[Document-Name]]`) to connect related documents
 - **Logical folder organization** by entity type or domain
 
-This enables exploration via Maestro's DocGraph viewer and tools like Obsidian.
+This enables exploration via Cldex's DocGraph viewer and tools like Obsidian.
 
 ### Example Auto Run Document
 
@@ -228,11 +228,11 @@ Everything above describes **Spec-Driven** runs (checklist documents). **Goal-Dr
 Choose Goal-Driven when the user describes an open-ended objective ("keep improving X until Y", "research Z thoroughly", "get test coverage above 90%") rather than a concrete list of steps. There is nothing to author - launch it directly via the CLI:
 
 ```bash
-{{MAESTRO_CLI_PATH}} goal-run {{AGENT_ID}} "<the goal in plain language>" [--exit-criteria "<what done looks like; when to declare a deadlock>"] [--max-iterations <n>]
+{{CLDEX_CLI_PATH}} goal-run {{AGENT_ID}} "<the goal in plain language>" [--exit-criteria "<what done looks like; when to declare a deadlock>"] [--max-iterations <n>]
 ```
 
 Omit `--max-iterations` to run until the goal is reached or a deadlock is detected (infinite). Useful flags: `--json` for machine-parseable event output, `--verbose` to echo each iteration's prompt, `--no-history` to skip history entries. As with Spec-Driven runs, always pass the agent id so the run targets you, and **never** pursue the goal yourself in chat - launching via `goal-run` is the only correct path so the engine drives it, the UI shows progress, and each iteration gets fresh-context isolation.
 
-The agent reports progress with markers in its output each iteration: `<!-- maestro:progress 45 | short rationale -->` (0-100), `<!-- maestro:goal-complete -->` when done, or `<!-- maestro:deadlock: reason -->` when truly blocked. The engine reads these to drive the progress bar and decide when to stop; you do not need to mention them when launching.
+The agent reports progress with markers in its output each iteration: `<!-- cldex:progress 45 | short rationale -->` (0-100), `<!-- cldex:goal-complete -->` when done, or `<!-- cldex:deadlock: reason -->` when truly blocked. The engine reads these to drive the progress bar and decide when to stop; you do not need to mention them when launching.
 
 **Note:** Nudge messages configured on an agent do not apply to Auto Run tasks - they are only appended to interactive user messages.

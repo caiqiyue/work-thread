@@ -1,5 +1,5 @@
 /**
- * File watcher provider for Maestro Cue file.changed subscriptions.
+ * File watcher provider for Cldex Cue file.changed subscriptions.
  *
  * Wraps chokidar to watch glob patterns with per-file debouncing
  * and produces CueEvent instances for the engine.
@@ -47,7 +47,7 @@ function errorCode(error: unknown): string | undefined {
 
 /**
  * The `WATCH_LIMIT_ERROR_CODES` code `error` carries, if any: the OS file-watch
- * limit is used up, which is the host's state and not a Maestro fault.
+ * limit is used up, which is the host's state and not a Cldex fault.
  */
 export function watchLimitErrorCode(error: unknown): string | undefined {
 	const code = errorCode(error);

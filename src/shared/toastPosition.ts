@@ -12,7 +12,7 @@ export const TOAST_POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-
 
 export type ToastPosition = (typeof TOAST_POSITIONS)[number];
 
-/** Maestro's historical placement, and the default for new installs. */
+/** Cldex's historical placement, and the default for new installs. */
 export const DEFAULT_TOAST_POSITION: ToastPosition = 'bottom-right';
 
 export const isToastPosition = (value: unknown): value is ToastPosition =>

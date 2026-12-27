@@ -1,5 +1,5 @@
 /**
- * useAgentThinkingListener - registers `window.maestro.process.onThinkingChunk`
+ * useAgentThinkingListener - registers `window.cldex.process.onThinkingChunk`
  *
  * High-frequency stream - chunks are buffered and flushed inside a single
  * `requestAnimationFrame` to coalesce up to 60Hz worth of writes into one
@@ -51,7 +51,7 @@ export function useAgentThinkingListener(): void {
 		const setSessions = useSessionStore.getState().setSessions;
 		const thinkingChunkBuffer = thinkingChunkBufferRef.current;
 
-		const unsubscribe = window.maestro.process.onThinkingChunk?.(
+		const unsubscribe = window.cldex.process.onThinkingChunk?.(
 			(sessionId: string, content: string) => {
 				// Window scoping: ignore agents this window doesn't own (broadcast events).
 				if (!ownedGate.current?.(sessionId)) return;

@@ -1,7 +1,7 @@
 /**
  * Unit tests for the web-desktop load-failure policy.
  *
- * Regression cover for #1387: a tab left open across a Maestro rebuild holds a
+ * Regression cover for #1387: a tab left open across a Cldex rebuild holds a
  * stale module graph, so the first lazily-imported chunk 404s. That used to hit
  * index.html's boot error handler, which wiped #root and blamed the user's
  * Wi-Fi. The policy here must instead reload once (stale asset), and must leave
@@ -143,7 +143,7 @@ describe('reload guard storage', () => {
 	});
 
 	it('treats a corrupt value as no reload', () => {
-		expect(readLastReloadAt(fakeStorage({ 'maestro:stale-asset-reload-at': 'nope' }))).toBe(0);
+		expect(readLastReloadAt(fakeStorage({ 'cldex:stale-asset-reload-at': 'nope' }))).toBe(0);
 	});
 
 	it('never throws when storage is unavailable or blocked', () => {
@@ -182,9 +182,9 @@ describe('reload guard storage', () => {
 
 describe('installLoadFailureHandler', () => {
 	interface TestWindow {
-		__maestroShowBootError?: ReturnType<typeof vi.fn>;
-		__maestroHandleLoadFailure?: (reason: unknown) => void;
-		__maestroBooted?: boolean;
+		__cldexShowBootError?: ReturnType<typeof vi.fn>;
+		__cldexHandleLoadFailure?: (reason: unknown) => void;
+		__cldexBooted?: boolean;
 	}
 
 	const testWindow = () => window as unknown as TestWindow;
@@ -201,27 +201,27 @@ describe('installLoadFailureHandler', () => {
 			Object.defineProperty(window, 'sessionStorage', realSessionStorage);
 		}
 		window.sessionStorage.clear();
-		delete testWindow().__maestroBooted;
-		delete testWindow().__maestroHandleLoadFailure;
+		delete testWindow().__cldexBooted;
+		delete testWindow().__cldexHandleLoadFailure;
 		reload = vi.fn();
 		// jsdom's location.reload is not writable; redefine it for the test.
 		Object.defineProperty(window, 'location', {
 			configurable: true,
 			value: { ...window.location, reload },
 		});
-		testWindow().__maestroShowBootError = vi.fn();
+		testWindow().__cldexShowBootError = vi.fn();
 		vi.spyOn(console, 'warn').mockImplementation(() => {});
 		installLoadFailureHandler();
 	});
 
-	const fire = (reason: unknown) => testWindow().__maestroHandleLoadFailure?.(reason);
+	const fire = (reason: unknown) => testWindow().__cldexHandleLoadFailure?.(reason);
 
 	it('reloads once on a stale chunk and records the attempt', () => {
 		markBooted();
 		fire(new Error('Failed to fetch dynamically imported module: /assets/x-abc.js'));
 
 		expect(reload).toHaveBeenCalledTimes(1);
-		expect(testWindow().__maestroShowBootError).not.toHaveBeenCalled();
+		expect(testWindow().__cldexShowBootError).not.toHaveBeenCalled();
 		expect(readLastReloadAt(window.sessionStorage)).toBeGreaterThan(0);
 	});
 
@@ -234,7 +234,7 @@ describe('installLoadFailureHandler', () => {
 		fire(new Error('Failed to fetch dynamically imported module: /assets/y-def.js'));
 
 		expect(reload).not.toHaveBeenCalled();
-		const [, , hint] = testWindow().__maestroShowBootError!.mock.calls[0];
+		const [, , hint] = testWindow().__cldexShowBootError!.mock.calls[0];
 		expect(hint).toMatch(/updated or restarted/i);
 		// A tunnel dropping requests presents identically, so the hint names it too.
 		expect(hint).toMatch(/tunnel/i);
@@ -247,16 +247,16 @@ describe('installLoadFailureHandler', () => {
 		fire(new Error('some app-level bug'));
 
 		expect(reload).not.toHaveBeenCalled();
-		expect(testWindow().__maestroShowBootError).not.toHaveBeenCalled();
+		expect(testWindow().__cldexShowBootError).not.toHaveBeenCalled();
 	});
 
 	it('still surfaces unrelated failures that happen before boot', () => {
 		fire(new Error('SyntaxError: unexpected token'));
 
 		expect(reload).not.toHaveBeenCalled();
-		expect(testWindow().__maestroShowBootError).toHaveBeenCalledTimes(1);
+		expect(testWindow().__cldexShowBootError).toHaveBeenCalledTimes(1);
 		// No stale-asset hint - falls through to the inline default (network).
-		expect(testWindow().__maestroShowBootError!.mock.calls[0][2]).toBeUndefined();
+		expect(testWindow().__cldexShowBootError!.mock.calls[0][2]).toBeUndefined();
 	});
 
 	// The cooldown is read back out of the same key the guard writes, so a guard
@@ -274,7 +274,7 @@ describe('installLoadFailureHandler', () => {
 		fire(new Error('Failed to fetch dynamically imported module: /assets/x-abc.js'));
 
 		expect(reload).not.toHaveBeenCalled();
-		expect(testWindow().__maestroShowBootError).toHaveBeenCalledTimes(1);
+		expect(testWindow().__cldexShowBootError).toHaveBeenCalledTimes(1);
 	});
 
 	// A lazy import the app awaits and handles itself never becomes an unhandled

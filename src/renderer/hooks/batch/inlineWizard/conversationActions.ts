@@ -462,7 +462,7 @@ export function useInlineWizardConversationActions({
 			const session = conversationSessionsMap.current.get(tabId);
 			if (session) {
 				try {
-					await window.maestro.process.kill(session.sessionId);
+					await window.cldex.process.kill(session.sessionId);
 				} catch (error) {
 					logger.warn('[useInlineWizard] Failed to kill wizard process on cancel', undefined, {
 						sessionId: session.sessionId,

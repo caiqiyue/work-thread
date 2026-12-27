@@ -21,9 +21,9 @@ import type { Shortcut } from '../../types';
  * shortcuts, a command that needs an active tab) apply equally to both, so
  * items that don't apply right now simply no-op.
  *
- * A menu item with no keystroke to replay (About Maestro) arrives instead as a
+ * A menu item with no keystroke to replay (About Cldex) arrives instead as a
  * UI surface id and opens through `openUiSurface`, the same path
- * `maestro-cli open` takes.
+ * `cldex-cli open` takes.
  *
  * Same synthetic-event technique the codebase already uses to route keystrokes
  * out of a focused webview (onBrowserTabShortcutKey) and out of xterm (Cmd+F).
@@ -35,7 +35,7 @@ export function useAppMenuBridge(): void {
 	const tabShortcuts = useSettingsStore((s) => s.tabShortcuts);
 
 	useEffect(() => {
-		const app = window.maestro?.app;
+		const app = window.cldex?.app;
 		if (!app?.setMenuShortcutKeys) return;
 
 		const keys: Record<string, string[]> = {};
@@ -54,7 +54,7 @@ export function useAppMenuBridge(): void {
 	}, [shortcuts, tabShortcuts]);
 
 	useEffect(() => {
-		const app = window.maestro?.app;
+		const app = window.cldex?.app;
 		if (!app?.onMenuCommand) return;
 
 		return app.onMenuCommand((shortcutId) => {
@@ -68,7 +68,7 @@ export function useAppMenuBridge(): void {
 	}, [shortcuts, tabShortcuts]);
 
 	useEffect(() => {
-		const app = window.maestro?.app;
+		const app = window.cldex?.app;
 		if (!app?.onMenuOpenSurface) return;
 		return app.onMenuOpenSurface((surfaceId) => {
 			openUiSurface(surfaceId);

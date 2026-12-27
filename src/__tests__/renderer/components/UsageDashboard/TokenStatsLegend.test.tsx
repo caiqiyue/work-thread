@@ -111,7 +111,7 @@ describe('TokenStats timeline legend', () => {
 	beforeEach(() => {
 		storage.clear();
 		clearCachedResources();
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			stats: { getTokenUsage: vi.fn().mockResolvedValue(aggregate) },
 		};
 	});
@@ -186,7 +186,7 @@ describe('TokenStats framing', () => {
 	});
 
 	function mountWith(over: Partial<TokenUsageAggregate>) {
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			stats: { getTokenUsage: vi.fn().mockResolvedValue({ ...aggregate, ...over }) },
 		};
 		return render(<TokenStats timeRange="week" theme={theme} />);
@@ -236,7 +236,7 @@ describe('TokenStats framing', () => {
 	});
 
 	it('shows the error, not an empty state, when the read fails', async () => {
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			stats: { getTokenUsage: vi.fn().mockRejectedValue(new Error('disk on fire')) },
 		};
 		render(<TokenStats timeRange="quarter" theme={theme} />);
@@ -261,7 +261,7 @@ describe('TokenStats breakdown paging', () => {
 	}
 
 	function mountWithProjects(count: number) {
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			stats: {
 				getTokenUsage: vi.fn().mockResolvedValue({ ...aggregate, byProject: projects(count) }),
 			},

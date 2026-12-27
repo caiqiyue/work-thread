@@ -14,7 +14,7 @@ import type { Session, AITab } from '../types';
 import { captureException } from './sentry';
 
 /** Window event fired whenever any session's starred state changes. */
-const STARRED_CHANGED_EVENT = 'maestro:starredSessionsChanged';
+const STARRED_CHANGED_EVENT = 'cldex:starredSessionsChanged';
 
 /** Broadcast that a session's starred state changed (after the disk write resolves). */
 export function notifyStarredSessionsChanged(): void {
@@ -49,9 +49,9 @@ export async function persistSessionStarred(
 	starred: boolean
 ): Promise<void> {
 	if (agentId === 'claude-code') {
-		await window.maestro.claude.updateSessionStarred(projectPath, agentSessionId, starred);
+		await window.cldex.claude.updateSessionStarred(projectPath, agentSessionId, starred);
 	} else {
-		await window.maestro.agentSessions.setSessionStarred(
+		await window.cldex.agentSessions.setSessionStarred(
 			agentId,
 			projectPath,
 			agentSessionId,

@@ -157,7 +157,7 @@ Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
 const originalResizeObserver = global.ResizeObserver;
 global.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
 
-// Mock maestro API
+// Mock cldex API
 const mockGetAggregation = vi.fn();
 const mockExportUsage = vi.fn();
 const mockOnStatsUpdate = vi.fn(() => vi.fn());
@@ -167,7 +167,7 @@ const mockGetDatabaseSize = vi.fn();
 const mockSaveFile = vi.fn();
 const mockWriteFile = vi.fn();
 
-Object.defineProperty(window, 'maestro', {
+Object.defineProperty(window, 'cldex', {
 	value: {
 		stats: {
 			getAggregation: mockGetAggregation,
@@ -186,7 +186,7 @@ Object.defineProperty(window, 'maestro', {
 		dialog: { saveFile: mockSaveFile },
 		fs: { writeFile: mockWriteFile },
 		// Usage snapshot samplers fired by the dashboard's quota-on-open effect.
-		// Without these the effect throws on `window.maestro.agents` and leaks an
+		// Without these the effect throws on `window.cldex.agents` and leaks an
 		// unhandled rejection.
 		agents: {
 			refreshClaudeUsageSnapshots: vi.fn().mockResolvedValue({ refreshed: 0 }),
@@ -283,7 +283,7 @@ describe('UsageDashboard Responsive Layout', () => {
 		// Pin the Encore flags this file was written against. Cue ships on by
 		// default, which adds a Cue tab and a cueStats fetch these tests do not mock.
 		useSettingsStore.setState((s) => ({
-			encoreFeatures: { ...s.encoreFeatures, usageStats: true, maestroCue: false },
+			encoreFeatures: { ...s.encoreFeatures, usageStats: true, cldexCue: false },
 		}));
 		mockGetAggregation.mockResolvedValue(createSampleData());
 		mockExportUsage.mockResolvedValue({

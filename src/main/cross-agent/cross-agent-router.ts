@@ -10,7 +10,7 @@
  * exits - parse the output to text and stream it back through `onChunk`.
  *
  * Design notes (why it looks like Group Chat):
- * - Spawning + SSH + maestro-p handling is delegated to
+ * - Spawning + SSH + cldex-p handling is delegated to
  *   {@link spawnGroupChatAgent}, the codebase's one consolidated agent-spawn
  *   helper. We deliberately DO NOT duplicate that SSH/token-mode logic.
  * - Output parsing reuses {@link extractTextFromStreamJson}, the same helper
@@ -50,7 +50,7 @@ import { logger } from '../utils/logger';
 import { captureException } from '../utils/sentry';
 import { createIdleWatchdog, type IdleWatchdog } from '../utils/idle-watchdog';
 import { AGENT_LIVENESS_EVENTS } from '../utils/agent-liveness';
-import { MAESTRO_P_WORKSPACE_UNTRUSTED_EXIT_CODE } from '../agents/claudeSpawnCore';
+import { CLDEX_P_WORKSPACE_UNTRUSTED_EXIT_CODE } from '../agents/claudeSpawnCore';
 
 const LOG_CONTEXT = '[CrossAgentRouter]';
 
@@ -157,9 +157,9 @@ export interface CrossAgentTargetSession {
 	/** Per-session context-window override (folded into agentConfigValues.contextWindow). */
 	customContextWindow?: number;
 	/** Claude token-source opt-in (Claude Code targets only). */
-	enableMaestroP?: boolean;
-	maestroPMode?: 'interactive' | 'dynamic';
-	maestroPPath?: string;
+	enableCldexP?: boolean;
+	cldexPMode?: 'interactive' | 'dynamic';
+	cldexPPath?: string;
 	sshRemoteConfig?: AgentSshRemoteConfig | null;
 }
 
@@ -188,16 +188,16 @@ export interface StartCrossAgentRequestOptions {
 
 /** Header prepended to a consult that forwards the source agent's transcript. */
 const CONSULT_HEADER =
-	'You are being consulted by another agent in Maestro. Below is the conversation transcript so far, followed by a question.';
+	'You are being consulted by another agent in Cldex. Below is the conversation transcript so far, followed by a question.';
 
 /**
- * Header for a consult with no transcript behind it - `maestro-cli ask`, whose
+ * Header for a consult with no transcript behind it - `cldex-cli ask`, whose
  * whole point is a FRESH context: the calling agent writes a self-contained
  * question rather than relaying a conversation. Announcing a transcript that
  * isn't there sends the target hunting for context it will never find.
  */
 const CONSULT_HEADER_NO_TRANSCRIPT =
-	'You are being consulted by another agent in Maestro. There is no prior conversation to read - the question below is self-contained.';
+	'You are being consulted by another agent in Cldex. There is no prior conversation to read - the question below is self-contained.';
 
 /**
  * Access grant appended to the header when the source agent forwards its working
@@ -239,12 +239,12 @@ function cwdGrant(sourceCwd: string, writable: boolean): string {
 }
 
 /**
- * The error a failed consult reports. maestro-p's exit 7 gets its own message:
+ * The error a failed consult reports. cldex-p's exit 7 gets its own message:
  * it names the folder claude has not trusted and how to fix it, where the
  * generic "no visible output" left the caller guessing (#1872).
  */
 function consultExitError(target: CrossAgentTargetSession, code: number, text: string): string {
-	if (target.toolType === 'claude-code' && code === MAESTRO_P_WORKSPACE_UNTRUSTED_EXIT_CODE) {
+	if (target.toolType === 'claude-code' && code === CLDEX_P_WORKSPACE_UNTRUSTED_EXIT_CODE) {
 		return `${target.name} could not start: Claude Code has not trusted the folder ${target.cwd} (exit code ${code}). Open claude in that folder once and choose "Yes, I trust this folder".`;
 	}
 	return text
@@ -294,7 +294,7 @@ function handoffHeader(sourceAgentName: string | undefined, hasTranscript: boole
 		? "Below is the conversation that led up to it, then the user's instruction, then the result."
 		: "Below is the user's instruction, then the result.";
 	return (
-		`You are receiving a hand-off in Maestro. The user asked ${source} to do some work and ` +
+		`You are receiving a hand-off in Cldex. The user asked ${source} to do some work and ` +
 		`forward the result to you. ${context} Act on the result as the instruction asks; do not ` +
 		'redo the work it describes.'
 	);
@@ -677,10 +677,10 @@ export async function startCrossAgentRequest(
 			tokenMode: getClaudeTokenMode(target, {
 				sshEnabled: !!target.sshRemoteConfig?.enabled,
 			}),
-			maestroPPath: target.maestroPPath,
+			cldexPPath: target.cldexPPath,
 			processManager,
 			readOnlyMode: !writable,
-			// Background/orchestrated caller: maestro-p otherwise applies its own 300s
+			// Background/orchestrated caller: cldex-p otherwise applies its own 300s
 			// idle default and kills a still-working consult long before our budget.
 			maxWaitSeconds: Math.ceil(CROSS_AGENT_IDLE_TIMEOUT_MS / 1000),
 			// The consult runs in the target agent's own cwd, so a TUI target may

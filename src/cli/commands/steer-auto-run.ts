@@ -79,7 +79,7 @@ function describeReply(delivery: SteeringDeliverySummary, steerable: boolean): s
 }
 
 /**
- * `maestro-cli steer-auto-run send <note> -a <agent>` - park a note for the
+ * `cldex-cli steer-auto-run send <note> -a <agent>` - park a note for the
  * next task of a running Auto Run.
  *
  * The length is checked HERE as well as on the far side: the panel caps a note
@@ -119,7 +119,7 @@ export async function steerAutoRunSend(note: string, options: SteerAutoRunOption
 }
 
 /**
- * `maestro-cli steer-auto-run list -a <agent>` - the notes still waiting, and
+ * `cldex-cli steer-auto-run list -a <agent>` - the notes still waiting, and
  * the ones a task took together with that task's reply.
  *
  * Works after the run has ended: the reply to a run's last note lands as the
@@ -167,7 +167,7 @@ export async function steerAutoRunList(options: SteerAutoRunOptions): Promise<vo
 }
 
 /**
- * `maestro-cli steer-auto-run cancel <note-id> -a <agent>` - take back a note
+ * `cldex-cli steer-auto-run cancel <note-id> -a <agent>` - take back a note
  * no task has read yet. Accepts a unique id prefix, resolved against the
  * pending list so the far side is always handed a whole id.
  */

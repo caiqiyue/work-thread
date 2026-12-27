@@ -31,8 +31,8 @@ function makeSession(overrides: Partial<Session> = {}): Session {
 describe('sideQuestion service', () => {
 	beforeEach(() => {
 		ask.mockReset();
-		(window as unknown as { maestro: unknown }).maestro = {
-			...(window as unknown as { maestro?: object }).maestro,
+		(window as unknown as { cldex: unknown }).cldex = {
+			...(window as unknown as { cldex?: object }).cldex,
 			sideQuestion: { ask },
 		};
 		useSideQuestionStore.setState({ entries: {} });

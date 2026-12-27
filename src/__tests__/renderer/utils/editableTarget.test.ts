@@ -20,7 +20,7 @@ function press(target: EventTarget, key: string, mods: Mods = {}) {
 }
 
 describe('editableTarget', () => {
-	const bridge = window.maestro as unknown as { platform: string };
+	const bridge = window.cldex as unknown as { platform: string };
 	const originalPlatform = bridge.platform;
 	const originalProcessPlatform = process.platform;
 	const field = document.createElement('textarea');

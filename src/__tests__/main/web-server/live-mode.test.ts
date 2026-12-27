@@ -37,7 +37,7 @@ vi.mock('../../../main/web-server/auth/cli-secret', () => ({
 	getCliSecret: vi.fn(() => 'secret'),
 }));
 
-// The stable link talks to runmaestro.ai; never let a test reach the network.
+// The stable link talks to cldex.invalid; never let a test reach the network.
 vi.mock('../../../main/utils/fetchWithTimeout', () => ({
 	fetchWithTimeout: vi.fn(async () => ({ ok: true, status: 200 })),
 }));
@@ -280,18 +280,18 @@ describe('Live Mode service', () => {
 
 		it('runs the named tunnel saved on this machine, at its fixed hostname', async () => {
 			const tunnel = makeTunnel();
-			tunnel.start.mockResolvedValue({ success: true, url: 'https://maestro.example.com' });
+			tunnel.start.mockResolvedValue({ success: true, url: 'https://cldex.example.com' });
 			const store = makeMachineStore({
-				remoteControlNamedTunnel: { hostname: 'maestro.example.com', tunnel: 'maestro' },
+				remoteControlNamedTunnel: { hostname: 'cldex.example.com', tunnel: 'cldex' },
 			});
 
 			const result = await startTunnel(makeServer() as never, tunnel, store);
 
 			expect(tunnel.start).toHaveBeenCalledWith(8080, {
-				hostname: 'maestro.example.com',
-				tunnel: 'maestro',
+				hostname: 'cldex.example.com',
+				tunnel: 'cldex',
 			});
-			expect(result).toEqual({ success: true, url: 'https://maestro.example.com/tok' });
+			expect(result).toEqual({ success: true, url: 'https://cldex.example.com/tok' });
 		});
 
 		it('falls back to a quick tunnel when the saved named tunnel is malformed', async () => {
@@ -319,20 +319,20 @@ describe('Live Mode service', () => {
 			const tunnel = makeTunnel();
 
 			const result = await setNamedTunnel(
-				{ hostname: 'https://Maestro.example.com/', tunnel: TUNNEL_TOKEN },
+				{ hostname: 'https://Cldex.example.com/', tunnel: TUNNEL_TOKEN },
 				makeServer() as never,
 				tunnel,
 				store
 			);
 
 			expect(store.set).toHaveBeenCalledWith(REMOTE_CONTROL_NAMED_TUNNEL_KEY, {
-				hostname: 'maestro.example.com',
+				hostname: 'cldex.example.com',
 				tunnel: TUNNEL_TOKEN,
 			});
 			expect(result).toEqual({
 				success: true,
 				namedTunnel: {
-					hostname: 'maestro.example.com',
+					hostname: 'cldex.example.com',
 					kind: 'token',
 					name: null,
 					service: 'http://127.0.0.1:8080',
@@ -347,7 +347,7 @@ describe('Live Mode service', () => {
 			const store = makeMachineStore();
 
 			const result = await setNamedTunnel(
-				{ hostname: 'abc.trycloudflare.com', tunnel: 'maestro' },
+				{ hostname: 'abc.trycloudflare.com', tunnel: 'cldex' },
 				makeServer() as never,
 				makeTunnel(),
 				store
@@ -366,25 +366,25 @@ describe('Live Mode service', () => {
 				url: 'https://old.trycloudflare.com',
 				error: null,
 			} as never);
-			tunnel.start.mockResolvedValue({ success: true, url: 'https://maestro.example.com' });
+			tunnel.start.mockResolvedValue({ success: true, url: 'https://cldex.example.com' });
 
 			const result = await setNamedTunnel(
-				{ hostname: 'maestro.example.com', tunnel: 'maestro' },
+				{ hostname: 'cldex.example.com', tunnel: 'cldex' },
 				makeServer() as never,
 				tunnel,
 				store
 			);
 
 			expect(tunnel.start).toHaveBeenCalledWith(8080, {
-				hostname: 'maestro.example.com',
-				tunnel: 'maestro',
+				hostname: 'cldex.example.com',
+				tunnel: 'cldex',
 			});
-			expect(result.tunnel).toEqual({ success: true, url: 'https://maestro.example.com/tok' });
+			expect(result.tunnel).toEqual({ success: true, url: 'https://cldex.example.com/tok' });
 		});
 
 		it('clears the tunnel with null, back to quick tunnels', async () => {
 			const store = makeMachineStore({
-				remoteControlNamedTunnel: { hostname: 'maestro.example.com', tunnel: 'maestro' },
+				remoteControlNamedTunnel: { hostname: 'cldex.example.com', tunnel: 'cldex' },
 			});
 
 			const result = await setNamedTunnel(null, makeServer() as never, makeTunnel(), store);
@@ -395,13 +395,13 @@ describe('Live Mode service', () => {
 
 		it('summarizes the saved tunnel with no service while Live is off', () => {
 			const store = makeMachineStore({
-				remoteControlNamedTunnel: { hostname: 'maestro.example.com', tunnel: 'maestro' },
+				remoteControlNamedTunnel: { hostname: 'cldex.example.com', tunnel: 'cldex' },
 			});
 
 			expect(getNamedTunnelSummary(null, store)).toEqual({
-				hostname: 'maestro.example.com',
+				hostname: 'cldex.example.com',
 				kind: 'name',
-				name: 'maestro',
+				name: 'cldex',
 				service: null,
 			});
 		});
@@ -468,7 +468,7 @@ describe('Live Mode service', () => {
 
 		/**
 		 * One app run: an empty server slot over the settings that are on disk.
-		 * `local` is this machine's own store (maestro-bootstrap in userData);
+		 * `local` is this machine's own store (cldex-bootstrap in userData);
 		 * `store` may be a synced settings file other machines also read.
 		 */
 		function launch(
@@ -681,7 +681,7 @@ describe('Live Mode service', () => {
 			const run = launch(store, undefined, memoryStore({ [REMOTE_CONTROL_WAS_ON_KEY]: true }));
 			const tunnel = connectingTunnel();
 
-			// `maestro-cli live on` and the LIVE toggle start Live with no options.
+			// `cldex-cli live on` and the LIVE toggle start Live with no options.
 			const result = await startLiveServer(run.deps, tunnel);
 			expect(result.success).toBe(true);
 			expect(tunnel.start).not.toHaveBeenCalled();
@@ -799,7 +799,7 @@ describe('Live Mode service', () => {
 	});
 });
 
-describe('stable link (one fixed address through runmaestro.ai)', () => {
+describe('stable link (one fixed address through cldex.invalid)', () => {
 	const SLUG = '3f2a9c1e-7b4d-4e8f-9a6b-1c2d3e4f5a6b-AbCdEfGhIjKlMnOpQrStUvWx';
 	const KEY = 'k'.repeat(43);
 	const fetchMock = vi.mocked(fetchWithTimeout);
@@ -858,7 +858,7 @@ describe('stable link (one fixed address through runmaestro.ai)', () => {
 		const summary = getStableLinkSummary(liveServer() as never, makeDeps(store));
 
 		expect(summary).toEqual({
-			url: `https://runmaestro.ai/r/${SLUG}#tok`,
+			url: `https://cldex.invalid/r/${SLUG}#tok`,
 			slug: SLUG,
 			blocker: null,
 			lastPublish: null,
@@ -875,7 +875,7 @@ describe('stable link (one fixed address through runmaestro.ai)', () => {
 			null,
 			makeDeps(store, makeSettings({ persistentWebLink: true, webAuthToken: token }))
 		);
-		expect(persistent?.url).toBe(`https://runmaestro.ai/r/${SLUG}#${token}`);
+		expect(persistent?.url).toBe(`https://cldex.invalid/r/${SLUG}#${token}`);
 
 		const ephemeral = getStableLinkSummary(
 			null,
@@ -887,7 +887,7 @@ describe('stable link (one fixed address through runmaestro.ai)', () => {
 	it('flags a named tunnel, which already has a fixed address', () => {
 		const store = makeMachineStore({
 			[REMOTE_CONTROL_STABLE_LINK_KEY]: { slug: SLUG, key: KEY },
-			remoteControlNamedTunnel: { hostname: 'maestro.example.com', tunnel: 'maestro' },
+			remoteControlNamedTunnel: { hostname: 'cldex.example.com', tunnel: 'cldex' },
 		});
 		expect(getStableLinkSummary(liveServer() as never, makeDeps(store))?.blocker).toBe(
 			'named-tunnel'
@@ -910,10 +910,10 @@ describe('stable link (one fixed address through runmaestro.ai)', () => {
 			([key]) => key === REMOTE_CONTROL_STABLE_LINK_KEY
 		)?.[1] as { slug: string; key: string };
 		expect(saved.slug).toMatch(/^[0-9a-f-]{36}-[A-Za-z0-9]{24}$/);
-		expect(result.stableLink?.url).toBe(`https://runmaestro.ai/r/${saved.slug}#tok`);
+		expect(result.stableLink?.url).toBe(`https://cldex.invalid/r/${saved.slug}#tok`);
 		await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
 		expect(bodies()[0]).toEqual({
-			url: `https://runmaestro.ai/api/relay/${saved.slug}`,
+			url: `https://cldex.invalid/api/relay/${saved.slug}`,
 			method: 'PUT',
 			body: { key: saved.key, origin: 'https://brave-fox.trycloudflare.com' },
 		});
@@ -1034,19 +1034,19 @@ describe('stable link (one fixed address through runmaestro.ai)', () => {
 		expect(store.set).not.toHaveBeenCalled();
 	});
 
-	it('turns off: runmaestro.ai forgets the link before this machine does', async () => {
+	it('turns off: cldex.invalid forgets the link before this machine does', async () => {
 		const store = makeMachineStore({ [REMOTE_CONTROL_STABLE_LINK_KEY]: { slug: SLUG, key: KEY } });
 
 		const result = await setStableLink('off', liveServer() as never, makeTunnel(), makeDeps(store));
 
 		expect(bodies()).toEqual([
-			{ url: `https://runmaestro.ai/api/relay/${SLUG}`, method: 'DELETE', body: { key: KEY } },
+			{ url: `https://cldex.invalid/api/relay/${SLUG}`, method: 'DELETE', body: { key: KEY } },
 		]);
 		expect(store.set).toHaveBeenCalledWith(REMOTE_CONTROL_STABLE_LINK_KEY, null);
 		expect(result).toEqual({ success: true, stableLink: null });
 	});
 
-	it('keeps the link and says so when runmaestro.ai cannot be reached to remove it', async () => {
+	it('keeps the link and says so when cldex.invalid cannot be reached to remove it', async () => {
 		fetchMock.mockRejectedValueOnce(new Error('offline'));
 		const store = makeMachineStore({ [REMOTE_CONTROL_STABLE_LINK_KEY]: { slug: SLUG, key: KEY } });
 
@@ -1083,7 +1083,7 @@ describe('stable link (one fixed address through runmaestro.ai)', () => {
 		expect(result).toMatchObject({ success: false, error: expect.stringMatching(/Unknown/) });
 	});
 
-	it('tells the relay this Maestro is offline when the tunnel stops', async () => {
+	it('tells the relay this Cldex is offline when the tunnel stops', async () => {
 		const store = makeMachineStore({ [REMOTE_CONTROL_STABLE_LINK_KEY]: { slug: SLUG, key: KEY } });
 
 		await stopTunnel(liveServer() as never, makeTunnel(), store);

@@ -216,7 +216,7 @@ describe('claudeTurnCost', () => {
 	});
 
 	// A report below the baseline cannot be a running total that started from it
-	// (a claude that does not restore its tracker, or a maestro-p estimate).
+	// (a claude that does not restore its tracker, or a cldex-p estimate).
 	it('leaves a report that does not continue the baseline alone', () => {
 		const cheaper = {
 			...turnTwoResult,

@@ -221,7 +221,7 @@ export function usePianolaDashboardData(): { data: DashboardData; refresh: () =>
 		let cancelled = false;
 		const load = async (): Promise<void> => {
 			try {
-				const records = await window.maestro.pianola.getDecisions(DECISION_LIMIT);
+				const records = await window.cldex.pianola.getDecisions(DECISION_LIMIT);
 				if (!cancelled) setDecisions(records);
 			} catch {
 				// 'PianolaDisabled' or transient IPC error: keep showing live session

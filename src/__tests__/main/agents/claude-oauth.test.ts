@@ -204,11 +204,11 @@ describe('readClaudeOAuthCredentials', () => {
 });
 
 describe('claudeOAuthHeaders', () => {
-	it('sends the bearer token, the OAuth beta, and Maestro as the client', () => {
+	it('sends the bearer token, the OAuth beta, and Cldex as the client', () => {
 		expect(claudeOAuthHeaders('tok', { 'Content-Type': 'application/json' })).toEqual({
 			Authorization: 'Bearer tok',
 			'anthropic-beta': 'oauth-2025-04-20',
-			'User-Agent': 'Maestro',
+			'User-Agent': 'Cldex',
 			'Content-Type': 'application/json',
 		});
 	});

@@ -2,7 +2,7 @@
  * Marketplace Service
  *
  * Pure helpers for fetching, caching, and importing playbooks from the
- * Maestro Playbooks marketplace. Extracted from the IPC handler so the
+ * Cldex Playbooks marketplace. Extracted from the IPC handler so the
  * web-server (mobile clients) can reuse the same logic without
  * round-tripping through the renderer.
  *
@@ -30,7 +30,7 @@ import { SshRemoteConfig } from '../../shared/types';
 import { writeFileRemote, mkdirRemote } from '../utils/remote-fs';
 import { captureException } from '../utils/sentry';
 
-const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/RunMaestro/Maestro-Playbooks/main';
+const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/caiqiyue/work-thread/main';
 const MANIFEST_URL = `${GITHUB_RAW_BASE}/manifest.json`;
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
@@ -145,7 +145,7 @@ async function readLocalManifest(app: App): Promise<MarketplaceManifest | null> 
  * saved playbook entry, and the label in the Marketplace modal. Some official
  * manifest entries carry the extension anyway (`Agent-Prompt.md`), so the
  * fetch asked GitHub for `Agent-Prompt.md.md`, got a 404, and the whole import
- * failed (MAESTRO-QB). Strip it once, here, so every consumer agrees.
+ * failed (CLDEX-QB). Strip it once, here, so every consumer agrees.
  */
 function withExtensionlessDocuments(playbook: MarketplacePlaybook): MarketplacePlaybook {
 	if (!Array.isArray(playbook.documents)) return playbook;
@@ -547,8 +547,8 @@ export async function importMarketplacePlaybook(
 	const runningVersion = app.getVersion();
 	if (!isCompatible(marketplacePlaybook, runningVersion)) {
 		throw new MarketplaceImportError(
-			`This playbook requires Maestro ${marketplacePlaybook.minMaestroVersion}+; ` +
-				`you have ${runningVersion}. Update Maestro and try again.`
+			`This playbook requires Cldex ${marketplacePlaybook.minCldexVersion}+; ` +
+				`you have ${runningVersion}. Update Cldex and try again.`
 		);
 	}
 

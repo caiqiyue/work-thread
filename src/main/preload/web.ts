@@ -1,7 +1,7 @@
 /**
  * Preload API for web interface operations
  *
- * Provides the window.maestro.web, webserver, and live namespaces for:
+ * Provides the window.cldex.web, webserver, and live namespaces for:
  * - Broadcasting state to web clients
  * - Web server management
  * - Live session management
@@ -150,7 +150,7 @@ export function createLiveApi() {
 		clearPersistentToken: () => ipcRenderer.invoke('live:clearPersistentToken'),
 
 		// Fires whenever main starts or stops the web interface or the tunnel,
-		// whoever asked (the LIVE panel or `maestro-cli live`), so every window's
+		// whoever asked (the LIVE panel or `cldex-cli live`), so every window's
 		// panel follows the real state.
 		onStateChanged: (handler: (state: LiveModeState) => void) => {
 			const wrappedHandler = (_event: Electron.IpcRendererEvent, state: LiveModeState) =>

@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => ({
 		// Whether this build can report crashes at all. The DSN lives in a CI-injected
 		// artifact, not in source, so a build from source reports nowhere - this flag is
 		// the renderer's copy of that decision. See src/shared/buildProvenance.ts.
-		__CRASH_REPORTING_BUILD__: JSON.stringify(Boolean(process.env.MAESTRO_SENTRY_DSN?.trim())),
+		__CRASH_REPORTING_BUILD__: JSON.stringify(Boolean(process.env.CLDEX_SENTRY_DSN?.trim())),
 		// Embed the commit hash in every build (dev AND production) so the About modal
 		// can show exactly what HEAD a local/packaged build was cut from. Empty only
 		// when git isn't reachable and VITE_COMMIT_HASH isn't set.
@@ -75,12 +75,12 @@ export default defineConfig(({ mode }) => ({
 	build: {
 		outDir: path.join(__dirname, 'dist/renderer'),
 		emptyOutDir: true,
-		// Release CI sets MAESTRO_RENDERER_SOURCEMAPS=1 so it can upload the maps
+		// Release CI sets CLDEX_RENDERER_SOURCEMAPS=1 so it can upload the maps
 		// to Sentry (renderer frames otherwise arrive as minified
 		// `app://app/assets/index-XXXX.js` columns). 'hidden' writes the .map files
 		// without a sourceMappingURL comment, and the workflow deletes them before
 		// packaging, so no map ships inside the app. Local and fork builds skip it.
-		sourcemap: process.env.MAESTRO_RENDERER_SOURCEMAPS === '1' ? 'hidden' : false,
+		sourcemap: process.env.CLDEX_RENDERER_SOURCEMAPS === '1' ? 'hidden' : false,
 		// TODO(vite-css): revisit this pin once one of these is true:
 		//   1) lightningcss tolerates xterm's malformed selectors (see
 		//      `[-:\s|]`-style class on or near style.css line ~2801)

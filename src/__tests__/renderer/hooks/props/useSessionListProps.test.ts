@@ -38,7 +38,7 @@ function createDeps(overrides: Partial<UseSessionListPropsDeps> = {}): UseSessio
 		handleDeleteWorktreeSession: vi.fn(),
 		handleToggleWorktreeExpanded: vi.fn(),
 		handleConfigureCue: vi.fn(),
-		maestroCueEnabled: false,
+		cldexCueEnabled: false,
 		openWizardModal: vi.fn(),
 		handleOpenFeedbackModal: vi.fn(),
 		handleStartTour: vi.fn(),
@@ -54,21 +54,21 @@ function createDeps(overrides: Partial<UseSessionListPropsDeps> = {}): UseSessio
 }
 
 describe('useSessionListProps', () => {
-	it('hides the Maestro Cue configure action when the Encore Feature is disabled', () => {
+	it('hides the Cldex Cue configure action when the Encore Feature is disabled', () => {
 		const handleConfigureCue = vi.fn();
 
 		const { result } = renderHook(() =>
-			useSessionListProps(createDeps({ handleConfigureCue, maestroCueEnabled: false }))
+			useSessionListProps(createDeps({ handleConfigureCue, cldexCueEnabled: false }))
 		);
 
 		expect(result.current.onConfigureCue).toBeUndefined();
 	});
 
-	it('passes the Maestro Cue configure action when the Encore Feature is enabled', () => {
+	it('passes the Cldex Cue configure action when the Encore Feature is enabled', () => {
 		const handleConfigureCue = vi.fn();
 
 		const { result } = renderHook(() =>
-			useSessionListProps(createDeps({ handleConfigureCue, maestroCueEnabled: true }))
+			useSessionListProps(createDeps({ handleConfigureCue, cldexCueEnabled: true }))
 		);
 
 		expect(result.current.onConfigureCue).toBe(handleConfigureCue);

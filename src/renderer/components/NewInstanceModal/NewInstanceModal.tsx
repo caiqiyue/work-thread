@@ -64,12 +64,12 @@ export function NewInstanceModal({
 	const [customAgentEnvVars, setCustomAgentEnvVars] = useState<
 		Record<string, Record<string, string>>
 	>({});
-	const [enableMaestroPByAgent, setEnableMaestroPByAgent] = useState<Record<string, boolean>>({});
-	const [maestroPModeByAgent, setMaestroPModeByAgent] = useState<
+	const [enableCldexPByAgent, setEnableCldexPByAgent] = useState<Record<string, boolean>>({});
+	const [cldexPModeByAgent, setCldexPModeByAgent] = useState<
 		Record<string, 'interactive' | 'dynamic'>
 	>({});
-	const [maestroPPathByAgent, setMaestroPPathByAgent] = useState<Record<string, string>>({});
-	const [detectedMaestroPPath, setDetectedMaestroPPath] = useState<string | undefined>(undefined);
+	const [cldexPPathByAgent, setCldexPPathByAgent] = useState<Record<string, string>>({});
+	const [detectedCldexPPath, setDetectedCldexPPath] = useState<string | undefined>(undefined);
 	// Agent Resilience (auto-retry) per-agent toggles. Both default ON; a map
 	// only holds a value once the user flips a switch, so we read with `?? true`.
 	const [retryAvailabilityByAgent, setRetryAvailabilityByAgent] = useState<Record<string, boolean>>(
@@ -119,15 +119,15 @@ export function NewInstanceModal({
 
 	// Fetch home directory on mount for tilde expansion
 	useEffect(() => {
-		window.maestro.fs.homeDir().then(setHomeDir);
+		window.cldex.fs.homeDir().then(setHomeDir);
 	}, []);
 
-	// Resolve the auto-detected maestro-p path for the Batch Mode toggle's helper text.
+	// Resolve the auto-detected cldex-p path for the Batch Mode toggle's helper text.
 	useEffect(() => {
-		void window.maestro.agents
-			.getMaestroPDetectedPath()
-			.then((p) => setDetectedMaestroPPath(p ?? undefined))
-			.catch(() => setDetectedMaestroPPath(undefined));
+		void window.cldex.agents
+			.getCldexPDetectedPath()
+			.then((p) => setDetectedCldexPPath(p ?? undefined))
+			.catch(() => setDetectedCldexPPath(undefined));
 	}, []);
 
 	// Expand tilde in path
@@ -198,7 +198,7 @@ export function NewInstanceModal({
 		setLoading(true);
 		setSshConnectionError(null);
 		try {
-			const detectedAgents = await window.maestro.agents.detect(sshRemoteId);
+			const detectedAgents = await window.cldex.agents.detect(sshRemoteId);
 
 			// Check if all agents have connection errors (indicates SSH connection failure)
 			if (sshRemoteId) {
@@ -232,9 +232,9 @@ export function NewInstanceModal({
 				setCustomAgentPaths({});
 				setCustomAgentArgs({});
 				setCustomAgentEnvVars({});
-				setEnableMaestroPByAgent({});
-				setMaestroPModeByAgent({});
-				setMaestroPPathByAgent({});
+				setEnableCldexPByAgent({});
+				setCldexPModeByAgent({});
+				setCldexPPathByAgent({});
 				setRetryAvailabilityByAgent({});
 				setRetryTokenByAgent({});
 				setAgentSshRemoteConfigs({});
@@ -247,7 +247,7 @@ export function NewInstanceModal({
 			const envVars: Record<string, Record<string, string>> = {};
 
 			for (const agent of detectedAgents) {
-				const config = await window.maestro.agents.getConfig(agent.id);
+				const config = await window.cldex.agents.getConfig(agent.id);
 				configs[agent.id] = config;
 
 				// Extract per-agent settings from the loaded config
@@ -339,24 +339,24 @@ export function NewInstanceModal({
 				// Mirror the source agent's EXPLICIT Adaptive Mode choice so a duplicate
 				// inherits it. When the source never configured a token source, leave the
 				// entry unset so the duplicate falls through to the same default path as a
-				// fresh agent (see agentEnableMaestroP below) instead of pinning a falsy
+				// fresh agent (see agentEnableCldexP below) instead of pinning a falsy
 				// default as if it were an explicit "API" choice.
-				setEnableMaestroPByAgent((prev) => {
+				setEnableCldexPByAgent((prev) => {
 					const next = { ...prev };
-					if (source.enableMaestroP === undefined) {
+					if (source.enableCldexP === undefined) {
 						delete next[source.toolType];
 					} else {
-						next[source.toolType] = source.enableMaestroP;
+						next[source.toolType] = source.enableCldexP;
 					}
 					return next;
 				});
-				setMaestroPModeByAgent((prev) => ({
+				setCldexPModeByAgent((prev) => ({
 					...prev,
-					[source.toolType]: source.maestroPMode ?? 'dynamic',
+					[source.toolType]: source.cldexPMode ?? 'dynamic',
 				}));
-				setMaestroPPathByAgent((prev) => ({
+				setCldexPPathByAgent((prev) => ({
 					...prev,
-					[source.toolType]: source.maestroPPath || '',
+					[source.toolType]: source.cldexPPath || '',
 				}));
 				// Mirror the source agent's Agent Resilience toggles (default ON).
 				setRetryAvailabilityByAgent((prev) => ({
@@ -411,7 +411,7 @@ export function NewInstanceModal({
 			setShowDirectoryBrowser(true);
 			return;
 		}
-		const folder = await window.maestro.dialog.selectFolder();
+		const folder = await window.cldex.dialog.selectFolder();
 		if (folder) handleWorkingDirChange(folder);
 	}, [effectiveSshRemoteId, handleWorkingDirChange]);
 
@@ -471,7 +471,7 @@ export function NewInstanceModal({
 		setRefreshingAgent(agentId);
 		setDebugInfo(null);
 		try {
-			const result = await window.maestro.agents.refresh(agentId);
+			const result = await window.cldex.agents.refresh(agentId);
 			setAgents(result.agents);
 			if (result.debugInfo && !result.debugInfo.available) {
 				setDebugInfo(result.debugInfo);
@@ -495,7 +495,7 @@ export function NewInstanceModal({
 
 			setLoadingModels((prev) => ({ ...prev, [agentId]: true }));
 			try {
-				const models = await window.maestro.agents.getModels(agentId, forceRefresh);
+				const models = await window.cldex.agents.getModels(agentId, forceRefresh);
 				setAvailableModels((prev) => ({ ...prev, [agentId]: models }));
 			} catch (error) {
 				logger.error(`Failed to load models for ${agentId}:`, undefined, error);
@@ -526,7 +526,7 @@ export function NewInstanceModal({
 				await Promise.all(
 					dynamicSelects.map(async (opt: any) => {
 						try {
-							const options = await window.maestro.agents.getConfigOptions(agentId, opt.key);
+							const options = await window.cldex.agents.getConfigOptions(agentId, opt.key);
 							results[opt.key] = options;
 						} catch {
 							// Fall back to static options
@@ -586,7 +586,7 @@ export function NewInstanceModal({
 		// Convert to session-level format: ALWAYS pass explicitly to override any agent-level config
 		// For new sessions, this ensures consistent behavior with the UI selection.
 		// `shareHistoryToProjectDir` persists regardless of SSH enablement so it also
-		// applies to agents that run locally but are controlled from another Maestro.
+		// applies to agents that run locally but are controlled from another Cldex.
 		const sessionSshRemoteConfig =
 			sshRemoteConfig?.enabled && sshRemoteConfig?.remoteId
 				? {
@@ -618,19 +618,19 @@ export function NewInstanceModal({
 		// an explicit toggle in the form (true/false) always wins over the default.
 		// The explicit choice must NOT be collapsed by `|| undefined` - an explicit
 		// `false` (API) has to survive, or over SSH it reverts to the TUI default
-		// and spawns maestro-p on a remote that may not have it (exit 127). Only the
+		// and spawns cldex-p on a remote that may not have it (exit 127). Only the
 		// unset->default path keeps the `|| undefined` collapse (a falsy default
 		// stays "unconfigured").
-		const explicitMaestroP = enableMaestroPByAgent[selectedAgent];
-		const agentEnableMaestroP =
-			explicitMaestroP ?? (isAdaptiveModeDefaultOn(selectedAgent) || undefined);
-		const agentMaestroPPath =
-			agentEnableMaestroP && maestroPPathByAgent[selectedAgent]?.trim()
-				? maestroPPathByAgent[selectedAgent].trim()
+		const explicitCldexP = enableCldexPByAgent[selectedAgent];
+		const agentEnableCldexP =
+			explicitCldexP ?? (isAdaptiveModeDefaultOn(selectedAgent) || undefined);
+		const agentCldexPPath =
+			agentEnableCldexP && cldexPPathByAgent[selectedAgent]?.trim()
+				? cldexPPathByAgent[selectedAgent].trim()
 				: undefined;
 		// Token-source refinement only travels with the opt-in (defaults to dynamic).
-		const agentMaestroPMode = agentEnableMaestroP
-			? (maestroPModeByAgent[selectedAgent] ?? 'dynamic')
+		const agentCldexPMode = agentEnableCldexP
+			? (cldexPModeByAgent[selectedAgent] ?? 'dynamic')
 			: undefined;
 
 		onCreate(
@@ -648,9 +648,9 @@ export function NewInstanceModal({
 			sessionSshRemoteConfig,
 			agentCustomEffort,
 			targetGroupId ?? undefined,
-			agentEnableMaestroP,
-			agentMaestroPPath,
-			agentMaestroPMode,
+			agentEnableCldexP,
+			agentCldexPPath,
+			agentCldexPMode,
 			retryAvailabilityByAgent[selectedAgent] ?? true,
 			retryTokenByAgent[selectedAgent] ?? true,
 			normalizeAdditionalDirectories(additionalDirectories, homeDir),
@@ -671,18 +671,18 @@ export function NewInstanceModal({
 		setCustomAgentEnvVars((prev) => ({ ...prev, [selectedAgent]: {} }));
 		// Clear the explicit override (rather than forcing false) so the agent's
 		// default (on for Claude Code) applies again on the next open.
-		setEnableMaestroPByAgent((prev) => {
+		setEnableCldexPByAgent((prev) => {
 			const next = { ...prev };
 			delete next[selectedAgent];
 			return next;
 		});
 		// Clear the explicit mode override too so the default (dynamic) applies again.
-		setMaestroPModeByAgent((prev) => {
+		setCldexPModeByAgent((prev) => {
 			const next = { ...prev };
 			delete next[selectedAgent];
 			return next;
 		});
-		setMaestroPPathByAgent((prev) => ({ ...prev, [selectedAgent]: '' }));
+		setCldexPPathByAgent((prev) => ({ ...prev, [selectedAgent]: '' }));
 		// Clear the resilience overrides so the default (both ON) applies next open.
 		setRetryAvailabilityByAgent((prev) => {
 			const next = { ...prev };
@@ -715,9 +715,9 @@ export function NewInstanceModal({
 		customAgentPaths,
 		customAgentArgs,
 		customAgentEnvVars,
-		enableMaestroPByAgent,
-		maestroPModeByAgent,
-		maestroPPathByAgent,
+		enableCldexPByAgent,
+		cldexPModeByAgent,
+		cldexPPathByAgent,
 		agentConfigs,
 		agentSshRemoteConfigs,
 		cyberAccessProgramByAgent,
@@ -856,7 +856,7 @@ export function NewInstanceModal({
 		if (isOpen) {
 			const loadSshConfigs = async () => {
 				try {
-					const sshConfigsResult = await window.maestro.sshRemote.getConfigs();
+					const sshConfigsResult = await window.cldex.sshRemote.getConfigs();
 					if (sshConfigsResult.success && sshConfigsResult.configs) {
 						setSshRemotes(sshConfigsResult.configs);
 					}
@@ -1001,10 +1001,10 @@ export function NewInstanceModal({
 					customAgentPaths={customAgentPaths}
 					customAgentArgs={customAgentArgs}
 					customAgentEnvVars={customAgentEnvVars}
-					enableMaestroPByAgent={enableMaestroPByAgent}
-					maestroPModeByAgent={maestroPModeByAgent}
-					maestroPPathByAgent={maestroPPathByAgent}
-					detectedMaestroPPath={detectedMaestroPPath}
+					enableCldexPByAgent={enableCldexPByAgent}
+					cldexPModeByAgent={cldexPModeByAgent}
+					cldexPPathByAgent={cldexPPathByAgent}
+					detectedCldexPPath={detectedCldexPPath}
 					agentConfigs={agentConfigs}
 					availableModels={availableModels}
 					loadingModels={loadingModels}
@@ -1018,14 +1018,14 @@ export function NewInstanceModal({
 					onCustomArgsChange={(agentId, value) => {
 						setCustomAgentArgs((prev) => ({ ...prev, [agentId]: value }));
 					}}
-					onEnableMaestroPChange={(agentId, value) => {
-						setEnableMaestroPByAgent((prev) => ({ ...prev, [agentId]: value }));
+					onEnableCldexPChange={(agentId, value) => {
+						setEnableCldexPByAgent((prev) => ({ ...prev, [agentId]: value }));
 					}}
-					onMaestroPModeChange={(agentId, value) => {
-						setMaestroPModeByAgent((prev) => ({ ...prev, [agentId]: value }));
+					onCldexPModeChange={(agentId, value) => {
+						setCldexPModeByAgent((prev) => ({ ...prev, [agentId]: value }));
 					}}
-					onMaestroPPathChange={(agentId, value) => {
-						setMaestroPPathByAgent((prev) => ({ ...prev, [agentId]: value }));
+					onCldexPPathChange={(agentId, value) => {
+						setCldexPPathByAgent((prev) => ({ ...prev, [agentId]: value }));
 					}}
 					onEnvVarKeyChange={(agentId, oldKey, newKey, value) => {
 						const currentVars = { ...customAgentEnvVars[agentId] };
@@ -1092,7 +1092,7 @@ export function NewInstanceModal({
 							...(agentConfigs[agentId] || {}),
 							[key]: value,
 						};
-						void window.maestro.agents.setConfig(agentId, updatedConfig).catch((error) => {
+						void window.cldex.agents.setConfig(agentId, updatedConfig).catch((error) => {
 							logger.error(`Failed to persist config for ${agentId}:`, undefined, error);
 						});
 					}}
@@ -1285,7 +1285,7 @@ export function NewInstanceModal({
 				{/* SSH Remote Execution - Top Level.
 				    Always rendered, even when no remotes are configured, so the
 				    "remote-controlled" toggle is reachable - it mirrors history
-				    to the local project dir for a Maestro SSH'd into this
+				    to the local project dir for a Cldex SSH'd into this
 				    machine, independent of local SSH remote setup.
 				    Uses '_pending_' key when no agent selected, transfers to
 				    agent when selected. */}

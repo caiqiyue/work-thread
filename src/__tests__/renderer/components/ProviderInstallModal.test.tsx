@@ -61,21 +61,21 @@ beforeEach(() => {
 	useSettingsStore.setState({ shellEnvVars: {}, defaultShell: 'zsh' } as never);
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const maestro = (window as any).maestro;
-	maestro.process.spawnTerminalTab = mockSpawnTerminalTab;
-	maestro.process.write = mockWrite;
-	maestro.process.kill = vi.fn().mockResolvedValue(true);
-	maestro.process.onExit = vi.fn((handler: typeof exitHandler) => {
+	const cldex = (window as any).cldex;
+	cldex.process.spawnTerminalTab = mockSpawnTerminalTab;
+	cldex.process.write = mockWrite;
+	cldex.process.kill = vi.fn().mockResolvedValue(true);
+	cldex.process.onExit = vi.fn((handler: typeof exitHandler) => {
 		exitHandler = handler;
 		return () => {};
 	});
-	maestro.process.onData = vi.fn((handler: typeof dataHandler) => {
+	cldex.process.onData = vi.fn((handler: typeof dataHandler) => {
 		dataHandler = handler;
 		return () => {};
 	});
-	maestro.shell.openExternal = vi.fn().mockResolvedValue(undefined);
-	maestro.agents = {
-		...maestro.agents,
+	cldex.shell.openExternal = vi.fn().mockResolvedValue(undefined);
+	cldex.agents = {
+		...cldex.agents,
 		reprobe: mockReprobe,
 	};
 });
@@ -164,7 +164,7 @@ describe('ProviderInstallModal', () => {
 		);
 		fireEvent.click(screen.getByTestId('provider-install-docs'));
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		expect((window as any).maestro.shell.openExternal).toHaveBeenCalledWith(
+		expect((window as any).cldex.shell.openExternal).toHaveBeenCalledWith(
 			expect.stringMatching(/^https:\/\/github\.com\/openai\/codex/)
 		);
 	});

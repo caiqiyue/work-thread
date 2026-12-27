@@ -642,7 +642,7 @@ export const TerminalOutput = memo(
 						// markdown, tool cards, and code fences nested several
 						// components deep - without touching any of them. The family
 						// still arrives as a prop because individual rows override it.
-						fontSize: 'var(--maestro-size-chat, inherit)',
+						fontSize: 'var(--cldex-size-chat, inherit)',
 					}}
 					onScroll={handleScroll}
 					onContextMenu={handleTranscriptContextMenu}

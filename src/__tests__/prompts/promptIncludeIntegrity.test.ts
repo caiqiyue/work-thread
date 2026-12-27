@@ -23,7 +23,7 @@ const registered = new Map(CORE_PROMPTS.map((p) => [p.id, p.filename]));
 /** Include names start with `_` by convention; `{{REF:name}}` in docs prose does not. */
 const DIRECTIVE = /\{\{(?:REF|INCLUDE):(_[a-zA-Z0-9-]+)\}\}/g;
 
-/** Placeholder names prose uses to describe the directive itself (`_maestro-cli` shows `{{REF:_name}}`). */
+/** Placeholder names prose uses to describe the directive itself (`_cldex-cli` shows `{{REF:_name}}`). */
 const DOC_PLACEHOLDERS = new Set(['_name']);
 
 /** Longest line a prompt may carry. Real prose stays well under it; table padding does not. */
@@ -62,7 +62,7 @@ describe('progressive-disclosure budget', () => {
 	});
 
 	test('the main system prompt links the split-out includes instead of inlining them', () => {
-		const prompt = read('maestro-system-prompt.md');
+		const prompt = read('cldex-system-prompt.md');
 		for (const name of ['_concerto', '_terminals', '_media-playback', '_interface-primitives']) {
 			expect(prompt).toContain(`{{REF:${name}}}`);
 			expect(prompt).not.toContain(`{{INCLUDE:${name}}}`);
@@ -72,7 +72,7 @@ describe('progressive-disclosure budget', () => {
 
 describe('stall avoidance', () => {
 	test('the main system prompt does the work before it asks', () => {
-		expect(read('maestro-system-prompt.md')).toMatch(/Finish first, ask last/);
+		expect(read('cldex-system-prompt.md')).toMatch(/Finish first, ask last/);
 	});
 
 	test('the Auto Run executor self-heals and defers before it gates', () => {

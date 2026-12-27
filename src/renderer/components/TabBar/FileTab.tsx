@@ -203,7 +203,7 @@ export const FileTab = memo(function FileTab({
 	const handleOpenInDefaultApp = useCallback(
 		(e: React.MouseEvent) => {
 			e.stopPropagation();
-			window.maestro?.shell?.openPath(tab.path);
+			window.cldex?.shell?.openPath(tab.path);
 			setOverlayOpen(false);
 		},
 		[tab.path, setOverlayOpen]
@@ -212,7 +212,7 @@ export const FileTab = memo(function FileTab({
 	const handleRevealInFinder = useCallback(
 		(e: React.MouseEvent) => {
 			e.stopPropagation();
-			window.maestro?.shell?.showItemInFolder(tab.path);
+			window.cldex?.shell?.showItemInFolder(tab.path);
 			setOverlayOpen(false);
 		},
 		[tab.path, setOverlayOpen]
@@ -338,8 +338,8 @@ export const FileTab = memo(function FileTab({
 
 	// An Untitled tab (New File, not saved yet) has an empty path. Every action
 	// that hands the path to the OS has nothing to act on there: Open in Default
-	// App sent '' to `shell:openPath`, which rejects it (MAESTRO-17Q). Same rule
-	// as the File Preview toolbar (MAESTRO-YS); the actions return once saved.
+	// App sent '' to `shell:openPath`, which rejects it (CLDEX-17Q). Same rule
+	// as the File Preview toolbar (CLDEX-YS); the actions return once saved.
 	const hasDiskPath = !!tab.path;
 
 	// A gist body is plain text, so the action is offered only for files whose
@@ -572,7 +572,7 @@ export const FileTab = memo(function FileTab({
 								style={{ color: theme.colors.textMain }}
 							>
 								<FolderOpen className="w-3.5 h-3.5" style={{ color: theme.colors.textDim }} />
-								{getRevealLabel(window.maestro.platform)}
+								{getRevealLabel(window.cldex.platform)}
 							</button>
 						)}
 

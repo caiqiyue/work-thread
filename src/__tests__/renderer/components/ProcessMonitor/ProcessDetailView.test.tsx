@@ -158,7 +158,7 @@ describe('ProcessDetailView', () => {
 		render(
 			<ProcessDetailView theme={theme} detail={baseDetail} onBack={() => {}} onClose={() => {}} />
 		);
-		expect(screen.queryByText('Maestro Environment Variables')).not.toBeInTheDocument();
+		expect(screen.queryByText('Cldex Environment Variables')).not.toBeInTheDocument();
 	});
 
 	it('renders all env vars inline when count is at or below the collapsed limit', () => {
@@ -167,30 +167,30 @@ describe('ProcessDetailView', () => {
 				theme={theme}
 				detail={{
 					...baseDetail,
-					maestroEnvVars: {
+					cldexEnvVars: {
 						ANTHROPIC_API_KEY: 'sk-xxx',
-						DEBUG: 'maestro:*',
+						DEBUG: 'cldex:*',
 					},
 				}}
 				onBack={() => {}}
 				onClose={() => {}}
 			/>
 		);
-		expect(screen.getByText('Maestro Environment Variables')).toBeInTheDocument();
+		expect(screen.getByText('Cldex Environment Variables')).toBeInTheDocument();
 		expect(screen.getByText('ANTHROPIC_API_KEY')).toBeInTheDocument();
 		expect(screen.getByText('DEBUG')).toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: /show \d+ more/i })).not.toBeInTheDocument();
 	});
 
 	it('collapses overflow env vars and expands when toggled', () => {
-		const maestroEnvVars: Record<string, string> = {};
+		const cldexEnvVars: Record<string, string> = {};
 		for (let i = 0; i < 8; i++) {
-			maestroEnvVars[`VAR_${String.fromCharCode(65 + i)}`] = `value-${i}`;
+			cldexEnvVars[`VAR_${String.fromCharCode(65 + i)}`] = `value-${i}`;
 		}
 		render(
 			<ProcessDetailView
 				theme={theme}
-				detail={{ ...baseDetail, maestroEnvVars }}
+				detail={{ ...baseDetail, cldexEnvVars }}
 				onBack={() => {}}
 				onClose={() => {}}
 			/>

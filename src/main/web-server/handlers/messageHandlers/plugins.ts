@@ -15,7 +15,7 @@ import type { WebClient, WebClientMessage, MessageHandlerContext } from './types
 
 /**
  * Handle plugins_list_tools - project the registered plugin `tools`
- * contributions into MCP tool defs for the `maestro-cli mcp serve` bridge.
+ * contributions into MCP tool defs for the `cldex-cli mcp serve` bridge.
  * Returns an MCP-safe `name` (namespaced id, `/`->`__`) plus the real
  * `toolId` so the bridge can reverse-map on call. Empty when the plugins flag
  * is off or no manager is wired.

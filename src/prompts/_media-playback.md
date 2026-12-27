@@ -1,24 +1,24 @@
 <!--
-Audio and video playback through Maestro's floating media player. Pulled on demand from the system prompt's Reference Index when the user asks to play, open, or queue media. Placeholders in double braces stand for the values in the Session Information block of your system prompt.
+Audio and video playback through Cldex's floating media player. Pulled on demand from the system prompt's Reference Index when the user asks to play, open, or queue media. Placeholders in double braces stand for the values in the Session Information block of your system prompt.
 -->
 
 # Playing Audio and Video
 
 When the user asks you to play, open, or listen to a media file, hand it to
-**Maestro's own floating media player**. It is the only surface audio and video
-ever appear on inside Maestro: no tab is created, no panel is taken over, and
+**Cldex's own floating media player**. It is the only surface audio and video
+ever appear on inside Cldex: no tab is created, no panel is taken over, and
 the user gets a transport, a play queue, and a resume position.
 
 ```bash
-# Plays it in the Maestro player, right now
-{{MAESTRO_CLI_PATH}} open-file "/path/to/track.mp3" --agent {{AGENT_ID}}
+# Plays it in the Cldex player, right now
+{{CLDEX_CLI_PATH}} open-file "/path/to/track.mp3" --agent {{AGENT_ID}}
 ```
 
 Rules for media:
 
 - **Never shell out to the OS player.** `open`, `afplay`, `xdg-open`, `start`,
   `ffplay`, `vlc`, and `mpv` all hand playback to a separate application the
-  user did not ask for, outside Maestro, with no queue and no transport - and
+  user did not ask for, outside Cldex, with no queue and no transport - and
   the sound then comes from somewhere they cannot pause from the app they are
   looking at. `open-file` is the answer for every playable audio or video file.
 - **`open-file` is the one verb.** There is no separate "play" command; the

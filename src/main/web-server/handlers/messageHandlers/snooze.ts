@@ -1,7 +1,7 @@
 /**
  * Snooze domain WebSocket message handler.
  *
- * Handles `snooze_command` - the CLI half of the snooze UI (`maestro-cli
+ * Handles `snooze_command` - the CLI half of the snooze UI (`cldex-cli
  * snooze`). One message carrying an `action` rather than six, because the six
  * verbs differ only in which id they name and six parallel callbacks would be
  * six chances to drift from the click path each mirrors.

@@ -1,9 +1,9 @@
 // Queue commands - inspect and manage the desktop execution queue that
 // `dispatch --queue` feeds. The queue lives authoritatively in the desktop
 // renderer; these verbs proxy to it over the same WebSocket the `dispatch`
-// verb uses, so they fail with MAESTRO_NOT_RUNNING when the app is down.
+// verb uses, so they fail with CLDEX_NOT_RUNNING when the app is down.
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { resolveAgentId } from '../services/storage';
 
 interface QueueListItem {
@@ -50,20 +50,20 @@ function mapQueueError(error: unknown): { error: string; code: string } {
 		lower.includes('websocket') ||
 		lower.includes('enotfound') ||
 		lower.includes('etimedout') ||
-		lower.includes('maestro desktop app is not running') ||
+		lower.includes('cldex desktop app is not running') ||
 		lower.includes('discovery file is stale') ||
-		lower.includes('not connected to maestro')
+		lower.includes('not connected to cldex')
 	) {
 		return {
-			error: 'Maestro desktop is not running or not reachable',
-			code: 'MAESTRO_NOT_RUNNING',
+			error: 'Cldex desktop is not running or not reachable',
+			code: 'CLDEX_NOT_RUNNING',
 		};
 	}
 	return { error: `Command failed: ${msg}`, code: 'COMMAND_FAILED' };
 }
 
 /**
- * `maestro-cli queue list [--agent <id>]` - print the desktop execution queue
+ * `cldex-cli queue list [--agent <id>]` - print the desktop execution queue
  * as JSON. With --agent, only that agent's queue is returned (even when empty);
  * without it, every agent that currently has queued items.
  */
@@ -80,7 +80,7 @@ export async function queueList(options: QueueListOptions): Promise<void> {
 	}
 
 	try {
-		const result = await withMaestroClient((client) =>
+		const result = await withCldexClient((client) =>
 			client.sendCommand<{ success?: boolean; queues?: QueueListSession[]; error?: string }>(
 				{ type: 'list_queue', ...(sessionId ? { sessionId } : {}) },
 				'list_queue_result'
@@ -105,7 +105,7 @@ function countItems(queues: QueueListSession[]): number {
 }
 
 /**
- * `maestro-cli queue remove <item-id> --agent <id>` - drop a queued item by id
+ * `cldex-cli queue remove <item-id> --agent <id>` - drop a queued item by id
  * from the desktop execution queue. Fails with ITEM_NOT_FOUND when no item with
  * that id exists for the agent.
  */
@@ -126,7 +126,7 @@ export async function queueRemove(itemId: string, options: QueueRemoveOptions): 
 	}
 
 	try {
-		const result = await withMaestroClient((client) =>
+		const result = await withCldexClient((client) =>
 			client.sendCommand<{ success?: boolean; removed?: boolean; error?: string }>(
 				{ type: 'remove_queue_item', sessionId, itemId },
 				'remove_queue_item_result'

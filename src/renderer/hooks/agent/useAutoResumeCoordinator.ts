@@ -167,7 +167,7 @@ export function isEligibleToProbe(
 export async function probeAvailability(session: Session): Promise<boolean> {
 	if (session.toolType !== 'claude-code') return true;
 
-	// SSH-backed sessions: the usage sampler (`maestro-p --status` in
+	// SSH-backed sessions: the usage sampler (`cldex-p --status` in
 	// claude-usage-sampler.ts) runs LOCALLY and is keyed by the LOCAL account's
 	// CLAUDE_CONFIG_DIR - it does NOT honor `sessionSshRemoteConfig` /
 	// `wrapSpawnWithSsh`, so the cached snapshot describes the wrong machine's
@@ -192,13 +192,13 @@ export async function probeAvailability(session: Session): Promise<boolean> {
 /**
  * Re-sample Claude plan usage once per tick (best-effort), then pull the
  * refreshed map into the renderer mirror so `probeAvailability` reads current
- * numbers. Re-sampling spawns `maestro-p --status` per account on main, so we
+ * numbers. Re-sampling spawns `cldex-p --status` per account on main, so we
  * do it once per tick covering every account rather than once per paused
  * session.
  */
 async function refreshClaudeUsageForTick(): Promise<void> {
 	try {
-		await window.maestro.agents.refreshClaudeUsageSnapshots();
+		await window.cldex.agents.refreshClaudeUsageSnapshots();
 	} catch (err) {
 		// Best-effort: fall back to whatever's already cached in the mirror.
 		logger.warn('Claude usage re-sample failed; using cached snapshot', LOG_CONTEXT, {
@@ -458,7 +458,7 @@ export async function runAutoResumeTick(
 	pruneGiveUpTracking(giveUp, new Set(limitPaused.map(({ session }) => session.id)));
 
 	// Skip any session whose Auto Run is a read-only mirror of a run owned by
-	// another Maestro client (a web-desktop tab watching the desktop app's run).
+	// another Cldex client (a web-desktop tab watching the desktop app's run).
 	// Neither branch of `resume()` is safe from here: the Auto Run branch pokes
 	// refs that live in the owning client, and the standard branch would clear
 	// the agent error and drain the queue out from under a loop this client

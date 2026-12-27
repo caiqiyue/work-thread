@@ -1,10 +1,10 @@
 ---
 title: Encore Features & Plugins
-description: Optional, feature-gated capabilities that let Maestro ship fast without bloating the core experience.
+description: Optional, feature-gated capabilities that let Cldex ship fast without bloating the core experience.
 icon: flask
 ---
 
-Encore Features are Maestro's system for shipping powerful capabilities that aren't essential for every user. A feature that is off is completely invisible - no shortcuts, no menu items, no command palette entries - which keeps the core app lean while letting power users opt into advanced workflows. Usage & Stats, Director's Notes, Maestro Cue, and Maestro Symphony start on; the rest start off.
+Encore Features are Cldex's system for shipping powerful capabilities that aren't essential for every user. A feature that is off is completely invisible - no shortcuts, no menu items, no command palette entries - which keeps the core app lean while letting power users opt into advanced workflows. Usage & Stats, Director's Notes, Cldex Cue, and Cldex Symphony start on; the rest start off.
 
 They are now managed as **plugins**. Every Encore Feature ships as a built-in ("first-party") plugin, listed in the same catalog as community plugins and turned on the same way. What changed is the plumbing and the settings screen, not the idea: a feature you have not enabled still adds nothing to your keyboard, your menus, or your palette.
 
@@ -12,11 +12,7 @@ They are now managed as **plugins**. Every Encore Feature ships as a built-in ("
 
 Open **Settings** (`Cmd+,` / `Ctrl+,`) and go to the **Plugins** tab. Every built-in feature is listed there as a card with its category, its release date, and whether it is currently enabled.
 
-![The Plugins tab in Settings, listing every built-in Encore Feature](./screenshots/plugins-catalog.png)
-
 Click a card to open its detail view, then use the **Enable** / **Disable** button. Features that carry their own options show them on a **Settings** tab beneath that button, and the capabilities the feature is allowed to use are itemized under **Permissions**.
-
-![A plugin's detail view, with its own settings and permission list](./screenshots/plugin-detail.png)
 
 Narrow the catalog with the chips (**Encore**, then Automation, Agents, Insights, UI, Data, Dev Tools, Other), the search box, or the **Only installed** toggle. **Sort** switches between A-Z and newest-first.
 
@@ -41,10 +37,10 @@ Built-in features work with the community plugin subsystem switched off - that i
 | ----------------------------------------- | ---------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | [Usage & Stats](./usage-dashboard)        | Insights   | `Opt+Cmd+U` / `Alt+Ctrl+U`             | Records query and Auto Run activity, and unlocks the Usage Dashboard that reports on it                                               |
 | [Director's Notes](./director-notes)      | Insights   | `Cmd+Shift+O` / `Ctrl+Shift+O`         | Unified timeline of all agent activity with AI-generated synopses                                                                     |
-| [Maestro Cue](./maestro-cue)              | Automation | `Opt+Q` / `Alt+Q`                      | Event-driven automation: file changes, timers, agent chaining, GitHub polling, and task tracking                                      |
+| [Cldex Cue](./cldex-cue)                  | Automation | `Opt+Q` / `Alt+Q`                      | Event-driven automation: file changes, timers, agent chaining, GitHub polling, and task tracking                                      |
 | [Concerto](./concerto)                    | UI         | `Opt+Cmd+C` / `Alt+Ctrl+C`             | Agents answer with something you can look at and click: interactive views on the Concerto stage, plus always-on-top Cadenza HUD cards |
-| [Maestro Symphony](./symphony)            | Agents     | `Opt+Cmd+Y` / `Alt+Ctrl+Y`             | Contribute to open source by donating AI tokens                                                                                       |
-| [Prompt Links](./deep-links#prompt-links) | Automation | `Opt+Cmd+Shift+L` / `Alt+Ctrl+Shift+L` | `maestro://run` links that open a new tab in an agent and send a prompt you wrote; one-shot by default                                |
+| [Cldex Symphony](./symphony)              | Agents     | `Opt+Cmd+Y` / `Alt+Ctrl+Y`             | Contribute to open source by donating AI tokens                                                                                       |
+| [Prompt Links](./deep-links#prompt-links) | Automation | `Opt+Cmd+Shift+L` / `Alt+Ctrl+Shift+L` | `cldex://run` links that open a new tab in an agent and send a prompt you wrote; one-shot by default                                  |
 | [Groups+](./general-usage#groups)         | UI         | -                                      | Organize agent groups into folders, and personalize them with icons and label colors                                                  |
 | Pianola                                   | Agents     | -                                      | An autonomous manager agent that watches your other agents and answers or escalates their prompts                                     |
 | Coworking                                 | Agents     | -                                      | Lets an agent read terminal scrollback and inspect or drive browser tabs, through a per-agent MCP server                              |
@@ -57,11 +53,11 @@ Disabling a feature hides its surfaces; it does not delete what you already have
 </Note>
 
 <Warning>
-**Usage & Stats is the one to know about.** It is what records the activity every other reporting surface reads. With it off, the Usage Dashboard has nothing to show, and the gap is permanent - Maestro does not backfill activity from a period when recording was disabled.
+**Usage & Stats is the one to know about.** It is what records the activity every other reporting surface reads. With it off, the Usage Dashboard has nothing to show, and the gap is permanent - Cldex does not backfill activity from a period when recording was disabled.
 </Warning>
 
 ## For Developers
 
 Want to build a new Encore Feature? The architecture is designed for easy extension - add a flag, wire up the toggle, gate the access points, and your feature ships behind a clean opt-in. Ship it off by default while it proves itself; flip its entry in `DEFAULT_ENCORE_FEATURES` (`src/shared/encoreFeatures.ts`) when it graduates.
 
-See the [Encore Features contributor guide](https://github.com/RunMaestro/Maestro/blob/main/CONTRIBUTING.md#encore-features-feature-gating) for the full implementation checklist, architecture details, and the canonical reference implementation (Director's Notes).
+See the [Encore Features contributor guide](https://github.com/caiqiyue/work-thread/blob/main/CONTRIBUTING.md#encore-features-feature-gating) for the full implementation checklist, architecture details, and the canonical reference implementation (Director's Notes).

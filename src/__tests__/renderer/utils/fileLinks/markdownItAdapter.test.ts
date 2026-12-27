@@ -56,14 +56,14 @@ describe('applyFileLinks - standard markdown link rewriting', () => {
 	it('rewrites a relative href that resolves in the tree', () => {
 		const indices = indicesFor(['docs/Notes.md']);
 		const html = render('[click](docs/Notes.md)', { indices });
-		expect(html).toContain('href="maestro-file://docs/Notes.md"');
-		expect(html).toContain('data-maestro-file="docs/Notes.md"');
+		expect(html).toContain('href="cldex-file://docs/Notes.md"');
+		expect(html).toContain('data-cldex-file="docs/Notes.md"');
 	});
 
 	it('leaves external https links untouched', () => {
 		const html = render('[ext](https://example.com)');
 		expect(html).toContain('href="https://example.com"');
-		expect(html).not.toContain('maestro-file://');
+		expect(html).not.toContain('cldex-file://');
 	});
 
 	it('leaves mailto / tel URIs untouched', () => {
@@ -76,56 +76,56 @@ describe('applyFileLinks - standard markdown link rewriting', () => {
 	it('leaves bare anchor links untouched', () => {
 		const html = render('[anchor](#section)');
 		expect(html).toContain('href="#section"');
-		expect(html).not.toContain('maestro-file://');
+		expect(html).not.toContain('cldex-file://');
 	});
 
 	it('does not rewrite a relative href that does not resolve', () => {
 		const indices = indicesFor(['docs/Notes.md']);
 		const html = render('[broken](does/not/exist.md)', { indices });
-		expect(html).not.toContain('maestro-file://');
+		expect(html).not.toContain('cldex-file://');
 		expect(html).toContain('href="does/not/exist.md"');
 	});
 
 	it('decodes URL-encoded paths before resolving', () => {
 		const indices = indicesFor(['docs/My Note.md']);
 		const html = render('[doc](docs/My%20Note.md)', { indices });
-		expect(html).toContain('maestro-file://docs/My Note.md');
+		expect(html).toContain('cldex-file://docs/My Note.md');
 	});
 
-	it('rewrites an absolute href inside projectRoot to maestro-file://', () => {
-		const html = render('[doc](/Users/pedram/Project/docs/Notes.md)', {
-			projectRoot: '/Users/pedram/Project',
+	it('rewrites an absolute href inside projectRoot to cldex-file://', () => {
+		const html = render('[doc](/Users/developer/Project/docs/Notes.md)', {
+			projectRoot: '/Users/developer/Project',
 		});
-		expect(html).toContain('href="maestro-file://docs/Notes.md"');
+		expect(html).toContain('href="cldex-file://docs/Notes.md"');
 	});
 
 	it('rewrites an absolute href outside projectRoot to file://', () => {
 		// Same file, different spelling from the tilde case below. Left as a bare
 		// absolute href nothing in the click router claims it, so the link is dead.
-		const html = render('[sample](/Users/pedram/Downloads/sample.wav)', {
-			projectRoot: '/Users/pedram/Project',
+		const html = render('[sample](/Users/developer/Downloads/sample.wav)', {
+			projectRoot: '/Users/developer/Project',
 		});
-		expect(html).toContain('href="file:///Users/pedram/Downloads/sample.wav"');
-		expect(html).not.toContain('maestro-file://');
+		expect(html).toContain('href="file:///Users/developer/Downloads/sample.wav"');
+		expect(html).not.toContain('cldex-file://');
 	});
 
 	it('rewrites a tilde href outside projectRoot to file://', () => {
 		const html = render('[sample](~/Downloads/sample.wav)', {
-			projectRoot: '/Users/pedram/Project',
-			homeDir: '/Users/pedram',
+			projectRoot: '/Users/developer/Project',
+			homeDir: '/Users/developer',
 		});
-		expect(html).toContain('href="file:///Users/pedram/Downloads/sample.wav"');
+		expect(html).toContain('href="file:///Users/developer/Downloads/sample.wav"');
 	});
 
 	it('does not rewrite an absolute href when projectRoot is unknown', () => {
-		const html = render('[sample](/Users/pedram/Downloads/sample.wav)');
-		expect(html).toContain('href="/Users/pedram/Downloads/sample.wav"');
+		const html = render('[sample](/Users/developer/Downloads/sample.wav)');
+		expect(html).toContain('href="/Users/developer/Downloads/sample.wav"');
 		expect(html).not.toContain('file://');
 	});
 
-	it('does not rewrite already-rewritten maestro-file:// hrefs', () => {
-		const html = render('[doc](maestro-file://docs/Notes.md)');
-		expect(html).toContain('href="maestro-file://docs/Notes.md"');
+	it('does not rewrite already-rewritten cldex-file:// hrefs', () => {
+		const html = render('[doc](cldex-file://docs/Notes.md)');
+		expect(html).toContain('href="cldex-file://docs/Notes.md"');
 	});
 });
 
@@ -133,14 +133,14 @@ describe('applyFileLinks - wiki-style [[references]]', () => {
 	it('resolves [[Note]] to its full path when unique', () => {
 		const indices = indicesFor(['notes/Hello.md']);
 		const html = render('See [[Hello]] for context.', { indices });
-		expect(html).toContain('href="maestro-file://notes/Hello.md"');
+		expect(html).toContain('href="cldex-file://notes/Hello.md"');
 		expect(html).toContain('>Hello</a>');
 	});
 
 	it('honors the |alias suffix for display text', () => {
 		const indices = indicesFor(['notes/Hello World.md']);
 		const html = render('See [[Hello World|the intro]] for context.', { indices });
-		expect(html).toContain('maestro-file://notes/Hello World.md');
+		expect(html).toContain('cldex-file://notes/Hello World.md');
 		expect(html).toContain('>the intro</a>');
 	});
 
@@ -148,20 +148,20 @@ describe('applyFileLinks - wiki-style [[references]]', () => {
 		const indices = indicesFor(['notes/Hello.md']);
 		const html = render('[[Missing]] should not link.', { indices });
 		expect(html).toContain('[[Missing]]');
-		expect(html).not.toContain('maestro-file://');
+		expect(html).not.toContain('cldex-file://');
 	});
 
 	it('disambiguates duplicate basenames using cwd proximity', () => {
 		const indices = indicesFor(['a/README.md', 'b/README.md']);
 		const html = render('Read [[README]].', { indices, cwd: 'b' });
-		expect(html).toContain('maestro-file://b/README.md');
-		expect(html).not.toContain('maestro-file://a/README.md');
+		expect(html).toContain('cldex-file://b/README.md');
+		expect(html).not.toContain('cldex-file://a/README.md');
 	});
 
 	it('does not double-process when the same wiki link appears in two paragraphs', () => {
 		const indices = indicesFor(['notes/Hello.md']);
 		const html = render('[[Hello]] in para 1.\n\n[[Hello]] in para 2.', { indices });
-		const matches = html.match(/maestro-file:\/\/notes\/Hello\.md/g) || [];
+		const matches = html.match(/cldex-file:\/\/notes\/Hello\.md/g) || [];
 		expect(matches.length).toBe(2);
 	});
 });
@@ -170,20 +170,20 @@ describe('applyFileLinks - ![[image]] embeds', () => {
 	it('rewrites image embeds to <img> tokens pointing at the resolved path', () => {
 		const indices = indicesFor(['assets/diagram.png']);
 		const html = render('See ![[diagram.png]] below.', { indices });
-		expect(html).toContain('src="maestro-file://assets/diagram.png"');
+		expect(html).toContain('src="cldex-file://assets/diagram.png"');
 	});
 
 	it('preserves the width suffix when present', () => {
 		const indices = indicesFor(['assets/wide.png']);
 		const html = render('![[wide.png|420]]', { indices });
-		expect(html).toContain('src="maestro-file://assets/wide.png"');
+		expect(html).toContain('src="cldex-file://assets/wide.png"');
 		expect(html).toContain('width="420"');
 	});
 
 	it('falls back to _attachments/<file> when the image is not in the tree', () => {
 		const indices = indicesFor([]);
 		const html = render('![[orphan.png]]', { indices });
-		expect(html).toContain('src="maestro-file://_attachments/orphan.png"');
+		expect(html).toContain('src="cldex-file://_attachments/orphan.png"');
 	});
 
 	it('uses the bare filename as the alt text', () => {
@@ -205,34 +205,34 @@ describe('applyFileLinks - plain path references in running text', () => {
 	it('rewrites a path-style reference when the path exists', () => {
 		const indices = indicesFor(['src/utils/helpers.ts']);
 		const html = render('See src/utils/helpers.ts.', { indices });
-		expect(html).toContain('maestro-file://src/utils/helpers.ts');
+		expect(html).toContain('cldex-file://src/utils/helpers.ts');
 	});
 
 	it('does not rewrite a path-style reference that does not exist', () => {
 		const indices = indicesFor(['src/utils/helpers.ts']);
 		const html = render('See src/nope/missing.ts.', { indices });
-		expect(html).not.toContain('maestro-file://');
+		expect(html).not.toContain('cldex-file://');
 	});
 
 	it('does not rewrite single-word identifiers', () => {
 		const indices = indicesFor(['x.md']);
 		const html = render('Just word here.', { indices });
-		expect(html).not.toContain('maestro-file://');
+		expect(html).not.toContain('cldex-file://');
 	});
 });
 
-describe('applyFileLinks - bare maestro:// deep links', () => {
-	it('auto-linkifies a bare maestro:// URL in running text', () => {
-		const html = render('See maestro://session/abc/tab/xyz now.');
-		expect(html).toContain('href="maestro://session/abc/tab/xyz"');
-		expect(html).toContain('>maestro://session/abc/tab/xyz</a>');
+describe('applyFileLinks - bare cldex:// deep links', () => {
+	it('auto-linkifies a bare cldex:// URL in running text', () => {
+		const html = render('See cldex://session/abc/tab/xyz now.');
+		expect(html).toContain('href="cldex://session/abc/tab/xyz"');
+		expect(html).toContain('>cldex://session/abc/tab/xyz</a>');
 	});
 
-	it('does not rewrite an existing markdown link with a maestro:// href', () => {
-		const html = render('[label](maestro://group/grp1)');
-		// Should leave the href unchanged (not turned into maestro-file://)
-		expect(html).toContain('href="maestro://group/grp1"');
-		expect(html).not.toContain('maestro-file://');
+	it('does not rewrite an existing markdown link with a cldex:// href', () => {
+		const html = render('[label](cldex://group/grp1)');
+		// Should leave the href unchanged (not turned into cldex-file://)
+		expect(html).toContain('href="cldex://group/grp1"');
+		expect(html).not.toContain('cldex-file://');
 	});
 });
 
@@ -245,7 +245,7 @@ describe('applyFileLinks - edge cases', () => {
 
 	it('is a no-op when indices are empty', () => {
 		const html = render('[a](docs/x.md) and [[y]]', { indices: indicesFor([]) });
-		expect(html).not.toContain('maestro-file://');
+		expect(html).not.toContain('cldex-file://');
 	});
 
 	it('does not mutate the token stream when no patterns match', () => {
@@ -265,31 +265,31 @@ describe('applyFileLinks - links into a note (#heading, #^block)', () => {
 
 	it('links a heading reference to its note (the reported case)', () => {
 		const html = render(`Source: [[${readiness}#${heading}]].`, { indices });
-		expect(html).toContain(`data-maestro-file="Labs/${readiness}.md"`);
+		expect(html).toContain(`data-cldex-file="Labs/${readiness}.md"`);
 		expect(html).toContain(`>${readiness} &gt; ${heading}</a>`);
 		expect(html).not.toContain('[[');
 	});
 
 	it('uses the alias as the label', () => {
 		const html = render('[[Notes#Today|today]]', { indices });
-		expect(html).toContain('data-maestro-file="Notes.md"');
+		expect(html).toContain('data-cldex-file="Notes.md"');
 		expect(html).toContain('>today</a>');
 	});
 
 	it('links a block reference to the note', () => {
 		const html = render('[[Notes#^abc]]', { indices });
-		expect(html).toContain('data-maestro-file="Notes.md"');
+		expect(html).toContain('data-cldex-file="Notes.md"');
 		expect(html).toContain('>Notes &gt; ^abc</a>');
 	});
 
 	it('turns a same-note heading into an in-page anchor with no file attribute', () => {
 		const html = render(`[[#${heading}]]`, { indices });
 		expect(html).toContain('href="#fixes-landed-2026-10-27-the-answer-key-is-sealed-at-rest"');
-		expect(html).not.toContain('data-maestro-file');
+		expect(html).not.toContain('data-cldex-file');
 	});
 
 	it('still prefers a file whose name contains #', () => {
-		expect(render('[[C#]]', { indices })).toContain('data-maestro-file="C#.md"');
+		expect(render('[[C#]]', { indices })).toContain('data-cldex-file="C#.md"');
 	});
 
 	it('leaves a heading reference to a missing note as text', () => {
@@ -300,7 +300,7 @@ describe('applyFileLinks - links into a note (#heading, #^block)', () => {
 
 	it('resolves a markdown link with a #fragment to its file', () => {
 		const html = render('[n](Notes.md#today)', { indices });
-		expect(html).toContain('href="maestro-file://Notes.md"');
-		expect(html).toContain('data-maestro-file="Notes.md"');
+		expect(html).toContain('href="cldex-file://Notes.md"');
+		expect(html).toContain('data-cldex-file="Notes.md"');
 	});
 });

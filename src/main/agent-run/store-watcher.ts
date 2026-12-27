@@ -17,8 +17,8 @@ import { readAgentRuns, readAgentRunEvents } from '../../cli/services/agent-run-
 import { broadcastRunUpdated, broadcastEventAppended } from './broadcast';
 import { logger } from '../utils/logger';
 
-const RUNS_FILE = 'maestro-agent-runs.json';
-const EVENTS_FILE = 'maestro-agent-run-events.jsonl';
+const RUNS_FILE = 'cldex-agent-runs.json';
+const EVENTS_FILE = 'cldex-agent-run-events.jsonl';
 const DEBOUNCE_MS = 150;
 const LOG_CONTEXT = '[AgentRunStoreWatcher]';
 

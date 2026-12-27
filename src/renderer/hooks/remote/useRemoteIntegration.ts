@@ -261,7 +261,7 @@ type GistBody = { body: string } | { error: string };
  * Transcript body for `gist create <agent-id> --session <id>` - ONE provider
  * session, not the agent's open AI tabs.
  *
- * Headless callers (Maestro Relay, playbooks, Cue, CI) address a conversation
+ * Headless callers (Cldex Relay, playbooks, Cue, CI) address a conversation
  * by its provider session id and have no desktop tab, so publishing the
  * agent's tabs for them puts an unrelated conversation in a URL-readable gist.
  *
@@ -283,7 +283,7 @@ async function buildSessionGistBody(session: Session, agentSessionId: string): P
 
 	let result: { messages: SessionMessage[]; hasMore: boolean };
 	try {
-		result = await window.maestro.agentSessions.read(
+		result = await window.cldex.agentSessions.read(
 			session.toolType,
 			projectPathForSessions,
 			agentSessionId,
@@ -341,7 +341,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// Broadcast active session change to web clients
 	useEffect(() => {
 		if (activeSessionId && isLiveMode) {
-			window.maestro.live.broadcastActiveSession(activeSessionId);
+			window.cldex.live.broadcastActiveSession(activeSessionId);
 		}
 	}, [activeSessionId, isLiveMode]);
 
@@ -349,7 +349,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// This allows web commands to go through the exact same code path as desktop commands
 	useEffect(() => {
 		logger.info('[useRemoteIntegration] Setting up onRemoteCommand listener');
-		const unsubscribeRemote = window.maestro.process.onRemoteCommand(
+		const unsubscribeRemote = window.cldex.process.onRemoteCommand(
 			(
 				sessionId: string,
 				command: string,
@@ -368,7 +368,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				// handleRemoteCommand, once the prompt reaches the spawn logic.
 				const rejectDelivery = (reason: string) => {
 					if (receiptChannel) {
-						window.maestro.process.sendRemoteCommandReceipt(receiptChannel, false, reason);
+						window.cldex.process.sendRemoteCommandReceipt(receiptChannel, false, reason);
 					}
 				};
 				// Log metadata only at info level - remote commands can carry
@@ -436,7 +436,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				// Dispatch event directly - handleRemoteCommand handles all the logic
 				// Don't set inputValue - we don't want command text to appear in the input bar
 				// Pass the inputMode from web so handleRemoteCommand uses it
-				logger.info('[useRemoteIntegration] Dispatching maestro:remoteCommand event:', undefined, {
+				logger.info('[useRemoteIntegration] Dispatching cldex:remoteCommand event:', undefined, {
 					sessionId,
 					commandLength: command?.length ?? 0,
 					inputMode,
@@ -444,13 +444,12 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 					force,
 					imageCount: images?.length ?? 0,
 				});
-				logger.debug(
-					'[useRemoteIntegration] Dispatching maestro:remoteCommand preview:',
-					undefined,
-					{ sessionId, commandPreview: command?.substring(0, 50) }
-				);
+				logger.debug('[useRemoteIntegration] Dispatching cldex:remoteCommand preview:', undefined, {
+					sessionId,
+					commandPreview: command?.substring(0, 50),
+				});
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: {
 							sessionId,
 							command,
@@ -475,7 +474,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// Handle remote mode switches from web interface
 	// This allows web mode switches to go through the same code path as desktop
 	useEffect(() => {
-		const unsubscribeSwitchMode = window.maestro.process.onRemoteSwitchMode(
+		const unsubscribeSwitchMode = window.cldex.process.onRemoteSwitchMode(
 			(sessionId: string, mode: 'ai' | 'terminal', background?: boolean) => {
 				// Find the session and update its mode
 				const session = sessionsRef.current.find((s) => s.id === sessionId);
@@ -509,7 +508,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// Handle remote interrupts from web interface
 	// This allows web interrupts to go through the same code path as desktop (handleInterrupt)
 	useEffect(() => {
-		const unsubscribeInterrupt = window.maestro.process.onRemoteInterrupt(
+		const unsubscribeInterrupt = window.cldex.process.onRemoteInterrupt(
 			async (sessionId: string) => {
 				// Find the session
 				const session = sessionsRef.current.find((s) => s.id === sessionId);
@@ -524,7 +523,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 				try {
 					// Send interrupt signal (Ctrl+C)
-					await window.maestro.process.interrupt(targetSessionId);
+					await window.cldex.process.interrupt(targetSessionId);
 
 					// Set state to idle (same as handleInterrupt)
 					updateSessionWith(session.id, (s) => ({
@@ -548,7 +547,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// This allows web clients to switch the active session in the desktop app
 	// If tabId is provided, also switches to that tab within the session
 	useEffect(() => {
-		const unsubscribeSelectSession = window.maestro.process.onRemoteSelectSession(
+		const unsubscribeSelectSession = window.cldex.process.onRemoteSelectSession(
 			(sessionId: string, tabId?: string) => {
 				// Check if session exists
 				const session = sessionsRef.current.find((s) => s.id === sessionId);
@@ -576,7 +575,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		);
 
 		// Handle explicit Web -> Desktop tab selection and Web-Desktop inventory sync.
-		const unsubscribeSelectTab = window.maestro.process.onRemoteSelectTab(
+		const unsubscribeSelectTab = window.cldex.process.onRemoteSelectTab(
 			(sessionId, tabId, remoteTabs) => {
 				const currentActiveId = activeSessionIdRef.current;
 				const isInventorySync = remoteTabs !== undefined;
@@ -658,7 +657,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		);
 
 		// Handle remote new tab from web interface
-		const unsubscribeNewTab = window.maestro.process.onRemoteNewTab(
+		const unsubscribeNewTab = window.cldex.process.onRemoteNewTab(
 			(sessionId: string, responseChannel: string, background?: boolean) => {
 				let newTabId: string | null = null;
 
@@ -693,16 +692,16 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 				// Send response back with the new tab ID
 				if (newTabId) {
-					window.maestro.process.sendRemoteNewTabResponse(responseChannel, { tabId: newTabId });
+					window.cldex.process.sendRemoteNewTabResponse(responseChannel, { tabId: newTabId });
 				} else {
-					window.maestro.process.sendRemoteNewTabResponse(responseChannel, null);
+					window.cldex.process.sendRemoteNewTabResponse(responseChannel, null);
 				}
 			}
 		);
 
 		// Handle remote "new AI tab with prompt" from CLI (dispatch --new-tab).
 		// Atomically creates a fresh AI tab and delivers the prompt into it through
-		// the same maestro:remoteCommand event path a plain dispatch uses, so
+		// the same cldex:remoteCommand event path a plain dispatch uses, so
 		// downstream spawn/history/state flows are identical. A fresh tab is never
 		// mid-turn, so the prompt runs now even while another tab of the agent is
 		// working - the same as opening a new desktop tab and sending.
@@ -715,14 +714,14 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		// Ack the renderer result on responseChannel so the CLI only reports
 		// success when a tab was actually created - and reports the REASON when it
 		// was not, rather than leaving the CLI to infer one from a missing tab id.
-		const unsubscribeNewTabWithPrompt = window.maestro.process.onRemoteNewAITabWithPrompt(
+		const unsubscribeNewTabWithPrompt = window.cldex.process.onRemoteNewAITabWithPrompt(
 			(sessionId: string, prompt: string, responseChannel: string, background?: boolean) => {
 				const ack = (result: {
 					success: boolean;
 					tabId?: string;
 					queued?: boolean;
 					error?: string;
-				}) => window.maestro.process.sendRemoteNewAITabWithPromptResponse(responseChannel, result);
+				}) => window.cldex.process.sendRemoteNewAITabWithPromptResponse(responseChannel, result);
 				// A missing agent is the one unrecoverable case: there is nothing to
 				// create the tab on. Check before creating so we never leave an
 				// orphan tab behind a failed ack.
@@ -773,7 +772,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				// activeTabId, which is correct here but would race in any future
 				// caller that doesn't atomically setActiveSessionId.
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteCommand', {
+					new CustomEvent('cldex:remoteCommand', {
 						detail: { sessionId, command: prompt, inputMode: 'ai', tabId: createdTabId },
 					})
 				);
@@ -781,19 +780,19 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 			}
 		);
 
-		// Cross-agent consult from the CLI (`maestro-cli ask`). Rides the same
+		// Cross-agent consult from the CLI (`cldex-cli ask`). Rides the same
 		// consult path a typed `@mention` uses - hidden tab on the target, no
 		// focus, no unread - and answers the response channel when the consulted
 		// agent finishes, so the calling agent gets the reply as its tool result
 		// instead of the question landing in whatever tab the human had open.
-		// A `maestro-cli dispatch` an agent ran from its own shell, already
+		// A `cldex-cli dispatch` an agent ran from its own shell, already
 		// delivered. Mark the hand-off in the delegating agent's transcript, the way
 		// a typed @mention's reply names the agent that answered.
-		const unsubscribeAgentDelegation = window.maestro.process.onRemoteAgentDelegation((notice) => {
+		const unsubscribeAgentDelegation = window.cldex.process.onRemoteAgentDelegation((notice) => {
 			recordAgentDelegation(notice);
 		});
 
-		const unsubscribeCrossAgentAsk = window.maestro.process.onRemoteCrossAgentAsk(
+		const unsubscribeCrossAgentAsk = window.cldex.process.onRemoteCrossAgentAsk(
 			(request, responseChannel) => {
 				// `ask --btw` rides the same wire but forks the target's tab instead of
 				// consulting it, exactly as a typed `/btw` in that tab would.
@@ -812,11 +811,11 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 					: runCrossAgentAsk(request);
 				void run
 					.then((result) => {
-						window.maestro.process.sendRemoteCrossAgentAskResponse(responseChannel, result);
+						window.cldex.process.sendRemoteCrossAgentAskResponse(responseChannel, result);
 					})
 					.catch((error) => {
 						logger.error('[useRemoteIntegration] Cross-agent ask failed', undefined, error);
-						window.maestro.process.sendRemoteCrossAgentAskResponse(responseChannel, {
+						window.cldex.process.sendRemoteCrossAgentAskResponse(responseChannel, {
 							success: false,
 							error: error instanceof Error ? error.message : String(error),
 						});
@@ -825,7 +824,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		);
 
 		// Handle remote close tab from web interface
-		const unsubscribeCloseTab = window.maestro.process.onRemoteCloseTab(
+		const unsubscribeCloseTab = window.cldex.process.onRemoteCloseTab(
 			(sessionId: string, tabId: string) => {
 				updateSessionWith(sessionId, (s) => {
 					const tab = s.aiTabs.find((t) => t.id === tabId);
@@ -844,10 +843,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		);
 
 		// Handle remote rename tab from web interface
-		const unsubscribeRenameTab = window.maestro.process.onRemoteRenameTab(
+		const unsubscribeRenameTab = window.cldex.process.onRemoteRenameTab(
 			async (sessionId: string, tabId: string, newName: string, responseChannel: string) => {
 				const reply = (result: { success: boolean; error?: string }) =>
-					window.maestro.process.sendRemoteRenameTabResponse(responseChannel, result);
+					window.cldex.process.sendRemoteRenameTabResponse(responseChannel, result);
 
 				const key = `${sessionId}:${tabId}`;
 				const persistedName = newName || '';
@@ -874,13 +873,13 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 					if (tab.agentSessionId) {
 						const agentId = session.toolType || 'claude-code';
 						if (agentId === 'claude-code') {
-							await window.maestro.claude.updateSessionName(
+							await window.cldex.claude.updateSessionName(
 								session.projectRoot,
 								tab.agentSessionId,
 								target
 							);
 						} else {
-							await window.maestro.agentSessions.setSessionName(
+							await window.cldex.agentSessions.setSessionName(
 								agentId,
 								session.projectRoot,
 								tab.agentSessionId,
@@ -901,7 +900,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 						// browser and on resume. It would also make the same rename
 						// succeed on the desktop and fail from the phone, since
 						// `useSessionLifecycle` treats this call as best effort too.
-						await window.maestro.history.updateSessionName(tab.agentSessionId, target);
+						await window.cldex.history.updateSessionName(tab.agentSessionId, target);
 					}
 
 					updateAiTab(sessionId, tabId, (t) => ({
@@ -991,14 +990,14 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				);
 			}
 		);
-		// Handle a remote star / unstar (`maestro-cli tab star`). A round trip:
+		// Handle a remote star / unstar (`cldex-cli tab star`). A round trip:
 		// the caller is told whether the star took, so a tab the desktop would
 		// not offer Star on (no provider session yet) is refused out loud
 		// instead of being dropped after the CLI already printed a check.
-		const unsubscribeStarTab = window.maestro.process.onRemoteStarTab(
+		const unsubscribeStarTab = window.cldex.process.onRemoteStarTab(
 			async (sessionId: string, tabId: string, starred: boolean, responseChannel: string) => {
 				const reply = (result: StarTabResult) =>
-					window.maestro.process.sendRemoteStarTabResponse(responseChannel, result);
+					window.cldex.process.sendRemoteStarTabResponse(responseChannel, result);
 				const session = sessionsRef.current.find((s) => s.id === sessionId);
 				const tab = session?.aiTabs.find((t) => t.id === tabId);
 				if (!session || !tab) {
@@ -1029,13 +1028,13 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 			}
 		);
 
-		// Handle a remote Reopen Closed Tab (`maestro-cli tab reopen`). The
+		// Handle a remote Reopen Closed Tab (`cldex-cli tab reopen`). The
 		// closed-tab history lives only here, so the renderer answers with what
 		// came back - the same tiling-aware restore Cmd+Shift+T runs.
-		const unsubscribeReopenClosedTab = window.maestro.process.onRemoteReopenClosedTab(
+		const unsubscribeReopenClosedTab = window.cldex.process.onRemoteReopenClosedTab(
 			(sessionId, background, responseChannel) => {
 				const reply = (result: ReopenClosedTabResult) =>
-					window.maestro.process.sendRemoteReopenClosedTabResponse(responseChannel, result);
+					window.cldex.process.sendRemoteReopenClosedTabResponse(responseChannel, result);
 				try {
 					reply(reopenClosedTabInAgent(sessionId, { background }));
 				} catch (error) {
@@ -1048,12 +1047,12 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 			}
 		);
 
-		// Handle a remote draft verb (`maestro-cli drafts`), through the same
+		// Handle a remote draft verb (`cldex-cli drafts`), through the same
 		// service the Draft Messages review calls.
-		const unsubscribeDraftCommand = window.maestro.process.onRemoteDraftCommand(
+		const unsubscribeDraftCommand = window.cldex.process.onRemoteDraftCommand(
 			(request, responseChannel) => {
 				const reply = (result: DraftCommandResult) =>
-					window.maestro.process.sendRemoteDraftCommandResponse(responseChannel, result);
+					window.cldex.process.sendRemoteDraftCommandResponse(responseChannel, result);
 				try {
 					reply(runRemoteDraftCommand(request));
 				} catch (error) {
@@ -1066,14 +1065,14 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 			}
 		);
 
-		// Handle a remote snooze verb (`maestro-cli snooze`). The renderer owns the
+		// Handle a remote snooze verb (`cldex-cli snooze`). The renderer owns the
 		// authoritative snooze state - the parked tabs themselves live in
 		// `session.snoozedTabs` - so every verb is answered here, through the same
 		// service the Snooze dialog and the Snoozed Tabs list call.
-		const unsubscribeSnoozeCommand = window.maestro.process.onRemoteSnoozeCommand(
+		const unsubscribeSnoozeCommand = window.cldex.process.onRemoteSnoozeCommand(
 			(request, responseChannel) => {
 				const reply = (result: SnoozeCommandResult) =>
-					window.maestro.process.sendRemoteSnoozeCommandResponse(responseChannel, result);
+					window.cldex.process.sendRemoteSnoozeCommandResponse(responseChannel, result);
 				try {
 					reply(runRemoteSnoozeCommand(request));
 				} catch (error) {
@@ -1086,24 +1085,24 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 			}
 		);
 
-		// `maestro-cli account` - list provider accounts, or switch the agent to one.
+		// `cldex-cli account` - list provider accounts, or switch the agent to one.
 		// The service decides; this only relays the answer back to the waiting caller.
-		const unsubscribeAccountCommand = window.maestro.process.onRemoteAccountCommand(
+		const unsubscribeAccountCommand = window.cldex.process.onRemoteAccountCommand(
 			(request, responseChannel) => {
 				const reply = (result: AccountCommandResult) =>
-					window.maestro.process.sendRemoteAccountCommandResponse(responseChannel, result);
+					window.cldex.process.sendRemoteAccountCommandResponse(responseChannel, result);
 				runRemoteAccountCommand(request).then(reply, (error: unknown) =>
 					reply({ success: false, error: error instanceof Error ? error.message : String(error) })
 				);
 			}
 		);
 
-		// `maestro-cli dispatch --shell` / `shell` - command mode in an AI chat. `run`
+		// `cldex-cli dispatch --shell` / `shell` - command mode in an AI chat. `run`
 		// answers as soon as the card exists; the output is read back separately.
-		const unsubscribeChatShellCommand = window.maestro.process.onRemoteChatShellCommand(
+		const unsubscribeChatShellCommand = window.cldex.process.onRemoteChatShellCommand(
 			(request, responseChannel) => {
 				const reply = (result: ChatShellCommandResult) =>
-					window.maestro.process.sendRemoteChatShellCommandResponse(responseChannel, result);
+					window.cldex.process.sendRemoteChatShellCommandResponse(responseChannel, result);
 				runRemoteChatShellCommand(request).then(reply, (error: unknown) => {
 					logger.error('[useRemoteIntegration] Chat shell command failed', undefined, error);
 					reply({ success: false, error: error instanceof Error ? error.message : String(error) });
@@ -1112,10 +1111,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		);
 
 		// Handle remote reorder tab from web interface
-		const unsubscribeReorderTab = window.maestro.process.onRemoteReorderTab(
+		const unsubscribeReorderTab = window.cldex.process.onRemoteReorderTab(
 			(sessionId: string, tabId: string, toIndex: number, responseChannel: string) => {
 				const reply = (result: ReorderTabResult) =>
-					window.maestro.process.sendRemoteReorderTabResponse(responseChannel, result);
+					window.cldex.process.sendRemoteReorderTabResponse(responseChannel, result);
 				const session = sessionsRef.current.find((s) => s.id === sessionId);
 				if (!session?.aiTabs.some((t) => t.id === tabId)) {
 					reply({ success: false, error: `Tab not found: ${tabId}` });
@@ -1139,7 +1138,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		);
 
 		// Handle remote bookmark toggle from web interface
-		const unsubscribeToggleBookmark = window.maestro.process.onRemoteToggleBookmark(
+		const unsubscribeToggleBookmark = window.cldex.process.onRemoteToggleBookmark(
 			(sessionId: string) => {
 				updateSessionWith(sessionId, (s) => ({ ...s, bookmarked: !s.bookmarked }));
 			}
@@ -1148,13 +1147,13 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		// Handle remote "enqueue command" from the CLI (`dispatch --queue`). The
 		// renderer owns the authoritative execution queue, so the queue-vs-dispatch
 		// decision lives here: a busy target joins `session.executionQueue` (FIFO);
-		// an idle target dispatches immediately through the same maestro:remoteCommand
+		// an idle target dispatches immediately through the same cldex:remoteCommand
 		// path as a plain dispatch. The ack carries the queue outcome so the CLI can
 		// report position. Enqueued items are byte-identical to UI-queued items, so
 		// they render in the ExecutionQueueBrowser/Indicator, are editable/reorderable/
 		// removable, and the closed-tab resolver (resolveQueuedItemTarget) applies at
 		// drain time.
-		const unsubscribeEnqueueCommand = window.maestro.process.onRemoteEnqueueCommand(
+		const unsubscribeEnqueueCommand = window.cldex.process.onRemoteEnqueueCommand(
 			(
 				sessionId: string,
 				command: string,
@@ -1173,7 +1172,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 					itemId?: string;
 					error?: string;
 					reason?: 'session-not-found' | 'tab-not-found' | 'no-ai-tabs';
-				}) => window.maestro.process.sendRemoteEnqueueCommandResponse(responseChannel, result);
+				}) => window.cldex.process.sendRemoteEnqueueCommandResponse(responseChannel, result);
 
 				try {
 					const session = useSessionStore.getState().sessions.find((s) => s.id === sessionId);
@@ -1213,7 +1212,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 							setActiveSessionId(sessionId);
 						}
 						window.dispatchEvent(
-							new CustomEvent('maestro:remoteCommand', {
+							new CustomEvent('cldex:remoteCommand', {
 								detail: { sessionId, command, inputMode: 'ai', tabId: resolvedTabId, images },
 							})
 						);
@@ -1264,7 +1263,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 		// Live transcript read for the CLI (`session show`). The persisted store
 		// trails this one by the save debounce, so main asks here first.
-		const unsubscribeReadTabHistory = window.maestro.process.onRemoteReadTabHistory(
+		const unsubscribeReadTabHistory = window.cldex.process.onRemoteReadTabHistory(
 			(tabId, options) => {
 				for (const session of useSessionStore.getState().sessions) {
 					const tab = session.aiTabs?.find((t) => t.id === tabId);
@@ -1285,7 +1284,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		// of the authoritative executionQueue(s) so scripts can inspect what is
 		// pending. Reads the store directly (useSessionStore.getState) so the snapshot
 		// is always current, per the store's outside-React contract.
-		const unsubscribeListQueue = window.maestro.process.onRemoteListQueue(
+		const unsubscribeListQueue = window.cldex.process.onRemoteListQueue(
 			(sessionId: string | undefined, responseChannel: string) => {
 				try {
 					const sessions = useSessionStore.getState().sessions;
@@ -1308,13 +1307,13 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 							...(item.paused !== undefined ? { paused: item.paused } : {}),
 						})),
 					}));
-					window.maestro.process.sendRemoteListQueueResponse(responseChannel, {
+					window.cldex.process.sendRemoteListQueueResponse(responseChannel, {
 						success: true,
 						queues,
 					});
 				} catch (error) {
 					logger.error('[useRemoteIntegration] onRemoteListQueue failed:', undefined, error);
-					window.maestro.process.sendRemoteListQueueResponse(responseChannel, {
+					window.cldex.process.sendRemoteListQueueResponse(responseChannel, {
 						success: false,
 						queues: [],
 						error: error instanceof Error ? error.message : String(error),
@@ -1325,7 +1324,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 		// Handle remote "remove queue item" from the CLI (`queue remove`). Drops the
 		// item by id from the authoritative queue, exactly like the UI trash action.
-		const unsubscribeRemoveQueueItem = window.maestro.process.onRemoteRemoveQueueItem(
+		const unsubscribeRemoveQueueItem = window.cldex.process.onRemoteRemoveQueueItem(
 			(sessionId: string, itemId: string, responseChannel: string) => {
 				try {
 					// Determine the outcome from the current store snapshot, then mutate.
@@ -1338,13 +1337,13 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 							executionQueue: s.executionQueue.filter((i) => i.id !== itemId),
 						}));
 					}
-					window.maestro.process.sendRemoteRemoveQueueItemResponse(responseChannel, {
+					window.cldex.process.sendRemoteRemoveQueueItemResponse(responseChannel, {
 						success: true,
 						removed,
 					});
 				} catch (error) {
 					logger.error('[useRemoteIntegration] onRemoteRemoveQueueItem failed:', undefined, error);
-					window.maestro.process.sendRemoteRemoveQueueItemResponse(responseChannel, {
+					window.cldex.process.sendRemoteRemoveQueueItemResponse(responseChannel, {
 						success: false,
 						removed: false,
 						error: error instanceof Error ? error.message : String(error),
@@ -1386,14 +1385,14 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// Handle remote open file tab from web/CLI interface
 	// Dispatches a CustomEvent for App.tsx to handle (avoids hook ordering issues)
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteOpenFileTab(
+		const unsubscribe = window.cldex.process.onRemoteOpenFileTab(
 			(
 				sessionId: string,
 				filePath: string,
 				options: { background: boolean; switchToAgent: boolean; mediaMode: MediaOpenMode }
 			) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:openFileTab', {
+					new CustomEvent('cldex:openFileTab', {
 						detail: {
 							sessionId,
 							filePath,
@@ -1413,7 +1412,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	useEffect(() => startNotificationHistorySync(), []);
 	useEffect(
 		() =>
-			window.maestro.notification.onActivateAction?.((action) => {
+			window.cldex.notification.onActivateAction?.((action) => {
 				return dispatchToastClickAction(action, {
 					onSessionClick: (sessionId, tabId) => jumpToAgent(sessionId, { tabId }),
 				});
@@ -1422,18 +1421,18 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	);
 
 	useEffect(
-		() => window.maestro.process.onRemoteNotificationInbox?.(performNotificationInboxAction),
+		() => window.cldex.process.onRemoteNotificationInbox?.(performNotificationInboxAction),
 		[]
 	);
 
-	// Handle a remote request to open a modal / dashboard (`maestro-cli open`).
+	// Handle a remote request to open a modal / dashboard (`cldex-cli open`).
 	// The main process has already validated the surface and tab, so this is a
 	// straight hand-off to the shared opener. The caller often cannot see the
 	// screen, so it is told what happened, not that the request arrived.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteOpenModal((params, responseChannel) => {
+		const unsubscribe = window.cldex.process.onRemoteOpenModal((params, responseChannel) => {
 			const reply = (result: OpenSurfaceResult) =>
-				window.maestro.process.sendRemoteOpenModalResponse(responseChannel, result);
+				window.cldex.process.sendRemoteOpenModalResponse(responseChannel, result);
 			openUiSurfaceAndConfirm(params.surface, params.tab).then(
 				({ ok, error }) => reply({ success: ok, error }),
 				(error) => {
@@ -1448,12 +1447,12 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		};
 	}, []);
 
-	// Handle a remote request to graph a set of documents (`maestro-cli
+	// Handle a remote request to graph a set of documents (`cldex-cli
 	// open-graph`). Paths arrive absolute; the graph addresses files relative to
 	// its own root, so they are relativized against the target agent here rather
 	// than in the main process, which does not know which root the view uses.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteOpenDocumentGraph((params) => {
+		const unsubscribe = window.cldex.process.onRemoteOpenDocumentGraph((params) => {
 			const session = useSessionStore
 				.getState()
 				.sessions.find((s: Session) => s.id === params.sessionId);
@@ -1483,7 +1482,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote refresh file tree from web/CLI interface
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteRefreshFileTree((sessionId: string) => {
+		const unsubscribe = window.cldex.process.onRemoteRefreshFileTree((sessionId: string) => {
 			requestFileTreeRefresh(sessionId);
 		});
 		return () => {
@@ -1495,7 +1494,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// Resolves the agent (if provided) so the toast carries project/tab metadata,
 	// enabling click-to-jump behavior.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteNotifyToast((params) => {
+		const unsubscribe = window.cldex.process.onRemoteNotifyToast((params) => {
 			const {
 				title,
 				message,
@@ -1552,7 +1551,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote center-flash notifications from CLI/web interface.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteNotifyCenterFlash((params) => {
+		const unsubscribe = window.cldex.process.onRemoteNotifyCenterFlash((params) => {
 			notifyCenterFlash({
 				message: params.message,
 				detail: params.detail,
@@ -1570,7 +1569,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		// Guard: on a dev hot-restart the renderer can mount before the rebuilt
 		// preload exposes newer bridge methods. Degrade gracefully instead of
 		// crashing the whole app into the error boundary.
-		const proc = window.maestro?.process;
+		const proc = window.cldex?.process;
 		if (typeof proc?.onRemoteCadenza !== 'function') return;
 		const unsubscribe = proc.onRemoteCadenza((params) => {
 			applyCadenzaPayload(params);
@@ -1591,7 +1590,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		// Guard: on a dev hot-restart the renderer can mount before the rebuilt
 		// preload exposes newer bridge methods. Degrade gracefully instead of
 		// crashing the whole app into the error boundary.
-		const proc = window.maestro?.process;
+		const proc = window.cldex?.process;
 		if (typeof proc?.onRemoteMovement !== 'function') return;
 		const unsubscribe = proc.onRemoteMovement((params, responseChannel) => {
 			const reply = (applied: boolean) => {
@@ -1655,7 +1654,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// Answer `movement state` reads: the main process sends a request with a
 	// response channel; reply with the current movement snapshot (items + size).
 	useEffect(() => {
-		const proc = window.maestro?.process;
+		const proc = window.cldex?.process;
 		if (typeof proc?.onRequestMovementState !== 'function') return;
 		const unsubscribe = proc.onRequestMovementState((responseChannel: string) => {
 			proc.sendMovementStateResponse?.(responseChannel, getMovementSnapshot());
@@ -1666,7 +1665,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// Designer feedback for HTML Movements: report the live iframe crop and
 	// diagnostics so main can capture exactly what the user sees.
 	useEffect(() => {
-		const proc = window.maestro?.process;
+		const proc = window.cldex?.process;
 		if (typeof proc?.onRequestMovementDesignerInspection !== 'function') return;
 		const unsubscribe = proc.onRequestMovementDesignerInspection(
 			(id, expectedRevision, responseChannel) => {
@@ -1688,7 +1687,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// Selector-scoped click/type actions stay inside the sandboxed mockup and
 	// let an agent verify interactive states before taking another screenshot.
 	useEffect(() => {
-		const proc = window.maestro?.process;
+		const proc = window.cldex?.process;
 		if (typeof proc?.onRequestMovementDesignerInteraction !== 'function') return;
 		const unsubscribe = proc.onRequestMovementDesignerInteraction(
 			(id, action, expectedRevision, responseChannel) => {
@@ -1712,7 +1711,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// responseChannel is forwarded so the App-level listener can ack the
 	// CLI once the browser tab actually exists.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteOpenBrowserTab(
+		const unsubscribe = window.cldex.process.onRemoteOpenBrowserTab(
 			(
 				sessionId: string,
 				url: string,
@@ -1720,7 +1719,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				options: { background?: boolean }
 			) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:openBrowserTab', {
+					new CustomEvent('cldex:openBrowserTab', {
 						detail: { sessionId, url, responseChannel, background: options?.background === true },
 					})
 				);
@@ -1735,10 +1734,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// is resolved by tab id in the App-level listener, so the caller only needs
 	// the id handed back by open-browser.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteCloseBrowserTab(
+		const unsubscribe = window.cldex.process.onRemoteCloseBrowserTab(
 			(tabId: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:closeBrowserTab', {
+					new CustomEvent('cldex:closeBrowserTab', {
 						detail: { tabId, responseChannel },
 					})
 				);
@@ -1753,7 +1752,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// responseChannel is forwarded so the App-level listener can ack the
 	// CLI once the terminal tab actually exists.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteOpenTerminalTab(
+		const unsubscribe = window.cldex.process.onRemoteOpenTerminalTab(
 			(
 				sessionId: string,
 				config: { cwd?: string; shell?: string; name?: string | null; command?: string },
@@ -1761,7 +1760,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				options: { background?: boolean }
 			) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:openTerminalTab', {
+					new CustomEvent('cldex:openTerminalTab', {
 						detail: {
 							sessionId,
 							config,
@@ -1779,10 +1778,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote writes into an existing terminal tab from CLI/web interface.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteWriteTerminalTab(
+		const unsubscribe = window.cldex.process.onRemoteWriteTerminalTab(
 			(sessionId: string, payload: { tabRef?: string; data: string }, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:writeTerminalTab', {
+					new CustomEvent('cldex:writeTerminalTab', {
 						detail: { sessionId, ...payload, responseChannel },
 					})
 				);
@@ -1795,10 +1794,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote terminal tab listing from CLI/web interface.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteListTerminalTabs(
+		const unsubscribe = window.cldex.process.onRemoteListTerminalTabs(
 			(sessionId: string | undefined, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:listTerminalTabs', {
+					new CustomEvent('cldex:listTerminalTabs', {
 						detail: { sessionId, responseChannel },
 					})
 				);
@@ -1811,10 +1810,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote refresh auto-run docs from web/CLI interface
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteRefreshAutoRunDocs(
+		const unsubscribe = window.cldex.process.onRemoteRefreshAutoRunDocs(
 			(sessionId: string, background?: boolean) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:refreshAutoRunDocs', {
+					new CustomEvent('cldex:refreshAutoRunDocs', {
 						detail: { sessionId, background },
 					})
 				);
@@ -1827,10 +1826,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote configure auto-run from CLI/web interface
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteConfigureAutoRun(
+		const unsubscribe = window.cldex.process.onRemoteConfigureAutoRun(
 			(sessionId: string, config: any, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:configureAutoRun', {
+					new CustomEvent('cldex:configureAutoRun', {
 						detail: { sessionId, config, responseChannel },
 					})
 				);
@@ -1843,7 +1842,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle a remote Goal-Driven Auto Run launch (`goal-run --visible`) from the CLI
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteLaunchGoalRun(
+		const unsubscribe = window.cldex.process.onRemoteLaunchGoalRun(
 			(
 				sessionId: string,
 				config: {
@@ -1856,7 +1855,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				responseChannel: string
 			) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:launchGoalRun', {
+					new CustomEvent('cldex:launchGoalRun', {
 						detail: { sessionId, config, responseChannel },
 					})
 				);
@@ -1870,10 +1869,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// Handle remote create-worktree-agent from the CLI. Creates a new agent in a
 	// git worktree branched off a parent agent, without an Auto Run playbook.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteCreateWorktreeSession(
+		const unsubscribe = window.cldex.process.onRemoteCreateWorktreeSession(
 			(parentSessionId: string, config: any, responseChannel: string, background?: boolean) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:createWorktreeSession', {
+					new CustomEvent('cldex:createWorktreeSession', {
 						detail: { parentSessionId, config, responseChannel, background },
 					})
 				);
@@ -1885,13 +1884,13 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	}, []);
 
 	// Handle remote set Auto Run folder from web interface - repoints a session
-	// at a different `.maestro/` folder, mirroring desktop's `dialog.selectFolder`
+	// at a different `.cldex/` folder, mirroring desktop's `dialog.selectFolder`
 	// + `handleAutoRunFolderSelected` flow.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteSetAutoRunFolder(
+		const unsubscribe = window.cldex.process.onRemoteSetAutoRunFolder(
 			(sessionId: string, folderPath: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:setAutoRunFolder', {
+					new CustomEvent('cldex:setAutoRunFolder', {
 						detail: { sessionId, folderPath, responseChannel },
 					})
 				);
@@ -1904,10 +1903,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote get auto-run docs from web interface
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteGetAutoRunDocs(
+		const unsubscribe = window.cldex.process.onRemoteGetAutoRunDocs(
 			(sessionId: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:getAutoRunDocs', {
+					new CustomEvent('cldex:getAutoRunDocs', {
 						detail: { sessionId, responseChannel },
 					})
 				);
@@ -1920,10 +1919,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote get auto-run doc content from web interface
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteGetAutoRunDocContent(
+		const unsubscribe = window.cldex.process.onRemoteGetAutoRunDocContent(
 			(sessionId: string, filename: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:getAutoRunDocContent', {
+					new CustomEvent('cldex:getAutoRunDocContent', {
 						detail: { sessionId, filename, responseChannel },
 					})
 				);
@@ -1936,10 +1935,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote save auto-run doc from web interface
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteSaveAutoRunDoc(
+		const unsubscribe = window.cldex.process.onRemoteSaveAutoRunDoc(
 			(sessionId: string, filename: string, content: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:saveAutoRunDoc', {
+					new CustomEvent('cldex:saveAutoRunDoc', {
 						detail: { sessionId, filename, content, responseChannel },
 					})
 				);
@@ -1952,9 +1951,9 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote stop auto-run from web interface
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteStopAutoRun((sessionId: string) => {
+		const unsubscribe = window.cldex.process.onRemoteStopAutoRun((sessionId: string) => {
 			window.dispatchEvent(
-				new CustomEvent('maestro:stopAutoRun', {
+				new CustomEvent('cldex:stopAutoRun', {
 					detail: { sessionId },
 				})
 			);
@@ -1964,16 +1963,16 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		};
 	}, []);
 
-	// Handle a remote review verb: `maestro-cli diff-review` (Git Diff viewer)
-	// or `maestro-cli file-review` (File Preview line comments, which name a
+	// Handle a remote review verb: `cldex-cli diff-review` (Git Diff viewer)
+	// or `cldex-cli file-review` (File Preview line comments, which name a
 	// `file`). The pending comments are this renderer's state (the views draw
 	// them), so every verb is answered here, through the same service the
 	// views' Send Review and Edit in Composer buttons call.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteDiffReviewCommand(
+		const unsubscribe = window.cldex.process.onRemoteDiffReviewCommand(
 			(request, responseChannel) => {
 				const reply = (result: DiffReviewCommandResult) =>
-					window.maestro.process.sendRemoteDiffReviewCommandResponse(responseChannel, result);
+					window.cldex.process.sendRemoteDiffReviewCommandResponse(responseChannel, result);
 				const { file } = request;
 				(file
 					? runRemoteFileReviewCommand({ ...request, file })
@@ -1994,25 +1993,22 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 		};
 	}, []);
 
-	// Handle a remote Design Mode chip verb (`maestro-cli browser-picks`): list
+	// Handle a remote Design Mode chip verb (`cldex-cli browser-picks`): list
 	// the chips waiting in an agent's composer, or take one off. The chips are
 	// this renderer's state (the composer draws them), so the service answers
 	// from the live store, through the same remover the chip's X calls. The
 	// preload sends the answer back, a throw included.
-	useEffect(
-		() => window.maestro.process.onRemoteDesignPickCommand?.(runRemoteDesignPickCommand),
-		[]
-	);
+	useEffect(() => window.cldex.process.onRemoteDesignPickCommand?.(runRemoteDesignPickCommand), []);
 
-	// Handle a remote Auto Run steering verb (`maestro-cli steer-auto-run`). The
+	// Handle a remote Auto Run steering verb (`cldex-cli steer-auto-run`). The
 	// notes are this renderer's state and its run loop is what reads them, so
 	// every verb is answered here, through the same service the Thought Stream
 	// panel's Steer bar calls.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteAutoRunSteeringCommand(
+		const unsubscribe = window.cldex.process.onRemoteAutoRunSteeringCommand(
 			(request, responseChannel) => {
 				const reply = (result: SteeringCommandResult) =>
-					window.maestro.process.sendRemoteAutoRunSteeringCommandResponse(responseChannel, result);
+					window.cldex.process.sendRemoteAutoRunSteeringCommandResponse(responseChannel, result);
 				try {
 					reply(runRemoteSteeringCommand(request));
 				} catch (error) {
@@ -2031,10 +2027,10 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote reset-tasks from web interface
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteResetAutoRunDocTasks(
+		const unsubscribe = window.cldex.process.onRemoteResetAutoRunDocTasks(
 			(sessionId: string, filename: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:resetAutoRunDocTasks', {
+					new CustomEvent('cldex:resetAutoRunDocTasks', {
 						detail: { sessionId, filename, responseChannel },
 					})
 				);
@@ -2047,28 +2043,28 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote auto-run error-recovery actions (resume / skip / abort) from web
 	useEffect(() => {
-		const unsubResume = window.maestro.process.onRemoteResumeAutoRunError(
+		const unsubResume = window.cldex.process.onRemoteResumeAutoRunError(
 			(sessionId: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:resumeAutoRunError', {
+					new CustomEvent('cldex:resumeAutoRunError', {
 						detail: { sessionId, responseChannel },
 					})
 				);
 			}
 		);
-		const unsubSkip = window.maestro.process.onRemoteSkipAutoRunDocument(
+		const unsubSkip = window.cldex.process.onRemoteSkipAutoRunDocument(
 			(sessionId: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:skipAutoRunDocument', {
+					new CustomEvent('cldex:skipAutoRunDocument', {
 						detail: { sessionId, responseChannel },
 					})
 				);
 			}
 		);
-		const unsubAbort = window.maestro.process.onRemoteAbortAutoRunError(
+		const unsubAbort = window.cldex.process.onRemoteAbortAutoRunError(
 			(sessionId: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:abortAutoRunError', {
+					new CustomEvent('cldex:abortAutoRunError', {
 						detail: { sessionId, responseChannel },
 					})
 				);
@@ -2083,37 +2079,37 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote playbook CRUD from web interface (request-response)
 	useEffect(() => {
-		const unsubList = window.maestro.process.onRemoteListPlaybooks(
+		const unsubList = window.cldex.process.onRemoteListPlaybooks(
 			(sessionId: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:listPlaybooks', {
+					new CustomEvent('cldex:listPlaybooks', {
 						detail: { sessionId, responseChannel },
 					})
 				);
 			}
 		);
-		const unsubCreate = window.maestro.process.onRemoteCreatePlaybook(
+		const unsubCreate = window.cldex.process.onRemoteCreatePlaybook(
 			(sessionId: string, playbook: unknown, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:createPlaybook', {
+					new CustomEvent('cldex:createPlaybook', {
 						detail: { sessionId, playbook, responseChannel },
 					})
 				);
 			}
 		);
-		const unsubUpdate = window.maestro.process.onRemoteUpdatePlaybook(
+		const unsubUpdate = window.cldex.process.onRemoteUpdatePlaybook(
 			(sessionId: string, playbookId: string, updates: unknown, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:updatePlaybook', {
+					new CustomEvent('cldex:updatePlaybook', {
 						detail: { sessionId, playbookId, updates, responseChannel },
 					})
 				);
 			}
 		);
-		const unsubDelete = window.maestro.process.onRemoteDeletePlaybook(
+		const unsubDelete = window.cldex.process.onRemoteDeletePlaybook(
 			(sessionId: string, playbookId: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:deletePlaybook', {
+					new CustomEvent('cldex:deletePlaybook', {
 						detail: { sessionId, playbookId, responseChannel },
 					})
 				);
@@ -2128,13 +2124,13 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	}, []);
 
 	// Handle remote set setting from the web interface and the CLI bridge
-	// (`maestro-cli set-theme`, `gloss`, `encore`, `theme import`, ...).
-	// Uses the existing settings infrastructure via window.maestro.settings.set().
+	// (`cldex-cli set-theme`, `gloss`, `encore`, `theme import`, ...).
+	// Uses the existing settings infrastructure via window.cldex.settings.set().
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteSetSetting(
+		const unsubscribe = window.cldex.process.onRemoteSetSetting(
 			async (key: string, value: unknown, responseChannel: string) => {
 				try {
-					await window.maestro.settings.set(key, value);
+					await window.cldex.settings.set(key, value);
 					// settings.set() only PERSISTS - it does not touch the Zustand
 					// store the live UI renders from, so without this the app kept
 					// showing the old value until the next launch (a CLI theme
@@ -2145,9 +2141,9 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 					// reuses the one mapping table that knows every setting key;
 					// the load already drops any key the user edited mid-flight.
 					await loadAllSettings();
-					window.maestro.process.sendRemoteSetSettingResponse(responseChannel, true);
+					window.cldex.process.sendRemoteSetSettingResponse(responseChannel, true);
 				} catch {
-					window.maestro.process.sendRemoteSetSettingResponse(responseChannel, false);
+					window.cldex.process.sendRemoteSetSettingResponse(responseChannel, false);
 				}
 			}
 		);
@@ -2157,15 +2153,15 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	}, []);
 
 	// Handle remote get git status from web interface
-	// Uses existing git IPC infrastructure (window.maestro.git.status + window.maestro.git.branch)
+	// Uses existing git IPC infrastructure (window.cldex.git.status + window.cldex.git.branch)
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteGetGitStatus(
+		const unsubscribe = window.cldex.process.onRemoteGetGitStatus(
 			async (sessionId: string, responseChannel: string) => {
 				try {
 					// Look up the session's cwd
 					const session = sessionsRef.current.find((s) => s.id === sessionId);
 					if (!session) {
-						window.maestro.process.sendRemoteGetGitStatusResponse(responseChannel, {
+						window.cldex.process.sendRemoteGetGitStatusResponse(responseChannel, {
 							branch: '',
 							files: [],
 							ahead: 0,
@@ -2178,8 +2174,8 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 					// Run git status --porcelain and git branch in parallel
 					const [statusResult, branchResult] = await Promise.all([
-						window.maestro.git.status(cwd),
-						window.maestro.git.branch(cwd),
+						window.cldex.git.status(cwd),
+						window.cldex.git.branch(cwd),
 					]);
 
 					// Parse status output
@@ -2204,21 +2200,21 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 					let ahead = 0;
 					let behind = 0;
 					try {
-						const infoResult = await window.maestro.git.info(cwd);
+						const infoResult = await window.cldex.git.info(cwd);
 						ahead = infoResult.ahead || 0;
 						behind = infoResult.behind || 0;
 					} catch {
 						// ahead/behind not available, that's fine
 					}
 
-					window.maestro.process.sendRemoteGetGitStatusResponse(responseChannel, {
+					window.cldex.process.sendRemoteGetGitStatusResponse(responseChannel, {
 						branch,
 						files,
 						ahead,
 						behind,
 					});
 				} catch {
-					window.maestro.process.sendRemoteGetGitStatusResponse(responseChannel, {
+					window.cldex.process.sendRemoteGetGitStatusResponse(responseChannel, {
 						branch: '',
 						files: [],
 						ahead: 0,
@@ -2233,15 +2229,15 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	}, []);
 
 	// Handle remote get git diff from web interface
-	// Uses existing git IPC infrastructure (window.maestro.git.diff)
+	// Uses existing git IPC infrastructure (window.cldex.git.diff)
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteGetGitDiff(
+		const unsubscribe = window.cldex.process.onRemoteGetGitDiff(
 			async (sessionId: string, filePath: string | undefined, responseChannel: string) => {
 				try {
 					// Look up the session's cwd
 					const session = sessionsRef.current.find((s) => s.id === sessionId);
 					if (!session) {
-						window.maestro.process.sendRemoteGetGitDiffResponse(responseChannel, {
+						window.cldex.process.sendRemoteGetGitDiffResponse(responseChannel, {
 							diff: '',
 							files: [],
 						});
@@ -2249,7 +2245,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 					}
 
 					const cwd = session.cwd;
-					const diffResult = await window.maestro.git.diff(cwd, filePath);
+					const diffResult = await window.cldex.git.diff(cwd, filePath);
 					const diff = diffResult.stdout || '';
 
 					// Extract changed file paths from diff output
@@ -2261,12 +2257,12 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 						})
 						.filter(Boolean);
 
-					window.maestro.process.sendRemoteGetGitDiffResponse(responseChannel, {
+					window.cldex.process.sendRemoteGetGitDiffResponse(responseChannel, {
 						diff,
 						files,
 					});
 				} catch {
-					window.maestro.process.sendRemoteGetGitDiffResponse(responseChannel, {
+					window.cldex.process.sendRemoteGetGitDiffResponse(responseChannel, {
 						diff: '',
 						files: [],
 					});
@@ -2281,7 +2277,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// Handle remote session/group management from web interface
 	// These dispatch CustomEvents for App.tsx to handle via existing session/group management hooks
 	useEffect(() => {
-		const unsubscribeCreateSession = window.maestro.process.onRemoteCreateSession(
+		const unsubscribeCreateSession = window.cldex.process.onRemoteCreateSession(
 			(
 				name: string,
 				toolType: string,
@@ -2292,64 +2288,64 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				background?: boolean
 			) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteCreateSession', {
+					new CustomEvent('cldex:remoteCreateSession', {
 						detail: { name, toolType, cwd, groupId, config, responseChannel, background },
 					})
 				);
 			}
 		);
 
-		const unsubscribeDeleteSession = window.maestro.process.onRemoteDeleteSession(
+		const unsubscribeDeleteSession = window.cldex.process.onRemoteDeleteSession(
 			(sessionId: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteDeleteSession', {
+					new CustomEvent('cldex:remoteDeleteSession', {
 						detail: { sessionId },
 					})
 				);
 			}
 		);
 
-		const unsubscribeRenameSession = window.maestro.process.onRemoteRenameSession(
+		const unsubscribeRenameSession = window.cldex.process.onRemoteRenameSession(
 			(sessionId: string, newName: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteRenameSession', {
+					new CustomEvent('cldex:remoteRenameSession', {
 						detail: { sessionId, newName, responseChannel },
 					})
 				);
 			}
 		);
 
-		const unsubscribeUpdateSessionCwd = window.maestro.process.onRemoteUpdateSessionCwd(
+		const unsubscribeUpdateSessionCwd = window.cldex.process.onRemoteUpdateSessionCwd(
 			(sessionId: string, newCwd: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteUpdateSessionCwd', {
+					new CustomEvent('cldex:remoteUpdateSessionCwd', {
 						detail: { sessionId, newCwd, responseChannel },
 					})
 				);
 			}
 		);
 
-		const unsubscribeUpdateSessionSsh = window.maestro.process.onRemoteUpdateSessionSsh(
+		const unsubscribeUpdateSessionSsh = window.cldex.process.onRemoteUpdateSessionSsh(
 			(sessionId: string, sshPatch: Record<string, unknown>, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteUpdateSessionSsh', {
+					new CustomEvent('cldex:remoteUpdateSessionSsh', {
 						detail: { sessionId, sshPatch, responseChannel },
 					})
 				);
 			}
 		);
 
-		const unsubscribeUpdateSessionConfig = window.maestro.process.onRemoteUpdateSessionConfig(
+		const unsubscribeUpdateSessionConfig = window.cldex.process.onRemoteUpdateSessionConfig(
 			(sessionId: string, configPatch: Record<string, unknown>, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteUpdateSessionConfig', {
+					new CustomEvent('cldex:remoteUpdateSessionConfig', {
 						detail: { sessionId, configPatch, responseChannel },
 					})
 				);
 			}
 		);
 
-		const unsubscribeCreateGroup = window.maestro.process.onRemoteCreateGroup(
+		const unsubscribeCreateGroup = window.cldex.process.onRemoteCreateGroup(
 			(
 				name: string,
 				emoji: string | undefined,
@@ -2358,45 +2354,45 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				responseChannel: string
 			) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteCreateGroup', {
+					new CustomEvent('cldex:remoteCreateGroup', {
 						detail: { name, emoji, parentGroupId, appearance, responseChannel },
 					})
 				);
 			}
 		);
 
-		const unsubscribeUpdateGroup = window.maestro.process.onRemoteUpdateGroup(
+		const unsubscribeUpdateGroup = window.cldex.process.onRemoteUpdateGroup(
 			(groupId: string, update: GroupUpdateRequest, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteUpdateGroup', {
+					new CustomEvent('cldex:remoteUpdateGroup', {
 						detail: { groupId, update, responseChannel },
 					})
 				);
 			}
 		);
 
-		const unsubscribeRenameGroup = window.maestro.process.onRemoteRenameGroup(
+		const unsubscribeRenameGroup = window.cldex.process.onRemoteRenameGroup(
 			(groupId: string, name: string, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteRenameGroup', {
+					new CustomEvent('cldex:remoteRenameGroup', {
 						detail: { groupId, name, responseChannel },
 					})
 				);
 			}
 		);
 
-		const unsubscribeDeleteGroup = window.maestro.process.onRemoteDeleteGroup((groupId: string) => {
+		const unsubscribeDeleteGroup = window.cldex.process.onRemoteDeleteGroup((groupId: string) => {
 			window.dispatchEvent(
-				new CustomEvent('maestro:remoteDeleteGroup', {
+				new CustomEvent('cldex:remoteDeleteGroup', {
 					detail: { groupId },
 				})
 			);
 		});
 
-		const unsubscribeMoveSessionToGroup = window.maestro.process.onRemoteMoveSessionToGroup(
+		const unsubscribeMoveSessionToGroup = window.cldex.process.onRemoteMoveSessionToGroup(
 			(sessionId: string, groupId: string | null, responseChannel: string) => {
 				window.dispatchEvent(
-					new CustomEvent('maestro:remoteMoveSessionToGroup', {
+					new CustomEvent('cldex:remoteMoveSessionToGroup', {
 						detail: { sessionId, groupId, responseChannel },
 					})
 				);
@@ -2448,7 +2444,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				// This bypasses the debounced persistence which resets state to 'idle' before saving
 				const prevState = prevSessionStatesRef.current.get(session.id);
 				if (prevState !== session.state) {
-					window.maestro.web.broadcastSessionState(session.id, session.state, {
+					window.cldex.web.broadcastSessionState(session.id, session.state, {
 						name: session.name,
 						toolType: session.toolType,
 						inputMode: session.inputMode,
@@ -2498,7 +2494,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 						hasUnread: tab.hasUnread,
 					}));
 
-					window.maestro.web.broadcastTabsChange(
+					window.cldex.web.broadcastTabsChange(
 						session.id,
 						tabsForBroadcast,
 						current.activeTabId,
@@ -2515,7 +2511,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 
 	// Handle remote trigger Cue subscription requests (from web/CLI clients)
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteTriggerCueSubscription(
+		const unsubscribe = window.cldex.process.onRemoteTriggerCueSubscription(
 			async (
 				subscriptionName: string,
 				prompt: string | undefined,
@@ -2528,7 +2524,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 						prompt,
 						sourceAgentId
 					);
-					window.maestro.process.sendRemoteTriggerCueSubscriptionResponse(responseChannel, result);
+					window.cldex.process.sendRemoteTriggerCueSubscriptionResponse(responseChannel, result);
 				} catch (error) {
 					console.error('[Remote Cue Trigger] Failed:', subscriptionName, error);
 					logger.error('[Remote Cue Trigger] Failed:', undefined, [subscriptionName, error]);
@@ -2545,7 +2541,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 							promptProvided: prompt !== undefined,
 						},
 					});
-					window.maestro.process.sendRemoteTriggerCueSubscriptionResponse(responseChannel, false);
+					window.cldex.process.sendRemoteTriggerCueSubscriptionResponse(responseChannel, false);
 				}
 			}
 		);
@@ -2557,7 +2553,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 	// way the desktop "Publish Gist" flow does, and shells out to `gh gist
 	// create` via the existing git IPC handler.
 	useEffect(() => {
-		const unsubscribe = window.maestro.process.onRemoteCreateGist(
+		const unsubscribe = window.cldex.process.onRemoteCreateGist(
 			async (
 				sessionId: string,
 				description: string,
@@ -2568,7 +2564,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				try {
 					const session = sessionsRef.current.find((s) => s.id === sessionId);
 					if (!session) {
-						window.maestro.process.sendRemoteCreateGistResponse(responseChannel, {
+						window.cldex.process.sendRemoteCreateGistResponse(responseChannel, {
 							success: false,
 							error: `Session not found: ${sessionId}`,
 						});
@@ -2583,7 +2579,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 						// leaked it - gists are readable by anyone with the URL.
 						const result = await buildSessionGistBody(session, agentSessionId);
 						if ('error' in result) {
-							window.maestro.process.sendRemoteCreateGistResponse(responseChannel, {
+							window.cldex.process.sendRemoteCreateGistResponse(responseChannel, {
 								success: false,
 								error: result.error,
 							});
@@ -2600,7 +2596,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 						}
 
 						if (sections.length === 0) {
-							window.maestro.process.sendRemoteCreateGistResponse(responseChannel, {
+							window.cldex.process.sendRemoteCreateGistResponse(responseChannel, {
 								success: false,
 								error: 'Session has no conversation history to publish',
 							});
@@ -2619,13 +2615,13 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 						? `${safeName}_${safeSessionId}_context.md`
 						: `${safeName}_context.md`;
 
-					const result = await window.maestro.git.createGist(
+					const result = await window.cldex.git.createGist(
 						filename,
 						content,
 						description,
 						isPublic
 					);
-					window.maestro.process.sendRemoteCreateGistResponse(responseChannel, result);
+					window.cldex.process.sendRemoteCreateGistResponse(responseChannel, result);
 				} catch (error) {
 					const message = error instanceof Error ? error.message : String(error);
 					// Known recoverable modes (session missing, empty history, `gh`
@@ -2642,7 +2638,7 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 							agentSessionTargeted: Boolean(agentSessionId),
 						},
 					});
-					window.maestro.process.sendRemoteCreateGistResponse(responseChannel, {
+					window.cldex.process.sendRemoteCreateGistResponse(responseChannel, {
 						success: false,
 						error: message,
 					});

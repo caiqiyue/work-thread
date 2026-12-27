@@ -186,8 +186,8 @@ export interface AppUtilityModalsProps {
 	// Director's Notes
 	onOpenDirectorNotes?: () => void;
 
-	// Maestro Cue
-	onOpenMaestroCue?: () => void;
+	// Cldex Cue
+	onOpenCldexCue?: () => void;
 	// Pianola
 	onOpenPianola?: () => void;
 	onConfigureCue?: (session: Session) => void;
@@ -444,8 +444,8 @@ export const AppUtilityModals = memo(function AppUtilityModals({
 	onOpenSymphony,
 	// Director's Notes
 	onOpenDirectorNotes,
-	// Maestro Cue
-	onOpenMaestroCue,
+	// Cldex Cue
+	onOpenCldexCue,
 	// Pianola
 	onOpenPianola,
 	onConfigureCue,
@@ -595,7 +595,7 @@ export const AppUtilityModals = memo(function AppUtilityModals({
 	const handleSnoozeConfirm = useCallback(
 		(tabId: string, wakeAt: number, content: SnoozeContent) => {
 			// The transcript mirror and the ack ride along inside the service, which
-			// `maestro-cli snooze` shares, so a scripted snooze and a clicked one
+			// `cldex-cli snooze` shares, so a scripted snooze and a clicked one
 			// leave the same state behind.
 			snoozeTabWithMirror(tabId, wakeAt, content);
 		},
@@ -708,7 +708,7 @@ export const AppUtilityModals = memo(function AppUtilityModals({
 					onOpenCurrentFileInGraph={onOpenCurrentFileInGraph}
 					onOpenSymphony={onOpenSymphony}
 					onOpenDirectorNotes={onOpenDirectorNotes}
-					onOpenMaestroCue={onOpenMaestroCue}
+					onOpenCldexCue={onOpenCldexCue}
 					onOpenPianola={onOpenPianola}
 					onConfigureCue={onConfigureCue}
 					onOpenQueueBrowser={onOpenQueueBrowser}
@@ -931,7 +931,7 @@ export const AppUtilityModals = memo(function AppUtilityModals({
 				/>
 			)}
 
-			{/* --- PROMPT LINKS (create, copy, revoke maestro://run links) --- */}
+			{/* --- PROMPT LINKS (create, copy, revoke cldex://run links) --- */}
 			{promptLinksOpen && promptLinksEnabled && (
 				<PromptLinksModal theme={theme} data={promptLinksData} onClose={closePromptLinks} />
 			)}

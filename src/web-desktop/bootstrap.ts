@@ -3,9 +3,9 @@
  *
  * 1. Polyfills the few Node/Electron globals the renderer probes at import time
  *    (process.env, process.versions.electron, process.platform).
- * 2. Reads server-injected config from window.__MAESTRO_CONFIG__.
+ * 2. Reads server-injected config from window.__CLDEX_CONFIG__.
  * 3. Imports the real preload index, which calls contextBridge.exposeInMainWorld
- *    - our electron-shim contextBridge writes that to window.maestro.
+ *    - our electron-shim contextBridge writes that to window.cldex.
  * 4. Dynamically imports the real renderer main entry.
  * 5. Registers the PWA service worker (reusing src/web/utils/serviceWorker.ts).
  */
@@ -82,15 +82,15 @@ export async function bootWebDesktop(
 	dependencies: WebDesktopBootstrapDependencies
 ): Promise<void> {
 	ensureWebProcess(target);
-	// Run preload first so window.maestro is populated.
+	// Run preload first so window.cldex is populated.
 	await dependencies.preload();
 	// Then mount the renderer.
 	await dependencies.renderer();
 }
 
 interface BootFailureWindow {
-	__maestroHandleLoadFailure?: (reason: unknown) => void;
-	__maestroShowBootError?: (title: string, detail: string) => void;
+	__cldexHandleLoadFailure?: (reason: unknown) => void;
+	__cldexShowBootError?: (title: string, detail: string) => void;
 }
 
 /**
@@ -106,8 +106,8 @@ interface BootFailureWindow {
 export function reportBootFailure(target: Window, err: unknown): void {
 	console.error('[bootstrap] boot failed', err);
 	const bootWindow = target as unknown as BootFailureWindow;
-	if (bootWindow.__maestroHandleLoadFailure) {
-		bootWindow.__maestroHandleLoadFailure(err);
+	if (bootWindow.__cldexHandleLoadFailure) {
+		bootWindow.__cldexHandleLoadFailure(err);
 		return;
 	}
 
@@ -115,13 +115,13 @@ export function reportBootFailure(target: Window, err: unknown): void {
 	// Prefer the shared error surface from index.html (HTML-escaped, styled, and
 	// includes the same-network hint). Fall back to a minimal inline render if
 	// the inline script somehow didn't run.
-	if (bootWindow.__maestroShowBootError) {
-		bootWindow.__maestroShowBootError('Maestro web-desktop failed to load', detail);
+	if (bootWindow.__cldexShowBootError) {
+		bootWindow.__cldexShowBootError('Cldex web-desktop failed to load', detail);
 		return;
 	}
 	const root = target.document.getElementById('root');
 	if (root) {
-		root.textContent = `Maestro web-desktop failed to load: ${detail}`;
+		root.textContent = `Cldex web-desktop failed to load: ${detail}`;
 	}
 }
 
@@ -135,7 +135,7 @@ void bootWebDesktop(window, {
 		// and a stale-chunk failure recovers by reloading instead.
 		markBooted();
 		// Register the PWA service worker once the app is mounted. The server
-		// injects window.__MAESTRO_CONFIG__ inline before any module runs, so the
+		// injects window.__CLDEX_CONFIG__ inline before any module runs, so the
 		// security token is already available; registerServiceWorker() reads it to
 		// register /<token>/sw.js at scope /<token>/. It swallows its own failures
 		// (unsupported browser, registration error), so this never affects boot.

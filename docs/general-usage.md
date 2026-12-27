@@ -1,12 +1,12 @@
 ---
 title: General Usage
-description: Learn the Maestro UI layout, agent status indicators, file explorer, and output filtering.
+description: Learn the Cldex UI layout, agent status indicators, file explorer, and output filtering.
 icon: grid-2
 ---
 
 ## UI Overview
 
-Maestro features a three-panel layout:
+Cldex features a three-panel layout:
 
 - **Left Panel** - Agent list with grouping, filtering, search, bookmarks, and drag-and-drop organization
 - **Main Panel** - Center workspace with two modes per agent:
@@ -14,8 +14,6 @@ Maestro features a three-panel layout:
   - **Command Terminal** - PTY shell with tab completion for files, branches, tags, and command history.
   - **Views**: Session Explorer, File Preview, Git Diffs, Git Logs
 - **Right Panel** - Three tabs: File Explorer, History Viewer, and Auto Run
-
-![Main screen](./screenshots/main-screen.png)
 
 ## Agent Status Indicators
 
@@ -59,8 +57,6 @@ Working-tree changes are shown by the **git status widget** beside the pill (`+`
 ## File Explorer and Preview
 
 The **File Explorer** (Right Panel → Files tab) lets you browse project files. Click any file to open it in the **File Preview** view.
-
-![File viewer](./screenshots/file-viewer.png)
 
 **File Preview features:**
 
@@ -198,11 +194,11 @@ preserved, so a 2x podcast still sounds like a person.
 | `F`                    | Fullscreen (video only)        |
 
 You can also set the speed outside the app with
-`maestro-cli settings set mediaPlaybackRate 1.5`.
+`cldex-cli settings set mediaPlaybackRate 1.5`.
 
 ### Compressing a Folder
 
-Right-click any folder in the Files tab and choose **Compress**. Maestro zips the
+Right-click any folder in the Files tab and choose **Compress**. Cldex zips the
 folder into a `.zip` that lands beside it in the parent directory, named after
 the folder itself. Unzipping gives you back the folder, not its loose contents
 sprayed into the current directory.
@@ -213,7 +209,7 @@ archive you made the first time. A toast tells you the name of the file that was
 actually written, and the file tree refreshes so you can see it right away.
 
 This works on remote agents too. The remote host needs the `zip` command
-installed; without it, Maestro says so rather than failing quietly.
+installed; without it, Cldex says so rather than failing quietly.
 
 ### File Icon Themes
 
@@ -223,7 +219,7 @@ The Files pane draws each file and folder with one of two icon sets, chosen in
 - **Rich** (the default) uses Material Icon Theme style SVGs: colorful,
   language-specific icons for 70+ file types plus folder categories such as
   tests, docs, assets, and config.
-- **Flat** uses Maestro's simpler monochrome icons, which read as less busy on a
+- **Flat** uses Cldex's simpler monochrome icons, which read as less busy on a
   large tree.
 
 The choice applies to every agent's Files pane and takes effect right away.
@@ -285,7 +281,7 @@ Where you drop decides what happens:
 Importing into the tree copies from your local machine, so it is not available for agents running on an SSH remote. Attaching files to the chat still works on remotes.
 </Note>
 
-### Drag Files Out of Maestro
+### Drag Files Out of Cldex
 
 Hold **Option** (**Alt** on Windows and Linux) while dragging a row out of the **Files tab** to hand the real file to anything that accepts a file drop: your Desktop, Finder or Explorer, a Mail or iMessage message, a browser upload field.
 
@@ -295,7 +291,7 @@ Hold **Option** (**Alt** on Windows and Linux) while dragging a row out of the *
 
 A hint appears at the bottom of the panel as soon as you start dragging, to remind you which key to hold.
 
-Hold the key **before** you begin the drag. A plain drag is reserved for Maestro's own targets, so the app has to decide which kind of drag it is the moment you start one, and pressing Option partway through has no effect. If that happens the hint tells you so: drop the file, then drag again with the key already held.
+Hold the key **before** you begin the drag. A plain drag is reserved for Cldex's own targets, so the app has to decide which kind of drag it is the moment you start one, and pressing Option partway through has no effect. If that happens the hint tells you so: drop the file, then drag again with the key already held.
 
 Where a plain drag lands still decides what happens inside the app:
 
@@ -306,7 +302,7 @@ Where a plain drag lands still decides what happens inside the app:
 | **Option-drag** anywhere outside   | Copies the real file out to the app or folder you drop on     |
 
 <Note>
-For agents running on an SSH remote, drag-out covers files but not folders, and the first Option-drag of a file downloads it before it can leave the app. Maestro flashes "drag again" when the file is ready, and the second drag carries it. This is deliberate, so a half-downloaded file is never handed to another app.
+For agents running on an SSH remote, drag-out covers files but not folders, and the first Option-drag of a file downloads it before it can leave the app. Cldex flashes "drag again" when the file is ready, and the second drag carries it. This is deliberate, so a half-downloaded file is never handed to another app.
 </Note>
 
 ### Publish as GitHub Gist
@@ -350,7 +346,7 @@ Reference files in your AI prompts using `@` mentions:
 2. Select from the autocomplete dropdown
 3. The file path is inserted, giving the AI context about that file
 
-The same `@` picker can also reference **other agents**. Alongside files, it has an **Agents** section - pick one to [consult it inline](./cross-agent-mentions) and stream its reply back into your chat. Maestro tells files and agents apart by shape: a path-like `@src/app.ts` is a file, while a bare `@codex` is an agent.
+The same `@` picker can also reference **other agents**. Alongside files, it has an **Agents** section - pick one to [consult it inline](./cross-agent-mentions) and stream its reply back into your chat. Cldex tells files and agents apart by shape: a path-like `@src/app.ts` is a file, while a bare `@codex` is an agent.
 
 ## Command Mode (`!`)
 
@@ -378,7 +374,7 @@ You will know you are in command mode: a `$` appears at the left of the input, t
 - **A finished card can be deleted.** Its header has a trash icon with the same inline **Delete?** confirmation your own messages use. Only the card goes; the agent never saw the command, so there is nothing on its side to remove. The icon is hidden while the command is still running - press **Stop** first, otherwise the output would keep streaming into a card that no longer exists.
 - **Colour is preserved.** Output keeps the colours the command produced (`git status`, `eza`, `rg`), rendered properly rather than shown as raw escape codes. The copy button gives you clean, uncoloured text.
 - **The draft survives a tab switch**, mode and all. Leave a half-typed command, go read another tab, come back, and it is still a command.
-- **Agents and scripts can use it too.** `maestro-cli dispatch <agent-id> --shell "git status"` runs a command in the chat as the same card, and `maestro-cli shell read` reads the output back. See [Run a Shell Command in an AI Chat](./cli#run-a-shell-command-in-an-ai-chat-dispatch---shell).
+- **Agents and scripts can use it too.** `cldex-cli dispatch <agent-id> --shell "git status"` runs a command in the chat as the same card, and `cldex-cli shell read` reads the output back. See [Run a Shell Command in an AI Chat](./cli#run-a-shell-command-in-an-ai-chat-dispatch---shell).
 
 ### Running a Command from an Agent's Reply
 
@@ -429,7 +425,7 @@ Press `!` a second time, on an empty command line, and the composer climbs one m
 delete every node_modules folder under this project
 ```
 
-Press `Enter` and Maestro asks **this tab's own model**, at the model and effort the tab is set to, for a single command line. Nothing runs yet. The answer appears as a card above the composer showing the command it proposes, with **Run** and **Cancel**:
+Press `Enter` and Cldex asks **this tab's own model**, at the model and effort the tab is set to, for a single command line. Nothing runs yet. The answer appears as a card above the composer showing the command it proposes, with **Run** and **Cancel**:
 
 | Key       | Does                                                         |
 | --------- | ------------------------------------------------------------ |
@@ -450,7 +446,7 @@ That request travels with the command. When you ask for a follow-up, the model s
 - **The model only names the command; it never runs anything.** The request is answered with tools disabled and in read-only mode, so a task-shaped request ("clean up the build output") comes back as a command to look at rather than as work already done.
 - **It is the tab's own provider**, billed and configured like any other turn on that tab. The mode strip shows the model and effort it will use.
 - **The agent's conversation is untouched.** The request and the suggestion never enter the agent's context, the same as any other command-mode activity.
-- **The prompt is yours to change.** It is a core prompt (`ai-command`), editable under **Settings → Maestro Prompts → Commands**, like every other Maestro prompt. See [Prompt Customization](/prompt-customization).
+- **The prompt is yours to change.** It is a core prompt (`ai-command`), editable under **Settings → Cldex Prompts → Commands**, like every other Cldex prompt. See [Prompt Customization](/prompt-customization).
 
 There is no rung above AI Command Mode, so a `!` typed here is an ordinary character - your request is prose, and prose contains bangs.
 
@@ -463,16 +459,12 @@ For complex prompts that need more editing space, use the **Prompt Composer** - 
 - Press `Cmd+Shift+P` / `Ctrl+Shift+P`, or
 - Click the **pencil icon** (✏️) in the bottom-left corner of the AI input box
 
-![Prompt Composer Button](./screenshots/prompt-composer-button.png)
-
 The Prompt Composer provides:
 
 - **Full-screen editing space** for complex, multi-paragraph prompts
 - **Character and token count** displayed in the footer
 - **All input controls** - History toggle, Read-only mode, Thinking toggle, and send shortcut indicator
 - **Image attachment support** via the image icon in the footer
-
-![Prompt Composer](./screenshots/prompt-composer.png)
 
 When you're done editing, click **Send** or press the displayed shortcut to send your message. The composer closes automatically and your prompt is sent to the AI.
 
@@ -520,13 +512,11 @@ Every card here also carries a **Send Now** button, which runs that one item imm
 
 A tab with unsent text, staged images or Design Mode picks shows a pencil on its tab. To review those drafts across every agent at once, choose **Send All Draft Messages** in the command palette (`Cmd+K` / `Ctrl+K`) or **Draft Messages** in the main menu, or press `Opt+Cmd+Shift+D` (`Alt+Ctrl+Shift+D` on Windows and Linux). Rebind it in **Settings -> Shortcuts**.
 
-The review lists one card per draft, grouped by agent, with the same Current Agent / All Agents switch as the Execution Queue. Hover a card to edit its text in place or delete it. Check drafts one by one, or use **Select all**, then click **Send** or **Delete**. Both actions confirm first and list the tabs they touch. A sent draft goes to its own tab through that agent's queue, so it starts at once on an idle agent and waits its turn on a busy one. Drafts in shell or AI-command mode (`!`) and Maestro's own commands (`/history`, `/wizard`) are never listed. From the keyboard: `Up` / `Down` move, `Space` checks, `Enter` edits, `Delete` removes, `Cmd+A` / `Ctrl+A` checks all. The window size you set is remembered. A slash command you saved is sent as that command, and anything staged beside it stays on the tab.
+The review lists one card per draft, grouped by agent, with the same Current Agent / All Agents switch as the Execution Queue. Hover a card to edit its text in place or delete it. Check drafts one by one, or use **Select all**, then click **Send** or **Delete**. Both actions confirm first and list the tabs they touch. A sent draft goes to its own tab through that agent's queue, so it starts at once on an idle agent and waits its turn on a busy one. Drafts in shell or AI-command mode (`!`) and Cldex's own commands (`/history`, `/wizard`) are never listed. From the keyboard: `Up` / `Down` move, `Space` checks, `Enter` edits, `Delete` removes, `Cmd+A` / `Ctrl+A` checks all. The window size you set is remembered. A slash command you saved is sent as that command, and anything staged beside it stays on the tab.
 
 ## Input Toggles
 
 The AI input box includes three toggle buttons that control session behavior:
-
-![Input Toggles](./screenshots/input-toggles.png)
 
 | Toggle        | Shortcut                       | Description                                                          |
 | ------------- | ------------------------------ | -------------------------------------------------------------------- |
@@ -541,8 +531,6 @@ The AI input box includes three toggle buttons that control session behavior:
 ### Configuring Defaults
 
 Set the default state for new tabs in **Settings** (`Cmd+,` / `Ctrl+,`) → **General**:
-
-![Input Toggle Defaults](./screenshots/input-toggles-defaults.png)
 
 | Setting                          | Description                                         |
 | -------------------------------- | --------------------------------------------------- |
@@ -601,9 +589,9 @@ With a single image staged the button is hidden, since there is nothing to compa
 
 ### Referring to an image by number
 
-Drag a thumbnail from the strip into the conversation and Maestro types its reference into your message for you, as `Screenshot 1`, `Screenshot 2`, and so on. Drop it anywhere in the chat area, not just on the input box itself.
+Drag a thumbnail from the strip into the conversation and Cldex types its reference into your message for you, as `Screenshot 1`, `Screenshot 2`, and so on. Drop it anywhere in the chat area, not just on the input box itself.
 
-**References follow the pictures.** If you write `Screenshot 1` and then reorder the strip so that image becomes the third one, Maestro rewrites the reference in your draft to `Screenshot 3`. Swapping two images swaps both references rather than collapsing them onto one number, and numbers you typed for images that did not move are left alone.
+**References follow the pictures.** If you write `Screenshot 1` and then reorder the strip so that image becomes the third one, Cldex rewrites the reference in your draft to `Screenshot 3`. Swapping two images swaps both references rather than collapsing them onto one number, and numbers you typed for images that did not move are left alone.
 
 <Note>
 Reordering rewrites references in the message you are currently composing. Messages you have already sent are unchanged, since the agent has already seen those images in the order they were sent.
@@ -698,7 +686,7 @@ Results are grouped by tab, each row showing who said it, when, a preview of the
 hit with the match highlighted, and a pill when that message contains several
 matches. The tab you're currently on is labeled "current".
 
-Pick a result with `Enter` or a click and Maestro:
+Pick a result with `Enter` or a click and Cldex:
 
 1. Switches to that tab
 2. Scrolls to the message and flashes it so you can see where you landed
@@ -720,15 +708,13 @@ narrowing the query brings the rest into view.
 
 The command interpreter can be focused for a clean, terminal-only experience when you collapse the left panel.
 
-![Command interpreter](./screenshots/command-interpreter.png)
-
 ## Command Terminal
 
 Each agent has a Command Terminal alongside its AI Terminal - a real PTY shell scoped to the agent's working directory. Open a new terminal tab with `Cmd+J` / `Ctrl+J` (or `Ctrl+Shift+` + `` ` ``); close, rename, and reorder it just like an AI tab. Jump to the nearest terminal tab with `Opt+Cmd+J` / `Alt+Ctrl+J`. To switch the current tab between AI and shell in place, run **Switch AI/Shell Mode** from Quick Actions (`Cmd+K` / `Ctrl+K`). It has no key of its own. Right-click (or hover) a terminal tab to open its action menu.
 
 ### Scrollback Across Restarts
 
-Terminal tabs survive quitting and reopening Maestro, history included. Each tab's scrollback (colors intact) is saved to disk a few seconds after output settles, and when Maestro relaunches it is written back into the tab above a dim `--- restored from previous session ---` line, with a fresh shell starting underneath at the same working directory. The shell process itself does not survive a quit, so anything that was running needs to be started again (or configured as a startup command, below).
+Terminal tabs survive quitting and reopening Cldex, history included. Each tab's scrollback (colors intact) is saved to disk a few seconds after output settles, and when Cldex relaunches it is written back into the tab above a dim `--- restored from previous session ---` line, with a fresh shell starting underneath at the same working directory. The shell process itself does not survive a quit, so anything that was running needs to be started again (or configured as a startup command, below).
 
 - Up to the most recent 5,000 rows are kept per tab; a very colorful buffer keeps fewer to stay under a 1 MB cap.
 - Full-screen programs (`vim`, `less`, `htop`) are not captured - only the normal scrollback is.
@@ -736,7 +722,7 @@ Terminal tabs survive quitting and reopening Maestro, history included. Each tab
 
 ### Startup Command
 
-Configure a command to run automatically every time a terminal tab's shell is started - including after you quit and reopen Maestro. This is the simplest way to keep something like `npm run dev`, a watcher, or a long-running log tail attached to a specific tab.
+Configure a command to run automatically every time a terminal tab's shell is started - including after you quit and reopen Cldex. This is the simplest way to keep something like `npm run dev`, a watcher, or a long-running log tail attached to a specific tab.
 
 **To configure:**
 
@@ -747,7 +733,7 @@ Configure a command to run automatically every time a terminal tab's shell is st
 
 **Behavior:**
 
-- The command runs each time the PTY for that tab is spawned. The most common trigger is launching Maestro after a quit - any open terminal tab is restored, its shell respawned, and the configured command executes.
+- The command runs each time the PTY for that tab is spawned. The most common trigger is launching Cldex after a quit - any open terminal tab is restored, its shell respawned, and the configured command executes.
 - Configuring a command on an already-running shell does **not** retroactively run it. The next spawn (app restart, or close-and-reopen the tab) picks it up.
 - The configured working directory becomes the shell's spawn directory, so the command starts in the right place even if the tab's last `cd` was somewhere else.
 - Leave the command field empty and save to disable the feature for that tab.
@@ -757,38 +743,38 @@ Configure a command to run automatically every time a terminal tab's shell is st
 
 ## Opening Links
 
-Clicking a web link in the AI Terminal, a Command Terminal, a file preview, or a user message opens it in the browser chosen under **Settings -> General -> Default Browser**: an in-app Maestro browser tab, or your system browser.
+Clicking a web link in the AI Terminal, a Command Terminal, a file preview, or a user message opens it in the browser chosen under **Settings -> General -> Default Browser**: an in-app Cldex browser tab, or your system browser.
 
-| Gesture                    | Result                                                           |
-| -------------------------- | ---------------------------------------------------------------- |
-| Click                      | Opens in the default browser                                     |
-| `Cmd+Click` / `Ctrl+Click` | Opens in the other browser, for this link only                   |
-| Right-click                | Menu: Copy Link, Open in Maestro Browser, Open in System Browser |
+| Gesture                    | Result                                                         |
+| -------------------------- | -------------------------------------------------------------- |
+| Click                      | Opens in the default browser                                   |
+| `Cmd+Click` / `Ctrl+Click` | Opens in the other browser, for this link only                 |
+| Right-click                | Menu: Copy Link, Open in Cldex Browser, Open in System Browser |
 
 ### Routing Hints
 
 To make one link always open in a specific browser, whatever the setting and whatever key is held, put a hint in front of its `http://` or `https://`:
 
-| Written as                      | Always opens in                           |
-| ------------------------------- | ----------------------------------------- |
-| `maestro+http://localhost:5173` | A Maestro browser tab in the active agent |
-| `system+https://github.com`     | The system browser                        |
+| Written as                    | Always opens in                         |
+| ----------------------------- | --------------------------------------- |
+| `cldex+http://localhost:5173` | A Cldex browser tab in the active agent |
+| `system+https://github.com`   | The system browser                      |
 
-Maestro removes the hint before it opens the page, so the server never sees it, and **Copy Link** copies the address without it. This is useful for a script that prints a local dev-server URL into a terminal tab, or for an agent that links a preview in chat:
+Cldex removes the hint before it opens the page, so the server never sees it, and **Copy Link** copies the address without it. This is useful for a script that prints a local dev-server URL into a terminal tab, or for an agent that links a preview in chat:
 
 ```bash
-echo "Preview: maestro+http://localhost:5173"
+echo "Preview: cldex+http://localhost:5173"
 ```
 
 ```markdown
-[dev server](maestro+http://localhost:5173)
+[dev server](cldex+http://localhost:5173)
 ```
 
-Hints work in plain terminal output, in OSC 8 terminal hyperlinks, and in markdown links. In chat markdown, write a hinted URL as a link (`[label](maestro+https://...)`) or in angle brackets (`<maestro+https://...>`); a bare hinted URL in markdown is only partly linked. Only `http` and `https` may follow a hint: `maestro+file://...` or `system+ssh://...` opens nothing.
+Hints work in plain terminal output, in OSC 8 terminal hyperlinks, and in markdown links. In chat markdown, write a hinted URL as a link (`[label](cldex+https://...)`) or in angle brackets (`<cldex+https://...>`); a bare hinted URL in markdown is only partly linked. Only `http` and `https` may follow a hint: `cldex+file://...` or `system+ssh://...` opens nothing.
 
 ## Agent Management
 
-Agents are the core of Maestro - each agent represents an AI coding assistant running in its own workspace.
+Agents are the core of Cldex - each agent represents an AI coding assistant running in its own workspace.
 
 ### Creating Agents
 
@@ -806,7 +792,7 @@ Agents are the core of Maestro - each agent represents an AI coding assistant ru
 - **Custom Arguments** - Additional command-line arguments
 - **Environment Variables** - Custom environment variables for the agent process
 - **Model Selection** - Choose a specific model and (where supported) reasoning/effort level. This sets the default for new tabs in this agent. You can override the model or effort on any individual tab using the model/effort pill in the input bar - per-tab overrides only affect that tab and don't change the agent default or any other tab.
-- **Additional Directories** - Grant the agent access to directories beyond its working directory. Add a row per directory, then toggle **R** (read) and **W** (write) independently: a directory can be read-only reference material, a write-only drop box the agent should never read back, or both. A row with neither toggle lit is inert and is not sent to the agent. Each row also takes an optional **description** - a short hint about what the directory is for or how the agent should use it, which is passed to the agent alongside the access rule. Providers that support directory flags (for example Claude Code's `--add-dir`) also receive these grants natively; the read/write split and the descriptions are always carried in the agent's system prompt. Once an agent has Additional Directories, a **⋯** button appears beside the path in the **Files** panel: pick a directory to browse it there, with **Read** and **Write** columns showing the agent's access and the working directory marked at the top. A strip under the path names the directory you are browsing, and **Main** takes you back. This changes only what the panel shows - the agent still runs in its working directory. Agents can do the same with `maestro-cli files-root`.
+- **Additional Directories** - Grant the agent access to directories beyond its working directory. Add a row per directory, then toggle **R** (read) and **W** (write) independently: a directory can be read-only reference material, a write-only drop box the agent should never read back, or both. A row with neither toggle lit is inert and is not sent to the agent. Each row also takes an optional **description** - a short hint about what the directory is for or how the agent should use it, which is passed to the agent alongside the access rule. Providers that support directory flags (for example Claude Code's `--add-dir`) also receive these grants natively; the read/write split and the descriptions are always carried in the agent's system prompt. Once an agent has Additional Directories, a **⋯** button appears beside the path in the **Files** panel: pick a directory to browse it there, with **Read** and **Write** columns showing the agent's access and the working directory marked at the top. A strip under the path names the directory you are browsing, and **Main** takes you back. This changes only what the panel shows - the agent still runs in its working directory. Agents can do the same with `cldex-cli files-root`.
 
   Each response in the transcript is stamped underneath with the model and effort it was actually sent with (alongside the Claude [token source](/provider-notes#token-source) pill, where that applies). The stamp is taken when you press Enter, so changing the model while a turn is streaming labels your next message, never the one already running. A pill is omitted when no override was set and the agent's own default applied.
 
@@ -819,8 +805,8 @@ The two messages follow different rules. The New Session Message goes with the f
 | Message typed to an idle agent                 | First turn of a new tab        | Every message |
 | Message typed while the agent is busy (queued) | First turn of a new tab        | No            |
 | Slash command                                  | First turn of a new tab        | No            |
-| `maestro-cli dispatch`, a snooze wake prompt   | First turn of a new tab        | No            |
-| `maestro-cli send`                             | Every send without `--session` | No            |
+| `cldex-cli dispatch`, a snooze wake prompt     | First turn of a new tab        | No            |
+| `cldex-cli send`                               | Every send without `--session` | No            |
 | Auto Run, document tasks (desktop and CLI)     | Every task                     | No            |
 | Auto Run, goal-driven (desktop and CLI)        | Every iteration                | No            |
 | Cue pipeline                                   | Every run                      | No            |
@@ -836,7 +822,7 @@ Right-click any agent in the left panel and select **Edit Agent...** to modify i
 
 ### Deleting Agents
 
-Right-click an agent and select **Remove Agent** to delete it. This removes the agent from Maestro but does not delete any files or AI session data.
+Right-click an agent and select **Remove Agent** to delete it. This removes the agent from Cldex but does not delete any files or AI session data.
 
 ### Agent Configuration via Quick Actions
 
@@ -899,13 +885,13 @@ Right-click any agent for quick actions. The menu is headed by the name of the a
 - **Edit Agent...** - Open configuration modal
 - **Add/Remove Bookmark** - Toggle bookmark status
 - **Move to Group** - Organize into groups
-- **Move to Window** - Send the agent to another Maestro window
+- **Move to Window** - Send the agent to another Cldex window
 - **View Git Log / View Git Diff / Git Pull / Git Push / Change Branch / Create Pull Request** - the full [git menu](#git-actions), for git repositories only
 - **Create Worktree** - Create a git worktree sub-agent (if configured)
 - **Configure Worktrees** - Set up worktree configuration
-- **Configure Maestro Cue** - Set up event-driven automation for this agent
+- **Configure Cldex Cue** - Set up event-driven automation for this agent
 - **Copy Agent GUID to Clipboard** - Copy the agent's unique identifier
-- **Remove Agent** - Delete the agent from Maestro
+- **Remove Agent** - Delete the agent from Cldex
 
 The git actions here act on the agent you right-clicked, so you can pull or inspect the log of a background agent without switching to it first.
 
@@ -917,7 +903,7 @@ Drag the right edge of the sidebar to resize it. The width is persisted across s
 
 Click the sidebar toggle (`Opt+Cmd+Left` / `Alt+Ctrl+Left`) to collapse the sidebar to icon-only mode. In collapsed mode:
 
-- Each agent shows as a two-letter badge tinted with its status color (`MR` for "Maestro RC", `Ma` for "Maestro"). Letters are picked across all your agents so no two share a label where the names allow
+- Each agent shows as a two-letter badge tinted with its status color (`MR` for "Cldex RC", `Ma` for "Cldex"). Letters are picked across all your agents so no two share a label where the names allow
 - The active agent gets a ring and a stronger fill; a red corner dot marks unread messages
 - Hover for the full agent tooltip
 - Click to select an agent
@@ -930,7 +916,7 @@ Each agent session can have multiple tabs, allowing you to work on different tas
 
 ### Automatic Tab Naming
 
-When you send your first message to a new tab, Maestro automatically generates a descriptive name based on your request. This helps you identify tabs at a glance without manual renaming.
+When you send your first message to a new tab, Cldex automatically generates a descriptive name based on your request. This helps you identify tabs at a glance without manual renaming.
 
 **How it works:**
 
@@ -955,7 +941,7 @@ When you send your first message to a new tab, Maestro automatically generates a
 - Default: Enabled
 - Toggle **Shorten long tab names** to cut a generated name longer than 40 characters at the last whole word (for example `Donation Appeal Pages Japanese...`). Default: off, which keeps the full name.
 
-**Wizard tabs:** a tab started with `/wizard` opens as `Wizard`, because it exists before anyone knows what you are planning. It renames itself to `wizard: <topic>` as soon as you say what you want (from the `/wizard <topic>` argument, or from your first message), and to the generated playbook folder once the wizard finishes. Rename it yourself at any point and Maestro leaves your name alone.
+**Wizard tabs:** a tab started with `/wizard` opens as `Wizard`, because it exists before anyone knows what you are planning. It renames itself to `wizard: <topic>` as soon as you say what you want (from the `/wizard <topic>` argument, or from your first message), and to the generated playbook folder once the wizard finishes. Rename it yourself at any point and Cldex leaves your name alone.
 
 <Note>
 Automatic tab naming uses the same AI agent as your session, including SSH remote configurations. The naming request runs in parallel with your main prompt, so there's no delay to your workflow.
@@ -995,7 +981,7 @@ Nothing is written until you press Enter, so browsing costs nothing.
 - Not every model honors effort. Agents that expose the knob pass it through, and a model that has no reasoning budget ignores it.
 - The effort bars under the stops rise with the level, so you can read where you are on the scale without reading the labels. `(default)` sits apart from the scale and has no bar - it means "let the agent decide" rather than naming a level.
 
-**Picking up a new model.** The model list is read once and then cached. After you add a model to the provider (for example `ollama pull` for an OpenCode agent backed by Ollama), press `Cmd+R` / `Ctrl+R` in the console, click the refresh icon beside **Model**, or click **Refresh** at the top of the model pill's dropdown. A flash reports how many models were found and how many are new. A refresh from any of these places, from **Settings -> Agents**, or from `maestro-cli list models <provider> --refresh` updates every model picker on screen.
+**Picking up a new model.** The model list is read once and then cached. After you add a model to the provider (for example `ollama pull` for an OpenCode agent backed by Ollama), press `Cmd+R` / `Ctrl+R` in the console, click the refresh icon beside **Model**, or click **Refresh** at the top of the model pill's dropdown. A flash reports how many models were found and how many are new. A refresh from any of these places, from **Settings -> Agents**, or from `cldex-cli list models <provider> --refresh` updates every model picker on screen.
 
 You can also reach it from Quick Actions (`Cmd+K` / `Ctrl+K`) as **Change Tabs Model and Effort**. It applies to AI tabs only.
 
@@ -1029,7 +1015,7 @@ Each one creates the tab and places it in a single step, so you never have to op
 | Browser  | The address bar, with the current URL selected so you type over it |
 | File     | The editor, on a blank Untitled file - handy for a quick note      |
 
-If a pane needs a moment to appear (a browser starting up, a file editor loading for the first time), Maestro waits for it and puts the caret in as soon as it is ready.
+If a pane needs a moment to appear (a browser starting up, a file editor loading for the first time), Cldex waits for it and puts the caret in as soon as it is ready.
 
 The same rule holds for a plain new tab, not just a tiled one. A new file tab (`Opt+N` / `Alt+N`) opens a blank Untitled file with the caret already in the editor, and a new browser tab (`Cmd+B` / `Ctrl+B`) opens blank with the caret in the address bar, so you can type where you are going straight away. If you would rather a new browser tab land on a page, set one under **Settings -> General -> Browser Home URL**.
 
@@ -1071,7 +1057,7 @@ Renaming, breaking apart, and closing are also in Quick Actions (`Cmd+K` / `Ctrl
 
 The icon and name belong to the group, so they survive reordering, resizing, and moving panes around inside it. They do not outlive the group itself: closing a pane so only one is left dissolves the group automatically, and the survivor returns to the tab bar under its own name. Breaking a group apart discards the name and icon the same way, so re-tiling those tabs gives you a fresh **Group:** name to rename again.
 
-One exception is undo. If you close a pane and reopen it with `Cmd+Shift+T` / `Ctrl+Shift+T`, Maestro puts it back in the tile it came from - on the same side of the same neighbor - and rebuilds the group with its original name and icon if the group had since dissolved.
+One exception is undo. If you close a pane and reopen it with `Cmd+Shift+T` / `Ctrl+Shift+T`, Cldex puts it back in the tile it came from - on the same side of the same neighbor - and rebuilds the group with its original name and icon if the group had since dissolved.
 
 See [Pane Shortcuts](./keyboard-shortcuts#pane-shortcuts-tiled-tabs) for moving focus between panes, splitting, maximizing, and rebalancing from the keyboard.
 
@@ -1112,8 +1098,6 @@ The snooze dialog gives you three ways to pick a time, and always previews the e
 
 - **Calendar** - pick a date from the month grid and set a time of day.
 
-![Snooze Tab dialog](./screenshots/snooze-tab.png)
-
 **Note to self**
 
 Every snooze takes an optional note, and that note becomes the body of the notification when the tab returns. This is what turns snooze into a reminder system: leave yourself the reason you're coming back ("check if the migration finished", "review this before standup") instead of rediscovering it later.
@@ -1134,15 +1118,15 @@ The prompt joins the agent's [execution queue](#execution-queue-view) rather tha
 
 The tab disappears from the tab bar and from tab navigation. The conversation is preserved exactly as you left it, and the tab returns to its original position when it wakes. If you snooze an agent's only tab, a fresh empty tab takes its place so you're never left staring at an empty workspace.
 
-When the time arrives, the tab reappears and Maestro raises a notification that stays until you dismiss it, so a reminder can't scroll past unseen. Click it to jump straight to the tab.
+When the time arrives, the tab reappears and Cldex raises a notification that stays until you dismiss it, so a reminder can't scroll past unseen. Click it to jump straight to the tab.
 
 The returning tab also gets a **Back from snooze** card at the end of its conversation, showing how long it was away, when it was due, and the note you left yourself. The notification is momentary, but this card stays in the transcript, so weeks later the tab still explains why it came back.
 
 <Note>
-Wakes are delivered by the running app. If Maestro is closed when a snooze comes due, the tab returns the next time you launch - overdue reminders are never silently dropped.
+Wakes are delivered by the running app. If Cldex is closed when a snooze comes due, the tab returns the next time you launch - overdue reminders are never silently dropped.
 </Note>
 
-**Long snoozes are safe.** Your AI provider owns the conversation transcript and eventually ages old ones out, which would leave a tab snoozed for months coming back empty. Maestro keeps its own copy for the length of every snooze, exactly as it does for [starred sessions](#session-management), and restores it when the tab wakes. That copy is held until the snooze ends, so unstarring a snoozed session does not discard it either.
+**Long snoozes are safe.** Your AI provider owns the conversation transcript and eventually ages old ones out, which would leave a tab snoozed for months coming back empty. Cldex keeps its own copy for the length of every snooze, exactly as it does for [starred sessions](#session-management), and restores it when the tab wakes. That copy is held until the snooze ends, so unstarring a snoozed session does not discard it either.
 
 **Managing snoozed tabs**
 
@@ -1161,27 +1145,25 @@ Click any entry to jump back to it. If the tab is still open you land directly o
 The log keeps the most recent 100 entries; older ones drop off as new ones arrive.
 
 <Note>
-Dismissing only discards Maestro's tab. The underlying conversation is still on disk and can be reopened from the Session Explorer.
+Dismissing only discards Cldex's tab. The underlying conversation is still on disk and can be reopened from the Session Explorer.
 </Note>
 
 **From the command line**
 
-Everything above is scriptable through `maestro-cli snooze`, which drives the running app - so a snooze made from a terminal shows up in the Snoozed Tabs list, and one made by clicking can be woken from a script. `<when>` takes the same expressions the dialog does, resolved against your own clock, so a typo is reported before anything is parked.
+Everything above is scriptable through `cldex-cli snooze`, which drives the running app - so a snooze made from a terminal shows up in the Snoozed Tabs list, and one made by clicking can be woken from a script. `<when>` takes the same expressions the dialog does, resolved against your own clock, so a typo is reported before anything is parked.
 
 ```bash
-maestro-cli snooze tab <tab-id> "next fri 3pm" --note "review before standup" \
+cldex-cli snooze tab <tab-id> "next fri 3pm" --note "review before standup" \
   --wake-prompt "summarize what changed"
-maestro-cli snooze list                 # everything parked, soonest first
-maestro-cli unsnooze <snooze-id>        # bring it back now (id prefixes work)
-maestro-cli snooze reschedule <snooze-id> "tomorrow 9am"
-maestro-cli snooze dismiss <snooze-id>
-maestro-cli snooze history --limit 20
+cldex-cli snooze list                 # everything parked, soonest first
+cldex-cli unsnooze <snooze-id>        # bring it back now (id prefixes work)
+cldex-cli snooze reschedule <snooze-id> "tomorrow 9am"
+cldex-cli snooze dismiss <snooze-id>
+cldex-cli snooze history --limit 20
 ```
 
-Find a tab id with `maestro-cli session list`, or pass `active` for the tab on screen. A file, terminal, browser, or group tab is not in that list, so name its owner with `--agent <id>`. Add `--json` to any verb for a machine-readable answer, and `--background` to park or dismiss without the on-screen confirmation.
+Find a tab id with `cldex-cli session list`, or pass `active` for the tab on screen. A file, terminal, browser, or group tab is not in that list, so name its owner with `--agent <id>`. Add `--json` to any verb for a machine-readable answer, and `--background` to park or dismiss without the on-screen confirmation.
 
 ## Session Management
 
 Browse, star, rename, and resume past sessions. The Session Explorer (`Cmd+Shift+L` / `Ctrl+Shift+L`) shows all conversations for an agent with search, filtering, and quick actions.
-
-![Session tracking](./screenshots/session-tracking.png)

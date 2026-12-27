@@ -113,7 +113,7 @@ export function accountSwitchBlocker(input: {
 		return `${getAgentDisplayName(toolType)} keeps a single credential store, so there is no other account to switch ${agentName} to.`;
 	}
 	if (input.remote) {
-		return `${agentName} runs over SSH. Its accounts live on the remote host, which Maestro cannot list from here.`;
+		return `${agentName} runs over SSH. Its accounts live on the remote host, which Cldex cannot list from here.`;
 	}
 	return credentialKindBlocksSwitch(classifyCredentialKind(toolType, env), agentName);
 }
@@ -247,7 +247,7 @@ export function recommendedAccount(accounts: SwitchableAccount[]): SwitchableAcc
  * `CLAUDE_CONFIG_DIR` is unset, so an explicit `~/.claude` points it at a file
  * that does not exist and the default login reads as signed out. A blank at the
  * agent layer is what cancels a value inherited from the global layer or from
- * Maestro's own process environment, so it is written even when no global
+ * Cldex's own process environment, so it is written even when no global
  * value is set. Removing the key instead would let an exported
  * `CLAUDE_CONFIG_DIR` survive into the spawn and keep the old account.
  */
@@ -277,7 +277,7 @@ interface SnapshotWindow {
 }
 
 /**
- * Windows from a Claude usage snapshot (`maestro-p --status`). An
+ * Windows from a Claude usage snapshot (`cldex-p --status`). An
  * unauthenticated snapshot carries zeroes, not usage, so it yields none.
  */
 export function claudeSnapshotWindows(snapshot: {

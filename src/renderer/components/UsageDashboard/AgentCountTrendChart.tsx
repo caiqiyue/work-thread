@@ -26,7 +26,7 @@ interface AgentCountTrendChartProps {
 	theme: Theme;
 }
 
-const NO_LIFECYCLE: Awaited<ReturnType<typeof window.maestro.stats.getSessionLifecycle>> = [];
+const NO_LIFECYCLE: Awaited<ReturnType<typeof window.cldex.stats.getSessionLifecycle>> = [];
 
 export const AgentCountTrendChart = memo(function AgentCountTrendChart({
 	sessions,
@@ -37,7 +37,7 @@ export const AgentCountTrendChart = memo(function AgentCountTrendChart({
 	// series, so query and Auto Run writes do not refetch it.
 	const { data, loading, error, refresh } = useDashboardResource(
 		'session-lifecycle:all',
-		() => window.maestro.stats.getSessionLifecycle('all'),
+		() => window.cldex.stats.getSessionLifecycle('all'),
 		'fetchSessionLifecycle',
 		{ tables: ['session_lifecycle'] }
 	);

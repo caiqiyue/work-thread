@@ -16,7 +16,7 @@
  * fails.
  *
  * Pure: no fs, no Electron. `src/main/feedback/accounts.ts` supplies the store
- * reads and the checks, so the desktop modal and `maestro-cli feedback accounts`
+ * reads and the checks, so the desktop modal and `cldex-cli feedback accounts`
  * see one list.
  */
 

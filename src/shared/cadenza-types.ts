@@ -1,6 +1,6 @@
 /**
  * Cadenza views - small, agent-openable panels that display or track what the
- * user is working on. Opened via `maestro-cli view` (a "Poke" primitive), they
+ * user is working on. Opened via `cldex-cli view` (a "Poke" primitive), they
  * ride the same CLI -> WebSocket -> main -> `remote:cadenza` -> renderer bridge
  * that `notify_toast` uses.
  *

@@ -5,7 +5,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({ withMaestroClient: vi.fn() }));
+vi.mock('../../../cli/services/cldex-client', () => ({ withCldexClient: vi.fn() }));
 
 import {
 	liveStatus,
@@ -17,7 +17,7 @@ import {
 	describeTunnelHealth,
 } from '../../../cli/commands/live';
 import type { TunnelHealth } from '../../../shared/liveMode';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 
 type Reply = Record<string, unknown> | Error;
 
@@ -44,7 +44,7 @@ const ON_TUNNEL = {
  */
 function route(replies: Record<string, Reply[]>) {
 	const sent: Array<{ type: string; timeout?: number; payload: Record<string, unknown> }> = [];
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi
 				.fn()
@@ -143,7 +143,7 @@ describe('live commands', () => {
 			expect(describeTunnelHealth(base)).toBe('checking');
 		});
 
-		it('reports restarts Maestro made for an unreachable tunnel', () => {
+		it('reports restarts Cldex made for an unreachable tunnel', () => {
 			const now = 1_000_000_000;
 			expect(
 				describeTunnelHealth(
@@ -236,7 +236,7 @@ describe('live commands', () => {
 		it('gives up when the server never comes back', async () => {
 			route({
 				live_start: [{ success: true, restarting: true }],
-				live_status: [new Error('Maestro desktop app is not running')],
+				live_status: [new Error('Cldex desktop app is not running')],
 			});
 			const run = liveOn({ json: true });
 			const settled = expect(run).rejects.toThrow('__exit__');
@@ -263,7 +263,7 @@ describe('live commands', () => {
 	describe('tunnel', () => {
 		it('rejects a state other than on or off before connecting', async () => {
 			await expect(liveTunnel('maybe', { json: true })).rejects.toThrow('__exit__');
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('points at `live on --tunnel` when Live is off', async () => {
@@ -276,7 +276,7 @@ describe('live commands', () => {
 				],
 			});
 			await expect(liveTunnel('on', { json: true })).rejects.toThrow('__exit__');
-			expect(String(lastJson(logSpy).error)).toContain('maestro-cli live on --tunnel');
+			expect(String(lastJson(logSpy).error)).toContain('cldex-cli live on --tunnel');
 		});
 
 		it('stops the tunnel and reports the state', async () => {
@@ -292,9 +292,9 @@ describe('live commands', () => {
 
 	describe('tunnel-config', () => {
 		const SUMMARY = {
-			hostname: 'maestro.example.com',
+			hostname: 'cldex.example.com',
 			kind: 'name',
-			name: 'maestro',
+			name: 'cldex',
 			service: 'http://127.0.0.1:8080',
 		};
 
@@ -311,11 +311,11 @@ describe('live commands', () => {
 			const sent = route({
 				live_tunnel_config_set: [{ success: true, namedTunnel: SUMMARY }],
 			});
-			await liveTunnelConfig({ hostname: 'maestro.example.com', name: 'maestro', json: true });
+			await liveTunnelConfig({ hostname: 'cldex.example.com', name: 'cldex', json: true });
 
 			expect(sent[0].payload).toEqual({
 				type: 'live_tunnel_config_set',
-				config: { hostname: 'maestro.example.com', tunnel: 'maestro' },
+				config: { hostname: 'cldex.example.com', tunnel: 'cldex' },
 			});
 			// A running tunnel restarts on save, which can take as long as a start.
 			expect(sent[0].timeout ?? 0).toBeGreaterThan(30_000);
@@ -331,19 +331,19 @@ describe('live commands', () => {
 		});
 
 		it('needs a hostname and exactly one tunnel source before connecting', async () => {
-			await expect(liveTunnelConfig({ name: 'maestro', json: true })).rejects.toThrow('__exit__');
-			await expect(
-				liveTunnelConfig({ hostname: 'maestro.example.com', json: true })
-			).rejects.toThrow('__exit__');
+			await expect(liveTunnelConfig({ name: 'cldex', json: true })).rejects.toThrow('__exit__');
+			await expect(liveTunnelConfig({ hostname: 'cldex.example.com', json: true })).rejects.toThrow(
+				'__exit__'
+			);
 			await expect(
 				liveTunnelConfig({
-					hostname: 'maestro.example.com',
-					name: 'maestro',
+					hostname: 'cldex.example.com',
+					name: 'cldex',
 					token: 'eyJabc',
 					json: true,
 				})
 			).rejects.toThrow('__exit__');
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('relays the app refusing the input', async () => {
@@ -353,7 +353,7 @@ describe('live commands', () => {
 				],
 			});
 			await expect(
-				liveTunnelConfig({ hostname: 'x.trycloudflare.com', name: 'maestro', json: true })
+				liveTunnelConfig({ hostname: 'x.trycloudflare.com', name: 'cldex', json: true })
 			).rejects.toThrow('__exit__');
 			expect(String(lastJson(logSpy).error)).toContain('public hostname');
 		});
@@ -361,7 +361,7 @@ describe('live commands', () => {
 
 	describe('stable-link', () => {
 		const SUMMARY = {
-			url: 'https://runmaestro.ai/r/slug#tok',
+			url: 'https://cldex.invalid/r/slug#tok',
 			slug: 'slug',
 			blocker: null,
 			lastPublish: { ok: true, origin: 'https://abc.trycloudflare.com', at: 1, error: null },
@@ -386,7 +386,7 @@ describe('live commands', () => {
 			route({ live_stable_link_get: [{ success: true, stableLink: SUMMARY }] });
 			await liveStableLink(undefined, {});
 			const out = logSpy.mock.calls.map((c) => String(c[0])).join('\n');
-			expect(out).toContain('https://runmaestro.ai/r/slug#tok');
+			expect(out).toContain('https://cldex.invalid/r/slug#tok');
 			expect(out).toContain('forwards to: https://abc.trycloudflare.com');
 			expect(out).toMatch(/like a password/);
 		});
@@ -412,17 +412,17 @@ describe('live commands', () => {
 
 		it('refuses an unknown action before connecting', async () => {
 			await expect(liveStableLink('delete', { json: true })).rejects.toThrow('__exit__');
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		});
 
 		it('relays the app failing to remove the link', async () => {
 			route({
 				live_stable_link_set: [
-					{ success: false, error: 'Could not reach runmaestro.ai', stableLink: SUMMARY },
+					{ success: false, error: 'Could not reach cldex.invalid', stableLink: SUMMARY },
 				],
 			});
 			await expect(liveStableLink('off', { json: true })).rejects.toThrow('__exit__');
-			expect(String(lastJson(logSpy).error)).toContain('runmaestro.ai');
+			expect(String(lastJson(logSpy).error)).toContain('cldex.invalid');
 		});
 	});
 });

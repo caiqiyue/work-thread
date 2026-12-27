@@ -20,7 +20,7 @@ import { registerProcessHandlers, ProcessHandlerDependencies } from './process';
 import {
 	registerPersistenceHandlers,
 	PersistenceHandlerDependencies,
-	MaestroSettings,
+	CldexSettings,
 	SessionsData,
 	GroupsData,
 } from './persistence';
@@ -80,7 +80,7 @@ import { registerWakatimeHandlers } from './wakatime';
 import { registerCoworkingHandlers } from './coworking';
 import { registerBrowserSessionHandlers } from './browser-session';
 import { registerFeedbackHandlers } from './feedback';
-import { registerMaestroCliHandlers } from './maestro-cli';
+import { registerCldexCliHandlers } from './cldex-cli';
 import { registerPromptsHandlers } from './prompts';
 import { registerMemoryHandlers } from './memory';
 import { registerTabsHandlers } from './tabs';
@@ -169,7 +169,7 @@ export { registerFeishuHandlers };
 export { registerCoworkingHandlers };
 export { registerBrowserSessionHandlers };
 export { registerFeedbackHandlers };
-export { registerMaestroCliHandlers };
+export { registerCldexCliHandlers };
 export { registerPromptsHandlers };
 export { registerMemoryHandlers };
 export { registerTabsHandlers };
@@ -194,7 +194,7 @@ export type { DocumentGraphHandlerDependencies };
 export type { SshRemoteHandlerDependencies };
 export type { GitHandlerDependencies };
 export type { SymphonyHandlerDependencies };
-export type { MaestroSettings, SessionsData, GroupsData };
+export type { CldexSettings, SessionsData, GroupsData };
 
 // AgentConfigsData imported from stores/types
 
@@ -212,7 +212,7 @@ export interface HandlerDependencies {
 	agentConfigsStore: Store<AgentConfigsData>;
 	// Process-specific dependencies
 	getProcessManager: () => ProcessManager | null;
-	settingsStore: Store<MaestroSettings>;
+	settingsStore: Store<CldexSettings>;
 	// Persistence-specific dependencies
 	sessionsStore: Store<SessionsData>;
 	/** Flush the writer that owns `sessionsStore` before acknowledging persistence. */

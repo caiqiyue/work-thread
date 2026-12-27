@@ -58,7 +58,7 @@ import { DEFAULT_BATCH_STATE } from './batchReducer';
  * broken UI rather than a deliberately read-only one.
  */
 export const MIRRORED_RUN_CONTROL_TITLE =
-	'This Auto Run is being driven by another Maestro window. Control it from the window that started it.';
+	'This Auto Run is being driven by another Cldex window. Control it from the window that started it.';
 
 /**
  * Build the mirrored `BatchRunState` for one broadcast frame.
@@ -241,7 +241,7 @@ export async function reapStaleMirrors(now: number = Date.now()): Promise<void> 
 
 	let active: Array<{ sessionId?: unknown }>;
 	try {
-		active = await window.maestro.process.getActiveProcesses({ includeChildProcesses: false });
+		active = await window.cldex.process.getActiveProcesses({ includeChildProcesses: false });
 	} catch {
 		return; // could not find out - leave every mirror alone
 	}
@@ -283,7 +283,7 @@ export function resetMirrorFrameClock(): void {
 }
 
 /**
- * Subscribe to Auto Run state broadcast by other Maestro clients.
+ * Subscribe to Auto Run state broadcast by other Cldex clients.
  *
  * Mount once, alongside the batch processor. Runs in BOTH builds, and that is
  * the point: mirroring used to be gated to the web-desktop build, on the
@@ -304,7 +304,7 @@ export function useAutoRunStateMirror(): void {
 	}, []);
 
 	useEffect(() => {
-		const subscribe = window.maestro?.process?.onRemoteAutoRunStateMirror;
+		const subscribe = window.cldex?.process?.onRemoteAutoRunStateMirror;
 		if (!subscribe) return;
 		return subscribe(handleFrame);
 	}, [handleFrame]);

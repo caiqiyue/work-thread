@@ -34,7 +34,7 @@ export function buildPromptLinksCommands({
 			id: 'promptLinks',
 			label: 'Prompt Links',
 			shortcut: shortcuts.openPromptLinks,
-			subtext: 'Create, copy, and revoke maestro://run links that send a prompt to an agent',
+			subtext: 'Create, copy, and revoke cldex://run links that send a prompt to an agent',
 			action: () => {
 				setQuickActionOpen(false);
 				openPromptLinks();
@@ -49,7 +49,7 @@ export function buildPromptLinksCommands({
 			label: 'Create Prompt Link',
 			subtext: draft
 				? `A link that sends this tab's draft to ${activeAgent.name}`
-				: `A maestro://run link that sends a prompt to ${activeAgent.name}`,
+				: `A cldex://run link that sends a prompt to ${activeAgent.name}`,
 			action: () => {
 				setQuickActionOpen(false);
 				openPromptLinks({

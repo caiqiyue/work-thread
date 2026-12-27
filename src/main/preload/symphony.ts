@@ -1,7 +1,7 @@
 /**
  * Preload API for Symphony operations
  *
- * Provides the window.maestro.symphony namespace for:
+ * Provides the window.cldex.symphony namespace for:
  * - Registry and issue fetching
  * - Contribution lifecycle management
  * - Real-time updates

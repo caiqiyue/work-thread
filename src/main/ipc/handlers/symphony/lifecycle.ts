@@ -85,7 +85,7 @@ async function postPRComment(
 	// Build the comment body
 	const commentBody = `## Symphony Contribution Summary
 
-This pull request was created using [Maestro Symphony](https://runmaestro.ai/symphony) - connecting AI-powered contributors with open source projects.
+This pull request was created using [Cldex Symphony](https://github.com/caiqiyue/work-thread/symphony) - connecting AI-powered contributors with open source projects.
 
 ### Contribution Stats
 | Metric | Value |
@@ -99,7 +99,7 @@ This pull request was created using [Maestro Symphony](https://runmaestro.ai/sym
 | Tasks Completed | ${stats.tasksCompleted} |
 
 ---
-*Powered by [Maestro](https://runmaestro.ai) • [Learn about Symphony](https://docs.runmaestro.ai/symphony)*`;
+*Powered by [Cldex](https://github.com/caiqiyue/work-thread) • [Learn about Symphony](https://github.com/caiqiyue/work-thread/blob/main/docs/symphony.md)*`;
 
 	const ghCommand = await resolveGhPath();
 	const commentArgs = ['pr', 'comment', String(prNumber), '--body', commentBody];

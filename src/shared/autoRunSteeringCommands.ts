@@ -1,6 +1,6 @@
 /**
  * Wire shape for the `auto_run_steering_command` message - the CLI half of the
- * Thought Stream's Steer Auto Run bar (`maestro-cli steer-auto-run`).
+ * Thought Stream's Steer Auto Run bar (`cldex-cli steer-auto-run`).
  *
  * Steering is three gestures in the panel: send a note for the next task, take
  * back one no task has read yet, and read what was said and what came back.

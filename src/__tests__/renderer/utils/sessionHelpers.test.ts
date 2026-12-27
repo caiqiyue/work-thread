@@ -25,27 +25,27 @@ vi.mock('../../../renderer/utils/ids', () => ({
 	generateId: vi.fn(() => 'mock-generated-id'),
 }));
 
-// Create a mock for window.maestro
+// Create a mock for window.cldex
 const mockAgentsApi = {
 	get: vi.fn(),
 	getCapabilities: vi.fn(),
 };
 
-// Store original window.maestro
-const originalMaestro = (global as any).window?.maestro;
+// Store original window.cldex
+const originalCldex = (global as any).window?.cldex;
 
 describe('sessionHelpers', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 
-		// Setup window.maestro mock
+		// Setup window.cldex mock
 		(global as any).window = {
-			maestro: {
+			cldex: {
 				agents: mockAgentsApi,
 				prompts: {
 					get: vi.fn().mockResolvedValue({
 						success: true,
-						content: 'Maestro System Context: {{AGENT_NAME}}',
+						content: 'Cldex System Context: {{AGENT_NAME}}',
 					}),
 				},
 				history: {
@@ -56,9 +56,9 @@ describe('sessionHelpers', () => {
 	});
 
 	afterEach(() => {
-		// Restore original window.maestro if it existed
-		if (originalMaestro) {
-			(global as any).window = { maestro: originalMaestro };
+		// Restore original window.cldex if it existed
+		if (originalCldex) {
+			(global as any).window = { cldex: originalCldex };
 		} else {
 			delete (global as any).window;
 		}

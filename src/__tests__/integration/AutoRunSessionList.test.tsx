@@ -179,9 +179,9 @@ vi.mock('qrcode.react', () => ({
 	QRCodeSVG: () => <div data-testid="qrcode">QR Code</div>,
 }));
 
-// Setup window.maestro mock
-const setupMaestroMock = () => {
-	const mockMaestro = {
+// Setup window.cldex mock
+const setupCldexMock = () => {
+	const mockCldex = {
 		fs: {
 			readFile: vi.fn().mockResolvedValue('data:image/png;base64,abc123'),
 			readDir: vi.fn().mockResolvedValue([]),
@@ -202,8 +202,8 @@ const setupMaestroMock = () => {
 		},
 	};
 
-	(window as any).maestro = mockMaestro;
-	return mockMaestro;
+	(window as any).cldex = mockCldex;
+	return mockCldex;
 };
 
 // Thin wrapper: seeds auto run content so SessionList shows auto run
@@ -578,11 +578,11 @@ const IntegrationTestWrapper = ({
 };
 
 describe('Auto Run + Session List Integration', () => {
-	let mockMaestro: ReturnType<typeof setupMaestroMock>;
+	let mockCldex: ReturnType<typeof setupCldexMock>;
 
 	beforeEach(() => {
 		resetSidebarNavStore();
-		mockMaestro = setupMaestroMock();
+		mockCldex = setupCldexMock();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
 			cb(0);

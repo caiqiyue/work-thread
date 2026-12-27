@@ -88,7 +88,7 @@ interface GrokRawMessage {
 	toolName?: string;
 	tool_name?: string;
 	/** Coarse category (`execute`, `read`, `edit`, ...). Carried through to the
-	 *  badge's raw payload; Maestro does not branch on it. */
+	 *  badge's raw payload; Cldex does not branch on it. */
 	kind?: string;
 	/** Invocation arguments. Only on `tool_call`. */
 	rawInput?: unknown;

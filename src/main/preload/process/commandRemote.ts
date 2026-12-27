@@ -130,7 +130,7 @@ export function createCommandRemoteApi() {
 
 		/**
 		 * Subscribe to cross-agent consults asked for over the CLI
-		 * (`maestro-cli ask`). Unlike `remote:executeCommand`, the reply is the
+		 * (`cldex-cli ask`). Unlike `remote:executeCommand`, the reply is the
 		 * ANSWER, not a delivery receipt - the caller is an agent blocked on a tool
 		 * result - so the renderer answers `responseChannel` when the consulted
 		 * agent finishes, which can be minutes later.
@@ -207,7 +207,7 @@ export function createCommandRemoteApi() {
 
 		/**
 		 * Subscribe to delegations an agent made from its own shell
-		 * (`maestro-cli dispatch`), delivered to the window that owns the CALLER so
+		 * (`cldex-cli dispatch`), delivered to the window that owns the CALLER so
 		 * the hand-off can be marked in its transcript. Fire-and-forget: there is
 		 * no reply channel, because the dispatch already succeeded.
 		 */

@@ -54,7 +54,7 @@ function renderTextarea(overrides: Partial<TextareaProps> = {}) {
 	};
 	const view = render(<InputTextarea {...props} />);
 	const textarea = view.container.querySelector('textarea') as HTMLTextAreaElement;
-	const overlay = view.container.querySelector('.maestro-input-text-overlay') as HTMLDivElement;
+	const overlay = view.container.querySelector('.cldex-input-text-overlay') as HTMLDivElement;
 	return {
 		...view,
 		textarea,
@@ -62,7 +62,7 @@ function renderTextarea(overrides: Partial<TextareaProps> = {}) {
 		// Re-query after a rerender that unmounts/remounts the overlay (mode flip,
 		// last mention deleted) - the captured `overlay` node is stale by then.
 		getOverlay: () =>
-			view.container.querySelector('.maestro-input-text-overlay') as HTMLDivElement | null,
+			view.container.querySelector('.cldex-input-text-overlay') as HTMLDivElement | null,
 		rerenderWith: (value: string) => view.rerender(<InputTextarea {...props} inputValue={value} />),
 		rerenderProps: (next: Partial<TextareaProps>) =>
 			view.rerender(<InputTextarea {...props} {...next} />),
@@ -89,7 +89,7 @@ describe('InputTextarea', () => {
 	it('does not render the overlay in terminal mode', () => {
 		const { container, textarea } = renderTextarea({ isTerminalMode: true });
 
-		expect(container.querySelector('.maestro-input-text-overlay')).toBeNull();
+		expect(container.querySelector('.cldex-input-text-overlay')).toBeNull();
 		expect(textarea.style.color).not.toBe('transparent');
 	});
 

@@ -45,8 +45,8 @@ describe('StatsIndexingHost', () => {
 			preferBackground: false,
 		});
 		push = undefined;
-		vi.mocked(window.maestro.stats.getIndexingState).mockResolvedValue(EMPTY_STATS_INDEXING_STATE);
-		vi.mocked(window.maestro.stats.onIndexingUpdate).mockImplementation((callback) => {
+		vi.mocked(window.cldex.stats.getIndexingState).mockResolvedValue(EMPTY_STATS_INDEXING_STATE);
+		vi.mocked(window.cldex.stats.onIndexingUpdate).mockImplementation((callback) => {
 			push = callback;
 			return () => {};
 		});
@@ -68,13 +68,13 @@ describe('StatsIndexingHost', () => {
 	});
 
 	it('picks up a scan already running when the window opens', async () => {
-		vi.mocked(window.maestro.stats.getIndexingState).mockResolvedValue(scanning);
+		vi.mocked(window.cldex.stats.getIndexingState).mockResolvedValue(scanning);
 		renderHost();
 		expect(await screen.findByTestId('stats-indexing-modal')).toBeInTheDocument();
 	});
 
 	it('shrinks to the corner card on Continue in background, and expands again on click', async () => {
-		vi.mocked(window.maestro.stats.getIndexingState).mockResolvedValue(scanning);
+		vi.mocked(window.cldex.stats.getIndexingState).mockResolvedValue(scanning);
 		renderHost();
 		fireEvent.click(await screen.findByText('Continue in background'));
 
@@ -86,7 +86,7 @@ describe('StatsIndexingHost', () => {
 	});
 
 	it('hides the card until the next scan', async () => {
-		vi.mocked(window.maestro.stats.getIndexingState).mockResolvedValue(scanning);
+		vi.mocked(window.cldex.stats.getIndexingState).mockResolvedValue(scanning);
 		renderHost();
 		fireEvent.click(await screen.findByText('Continue in background'));
 		fireEvent.click(screen.getByLabelText('Hide scan progress'));

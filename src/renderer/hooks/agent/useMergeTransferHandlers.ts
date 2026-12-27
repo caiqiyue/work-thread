@@ -29,7 +29,7 @@ import { captureException } from '../../utils/sentry';
 import { aiTabFocusFields } from '../../utils/tabHelpers';
 import { generateId } from '../../utils/ids';
 import { captureQueuedTurnSettings } from '../../utils/providerTabSessions';
-import { prepareMaestroSystemPrompt } from '../../utils/spawnHelpers';
+import { prepareCldexSystemPrompt } from '../../utils/spawnHelpers';
 
 // ============================================================================
 // Dependencies interface
@@ -553,7 +553,7 @@ You are taking over this conversation. Based on the context above, provide a bri
 			(async () => {
 				try {
 					// Get agent configuration
-					const agent = await window.maestro.agents.get(targetSession.toolType);
+					const agent = await window.cldex.agents.get(targetSession.toolType);
 					if (!agent) throw new Error(`${targetSession.toolType} agent not found`);
 
 					const baseArgs = agent.args ?? [];
@@ -564,14 +564,14 @@ You are taking over this conversation. Based on the context above, provide a bri
 
 					const effectivePrompt = contextMessage;
 
-					const appendSystemPrompt = await prepareMaestroSystemPrompt({
+					const appendSystemPrompt = await prepareCldexSystemPrompt({
 						session: targetSession,
 						activeTabId: newTabId,
 					});
 
 					// Spawn agent
 					const spawnSessionId = `${targetSessionId}-ai-${newTabId}`;
-					await window.maestro.process.spawn({
+					await window.cldex.process.spawn({
 						sessionId: spawnSessionId,
 						toolType: targetSession.toolType,
 						cwd: targetSession.cwd,

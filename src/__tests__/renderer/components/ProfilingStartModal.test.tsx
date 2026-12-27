@@ -1,7 +1,7 @@
 /**
  * @file ProfilingStartModal.test.tsx
  * @description The Start Performance Profiling dialog: where it opens (last
- * choice, else the agent named Maestro, else unchecked), what it starts the
+ * choice, else the agent named Cldex, else unchecked), what it starts the
  * recording with, that it remembers the choice, and that Enter starts while
  * Escape cancels.
  */
@@ -36,41 +36,41 @@ const startButton = () => screen.getByRole('button', { name: 'Start' });
 describe('ProfilingStartModal', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		(window as any).maestro = {
-			...(window as any).maestro,
-			settings: { ...(window as any).maestro?.settings, set: vi.fn() },
+		(window as any).cldex = {
+			...(window as any).cldex,
+			settings: { ...(window as any).cldex?.settings, set: vi.fn() },
 		};
 		useSettingsStore.setState({ profilingStartChoice: null });
 		useSessionStore.setState({
 			sessions: [
 				createMockSession({ id: 'docs', name: 'Docs' }),
-				createMockSession({ id: 'maestro', name: '🎼 Maestro' }),
+				createMockSession({ id: 'cldex', name: '🎼 Cldex' }),
 				createMockSession({ id: 'shell', name: 'Shell', toolType: 'terminal' }),
 			],
 		});
 	});
 
-	it('opens on 1m with the agent named Maestro picked, and starts with them', async () => {
+	it('opens on 1m with the agent named Cldex picked, and starts with them', async () => {
 		const onClose = renderModal();
 
 		expect(sendBox().checked).toBe(true);
-		expect(screen.getByTestId('profiling-start-agent').textContent).toContain('🎼 Maestro');
+		expect(screen.getByTestId('profiling-start-agent').textContent).toContain('🎼 Cldex');
 
 		fireEvent.click(startButton());
 
 		await waitFor(() => expect(onClose).toHaveBeenCalled());
 		expect(startProfilingRecording).toHaveBeenCalledWith({
 			maxDurationMs: 60_000,
-			sendTo: { agentId: 'maestro', agentName: '🎼 Maestro' },
+			sendTo: { agentId: 'cldex', agentName: '🎼 Cldex' },
 		});
 		expect(useSettingsStore.getState().profilingStartChoice).toEqual({
 			maxDuration: '1m',
 			sendTo: true,
-			agentId: 'maestro',
+			agentId: 'cldex',
 		});
 	});
 
-	it('starts unchecked with no Maestro agent, and sends nothing', async () => {
+	it('starts unchecked with no Cldex agent, and sends nothing', async () => {
 		useSessionStore.setState({ sessions: [createMockSession({ id: 'docs', name: 'Docs' })] });
 		renderModal();
 

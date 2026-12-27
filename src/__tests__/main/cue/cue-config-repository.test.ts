@@ -1,12 +1,12 @@
 /**
  * Tests for cue-config-repository.
  *
- * Verifies that the repository owns all `.maestro/cue.yaml` and
- * `.maestro/prompts/` filesystem operations behind a typed API:
+ * Verifies that the repository owns all `.cldex/cue.yaml` and
+ * `.cldex/prompts/` filesystem operations behind a typed API:
  * - resolve / read / write / delete config files
  * - canonical-vs-legacy fallback on read
  * - canonical-only behaviour on write (implicit migration)
- * - directory creation for `.maestro/` and `.maestro/prompts/`
+ * - directory creation for `.cldex/` and `.cldex/prompts/`
  * - prompt file write with arbitrary nested paths
  */
 
@@ -53,14 +53,14 @@ import {
 } from '../../../main/cue/config/cue-config-repository';
 
 const PROJECT_ROOT = '/projects/test';
-const CANONICAL = path.join(PROJECT_ROOT, '.maestro/cue.yaml');
-const LEGACY = path.join(PROJECT_ROOT, 'maestro-cue.yaml');
-const MAESTRO_DIR = path.join(PROJECT_ROOT, '.maestro');
+const CANONICAL = path.join(PROJECT_ROOT, '.cldex/cue.yaml');
+const LEGACY = path.join(PROJECT_ROOT, 'cldex-cue.yaml');
+const CLDEX_DIR = path.join(PROJECT_ROOT, '.cldex');
 // Prompt-file operations in the product canonicalize via `path.resolve(...)`
 // for their containment guard, so on Windows these carry the CWD drive letter.
 // Route the expected value through the same primitive so the assertion stays
 // platform-symmetric (a no-op transform on POSIX).
-const PROMPTS_DIR = path.resolve(path.join(PROJECT_ROOT, '.maestro/prompts'));
+const PROMPTS_DIR = path.resolve(path.join(PROJECT_ROOT, '.cldex/prompts'));
 
 describe('cue-config-repository', () => {
 	beforeEach(() => {
@@ -68,7 +68,7 @@ describe('cue-config-repository', () => {
 	});
 
 	describe('resolveCueConfigPath', () => {
-		it('returns canonical path when .maestro/cue.yaml exists', () => {
+		it('returns canonical path when .cldex/cue.yaml exists', () => {
 			mockExistsSync.mockImplementation((p: string) => p === CANONICAL);
 
 			expect(resolveCueConfigPath(PROJECT_ROOT)).toBe(CANONICAL);
@@ -121,7 +121,7 @@ describe('cue-config-repository', () => {
 			expect(mockReadFileSync).not.toHaveBeenCalled();
 		});
 
-		// MAESTRO-X9: readFileSync surfaces EINTR instead of restarting the
+		// CLDEX-X9: readFileSync surfaces EINTR instead of restarting the
 		// syscall, which aborted CueEngine.start('system-boot') and left Cue
 		// disabled for the whole session.
 		it('retries when the read is interrupted by a signal (EINTR)', () => {
@@ -169,7 +169,7 @@ describe('cue-config-repository', () => {
 
 	describe('writeCueConfigFile', () => {
 		it('writes to the canonical path', () => {
-			mockExistsSync.mockReturnValue(true); // .maestro/ already exists
+			mockExistsSync.mockReturnValue(true); // .cldex/ already exists
 
 			const result = writeCueConfigFile(PROJECT_ROOT, 'subscriptions: []');
 
@@ -177,17 +177,17 @@ describe('cue-config-repository', () => {
 			expect(mockWriteFileSync).toHaveBeenCalledWith(CANONICAL, 'subscriptions: []', 'utf-8');
 		});
 
-		it('creates .maestro/ if missing before writing', () => {
-			mockExistsSync.mockImplementation((p: string) => p !== MAESTRO_DIR);
+		it('creates .cldex/ if missing before writing', () => {
+			mockExistsSync.mockImplementation((p: string) => p !== CLDEX_DIR);
 
 			writeCueConfigFile(PROJECT_ROOT, 'content');
 
-			expect(mockMkdirSync).toHaveBeenCalledWith(MAESTRO_DIR, { recursive: true });
+			expect(mockMkdirSync).toHaveBeenCalledWith(CLDEX_DIR, { recursive: true });
 			expect(mockWriteFileSync).toHaveBeenCalledWith(CANONICAL, 'content', 'utf-8');
 		});
 
 		it('always writes the canonical path even when only legacy exists', () => {
-			mockExistsSync.mockImplementation((p: string) => p === LEGACY || p === MAESTRO_DIR);
+			mockExistsSync.mockImplementation((p: string) => p === LEGACY || p === CLDEX_DIR);
 
 			writeCueConfigFile(PROJECT_ROOT, 'content');
 
@@ -230,12 +230,12 @@ describe('cue-config-repository', () => {
 	});
 
 	describe('writeCuePromptFile', () => {
-		it('writes a prompt file under .maestro/prompts/', () => {
+		it('writes a prompt file under .cldex/prompts/', () => {
 			mockExistsSync.mockReturnValue(true); // all dirs exist
 
-			const result = writeCuePromptFile(PROJECT_ROOT, '.maestro/prompts/sub-1.md', 'prompt body 1');
+			const result = writeCuePromptFile(PROJECT_ROOT, '.cldex/prompts/sub-1.md', 'prompt body 1');
 
-			const expectedAbs = path.resolve(path.join(PROJECT_ROOT, '.maestro/prompts/sub-1.md'));
+			const expectedAbs = path.resolve(path.join(PROJECT_ROOT, '.cldex/prompts/sub-1.md'));
 			expect(result).toBe(expectedAbs);
 			expect(mockWriteFileSync).toHaveBeenCalledWith(expectedAbs, 'prompt body 1', 'utf-8');
 		});
@@ -243,20 +243,20 @@ describe('cue-config-repository', () => {
 		it('creates the prompts directory if missing', () => {
 			mockExistsSync.mockImplementation((p: string) => p !== PROMPTS_DIR);
 
-			writeCuePromptFile(PROJECT_ROOT, '.maestro/prompts/sub-1.md', 'body');
+			writeCuePromptFile(PROJECT_ROOT, '.cldex/prompts/sub-1.md', 'body');
 
 			expect(mockMkdirSync).toHaveBeenCalledWith(PROMPTS_DIR, { recursive: true });
 		});
 
 		it('creates parent directories for nested prompt paths', () => {
-			const nested = '.maestro/prompts/nested/dir/sub.md';
-			const expectedParent = path.resolve(path.join(PROJECT_ROOT, '.maestro/prompts/nested/dir'));
+			const nested = '.cldex/prompts/nested/dir/sub.md';
+			const expectedParent = path.resolve(path.join(PROJECT_ROOT, '.cldex/prompts/nested/dir'));
 			mockExistsSync.mockImplementation((p: string) => p !== expectedParent);
 
 			writeCuePromptFile(PROJECT_ROOT, nested, 'nested body');
 
 			// The parent dir is created with { recursive: true } which covers all
-			// intermediate directories (including .maestro/prompts) in one call.
+			// intermediate directories (including .cldex/prompts) in one call.
 			expect(mockMkdirSync).toHaveBeenCalledWith(expectedParent, { recursive: true });
 			expect(mockWriteFileSync).toHaveBeenCalledWith(
 				path.resolve(path.join(PROJECT_ROOT, nested)),
@@ -268,7 +268,7 @@ describe('cue-config-repository', () => {
 		it('does not call mkdirSync if directories already exist', () => {
 			mockExistsSync.mockReturnValue(true);
 
-			writeCuePromptFile(PROJECT_ROOT, '.maestro/prompts/sub-1.md', 'body');
+			writeCuePromptFile(PROJECT_ROOT, '.cldex/prompts/sub-1.md', 'body');
 
 			expect(mockMkdirSync).not.toHaveBeenCalled();
 		});
@@ -281,7 +281,7 @@ describe('cue-config-repository', () => {
 		});
 
 		it('throws for a path that resolves outside the prompts directory', () => {
-			expect(() => writeCuePromptFile(PROJECT_ROOT, '.maestro/other/file.md', 'content')).toThrow(
+			expect(() => writeCuePromptFile(PROJECT_ROOT, '.cldex/other/file.md', 'content')).toThrow(
 				'resolves outside the prompts directory'
 			);
 			expect(mockWriteFileSync).not.toHaveBeenCalled();
@@ -289,7 +289,7 @@ describe('cue-config-repository', () => {
 
 		it('throws for a path traversal attempt', () => {
 			expect(() =>
-				writeCuePromptFile(PROJECT_ROOT, '.maestro/prompts/../../etc/passwd', 'content')
+				writeCuePromptFile(PROJECT_ROOT, '.cldex/prompts/../../etc/passwd', 'content')
 			).toThrow('resolves outside the prompts directory');
 			expect(mockWriteFileSync).not.toHaveBeenCalled();
 		});
@@ -299,11 +299,11 @@ describe('cue-config-repository', () => {
 		it('returns the file content when the prompt file exists', () => {
 			mockReadFileSync.mockReturnValue('body on disk');
 
-			const result = readCuePromptFile(PROJECT_ROOT, '.maestro/prompts/sub-1.md');
+			const result = readCuePromptFile(PROJECT_ROOT, '.cldex/prompts/sub-1.md');
 
 			expect(result).toBe('body on disk');
 			expect(mockReadFileSync).toHaveBeenCalledWith(
-				path.resolve(path.join(PROJECT_ROOT, '.maestro/prompts/sub-1.md')),
+				path.resolve(path.join(PROJECT_ROOT, '.cldex/prompts/sub-1.md')),
 				'utf-8'
 			);
 		});
@@ -313,11 +313,11 @@ describe('cue-config-repository', () => {
 				throw Object.assign(new Error('missing'), { code: 'ENOENT' });
 			});
 
-			expect(readCuePromptFile(PROJECT_ROOT, '.maestro/prompts/missing.md')).toBeNull();
+			expect(readCuePromptFile(PROJECT_ROOT, '.cldex/prompts/missing.md')).toBeNull();
 		});
 
 		it('returns null for a path outside the prompts directory without reading', () => {
-			expect(readCuePromptFile(PROJECT_ROOT, '.maestro/other/file.md')).toBeNull();
+			expect(readCuePromptFile(PROJECT_ROOT, '.cldex/other/file.md')).toBeNull();
 			expect(mockReadFileSync).not.toHaveBeenCalled();
 		});
 
@@ -328,7 +328,7 @@ describe('cue-config-repository', () => {
 	});
 
 	describe('removeEmptyPromptsDir', () => {
-		it('removes .maestro/prompts/ when it exists and is empty', () => {
+		it('removes .cldex/prompts/ when it exists and is empty', () => {
 			mockExistsSync.mockReturnValue(true);
 			mockReaddirSync.mockReturnValue([]);
 

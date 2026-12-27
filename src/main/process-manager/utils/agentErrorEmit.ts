@@ -20,7 +20,7 @@ export interface EmitAgentErrorOptions {
  * renderer reads any `data` that arrives after an error as the agent having
  * recovered: it deletes the error card and clears the error state. A failed
  * turn then reads as a finished one, with its partial answer rendered as the
- * reply and no sign anything went wrong. That is how a maestro-p idle timeout
+ * reply and no sign anything went wrong. That is how a cldex-p idle timeout
  * (exit 3) showed only "Checking the Wayback Machine..." and stopped.
  */
 export function emitAgentErrorAfterOutput(

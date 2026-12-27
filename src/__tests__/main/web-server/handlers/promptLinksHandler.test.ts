@@ -1,7 +1,7 @@
 /**
  * @file promptLinksHandler.test.ts
  * @description Tests for the `prompt_link_command` WebSocket handler behind
- * `maestro-cli prompt-link`. CLI sockets only: a LAN or tunnel browser must
+ * `cldex-cli prompt-link`. CLI sockets only: a LAN or tunnel browser must
  * never mint, read, or revoke a link.
  */
 
@@ -61,7 +61,7 @@ describe('handlePromptLinkCommand', () => {
 	});
 
 	it('creates and returns the URL', async () => {
-		service.createPromptLink.mockResolvedValue({ link: { id: 'l1' }, url: 'maestro://run/t' });
+		service.createPromptLink.mockResolvedValue({ link: { id: 'l1' }, url: 'cldex://run/t' });
 		const ctx = makeCtx();
 		await handlePromptLinkCommand(ctx as never, makeClient(true), {
 			type: 'prompt_link_command',
@@ -75,7 +75,7 @@ describe('handlePromptLinkCommand', () => {
 		});
 		expect(lastResult(ctx)).toMatchObject({
 			success: true,
-			url: 'maestro://run/t',
+			url: 'cldex://run/t',
 			link: { id: 'l1' },
 		});
 	});

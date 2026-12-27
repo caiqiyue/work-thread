@@ -1,7 +1,7 @@
 /**
  * Opening a path that might be a folder.
  *
- * A link in the chat, a deep link, or `maestro-cli open-file` names a path, and
+ * A link in the chat, a deep link, or `cldex-cli open-file` names a path, and
  * nothing about the path says whether it is a file or a directory: an agent
  * writes `[Beta content folder](/Users/me/Course Content/_beta)` exactly the way
  * it writes a link to a Markdown file. Every open path used to assume a file,
@@ -42,10 +42,10 @@ export async function readPathForOpen(
 	fullPath: string,
 	sshRemoteId?: string
 ): Promise<OpenPathTarget> {
-	const contentPromise = window.maestro.fs.readFile(fullPath, sshRemoteId);
+	const contentPromise = window.cldex.fs.readFile(fullPath, sshRemoteId);
 	contentPromise.catch(() => {});
 
-	const stat = await window.maestro.fs.stat(fullPath, sshRemoteId).catch((err) => {
+	const stat = await window.cldex.fs.stat(fullPath, sshRemoteId).catch((err) => {
 		// ENOENT is expected (the path may have been deleted since it was linked).
 		if (err?.code !== 'ENOENT') {
 			captureException(err, { extra: { fullPath, operation: 'file-stat', sshRemoteId } });

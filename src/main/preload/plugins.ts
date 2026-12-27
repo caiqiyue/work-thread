@@ -1,5 +1,5 @@
 /**
- * Preload API for the plugin subsystem (window.maestro.plugins).
+ * Preload API for the plugin subsystem (window.cldex.plugins).
  *
  * Phase 0 is list-only management: enumerate discovered plugins, toggle them,
  * and install/uninstall by path. No plugin code executes yet. All channels are

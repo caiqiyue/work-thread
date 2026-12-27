@@ -20,7 +20,7 @@ beforeEach(() => {
 	removeReason.mockReset();
 	getHistory.mockReset();
 	getHistory.mockResolvedValue([]);
-	(window as unknown as { maestro: unknown }).maestro = {
+	(window as unknown as { cldex: unknown }).cldex = {
 		stats: { endAutoRun },
 		process: { getActiveProcesses, kill: killProcess },
 		power: { addReason: vi.fn(), removeReason },

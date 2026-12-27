@@ -116,8 +116,8 @@ beforeEach(() => {
 	useContextTimelineStore.setState({ buffers: {} });
 	__resetConfiguredContextWindowCacheForTests();
 	__resetContextTimelineHydrationForTests();
-	(window as unknown as { maestro: Record<string, unknown> }).maestro = {
-		...((window as unknown as { maestro?: Record<string, unknown> }).maestro || {}),
+	(window as unknown as { cldex: Record<string, unknown> }).cldex = {
+		...((window as unknown as { cldex?: Record<string, unknown> }).cldex || {}),
 		process: mockProcess,
 		contextTimeline: { getCaptures, clearCaptures },
 	};

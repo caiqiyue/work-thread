@@ -1,19 +1,19 @@
 {
 	"$schema": "https://mintlify.com/docs.json",
 	"theme": "mint",
-	"name": "Maestro",
-	"description": "Maestro hones fractured attention into focused intent.",
+	"name": "cldex",
+	"description": "AI agent workspace with local and SSH projects, session history and Feishu document transfer.",
 	"logo": {
 		"light": "/assets/icon.png",
 		"dark": "/assets/icon.png",
-		"href": "https://runmaestro.ai"
+		"href": "https://github.com/caiqiyue/work-thread"
 	},
 	"favicon": "/assets/icon.ico",
 	"js": "/assets/theme-hint.js",
 	"colors": {
-		"primary": "#BD93F9",
-		"light": "#F8F8F2",
-		"dark": "#282A36"
+		"primary": "#238636",
+		"light": "#ffffff",
+		"dark": "#0d1117"
 	},
 	"fonts": {
 		"heading": {
@@ -95,17 +95,17 @@
 					"pianola",
 					"coworking",
 					{
-						"group": "Maestro Cue",
+						"group": "Cldex Cue",
 						"icon": "bolt",
 						"expanded": true,
 						"pages": [
-							"maestro-cue",
-							"maestro-cue-configuration",
-							"maestro-cue-events",
-							"maestro-cue-advanced",
-							"maestro-cue-examples",
-							"maestro-cue-karpathy-loop",
-							"maestro-cue-marketing-example"
+							"cldex-cue",
+							"cldex-cue-configuration",
+							"cldex-cue-events",
+							"cldex-cue-advanced",
+							"cldex-cue-examples",
+							"cldex-cue-karpathy-loop",
+							"cldex-cue-marketing-example"
 						]
 					}
 				]
@@ -135,28 +135,14 @@
 	"navbar": {
 		"links": [
 			{
-				"label": "Discord",
-				"href": "https://runmaestro.ai/discord"
-			},
-			{
 				"label": "GitHub",
-				"href": "https://github.com/RunMaestro/Maestro"
-			},
-			{
-				"label": "Homepage",
-				"href": "https://runmaestro.ai"
+				"href": "https://github.com/caiqiyue/work-thread"
 			}
-		],
-		"primary": {
-			"type": "button",
-			"label": "Download",
-			"href": "https://github.com/RunMaestro/Maestro/releases"
-		}
+		]
 	},
 	"footer": {
 		"socials": {
-			"discord": "https://runmaestro.ai/discord",
-			"github": "https://github.com/RunMaestro/Maestro"
+			"github": "https://github.com/caiqiyue/work-thread"
 		}
 	}
 }

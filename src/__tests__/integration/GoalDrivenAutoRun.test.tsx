@@ -4,7 +4,7 @@
  *
  * Drives a goal run through the *public* `useBatchProcessor.startBatchRun` entry
  * point - the same surface the UI calls - with a `goalConfig` and a mocked agent
- * whose `<!-- maestro:progress N -->` markers climb to 100%. Unlike the focused
+ * whose `<!-- cldex:progress N -->` markers climb to 100%. Unlike the focused
  * `useGoalRunner` unit test, this exercises the full routing + reducer +
  * broadcast + time-tracking wiring and asserts the externally observable
  * contract:
@@ -43,9 +43,9 @@ type SpawnResult = {
 	agentSessionId?: string;
 };
 
-/** Build a `<!-- maestro:progress N -->` agent response string. */
+/** Build a `<!-- cldex:progress N -->` agent response string. */
 function progressResponse(n: number, rationale = 'iteration work'): string {
-	return `Synopsis: did work toward ${n}%.\n\n<!-- maestro:progress ${n} | ${rationale} -->`;
+	return `Synopsis: did work toward ${n}%.\n\n<!-- cldex:progress ${n} | ${rationale} -->`;
 }
 
 describe('Goal-Driven Auto Run (integration via useBatchProcessor)', () => {
@@ -140,17 +140,17 @@ describe('Goal-Driven Auto Run (integration via useBatchProcessor)', () => {
 		mockOnComplete = vi.fn();
 		mockOnSpawnAgent = vi.fn();
 
-		window.maestro = {
-			...window.maestro,
+		window.cldex = {
+			...window.cldex,
 			prompts: {
-				...window.maestro.prompts,
+				...window.cldex.prompts,
 				get: vi.fn().mockResolvedValue({
 					success: true,
 					content: 'Goal: {{GOAL}}\nExit: {{GOAL_EXIT_CRITERIA}}\nIteration: {{LOOP_NUMBER}}',
 				}),
 			},
 			agentSessions: {
-				...window.maestro.agentSessions,
+				...window.cldex.agentSessions,
 				registerSessionOrigin: vi.fn().mockResolvedValue(undefined),
 			},
 			power: {

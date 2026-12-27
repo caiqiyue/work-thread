@@ -5,7 +5,7 @@ import type {
 } from '../../../shared/designPickCommands';
 
 /**
- * Remote Design Mode chip verbs (`maestro-cli browser-picks`), answered by the
+ * Remote Design Mode chip verbs (`cldex-cli browser-picks`), answered by the
  * renderer that holds the chips staged in the agent's composer.
  */
 export function createDesignPickRemoteApi() {

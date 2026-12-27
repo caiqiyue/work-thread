@@ -1,5 +1,5 @@
 /**
- * Claude session origins: the per-session record Maestro keeps beside Claude's
+ * Claude session origins: the per-session record Cldex keeps beside Claude's
  * own JSONL (origin, tab name, star, last context usage).
  *
  * Every writer goes through `setClaudeSessionOrigin()`, which MERGES. The

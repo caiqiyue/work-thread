@@ -66,7 +66,7 @@ describe('OmpSessionStorage', () => {
 				timestamp: '2026-07-14T06:38:16.000Z',
 				message: {
 					role: 'user',
-					content: [{ type: 'text', text: '# Maestro System Context\n\nYou are ...' }],
+					content: [{ type: 'text', text: '# Cldex System Context\n\nYou are ...' }],
 				},
 			},
 			{

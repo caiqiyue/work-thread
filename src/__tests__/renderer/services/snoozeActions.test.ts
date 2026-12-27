@@ -3,7 +3,7 @@
  *
  * This service is the one place that knows what has to happen AROUND a snooze,
  * and it now serves three callers (the Snooze dialog, the Snoozed Tabs list,
- * and `maestro-cli snooze`). The failures it exists to prevent are all silent
+ * and `cldex-cli snooze`). The failures it exists to prevent are all silent
  * months later:
  *
  *  - Mirroring the transcript AFTER the store write, when the tab has already
@@ -190,7 +190,7 @@ describe('dismissSnoozeNow', () => {
 		dismissSnoozeNow('agent-a', entry.id);
 
 		expect(snoozesOf('agent-a')).toHaveLength(0);
-		// Dismiss discards Maestro's tab, not the conversation: the provider file
+		// Dismiss discards Cldex's tab, not the conversation: the provider file
 		// is rehydrated on release so it stays reachable afterwards.
 		expect(releaseSnoozedTranscript).toHaveBeenCalledTimes(1);
 		expect(recordSnoozeResolution).toHaveBeenCalledWith(

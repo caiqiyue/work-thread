@@ -42,7 +42,7 @@ import type { Session, AITab } from '../../../renderer/types';
 // Window mock
 // ============================================================================
 
-const mockMaestro = {
+const mockCldex = {
 	process: {
 		interrupt: vi.fn().mockResolvedValue(undefined),
 		kill: vi.fn().mockResolvedValue(undefined),
@@ -53,7 +53,7 @@ const mockMaestro = {
 	},
 };
 
-(window as any).maestro = mockMaestro;
+(window as any).cldex = mockCldex;
 
 // Mock confirm for force-kill dialog
 const originalConfirm = window.confirm;
@@ -116,7 +116,7 @@ function createSession(overrides: Partial<Session> = {}): Session {
 		activeFileTabId: null,
 		unifiedTabOrder: [{ type: 'ai' as const, id: tab.id }],
 		unifiedClosedTabHistory: [],
-		autoRunFolderPath: '/test/project/.maestro/playbooks',
+		autoRunFolderPath: '/test/project/.cldex/playbooks',
 		terminalTabs: [],
 		activeTerminalTabId: null,
 		...overrides,
@@ -172,7 +172,7 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.process.interrupt).not.toHaveBeenCalled();
+			expect(mockCldex.process.interrupt).not.toHaveBeenCalled();
 			expect(deps.cancelPendingSynopsis).not.toHaveBeenCalled();
 		});
 	});
@@ -202,7 +202,7 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.process.interrupt).toHaveBeenCalledWith('sess-ai-ai-tab-ai-1');
+			expect(mockCldex.process.interrupt).toHaveBeenCalledWith('sess-ai-ai-tab-ai-1');
 		});
 
 		it('cancels pending synopsis before interrupting', async () => {
@@ -227,7 +227,7 @@ describe('useInterruptHandler', () => {
 			expect(deps.cancelPendingSynopsis).toHaveBeenCalledWith('sess-syn');
 			// cancelPendingSynopsis should be called before interrupt
 			const synopsisCallOrder = (deps.cancelPendingSynopsis as any).mock.invocationCallOrder[0];
-			const interruptCallOrder = mockMaestro.process.interrupt.mock.invocationCallOrder[0];
+			const interruptCallOrder = mockCldex.process.interrupt.mock.invocationCallOrder[0];
 			expect(synopsisCallOrder).toBeLessThan(interruptCallOrder);
 		});
 
@@ -395,8 +395,8 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.process.interrupt).toHaveBeenCalledWith('sess-multi-ai-tab-b');
-			expect(mockMaestro.process.interrupt).toHaveBeenCalledWith('sess-multi-ai-tab-a');
+			expect(mockCldex.process.interrupt).toHaveBeenCalledWith('sess-multi-ai-tab-b');
+			expect(mockCldex.process.interrupt).toHaveBeenCalledWith('sess-multi-ai-tab-a');
 		});
 
 		it('interrupts a busy orphaned tab (closed while its turn was running)', async () => {
@@ -419,7 +419,7 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.process.interrupt).toHaveBeenCalledWith('sess-orphan-ai-tab-orphan');
+			expect(mockCldex.process.interrupt).toHaveBeenCalledWith('sess-orphan-ai-tab-orphan');
 		});
 
 		it('signals the active tab exactly once when it is also busy', async () => {
@@ -440,7 +440,7 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			const calls = mockMaestro.process.interrupt.mock.calls.filter(
+			const calls = mockCldex.process.interrupt.mock.calls.filter(
 				([id]) => id === 'sess-dedupe-ai-tab-solo'
 			);
 			expect(calls).toHaveLength(1);
@@ -465,11 +465,11 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.process.interrupt).not.toHaveBeenCalledWith('sess-idle-bg-ai-tab-idle');
+			expect(mockCldex.process.interrupt).not.toHaveBeenCalledWith('sess-idle-bg-ai-tab-idle');
 		});
 
 		it('interrupts forced-parallel processes of a busy background tab', async () => {
-			mockMaestro.process.getActiveProcesses.mockResolvedValueOnce([
+			mockCldex.process.getActiveProcesses.mockResolvedValueOnce([
 				{ sessionId: 'sess-fp-ai-tab-a-fp-1700000000' },
 				{ sessionId: 'sess-fp-ai-tab-unrelated' },
 			]);
@@ -492,12 +492,12 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.process.interrupt).toHaveBeenCalledWith('sess-fp-ai-tab-a-fp-1700000000');
-			expect(mockMaestro.process.interrupt).not.toHaveBeenCalledWith('sess-fp-ai-tab-unrelated');
+			expect(mockCldex.process.interrupt).toHaveBeenCalledWith('sess-fp-ai-tab-a-fp-1700000000');
+			expect(mockCldex.process.interrupt).not.toHaveBeenCalledWith('sess-fp-ai-tab-unrelated');
 		});
 
 		it('force-kills every target when the primary interrupt fails', async () => {
-			mockMaestro.process.interrupt.mockRejectedValueOnce(new Error('interrupt failed'));
+			mockCldex.process.interrupt.mockRejectedValueOnce(new Error('interrupt failed'));
 			window.confirm = vi.fn(() => true);
 
 			const backgroundTab = createTab({ id: 'tab-a', state: 'busy' });
@@ -518,8 +518,8 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.process.kill).toHaveBeenCalledWith('sess-kill-all-ai-tab-b');
-			expect(mockMaestro.process.kill).toHaveBeenCalledWith('sess-kill-all-ai-tab-a');
+			expect(mockCldex.process.kill).toHaveBeenCalledWith('sess-kill-all-ai-tab-b');
+			expect(mockCldex.process.kill).toHaveBeenCalledWith('sess-kill-all-ai-tab-a');
 		});
 	});
 
@@ -548,11 +548,11 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.crossAgent.cancel).toHaveBeenCalledWith('sess-xa');
+			expect(mockCldex.crossAgent.cancel).toHaveBeenCalledWith('sess-xa');
 		});
 
 		it('still signals the agent processes when consult cancellation fails', async () => {
-			mockMaestro.crossAgent.cancel.mockRejectedValueOnce(new Error('bridge down'));
+			mockCldex.crossAgent.cancel.mockRejectedValueOnce(new Error('bridge down'));
 			const tab = createTab({ id: 'tab-y', state: 'busy' });
 			const session = createSession({
 				id: 'sess-xa-fail',
@@ -570,7 +570,7 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.process.interrupt).toHaveBeenCalledWith('sess-xa-fail-ai-tab-y');
+			expect(mockCldex.process.interrupt).toHaveBeenCalledWith('sess-xa-fail-ai-tab-y');
 		});
 
 		it('leaves consults alone when Stop is pressed in terminal mode', async () => {
@@ -590,7 +590,7 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.crossAgent.cancel).not.toHaveBeenCalled();
+			expect(mockCldex.crossAgent.cancel).not.toHaveBeenCalled();
 		});
 	});
 
@@ -616,7 +616,7 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.process.interrupt).toHaveBeenCalledWith('sess-term-terminal');
+			expect(mockCldex.process.interrupt).toHaveBeenCalledWith('sess-term-terminal');
 		});
 
 		it('does not add "Canceled by user" log for terminal mode', async () => {
@@ -806,7 +806,7 @@ describe('useInterruptHandler', () => {
 	// ========================================================================
 	describe('force kill fallback', () => {
 		it('offers force kill when interrupt fails and user confirms', async () => {
-			mockMaestro.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
+			mockCldex.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
 			window.confirm = vi.fn().mockReturnValue(true);
 
 			const tab = createTab({ id: 'tab-kill', state: 'busy' });
@@ -831,12 +831,12 @@ describe('useInterruptHandler', () => {
 			});
 
 			expect(window.confirm).toHaveBeenCalled();
-			expect(mockMaestro.process.kill).toHaveBeenCalledWith('sess-kill-ai-tab-kill');
+			expect(mockCldex.process.kill).toHaveBeenCalledWith('sess-kill-ai-tab-kill');
 			consoleError.mockRestore();
 		});
 
 		it('does not kill when user declines force kill', async () => {
-			mockMaestro.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
+			mockCldex.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
 			window.confirm = vi.fn().mockReturnValue(false);
 
 			const tab = createTab({ id: 'tab-no-kill', state: 'busy' });
@@ -860,12 +860,12 @@ describe('useInterruptHandler', () => {
 				await result.current.handleInterrupt();
 			});
 
-			expect(mockMaestro.process.kill).not.toHaveBeenCalled();
+			expect(mockCldex.process.kill).not.toHaveBeenCalled();
 			consoleError.mockRestore();
 		});
 
 		it('adds "Process forcefully terminated" log after force kill', async () => {
-			mockMaestro.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
+			mockCldex.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
 			window.confirm = vi.fn().mockReturnValue(true);
 
 			const tab = createTab({ id: 'tab-fk', state: 'busy' });
@@ -898,7 +898,7 @@ describe('useInterruptHandler', () => {
 		});
 
 		it('adds kill log to shell logs in terminal mode', async () => {
-			mockMaestro.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
+			mockCldex.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
 			window.confirm = vi.fn().mockReturnValue(true);
 
 			const session = createSession({
@@ -934,8 +934,8 @@ describe('useInterruptHandler', () => {
 	// ========================================================================
 	describe('kill error handling', () => {
 		it('adds error log when kill also fails in AI mode', async () => {
-			mockMaestro.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
-			mockMaestro.process.kill.mockRejectedValueOnce(new Error('Kill also failed'));
+			mockCldex.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
+			mockCldex.process.kill.mockRejectedValueOnce(new Error('Kill also failed'));
 			window.confirm = vi.fn().mockReturnValue(true);
 
 			const tab = createTab({ id: 'tab-err', state: 'busy' });
@@ -972,8 +972,8 @@ describe('useInterruptHandler', () => {
 		});
 
 		it('adds error log to shell logs when kill fails in terminal mode', async () => {
-			mockMaestro.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
-			mockMaestro.process.kill.mockRejectedValueOnce(new Error('Kill failed too'));
+			mockCldex.process.interrupt.mockRejectedValueOnce(new Error('SIGINT failed'));
+			mockCldex.process.kill.mockRejectedValueOnce(new Error('Kill failed too'));
 			window.confirm = vi.fn().mockReturnValue(true);
 
 			const session = createSession({
@@ -1005,8 +1005,8 @@ describe('useInterruptHandler', () => {
 		});
 
 		it('clears thinking/tool logs even when kill fails', async () => {
-			mockMaestro.process.interrupt.mockRejectedValueOnce(new Error('fail'));
-			mockMaestro.process.kill.mockRejectedValueOnce(new Error('fail'));
+			mockCldex.process.interrupt.mockRejectedValueOnce(new Error('fail'));
+			mockCldex.process.kill.mockRejectedValueOnce(new Error('fail'));
 			window.confirm = vi.fn().mockReturnValue(true);
 
 			const tab = createTab({

@@ -69,8 +69,8 @@ export function GroupChatModal(props: GroupChatModalProps): JSX.Element | null {
 	const [requireIdle, setRequireIdle] = useState(true);
 	// Track if user has visited/modified the config panel (edit mode only)
 	const [configWasModified, setConfigWasModified] = useState(false);
-	// Auto-detected maestro-p path, shown as helper text in the Claude Token Source selector
-	const [detectedMaestroPPath, setDetectedMaestroPPath] = useState<string | undefined>(undefined);
+	// Auto-detected cldex-p path, shown as helper text in the Claude Token Source selector
+	const [detectedCldexPPath, setDetectedCldexPPath] = useState<string | undefined>(undefined);
 
 	const nameInputRef = useRef<HTMLInputElement>(null);
 
@@ -97,18 +97,18 @@ export function GroupChatModal(props: GroupChatModalProps): JSX.Element | null {
 		ac.setCustomEnvVarsDisabled(groupChat.moderatorConfig?.customEnvVarsDisabled || {});
 		ac.setSshRemoteConfig(groupChat.moderatorConfig?.sshRemoteConfig as any);
 		// Claude token source (Claude Code moderator only)
-		ac.setEnableMaestroP(groupChat.moderatorConfig?.enableMaestroP ?? false);
-		ac.setMaestroPMode(groupChat.moderatorConfig?.maestroPMode ?? 'dynamic');
-		ac.setMaestroPPath(groupChat.moderatorConfig?.maestroPPath ?? '');
+		ac.setEnableCldexP(groupChat.moderatorConfig?.enableCldexP ?? false);
+		ac.setCldexPMode(groupChat.moderatorConfig?.cldexPMode ?? 'dynamic');
+		ac.setCldexPPath(groupChat.moderatorConfig?.cldexPPath ?? '');
 	}, [mode, isOpen, groupChat]);
 
-	// Resolve the auto-detected maestro-p path for the Claude Token Source helper text
+	// Resolve the auto-detected cldex-p path for the Claude Token Source helper text
 	useEffect(() => {
 		if (!isOpen) return;
-		void window.maestro.agents
-			.getMaestroPDetectedPath()
-			.then((p) => setDetectedMaestroPPath(p ?? undefined))
-			.catch(() => setDetectedMaestroPPath(undefined));
+		void window.cldex.agents
+			.getCldexPDetectedPath()
+			.then((p) => setDetectedCldexPPath(p ?? undefined))
+			.catch(() => setDetectedCldexPPath(undefined));
 	}, [isOpen]);
 
 	// Focus name input when agents detected
@@ -180,12 +180,12 @@ export function GroupChatModal(props: GroupChatModalProps): JSX.Element | null {
 	// Build moderator config from state
 	const buildModeratorConfig = useCallback((): ModeratorConfig | undefined => {
 		const customModelValue = ac.agentConfig.model;
-		// Claude token source (maestro-p TUI vs `claude --print` API) only applies to a
+		// Claude token source (cldex-p TUI vs `claude --print` API) only applies to a
 		// Claude Code moderator; mirror NewInstanceModal and store the opt-in (and its
 		// refinements) only when enabled.
-		const tokenSourceEnabled = ac.selectedAgent === 'claude-code' && ac.enableMaestroP;
-		const maestroPPathValue =
-			tokenSourceEnabled && ac.maestroPPath.trim() ? ac.maestroPPath.trim() : undefined;
+		const tokenSourceEnabled = ac.selectedAgent === 'claude-code' && ac.enableCldexP;
+		const cldexPPathValue =
+			tokenSourceEnabled && ac.cldexPPath.trim() ? ac.cldexPPath.trim() : undefined;
 		const hasConfig =
 			ac.customPath ||
 			ac.customArgs ||
@@ -204,9 +204,9 @@ export function GroupChatModal(props: GroupChatModalProps): JSX.Element | null {
 				Object.keys(ac.customEnvVarsDisabled).length > 0 ? ac.customEnvVarsDisabled : undefined,
 			customModel: customModelValue || undefined,
 			sshRemoteConfig: ac.sshRemoteConfig || undefined,
-			enableMaestroP: tokenSourceEnabled || undefined,
-			maestroPMode: tokenSourceEnabled ? ac.maestroPMode : undefined,
-			maestroPPath: maestroPPathValue,
+			enableCldexP: tokenSourceEnabled || undefined,
+			cldexPMode: tokenSourceEnabled ? ac.cldexPMode : undefined,
+			cldexPPath: cldexPPathValue,
 		};
 	}, [
 		ac.customPath,
@@ -216,9 +216,9 @@ export function GroupChatModal(props: GroupChatModalProps): JSX.Element | null {
 		ac.agentConfig.model,
 		ac.sshRemoteConfig,
 		ac.selectedAgent,
-		ac.enableMaestroP,
-		ac.maestroPMode,
-		ac.maestroPPath,
+		ac.enableCldexP,
+		ac.cldexPMode,
+		ac.cldexPPath,
 	]);
 
 	const handleSubmit = useCallback(() => {
@@ -259,14 +259,12 @@ export function GroupChatModal(props: GroupChatModalProps): JSX.Element | null {
 
 		// Claude token source (Claude Code moderator only) - toggling it marks the config dirty
 		const isClaudeModerator = ac.selectedAgent === 'claude-code';
-		const enableMaestroPChanged =
-			isClaudeModerator &&
-			ac.enableMaestroP !== (groupChat.moderatorConfig?.enableMaestroP ?? false);
-		const maestroPModeChanged =
-			isClaudeModerator &&
-			ac.maestroPMode !== (groupChat.moderatorConfig?.maestroPMode ?? 'dynamic');
-		const maestroPPathChanged =
-			isClaudeModerator && ac.maestroPPath !== (groupChat.moderatorConfig?.maestroPPath ?? '');
+		const enableCldexPChanged =
+			isClaudeModerator && ac.enableCldexP !== (groupChat.moderatorConfig?.enableCldexP ?? false);
+		const cldexPModeChanged =
+			isClaudeModerator && ac.cldexPMode !== (groupChat.moderatorConfig?.cldexPMode ?? 'dynamic');
+		const cldexPPathChanged =
+			isClaudeModerator && ac.cldexPPath !== (groupChat.moderatorConfig?.cldexPPath ?? '');
 
 		return (
 			nameChanged ||
@@ -276,9 +274,9 @@ export function GroupChatModal(props: GroupChatModalProps): JSX.Element | null {
 			argsChanged ||
 			envVarsChanged ||
 			sshChanged ||
-			enableMaestroPChanged ||
-			maestroPModeChanged ||
-			maestroPPathChanged ||
+			enableCldexPChanged ||
+			cldexPModeChanged ||
+			cldexPPathChanged ||
 			configWasModified
 		);
 	}, [
@@ -291,9 +289,9 @@ export function GroupChatModal(props: GroupChatModalProps): JSX.Element | null {
 		ac.customEnvVars,
 		ac.customEnvVarsDisabled,
 		ac.sshRemoteConfig,
-		ac.enableMaestroP,
-		ac.maestroPMode,
-		ac.maestroPPath,
+		ac.enableCldexP,
+		ac.cldexPMode,
+		ac.cldexPPath,
 		configWasModified,
 	]);
 
@@ -405,11 +403,11 @@ export function GroupChatModal(props: GroupChatModalProps): JSX.Element | null {
 						A Group Chat lets you collaborate with multiple AI agents in a single conversation. The{' '}
 						<span style={{ color: theme.colors.textMain }}>moderator</span> manages the conversation
 						flow, deciding when to involve other agents. You can{' '}
-						<span style={{ color: theme.colors.accent }}>@mention</span> any agent defined in
-						Maestro to bring them into the discussion. You can @mention agents from any regular AI
-						chat too, but there each mention is a single-turn answer and you are the moderator:
-						every follow-up is yours to write. A Group Chat delegates that job to an agent who acts
-						as your fiduciary, wrangling the others to work together across multiple turns.
+						<span style={{ color: theme.colors.accent }}>@mention</span> any agent defined in Cldex
+						to bring them into the discussion. You can @mention agents from any regular AI chat too,
+						but there each mention is a single-turn answer and you are the moderator: every
+						follow-up is yours to write. A Group Chat delegates that job to an agent who acts as
+						your fiduciary, wrangling the others to work together across multiple turns.
 					</div>
 				)}
 
@@ -646,16 +644,16 @@ export function GroupChatModal(props: GroupChatModalProps): JSX.Element | null {
 								loadingDynamicOptions={ac.loadingDynamicOptions}
 								onRefreshAgent={ac.refreshAgent}
 								refreshingAgent={ac.refreshingAgent}
-								enableMaestroP={ac.enableMaestroP}
-								onEnableMaestroPChange={ac.setEnableMaestroP}
-								maestroPMode={ac.maestroPMode}
-								onMaestroPModeChange={ac.setMaestroPMode}
-								maestroPPath={ac.maestroPPath}
-								onMaestroPPathChange={ac.setMaestroPPath}
-								onMaestroPPathBlur={() => {
+								enableCldexP={ac.enableCldexP}
+								onEnableCldexPChange={ac.setEnableCldexP}
+								cldexPMode={ac.cldexPMode}
+								onCldexPModeChange={ac.setCldexPMode}
+								cldexPPath={ac.cldexPPath}
+								onCldexPPathChange={ac.setCldexPPath}
+								onCldexPPathBlur={() => {
 									/* Local state only */
 								}}
-								detectedMaestroPPath={detectedMaestroPPath}
+								detectedCldexPPath={detectedCldexPPath}
 								compact
 								showBuiltInEnvVars
 							/>

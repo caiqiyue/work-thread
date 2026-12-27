@@ -61,7 +61,7 @@ export function showAgent(agentId: string, options: ShowAgentOptions): void {
 		// 'interactive' | dynamic) the Edit Agent modal shows. SSH enablement flips
 		// the default for an unconfigured agent, so pass it through.
 		const tokenSource = getClaudeTokenMode(
-			{ enableMaestroP: agent.enableMaestroP, maestroPMode: agent.maestroPMode },
+			{ enableCldexP: agent.enableCldexP, cldexPMode: agent.cldexPMode },
 			{ sshEnabled: agent.sessionSshRemoteConfig?.enabled === true }
 		);
 
@@ -79,7 +79,7 @@ export function showAgent(agentId: string, options: ShowAgentOptions): void {
 			// Where this agent's worktrees go (Git menu -> Configure Worktrees).
 			// Null when unset; `create-worktree` then picks the desktop default.
 			worktreeBasePath: agent.worktreeConfig?.basePath ?? null,
-			// Left Bar bookmark state (settable with `maestro-cli bookmark` /
+			// Left Bar bookmark state (settable with `cldex-cli bookmark` /
 			// `unbookmark`, or `update-agent --bookmark`).
 			bookmarked: !!agent.bookmarked,
 			// Editable per-agent settings (the Edit Agent modal fields) so callers
@@ -101,9 +101,9 @@ export function showAgent(agentId: string, options: ShowAgentOptions): void {
 			customContextWindow: agent.customContextWindow ?? null,
 			// Claude token source: friendly tri-state plus the raw stored pair.
 			tokenSource: agent.toolType === 'claude-code' ? tokenSource : null,
-			enableMaestroP: agent.enableMaestroP ?? null,
-			maestroPMode: agent.maestroPMode ?? null,
-			maestroPPath: agent.maestroPPath ?? null,
+			enableCldexP: agent.enableCldexP ?? null,
+			cldexPMode: agent.cldexPMode ?? null,
+			cldexPPath: agent.cldexPPath ?? null,
 			// Full SSH execution config so onboarding/verification can confirm the
 			// agent's remote, working-dir override, and history-sync state without
 			// reading raw store files.

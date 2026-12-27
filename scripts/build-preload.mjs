@@ -45,7 +45,7 @@ async function build() {
 	console.log('Building preload scripts with esbuild...');
 
 	try {
-		// Main renderer preload (window.maestro).
+		// Main renderer preload (window.cldex).
 		await esbuild.build({
 			entryPoints: [path.join(rootDir, 'src/main/preload/index.ts')],
 			outfile: preloadOutfile,

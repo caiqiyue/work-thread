@@ -3,7 +3,7 @@
  *
  * Renders a compact card per running tier-1 (sandboxed code) plugin: total host
  * calls, current/peak in-flight, crash count, last-activity time, and the most
- * recent sandbox log lines. Data comes from window.maestro.plugins.getActivity(),
+ * recent sandbox log lines. Data comes from window.cldex.plugins.getActivity(),
  * which the main process gates on the `plugins` Encore flag and feeds from the
  * sandbox host. It polls on a light interval while mounted so the view stays
  * live; only running tier-1 plugins ever appear in the snapshot.
@@ -49,7 +49,7 @@ export function PluginActivityView({ theme, records, pollMs = 4000 }: PluginActi
 
 	const refresh = useCallback(async () => {
 		try {
-			const map = await window.maestro.plugins.getActivity();
+			const map = await window.cldex.plugins.getActivity();
 			if (!mounted.current) return;
 			setActivity(map);
 			setNow(Date.now());

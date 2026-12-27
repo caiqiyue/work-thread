@@ -79,14 +79,14 @@ async function flushPromises() {
 	});
 }
 
-function installMaestroMock() {
+function installCldexMock() {
 	let statsUpdateHandler: ((table?: string) => void) | undefined;
 	mockOnStatsUpdate.mockImplementation((handler: (table?: string) => void) => {
 		statsUpdateHandler = handler;
 		return vi.fn();
 	});
 
-	Object.defineProperty(window, 'maestro', {
+	Object.defineProperty(window, 'cldex', {
 		value: {
 			stats: {
 				getAggregation: mockGetAggregation,
@@ -152,7 +152,7 @@ describe('UsageDashboardModal hooks', () => {
 
 	it('loads usage data, Cue totals, and debounces realtime refresh indicators', async () => {
 		vi.useFakeTimers();
-		const controls = installMaestroMock();
+		const controls = installCldexMock();
 
 		const { result } = renderHook(() =>
 			useUsageDashboardData({
@@ -199,7 +199,7 @@ describe('UsageDashboardModal hooks', () => {
 
 	it('fetches the Cue aggregate only while a tab needs the Cue totals', async () => {
 		vi.useFakeTimers();
-		const controls = installMaestroMock();
+		const controls = installCldexMock();
 
 		const { result, rerender } = renderHook(
 			({ needsCueTotals }) =>
@@ -235,7 +235,7 @@ describe('UsageDashboardModal hooks', () => {
 	});
 
 	it('never fetches Cue totals with the Cue tab off', async () => {
-		installMaestroMock();
+		installCldexMock();
 		const { result } = renderHook(() =>
 			useUsageDashboardData({
 				isOpen: true,
@@ -252,7 +252,7 @@ describe('UsageDashboardModal hooks', () => {
 
 	it('refetches only for the tables the payload reads', async () => {
 		vi.useFakeTimers();
-		const controls = installMaestroMock();
+		const controls = installCldexMock();
 
 		renderHook(() =>
 			useUsageDashboardData({ isOpen: true, timeRange: 'day', cueTabEnabled: false })
@@ -286,7 +286,7 @@ describe('UsageDashboardModal hooks', () => {
 
 	it('clears realtime indicator timers on unmount', async () => {
 		vi.useFakeTimers();
-		const controls = installMaestroMock();
+		const controls = installCldexMock();
 
 		const { unmount } = renderHook(() =>
 			useUsageDashboardData({
@@ -309,7 +309,7 @@ describe('UsageDashboardModal hooks', () => {
 	});
 
 	it('renders the cached payload on reopen and refreshes it in place', async () => {
-		installMaestroMock();
+		installCldexMock();
 		const options = { isOpen: true, timeRange: 'week' as const, cueTabEnabled: true };
 
 		const first = renderHook(() => useUsageDashboardData(options));
@@ -339,7 +339,7 @@ describe('UsageDashboardModal hooks', () => {
 	});
 
 	it('keeps the last good payload when a refresh fails', async () => {
-		installMaestroMock();
+		installCldexMock();
 		const options = { isOpen: true, timeRange: 'month' as const, cueTabEnabled: false };
 
 		const { result, rerender } = renderHook(() => useUsageDashboardData(options));
@@ -356,7 +356,7 @@ describe('UsageDashboardModal hooks', () => {
 	});
 
 	it('persists tabs, appends dynamic tabs, and falls back from disabled tabs', async () => {
-		installMaestroMock();
+		installCldexMock();
 		useUIStore.setState({ usageDashboardViewMode: 'cue' });
 		const content = document.createElement('div');
 		content.scrollTop = 24;
@@ -393,9 +393,9 @@ describe('UsageDashboardModal hooks', () => {
 	});
 
 	it('follows a deep link into a dashboard that is already open', async () => {
-		// `maestro-cli open usage-dashboard --tab tokens` sets the store while the
+		// `cldex-cli open usage-dashboard --tab tokens` sets the store while the
 		// dashboard is mounted; the smoke test caught the visible tab staying put.
-		installMaestroMock();
+		installCldexMock();
 		useUIStore.setState({ usageDashboardViewMode: 'overview' });
 		const onViewModeChanged = vi.fn();
 
@@ -420,7 +420,7 @@ describe('UsageDashboardModal hooks', () => {
 	});
 
 	it('derives responsive layout columns from ResizeObserver width', async () => {
-		installMaestroMock();
+		installCldexMock();
 		let observerCallback: ResizeObserverCallback | undefined;
 		const disconnect = vi.fn();
 		const observe = vi.fn();
@@ -467,7 +467,7 @@ describe('UsageDashboardModal hooks', () => {
 	it('exports through the save dialog and reports where the file went', async () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date(2026, 6, 1, 12, 0, 0));
-		installMaestroMock();
+		installCldexMock();
 		const { result } = renderHook(() => useUsageDashboardExport('month'));
 
 		await act(async () => {
@@ -476,7 +476,7 @@ describe('UsageDashboardModal hooks', () => {
 
 		expect(mockSaveFile).toHaveBeenCalledWith(
 			expect.objectContaining({
-				defaultPath: 'maestro-usage-month-20260701-120000.json',
+				defaultPath: 'cldex-usage-month-20260701-120000.json',
 				filters: [{ name: 'JSON', extensions: ['json'] }],
 			})
 		);
@@ -497,7 +497,7 @@ describe('UsageDashboardModal hooks', () => {
 	});
 
 	it('reports a failed export instead of failing silently', async () => {
-		installMaestroMock();
+		installCldexMock();
 		mockExportUsage.mockRejectedValueOnce(new Error('disk full'));
 		const { result } = renderHook(() => useUsageDashboardExport('week'));
 
@@ -628,7 +628,7 @@ describe('UsageDashboardModal hooks', () => {
 	});
 
 	it('samples quota tabs once per open and skips when disabled', async () => {
-		installMaestroMock();
+		installCldexMock();
 		const { rerender } = renderHook(
 			({ isOpen, enabled }) => useQuotaTabDiscovery(isOpen, enabled),
 			{ initialProps: { isOpen: true, enabled: true } }

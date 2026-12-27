@@ -8,7 +8,7 @@
  * transcript or its provider session. The answer shows on a card above the
  * composer, driven by `sideQuestionStore`.
  *
- * `maestro-cli ask <agent> "<question>" --btw` reaches the same function, so a
+ * `cldex-cli ask <agent> "<question>" --btw` reaches the same function, so a
  * question asked from a script shows the same card and gets the same answer.
  */
 
@@ -55,7 +55,7 @@ export async function askSideQuestion(options: {
 	if (!question) return fail('Type a question after /btw.');
 
 	try {
-		const result = await window.maestro.sideQuestion.ask({
+		const result = await window.cldex.sideQuestion.ask({
 			question,
 			agentType: session.toolType,
 			cwd: session.cwd,
@@ -85,7 +85,7 @@ export function dismissSideQuestion(sessionId: string, tabId: string): void {
 }
 
 /**
- * The `maestro-cli ask --btw` entry point: resolve the agent and tab (the
+ * The `cldex-cli ask --btw` entry point: resolve the agent and tab (the
  * agent's active tab unless one is named) and ask.
  */
 export async function runRemoteSideQuestion(request: {

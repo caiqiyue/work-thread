@@ -1,7 +1,7 @@
 /**
- * Delegation model - interactive vs autonomous Maestro usage.
+ * Delegation model - interactive vs autonomous Cldex usage.
  *
- * Maestro tracks AI work in two places that never meet: `query_events` in the
+ * Cldex tracks AI work in two places that never meet: `query_events` in the
  * stats DB (one row per turn, tagged `user` for a prompt you typed and `auto`
  * for an Auto Run task) and `cue_events` in the Cue DB (one row per unattended
  * Cue run). Neither half answers "how much of my AI work runs without me", so
@@ -164,7 +164,7 @@ export function withLifetimeCueTime(
 	};
 }
 
-/** The delegation fields a leaderboard submission carries to runmaestro.ai. */
+/** The delegation fields a leaderboard submission carries to cldex.invalid. */
 export interface LeaderboardDelegationFields {
 	interactiveTimeMs: number;
 	delegatedTimeMs: number;

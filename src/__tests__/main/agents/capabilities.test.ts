@@ -294,7 +294,7 @@ describe('agent-capabilities', () => {
 			expect(hasCapability('claude-code', 'supportsPromptViaStdin')).toBe(true);
 			expect(hasCapability('codex', 'supportsPromptViaStdin')).toBe(true);
 			expect(hasCapability('opencode', 'supportsPromptViaStdin')).toBe(true);
-			// Antigravity reads its own stream-json line on stdin (MAESTRO-NM), which
+			// Antigravity reads its own stream-json line on stdin (CLDEX-NM), which
 			// is not Claude's image-carrying stream-json, so that capability stays off.
 			expect(hasCapability('antigravity', 'supportsPromptViaStdin')).toBe(true);
 			expect(hasCapability('antigravity', 'supportsStreamJsonInput')).toBe(false);

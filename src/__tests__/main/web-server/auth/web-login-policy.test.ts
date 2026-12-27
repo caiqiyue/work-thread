@@ -25,7 +25,7 @@ import {
 import { getCliSecret } from '../../../../main/web-server/auth/cli-secret';
 import { CLI_SECRET_HEADER } from '../../../../shared/webLogin';
 
-const user = { id: 'u1', username: 'pedram', displayName: 'Pedram' };
+const user = { id: 'u1', username: 'developer', displayName: 'Developer' };
 
 function req(opts: { cookie?: string; ip?: string; cliSecret?: string }) {
 	return {
@@ -45,9 +45,9 @@ beforeEach(() => {
 
 describe('parseCookies / readSessionCookie', () => {
 	it('parses a header with several cookies and decodes values', () => {
-		expect(parseCookies('a=1; maestro_web_session=abc%3D; b = 2')).toEqual({
+		expect(parseCookies('a=1; cldex_web_session=abc%3D; b = 2')).toEqual({
 			a: '1',
-			maestro_web_session: 'abc=',
+			cldex_web_session: 'abc=',
 			b: '2',
 		});
 		expect(parseCookies(undefined)).toEqual({});
@@ -55,7 +55,7 @@ describe('parseCookies / readSessionCookie', () => {
 	});
 
 	it('reads the session cookie by name', () => {
-		expect(readSessionCookie(req({ cookie: 'x=1; maestro_web_session=sid' }))).toBe('sid');
+		expect(readSessionCookie(req({ cookie: 'x=1; cldex_web_session=sid' }))).toBe('sid');
 		expect(readSessionCookie(req({}))).toBeUndefined();
 	});
 });
@@ -80,7 +80,7 @@ describe('isWebLoginEnabled', () => {
 describe('resolveWebRequestAuth / isWebRequestAuthorized', () => {
 	it('authorizes everything when the flag is off, but still names a signed-in user', () => {
 		sessions.set('sid', user);
-		const auth = resolveWebRequestAuth(req({ cookie: 'maestro_web_session=sid' }));
+		const auth = resolveWebRequestAuth(req({ cookie: 'cldex_web_session=sid' }));
 		expect(auth).toEqual({ required: false, user, sessionId: 'sid', cli: false });
 		expect(isWebRequestAuthorized(auth)).toBe(true);
 		expect(isWebRequestAuthorized(resolveWebRequestAuth(req({})))).toBe(true);
@@ -90,10 +90,10 @@ describe('resolveWebRequestAuth / isWebRequestAuthorized', () => {
 		settings.set('encoreFeatures', { webLogin: true });
 		expect(isWebRequestAuthorized(resolveWebRequestAuth(req({})))).toBe(false);
 		expect(
-			isWebRequestAuthorized(resolveWebRequestAuth(req({ cookie: 'maestro_web_session=bogus' })))
+			isWebRequestAuthorized(resolveWebRequestAuth(req({ cookie: 'cldex_web_session=bogus' })))
 		).toBe(false);
 		sessions.set('sid', user);
-		const auth = resolveWebRequestAuth(req({ cookie: 'maestro_web_session=sid' }));
+		const auth = resolveWebRequestAuth(req({ cookie: 'cldex_web_session=sid' }));
 		expect(auth.user).toEqual(user);
 		expect(auth.sessionId).toBe('sid');
 		expect(isWebRequestAuthorized(auth)).toBe(true);
@@ -101,12 +101,12 @@ describe('resolveWebRequestAuth / isWebRequestAuthorized', () => {
 
 	it('reports no sessionId for a cookie that resolves to nobody', () => {
 		settings.set('encoreFeatures', { webLogin: true });
-		const auth = resolveWebRequestAuth(req({ cookie: 'maestro_web_session=stale' }));
+		const auth = resolveWebRequestAuth(req({ cookie: 'cldex_web_session=stale' }));
 		expect(auth.user).toBeUndefined();
 		expect(auth.sessionId).toBeUndefined();
 	});
 
-	it('never gates maestro-cli presenting the boot secret', () => {
+	it('never gates cldex-cli presenting the boot secret', () => {
 		settings.set('encoreFeatures', { webLogin: true });
 		const auth = resolveWebRequestAuth(req({ cliSecret: getCliSecret() }));
 		expect(auth.cli).toBe(true);

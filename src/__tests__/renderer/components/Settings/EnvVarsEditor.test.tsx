@@ -378,7 +378,7 @@ describe('EnvVarsEditor', () => {
 	});
 
 	it('rejects a relative CLAUDE_CONFIG_DIR value', () => {
-		// Guards against the real-world typo `sm/Users/pedram/.claude-smash` -
+		// Guards against the real-world typo `sm/Users/developer/.claude-smash` -
 		// a relative path silently resolved against the main-process cwd at
 		// sample time and pointed at a non-existent dir, producing a phantom
 		// "smash" tab in the Usage Dashboard.

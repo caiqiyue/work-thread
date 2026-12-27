@@ -5,49 +5,49 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { parseGoalMarkers, stripMaestroMarkers } from '../../../shared/goalDriven/goalMarkers';
+import { parseGoalMarkers, stripCldexMarkers } from '../../../shared/goalDriven/goalMarkers';
 
-describe('stripMaestroMarkers', () => {
+describe('stripCldexMarkers', () => {
 	it('removes a progress marker and trims the dangling gap', () => {
-		const text = 'Did the work.\n\n<!-- maestro:progress 30 | least-privilege walk done -->';
-		expect(stripMaestroMarkers(text)).toBe('Did the work.');
+		const text = 'Did the work.\n\n<!-- cldex:progress 30 | least-privilege walk done -->';
+		expect(stripCldexMarkers(text)).toBe('Did the work.');
 	});
 
 	it('removes every marker shape (progress, complete, deadlock, halt)', () => {
 		const text = [
 			'Summary line.',
-			'<!-- maestro:progress 100 | shipped -->',
-			'<!-- maestro:goal-complete -->',
-			'<!-- maestro:deadlock: blocked -->',
-			'<!-- maestro:halt: stop -->',
+			'<!-- cldex:progress 100 | shipped -->',
+			'<!-- cldex:goal-complete -->',
+			'<!-- cldex:deadlock: blocked -->',
+			'<!-- cldex:halt: stop -->',
 		].join('\n');
-		expect(stripMaestroMarkers(text)).toBe('Summary line.');
+		expect(stripCldexMarkers(text)).toBe('Summary line.');
 	});
 
 	it('removes two markers sharing one line individually', () => {
-		const text = 'a <!-- maestro:progress 40 -->mid<!-- maestro:deadlock --> b';
-		expect(stripMaestroMarkers(text)).toBe('a mid b');
+		const text = 'a <!-- cldex:progress 40 -->mid<!-- cldex:deadlock --> b';
+		expect(stripCldexMarkers(text)).toBe('a mid b');
 	});
 
 	it('collapses the blank lines a mid-document marker leaves behind', () => {
-		const text = 'Before.\n\n<!-- maestro:progress 50 -->\n\nAfter.';
-		expect(stripMaestroMarkers(text)).toBe('Before.\n\nAfter.');
+		const text = 'Before.\n\n<!-- cldex:progress 50 -->\n\nAfter.';
+		expect(stripCldexMarkers(text)).toBe('Before.\n\nAfter.');
 	});
 
 	it('leaves marker-free text untouched', () => {
 		const text = 'Plain text with no markers.';
-		expect(stripMaestroMarkers(text)).toBe(text);
+		expect(stripCldexMarkers(text)).toBe(text);
 	});
 
 	it('is tolerant of whitespace-only marker bodies', () => {
-		expect(stripMaestroMarkers('x <!--   maestro:progress   45   --> y')).toBe('x  y');
+		expect(stripCldexMarkers('x <!--   cldex:progress   45   --> y')).toBe('x  y');
 	});
 });
 
 describe('parseGoalMarkers', () => {
 	describe('progress marker', () => {
 		it('parses a well-formed progress marker with a rationale', () => {
-			const result = parseGoalMarkers('<!-- maestro:progress 45 | refactored auth module -->');
+			const result = parseGoalMarkers('<!-- cldex:progress 45 | refactored auth module -->');
 			expect(result.progress).toBe(45);
 			expect(result.rationale).toBe('refactored auth module');
 			expect(result.complete).toBe(false);
@@ -56,48 +56,48 @@ describe('parseGoalMarkers', () => {
 		});
 
 		it('parses a progress marker without a rationale (rationale is null)', () => {
-			const result = parseGoalMarkers('<!-- maestro:progress 30 -->');
+			const result = parseGoalMarkers('<!-- cldex:progress 30 -->');
 			expect(result.progress).toBe(30);
 			expect(result.rationale).toBeNull();
 		});
 
 		it('treats a present-but-empty rationale as null', () => {
-			const result = parseGoalMarkers('<!-- maestro:progress 30 |    -->');
+			const result = parseGoalMarkers('<!-- cldex:progress 30 |    -->');
 			expect(result.progress).toBe(30);
 			expect(result.rationale).toBeNull();
 		});
 
 		it('is tolerant of whitespace variations inside the comment', () => {
-			expect(parseGoalMarkers('<!--maestro:progress 45-->').progress).toBe(45);
-			expect(parseGoalMarkers('<!--   maestro:progress   45   -->').progress).toBe(45);
-			expect(parseGoalMarkers('<!--\tmaestro:progress\t45\t-->').progress).toBe(45);
+			expect(parseGoalMarkers('<!--cldex:progress 45-->').progress).toBe(45);
+			expect(parseGoalMarkers('<!--   cldex:progress   45   -->').progress).toBe(45);
+			expect(parseGoalMarkers('<!--\tcldex:progress\t45\t-->').progress).toBe(45);
 			// Trailing newlines / surrounding prose
-			expect(parseGoalMarkers('done\n<!-- maestro:progress 45 -->\n').progress).toBe(45);
+			expect(parseGoalMarkers('done\n<!-- cldex:progress 45 -->\n').progress).toBe(45);
 		});
 
 		it('clamps values above 100 down to 100', () => {
-			expect(parseGoalMarkers('<!-- maestro:progress 150 -->').progress).toBe(100);
+			expect(parseGoalMarkers('<!-- cldex:progress 150 -->').progress).toBe(100);
 		});
 
 		it('clamps negative values up to 0', () => {
-			expect(parseGoalMarkers('<!-- maestro:progress -20 -->').progress).toBe(0);
+			expect(parseGoalMarkers('<!-- cldex:progress -20 -->').progress).toBe(0);
 		});
 
 		it('rounds non-integer values to the nearest integer', () => {
-			expect(parseGoalMarkers('<!-- maestro:progress 45.4 -->').progress).toBe(45);
-			expect(parseGoalMarkers('<!-- maestro:progress 45.6 -->').progress).toBe(46);
+			expect(parseGoalMarkers('<!-- cldex:progress 45.4 -->').progress).toBe(45);
+			expect(parseGoalMarkers('<!-- cldex:progress 45.6 -->').progress).toBe(46);
 		});
 
 		it('keeps full precision on exactProgress so sub-1% gains are visible', () => {
-			const result = parseGoalMarkers('<!-- maestro:progress 48.35% | 2,577/5,330 slots -->');
+			const result = parseGoalMarkers('<!-- cldex:progress 48.35% | 2,577/5,330 slots -->');
 			expect(result.progress).toBe(48);
 			expect(result.exactProgress).toBe(48.35);
 		});
 
 		it('clamps exactProgress into 0-100 without rounding', () => {
-			expect(parseGoalMarkers('<!-- maestro:progress 101.5 -->').exactProgress).toBe(100);
-			expect(parseGoalMarkers('<!-- maestro:progress -0.5 -->').exactProgress).toBe(0);
-			expect(parseGoalMarkers('<!-- maestro:progress 7 -->').exactProgress).toBe(7);
+			expect(parseGoalMarkers('<!-- cldex:progress 101.5 -->').exactProgress).toBe(100);
+			expect(parseGoalMarkers('<!-- cldex:progress -0.5 -->').exactProgress).toBe(0);
+			expect(parseGoalMarkers('<!-- cldex:progress 7 -->').exactProgress).toBe(7);
 		});
 
 		it('returns null progress when no progress marker is present', () => {
@@ -107,34 +107,34 @@ describe('parseGoalMarkers', () => {
 		});
 
 		it('tolerates a trailing percent sign on the number', () => {
-			expect(parseGoalMarkers('<!-- maestro:progress 45% -->').progress).toBe(45);
-			expect(parseGoalMarkers('<!-- maestro:progress 45 % -->').progress).toBe(45);
+			expect(parseGoalMarkers('<!-- cldex:progress 45% -->').progress).toBe(45);
+			expect(parseGoalMarkers('<!-- cldex:progress 45 % -->').progress).toBe(45);
 			// With a rationale after the percent.
-			const withRationale = parseGoalMarkers('<!-- maestro:progress 60% | data layer migrated -->');
+			const withRationale = parseGoalMarkers('<!-- cldex:progress 60% | data layer migrated -->');
 			expect(withRationale.progress).toBe(60);
 			expect(withRationale.rationale).toBe('data layer migrated');
 			// Percent on a 100 still implies completion.
-			const done = parseGoalMarkers('<!-- maestro:progress 100% | shipped -->');
+			const done = parseGoalMarkers('<!-- cldex:progress 100% | shipped -->');
 			expect(done.progress).toBe(100);
 			expect(done.complete).toBe(true);
 		});
 
 		it('finds a marker wrapped in backticks or a fenced code block', () => {
 			// Inline backticks around the whole marker.
-			expect(parseGoalMarkers('`<!-- maestro:progress 45 -->`').progress).toBe(45);
+			expect(parseGoalMarkers('`<!-- cldex:progress 45 -->`').progress).toBe(45);
 			// Inside a fenced code block.
-			const fenced = ['```', '<!-- maestro:progress 70 | almost there -->', '```'].join('\n');
+			const fenced = ['```', '<!-- cldex:progress 70 | almost there -->', '```'].join('\n');
 			const result = parseGoalMarkers(fenced);
 			expect(result.progress).toBe(70);
 			expect(result.rationale).toBe('almost there');
 			// Fence with a language tag.
-			const tagged = ['```text', '<!-- maestro:progress 80 -->', '```'].join('\n');
+			const tagged = ['```text', '<!-- cldex:progress 80 -->', '```'].join('\n');
 			expect(parseGoalMarkers(tagged).progress).toBe(80);
 		});
 
 		it('captures curly / smart punctuation in the rationale verbatim', () => {
 			const result = parseGoalMarkers(
-				'<!-- maestro:progress 55 | refactored the “auth” module - it’s nearly done… -->'
+				'<!-- cldex:progress 55 | refactored the “auth” module - it’s nearly done… -->'
 			);
 			expect(result.progress).toBe(55);
 			expect(result.rationale).toBe('refactored the “auth” module - it’s nearly done…');
@@ -142,9 +142,9 @@ describe('parseGoalMarkers', () => {
 
 		it('uses the last progress marker when several are present', () => {
 			const text = [
-				'<!-- maestro:progress 10 | started -->',
-				'<!-- maestro:progress 45 | halfway -->',
-				'<!-- maestro:progress 70 | almost there -->',
+				'<!-- cldex:progress 10 | started -->',
+				'<!-- cldex:progress 45 | halfway -->',
+				'<!-- cldex:progress 70 | almost there -->',
 			].join('\n');
 			const result = parseGoalMarkers(text);
 			expect(result.progress).toBe(70);
@@ -154,23 +154,23 @@ describe('parseGoalMarkers', () => {
 
 	describe('completion marker', () => {
 		it('sets complete from the bare goal-complete marker', () => {
-			const result = parseGoalMarkers('All done.\n<!-- maestro:goal-complete -->');
+			const result = parseGoalMarkers('All done.\n<!-- cldex:goal-complete -->');
 			expect(result.complete).toBe(true);
 		});
 
 		it('is whitespace tolerant for the bare completion marker', () => {
-			expect(parseGoalMarkers('<!--maestro:goal-complete-->').complete).toBe(true);
-			expect(parseGoalMarkers('<!--   maestro:goal-complete   -->').complete).toBe(true);
+			expect(parseGoalMarkers('<!--cldex:goal-complete-->').complete).toBe(true);
+			expect(parseGoalMarkers('<!--   cldex:goal-complete   -->').complete).toBe(true);
 		});
 
 		it('treats progress of exactly 100 as complete even without the bare marker', () => {
-			const result = parseGoalMarkers('<!-- maestro:progress 100 | shipped -->');
+			const result = parseGoalMarkers('<!-- cldex:progress 100 | shipped -->');
 			expect(result.progress).toBe(100);
 			expect(result.complete).toBe(true);
 		});
 
 		it('does not mark complete for progress below 100 without the bare marker', () => {
-			const result = parseGoalMarkers('<!-- maestro:progress 99 -->');
+			const result = parseGoalMarkers('<!-- cldex:progress 99 -->');
 			expect(result.complete).toBe(false);
 		});
 	});
@@ -178,26 +178,26 @@ describe('parseGoalMarkers', () => {
 	describe('deadlock marker', () => {
 		it('parses a deadlock marker with a reason', () => {
 			const result = parseGoalMarkers(
-				'<!-- maestro:deadlock: cannot resolve conflicting requirements -->'
+				'<!-- cldex:deadlock: cannot resolve conflicting requirements -->'
 			);
 			expect(result.deadlock).toBe(true);
 			expect(result.deadlockReason).toBe('cannot resolve conflicting requirements');
 		});
 
 		it('parses a bare deadlock marker with a null reason', () => {
-			const result = parseGoalMarkers('<!-- maestro:deadlock -->');
+			const result = parseGoalMarkers('<!-- cldex:deadlock -->');
 			expect(result.deadlock).toBe(true);
 			expect(result.deadlockReason).toBeNull();
 		});
 
 		it('is whitespace tolerant for the deadlock marker', () => {
-			const result = parseGoalMarkers('<!--maestro:deadlock:   stuck on flaky test   -->');
+			const result = parseGoalMarkers('<!--cldex:deadlock:   stuck on flaky test   -->');
 			expect(result.deadlock).toBe(true);
 			expect(result.deadlockReason).toBe('stuck on flaky test');
 		});
 
 		it('reports no deadlock when no deadlock marker is present', () => {
-			const result = parseGoalMarkers('<!-- maestro:progress 50 -->');
+			const result = parseGoalMarkers('<!-- cldex:progress 50 -->');
 			expect(result.deadlock).toBe(false);
 			expect(result.deadlockReason).toBeNull();
 		});
@@ -232,7 +232,7 @@ describe('parseGoalMarkers', () => {
 		it('finds a marker embedded mid-paragraph', () => {
 			const text =
 				'I refactored the database layer and migrated three queries. ' +
-				'<!-- maestro:progress 60 | db layer migrated --> ' +
+				'<!-- cldex:progress 60 | db layer migrated --> ' +
 				'Next I will tackle the cache.';
 			const result = parseGoalMarkers(text);
 			expect(result.progress).toBe(60);
@@ -249,7 +249,7 @@ describe('parseGoalMarkers', () => {
 				'',
 				'Wrapping up this iteration.',
 				'',
-				'<!-- maestro:progress 100 | feature complete and tested -->',
+				'<!-- cldex:progress 100 | feature complete and tested -->',
 			].join('\n');
 			const result = parseGoalMarkers(text);
 			expect(result.progress).toBe(100);
@@ -260,8 +260,8 @@ describe('parseGoalMarkers', () => {
 		it('handles a response carrying both a progress and a deadlock marker', () => {
 			const text =
 				'Made partial progress but then hit a wall.\n' +
-				'<!-- maestro:progress 40 | wired up the UI -->\n' +
-				'<!-- maestro:deadlock: upstream API is undocumented -->';
+				'<!-- cldex:progress 40 | wired up the UI -->\n' +
+				'<!-- cldex:deadlock: upstream API is undocumented -->';
 			const result = parseGoalMarkers(text);
 			expect(result.progress).toBe(40);
 			expect(result.rationale).toBe('wired up the UI');

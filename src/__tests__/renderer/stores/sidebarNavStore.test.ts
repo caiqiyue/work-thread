@@ -22,7 +22,7 @@ const openItem: StarredItem = {
 	kind: 'open',
 	key: `${SESSION_ID}:${TAB_ID}`,
 	displayName: 'Refactor pass',
-	agentName: 'Maestro',
+	agentName: 'Cldex',
 	parentSessionId: SESSION_ID,
 	tabId: TAB_ID,
 };
@@ -40,7 +40,7 @@ describe('sidebarNavStore', () => {
 	beforeEach(() => {
 		useSidebarNavStore.setState(useSidebarNavStore.getInitialState(), true);
 		useSessionStore.setState({
-			sessions: [createMockSession({ id: SESSION_ID, name: 'Maestro' })],
+			sessions: [createMockSession({ id: SESSION_ID, name: 'Cldex' })],
 			activeSessionId: '',
 		});
 		useGroupChatStore.setState({ activeGroupChatId: null });
@@ -101,7 +101,7 @@ describe('sidebarNavStore', () => {
 				kind: 'closed',
 				key: 'closed-1',
 				displayName: 'Aged out thread',
-				agentName: 'Maestro',
+				agentName: 'Cldex',
 				parentSessionId: SESSION_ID,
 				agentId: 'claude-code',
 				agentSessionId: 'abc-123',
@@ -116,13 +116,13 @@ describe('sidebarNavStore', () => {
 		it.each(['claude-code', 'codex'])(
 			'confirming removal clears a %s star in the store that provider reads',
 			async (agentId) => {
-				vi.mocked(window.maestro.claude.updateSessionStarred).mockClear();
-				vi.mocked(window.maestro.agentSessions.setSessionStarred).mockClear();
+				vi.mocked(window.cldex.claude.updateSessionStarred).mockClear();
+				vi.mocked(window.cldex.agentSessions.setSessionStarred).mockClear();
 				const closedItem: StarredItem = {
 					kind: 'closed',
 					key: 'closed-1',
 					displayName: 'Aged out thread',
-					agentName: 'Maestro',
+					agentName: 'Cldex',
 					parentSessionId: SESSION_ID,
 					agentId,
 					agentSessionId: 'abc-123',
@@ -139,8 +139,8 @@ describe('sidebarNavStore', () => {
 				await useSidebarNavStore.getState().activateStarredItem(closedItem);
 				await showConfirmation.mock.calls[0][1]();
 
-				const claudeWrite = window.maestro.claude.updateSessionStarred;
-				const genericWrite = window.maestro.agentSessions.setSessionStarred;
+				const claudeWrite = window.cldex.claude.updateSessionStarred;
+				const genericWrite = window.cldex.agentSessions.setSessionStarred;
 				if (agentId === 'claude-code') {
 					expect(claudeWrite).toHaveBeenCalledWith('/tmp/project', 'abc-123', false);
 					expect(genericWrite).not.toHaveBeenCalled();

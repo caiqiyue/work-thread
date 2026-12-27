@@ -9,7 +9,7 @@ export { HistorySection } from './HistorySection';
 export { InputBehaviorSection } from './InputBehaviorSection';
 export { InterfaceLanguageSection } from './InterfaceLanguageSection';
 export { LogLevelSection } from './LogLevelSection';
-export { MaestroCliSection } from './MaestroCliSection';
+export { CldexCliSection } from './CldexCliSection';
 export { PowerSection } from './PowerSection';
 export { PrivacySection } from './PrivacySection';
 export { RenderingSection } from './RenderingSection';

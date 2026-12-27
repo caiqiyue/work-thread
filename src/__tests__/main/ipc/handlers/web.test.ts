@@ -700,7 +700,7 @@ describe('web handlers', () => {
 		});
 
 		// Regression tests for #859: CLI discovery file must be refreshed so
-		// `maestro-cli` can reconnect after a stop/start cycle.
+		// `cldex-cli` can reconnect after a stop/start cycle.
 		it('should refresh CLI discovery file after starting a freshly-created server', async () => {
 			webServerRef.current = null;
 			mockWebServer.isActive.mockReturnValue(false);
@@ -824,7 +824,7 @@ describe('web handlers', () => {
 			expect(mockWebServer.stop).toHaveBeenCalled();
 			expect(deleteCliServerInfo).toHaveBeenCalledTimes(1);
 			// ensureCliServer recreates the server and republishes discovery so
-			// maestro-cli keeps working after Live Mode is turned off.
+			// cldex-cli keeps working after Live Mode is turned off.
 			expect(webServerRef.current).toBe(mockWebServer);
 			expect(writeCliServerInfo).toHaveBeenCalled();
 			expect(result).toEqual({ success: true });
@@ -1105,7 +1105,7 @@ describe('web handlers', () => {
 			);
 		});
 
-		it('returns false after exhausting retries when start() keeps failing', async () => {
+		it('returns false after exhworkflowg retries when start() keeps failing', async () => {
 			webServerRef.current = null;
 			mockCreateWebServer.mockImplementation(() => ({
 				...mockWebServer,

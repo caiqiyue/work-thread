@@ -15,13 +15,13 @@
 // go do something.
 
 import { resolveAgentId } from '../services/storage';
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { readCallerIdentity } from '../../shared/agentDelegation';
 
 export interface AskOptions {
 	/**
 	 * Your own agent id. Attribution + continuity on the target's consult tab.
-	 * Defaults to the agent this runs under when invoked from a Maestro agent's
+	 * Defaults to the agent this runs under when invoked from a Cldex agent's
 	 * shell, so the attribution does not depend on the agent remembering to pass it.
 	 */
 	from?: string;
@@ -47,7 +47,7 @@ const MAX_TIMEOUT_SECONDS = 3600;
 /**
  * Extra slack on the websocket wait so the DESKTOP's timeout is the one that
  * fires. Its message names the agent that went quiet; a client-side timeout can
- * only say the app did not answer, which sends the caller debugging Maestro
+ * only say the app did not answer, which sends the caller debugging Cldex
  * instead of the consult.
  */
 const CLIENT_TIMEOUT_GRACE_MS = 15_000;
@@ -137,7 +137,7 @@ export async function ask(agentId: string, question: string, options: AskOptions
 	const timeoutMs = Math.round(seconds * 1000);
 
 	try {
-		const result = await withMaestroClient(async (client) =>
+		const result = await withCldexClient(async (client) =>
 			client.sendCommand<AskResponse>(
 				{
 					type: 'cross_agent_ask',

@@ -7,7 +7,7 @@ import { factoryDroidInstaller } from '../../../../main/coworking/installers/fac
 const SPEC = {
 	command: '/abs/path/coworking-mcp-server.js',
 	args: ['/abs/path/coworking-mcp-server.js'],
-	env: { MAESTRO_COWORKING_SOCKET: '/tmp/maestro-coworking.sock' },
+	env: { CLDEX_COWORKING_SOCKET: '/tmp/cldex-coworking.sock' },
 };
 
 describe('factoryDroidInstaller', () => {
@@ -16,7 +16,7 @@ describe('factoryDroidInstaller', () => {
 	let originalUserProfile: string | undefined;
 
 	beforeEach(() => {
-		tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-coworking-droid-'));
+		tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-coworking-droid-'));
 		originalHome = process.env.HOME;
 		originalUserProfile = process.env.USERPROFILE;
 		process.env.HOME = tmpHome;
@@ -36,7 +36,7 @@ describe('factoryDroidInstaller', () => {
 	it('writes type:"stdio" with command + args + env', async () => {
 		await factoryDroidInstaller.install(SPEC);
 		const cfg = JSON.parse(fs.readFileSync(cfgPath(), 'utf8'));
-		const entry = cfg.mcpServers['maestro-coworking'];
+		const entry = cfg.mcpServers['cldex-coworking'];
 		expect(entry.type).toBe('stdio');
 		expect(entry.command).toBe(SPEC.command);
 		expect(entry.args).toEqual(SPEC.args);
@@ -65,6 +65,6 @@ describe('factoryDroidInstaller', () => {
 		await factoryDroidInstaller.uninstall();
 		const after = JSON.parse(fs.readFileSync(cfgPath(), 'utf8'));
 		expect(after.mcpServers.other.type).toBe('stdio');
-		expect(after.mcpServers['maestro-coworking']).toBeUndefined();
+		expect(after.mcpServers['cldex-coworking']).toBeUndefined();
 	});
 });

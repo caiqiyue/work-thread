@@ -1,11 +1,11 @@
-// The built-in Claude TUI dialog rules: the dialogs maestro-p answers with no
+// The built-in Claude TUI dialog rules: the dialogs cldex-p answers with no
 // pack downloaded. They are data in the wire format, so a downloaded rule can
 // `replaces` one by id, and scripts/harness-rules/ can publish them as part of
 // a pack. Why each dialog exists and how it is answered is in the reading
 // module beside its driver code:
-// - workspace-trust: src/maestro-p/workspace-trust-prompt.ts
-// - add-dir:         src/maestro-p/add-dir-prompt.ts
-// - account-switch:  src/maestro-p/account-switch-prompt.ts
+// - workspace-trust: src/cldex-p/workspace-trust-prompt.ts
+// - add-dir:         src/cldex-p/add-dir-prompt.ts
+// - account-switch:  src/cldex-p/account-switch-prompt.ts
 // The rest have no module of their own; their `note` says why they exist.
 
 import type { HarnessRuleWire } from './contract';
@@ -19,7 +19,7 @@ export const BUILT_IN_HARNESS_RULE_WIRES: readonly HarnessRuleWire[] = [
 		option: String.raw`^[\s│]*(?:[›❯]\s*)?(?:\d+\.\s*)?(?:Yes,?\s*I\s*trust\s*this\s*(?:folder|repository)|No,?\s*exit)[\s│]*$`,
 		target: String.raw`^[\s│]*(?:[›❯]\s*)?(?:\d+\.\s*)?Yes,?\s*I\s*trust\s*this\s*(?:folder|repository)[\s│]*$`,
 		flags: 'i',
-		note: 'Maestro always trusts the folder an agent works in. Claude 2.1.353 names the folder a repository when it is inside a git checkout.',
+		note: 'Cldex always trusts the folder an agent works in. Claude 2.1.353 names the folder a repository when it is inside a git checkout.',
 	},
 	{
 		id: 'add-dir',
@@ -28,7 +28,7 @@ export const BUILT_IN_HARNESS_RULE_WIRES: readonly HarnessRuleWire[] = [
 		option: String.raw`^[\s│]*(?:[›❯]\s*)?(?:\d+\.\s*)?(?:No,?\s*(?:exit|start\s*without\s*it)|Yes,?\s*add\s*it)[\s│]*$`,
 		target: String.raw`^[\s│]*(?:[›❯]\s*)?(?:\d+\.\s*)?Yes,?\s*add\s*it[\s│]*$`,
 		flags: 'i',
-		note: 'Maestro always trusts an extra directory granted with --add-dir (claude 2.1.326+).',
+		note: 'Cldex always trusts an extra directory granted with --add-dir (claude 2.1.326+).',
 	},
 	{
 		id: 'account-switch',
@@ -37,7 +37,7 @@ export const BUILT_IN_HARNESS_RULE_WIRES: readonly HarnessRuleWire[] = [
 		option: String.raw`^[\s│]*(?:[›❯]\s*)?(?:\d+\.\s*)?(?:Exit\s+Claude\s+Code|Change\s+login|Copy\s+to\s+.+\s+and\s+continue)[\s│]*$`,
 		target: String.raw`^[\s│]*(?:[›❯]\s*)?(?:\d+\.\s*)?Copy\s+to\s+.+\s+and\s+continue[\s│]*$`,
 		flags: 'i',
-		note: 'A resumed conversation follows the account Maestro switched the agent to.',
+		note: 'A resumed conversation follows the account Cldex switched the agent to.',
 	},
 	{
 		// The published pack carries this dialog as `account-switch-copy-confirm` for

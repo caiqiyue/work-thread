@@ -2,7 +2,7 @@
 /**
  * Generates the social preview card served at `/og.png`.
  *
- * A Maestro web-desktop URL is almost always shared in a chat app - iMessage,
+ * A Cldex web-desktop URL is almost always shared in a chat app - iMessage,
  * Slack, Signal - and those clients render whatever Open Graph tags the page
  * declares. Without an `og:image` the card collapses to the page title over a
  * bare LAN address, which reads like a misconfigured router rather than an
@@ -50,7 +50,7 @@ const BACKDROP = '#0a0a0a';
 const WORDMARK_COLOR = '#f5f5f5';
 const SUBTITLE_COLOR = '#9b9b9b';
 
-const WORDMARK = 'MAESTRO';
+const WORDMARK = 'CLDEX';
 const SUBTITLE = 'Your agent workspace, in the browser.';
 
 // Mirrors WORDMARK_FONT_STACK. The brand mark never follows a reading font.

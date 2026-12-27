@@ -1,10 +1,10 @@
-// Version command - report the running Maestro desktop app's version, the git
+// Version command - report the running Cldex desktop app's version, the git
 // commit hash it was built from (the same hash shown in the About modal), and how
 // long it has been up, plus the CLI's own version. Queries the app over the
 // WebSocket bridge (get_app_info).
 
 import { readCliServerInfo, isCliServerRunning } from '../../shared/cli-server-discovery';
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { ExitCode } from '../exit-codes';
 import { describeAppUptime } from '../../shared/appUptime';
 
@@ -30,14 +30,14 @@ export async function version(cliVersion: string, options: VersionOptions = {}):
 		if (options.json) {
 			console.log(JSON.stringify({ cliVersion, appRunning: false }, null, 2));
 		} else {
-			console.log(`maestro-cli ${cliVersion}`);
-			console.log('Maestro desktop app is not running');
+			console.log(`cldex-cli ${cliVersion}`);
+			console.log('Cldex desktop app is not running');
 		}
 		process.exit(ExitCode.NotRunning);
 	}
 
 	try {
-		await withMaestroClient(async (client) => {
+		await withCldexClient(async (client) => {
 			const res = await client.sendCommand<AppInfoResponse>({ type: 'get_app_info' }, 'app_info');
 			const appVersion = res.version ?? 'unknown';
 			const commitHash = res.commitHash || '';
@@ -62,8 +62,8 @@ export async function version(cliVersion: string, options: VersionOptions = {}):
 				return;
 			}
 
-			console.log(`maestro-cli   ${cliVersion}`);
-			console.log(`Maestro app   ${appVersion}${commitHash ? ` (${commitHash})` : ''}`);
+			console.log(`cldex-cli   ${cliVersion}`);
+			console.log(`Cldex app   ${appVersion}${commitHash ? ` (${commitHash})` : ''}`);
 			if (uptime) {
 				console.log(`Uptime        ${uptime.duration} (since ${uptime.since})`);
 			}

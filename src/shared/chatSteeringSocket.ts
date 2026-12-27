@@ -1,14 +1,14 @@
-// The client half of maestro-p's chat-steering socket (protocol in
-// src/shared/chatSteering.ts, server in src/maestro-p/steering-server.ts).
+// The client half of cldex-p's chat-steering socket (protocol in
+// src/shared/chatSteering.ts, server in src/cldex-p/steering-server.ts).
 //
 // Node-only (it opens a socket), so it is kept out of chatSteering.ts, which the
 // renderer imports for its types. Three callers share it, so the socket path and
 // the line between "refused" and "unknown" are drawn in one place:
 //   - the main process, for a turn on this machine (process-manager/steering-client.ts);
-//   - maestro-p's `--steer-relay` mode, for a turn on an SSH remote, where it runs
-//     on the remote beside the turn (src/maestro-p/steering-relay.ts);
-//   - a headless host (`maestro-cli host`), for a turn it runs on its own machine
-//     (src/shared/maestro-lib/runtime/steering.ts).
+//   - cldex-p's `--steer-relay` mode, for a turn on an SSH remote, where it runs
+//     on the remote beside the turn (src/cldex-p/steering-relay.ts);
+//   - a headless host (`cldex-cli host`), for a turn it runs on its own machine
+//     (src/shared/cldex-lib/runtime/steering.ts).
 
 import * as crypto from 'crypto';
 import * as net from 'net';
@@ -43,8 +43,8 @@ export function steeringSocketPathFor(processKey: string): string {
 	// live in the pipe namespace: a filesystem path there fails to bind, so every
 	// Windows turn would silently be un-steerable. The server recognizes this form
 	// and never stats or unlinks it (a pipe is not a file).
-	if (isWindows()) return `\\\\.\\pipe\\maestro-steer-${digest}`;
-	return path.join(os.tmpdir(), `maestro-steer-${digest}.sock`);
+	if (isWindows()) return `\\\\.\\pipe\\cldex-steer-${digest}`;
+	return path.join(os.tmpdir(), `cldex-steer-${digest}.sock`);
 }
 
 /** The short, stable name both ends derive from a process key. See {@link steeringSocketPathFor}. */
@@ -64,7 +64,7 @@ export function steeringTooLongResult(id: string): SteeringResultFrame {
 }
 
 /**
- * Ask a running maestro-p turn on THIS machine, listening on `socketPath`, to take
+ * Ask a running cldex-p turn on THIS machine, listening on `socketPath`, to take
  * `text` into the turn in flight. An over-cap text is refused here, never sent:
  * the server would refuse it anyway. Same contract as
  * {@link requestSteeringOverSocket}: always resolves, never rejects.
@@ -135,7 +135,7 @@ export function requestSteeringOverSocket(
 				type: 'steering',
 				id,
 				verdict: 'unknown',
-				detail: 'maestro-p did not answer the steering request in time',
+				detail: 'cldex-p did not answer the steering request in time',
 			});
 		}, timeoutMs);
 
@@ -180,7 +180,7 @@ export function requestSteeringOverSocket(
 		socket.on('error', (err: NodeJS.ErrnoException) => {
 			// Never connected is the ordinary "this turn has no channel" case: the agent
 			// is on the API token source, the turn already finished, or this build of
-			// maestro-p predates steering. Nothing was sent.
+			// cldex-p predates steering. Nothing was sent.
 			if (!connected) {
 				const expected = err.code === 'ENOENT' || err.code === 'ECONNREFUSED';
 				if (!expected) request.warn?.(err.message, 'connect');

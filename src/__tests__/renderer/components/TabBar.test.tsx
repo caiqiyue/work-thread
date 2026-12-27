@@ -1685,7 +1685,7 @@ describe('TabBar', () => {
 			fireEvent.click(screen.getByText('Copy Deep Link'));
 
 			expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-				'maestro://session/session-42/tab/tab-1'
+				'cldex://session/session-42/tab/tab-1'
 			);
 			expect(screen.getByText('Copied!')).toBeInTheDocument();
 
@@ -3652,13 +3652,13 @@ describe('FileTab overlay menu', () => {
 	it('calls openPath when clicking Open in Default App', async () => {
 		vi.useFakeTimers();
 		const mockOpenPath = vi.fn().mockResolvedValue(undefined);
-		window.maestro = {
-			...window.maestro,
+		window.cldex = {
+			...window.cldex,
 			shell: {
-				...window.maestro.shell,
+				...window.cldex.shell,
 				openPath: mockOpenPath,
 			},
-		} as typeof window.maestro;
+		} as typeof window.cldex;
 
 		render(
 			<TabBar
@@ -3695,13 +3695,13 @@ describe('FileTab overlay menu', () => {
 	it('calls showItemInFolder when clicking Reveal in Finder/Explorer', async () => {
 		vi.useFakeTimers();
 		const mockShowItemInFolder = vi.fn().mockResolvedValue(undefined);
-		window.maestro = {
-			...window.maestro,
+		window.cldex = {
+			...window.cldex,
 			shell: {
-				...window.maestro.shell,
+				...window.cldex.shell,
 				showItemInFolder: mockShowItemInFolder,
 			},
-		} as typeof window.maestro;
+		} as typeof window.cldex;
 
 		render(
 			<TabBar
@@ -3766,16 +3766,16 @@ describe('FileTab overlay menu', () => {
 		vi.useRealTimers();
 	});
 
-	it('hides path actions on an unsaved Untitled file tab (MAESTRO-17Q)', async () => {
+	it('hides path actions on an unsaved Untitled file tab (CLDEX-17Q)', async () => {
 		vi.useFakeTimers();
 		const mockOpenPath = vi.fn().mockResolvedValue(undefined);
-		window.maestro = {
-			...window.maestro,
+		window.cldex = {
+			...window.cldex,
 			shell: {
-				...window.maestro.shell,
+				...window.cldex.shell,
 				openPath: mockOpenPath,
 			},
-		} as typeof window.maestro;
+		} as typeof window.cldex;
 
 		const untitledTab: FilePreviewTab = {
 			...fileTab,

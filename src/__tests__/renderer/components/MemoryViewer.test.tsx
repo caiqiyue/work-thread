@@ -192,8 +192,8 @@ describe('MemoryViewer', () => {
 			{ name: 'project_worktrees.md', body: 'Worktrees have no node_modules.' },
 			{ name: 'user_role.md', body: 'Security researcher on macOS.' },
 		];
-		(window as unknown as { maestro: Record<string, unknown> }).maestro = {
-			...(window as unknown as { maestro: Record<string, unknown> }).maestro,
+		(window as unknown as { cldex: Record<string, unknown> }).cldex = {
+			...(window as unknown as { cldex: Record<string, unknown> }).cldex,
 			memory: memoryApi,
 		};
 	});

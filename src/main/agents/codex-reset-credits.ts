@@ -4,7 +4,7 @@
  *
  * ChatGPT grants Codex accounts "Full reset" credits. Redeeming one reopens the
  * 5-hour and weekly windows immediately rather than at their scheduled reset.
- * The Codex CLI only exposes this inside its TUI, so Maestro wraps it the same
+ * The Codex CLI only exposes this inside its TUI, so Cldex wraps it the same
  * way it wraps login: the user stays in the app.
  *
  *   READ   GET  /backend-api/wham/rate-limit-reset-credits
@@ -58,7 +58,7 @@ const CONSUME_ENDPOINT = `${CREDITS_ENDPOINT}/consume`;
 const DEFAULT_TIMEOUT_MS = 15_000;
 
 /**
- * Statuses that say nothing about Maestro. Mirrors `isExpectedQuotaStatus` in
+ * Statuses that say nothing about Cldex. Mirrors `isExpectedQuotaStatus` in
  * the usage sampler: an un-logged-in account and a throttled or degraded
  * upstream are user-environment conditions we surface through the result, not
  * bugs worth a Sentry report.
@@ -96,7 +96,7 @@ interface WhamConsumeResponse {
  *
  * Resolves rather than throws on every outcome. The caller is an IPC handler
  * answering a panel that must render something for an account that is simply
- * not logged in, and an exception there reads as Maestro being broken rather
+ * not logged in, and an exception there reads as Cldex being broken rather
  * than as "this account has no credits to show".
  */
 export async function fetchCodexResetCredits(

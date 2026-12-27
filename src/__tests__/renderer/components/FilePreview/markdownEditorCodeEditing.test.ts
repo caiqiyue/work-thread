@@ -5,7 +5,7 @@
  * because the question is which handler answers a key and whether the window
  * ever sees it. jsdom gives CodeMirror an empty `navigator.platform`, so CM
  * treats `Mod` as Ctrl; the platform is pinned to linux for these tests so
- * Maestro's own `isMacOS()` agrees with it.
+ * Cldex's own `isMacOS()` agrees with it.
  */
 
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
@@ -103,7 +103,7 @@ describe('code-editing extension set', () => {
 		expect(state.languageDataAt('autocomplete', 0)).not.toContain(completeAnyWord);
 	});
 
-	it("drops CodeMirror's bindings for chords Maestro owns", () => {
+	it("drops CodeMirror's bindings for chords Cldex owns", () => {
 		expect(boundKeys(stateWith('x'))).toEqual(expect.arrayContaining(['Mod-[', 'Mod-]']));
 		const keys = boundKeys(stateWith('x', { codeEditing: CODE }));
 		for (const chord of APP_OWNED_EDITOR_CHORDS) expect(keys).not.toContain(chord);

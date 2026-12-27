@@ -31,12 +31,12 @@ export const createShortcutsSlice: StateCreator<SettingsStore, [], [], Shortcuts
 
 	setShortcuts: (value) => {
 		set({ shortcuts: value });
-		window.maestro.settings.set('shortcuts', value);
+		window.cldex.settings.set('shortcuts', value);
 	},
 
 	setTabShortcuts: (value) => {
 		set({ tabShortcuts: value });
-		window.maestro.settings.set('tabShortcuts', value);
+		window.cldex.settings.set('tabShortcuts', value);
 	},
 });
 
@@ -274,7 +274,7 @@ export function hydrateShortcutsSettings(
 		);
 		patch.shortcuts = result.shortcuts;
 		if (result.needsMigration) {
-			window.maestro.settings.set('shortcuts', result.migratedRaw);
+			window.cldex.settings.set('shortcuts', result.migratedRaw);
 		}
 	}
 
@@ -285,7 +285,7 @@ export function hydrateShortcutsSettings(
 		);
 		patch.tabShortcuts = result.shortcuts;
 		if (result.needsMigration) {
-			window.maestro.settings.set('tabShortcuts', result.migratedRaw);
+			window.cldex.settings.set('tabShortcuts', result.migratedRaw);
 		}
 	}
 }

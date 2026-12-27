@@ -1,5 +1,5 @@
 /**
- * AppShell - spatial layout for MaestroConsoleInner.
+ * AppShell - spatial layout for CldexConsoleInner.
  *
  * Owns the shell chrome (title bar, sidebars, center workspace, overlays).
  * Modal wiring and complex view assembly (AppModals, group chat, log viewer)
@@ -146,7 +146,7 @@ export function AppShell({
 			// `font-mono` is deliberately absent. It resolves to the CODE face now
 			// (see tailwind.config.mjs), which is not what the shell wants, and it
 			// was already dead here - the inline fontFamily below has always won.
-			className={`flex maestro-app-shell w-full overflow-hidden transition-colors duration-300 ${
+			className={`flex cldex-app-shell w-full overflow-hidden transition-colors duration-300 ${
 				showTitleBar ? 'pt-10' : 'pt-0'
 			}`}
 			style={
@@ -156,8 +156,8 @@ export function AppShell({
 					// Read from the published variables rather than re-deriving from
 					// props, so the shell and every portal outside it resolve the
 					// same value. The literals are the first-paint fallback.
-					fontFamily: 'var(--maestro-font-interface, ui-monospace, Menlo, monospace)',
-					fontSize: 'var(--maestro-size-interface, 14px)',
+					fontFamily: 'var(--cldex-font-interface, ui-monospace, Menlo, monospace)',
+					fontSize: 'var(--cldex-size-interface, 14px)',
 					'--keyboard-offset': `${keyboardShellOffset}px`,
 				} as React.CSSProperties
 			}
@@ -179,7 +179,7 @@ export function AppShell({
 							className="text-xs select-none opacity-50"
 							style={{ color: theme.colors.textDim }}
 						>
-							Maestro Group Chat:{' '}
+							Cldex Group Chat:{' '}
 							{groupChats.find((c) => c.id === activeGroupChatId)?.name || 'Unknown'}
 						</span>
 					) : (
@@ -256,7 +256,7 @@ export function AppShell({
 				hasSessions &&
 				(leftSidebarOpen || (rightPanelOpen && !activeGroupChatId)) && (
 					<div
-						className="maestro-mobile-backdrop"
+						className="cldex-mobile-backdrop"
 						onClick={onCloseDrawers}
 						{...drawerSwipes.backdrop}
 						aria-hidden

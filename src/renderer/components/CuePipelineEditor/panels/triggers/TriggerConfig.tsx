@@ -477,7 +477,7 @@ export function TriggerConfig({ node, theme, onUpdateNode }: TriggerConfigProps)
 				<div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
 					{nameField}
 					<div style={{ color: theme.colors.textDim, fontSize: 12, fontStyle: 'italic' }}>
-						Fires once when the Maestro application starts. No additional configuration needed.
+						Fires once when the Cldex application starts. No additional configuration needed.
 					</div>
 				</div>
 			);
@@ -487,7 +487,7 @@ export function TriggerConfig({ node, theme, onUpdateNode }: TriggerConfigProps)
 					{nameField}
 					<div style={{ color: theme.colors.textDim, fontSize: 12, fontStyle: 'italic' }}>
 						Triggered manually via{' '}
-						<code>maestro-cli cue trigger "{data.customLabel || data.label || 'name'}"</code>.
+						<code>cldex-cli cue trigger "{data.customLabel || data.label || 'name'}"</code>.
 						Supports an optional <code>--prompt</code> override.
 					</div>
 				</div>
@@ -513,7 +513,7 @@ export function TriggerConfig({ node, theme, onUpdateNode }: TriggerConfigProps)
 						/>
 					</label>
 					<div style={{ color: theme.colors.textDim, fontSize: 12 }}>
-						POST to <code>/cue/{resolvedPath || 'my-webhook'}</code> on Maestro's local webhook port
+						POST to <code>/cue/{resolvedPath || 'my-webhook'}</code> on Cldex's local webhook port
 						(default 17997, loopback only). Expose it to an external service with a tunnel or
 						reverse proxy.
 					</div>
@@ -545,7 +545,7 @@ export function TriggerConfig({ node, theme, onUpdateNode }: TriggerConfigProps)
 					</label>
 					<div style={{ color: theme.colors.textDim, fontSize: 12 }}>
 						Set this for senders that sign the body (GitHub, GitLab). Leave blank and the sender
-						must present the secret via <code>X-Maestro-Cue-Secret</code> or{' '}
+						must present the secret via <code>X-Cldex-Cue-Secret</code> or{' '}
 						<code>Authorization: Bearer</code>.
 					</div>
 				</div>

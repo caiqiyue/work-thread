@@ -4,10 +4,10 @@
  * Settings -> General -> Storage Location moves the synced stores (settings,
  * agents, groups, session origins, pasted images, group chats) out of the
  * user-data directory and into a folder the user picked. The choice itself
- * stays behind, in `maestro-bootstrap.json` inside the user-data directory,
+ * stays behind, in `cldex-bootstrap.json` inside the user-data directory,
  * because something has to say where the rest went.
  *
- * Both the desktop app and maestro-cli resolve it through this module. The CLI
+ * Both the desktop app and cldex-cli resolve it through this module. The CLI
  * used to read every store from the user-data directory alone, so with a custom
  * location it listed the agents that existed before the move and answered
  * "Agent not found" for every one created since (issue #1784).
@@ -21,7 +21,7 @@ import { isWindows } from './platformDetection';
 import { parseJsonWithBom } from './jsonUtils';
 
 /** The store that records the custom location. Never synced itself. */
-export const BOOTSTRAP_STORE_FILE = 'maestro-bootstrap.json';
+export const BOOTSTRAP_STORE_FILE = 'cldex-bootstrap.json';
 
 /**
  * Validates a custom sync path for security and correctness.
@@ -121,7 +121,7 @@ export function isValidSyncPath(customPath: string): boolean {
 
 /** Shown when the user picks a Storage Location inside the install directory. */
 export const INSTALL_DIR_SYNC_PATH_ERROR =
-	'This folder is removed when Maestro updates. Pick a folder outside the Maestro install directory.';
+	'This folder is removed when Cldex updates. Pick a folder outside the Cldex install directory.';
 
 /**
  * Whether `customPath` is the app's install directory or lives inside it.

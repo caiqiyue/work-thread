@@ -4,7 +4,7 @@
  *
  * The desktop main process also writes them to a dated file on every platform,
  * kept for 7 days, so the lines before a crash survive a relaunch (#2341):
- * <logs dir>/maestro-debug-YYYY-MM-DD.log (see getLogsDir()).
+ * <logs dir>/cldex-debug-YYYY-MM-DD.log (see getLogsDir()).
  */
 
 import { EventEmitter } from 'events';
@@ -25,9 +25,9 @@ export type { MainLogLevel as LogLevel, SystemLogEntry as LogEntry };
 
 /**
  * Get the platform-specific logs directory path.
- * On Windows: %APPDATA%/Maestro/logs
- * On macOS: ~/Library/Application Support/Maestro/logs
- * On Linux: ~/.config/Maestro/logs (or XDG_CONFIG_HOME)
+ * On Windows: %APPDATA%/Cldex/logs
+ * On macOS: ~/Library/Application Support/Cldex/logs
+ * On Linux: ~/.config/Cldex/logs (or XDG_CONFIG_HOME)
  */
 function getLogsDir(): string {
 	let appDataDir: string;
@@ -40,7 +40,7 @@ function getLogsDir(): string {
 		appDataDir = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
 	}
 
-	return path.join(appDataDir, 'Maestro', 'logs');
+	return path.join(appDataDir, 'Cldex', 'logs');
 }
 
 /**
@@ -56,10 +56,10 @@ function getTodayDateString(): string {
 
 /**
  * Get the path to the debug log file with today's date.
- * Returns a dated filename: maestro-debug-YYYY-MM-DD.log using local date.
+ * Returns a dated filename: cldex-debug-YYYY-MM-DD.log using local date.
  */
 function getLogFilePath(): string {
-	return path.join(getLogsDir(), `maestro-debug-${getTodayDateString()}.log`);
+	return path.join(getLogsDir(), `cldex-debug-${getTodayDateString()}.log`);
 }
 
 class Logger extends EventEmitter {
@@ -84,7 +84,7 @@ class Logger extends EventEmitter {
 		// a crash leaves nothing to diagnose it from after relaunch (#2341).
 		// CLI bundles also import this module, but process.type is undefined when
 		// Electron runs as Node; initializing the desktop logger there pollutes
-		// command output such as `maestro-cli --version`.
+		// command output such as `cldex-cli --version`.
 		if (process.type === 'browser') {
 			this.enableFileLogging();
 		}
@@ -142,9 +142,9 @@ class Logger extends EventEmitter {
 			this.currentLogDate = getTodayDateString();
 			this.logFilePath = getLogFilePath();
 
-			// Migrate legacy maestro-debug.log if it exists
+			// Migrate legacy cldex-debug.log if it exists
 			try {
-				const legacyPath = path.join(logsDir, 'maestro-debug.log');
+				const legacyPath = path.join(logsDir, 'cldex-debug.log');
 				if (fs.existsSync(legacyPath)) {
 					const stat = fs.statSync(legacyPath);
 					const mtime = stat.mtime;
@@ -152,11 +152,11 @@ class Logger extends EventEmitter {
 					const month = String(mtime.getMonth() + 1).padStart(2, '0');
 					const day = String(mtime.getDate()).padStart(2, '0');
 					const mtimeDate = `${year}-${month}-${day}`;
-					const targetPath = path.join(logsDir, `maestro-debug-${mtimeDate}.log`);
+					const targetPath = path.join(logsDir, `cldex-debug-${mtimeDate}.log`);
 
 					if (!fs.existsSync(targetPath)) {
 						fs.renameSync(legacyPath, targetPath);
-						console.error(`[Logger] Migrated legacy log file to maestro-debug-${mtimeDate}.log`);
+						console.error(`[Logger] Migrated legacy log file to cldex-debug-${mtimeDate}.log`);
 					} else {
 						// Target dated file already exists; remove the legacy file to prevent orphans
 						fs.unlinkSync(legacyPath);
@@ -172,7 +172,7 @@ class Logger extends EventEmitter {
 			this.fileLogEnabled = true;
 
 			// Write a startup marker
-			const startupMsg = `\n${'='.repeat(80)}\n[${new Date().toISOString()}] Maestro started - File logging enabled\nPlatform: ${process.platform}, Node: ${process.version}\nLog file: ${this.logFilePath}\n${'='.repeat(80)}\n`;
+			const startupMsg = `\n${'='.repeat(80)}\n[${new Date().toISOString()}] Cldex started - File logging enabled\nPlatform: ${process.platform}, Node: ${process.version}\nLog file: ${this.logFilePath}\n${'='.repeat(80)}\n`;
 			this.logFileStream.write(startupMsg);
 
 			// Clean up old log files
@@ -227,7 +227,7 @@ class Logger extends EventEmitter {
 			this.currentLogDate = todayDate;
 
 			// Write rotation marker
-			const startupMsg = `\n${'='.repeat(80)}\n[${new Date().toISOString()}] Maestro log rotated - new log file\nPlatform: ${process.platform}, Node: ${process.version}\nLog file: ${this.logFilePath}\n${'='.repeat(80)}\n`;
+			const startupMsg = `\n${'='.repeat(80)}\n[${new Date().toISOString()}] Cldex log rotated - new log file\nPlatform: ${process.platform}, Node: ${process.version}\nLog file: ${this.logFilePath}\n${'='.repeat(80)}\n`;
 			this.logFileStream.write(startupMsg);
 
 			// Clean up old log files
@@ -248,7 +248,7 @@ class Logger extends EventEmitter {
 		try {
 			const logsDir = getLogsDir();
 			const files = fs.readdirSync(logsDir);
-			const logFilePattern = /^maestro-debug-(\d{4}-\d{2}-\d{2})\.log$/;
+			const logFilePattern = /^cldex-debug-(\d{4}-\d{2}-\d{2})\.log$/;
 			const now = new Date();
 			// Use UTC calendar-day arithmetic to avoid DST edge cases
 			const todayDay = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000;
@@ -315,7 +315,7 @@ class Logger extends EventEmitter {
 	 * Send every console echo to stderr, whatever its level.
 	 *
 	 * For processes whose stdout is a data channel rather than a diagnostics
-	 * stream: `maestro-cli` reuses main-process modules (the WakaTime manager,
+	 * stream: `cldex-cli` reuses main-process modules (the WakaTime manager,
 	 * agent spawning) and prints JSON on stdout, so an `info` line echoed there
 	 * by `console.info` corrupts output that scripts parse.
 	 */
@@ -363,7 +363,7 @@ class Logger extends EventEmitter {
 		// Also output to console for development
 		// Wrapped in try-catch to handle EPIPE errors when stdout/stderr is disconnected
 		// (e.g., when a parent process consuming output dies unexpectedly)
-		// Fixes MAESTRO-5C
+		// Fixes CLDEX-5C
 		try {
 			if (this.consoleToStderr) {
 				console.error(message, entry.data || '');

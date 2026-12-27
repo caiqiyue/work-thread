@@ -2,7 +2,7 @@
  * ResilienceStats - Agent Resilience outcomes for the Usage Dashboard.
  *
  * Answers one question: how often did a provider refuse work (quota wall,
- * overload) and Maestro carried the turn through anyway? Metric tiles up top,
+ * overload) and Cldex carried the turn through anyway? Metric tiles up top,
  * then a per-day timeline of outages split by outcome.
  *
  * Data source: `resilience_events` (one row per RESOLVED outage - recovered or
@@ -99,7 +99,7 @@ export const ResilienceStats = memo(function ResilienceStats({
 }: ResilienceStatsProps) {
 	const { data, loading, error, refresh } = useDashboardResource(
 		`resilience:${timeRange}`,
-		() => window.maestro.stats.getResilience(timeRange),
+		() => window.cldex.stats.getResilience(timeRange),
 		'fetchResilienceStats',
 		{ tables: ['resilience'] }
 	);

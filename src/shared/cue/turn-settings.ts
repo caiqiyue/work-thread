@@ -2,7 +2,7 @@
  * A Cue subscription's model and effort, resolved for the agent that runs it.
  *
  * A subscription may set `tier` OR an exact `model`, plus `effort`. Tier and
- * effort speak Maestro's one `low | medium | high` vocabulary and resolve
+ * effort speak Cldex's one `low | medium | high` vocabulary and resolve
  * through {@link resolveTurnSettings}, the same join Auto Run uses, so a
  * `tier: high` in cue.yaml and a `tier="high"` marker in a playbook land on the
  * same model. A pinned `model` is handed to the agent verbatim: it exists for

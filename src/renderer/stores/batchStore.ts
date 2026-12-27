@@ -117,7 +117,7 @@ export function selectHasAnyActiveBatch(s: BatchStoreState): boolean {
 
 /**
  * True when this agent's Auto Run entry is a read-only MIRROR of a run owned by
- * a different Maestro client (see `useAutoRunStateMirror`). The run loop and the
+ * a different Cldex client (see `useAutoRunStateMirror`). The run loop and the
  * refs its controls poke live in the owning client, so every mutator bails on a
  * mirrored entry and every control that calls one renders disabled.
  *

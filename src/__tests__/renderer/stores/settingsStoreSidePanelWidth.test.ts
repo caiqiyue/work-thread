@@ -18,20 +18,20 @@ vi.mock('../../../renderer/utils/runtimeContext', () => ({
 const asWebDesktop = (value: boolean) => vi.mocked(isWebDesktop).mockReturnValue(value);
 const widthWrites = () =>
 	vi
-		.mocked(window.maestro.settings.set)
+		.mocked(window.cldex.settings.set)
 		.mock.calls.filter(([key]) => key === 'leftSidebarWidth' || key === 'rightPanelWidth');
 
 describe('settingsStore side panel widths', () => {
 	beforeEach(() => {
 		installLocalStorageMock();
 		asWebDesktop(false);
-		vi.mocked(window.maestro.settings.set).mockClear();
+		vi.mocked(window.cldex.settings.set).mockClear();
 		useSettingsStore.setState({ leftSidebarWidth: 256, rightPanelWidth: 384 });
 	});
 
 	describe('on the desktop', () => {
 		it('loads the shared widths', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				leftSidebarWidth: 500,
 				rightPanelWidth: 700,
 			});
@@ -51,7 +51,7 @@ describe('settingsStore side panel widths', () => {
 		beforeEach(() => asWebDesktop(true));
 
 		it('ignores the desktop widths on load', async () => {
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				leftSidebarWidth: 500,
 				rightPanelWidth: 700,
 			});
@@ -63,7 +63,7 @@ describe('settingsStore side panel widths', () => {
 		it('loads the widths this browser saved, clamped', async () => {
 			localStorage.setItem(webSidePanelWidthStorageKey('leftSidebarWidth'), '320');
 			localStorage.setItem(webSidePanelWidthStorageKey('rightPanelWidth'), '5000');
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({
 				leftSidebarWidth: 500,
 				rightPanelWidth: 700,
 			});
@@ -82,7 +82,7 @@ describe('settingsStore side panel widths', () => {
 
 		it("a desktop change reloading the settings does not move this browser's panels", async () => {
 			useSettingsStore.getState().setRightPanelWidth(520);
-			vi.mocked(window.maestro.settings.getAll).mockResolvedValue({ rightPanelWidth: 760 });
+			vi.mocked(window.cldex.settings.getAll).mockResolvedValue({ rightPanelWidth: 760 });
 			await loadAllSettings();
 			expect(useSettingsStore.getState().rightPanelWidth).toBe(520);
 		});

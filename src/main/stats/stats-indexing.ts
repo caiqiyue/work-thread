@@ -9,7 +9,7 @@
  * Deliberately electron-free: the broadcaster is injected by the stats IPC
  * registration, so this module can be driven by a unit test, and a scan that
  * runs with no window open (the CLI asking for token usage) still updates the
- * state `maestro-cli stats-indexing` reads.
+ * state `cldex-cli stats-indexing` reads.
  */
 
 import {
@@ -177,7 +177,7 @@ function broadcastNow(): void {
  *
  * This is also where a slow scan is latched as `surfaced`: deciding here, in
  * the one place that owns the clock, keeps the desktop, the web mirror, and
- * `maestro-cli stats-indexing` agreeing about whether a scan is showing.
+ * `cldex-cli stats-indexing` agreeing about whether a scan is showing.
  */
 function push(): void {
 	const now = Date.now();

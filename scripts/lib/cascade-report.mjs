@@ -1,5 +1,5 @@
 /**
- * What the cascade shows in its agent modal (`maestro-cli modal`): one report
+ * What the cascade shows in its agent modal (`cldex-cli modal`): one report
  * while it runs, and one when it is done or has stopped. Free of git and CLI
  * calls so it can be tested.
  */
@@ -142,7 +142,7 @@ function verdict(run) {
 }
 
 /**
- * The report as blocks for `maestro-cli modal --body`.
+ * The report as blocks for `cldex-cli modal --body`.
  * @param {CascadeRun} run
  */
 export function reportBlocks(run) {

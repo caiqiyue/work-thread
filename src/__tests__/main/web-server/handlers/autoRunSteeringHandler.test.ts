@@ -1,5 +1,5 @@
 // Covers the auto_run_steering_command WebSocket message that backs
-// `maestro-cli steer-auto-run`. Nothing about a note is DECIDED here - the notes
+// `cldex-cli steer-auto-run`. Nothing about a note is DECIDED here - the notes
 // are renderer state - so what this hop owes the caller is: validate the request
 // before it reaches a run loop, refuse an agent that does not exist, and ALWAYS
 // answer with the request id attached. The CLI process on the far end blocks on

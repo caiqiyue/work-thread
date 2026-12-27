@@ -9,13 +9,13 @@ vi.mock('fs', () => ({
 	writeFileSync: (...args: unknown[]) => mockWriteFileSync(...args),
 }));
 
-vi.mock('../../../cli/services/maestro-client', () => ({ withMaestroClient: vi.fn() }));
+vi.mock('../../../cli/services/cldex-client', () => ({ withCldexClient: vi.fn() }));
 
 import { movementBegin, movementInspect, movementProgress } from '../../../cli/commands/movement';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 
 function mockInspection(result: Record<string, unknown>): void {
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({ sendCommand: vi.fn().mockResolvedValue(result) } as never)
 	);
 }
@@ -41,7 +41,7 @@ describe('movement inspect command', () => {
 			error: 'movement inspect requires --output <png>',
 		});
 		expect(consoleErrorSpy).not.toHaveBeenCalled();
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 
 	it('prints one JSON error when the live frame is unavailable', async () => {
@@ -76,7 +76,7 @@ describe('movement inspect command', () => {
 		);
 		expect(JSON.parse(consoleLogSpy.mock.calls[0][0])).toEqual({
 			success: false,
-			error: 'Maestro returned an invalid designer screenshot',
+			error: 'Cldex returned an invalid designer screenshot',
 		});
 	});
 
@@ -97,7 +97,7 @@ describe('movement inspect command', () => {
 		);
 		expect(JSON.parse(consoleLogSpy.mock.calls[0][0])).toEqual({
 			success: false,
-			error: 'Maestro returned an invalid designer screenshot',
+			error: 'Cldex returned an invalid designer screenshot',
 		});
 		expect(mockWriteFileSync).not.toHaveBeenCalled();
 	});
@@ -119,7 +119,7 @@ describe('movement inspect command', () => {
 		);
 		expect(JSON.parse(consoleLogSpy.mock.calls[0][0])).toEqual({
 			success: false,
-			error: 'Maestro returned an invalid designer screenshot',
+			error: 'Cldex returned an invalid designer screenshot',
 		});
 		expect(mockWriteFileSync).not.toHaveBeenCalled();
 	});
@@ -150,15 +150,15 @@ describe('movement inspect command', () => {
 		});
 	});
 
-	it('prints a JSON error when Maestro cannot be reached', async () => {
-		vi.mocked(withMaestroClient).mockRejectedValue(new Error('Maestro is not running'));
+	it('prints a JSON error when Cldex cannot be reached', async () => {
+		vi.mocked(withCldexClient).mockRejectedValue(new Error('Cldex is not running'));
 
 		await expect(movementInspect('mockup', { output: 'mockup.png', json: true })).rejects.toThrow(
 			'__exit__'
 		);
 		expect(JSON.parse(consoleLogSpy.mock.calls[0][0])).toEqual({
 			success: false,
-			error: 'Maestro is not running',
+			error: 'Cldex is not running',
 		});
 	});
 });
@@ -175,7 +175,7 @@ describe('movement begin command', () => {
 
 	it('reserves an HTML shell without authored content', async () => {
 		const sendCommand = vi.fn().mockResolvedValue({ success: true });
-		vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+		vi.mocked(withCldexClient).mockImplementation(async (action) =>
 			action({ sendCommand } as never)
 		);
 
@@ -207,7 +207,7 @@ describe('movement begin command', () => {
 		await expect(movementBegin('startup', { title: '   ', json: true })).rejects.toThrow(
 			'__exit__'
 		);
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 
 	it('prints a JSON error for a non-numeric position', async () => {
@@ -218,7 +218,7 @@ describe('movement begin command', () => {
 		expect(console.log).toHaveBeenCalledWith(
 			JSON.stringify({ success: false, error: '--x must be a number' })
 		);
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 });
 
@@ -236,7 +236,7 @@ describe('movement progress command', () => {
 
 	it('reports a phase without creating a Movement window', async () => {
 		const sendCommand = vi.fn().mockResolvedValue({ success: true });
-		vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+		vi.mocked(withCldexClient).mockImplementation(async (action) =>
 			action({ sendCommand } as never)
 		);
 
@@ -267,7 +267,7 @@ describe('movement progress command', () => {
 
 	it('reports progress within a subdivided phase', async () => {
 		const sendCommand = vi.fn().mockResolvedValue({ success: true });
-		vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+		vi.mocked(withCldexClient).mockImplementation(async (action) =>
 			action({ sendCommand } as never)
 		);
 
@@ -318,7 +318,7 @@ describe('movement progress command', () => {
 			success: false,
 			error: '--notes cannot tie the final note forward',
 		});
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 
 	it('rejects a phase outside the Concerto pipeline', async () => {
@@ -334,7 +334,7 @@ describe('movement progress command', () => {
 			success: false,
 			error: '--phase must be one of: composing, refining, arranging, reviewing, testing',
 		});
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 
 	it.each([
@@ -355,6 +355,6 @@ describe('movement progress command', () => {
 		).rejects.toThrow('__exit__');
 
 		expect(JSON.parse(consoleLogSpy.mock.calls[0][0])).toEqual({ success: false, error });
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 });

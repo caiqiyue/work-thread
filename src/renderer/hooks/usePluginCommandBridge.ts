@@ -30,27 +30,27 @@ function registerGlobalCommands(): () => void {
 	const actions = getModalActions();
 	const unregisters = [
 		registerCommand({
-			id: 'maestro.commandPalette.open',
+			id: 'cldex.commandPalette.open',
 			title: 'Open Command Palette',
 			run: () => actions.setQuickActionOpen(true),
 		}),
 		registerCommand({
-			id: 'maestro.settings.open',
+			id: 'cldex.settings.open',
 			title: 'Open Settings',
 			run: () => actions.openSettings(),
 		}),
 		registerCommand({
-			id: 'maestro.usageDashboard.open',
+			id: 'cldex.usageDashboard.open',
 			title: 'Open Usage Dashboard',
 			run: () => actions.setUsageDashboardOpen(true),
 		}),
 		registerCommand({
-			id: 'maestro.shortcutsHelp.open',
+			id: 'cldex.shortcutsHelp.open',
 			title: 'Open Keyboard Shortcuts',
 			run: () => actions.setShortcutsHelpOpen(true),
 		}),
 		registerCommand({
-			id: 'maestro.about.open',
+			id: 'cldex.about.open',
 			title: 'About cldex',
 			run: () => actions.setAboutModalOpen(true),
 		}),
@@ -67,7 +67,7 @@ export function usePluginCommandBridge(): void {
 		// The plugins API is absent in the web build (and before the preload
 		// bridge is ready); the curated commands still register for the palette,
 		// we just skip the host round-trip subscription.
-		const plugins = window.maestro?.plugins;
+		const plugins = window.cldex?.plugins;
 		const unsubscribe = plugins?.onRunUiCommand
 			? plugins.onRunUiCommand((commandId, args) => runCommandById(commandId, args))
 			: undefined;

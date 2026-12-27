@@ -8,7 +8,7 @@ export const ZH_CN_INTERFACE: Record<string, string> = {
 	'Windows Support Notice': 'Windows 支持说明',
 	'Got it!': '知道了',
 	Recommendations: '建议',
-	"Windows support in Maestro is actively being improved. You may encounter more bugs compared to Mac and Linux versions. We're working on it!":
+	"Windows support in Cldex is actively being improved. You may encounter more bugs compared to Mac and Linux versions. We're working on it!":
 		'Windows 支持仍在改进，使用时可能比 macOS 和 Linux 遇到更多问题。',
 	'Enable Beta Updates': '启用测试版更新',
 	'Get the latest bug fixes sooner by opting into the beta channel.':
@@ -16,9 +16,8 @@ export const ZH_CN_INTERFACE: Record<string, string> = {
 	'Report Issues': '反馈问题',
 	'Help improve Windows support by reporting bugs on GitHub. Vetted PRs are welcome!':
 		'在 GitHub 反馈问题，帮助改进 Windows 支持，也欢迎提交修复。',
-	'Join Discord': '加入 Discord',
-	'Connect with other users in our Windows-specific channel for tips and support.':
-		'在 Windows 专属频道与其他用户交流使用经验。',
+	'Open GitHub Issues': '打开 GitHub 问题页',
+	'Search existing issues or report a Windows problem.': '搜索已有问题或报告 Windows 使用问题。',
 	'Create Debug Package': '创建调试包',
 	'Accessible anytime via': '随时可通过',
 	'→ "Create Debug Package" or from the main menu.': '→“创建调试包”或主菜单打开。',
@@ -35,7 +34,7 @@ export const ZH_CN_INTERFACE: Record<string, string> = {
 	'or click the': '或点击',
 	'button in the Auto Run panel. The in-tab wizard runs alongside your other work.':
 		'自动运行面板中的按钮。标签页内的向导可以与其他工作同时进行。',
-	"so this Maestro agent keeps that OpenCode agent's persona, model, and instructions. Accepts plugin-provided agents (oh-my-opencode and friends), which OpenCode resolves at run time even when":
+	"so this Cldex agent keeps that OpenCode agent's persona, model, and instructions. Accepts plugin-provided agents (oh-my-opencode and friends), which OpenCode resolves at run time even when":
 		'以使用该 OpenCode Agent 的角色、模型和指令。支持插件提供的 Agent，OpenCode 会在运行时解析，即使',
 	'does not show them. The value is stored in Custom Arguments below. Plan mode still forces':
 		'未显示这些 Agent。此值保存在下方的自定义参数中，规划模式仍会强制使用',
@@ -217,11 +216,11 @@ export const ZH_CN_INTERFACE: Record<string, string> = {
 	'No SSH remotes configured.': '尚未配置 SSH 远程主机。',
 	'Configure remotes in Settings → SSH Remotes.': '请在“设置 → SSH 主机”中配置远程连接。',
 	'Sync history to remote': '同步历史记录到远程',
-	'Share history entries via .maestro/history/ on the remote host for cross-machine visibility.':
-		'通过远程主机的 .maestro/history/ 目录共享历史记录，便于跨设备查看。',
+	'Share history entries via .cldex/history/ on the remote host for cross-machine visibility.':
+		'通过远程主机的 .cldex/history/ 目录共享历史记录，便于跨设备查看。',
 	'This agent is remote-controlled': '此 Agent 接受远程控制',
-	"Mirror history entries to this project's local .maestro/history/ so another Maestro (SSH'd into this machine) can see what was done here.":
-		'将历史记录同步到项目的 .maestro/history/，允许连接本机的其他客户端查看。',
+	"Mirror history entries to this project's local .cldex/history/ so another Cldex (SSH'd into this machine) can see what was done here.":
+		'将历史记录同步到项目的 .cldex/history/，允许连接本机的其他客户端查看。',
 	'Not a Git repository': '该目录不是 Git 仓库',
 	'Initialize as Git Repository': '初始化 Git 仓库',
 	'Initializing…': '正在初始化…',
@@ -249,19 +248,18 @@ export const ZH_CN_INTERFACE: Record<string, string> = {
 	'Agent-specific environment variables (overrides global environment variables from Settings). These are passed to all calls to this agent.':
 		'此 Agent 专属的环境变量会覆盖设置中的全局变量，并应用于每次调用。',
 	'Claude Token Source': 'Claude 认证来源',
-	'Maestro-P Path (optional)': 'maestro-p 路径（可选）',
+	'Cldex-P Path (optional)': 'cldex-p 路径（可选）',
 	'Re-check': '重新检查',
-	'Re-check whether maestro-p is installed on the remote host':
-		'重新检查远程主机是否已安装 maestro-p',
-	"TUI (Max plan) is unavailable: maestro-p was not found on the remote host's PATH.":
-		'TUI（Max 套餐）不可用：远程主机的 PATH 中未找到 maestro-p。',
-	'Install maestro-p': '安装 maestro-p',
+	'Re-check whether cldex-p is installed on the remote host': '重新检查远程主机是否已安装 cldex-p',
+	"TUI (Max plan) is unavailable: cldex-p was not found on the remote host's PATH.":
+		'TUI（Max 套餐）不可用：远程主机的 PATH 中未找到 cldex-p。',
+	'Install cldex-p': '安装 cldex-p',
 	'there to drive the Claude TUI, or use API.': '以驱动 Claude TUI，或改用 API。',
 	'Automatic Usage Resets': '自动重置用量',
 	'Automatically redeem a reset credit when usage limits are hit': '达到用量上限时自动使用重置额度',
 	'Redeem a reset credit when this agent hits its usage limit':
 		'此 Agent 达到用量上限时使用重置额度',
-	'Off by default. Reset credits are granted by OpenAI, are limited, expire, and cannot be refunded - so Maestro only spends one when the account is actually blocked and the reset would take effect. Manage them under Usage Dashboard - OpenAI Usage.':
+	'Off by default. Reset credits are granted by OpenAI, are limited, expire, and cannot be refunded - so Cldex only spends one when the account is actually blocked and the reset would take effect. Manage them under Usage Dashboard - OpenAI Usage.':
 		'默认关闭。OpenAI 发放的重置额度数量有限、会过期且不可退还，仅在账户确实被限额且重置有效时使用。可在“用量统计 → OpenAI 用量”中管理。',
 	'Cyber Access Program': 'Cyber Access 计划',
 	'Apply for access': '申请访问权限',

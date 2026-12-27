@@ -1,6 +1,6 @@
 /**
  * @file cue-suspend.test.ts
- * @description Tests for `maestro-cli cue pipelines|suspend|resume` - listing
+ * @description Tests for `cldex-cli cue pipelines|suspend|resume` - listing
  * Cue pipelines and switching whole pipelines off and on by name, owning
  * agent, or Left Bar group. Runs against real temp project roots so the
  * cue.yaml round-trip is asserted on disk; only the agent/group store is mocked.
@@ -54,12 +54,12 @@ function heartbeat(name: string, pipeline: string, agentId: string, extra = {}) 
 }
 
 function writeCueYaml(projectRoot: string, subscriptions: Record<string, unknown>[]): void {
-	fs.mkdirSync(path.join(projectRoot, '.maestro'), { recursive: true });
-	fs.writeFileSync(path.join(projectRoot, '.maestro', 'cue.yaml'), yaml.dump({ subscriptions }));
+	fs.mkdirSync(path.join(projectRoot, '.cldex'), { recursive: true });
+	fs.writeFileSync(path.join(projectRoot, '.cldex', 'cue.yaml'), yaml.dump({ subscriptions }));
 }
 
 function enabledFlags(projectRoot: string): Record<string, unknown> {
-	const raw = fs.readFileSync(path.join(projectRoot, '.maestro', 'cue.yaml'), 'utf-8');
+	const raw = fs.readFileSync(path.join(projectRoot, '.cldex', 'cue.yaml'), 'utf-8');
 	const parsed = yaml.load(raw) as { subscriptions: Record<string, unknown>[] };
 	return Object.fromEntries(parsed.subscriptions.map((s) => [s.name, s.enabled]));
 }

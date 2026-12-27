@@ -10,7 +10,7 @@ function labelsFor(...names: string[]): string[] {
 describe('shared/agentInitials', () => {
 	describe('agentInitialCandidates', () => {
 		it('prefers word initials for a multi-word name', () => {
-			expect(agentInitialCandidates('Maestro RC')[0]).toBe('MR');
+			expect(agentInitialCandidates('Cldex RC')[0]).toBe('CR');
 			expect(agentInitialCandidates('Greg Fitzgerald')[0]).toBe('GF');
 			expect(agentInitialCandidates('claude-code')[0]).toBe('CC');
 			expect(agentInitialCandidates('docs_site')[0]).toBe('DS');
@@ -23,30 +23,30 @@ describe('shared/agentInitials', () => {
 		});
 
 		it('takes the first two letters of a single word, keeping the typed case of the second', () => {
-			expect(agentInitialCandidates('Maestro')[0]).toBe('Ma');
-			expect(agentInitialCandidates('maestro')[0]).toBe('Ma');
+			expect(agentInitialCandidates('Cldex')[0]).toBe('Cl');
+			expect(agentInitialCandidates('cldex')[0]).toBe('Cl');
 			expect(agentInitialCandidates('API')[0]).toBe('AP');
 		});
 
 		it('honors a bracketed tag the user wrote', () => {
 			expect(agentInitialCandidates('[ARP] Auditoria Pessoal')[0]).toBe('AR');
-			expect(agentInitialCandidates('[rc] Maestro')[0]).toBe('RC');
+			expect(agentInitialCandidates('[rc] Cldex')[0]).toBe('RC');
 		});
 
 		it('drops leading numbering but keeps a trailing number', () => {
-			expect(agentInitialCandidates('[1] Maestro Docs')[0]).toBe('MD');
-			expect(agentInitialCandidates('2 - Maestro')[0]).toBe('Ma');
+			expect(agentInitialCandidates('[1] Cldex Docs')[0]).toBe('CD');
+			expect(agentInitialCandidates('2 - Cldex')[0]).toBe('Cl');
 			expect(agentInitialCandidates('Agent 2')[0]).toBe('A2');
 		});
 
 		it('treats an apostrophe as part of the word', () => {
-			expect(agentInitialCandidates("Pedram's Agent")[0]).toBe('PA');
-			expect(agentInitialCandidates('Pedram’s Agent')[0]).toBe('PA');
+			expect(agentInitialCandidates('the default Agent')[0]).toBe('TD');
+			expect(agentInitialCandidates('Developer’s Agent')[0]).toBe('DA');
 		});
 
 		it('ignores emoji and punctuation around a real name', () => {
 			expect(agentInitialCandidates('\u{1F680} Rocket')[0]).toBe('Ro');
-			expect(agentInitialCandidates('  (Maestro)  ')[0]).toBe('Ma');
+			expect(agentInitialCandidates('  (Cldex)  ')[0]).toBe('Cl');
 		});
 
 		it('handles names with nothing to abbreviate', () => {
@@ -68,35 +68,35 @@ describe('shared/agentInitials', () => {
 
 	describe('buildAgentInitials', () => {
 		it('gives every agent its first choice when nothing collides', () => {
-			expect(labelsFor('Maestro', 'Greg Fitzgerald', 'PedCast')).toEqual(['Ma', 'GF', 'PC']);
+			expect(labelsFor('Cldex', 'Greg Fitzgerald', 'PedCast')).toEqual(['Cl', 'GF', 'PC']);
 		});
 
 		it('lets the agent listed first keep a contested label', () => {
-			const [first, second] = labelsFor('Maestro', 'Marketing');
-			expect(first).toBe('Ma');
-			expect(second).toBe('Mr');
+			const [first, second] = labelsFor('Cldex', 'Climate');
+			expect(first).toBe('Cl');
+			expect(second).toBe('Ci');
 		});
 
 		it('produces unique labels for agents that share a prefix', () => {
-			const labels = labelsFor('Maestro', 'Maestro RC', 'Maestro Docs', 'MaestroRun', 'Marketing');
+			const labels = labelsFor('Cldex', 'Cldex RC', 'Cldex Docs', 'CldexRun', 'Climate');
 			const keys = labels.map((l) => l.toUpperCase());
 			expect(new Set(keys).size).toBe(keys.length);
-			expect(labels.slice(0, 3)).toEqual(['Ma', 'MR', 'MD']);
+			expect(labels.slice(0, 3)).toEqual(['Cl', 'CR', 'CD']);
 		});
 
-		// "Mr Robot" is the only agent that wants MR, so the Maestro/Marketing
+		// "Mr Robot" is the only agent that wants MR, so the Cldex/Marketing
 		// collision must not spill onto it.
 		it('never takes an uncontested label away to settle a collision between others', () => {
-			const [, marketing, robot] = labelsFor('Maestro', 'Marketing', 'Mr Robot');
+			const [, marketing, robot] = labelsFor('Cldex', 'Climate', 'Mr Robot');
 			expect(robot).toBe('MR');
 			expect(marketing.toUpperCase()).not.toBe('MR');
-			expect(marketing.toUpperCase()).not.toBe('MA');
+			expect(marketing.toUpperCase()).not.toBe('CL');
 		});
 
 		it('tells identically named agents apart', () => {
-			const labels = labelsFor('Maestro', 'Maestro', 'Maestro');
+			const labels = labelsFor('Cldex', 'Cldex', 'Cldex');
 			expect(new Set(labels).size).toBe(3);
-			expect(labels[0]).toBe('Ma');
+			expect(labels[0]).toBe('Cl');
 		});
 
 		it('falls back to a digit once a short name runs out of letters', () => {

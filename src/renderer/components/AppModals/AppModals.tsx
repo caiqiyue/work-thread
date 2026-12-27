@@ -15,7 +15,7 @@ import type {
 	Shortcut,
 	KeyboardMasteryStats,
 	AutoRunStats,
-	MaestroUsageStats,
+	CldexUsageStats,
 	RightPanelTab,
 	SettingsTab,
 	BatchRunConfig,
@@ -68,7 +68,7 @@ export interface AppModalsProps {
 	feedbackModalOpen: boolean;
 	onCloseFeedbackModal: () => void;
 	autoRunStats: AutoRunStats;
-	usageStats?: MaestroUsageStats | null;
+	usageStats?: CldexUsageStats | null;
 	onSwitchToSession: (sessionId: string) => void;
 	/** Global hands-on time in milliseconds (from settings) */
 	handsOnTimeMs: number;
@@ -119,9 +119,9 @@ export interface AppModalsProps {
 		},
 		customEffort?: string,
 		groupId?: string,
-		enableMaestroP?: boolean,
-		maestroPPath?: string,
-		maestroPMode?: 'interactive' | 'dynamic'
+		enableCldexP?: boolean,
+		cldexPPath?: string,
+		cldexPMode?: 'interactive' | 'dynamic'
 	) => void;
 	duplicatingSessionId?: string | null; // Session ID to duplicate from
 	newInstancePresetGroupId?: string | null; // Group to place the new agent in
@@ -144,9 +144,9 @@ export interface AppModalsProps {
 			remoteId: string | null;
 			workingDirOverride?: string;
 		},
-		enableMaestroP?: boolean,
-		maestroPPath?: string,
-		maestroPMode?: 'interactive' | 'dynamic',
+		enableCldexP?: boolean,
+		cldexPPath?: string,
+		cldexPMode?: 'interactive' | 'dynamic',
 		retryOnAvailabilityErrors?: boolean,
 		retryOnTokenExhaustion?: boolean,
 		additionalDirectories?: AdditionalDirectory[],
@@ -334,8 +334,8 @@ export interface AppModalsProps {
 	onOpenSymphony?: () => void;
 	// Director's Notes
 	onOpenDirectorNotes?: () => void;
-	// Maestro Cue
-	onOpenMaestroCue?: () => void;
+	// Cldex Cue
+	onOpenCldexCue?: () => void;
 	// Pianola
 	onOpenPianola?: () => void;
 	onConfigureCue?: (session: Session) => void;
@@ -814,8 +814,8 @@ export const AppModals = memo(function AppModals(props: AppModalsProps) {
 		onOpenSymphony,
 		// Director's Notes
 		onOpenDirectorNotes,
-		// Maestro Cue
-		onOpenMaestroCue,
+		// Cldex Cue
+		onOpenCldexCue,
 		// Pianola
 		onOpenPianola,
 		onConfigureCue,
@@ -1157,7 +1157,7 @@ export const AppModals = memo(function AppModals(props: AppModalsProps) {
 				onOpenCurrentFileInGraph={onOpenCurrentFileInGraph}
 				onOpenSymphony={onOpenSymphony}
 				onOpenDirectorNotes={onOpenDirectorNotes}
-				onOpenMaestroCue={onOpenMaestroCue}
+				onOpenCldexCue={onOpenCldexCue}
 				onOpenPianola={onOpenPianola}
 				onConfigureCue={onConfigureCue}
 				lightboxImage={lightboxImage}

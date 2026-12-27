@@ -13,9 +13,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 
-// Add updates mock to window.maestro if not present
-if (!(window.maestro as any).updates) {
-	(window.maestro as any).updates = {
+// Add updates mock to window.cldex if not present
+if (!(window.cldex as any).updates) {
+	(window.cldex as any).updates = {
 		check: vi.fn(),
 		download: vi.fn(),
 		listRollbackTargets: vi.fn(),
@@ -75,7 +75,7 @@ const createMockRelease = (
 	tag_name: 'v1.1.0',
 	name: 'Version 1.1.0',
 	body: '## New Features\n- Added feature X\n- Fixed bug Y',
-	html_url: 'https://github.com/RunMaestro/Maestro/releases/tag/v1.1.0',
+	html_url: 'https://github.com/caiqiyue/work-thread/releases/tag/v1.1.0',
 	published_at: '2024-01-15T12:00:00Z',
 	...overrides,
 });
@@ -99,7 +99,7 @@ const createMockUpdateResult = (
 	assetsReady: true,
 	versionsBehind: 1,
 	releases: [createMockRelease()],
-	releasesUrl: 'https://github.com/RunMaestro/Maestro/releases',
+	releasesUrl: 'https://github.com/caiqiyue/work-thread/releases',
 	...overrides,
 });
 
@@ -108,7 +108,7 @@ describe('UpdateCheckModal', () => {
 		vi.clearAllMocks();
 
 		// Default mock: update available
-		(window.maestro as any).updates.check = vi.fn().mockResolvedValue(createMockUpdateResult());
+		(window.cldex as any).updates.check = vi.fn().mockResolvedValue(createMockUpdateResult());
 	});
 
 	afterEach(() => {
@@ -122,7 +122,7 @@ describe('UpdateCheckModal', () => {
 	describe('loading state', () => {
 		it('shows loading message initially', async () => {
 			// Make check take some time
-			(window.maestro as any).updates.check.mockImplementation(
+			(window.cldex as any).updates.check.mockImplementation(
 				() => new Promise((resolve) => setTimeout(() => resolve(createMockUpdateResult()), 100))
 			);
 
@@ -132,7 +132,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('shows spinning loader during check', async () => {
-			(window.maestro as any).updates.check.mockImplementation(
+			(window.cldex as any).updates.check.mockImplementation(
 				() => new Promise((resolve) => setTimeout(() => resolve(createMockUpdateResult()), 100))
 			);
 
@@ -158,7 +158,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('shows versions behind count', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({ versionsBehind: 3 })
 			);
 
@@ -170,7 +170,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('shows singular version when 1 behind', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({ versionsBehind: 1 })
 			);
 
@@ -207,7 +207,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('starts download when download button clicked', async () => {
-			(window.maestro.updates.download as any).mockResolvedValue({ success: true });
+			(window.cldex.updates.download as any).mockResolvedValue({ success: true });
 
 			render(<UpdateCheckModal theme={createMockTheme()} onClose={vi.fn()} />);
 
@@ -217,7 +217,7 @@ describe('UpdateCheckModal', () => {
 
 			fireEvent.click(screen.getByText('Download and Install Update'));
 
-			expect(window.maestro.updates.download).toHaveBeenCalled();
+			expect(window.cldex.updates.download).toHaveBeenCalled();
 		});
 
 		it('shows fallback link to GitHub', async () => {
@@ -260,7 +260,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('toggles release expansion on click', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					versionsBehind: 2,
 					releases: [
@@ -295,7 +295,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('shows release name if different from tag', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					releases: [
 						createMockRelease({
@@ -314,7 +314,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('does not show release name if same as tag', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					releases: [
 						createMockRelease({
@@ -336,7 +336,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('strips version prefix from release name with pipe separator', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					releases: [
 						createMockRelease({
@@ -360,7 +360,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('strips version prefix from release name with dash separator', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					releases: [
 						createMockRelease({
@@ -380,7 +380,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('keeps release name when it does not start with version', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					releases: [
 						createMockRelease({
@@ -400,7 +400,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('shows fallback text when no release body', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					releases: [createMockRelease({ body: '' })],
 				})
@@ -420,7 +420,7 @@ describe('UpdateCheckModal', () => {
 
 	describe('up to date state', () => {
 		it('shows up to date message', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					updateAvailable: false,
 					versionsBehind: 0,
@@ -436,7 +436,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('shows current version', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					currentVersion: '1.2.3',
 					updateAvailable: false,
@@ -447,12 +447,12 @@ describe('UpdateCheckModal', () => {
 			render(<UpdateCheckModal theme={createMockTheme()} onClose={vi.fn()} />);
 
 			await waitFor(() => {
-				expect(screen.getByText('Maestro v1.2.3')).toBeInTheDocument();
+				expect(screen.getByText('Cldex v1.2.3')).toBeInTheDocument();
 			});
 		});
 
 		it('shows view all releases link', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					updateAvailable: false,
 					versionsBehind: 0,
@@ -467,7 +467,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('opens releases URL when view all releases clicked', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					updateAvailable: false,
 					versionsBehind: 0,
@@ -482,8 +482,8 @@ describe('UpdateCheckModal', () => {
 
 			fireEvent.click(screen.getByText('View all releases'));
 
-			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(
-				'https://github.com/RunMaestro/Maestro/releases'
+			expect(window.cldex.shell.openExternal).toHaveBeenCalledWith(
+				'https://github.com/caiqiyue/work-thread/releases'
 			);
 		});
 	});
@@ -494,7 +494,7 @@ describe('UpdateCheckModal', () => {
 
 	describe('error state', () => {
 		it('shows error message', async () => {
-			(window.maestro as any).updates.check.mockRejectedValue(new Error('Network error'));
+			(window.cldex as any).updates.check.mockRejectedValue(new Error('Network error'));
 
 			render(<UpdateCheckModal theme={createMockTheme()} onClose={vi.fn()} />);
 
@@ -504,7 +504,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('shows manual check link on error', async () => {
-			(window.maestro as any).updates.check.mockRejectedValue(new Error('Failed'));
+			(window.cldex as any).updates.check.mockRejectedValue(new Error('Failed'));
 
 			render(<UpdateCheckModal theme={createMockTheme()} onClose={vi.fn()} />);
 
@@ -514,7 +514,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('opens releases URL when manual check clicked', async () => {
-			(window.maestro as any).updates.check.mockRejectedValue(new Error('Failed'));
+			(window.cldex as any).updates.check.mockRejectedValue(new Error('Failed'));
 
 			render(<UpdateCheckModal theme={createMockTheme()} onClose={vi.fn()} />);
 
@@ -524,13 +524,13 @@ describe('UpdateCheckModal', () => {
 
 			fireEvent.click(screen.getByText('Check releases manually'));
 
-			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(
-				'https://github.com/RunMaestro/Maestro/releases'
+			expect(window.cldex.shell.openExternal).toHaveBeenCalledWith(
+				'https://github.com/caiqiyue/work-thread/releases'
 			);
 		});
 
 		it('handles non-Error exceptions', async () => {
-			(window.maestro as any).updates.check.mockRejectedValue('String error');
+			(window.cldex as any).updates.check.mockRejectedValue('String error');
 
 			render(<UpdateCheckModal theme={createMockTheme()} onClose={vi.fn()} />);
 
@@ -557,11 +557,11 @@ describe('UpdateCheckModal', () => {
 			fireEvent.click(refreshButton);
 
 			// Should call check again
-			expect((window.maestro as any).updates.check).toHaveBeenCalledTimes(2);
+			expect((window.cldex as any).updates.check).toHaveBeenCalledTimes(2);
 		});
 
 		it('is disabled while loading', async () => {
-			(window.maestro as any).updates.check.mockImplementation(
+			(window.cldex as any).updates.check.mockImplementation(
 				() => new Promise((resolve) => setTimeout(() => resolve(createMockUpdateResult()), 100))
 			);
 
@@ -573,7 +573,7 @@ describe('UpdateCheckModal', () => {
 
 		it('shows spinning icon while refreshing', async () => {
 			let resolveCheck: (value: any) => void;
-			(window.maestro as any).updates.check.mockImplementation(
+			(window.cldex as any).updates.check.mockImplementation(
 				() =>
 					new Promise((resolve) => {
 						resolveCheck = resolve;
@@ -732,7 +732,7 @@ describe('UpdateCheckModal', () => {
 
 	describe('multiple releases', () => {
 		it('shows all releases', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					versionsBehind: 3,
 					releases: [
@@ -753,7 +753,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('keeps all releases collapsed when multiple', async () => {
-			(window.maestro as any).updates.check.mockResolvedValue(
+			(window.cldex as any).updates.check.mockResolvedValue(
 				createMockUpdateResult({
 					versionsBehind: 2,
 					releases: [
@@ -781,12 +781,12 @@ describe('UpdateCheckModal', () => {
 	describe('auto-update download flow', () => {
 		beforeEach(() => {
 			// Reset download mock
-			(window.maestro.updates.download as any).mockReset();
-			(window.maestro.updates.install as any).mockReset();
+			(window.cldex.updates.download as any).mockReset();
+			(window.cldex.updates.install as any).mockReset();
 		});
 
 		it('calls download API when download button is clicked', async () => {
-			(window.maestro.updates.download as any).mockResolvedValue({ success: true });
+			(window.cldex.updates.download as any).mockResolvedValue({ success: true });
 
 			render(<UpdateCheckModal theme={createMockTheme()} onClose={vi.fn()} />);
 
@@ -796,12 +796,12 @@ describe('UpdateCheckModal', () => {
 
 			fireEvent.click(screen.getByText('Download and Install Update'));
 
-			expect(window.maestro.updates.download).toHaveBeenCalledTimes(1);
+			expect(window.cldex.updates.download).toHaveBeenCalledTimes(1);
 		});
 
 		it('shows downloading state when download starts', async () => {
 			// Make download take some time
-			(window.maestro.updates.download as any).mockImplementation(
+			(window.cldex.updates.download as any).mockImplementation(
 				() => new Promise((resolve) => setTimeout(() => resolve({ success: true }), 100))
 			);
 
@@ -820,7 +820,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('disables download button while downloading', async () => {
-			(window.maestro.updates.download as any).mockImplementation(
+			(window.cldex.updates.download as any).mockImplementation(
 				() => new Promise((resolve) => setTimeout(() => resolve({ success: true }), 100))
 			);
 
@@ -840,7 +840,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('disables refresh button while downloading', async () => {
-			(window.maestro.updates.download as any).mockImplementation(
+			(window.cldex.updates.download as any).mockImplementation(
 				() => new Promise((resolve) => setTimeout(() => resolve({ success: true }), 100))
 			);
 
@@ -861,7 +861,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('shows download error when download fails', async () => {
-			(window.maestro.updates.download as any).mockResolvedValue({
+			(window.cldex.updates.download as any).mockResolvedValue({
 				success: false,
 				error: 'Download failed: network error',
 			});
@@ -881,7 +881,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('shows manual download link on error', async () => {
-			(window.maestro.updates.download as any).mockResolvedValue({
+			(window.cldex.updates.download as any).mockResolvedValue({
 				success: false,
 				error: 'Some error',
 			});
@@ -900,7 +900,7 @@ describe('UpdateCheckModal', () => {
 		});
 
 		it('opens GitHub releases when manual download link is clicked after error', async () => {
-			(window.maestro.updates.download as any).mockResolvedValue({
+			(window.cldex.updates.download as any).mockResolvedValue({
 				success: false,
 				error: 'Some error',
 			});
@@ -919,20 +919,20 @@ describe('UpdateCheckModal', () => {
 
 			fireEvent.click(screen.getByText('Download manually from GitHub'));
 
-			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(
-				'https://github.com/RunMaestro/Maestro/releases'
+			expect(window.cldex.shell.openExternal).toHaveBeenCalledWith(
+				'https://github.com/caiqiyue/work-thread/releases'
 			);
 		});
 
 		it('subscribes to status updates on mount', async () => {
 			render(<UpdateCheckModal theme={createMockTheme()} onClose={vi.fn()} />);
 
-			expect(window.maestro.updates.onStatus).toHaveBeenCalled();
+			expect(window.cldex.updates.onStatus).toHaveBeenCalled();
 		});
 
 		it('unsubscribes from status updates on unmount', async () => {
 			const mockUnsubscribe = vi.fn();
-			(window.maestro.updates.onStatus as any).mockReturnValue(mockUnsubscribe);
+			(window.cldex.updates.onStatus as any).mockReturnValue(mockUnsubscribe);
 
 			const { unmount } = render(<UpdateCheckModal theme={createMockTheme()} onClose={vi.fn()} />);
 
@@ -950,7 +950,7 @@ describe('UpdateCheckModal', () => {
 		it('calls install API when restart button is clicked', async () => {
 			// Simulate downloaded state via onStatus callback
 			let statusCallback: ((status: any) => void) | null = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
@@ -970,12 +970,12 @@ describe('UpdateCheckModal', () => {
 
 			fireEvent.click(screen.getByText('Restart to Update'));
 
-			expect(window.maestro.updates.install).toHaveBeenCalled();
+			expect(window.cldex.updates.install).toHaveBeenCalled();
 		});
 
 		it('shows restart button after download completes', async () => {
 			let statusCallback: ((status: any) => void) | null = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
@@ -999,7 +999,7 @@ describe('UpdateCheckModal', () => {
 
 		it('restart button has success styling', async () => {
 			let statusCallback: ((status: any) => void) | null = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
@@ -1028,7 +1028,7 @@ describe('UpdateCheckModal', () => {
 	describe('download progress', () => {
 		it('shows progress bar during download', async () => {
 			let statusCallback: ((status: any) => void) | null = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
@@ -1053,7 +1053,7 @@ describe('UpdateCheckModal', () => {
 
 		it('shows download speed', async () => {
 			let statusCallback: ((status: any) => void) | null = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
@@ -1076,7 +1076,7 @@ describe('UpdateCheckModal', () => {
 
 		it('shows transferred and total bytes', async () => {
 			let statusCallback: ((status: any) => void) | null = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
@@ -1099,7 +1099,7 @@ describe('UpdateCheckModal', () => {
 
 		it('updates progress bar width based on percent', async () => {
 			let statusCallback: ((status: any) => void) | null = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
@@ -1127,7 +1127,7 @@ describe('UpdateCheckModal', () => {
 
 		it('handles error status from onStatus callback', async () => {
 			let statusCallback: ((status: any) => void) | null = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
@@ -1173,14 +1173,14 @@ describe('UpdateCheckModal', () => {
 
 			fireEvent.click(screen.getByText('Or download manually from GitHub'));
 
-			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(
-				'https://github.com/RunMaestro/Maestro/releases'
+			expect(window.cldex.shell.openExternal).toHaveBeenCalledWith(
+				'https://github.com/caiqiyue/work-thread/releases'
 			);
 		});
 
 		it('fallback link is visible during download', async () => {
 			let statusCallback: ((status: any) => void) | null = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
@@ -1203,7 +1203,7 @@ describe('UpdateCheckModal', () => {
 
 		it('fallback link is visible after download completes', async () => {
 			let statusCallback: ((status: any) => void) | null = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
@@ -1240,7 +1240,7 @@ describe('UpdateCheckModal', () => {
 
 		const renderDownloaded = async () => {
 			let statusCallback: ((status: any) => void) | null = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
@@ -1255,8 +1255,8 @@ describe('UpdateCheckModal', () => {
 		};
 
 		beforeEach(() => {
-			(window.maestro.updates.install as any).mockReset();
-			vi.mocked(window.maestro.autorun.saveRestartResume).mockReset().mockResolvedValue(1);
+			(window.cldex.updates.install as any).mockReset();
+			vi.mocked(window.cldex.autorun.saveRestartResume).mockReset().mockResolvedValue(1);
 		});
 
 		afterEach(() => {
@@ -1289,19 +1289,19 @@ describe('UpdateCheckModal', () => {
 
 			fireEvent.click(screen.getByText('Restart to Update'));
 			expect(screen.getByText('Auto Run will resume')).toBeInTheDocument();
-			expect(window.maestro.updates.install).not.toHaveBeenCalled();
+			expect(window.cldex.updates.install).not.toHaveBeenCalled();
 
 			fireEvent.click(screen.getByText('Restart and Resume Auto Run'));
 
 			await waitFor(() => {
-				expect(window.maestro.updates.install).toHaveBeenCalled();
+				expect(window.cldex.updates.install).toHaveBeenCalled();
 			});
-			const [entries] = vi.mocked(window.maestro.autorun.saveRestartResume).mock.calls[0];
+			const [entries] = vi.mocked(window.cldex.autorun.saveRestartResume).mock.calls[0];
 			expect(entries.map((e) => e.sessionId)).toEqual(['agent-a']);
 		});
 
 		it('does not restart when the run could not be saved', async () => {
-			vi.mocked(window.maestro.autorun.saveRestartResume).mockRejectedValue(new Error('disk full'));
+			vi.mocked(window.cldex.autorun.saveRestartResume).mockRejectedValue(new Error('disk full'));
 			startResumableRun();
 			await renderDownloaded();
 
@@ -1309,14 +1309,14 @@ describe('UpdateCheckModal', () => {
 			fireEvent.click(screen.getByText('Restart and Resume Auto Run'));
 
 			await waitFor(() => {
-				expect(window.maestro.autorun.saveRestartResume).toHaveBeenCalled();
+				expect(window.cldex.autorun.saveRestartResume).toHaveBeenCalled();
 			});
 			await waitFor(() => {
 				expect(
 					screen.getByText('Restart and Resume Auto Run').closest('button')
 				).not.toBeDisabled();
 			});
-			expect(window.maestro.updates.install).not.toHaveBeenCalled();
+			expect(window.cldex.updates.install).not.toHaveBeenCalled();
 		});
 	});
 
@@ -1336,17 +1336,17 @@ describe('UpdateCheckModal', () => {
 
 		beforeEach(() => {
 			statusCallback = null;
-			(window.maestro.updates.onStatus as any).mockImplementation((cb: any) => {
+			(window.cldex.updates.onStatus as any).mockImplementation((cb: any) => {
 				statusCallback = cb;
 				return vi.fn();
 			});
-			(window.maestro.updates as any).listRollbackTargets = vi.fn().mockResolvedValue({
+			(window.cldex.updates as any).listRollbackTargets = vi.fn().mockResolvedValue({
 				currentVersion: '1.0.0',
 				releases: [{ ...olderRelease, prerelease: false }],
-				releasesUrl: 'https://github.com/RunMaestro/Maestro/releases',
+				releasesUrl: 'https://github.com/caiqiyue/work-thread/releases',
 			});
-			(window.maestro.updates as any).rollback = vi.fn().mockResolvedValue({ success: true });
-			(window.maestro.updates.install as any).mockReset();
+			(window.cldex.updates as any).rollback = vi.fn().mockResolvedValue({ success: true });
+			(window.cldex.updates.install as any).mockReset();
 		});
 
 		afterEach(() => {
@@ -1374,7 +1374,7 @@ describe('UpdateCheckModal', () => {
 			});
 			expect(screen.getByText('Roll back to an earlier version')).toBeInTheDocument();
 			expect(screen.queryByText('v0.9.0')).not.toBeInTheDocument();
-			expect(window.maestro.updates.listRollbackTargets).not.toHaveBeenCalled();
+			expect(window.cldex.updates.listRollbackTargets).not.toHaveBeenCalled();
 		});
 
 		it('shows the update and the earlier releases in the same window', async () => {
@@ -1382,7 +1382,7 @@ describe('UpdateCheckModal', () => {
 
 			expect(screen.getByText('- Steady')).toBeInTheDocument();
 			expect(screen.getByText('Download and Install Update')).toBeInTheDocument();
-			expect(window.maestro.updates.listRollbackTargets).toHaveBeenCalledWith(false);
+			expect(window.cldex.updates.listRollbackTargets).toHaveBeenCalledWith(false);
 
 			fireEvent.click(screen.getByText('Roll back to an earlier version'));
 			expect(screen.queryByText('v0.9.0')).not.toBeInTheDocument();
@@ -1392,7 +1392,7 @@ describe('UpdateCheckModal', () => {
 			await renderWithRollbackOpen();
 
 			fireEvent.click(screen.getByText('Roll Back'));
-			expect(window.maestro.updates.rollback).toHaveBeenCalledWith('v0.9.0');
+			expect(window.cldex.updates.rollback).toHaveBeenCalledWith('v0.9.0');
 
 			statusCallback!({ status: 'downloaded', info: { version: '0.9.0' } });
 
@@ -1400,11 +1400,11 @@ describe('UpdateCheckModal', () => {
 				expect(screen.getByText('Restart to Roll Back to v0.9.0')).toBeInTheDocument();
 			});
 			fireEvent.click(screen.getByText('Restart to Roll Back to v0.9.0'));
-			expect(window.maestro.updates.install).toHaveBeenCalled();
+			expect(window.cldex.updates.install).toHaveBeenCalled();
 		});
 
 		it('shows why a rollback download failed', async () => {
-			(window.maestro.updates as any).rollback = vi
+			(window.cldex.updates as any).rollback = vi
 				.fn()
 				.mockResolvedValue({ success: false, error: 'ENOSPC: disk full' });
 			await renderWithRollbackOpen();
@@ -1422,7 +1422,7 @@ describe('UpdateCheckModal', () => {
 				expect(screen.getByText('Download and Install Update')).toBeInTheDocument();
 			});
 
-			// e.g. `maestro-cli rollback 0.9.0` finished while this window was open
+			// e.g. `cldex-cli rollback 0.9.0` finished while this window was open
 			statusCallback!({ status: 'downloaded', info: { version: '0.9.0' } });
 
 			// The rollback section unfolds itself to offer the restart; the update keeps its button.
@@ -1438,7 +1438,7 @@ describe('UpdateCheckModal', () => {
 			await waitFor(() => {
 				expect(screen.getByText('Download and Install Update')).toBeInTheDocument();
 			});
-			expect(window.maestro.updates.listRollbackTargets).not.toHaveBeenCalled();
+			expect(window.cldex.updates.listRollbackTargets).not.toHaveBeenCalled();
 
 			// The section opened without a click; it must still fetch its list
 			// rather than claim no earlier release can be installed.
@@ -1447,7 +1447,7 @@ describe('UpdateCheckModal', () => {
 			await waitFor(() => {
 				expect(screen.getByText('- Steady')).toBeInTheDocument();
 			});
-			expect(window.maestro.updates.listRollbackTargets).toHaveBeenCalledWith(false);
+			expect(window.cldex.updates.listRollbackTargets).toHaveBeenCalledWith(false);
 			expect(
 				screen.queryByText('No earlier releases can be installed on this platform.')
 			).not.toBeInTheDocument();
@@ -1471,9 +1471,9 @@ describe('UpdateCheckModal', () => {
 
 			fireEvent.click(screen.getByText('Restart to Roll Back to v0.9.0'));
 
-			expect(screen.getByText('Maestro is busy')).toBeInTheDocument();
+			expect(screen.getByText('Cldex is busy')).toBeInTheDocument();
 			expect(screen.queryByText(/Restart and Resume/)).not.toBeInTheDocument();
-			expect(window.maestro.updates.install).not.toHaveBeenCalled();
+			expect(window.cldex.updates.install).not.toHaveBeenCalled();
 		});
 	});
 });

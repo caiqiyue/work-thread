@@ -30,7 +30,7 @@ import { formatTimestamp } from '../../shared/formatters';
 import { humanizeCueEventType } from '../../shared/cue/cue-summary';
 import { getTokenSourcePill } from '../../shared/claudeTokenModeLabel';
 import { stripAnsiCodes } from '../../shared/stringUtils';
-import { stripMaestroMarkers } from '../../shared/goalDriven/goalMarkers';
+import { stripCldexMarkers } from '../../shared/goalDriven/goalMarkers';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { generateTerminalProseStyles } from '../utils/markdownConfig';
 import { calculateContextDisplay, calculateDisplayInputTokens } from '../utils/contextUsage';
@@ -175,7 +175,7 @@ export function HistoryDetailModal({
 	const colors = getPillColor(entry.type, theme);
 	const Icon = getEntryIcon(entry.type);
 
-	// Claude-only per-turn token source pill (TUI = maestro-p / Max plan, API =
+	// Claude-only per-turn token source pill (TUI = cldex-p / Max plan, API =
 	// claude --print). Absent on non-Claude and older entries, and hidden entirely
 	// when the "Provider Mode Pill" display setting is off. Shares its label and
 	// tooltip with the live chat pill so the two can never drift.
@@ -202,9 +202,9 @@ export function HistoryDetailModal({
 	// megabytes, and this text goes through markdown rendering.
 	const shown = clampHistoryEntry(entry);
 	const rawResponse = shown.fullResponse || shown.summary || '';
-	// Strip ANSI, then the internal `<!-- maestro:... -->` control markers the Auto
+	// Strip ANSI, then the internal `<!-- cldex:... -->` control markers the Auto
 	// Run engine reads (progress/goal-complete/deadlock/halt) - users shouldn't see them.
-	const cleanResponse = stripMaestroMarkers(stripAnsiCodes(rawResponse));
+	const cleanResponse = stripCldexMarkers(stripAnsiCodes(rawResponse));
 	const resizableModal = useResizableModal({
 		resizeKey: 'history-detail',
 		defaultSize: { width: 960, height: 720 },

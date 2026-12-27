@@ -83,7 +83,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 	const [downloadKind, setDownloadKind] = useState<DownloadKind | null>(null);
 	const [downloadTag, setDownloadTag] = useState<string | null>(null);
 	// A finished download names its version, which settles the question even for
-	// a download this modal did not start (`maestro-cli rollback`). Mid-download
+	// a download this modal did not start (`cldex-cli rollback`). Mid-download
 	// status carries no version, so the modal's own request decides then.
 	const downloadedVersion = downloadStatus.info?.version;
 	const activeDownloadKind: DownloadKind = downloadedVersion
@@ -101,7 +101,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 	const [rollbackResult, setRollbackResult] = useState<RollbackTargetsResult | null>(null);
 	const [rollbackReload, setRollbackReload] = useState(0);
 	// A rollback in flight or ready to install keeps its section open, even one
-	// started outside this window (`maestro-cli rollback`).
+	// started outside this window (`cldex-cli rollback`).
 	const showRollback =
 		rollbackOpen ||
 		(activeDownloadKind === 'rollback' &&
@@ -150,7 +150,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 		if (!showRollback) return;
 		let cancelled = false;
 		setRollbackLoading(true);
-		window.maestro.updates
+		window.cldex.updates
 			.listRollbackTargets(enableBetaUpdates)
 			.then((targets) => {
 				if (!cancelled) setRollbackResult(targets);
@@ -160,7 +160,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 				setRollbackResult({
 					currentVersion: __APP_VERSION__,
 					releases: [],
-					releasesUrl: 'https://github.com/RunMaestro/Maestro/releases',
+					releasesUrl: 'https://github.com/caiqiyue/work-thread/releases',
 					error: ipcErrorMessage(error, 'Failed to load earlier releases'),
 				});
 			})
@@ -174,7 +174,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 
 	// Subscribe to update status changes
 	useEffect(() => {
-		const unsubscribe = window.maestro.updates.onStatus((status) => {
+		const unsubscribe = window.cldex.updates.onStatus((status) => {
 			setDownloadStatus(status);
 			if (status.status === 'error' && status.error) {
 				setDownloadError(status.error);
@@ -187,7 +187,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 		setLoading(true);
 		setDownloadError(null);
 		try {
-			const updateResult = await window.maestro.updates.check(enableBetaUpdates);
+			const updateResult = await window.cldex.updates.check(enableBetaUpdates);
 			setResult(updateResult);
 			// Auto-expand if only 1 version behind, otherwise keep all collapsed
 			if (updateResult.updateAvailable && updateResult.releases.length === 1) {
@@ -203,7 +203,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 				assetsReady: false,
 				versionsBehind: 0,
 				releases: [],
-				releasesUrl: 'https://github.com/RunMaestro/Maestro/releases',
+				releasesUrl: 'https://github.com/caiqiyue/work-thread/releases',
 				error: error instanceof Error ? error.message : 'Failed to check for updates',
 			});
 		} finally {
@@ -237,7 +237,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 		// from GitHub's CDN asset path instead of the flaky `releases.atom` feed.
 		// `result.releases` is newest-first, so [0] is the version shown to the user.
 		const targetTag = result?.releases?.[0]?.tag_name;
-		const downloadResult = await window.maestro.updates.download(targetTag);
+		const downloadResult = await window.cldex.updates.download(targetTag);
 		if (!downloadResult.success && downloadResult.error) {
 			setDownloadError(downloadResult.error);
 			setDownloadStatus({ status: 'error', error: downloadResult.error });
@@ -254,7 +254,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 			status: 'downloading',
 			progress: { percent: 0, bytesPerSecond: 0, total: 0, transferred: 0 },
 		});
-		const rollbackResult = await window.maestro.updates.rollback(tag);
+		const rollbackResult = await window.cldex.updates.rollback(tag);
 		if (!rollbackResult.success && rollbackResult.error) {
 			setDownloadError(rollbackResult.error);
 			setDownloadStatus({ status: 'error', error: rollbackResult.error });
@@ -266,7 +266,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 			setShowBusyWarning(true);
 			return;
 		}
-		window.maestro.updates.install();
+		window.cldex.updates.install();
 	};
 
 	const handleRestartNow = async () => {
@@ -288,7 +288,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 		}
 		setShowBusyWarning(false);
 		setRestartPending(false);
-		window.maestro.updates.install();
+		window.cldex.updates.install();
 	};
 
 	const handleRestartWhenIdle = () => {
@@ -305,7 +305,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 	const isUpdateDownloaded = isDownloaded && activeDownloadKind === 'update';
 	const isRollbackDownloaded = isDownloaded && activeDownloadKind === 'rollback';
 
-	const releasesUrl = result?.releasesUrl ?? 'https://github.com/RunMaestro/Maestro/releases';
+	const releasesUrl = result?.releasesUrl ?? 'https://github.com/caiqiyue/work-thread/releases';
 
 	// Each section shows only its own download: a failed rollback is not a failed update.
 	const ownsDownload = (kind: DownloadKind) => activeDownloadKind === kind;
@@ -390,7 +390,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 						</div>
 						<div className="text-xs mt-0.5" style={{ color: theme.colors.textDim }}>
 							{isAppActive
-								? 'Maestro will restart automatically once all agents and Auto Runs finish.'
+								? 'Cldex will restart automatically once all agents and Auto Runs finish.'
 								: 'Restarting…'}
 						</div>
 					</div>
@@ -434,14 +434,14 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 					/>
 					<div className="flex-1">
 						<div className="text-sm font-bold" style={{ color: theme.colors.textMain }}>
-							{onlyResumableWork ? `${autoRunNoun} will resume` : 'Maestro is busy'}
+							{onlyResumableWork ? `${autoRunNoun} will resume` : 'Cldex is busy'}
 						</div>
 						<div className="text-xs mt-0.5" style={{ color: theme.colors.textDim }}>
 							{onlyResumableWork ? (
 								<>
-									Maestro saves {resumableCount === 1 ? 'its' : 'each run’s'} place, restarts into
-									the new version, and continues at the task it was on. That task starts over from
-									the top.
+									Cldex saves {resumableCount === 1 ? 'its' : 'each run’s'} place, restarts into the
+									new version, and continues at the task it was on. That task starts over from the
+									top.
 								</>
 							) : (
 								<>
@@ -739,12 +739,12 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 								You're up to date!
 							</div>
 							<div className="text-xs font-mono" style={{ color: theme.colors.textDim }}>
-								Maestro v{result?.currentVersion || __APP_VERSION__}
+								Cldex v{result?.currentVersion || __APP_VERSION__}
 							</div>
 						</div>
 						<button
 							onClick={() =>
-								openUrl(result?.releasesUrl || 'https://github.com/RunMaestro/Maestro/releases')
+								openUrl(result?.releasesUrl || 'https://github.com/caiqiyue/work-thread/releases')
 							}
 							className="flex items-center gap-2 text-xs hover:underline mt-2"
 							style={{ color: theme.colors.accent }}
@@ -798,7 +798,7 @@ export function UpdateCheckModal({ theme, onClose }: UpdateCheckModalProps) {
 										`Restart to Roll Back to ${activeDownloadTag ?? 'This Version'}`
 									)}
 									<div className="text-xs text-center" style={{ color: theme.colors.textDim }}>
-										{activeDownloadTag} is downloaded and installs the next time Maestro restarts or
+										{activeDownloadTag} is downloaded and installs the next time Cldex restarts or
 										quits.
 									</div>
 								</div>

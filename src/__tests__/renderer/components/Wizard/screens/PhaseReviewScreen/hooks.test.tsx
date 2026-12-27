@@ -18,8 +18,8 @@ vi.mock('../../../../../../renderer/utils/sentry', () => sentryMocks);
 describe('PhaseReviewScreen hooks', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
-		vi.mocked(window.maestro.autorun.writeDoc).mockResolvedValue({ success: true });
-		vi.mocked(window.maestro.autorun.deleteImage).mockResolvedValue({ success: true });
+		vi.mocked(window.cldex.autorun.writeDoc).mockResolvedValue({ success: true });
+		vi.mocked(window.cldex.autorun.deleteImage).mockResolvedValue({ success: true });
 	});
 
 	afterEach(() => {
@@ -66,8 +66,8 @@ describe('PhaseReviewScreen hooks', () => {
 		await act(async () => {
 			await result.current.handleRemoveAttachment('images/a.png');
 		});
-		expect(window.maestro.autorun.deleteImage).toHaveBeenCalledWith(
-			'/project/.maestro/playbooks',
+		expect(window.cldex.autorun.deleteImage).toHaveBeenCalledWith(
+			'/project/.cldex/playbooks',
 			'images/a.png'
 		);
 	});
@@ -78,7 +78,7 @@ describe('PhaseReviewScreen hooks', () => {
 			({ localContent }) =>
 				usePhaseReviewAutosave({
 					localContent,
-					folderPath: '/project/.maestro/playbooks',
+					folderPath: '/project/.cldex/playbooks',
 					currentDoc: docs[0],
 					currentDocumentIndex: 0,
 					setEditedPhase1Content,
@@ -92,8 +92,8 @@ describe('PhaseReviewScreen hooks', () => {
 			await Promise.resolve();
 		});
 
-		expect(window.maestro.autorun.writeDoc).toHaveBeenCalledWith(
-			'/project/.maestro/playbooks',
+		expect(window.cldex.autorun.writeDoc).toHaveBeenCalledWith(
+			'/project/.cldex/playbooks',
 			'Phase-01.md',
 			'# Updated'
 		);

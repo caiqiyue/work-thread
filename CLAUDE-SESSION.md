@@ -1,6 +1,6 @@
 # CLAUDE-SESSION.md
 
-Session interface (agent data model) and code conventions for the Maestro codebase. For the main guide, see [[CLAUDE.md]].
+Session interface (agent data model) and code conventions for the Cldex codebase. For the main guide, see [[CLAUDE.md]].
 
 > **Terminology:** In code, the `Session` interface represents what users see as an **agent** in the Left Bar. The name is historical. Within each agent, "provider sessions" refer to individual conversation contexts (tabs). See [[CLAUDE.md#terminology-agent-vs-session]] for the full distinction.
 
@@ -104,7 +104,7 @@ interface Session {
 	// Overrides and misc
 	customModel?: string; // Agent-level model override (AITab.customModel wins per tab)
 	customEffort?: string;
-	enableMaestroP?: boolean; // Adaptive Mode; maestroPMode?: 'interactive' | 'dynamic'
+	enableCldexP?: boolean; // Adaptive Mode; cldexPMode?: 'interactive' | 'dynamic'
 	cliActivity?: SessionCliActivity; // A playbook run holding this agent's cwd
 	symphonyMetadata?: SymphonySessionMetadata;
 }
@@ -173,7 +173,7 @@ type UnifiedTabRef = { type: 'ai' | 'file' | 'terminal' | 'browser' | 'group'; i
 
 - Strict mode enabled
 - Interface definitions for all data structures
-- The IPC bridge is `src/main/preload/` (one module per `window.maestro.*` namespace, assembled in `preload/index.ts`); the renderer-side `window.maestro` typings live in `src/renderer/global.d.ts`
+- The IPC bridge is `src/main/preload/` (one module per `window.cldex.*` namespace, assembled in `preload/index.ts`); the renderer-side `window.cldex` typings live in `src/renderer/global.d.ts`
 
 ### React Components
 

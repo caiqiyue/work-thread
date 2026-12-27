@@ -3,7 +3,7 @@
  *
  * The Extensions view lists TWO sources behind one tiled grid:
  *  - first-party Encore features (the `encoreFeatures.*` flags), and
- *  - community plugins (from `window.maestro.plugins.list()`).
+ *  - community plugins (from `window.cldex.plugins.list()`).
  *
  * Both are projected onto a single `UnifiedExtension` shape so the grid, the
  * category/search/only-installed filters, and the details pane treat them

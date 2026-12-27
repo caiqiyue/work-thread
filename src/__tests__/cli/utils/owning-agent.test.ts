@@ -143,7 +143,7 @@ describe('resolveTargetAgent', () => {
 
 	it('honors --agent over everything else', () => {
 		vi.mocked(getSessionById).mockReturnValue(agent('flagged', '/x'));
-		const env = { MAESTRO_TERMINAL_AGENT_ID: 'term-agent' };
+		const env = { CLDEX_TERMINAL_AGENT_ID: 'term-agent' };
 		const resolved = resolveTargetAgent('/repo/a.ts', 'flagged', env, sessions);
 		expect('agent' in resolved && resolved.agent.id).toBe('flagged');
 	});
@@ -156,25 +156,25 @@ describe('resolveTargetAgent', () => {
 	});
 
 	it("defaults to the terminal tab's agent, even for a path outside every workspace", () => {
-		const env = { MAESTRO_TERMINAL_AGENT_ID: 'term-agent' };
+		const env = { CLDEX_TERMINAL_AGENT_ID: 'term-agent' };
 		const resolved = resolveTargetAgent('/home/me/.bashrc', undefined, env, sessions);
 		expect(resolved).toEqual({ agent: sessions[1], others: [] });
 	});
 
 	it("prefers the shell's terminal owner over the path's owner", () => {
-		const env = { MAESTRO_TERMINAL_AGENT_ID: 'term-agent' };
+		const env = { CLDEX_TERMINAL_AGENT_ID: 'term-agent' };
 		const resolved = resolveTargetAgent('/repo/a.ts', undefined, env, sessions);
 		expect('agent' in resolved && resolved.agent.id).toBe('term-agent');
 	});
 
 	it("uses an agent turn's own identity as the shell owner", () => {
-		const env = { MAESTRO_CALLER_AGENT_ID: 'term-agent' };
+		const env = { CLDEX_CALLER_AGENT_ID: 'term-agent' };
 		const resolved = resolveTargetAgent('/repo/a.ts', undefined, env, sessions);
 		expect('agent' in resolved && resolved.agent.id).toBe('term-agent');
 	});
 
 	it('ignores a shell owner that no longer exists and falls back to the path', () => {
-		const env = { MAESTRO_TERMINAL_AGENT_ID: 'deleted-agent' };
+		const env = { CLDEX_TERMINAL_AGENT_ID: 'deleted-agent' };
 		const resolved = resolveTargetAgent('/repo/a.ts', undefined, env, sessions);
 		expect('agent' in resolved && resolved.agent.id).toBe('repo-agent');
 	});

@@ -55,20 +55,20 @@ beforeEach(() => {
 	useSettingsStore.setState({ shellEnvVars: {}, defaultShell: 'zsh' } as never);
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const maestro = (window as any).maestro;
-	maestro.process.spawnTerminalTab = mockSpawnTerminalTab;
-	maestro.process.write = mockWrite;
-	maestro.process.kill = vi.fn().mockResolvedValue(true);
-	maestro.process.onExit = vi.fn((handler: typeof exitHandler) => {
+	const cldex = (window as any).cldex;
+	cldex.process.spawnTerminalTab = mockSpawnTerminalTab;
+	cldex.process.write = mockWrite;
+	cldex.process.kill = vi.fn().mockResolvedValue(true);
+	cldex.process.onExit = vi.fn((handler: typeof exitHandler) => {
 		exitHandler = handler;
 		return () => {};
 	});
-	maestro.process.onData = vi.fn((handler: typeof dataHandler) => {
+	cldex.process.onData = vi.fn((handler: typeof dataHandler) => {
 		dataHandler = handler;
 		return () => {};
 	});
-	maestro.feedback.getGhLoginCommand = vi.fn().mockResolvedValue(LOGIN);
-	maestro.feedback.checkGhAuth = vi.fn().mockResolvedValue({ authenticated: true });
+	cldex.feedback.getGhLoginCommand = vi.fn().mockResolvedValue(LOGIN);
+	cldex.feedback.checkGhAuth = vi.fn().mockResolvedValue({ authenticated: true });
 });
 
 async function startLogin() {
@@ -144,7 +144,7 @@ describe('GitHubLoginModal', () => {
 		});
 
 		await waitFor(() => expect(onSignedIn).toHaveBeenCalledOnce());
-		expect(window.maestro.feedback.checkGhAuth).toHaveBeenCalledWith({ fresh: true });
+		expect(window.cldex.feedback.checkGhAuth).toHaveBeenCalledWith({ fresh: true });
 	});
 
 	it('stays open with a retry when the login fails, and Check Again can still continue', async () => {

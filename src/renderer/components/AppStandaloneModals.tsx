@@ -28,7 +28,7 @@ import { GistPublishModal } from './GistPublishModal';
 import type { GistInfo } from './GistPublishModal';
 import { DeleteAgentConfirmModal } from './DeleteAgentConfirmModal';
 import { ImageAnnotator } from './ImageAnnotator/ImageAnnotator';
-import { MaestroWizard, WizardResumeModal } from './Wizard';
+import { CldexWizard, WizardResumeModal } from './Wizard';
 import { TourOverlay } from './Wizard/tour';
 import type { SymphonyContributionData } from './SymphonyModal';
 import type { MindMapLayoutType } from './DocumentGraph/mindMapLayouts';
@@ -459,8 +459,8 @@ function AppStandaloneModalsInner({
 				</Suspense>
 			)}
 
-			{/* --- MAESTRO CUE MODAL (lazy-loaded, Encore Feature) --- */}
-			{encoreFeatures.maestroCue && cueModalOpen && (
+			{/* --- CLDEX CUE MODAL (lazy-loaded, Encore Feature) --- */}
+			{encoreFeatures.cldexCue && cueModalOpen && (
 				<Suspense fallback={null}>
 					<CueModal
 						theme={theme}
@@ -477,8 +477,8 @@ function AppStandaloneModalsInner({
 				</Suspense>
 			)}
 
-			{/* --- MAESTRO CUE YAML EDITOR (standalone, lazy-loaded) --- */}
-			{encoreFeatures.maestroCue &&
+			{/* --- CLDEX CUE YAML EDITOR (standalone, lazy-loaded) --- */}
+			{encoreFeatures.cldexCue &&
 				cueYamlEditorOpen &&
 				cueYamlEditorSessionId &&
 				cueYamlEditorProjectRoot && (
@@ -618,8 +618,8 @@ function AppStandaloneModalsInner({
 							try {
 								// Fetch content and stat in parallel for efficiency
 								const [content, stat] = await Promise.all([
-									window.maestro.fs.readFile(fullPath, sshRemoteId),
-									window.maestro.fs.stat(fullPath, sshRemoteId).catch(() => null), // stat is optional
+									window.cldex.fs.readFile(fullPath, sshRemoteId),
+									window.cldex.fs.stat(fullPath, sshRemoteId).catch(() => null), // stat is optional
 								]);
 								if (content !== null) {
 									const lastModified = stat?.modifiedAt
@@ -716,10 +716,10 @@ function AppStandaloneModalsInner({
 				/>
 			)}
 
-			{/* --- MAESTRO WIZARD (onboarding wizard for new users) --- */}
+			{/* --- CLDEX WIZARD (onboarding wizard for new users) --- */}
 			{/* PERF: Only mount wizard component when open to avoid running hooks/effects */}
 			{wizardIsOpen && (
-				<MaestroWizard
+				<CldexWizard
 					theme={theme}
 					onLaunchSession={onWizardLaunchSession}
 					onWizardStart={recordWizardStart}

@@ -8,7 +8,7 @@
  *
  * The isolated panel surface (a per-plugin-partition <webview>, hardened in the
  * main process: no Node, contextIsolation, broker-only preload, nav/egress
- * lockdown), the `maestro:invokeCommand` bridge, and the non-suppressible
+ * lockdown), the `cldex:invokeCommand` bridge, and the non-suppressible
  * provenance line all live in the shared `PluginPanelFrame` (the ONE place a
  * panel renders). This component only supplies the modal chrome (backdrop,
  * title bar, close affordance) around that frame.

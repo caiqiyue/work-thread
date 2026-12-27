@@ -32,7 +32,7 @@ describe('sidePanelWidth', () => {
 		installLocalStorageMock();
 		asWebDesktop(false);
 		set = vi.fn().mockResolvedValue(true);
-		(window as unknown as { maestro: unknown }).maestro = { settings: { set } };
+		(window as unknown as { cldex: unknown }).cldex = { settings: { set } };
 	});
 
 	describe('on the desktop', () => {

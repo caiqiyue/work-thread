@@ -11,20 +11,20 @@ import {
 
 describe('validateWebUsername', () => {
 	it('accepts lowercase letters, digits, dot, dash, underscore', () => {
-		expect(validateWebUsername('pedram')).toBeNull();
+		expect(validateWebUsername('developer')).toBeNull();
 		expect(validateWebUsername('p.amini-1_x')).toBeNull();
 	});
 
 	it('normalizes case and whitespace before checking', () => {
-		expect(validateWebUsername('  Pedram ')).toBeNull();
-		expect(normalizeWebUsername('  Pedram ')).toBe('pedram');
+		expect(validateWebUsername('  Developer ')).toBeNull();
+		expect(normalizeWebUsername('  Developer ')).toBe('developer');
 	});
 
 	it('rejects too short, too long, bad characters, bad leading character', () => {
 		expect(validateWebUsername('p')).toMatch(/at least/);
 		expect(validateWebUsername('a'.repeat(33))).toMatch(/at most/);
 		expect(validateWebUsername('ped ram')).toMatch(/may contain/);
-		expect(validateWebUsername('.pedram')).toMatch(/may contain/);
+		expect(validateWebUsername('.developer')).toMatch(/may contain/);
 	});
 });
 
@@ -41,13 +41,15 @@ describe('validateWebPassword', () => {
 
 describe('normalizeWebDisplayName', () => {
 	it('falls back to the username when blank', () => {
-		expect(normalizeWebDisplayName('   ', 'pedram')).toBe('pedram');
-		expect(normalizeWebDisplayName(undefined, 'pedram')).toBe('pedram');
+		expect(normalizeWebDisplayName('   ', 'developer')).toBe('developer');
+		expect(normalizeWebDisplayName(undefined, 'developer')).toBe('developer');
 	});
 
 	it('trims and caps', () => {
-		expect(normalizeWebDisplayName('  Pedram Amini ', 'pedram')).toBe('Pedram Amini');
-		expect(normalizeWebDisplayName('x'.repeat(100), 'pedram')).toHaveLength(64);
+		expect(normalizeWebDisplayName('  cldex contributors ', 'developer')).toBe(
+			'cldex contributors'
+		);
+		expect(normalizeWebDisplayName('x'.repeat(100), 'developer')).toHaveLength(64);
 	});
 });
 

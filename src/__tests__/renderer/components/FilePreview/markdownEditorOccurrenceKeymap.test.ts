@@ -3,7 +3,7 @@
  * (markdownEditor/occurrenceKeymap.ts), wired into every writable editor by
  * `buildEditorExtensions`. jsdom gives CodeMirror an empty
  * `navigator.platform`, so CM treats `Mod` as Ctrl; the platform is pinned to
- * linux so Maestro's own `isMacOS()` agrees with it.
+ * linux so Cldex's own `isMacOS()` agrees with it.
  */
 
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';

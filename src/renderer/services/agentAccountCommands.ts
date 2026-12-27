@@ -1,5 +1,5 @@
 /**
- * Runs a remote `account_command` (`maestro-cli account`) against the live
+ * Runs a remote `account_command` (`cldex-cli account`) against the live
  * renderer state. The same services the Switch Account modal calls, so the CLI
  * and the modal cannot disagree about what a switch does.
  */

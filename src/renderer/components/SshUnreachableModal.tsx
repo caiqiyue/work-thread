@@ -86,7 +86,7 @@ export const SshUnreachableModal = memo(function SshUnreachableModal({
 		setChecking(true);
 		setCheckResult(null);
 		try {
-			const result = await window.maestro.sshRemote.checkReachability(remoteId);
+			const result = await window.cldex.sshRemote.checkReachability(remoteId);
 			if (!result.success) {
 				setCheckResult(ipcErrorMessage(result.error, 'The check could not run.'));
 			} else if (result.reachable) {
@@ -153,7 +153,7 @@ export const SshUnreachableModal = memo(function SshUnreachableModal({
 		>
 			<div className="flex flex-col gap-3 text-sm" style={{ color: theme.colors.textMain }}>
 				<p>
-					Maestro lost the connection {formatRelativeTime(since)}. Agents on this remote cannot run
+					Cldex lost the connection {formatRelativeTime(since)}. Agents on this remote cannot run
 					turns, open or save files, or refresh their file tree and git status until it answers
 					again.
 				</p>
@@ -175,7 +175,7 @@ export const SshUnreachableModal = memo(function SshUnreachableModal({
 				)}
 
 				<p className="text-xs" style={{ color: theme.colors.textDim }}>
-					Maestro checks again every {SSH_RECOVERY_PROBE_INTERVAL_SECONDS} seconds and closes this
+					Cldex checks again every {SSH_RECOVERY_PROBE_INTERVAL_SECONDS} seconds and closes this
 					when the connection comes back. Check that the host is on and its network or tunnel is up.
 				</p>
 			</div>

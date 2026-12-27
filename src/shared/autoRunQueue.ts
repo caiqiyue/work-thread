@@ -1,6 +1,6 @@
 /**
  * Auto Run launch queue: document runs stacked behind an agent's current Auto
- * Run (`maestro-cli auto-run --queue`). The queue lives in the main process
+ * Run (`cldex-cli auto-run --queue`). The queue lives in the main process
  * (`src/main/autorun/autorun-launch-queue.ts`); these are the wire shapes the
  * CLI reads back.
  */
@@ -25,7 +25,7 @@ export interface ConfigureAutoRunConfig {
 	 */
 	model?: string;
 	effort?: string;
-	/** Skip the documents' MAESTRO:MODEL markers for this run (CLI `--ignore-model-hints`). */
+	/** Skip the documents' CLDEX:MODEL markers for this run (CLI `--ignore-model-hints`). */
 	ignoreModelHints?: boolean;
 	worktree?: {
 		enabled: boolean;

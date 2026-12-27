@@ -1,5 +1,5 @@
 /**
- * `maestro-cli mcp serve` - an MCP stdio server that exposes the running app's
+ * `cldex-cli mcp serve` - an MCP stdio server that exposes the running app's
  * registered plugin tools to an agent's model.
  *
  * An agent (claude/codex/opencode/...) launches this as a subprocess and speaks
@@ -12,7 +12,7 @@
  * diagnostics go to stderr. The framing lives here; the protocol + app bridge are
  * in `mcp-protocol.ts` / `mcp-bridge.ts`.
  */
-import { MaestroClient } from '../services/maestro-client';
+import { CldexClient } from '../services/cldex-client';
 import { createMcpBridge } from '../services/mcp-bridge';
 
 interface McpServeOptions {
@@ -28,17 +28,17 @@ export async function mcpServe(options: McpServeOptions): Promise<void> {
 
 	if (options.tab) log(`[mcp] serving plugin tools for tab ${options.tab}`);
 
-	const client = new MaestroClient();
+	const client = new CldexClient();
 	try {
 		await client.connect();
 	} catch (e) {
 		// Serve anyway: the agent's MCP handshake should still succeed; tools/list
 		// will report zero tools until the app is reachable.
-		log(`[mcp] not connected to Maestro: ${e instanceof Error ? e.message : String(e)}`);
+		log(`[mcp] not connected to Cldex: ${e instanceof Error ? e.message : String(e)}`);
 	}
 
 	const { server } = createMcpBridge({
-		serverInfo: { name: 'maestro-plugins', version: '1.0.0' },
+		serverInfo: { name: 'cldex-plugins', version: '1.0.0' },
 		request: (message, responseType, timeoutMs) =>
 			client.sendCommand(message, responseType, timeoutMs),
 		log,

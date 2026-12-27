@@ -1,6 +1,6 @@
 /**
  * @file stable-link.test.ts
- * @description The stable link relay client: what it sends to runmaestro.ai,
+ * @description The stable link relay client: what it sends to cldex.invalid,
  * that the newest state wins, and when it retries.
  */
 
@@ -78,7 +78,7 @@ describe('stable link relay client', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		resetStableLinkForTests();
-		delete process.env.MAESTRO_STABLE_LINK_BASE_URL;
+		delete process.env.CLDEX_STABLE_LINK_BASE_URL;
 		store = makeStore({ [REMOTE_CONTROL_STABLE_LINK_KEY]: config });
 	});
 
@@ -100,7 +100,7 @@ describe('stable link relay client', () => {
 
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 		const [url, init] = fetchMock.mock.calls[0];
-		expect(url).toBe(`https://runmaestro.ai/api/relay/${config.slug}`);
+		expect(url).toBe(`https://cldex.invalid/api/relay/${config.slug}`);
 		expect(init?.method).toBe('PUT');
 		expect(sentBody(0)).toEqual({ key: config.key, origin: 'https://a.trycloudflare.com' });
 		expect(getLastStableLinkPublish(config.slug)).toMatchObject({
@@ -111,8 +111,8 @@ describe('stable link relay client', () => {
 		expect(onChange).toHaveBeenCalledTimes(1);
 	});
 
-	it('honors MAESTRO_STABLE_LINK_BASE_URL', async () => {
-		process.env.MAESTRO_STABLE_LINK_BASE_URL = 'https://preview.example.dev';
+	it('honors CLDEX_STABLE_LINK_BASE_URL', async () => {
+		process.env.CLDEX_STABLE_LINK_BASE_URL = 'https://preview.example.dev';
 		fetchMock.mockResolvedValue(respond(200));
 		await publishStableLink(store, null);
 		expect(fetchMock.mock.calls[0][0]).toBe(`https://preview.example.dev/api/relay/${config.slug}`);
@@ -215,7 +215,7 @@ describe('stable link relay client', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(4);
 		expect(getLastStableLinkPublish(config.slug)).toMatchObject({
 			ok: false,
-			error: expect.stringMatching(/Could not reach runmaestro.ai/),
+			error: expect.stringMatching(/Could not reach cldex.invalid/),
 		});
 	});
 

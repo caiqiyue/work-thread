@@ -5,7 +5,7 @@ export const TOOLBAR_BUTTON_LABELS: Record<FilePreviewToolbarButton, string> = {
 	wordWrap: 'Word wrap',
 	remoteImages: 'Show remote images',
 	htmlRender: 'Render HTML',
-	openInBrowser: 'Open in Maestro browser',
+	openInBrowser: 'Open in Cldex browser',
 	previewTier: 'Preview tier chip',
 	editToggle: 'Edit / preview toggle',
 	editImage: 'Edit image',

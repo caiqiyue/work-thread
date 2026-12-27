@@ -96,7 +96,7 @@ export function validateSshOption(key: string, value: string): string | null {
 		return `Invalid SSH option name "${trimmedKey}". Names are alphanumeric, e.g. ProxyCommand`;
 	}
 	if (isReservedSshOptionKey(trimmedKey)) {
-		return `SSH option "${trimmedKey}" is set per command by Maestro and cannot be overridden`;
+		return `SSH option "${trimmedKey}" is set per command by Cldex and cannot be overridden`;
 	}
 	if (/[\r\n]/.test(value)) {
 		return `SSH option "${trimmedKey}" cannot contain a line break`;
@@ -108,7 +108,7 @@ export function validateSshOption(key: string, value: string): string | null {
  * Drop empty and reserved entries from a stored override record.
  *
  * Storage is not a trusted input: a record can arrive from an older build, a
- * hand-edited settings file, or `maestro-cli`, so resolution filters again
+ * hand-edited settings file, or `cldex-cli`, so resolution filters again
  * rather than assuming the write path validated.
  *
  * @returns The cleaned record, or `undefined` when nothing survives - so a

@@ -4,7 +4,7 @@ import { Wordmark } from './ui/Wordmark';
 import { X, Wand2, ExternalLink, FileCode, BarChart3, Trophy, Check } from 'lucide-react';
 import { Spinner } from './ui/Spinner';
 import { GhostIconButton } from './ui/GhostIconButton';
-import type { Theme, AutoRunStats, MaestroUsageStats, LeaderboardRegistration } from '../types';
+import type { Theme, AutoRunStats, CldexUsageStats, LeaderboardRegistration } from '../types';
 import { MODAL_PRIORITIES } from '../constants/modalPriorities';
 import { AchievementCard } from './AchievementCard';
 import { formatTokensCompact } from '../utils/formatters';
@@ -18,7 +18,7 @@ import { describeAppUptime } from '../../shared/appUptime';
 interface AboutModalProps {
 	theme: Theme;
 	autoRunStats: AutoRunStats;
-	usageStats?: MaestroUsageStats | null;
+	usageStats?: CldexUsageStats | null;
 	/** Global hands-on time in milliseconds (from settings, persists across sessions) */
 	handsOnTimeMs: number;
 	onClose: () => void;

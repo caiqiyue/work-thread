@@ -21,7 +21,7 @@ import {
 	PLUGIN_TIERS,
 	HOST_API_VERSION,
 	isHostApiCompatible,
-	type MaestroSdk,
+	type CldexSdk,
 	type PluginManifest,
 	type PluginModule,
 	type AgentToolContribution,
@@ -45,7 +45,7 @@ function assertNoRepoInternalImports(filePath: string): void {
 	expect(content).not.toMatch(/\bfrom\s+['"][^'"]*(?:src\/|src\\|shared\/plugins)/);
 	expect(content).not.toMatch(/\bimport\s*\(\s*['"][^'"]*(?:src\/|src\\|shared\/plugins)/);
 }
-describe('@maestro/plugin-sdk authoring surface', () => {
+describe('@cldex/plugin-sdk authoring surface', () => {
 	// A well-formed tier-1 manifest authored through defineManifest. The id
 	// matches PLUGIN_ID_PATTERN, the version is valid semver, and minHostApi is
 	// pinned to the host contract this SDK build tracks.
@@ -54,7 +54,7 @@ describe('@maestro/plugin-sdk authoring surface', () => {
 		name: 'Transcript Reader',
 		version: '0.1.0',
 		tier: 1,
-		maestro: { minHostApi: HOST_API_VERSION },
+		cldex: { minHostApi: HOST_API_VERSION },
 		entry: 'dist/entry.js',
 		permissions: [{ capability: 'transcripts:read', reason: 'Summarize the active session.' }],
 	});
@@ -71,7 +71,7 @@ describe('@maestro/plugin-sdk authoring surface', () => {
 		expect(result.manifest).not.toBeNull();
 		expect(result.manifest?.id).toBe(sample.id);
 		expect(result.manifest?.tier).toBe(1);
-		expect(result.manifest?.maestro.minHostApi).toBe(HOST_API_VERSION);
+		expect(result.manifest?.cldex.minHostApi).toBe(HOST_API_VERSION);
 		expect(result.manifest?.permissions).toEqual([
 			{ capability: 'transcripts:read', reason: 'Summarize the active session.' },
 		]);
@@ -109,27 +109,27 @@ describe('@maestro/plugin-sdk authoring surface', () => {
 				calls.push('activate');
 			},
 		});
-		mod.activate?.(undefined as unknown as MaestroSdk);
+		mod.activate?.(undefined as unknown as CldexSdk);
 		expect(calls).toEqual(['activate']);
 		expect(mod.deactivate).toBeUndefined();
 	});
 
-	it('types transcripts.read and transcripts.append on the MaestroSdk runtime surface', () => {
-		expectTypeOf<MaestroSdk>().toHaveProperty('transcripts');
-		expectTypeOf<MaestroSdk['transcripts']>().toHaveProperty('read');
-		expectTypeOf<MaestroSdk['transcripts']['read']>().toBeFunction();
-		expectTypeOf<MaestroSdk['transcripts']['read']>().parameter(0).toMatchObjectType<{
+	it('types transcripts.read and transcripts.append on the CldexSdk runtime surface', () => {
+		expectTypeOf<CldexSdk>().toHaveProperty('transcripts');
+		expectTypeOf<CldexSdk['transcripts']>().toHaveProperty('read');
+		expectTypeOf<CldexSdk['transcripts']['read']>().toBeFunction();
+		expectTypeOf<CldexSdk['transcripts']['read']>().parameter(0).toMatchObjectType<{
 			sessionId: string;
 			fields: string[];
 			projectPath?: string;
 			limit?: number;
 			since?: number;
 		}>();
-		expectTypeOf<MaestroSdk['transcripts']['read']>().returns.resolves.toEqualTypeOf<
+		expectTypeOf<CldexSdk['transcripts']['read']>().returns.resolves.toEqualTypeOf<
 			Array<Record<string, unknown>>
 		>();
-		expectTypeOf<MaestroSdk['transcripts']>().toHaveProperty('append');
-		expectTypeOf<MaestroSdk['transcripts']['append']>().parameter(0).toMatchObjectType<{
+		expectTypeOf<CldexSdk['transcripts']>().toHaveProperty('append');
+		expectTypeOf<CldexSdk['transcripts']['append']>().parameter(0).toMatchObjectType<{
 			sessionId: string;
 			projectPath?: string;
 			entries: Array<Record<string, unknown>>;
@@ -137,39 +137,39 @@ describe('@maestro/plugin-sdk authoring surface', () => {
 	});
 
 	it('types the P0 SDK namespaces', () => {
-		expectTypeOf<MaestroSdk>().toHaveProperty('history');
-		expectTypeOf<MaestroSdk['history']>().toHaveProperty('list');
-		expectTypeOf<MaestroSdk>().toHaveProperty('tabs');
-		expectTypeOf<MaestroSdk['tabs']>().toHaveProperty('focus');
-		expectTypeOf<MaestroSdk['storage']>().toHaveProperty('sql');
-		expectTypeOf<MaestroSdk['fs']>().toHaveProperty('watch');
-		expectTypeOf<MaestroSdk>().toHaveProperty('shell');
-		expectTypeOf<MaestroSdk['shell']>().toHaveProperty('openExternal');
-		expectTypeOf<MaestroSdk>().toHaveProperty('decisions');
-		expectTypeOf<MaestroSdk>().toHaveProperty('power');
-		expectTypeOf<MaestroSdk>().toHaveProperty('background');
+		expectTypeOf<CldexSdk>().toHaveProperty('history');
+		expectTypeOf<CldexSdk['history']>().toHaveProperty('list');
+		expectTypeOf<CldexSdk>().toHaveProperty('tabs');
+		expectTypeOf<CldexSdk['tabs']>().toHaveProperty('focus');
+		expectTypeOf<CldexSdk['storage']>().toHaveProperty('sql');
+		expectTypeOf<CldexSdk['fs']>().toHaveProperty('watch');
+		expectTypeOf<CldexSdk>().toHaveProperty('shell');
+		expectTypeOf<CldexSdk['shell']>().toHaveProperty('openExternal');
+		expectTypeOf<CldexSdk>().toHaveProperty('decisions');
+		expectTypeOf<CldexSdk>().toHaveProperty('power');
+		expectTypeOf<CldexSdk>().toHaveProperty('background');
 	});
 
 	it('exports the new tool + keybinding contribution types', () => {
 		expectTypeOf<AgentToolContribution>().toHaveProperty('inputSchema');
 		expectTypeOf<KeybindingContribution>().toHaveProperty('key');
-		expectTypeOf<MaestroSdk>().toHaveProperty('tools');
-		expectTypeOf<MaestroSdk['tools']>().toHaveProperty('register');
+		expectTypeOf<CldexSdk>().toHaveProperty('tools');
+		expectTypeOf<CldexSdk['tools']>().toHaveProperty('register');
 	});
 
 	it('types host-rendered views and their ui:hostView runtime methods', () => {
 		expectTypeOf<HostViewContribution>().toHaveProperty('surface');
 		expectTypeOf<HostViewContribution>().toHaveProperty('blocks');
-		expectTypeOf<MaestroSdk['ui']>().toHaveProperty('hostView');
-		expectTypeOf<MaestroSdk['ui']['hostView']>().toHaveProperty('update');
-		expectTypeOf<MaestroSdk['ui']['hostView']['update']>().parameter(0).toBeString();
-		expectTypeOf<MaestroSdk['ui']['hostView']['update']>()
+		expectTypeOf<CldexSdk['ui']>().toHaveProperty('hostView');
+		expectTypeOf<CldexSdk['ui']['hostView']>().toHaveProperty('update');
+		expectTypeOf<CldexSdk['ui']['hostView']['update']>().parameter(0).toBeString();
+		expectTypeOf<CldexSdk['ui']['hostView']['update']>()
 			.parameter(1)
 			.toEqualTypeOf<HostViewBlocks>();
-		expectTypeOf<MaestroSdk['ui']['hostView']['update']>().returns.resolves.toBeVoid();
-		expectTypeOf<MaestroSdk['ui']['hostView']>().toHaveProperty('remove');
-		expectTypeOf<MaestroSdk['ui']['hostView']['remove']>().parameter(0).toBeString();
-		expectTypeOf<MaestroSdk['ui']['hostView']['remove']>().returns.resolves.toBeVoid();
+		expectTypeOf<CldexSdk['ui']['hostView']['update']>().returns.resolves.toBeVoid();
+		expectTypeOf<CldexSdk['ui']['hostView']>().toHaveProperty('remove');
+		expectTypeOf<CldexSdk['ui']['hostView']['remove']>().parameter(0).toBeString();
+		expectTypeOf<CldexSdk['ui']['hostView']['remove']>().returns.resolves.toBeVoid();
 	});
 
 	it('loads from a packed standalone SDK copy without repo-internal imports', async () => {
@@ -198,10 +198,10 @@ describe('@maestro/plugin-sdk authoring surface', () => {
 				types: './dist/index.d.ts',
 			});
 
-			const tempDir = mkdtempSync(join(tmpdir(), 'maestro-sdk-standalone-'));
+			const tempDir = mkdtempSync(join(tmpdir(), 'cldex-sdk-standalone-'));
 			try {
 				const pluginRoot = join(tempDir, 'plugin');
-				const installedSdk = join(pluginRoot, 'node_modules', '@maestro', 'plugin-sdk');
+				const installedSdk = join(pluginRoot, 'node_modules', '@cldex', 'plugin-sdk');
 				mkdirSync(installedSdk, { recursive: true });
 				cpSync(distDir, join(installedSdk, 'dist'), { recursive: true });
 				cpSync(join(sdkRoot, 'package.json'), join(installedSdk, 'package.json'));
@@ -212,7 +212,7 @@ describe('@maestro/plugin-sdk authoring surface', () => {
 						name: 'Standalone SDK',
 						version: '1.0.0',
 						tier: 1,
-						maestro: { minHostApi: HOST_API_VERSION },
+						cldex: { minHostApi: HOST_API_VERSION },
 						entry: 'main.mjs',
 						permissions: [{ capability: 'notifications:toast' }],
 					})
@@ -220,11 +220,11 @@ describe('@maestro/plugin-sdk authoring surface', () => {
 				writeFileSync(
 					join(pluginRoot, 'main.mjs'),
 					[
-						"import { definePlugin, HOST_API_VERSION as sdkHostApiVersion } from '@maestro/plugin-sdk';",
+						"import { definePlugin, HOST_API_VERSION as sdkHostApiVersion } from '@cldex/plugin-sdk';",
 						'export const loadedHostApiVersion = sdkHostApiVersion;',
 						'export default definePlugin({',
-						'  activate(maestro) {',
-						'    void maestro.notifications.toast(`loaded ${sdkHostApiVersion}`);',
+						'  activate(cldex) {',
+						'    void cldex.notifications.toast(`loaded ${sdkHostApiVersion}`);',
 						'  },',
 						'});',
 					].join('\n')

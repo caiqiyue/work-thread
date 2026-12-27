@@ -74,83 +74,83 @@ export const createLeftPanelDisplaySlice: StateCreator<
 
 	setShowAgentName: (value) => {
 		set({ showAgentName: value });
-		window.maestro.settings.set('showAgentName', value);
+		window.cldex.settings.set('showAgentName', value);
 	},
 
 	setShowSessionIdPill: (value) => {
 		set({ showSessionIdPill: value });
-		window.maestro.settings.set('showSessionIdPill', value);
+		window.cldex.settings.set('showSessionIdPill', value);
 	},
 
 	setShowSessionCostPill: (value) => {
 		set({ showSessionCostPill: value });
-		window.maestro.settings.set('showSessionCostPill', value);
+		window.cldex.settings.set('showSessionCostPill', value);
 	},
 
 	setShowProviderModePill: (value) => {
 		set({ showProviderModePill: value });
-		window.maestro.settings.set('showProviderModePill', value);
+		window.cldex.settings.set('showProviderModePill', value);
 	},
 
 	setShowWorktreePill: (value) => {
 		set({ showWorktreePill: value });
-		window.maestro.settings.set('showWorktreePill', value);
+		window.cldex.settings.set('showWorktreePill', value);
 	},
 
 	setShowWorktreeBranchName: (value) => {
 		set({ showWorktreeBranchName: value });
-		window.maestro.settings.set('showWorktreeBranchName', value);
+		window.cldex.settings.set('showWorktreeBranchName', value);
 	},
 
 	setShowStarredSessionsSection: (value) => {
 		set({ showStarredSessionsSection: value });
-		window.maestro.settings.set('showStarredSessionsSection', value);
+		window.cldex.settings.set('showStarredSessionsSection', value);
 	},
 
 	setShowLeftPanelGroupMemberCount: (value) => {
 		set({ showLeftPanelGroupMemberCount: value });
-		window.maestro.settings.set('showLeftPanelGroupMemberCount', value);
+		window.cldex.settings.set('showLeftPanelGroupMemberCount', value);
 	},
 
 	setShowLeftPanelCollapsedInitials: (value) => {
 		set({ showLeftPanelCollapsedInitials: value });
-		window.maestro.settings.set('showLeftPanelCollapsedInitials', value);
+		window.cldex.settings.set('showLeftPanelCollapsedInitials', value);
 	},
 
 	setLeftPanelCollapsedPillsPerRow: (value) => {
 		const clamped = Math.max(5, Math.min(50, Math.round(value)));
 		set({ leftPanelCollapsedPillsPerRow: clamped });
-		window.maestro.settings.set('leftPanelCollapsedPillsPerRow', clamped);
+		window.cldex.settings.set('leftPanelCollapsedPillsPerRow', clamped);
 	},
 
 	setShowLeftPanelLocationPills: (value) => {
 		set({ showLeftPanelLocationPills: value });
-		window.maestro.settings.set('showLeftPanelLocationPills', value);
+		window.cldex.settings.set('showLeftPanelLocationPills', value);
 	},
 
 	setShowLeftPanelGitIndicator: (value) => {
 		set({ showLeftPanelGitIndicator: value });
-		window.maestro.settings.set('showLeftPanelGitIndicator', value);
+		window.cldex.settings.set('showLeftPanelGitIndicator', value);
 	},
 
 	setShowLeftPanelCueIndicator: (value) => {
 		set({ showLeftPanelCueIndicator: value });
-		window.maestro.settings.set('showLeftPanelCueIndicator', value);
+		window.cldex.settings.set('showLeftPanelCueIndicator', value);
 	},
 
 	setShowLeftPanelStartupCommandIndicator: (value) => {
 		set({ showLeftPanelStartupCommandIndicator: value });
-		window.maestro.settings.set('showLeftPanelStartupCommandIndicator', value);
+		window.cldex.settings.set('showLeftPanelStartupCommandIndicator', value);
 	},
 
 	setShowGroupLabelInBookmarks: (value) => {
 		set({ showGroupLabelInBookmarks: value });
-		window.maestro.settings.set('showGroupLabelInBookmarks', value);
+		window.cldex.settings.set('showGroupLabelInBookmarks', value);
 	},
 
 	setShowFullGroupLabelInBookmarks: (value) => {
 		set({ showFullGroupLabelInBookmarks: value });
-		window.maestro.settings.set('showFullGroupLabelInBookmarks', value);
+		window.cldex.settings.set('showFullGroupLabelInBookmarks', value);
 	},
 });
 

@@ -1,7 +1,7 @@
 /**
  * Tests for the Codex assistant-directive parser.
  *
- * The grammar is a wire format Maestro only gets to read, so these tests are
+ * The grammar is a wire format Cldex only gets to read, so these tests are
  * written from the producer's side: the real followup out of the bug report,
  * the shapes the bundled Codex skills emit, and the malformed candidates that
  * must fail rather than be guessed at. A parse that succeeds tells a caller it

@@ -1,12 +1,12 @@
 /**
  * @file auto-run-queue.test.ts
- * @description Tests for `maestro-cli auto-run-queue`: list (one agent or all),
+ * @description Tests for `cldex-cli auto-run-queue`: list (one agent or all),
  * remove, clear, resume, flag validation, and JSON output.
  */
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({ withMaestroClient: vi.fn() }));
+vi.mock('../../../cli/services/cldex-client', () => ({ withCldexClient: vi.fn() }));
 vi.mock('../../../cli/services/storage', () => ({
 	resolveAgentId: vi.fn((id: string) => id),
 }));
@@ -16,12 +16,12 @@ vi.mock('../../../cli/output/formatter', () => ({
 }));
 
 import { autoRunQueue } from '../../../cli/commands/auto-run-queue';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import type { AutoRunQueueSnapshot } from '../../../shared/autoRunQueue';
 
 function mockSend(result: Record<string, unknown>) {
 	let captured: Record<string, unknown> = {};
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>) => {
 				captured = payload;
@@ -42,7 +42,7 @@ function snapshot(overrides: Partial<AutoRunQueueSnapshot> = {}): AutoRunQueueSn
 				id: 'ab12cd34',
 				queuedAt: Date.now(),
 				config: {
-					documents: [{ filename: '/repo/.maestro/playbooks/Phase-02.md' }],
+					documents: [{ filename: '/repo/.cldex/playbooks/Phase-02.md' }],
 					loopEnabled: true,
 					maxLoops: 3,
 					model: 'opus',
@@ -159,7 +159,7 @@ describe('auto-run-queue command', () => {
 		await expect(autoRunQueue({ clear: true })).rejects.toThrow('__exit__');
 
 		expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('--clear needs --agent'));
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 
 	it('refuses more than one action', async () => {

@@ -42,15 +42,15 @@ export function handleSendCommand(
 	const clientInputMode = message.inputMode as 'ai' | 'terminal' | undefined;
 	// Optional explicit tab target. When omitted, the renderer falls back to
 	// the active tab (legacy `send --live` behavior). Used by
-	// `maestro-cli dispatch --session <tabId>` to address a specific tab.
+	// `cldex-cli dispatch --session <tabId>` to address a specific tab.
 	const requestedTabId = typeof message.tabId === 'string' ? message.tabId : undefined;
 	// force=true lets the prompt land in a tab that is itself mid-turn
-	// (`maestro-cli dispatch --force`, gated CLI-side by `allowConcurrentSend`).
+	// (`cldex-cli dispatch --force`, gated CLI-side by `allowConcurrentSend`).
 	// The busy guard is per tab and lives in the renderer, the only place that
 	// knows which tab is working.
 	const force = message.force === true;
 	// background=true suppresses the desktop's focus side effect (switching
-	// to the target agent/tab). `maestro-cli dispatch` sets this by default;
+	// to the target agent/tab). `cldex-cli dispatch` sets this by default;
 	// passing `--focus` clears it to bring the target to the foreground.
 	const background = message.background === true;
 	// Optional base64 data URLs pasted from the web client. Threaded through
@@ -199,7 +199,7 @@ export function handleSendCommand(
 								}
 							: {
 									error:
-										'Maestro declined the dispatch: the target tab is mid-turn (use --queue to wait, or --force with allowConcurrentSend), the tab no longer exists, or the agent cannot take a remote prompt',
+										'Cldex declined the dispatch: the target tab is mid-turn (use --queue to wait, or --force with allowConcurrentSend), the tab no longer exists, or the agent cannot take a remote prompt',
 									code: 'DISPATCH_REFUSED',
 								}),
 					requestId: message.requestId,
@@ -394,7 +394,7 @@ export function handleSelectSession(
 
 /**
  * Handle cross_agent_ask - consult another agent and return its answer
- * (`maestro-cli ask`).
+ * (`cldex-cli ask`).
  *
  * Deliberately NOT a variant of `send_command`. A dispatch writes into the
  * target's active tab, which is whatever conversation the human has open there;

@@ -17,7 +17,7 @@
  *  - env is a closed host-chosen allowlist and NEVER inherits `process.env`
  *    (same discipline as the sandbox fork's `env: {}`).
  *
- * The registry ships EMPTY: Maestro currently blesses no helper binaries.
+ * The registry ships EMPTY: Cldex currently blesses no helper binaries.
  * `register()` is the deliberate seam an integrator uses to bless one, and
  * every registration is logged by the caller-provided audit hook.
  */

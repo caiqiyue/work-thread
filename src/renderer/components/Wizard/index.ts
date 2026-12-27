@@ -6,7 +6,7 @@
  * and document generation.
  */
 
-export { MaestroWizard } from './MaestroWizard';
+export { CldexWizard } from './CldexWizard';
 export { WizardProvider, useWizard } from './WizardContext';
 export { WizardResumeModal } from './WizardResumeModal';
 export { WizardExitConfirmModal } from './WizardExitConfirmModal';

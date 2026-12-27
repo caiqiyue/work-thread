@@ -180,13 +180,13 @@ export function AutoRunExpandedModal({
 
 	const isRunActive = batchRunState?.isRunning || false;
 	const isErrorPaused = useAutoRunErrorPaused(sessionId);
-	// A run that is parked on an agent error or a MAESTRO:HITL gate is waiting on
+	// A run that is parked on an agent error or a CLDEX:HITL gate is waiting on
 	// the user, not driving the document, so editing opens back up. The Run/Stop
 	// button still reads `isRunActive` - a paused run is stoppable, not startable.
 	const isEditLocked = isRunActive && !isErrorPaused;
 	const isAgentBusy = sessionState === 'busy' || sessionState === 'connecting';
 	const isStopping = batchRunState?.isStopping || false;
-	// Mirrored from another Maestro window: the document is still locked (that
+	// Mirrored from another Cldex window: the document is still locked (that
 	// window really is writing to it) but Stop cannot reach the loop from here.
 	const isMirroredRun = useIsMirroredBatchRun(sessionId);
 	const stopDisabled = isStopping || isMirroredRun;

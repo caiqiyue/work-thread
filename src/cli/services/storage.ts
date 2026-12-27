@@ -20,9 +20,9 @@ import {
 import { resolveSyncDir } from '../../shared/syncPath';
 import { resolveUserDataDir } from '../../shared/userDataDir';
 
-// Get the Maestro config directory path
+// Get the Cldex config directory path
 export function getConfigDir(): string {
-	// MAESTRO_USER_DATA (e.g. dev mode's maestro-dev) and the on-disk spelling
+	// CLDEX_USER_DATA (e.g. dev mode's cldex-dev) and the on-disk spelling
 	// check both live in the shared resolver, so the CLI lands where the app does.
 	return resolveUserDataDir();
 }
@@ -42,17 +42,17 @@ export function getSyncDir(): string {
  * Store files the desktop opens under the sync directory. Must match the
  * stores `initializeStores()` (src/main/stores/instances.ts) gives
  * `cwd: _syncPath`, for every one of them the CLI reads; anything not listed
- * is read from the config directory. `maestro-agent-session-origins` is synced
+ * is read from the config directory. `cldex-agent-session-origins` is synced
  * too, but nothing in the CLI reads it yet: list it here when something does.
  */
 const SYNCED_STORE_FILES: ReadonlySet<string> = new Set([
-	'maestro-sessions.json',
-	'maestro-groups.json',
-	'maestro-settings.json',
-	'maestro-claude-session-origins.json',
+	'cldex-sessions.json',
+	'cldex-groups.json',
+	'cldex-settings.json',
+	'cldex-claude-session-origins.json',
 ]);
 
-const SETTINGS_FILE = 'maestro-settings.json';
+const SETTINGS_FILE = 'cldex-settings.json';
 
 /**
  * Directory a store file lives in. `forWrite` resolves a missing custom Storage
@@ -136,7 +136,7 @@ interface AgentConfigsStore {
  * Read all sessions from storage
  */
 export function readSessions(): SessionInfo[] {
-	const data = readStoreFile<SessionsStore>('maestro-sessions.json');
+	const data = readStoreFile<SessionsStore>('cldex-sessions.json');
 	return data?.sessions || [];
 }
 
@@ -146,7 +146,7 @@ export function readSessions(): SessionInfo[] {
  * themselves, so this is the same read `readSessions` already does.
  */
 export function readActiveAgentId(): string | null {
-	const data = readStoreFile<SessionsStore>('maestro-sessions.json');
+	const data = readStoreFile<SessionsStore>('cldex-sessions.json');
 	const id = data?.activeSessionId;
 	return typeof id === 'string' && id.length > 0 ? id : null;
 }
@@ -155,7 +155,7 @@ export function readActiveAgentId(): string | null {
  * Read all groups from storage
  */
 export function readGroups(): Group[] {
-	const data = readStoreFile<GroupsStore>('maestro-groups.json');
+	const data = readStoreFile<GroupsStore>('cldex-groups.json');
 	return data?.groups || [];
 }
 
@@ -286,7 +286,7 @@ export function readHistory(projectPath?: string, sessionId?: string): HistoryEn
 	}
 
 	// Fall back to legacy format
-	const data = readStoreFile<HistoryStore>('maestro-history.json');
+	const data = readStoreFile<HistoryStore>('cldex-history.json');
 	let entries = data?.entries || [];
 
 	if (projectPath) {
@@ -319,7 +319,7 @@ export function readHistoryPaginated(options?: {
  * Read settings from storage
  */
 export function readSettings(): SettingsStore {
-	const data = readStoreFile<SettingsStore>('maestro-settings.json');
+	const data = readStoreFile<SettingsStore>('cldex-settings.json');
 	return data || {};
 }
 
@@ -420,7 +420,7 @@ function deleteNestedValue(obj: Record<string, unknown>, path: string): boolean 
  * This includes custom paths set by the user in the desktop app
  */
 export function readAgentConfigs(): Record<string, Record<string, unknown>> {
-	const data = readStoreFile<AgentConfigsStore>('maestro-agent-configs.json');
+	const data = readStoreFile<AgentConfigsStore>('cldex-agent-configs.json');
 	return data?.configs || {};
 }
 
@@ -458,12 +458,12 @@ export function readAgentConfigValue(agentId: string, key: string): unknown {
  * Write a single agent config value.
  */
 export function writeAgentConfigValue(agentId: string, key: string, value: unknown): boolean {
-	const data = readStoreFile<AgentConfigsStore>('maestro-agent-configs.json') || { configs: {} };
+	const data = readStoreFile<AgentConfigsStore>('cldex-agent-configs.json') || { configs: {} };
 	if (!data.configs[agentId]) {
 		data.configs[agentId] = {};
 	}
 	data.configs[agentId][key] = value;
-	writeStoreFile('maestro-agent-configs.json', data);
+	writeStoreFile('cldex-agent-configs.json', data);
 	return true;
 }
 
@@ -472,7 +472,7 @@ export function writeAgentConfigValue(agentId: string, key: string, value: unkno
  * Returns true if the key existed and was removed.
  */
 export function deleteAgentConfigValue(agentId: string, key: string): boolean {
-	const data = readStoreFile<AgentConfigsStore>('maestro-agent-configs.json');
+	const data = readStoreFile<AgentConfigsStore>('cldex-agent-configs.json');
 	if (!data?.configs?.[agentId] || !(key in data.configs[agentId])) {
 		return false;
 	}
@@ -481,7 +481,7 @@ export function deleteAgentConfigValue(agentId: string, key: string): boolean {
 	if (Object.keys(data.configs[agentId]).length === 0) {
 		delete data.configs[agentId];
 	}
-	writeStoreFile('maestro-agent-configs.json', data);
+	writeStoreFile('cldex-agent-configs.json', data);
 	return true;
 }
 
@@ -771,8 +771,8 @@ export function addHistoryEntry(entry: HistoryEntry): void {
 			);
 		} else {
 			// Use legacy format
-			const filePath = path.posix.join(getConfigDir(), 'maestro-history.json');
-			const data = readStoreFile<HistoryStore>('maestro-history.json') || { entries: [] };
+			const filePath = path.posix.join(getConfigDir(), 'cldex-history.json');
+			const data = readStoreFile<HistoryStore>('cldex-history.json') || { entries: [] };
 
 			data.entries.unshift(entry); // Add to beginning (most recent first)
 

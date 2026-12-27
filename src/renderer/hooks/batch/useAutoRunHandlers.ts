@@ -121,11 +121,11 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 			if (!activeSession) return;
 
 			const sshRemoteId = getSshRemoteId(activeSession);
-			let result: Awaited<ReturnType<typeof window.maestro.autorun.listDocs>> | null = null;
+			let result: Awaited<ReturnType<typeof window.cldex.autorun.listDocs>> | null = null;
 
 			try {
 				// Load the document list from the folder (use SSH if remote session)
-				result = await window.maestro.autorun.listDocs(folderPath, sshRemoteId);
+				result = await window.cldex.autorun.listDocs(folderPath, sshRemoteId);
 			} catch {
 				result = null;
 			}
@@ -139,7 +139,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 				// Load content of first document
 				let firstFileContent = '';
 				if (firstFile) {
-					const contentResult = await window.maestro.autorun.readDoc(
+					const contentResult = await window.cldex.autorun.readDoc(
 						folderPath,
 						firstFile + '.md',
 						sshRemoteId
@@ -201,7 +201,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 	const handleStartBatchRun = useCallback(
 		async (config: BatchRunConfig) => {
 			const activeSession = selectActiveSession(useSessionStore.getState());
-			window.maestro.logger.log('info', 'handleStartBatchRun called', 'AutoRunHandlers', {
+			window.cldex.logger.log('info', 'handleStartBatchRun called', 'AutoRunHandlers', {
 				hasActiveSession: !!activeSession,
 				sessionId: activeSession?.id,
 				autoRunFolderPath: activeSession?.autoRunFolderPath,
@@ -211,7 +211,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 				worktreeTargetMode: config.worktreeTarget?.mode,
 			});
 			if (!activeSession || !activeSession.autoRunFolderPath) {
-				window.maestro.logger.log(
+				window.cldex.logger.log(
 					'warn',
 					'handleStartBatchRun early return - missing session or folder',
 					'AutoRunHandlers'
@@ -227,7 +227,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 					useSessionStore.getState()
 				);
 				if (!targetSession) {
-					window.maestro.logger.log(
+					window.cldex.logger.log(
 						'warn',
 						`Target worktree session no longer exists: ${config.worktreeTarget.sessionId}. Falling back to active session.`,
 						'AutoRunHandlers'
@@ -242,7 +242,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 					targetSessionId = activeSession.id;
 				} else if (targetSession.state === 'busy' || targetSession.state === 'connecting') {
 					// Race condition: agent became busy after user selected it
-					window.maestro.logger.log(
+					window.cldex.logger.log(
 						'warn',
 						`Target worktree session is busy: ${config.worktreeTarget.sessionId}`,
 						'AutoRunHandlers'
@@ -289,7 +289,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 					if (!newSessionId) return; // Error already shown via toast
 					targetSessionId = newSessionId;
 				} catch (err) {
-					window.maestro.logger.log(
+					window.cldex.logger.log(
 						'error',
 						`Failed to spawn worktree agent: ${err instanceof Error ? err.message : String(err)}`,
 						'AutoRunHandlers'
@@ -303,7 +303,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 				}
 			}
 
-			window.maestro.logger.log('info', 'Starting batch run', 'AutoRunHandlers', {
+			window.cldex.logger.log('info', 'Starting batch run', 'AutoRunHandlers', {
 				sessionId: targetSessionId,
 				folderPath: activeSession.autoRunFolderPath,
 				isWorktreeTarget: targetSessionId !== activeSession.id,
@@ -320,7 +320,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 		const activeSession = selectActiveSession(useSessionStore.getState());
 		if (!activeSession?.autoRunFolderPath) return 0;
 		const sshRemoteId = getSshRemoteId(activeSession);
-		const result = await window.maestro.autorun.readDoc(
+		const result = await window.cldex.autorun.readDoc(
 			activeSession.autoRunFolderPath,
 			filename + '.md',
 			sshRemoteId
@@ -390,7 +390,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 
 			const sshRemoteId = getSshRemoteId(activeSession);
 			// Load new document content
-			const result = await window.maestro.autorun.readDoc(
+			const result = await window.cldex.autorun.readDoc(
 				activeSession.autoRunFolderPath,
 				filename + '.md',
 				sshRemoteId
@@ -440,7 +440,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 				useSessionStore.getState().activeSessionId !== sessionId;
 			setAutoRunIsLoadingDocuments(true);
 			try {
-				const result = await window.maestro.autorun.listDocs(folderPath, sshRemoteId);
+				const result = await window.cldex.autorun.listDocs(folderPath, sshRemoteId);
 				if (isStale()) return;
 				if (result.success) {
 					const newFiles = result.files || [];
@@ -505,7 +505,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 				setAutoRunSetupModalOpen(true);
 			} else {
 				// Local session - use native folder picker
-				const folder = await window.maestro.dialog.selectFolder();
+				const folder = await window.cldex.dialog.selectFolder();
 				if (folder) {
 					handleAutoRunFolderSelected(folder);
 				}
@@ -522,7 +522,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 			const sshRemoteId = getSshRemoteId(activeSession);
 			try {
 				// Create the document with empty content so placeholder hint shows
-				const result = await window.maestro.autorun.writeDoc(
+				const result = await window.cldex.autorun.writeDoc(
 					activeSession.autoRunFolderPath,
 					filename + '.md',
 					'',
@@ -531,7 +531,7 @@ export function useAutoRunHandlers(deps: UseAutoRunHandlersDeps): UseAutoRunHand
 
 				if (result.success) {
 					// Refresh the document list
-					const listResult = await window.maestro.autorun.listDocs(
+					const listResult = await window.cldex.autorun.listDocs(
 						activeSession.autoRunFolderPath,
 						sshRemoteId
 					);

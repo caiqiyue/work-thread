@@ -92,14 +92,14 @@ function expandFile(view: CadenzaView, isHud: boolean): void {
 	if (!view.sessionId || !view.path) return;
 	if (isHud) {
 		// The HUD is a separate window with no in-app listeners; route to the main
-		// window through the preload bridge, which raises Maestro and opens the tab.
-		window.maestro?.process?.openCadenzaFileTab?.(view.sessionId, view.path);
+		// window through the preload bridge, which raises Cldex and opens the tab.
+		window.cldex?.process?.openCadenzaFileTab?.(view.sessionId, view.path);
 		return;
 	}
 	// In-app: reuse the CLI/remote file-open path; useAppRemoteEventListeners
 	// switches to the agent and opens the file in a preview tab.
 	window.dispatchEvent(
-		new CustomEvent('maestro:openFileTab', {
+		new CustomEvent('cldex:openFileTab', {
 			detail: { sessionId: view.sessionId, filePath: view.path },
 		})
 	);
@@ -108,7 +108,7 @@ function expandFile(view: CadenzaView, isHud: boolean): void {
 /** Reply to the owning agent with a decision option's value (live prompt inject). */
 function sendDecision(view: CadenzaView, value: string): void {
 	if (!view.sessionId) return;
-	window.maestro?.process?.sendCadenzaDecision?.(view.sessionId, value);
+	window.cldex?.process?.sendCadenzaDecision?.(view.sessionId, value);
 }
 
 const CadenzaCard = memo(function CadenzaCard({
@@ -382,7 +382,7 @@ export const CadenzaLayer = memo(function CadenzaLayer({
 	const removeCadenza = useCadenzaStore((s) => s.removeCadenza);
 	const closeCadenza = useCallback(
 		(id: string) => {
-			window.maestro.process.releaseConcertoHtmlDocument?.('cadenza', id);
+			window.cldex.process.releaseConcertoHtmlDocument?.('cadenza', id);
 			removeCadenza(id);
 		},
 		[removeCadenza]
@@ -402,7 +402,7 @@ export const CadenzaLayer = memo(function CadenzaLayer({
 					const r = el.getBoundingClientRect();
 					return { x: r.left, y: r.top, width: r.width, height: r.height };
 				});
-		window.maestro?.process?.setCadenzaHudCardRects?.(rects);
+		window.cldex?.process?.setCadenzaHudCardRects?.(rects);
 	}, [hidden, isHud]);
 
 	// Observer setup is keyed on the SET of cards (ids), not the array identity, so

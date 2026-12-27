@@ -1,6 +1,6 @@
 # Architecture Guide
 
-Deep technical documentation for Maestro's architecture and design patterns. For quick reference, see [CLAUDE.md](CLAUDE.md). For development setup, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Deep technical documentation for Cldex's architecture and design patterns. For quick reference, see [CLAUDE.md](CLAUDE.md). For development setup, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Table of Contents
 
@@ -32,11 +32,11 @@ Deep technical documentation for Maestro's architecture and design patterns. For
 
 ## Architecture
 
-Maestro organizes work into **Agents** (workspaces), each with a **CLI Terminal** and multiple **AI Tabs**. Each tab can be connected to a **Provider Session** - either newly created or resumed from the session pool.
+Cldex organizes work into **Agents** (workspaces), each with a **CLI Terminal** and multiple **AI Tabs**. Each tab can be connected to a **Provider Session** - either newly created or resumed from the session pool.
 
 ```mermaid
 graph LR
-    subgraph Maestro["Maestro App"]
+    subgraph Cldex["Cldex App"]
         subgraph ProjectA["Agent A (workspace)"]
             TermA[CLI Terminal]
             subgraph TabsA["Agent Tabs"]
@@ -67,7 +67,7 @@ graph LR
     Tab1B -.->|"resume"| S3
     Tab2B -.->|"new"| S4
 
-    style Maestro fill:#9b8cd6,stroke:#6b5b95
+    style Cldex fill:#9b8cd6,stroke:#6b5b95
     style ProjectA fill:#87ceeb,stroke:#4682b4
     style ProjectB fill:#87ceeb,stroke:#4682b4
     style TermA fill:#90ee90,stroke:#228b22
@@ -79,7 +79,7 @@ graph LR
 
 ## Dual-Process Architecture
 
-Maestro uses Electron's main/renderer split with strict context isolation.
+Cldex uses Electron's main/renderer split with strict context isolation.
 
 ### Main Process (`src/main/`)
 
@@ -139,12 +139,12 @@ All renderer-to-main communication uses the preload script:
 
 - **Context isolation**: Enabled (renderer has no Node.js access)
 - **Node integration**: Disabled (no `require()` in renderer)
-- **Preload script**: Exposes minimal API via `contextBridge.exposeInMainWorld('maestro', ...)`
+- **Preload script**: Exposes minimal API via `contextBridge.exposeInMainWorld('cldex', ...)`
 
-### The `window.maestro` API
+### The `window.cldex` API
 
 ```typescript
-window.maestro = {
+window.cldex = {
   // Core persistence
   settings: { get, set, getAll },
   sessions: { getAll, setAll },
@@ -388,7 +388,7 @@ onEscape: () => {
 
 ## Custom Hooks
 
-Maestro uses 15 custom hooks for state management and functionality.
+Cldex uses 15 custom hooks for state management and functionality.
 
 ### Core Hooks
 
@@ -476,7 +476,7 @@ Template variable autocomplete (e.g., `{{date}}`, `{{time}}`), minus the text su
 Two editors offer this popup and share nothing at the DOM level, so each supplies a small `TemplateAutocompleteTarget` binding over the one state machine:
 
 - `useTemplateAutocomplete` (`hooks/input/useTemplateAutocomplete.ts`) - plain `<textarea>` (the command panels, the prompt composers). Locates the caret with a mirror div, since a textarea exposes no per-character boxes.
-- `useEditorTemplateAutocomplete` (`hooks/input/useEditorTemplateAutocomplete.ts`) - the CodeMirror `MarkdownEditor` (Maestro Prompts, Auto Run). Reads the caret from the view and claims Up/Down/Enter/Escape by returning `true` from the editor's `onKeyDown`.
+- `useEditorTemplateAutocomplete` (`hooks/input/useEditorTemplateAutocomplete.ts`) - the CodeMirror `MarkdownEditor` (Cldex Prompts, Auto Run). Reads the caret from the view and claims Up/Down/Enter/Escape by returning `true` from the editor's `onKeyDown`.
 
 Do not hand-roll a second `{{` detector for a new editor; write a target for it (three methods, all about caret positions).
 
@@ -592,7 +592,7 @@ Commands support these template variables:
 
 ### Claude Code CLI Commands
 
-Maestro also fetches slash commands from Claude Code CLI when available, making Claude Code's built-in commands accessible through the same autocomplete interface.
+Cldex also fetches slash commands from Claude Code CLI when available, making Claude Code's built-in commands accessible through the same autocomplete interface.
 
 ---
 
@@ -653,16 +653,16 @@ Settings stored via `electron-store`:
 
 **Locations:**
 
-- **macOS**: `~/Library/Application Support/maestro/`
-- **Windows**: `%APPDATA%/maestro/`
-- **Linux**: `~/.config/maestro/`
+- **macOS**: `~/Library/Application Support/cldex/`
+- **Windows**: `%APPDATA%/cldex/`
+- **Linux**: `~/.config/cldex/`
 
 **Files:**
 
-- `maestro-settings.json` - User preferences
-- `maestro-sessions.json` - Agent persistence
-- `maestro-groups.json` - Agent groups
-- `maestro-agent-configs.json` - Per-agent configuration
+- `cldex-settings.json` - User preferences
+- `cldex-sessions.json` - Agent persistence
+- `cldex-groups.json` - Agent groups
+- `cldex-agent-configs.json` - Per-agent configuration
 
 ### Adding New Settings
 
@@ -677,14 +677,14 @@ const [mySetting, setMySettingState] = useState<MyType>(defaultValue);
 ```typescript
 const setMySetting = (value: MyType) => {
 	setMySettingState(value);
-	window.maestro.settings.set('mySetting', value);
+	window.cldex.settings.set('mySetting', value);
 };
 ```
 
 3. Load in useEffect:
 
 ```typescript
-const saved = await window.maestro.settings.get('mySetting');
+const saved = await window.cldex.settings.get('mySetting');
 if (saved !== undefined) setMySettingState(saved);
 ```
 
@@ -700,36 +700,36 @@ Browse and resume Claude Code provider sessions from `~/.claude/projects/`.
 
 Claude Code encodes project paths by replacing `/` with `-`:
 
-- `/Users/pedram/Projects/Maestro` → `-Users-pedram-Projects-Maestro`
+- `/Users/developer/Projects/Cldex` → `-Users-developer-Projects-Cldex`
 
 ### IPC Handlers
 
 ```typescript
 // List sessions for a project
-const sessions = await window.maestro.claude.listSessions(projectPath);
+const sessions = await window.cldex.claude.listSessions(projectPath);
 // Returns: [{ sessionId, projectPath, timestamp, modifiedAt, firstMessage, messageCount, sizeBytes }]
 
 // Read messages with pagination
-const { messages, total, hasMore } = await window.maestro.claude.readSessionMessages(
+const { messages, total, hasMore } = await window.cldex.claude.readSessionMessages(
 	projectPath,
 	sessionId,
 	{ offset: 0, limit: 20 }
 );
 
 // Search sessions
-const results = await window.maestro.claude.searchSessions(
+const results = await window.cldex.claude.searchSessions(
 	projectPath,
 	'query',
 	'all' // 'title' | 'user' | 'assistant' | 'all'
 );
 
 // Get global stats across all Claude projects (with streaming updates)
-const stats = await window.maestro.claude.getGlobalStats();
+const stats = await window.cldex.claude.getGlobalStats();
 // Returns: { totalSessions, totalMessages, totalInputTokens, totalOutputTokens,
 //            totalCacheReadTokens, totalCacheCreationTokens, totalCostUsd, totalSizeBytes }
 
 // Subscribe to streaming updates during stats calculation
-const unsubscribe = window.maestro.claude.onGlobalStatsUpdate((stats) => {
+const unsubscribe = window.cldex.claude.onGlobalStatsUpdate((stats) => {
 	console.log(`Progress: ${stats.totalSessions} sessions, $${stats.totalCostUsd.toFixed(2)}`);
 	if (stats.isComplete) console.log('Stats calculation complete');
 });
@@ -960,7 +960,7 @@ Gamification system that rewards Auto Run usage with conductor-themed badges.
 | 12    | Virtuoso Conductor      | 72 hours      |
 | 13    | Legendary Conductor     | 100 hours     |
 | 14    | Mythic Conductor        | 150 hours     |
-| 15    | Transcendent Maestro    | 200 hours     |
+| 15    | Transcendent Cldex      | 200 hours     |
 
 ### Standing Ovation
 
@@ -1058,12 +1058,12 @@ interface FilePreviewTab {
 
 **`content` is not always content.** Some formats are too large, too binary, or too random-access to cross IPC as a string, so `fs:readFile` short-circuits them to a short sentinel and the viewer fetches the real bytes another way:
 
-| Format         | What `content` holds            | Who reads the file                                    |
-| -------------- | ------------------------------- | ----------------------------------------------------- |
-| Text, code, md | the file, as UTF-8              | the renderer                                          |
-| Images         | a `data:` URL                   | the renderer                                          |
-| Audio / video  | a `maestro-media://` stream URL | Chromium, via range requests over the custom protocol |
-| Parquet        | a `maestro-parquet://` marker   | the main process, over the `parquet:*` IPC surface    |
+| Format         | What `content` holds          | Who reads the file                                    |
+| -------------- | ----------------------------- | ----------------------------------------------------- |
+| Text, code, md | the file, as UTF-8            | the renderer                                          |
+| Images         | a `data:` URL                 | the renderer                                          |
+| Audio / video  | a `cldex-media://` stream URL | Chromium, via range requests over the custom protocol |
+| Parquet        | a `cldex-parquet://` marker   | the main process, over the `parquet:*` IPC surface    |
 
 Anything that inspects `content` must therefore test what kind of tab it is first. `isParquetPreviewMarker()` (`src/shared/parquet/preview.ts`) and `isMediaStreamUrl()` (`src/shared/mediaTypes.ts`) are the checks; both are cheap prefix tests. Getting this wrong is not subtle in behaviour but is silent in review: tokenizing a marker reports "15 tokens" for a two-gigabyte table, and a text search over one reports zero matches on a file full of them.
 
@@ -1267,7 +1267,7 @@ interface NavigationEntry {
 
 ## Group Chat System
 
-Multi-agent coordination system where a moderator AI orchestrates conversations between multiple Maestro agents, synthesizing their responses into cohesive answers.
+Multi-agent coordination system where a moderator AI orchestrates conversations between multiple Cldex agents, synthesizing their responses into cohesive answers.
 
 ### Architecture Overview
 
@@ -1425,36 +1425,36 @@ Two key prompts control moderator behavior:
 ### Data Flow Example
 
 ```
-User: "How does @Maestro and @RunMaestro.ai relate?"
+User: "How does @Cldex and @cldex.invalid relate?"
 
 1. routeUserMessage()
    - Logs message as "user"
-   - Auto-adds @Maestro and @RunMaestro.ai as participants
+   - Auto-adds @Cldex and @cldex.invalid as participants
    - Spawns moderator process with user message
 
-2. Moderator responds: "Let me ask the agents. @Maestro @RunMaestro.ai explain..."
+2. Moderator responds: "Let me ask the agents. @Cldex @cldex.invalid explain..."
    routeModeratorResponse()
    - Logs message as "moderator"
-   - Extracts mentions: ["Maestro", "RunMaestro.ai"]
+   - Extracts mentions: ["Cldex", "cldex.invalid"]
    - Spawns batch processes for each agent
-   - Sets pendingParticipantResponses = {"Maestro", "RunMaestro.ai"}
+   - Sets pendingParticipantResponses = {"Cldex", "cldex.invalid"}
 
-3. Agent "Maestro" responds
+3. Agent "Cldex" responds
    routeAgentResponse()
-   - Logs message as "Maestro"
-   - markParticipantResponded() → pendingParticipantResponses = {"RunMaestro.ai"}
+   - Logs message as "Cldex"
+   - markParticipantResponded() → pendingParticipantResponses = {"cldex.invalid"}
    - Not last agent, so no synthesis yet
 
-4. Agent "RunMaestro.ai" responds
+4. Agent "cldex.invalid" responds
    routeAgentResponse()
-   - Logs message as "RunMaestro.ai"
+   - Logs message as "cldex.invalid"
    - markParticipantResponded() → pendingParticipantResponses = {} (empty)
    - Last agent! Triggers spawnModeratorSynthesis()
 
 5. Moderator synthesis
    - Receives all agent responses in chat history
    - Decision point:
-     a) If needs more info: "@Maestro can you clarify..." → back to step 2
+     a) If needs more info: "@Cldex can you clarify..." → back to step 2
      b) If satisfied: "Here's how they relate..." (no @mentions) → done
 
 6. Final response to user (no @mentions = turn complete)
@@ -1495,7 +1495,7 @@ groupChatEmitters.emitModeratorUsage(chatId, usage); // Token usage stats
 ### Storage Structure
 
 ```
-~/Library/Application Support/maestro/group-chats/
+~/Library/Application Support/cldex/group-chats/
 ├── {chatId}/
 │   ├── chat.json           # Group chat metadata
 │   ├── log.jsonl           # Append-only message log
@@ -1508,7 +1508,7 @@ groupChatEmitters.emitModeratorUsage(chatId, usage); // Token usage stats
 
 <!-- doc-refs-ignore -->
 
-Maestro's mobile and remote-control experience is the **web-desktop build**: the same React renderer (`src/renderer/`) compiled for the browser and served over a WebSocket IPC bridge. There is no longer a separate mobile React app - the legacy `src/web/mobile/` bundle was retired in Phase 06 and its portable touch hooks were hoisted into `src/renderer`. See [WEB-MOBILE.md](docs/agent-guides/WEB-MOBILE.md) for the full guide.
+Cldex's mobile and remote-control experience is the **web-desktop build**: the same React renderer (`src/renderer/`) compiled for the browser and served over a WebSocket IPC bridge. There is no longer a separate mobile React app - the legacy `src/web/mobile/` bundle was retired in Phase 06 and its portable touch hooks were hoisted into `src/renderer`. See [WEB-MOBILE.md](docs/agent-guides/WEB-MOBILE.md) for the full guide.
 
 ### Architecture
 
@@ -1538,9 +1538,9 @@ The web interface communicates with the desktop app via WebSocket:
 
 ```typescript
 // Desktop broadcasts to web clients
-window.maestro.web.broadcastUserInput(sessionId, input);
-window.maestro.web.broadcastAutoRunState(sessionId, state);
-window.maestro.web.broadcastTabChange(sessionId, tabId);
+window.cldex.web.broadcastUserInput(sessionId, input);
+window.cldex.web.broadcastAutoRunState(sessionId, state);
+window.cldex.web.broadcastTabChange(sessionId, tabId);
 
 // Web client sends commands back
 websocket.send({ type: 'command', sessionId, content });
@@ -1557,7 +1557,7 @@ websocket.send({ type: 'command', sessionId, content });
 
 ## CLI Tool
 
-Command-line interface for headless Maestro operations.
+Command-line interface for headless Cldex operations.
 
 ### Architecture
 
@@ -1583,14 +1583,14 @@ src/cli/
 
 ### Available Commands
 
-| Command                      | Description                 |
-| ---------------------------- | --------------------------- |
-| `maestro list-agents`        | List available AI agents    |
-| `maestro list-groups`        | List session groups         |
-| `maestro list-playbooks`     | List saved playbooks        |
-| `maestro show-agent <id>`    | Show agent details          |
-| `maestro show-playbook <id>` | Show playbook configuration |
-| `maestro run-playbook <id>`  | Execute a playbook          |
+| Command                    | Description                 |
+| -------------------------- | --------------------------- |
+| `cldex list-agents`        | List available AI agents    |
+| `cldex list-groups`        | List session groups         |
+| `cldex list-playbooks`     | List saved playbooks        |
+| `cldex show-agent <id>`    | Show agent details          |
+| `cldex show-playbook <id>` | Show playbook configuration |
+| `cldex run-playbook <id>`  | Execute a playbook          |
 
 ### Output Formats
 
@@ -1668,7 +1668,7 @@ Utilities for processing template variables in Custom AI Commands:
 
 ## Remote Access & Tunnels
 
-Secure remote access to Maestro via Cloudflare Tunnels.
+Secure remote access to Cldex via Cloudflare Tunnels.
 
 ### Architecture
 
@@ -1688,10 +1688,10 @@ interface TunnelStatus {
 }
 
 // IPC API
-window.maestro.tunnel.start();
-window.maestro.tunnel.stop();
-window.maestro.tunnel.getStatus();
-window.maestro.tunnel.onStatusChange(callback);
+window.cldex.tunnel.start();
+window.cldex.tunnel.stop();
+window.cldex.tunnel.getStatus();
+window.cldex.tunnel.onStatusChange(callback);
 ```
 
 ### Access Methods
@@ -1741,7 +1741,7 @@ ipcMain.handle('git:isRepo', async (_, cwd) => {
 export const gitService = {
 	async isRepo(cwd: string): Promise<boolean> {
 		try {
-			return await window.maestro.git.isRepo(cwd);
+			return await window.cldex.git.isRepo(cwd);
 		} catch (error) {
 			console.error('Git isRepo error:', error);
 			return false;
@@ -1757,7 +1757,7 @@ export const gitService = {
 ```typescript
 const handleFileLoad = async (path: string) => {
 	try {
-		const content = await window.maestro.fs.readFile(path);
+		const content = await window.cldex.fs.readFile(path);
 		setFileContent(content);
 	} catch (error) {
 		console.error('Failed to load file:', error);

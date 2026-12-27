@@ -1,18 +1,18 @@
 ---
 title: CLI Reference
-description: Every maestro-cli command, argument, and option, generated from the live command tree.
+description: Every cldex-cli command, argument, and option, generated from the live command tree.
 icon: book
 ---
 
-# maestro-cli Command Reference
+# cldex-cli Command Reference
 
-> Generated from the CLI command tree by `maestro-cli reference`. Do not edit by hand - run `npm run gen:cli-reference` to refresh.
+> Generated from the CLI command tree by `cldex-cli reference`. Do not edit by hand - run `npm run gen:cli-reference` to refresh.
 
-## `maestro-cli agent-run`
+## `cldex-cli agent-run`
 
 Record and inspect agent runs
 
-## `maestro-cli agent-run record`
+## `cldex-cli agent-run record`
 
 Record or update an agent run from a JSON file
 
@@ -21,7 +21,7 @@ Record or update an agent run from a JSON file
 | `--file <json>` | Agent run JSON file            | -       |
 | `--json`        | Output as JSON (for scripting) | -       |
 
-## `maestro-cli agent-run append-event <run-id>`
+## `cldex-cli agent-run append-event <run-id>`
 
 Append an event to an agent run
 
@@ -32,7 +32,7 @@ Append an event to an agent run
 | `--message <text>`  | Human-readable event message          | -       |
 | `--json`            | Output as JSON (for scripting)        | -       |
 
-## `maestro-cli agent-run list`
+## `cldex-cli agent-run list`
 
 List recent agent runs
 
@@ -43,7 +43,7 @@ List recent agent runs
 | `--limit <n>`       | Maximum number of runs to show | -       |
 | `--json`            | Output as JSON (for scripting) | -       |
 
-## `maestro-cli agent-run show <run-id>`
+## `cldex-cli agent-run show <run-id>`
 
 Show an agent run and its events
 
@@ -51,11 +51,11 @@ Show an agent run and its events
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli campaign`
+## `cldex-cli campaign`
 
 Record and inspect agent campaigns
 
-## `maestro-cli campaign record`
+## `cldex-cli campaign record`
 
 Record or update a campaign from a JSON file
 
@@ -64,7 +64,7 @@ Record or update a campaign from a JSON file
 | `--file <json>` | Campaign JSON file             | -       |
 | `--json`        | Output as JSON (for scripting) | -       |
 
-## `maestro-cli campaign list`
+## `cldex-cli campaign list`
 
 List campaigns
 
@@ -74,7 +74,7 @@ List campaigns
 | `--limit <n>`       | Maximum number of campaigns to show | -       |
 | `--json`            | Output as JSON (for scripting)      | -       |
 
-## `maestro-cli campaign show <id>`
+## `cldex-cli campaign show <id>`
 
 Show a campaign
 
@@ -82,11 +82,11 @@ Show a campaign
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli list`
+## `cldex-cli list`
 
 List resources
 
-## `maestro-cli list groups`
+## `cldex-cli list groups`
 
 List all session groups
 
@@ -94,7 +94,7 @@ List all session groups
 | -------- | ------------------------------------ | ------- |
 | `--json` | Output as JSON lines (for scripting) | -       |
 
-## `maestro-cli list agents`
+## `cldex-cli list agents`
 
 List all agents
 
@@ -103,7 +103,7 @@ List all agents
 | `-g, --group <id>` | Filter by group ID                   | -       |
 | `--json`           | Output as JSON lines (for scripting) | -       |
 
-## `maestro-cli list playbooks`
+## `cldex-cli list playbooks`
 
 List playbooks (optionally filter by agent)
 
@@ -112,7 +112,7 @@ List playbooks (optionally filter by agent)
 | `-a, --agent <id>` | Agent ID (shows all if not specified) | -       |
 | `--json`           | Output as JSON lines (for scripting)  | -       |
 
-## `maestro-cli list sessions <agent-id>`
+## `cldex-cli list sessions <agent-id>`
 
 List agent sessions (most recent first)
 
@@ -123,7 +123,7 @@ List agent sessions (most recent first)
 | `-s, --search <keyword>` | Filter sessions by keyword in name or first message    | -       |
 | `--json`                 | Output as JSON (for scripting)                         | -       |
 
-## `maestro-cli list ssh-remotes`
+## `cldex-cli list ssh-remotes`
 
 List all configured SSH remotes
 
@@ -131,7 +131,7 @@ List all configured SSH remotes
 | -------- | ------------------------------------ | ------- |
 | `--json` | Output as JSON lines (for scripting) | -       |
 
-## `maestro-cli list models <provider>`
+## `cldex-cli list models <provider>`
 
 List the models a provider offers (e.g. opencode, claude-code), as the model pickers see them
 
@@ -141,7 +141,7 @@ List the models a provider offers (e.g. opencode, claude-code), as the model pic
 | `--ssh-remote <id>` | Discover on this SSH remote instead of this machine                | -       |
 | `--json`            | Output as JSON (for scripting)                                     | -       |
 
-## `maestro-cli list terminals`
+## `cldex-cli list terminals`
 
 List open terminal tabs in the desktop app (all agents unless --agent is given)
 
@@ -150,11 +150,11 @@ List open terminal tabs in the desktop app (all agents unless --agent is given)
 | `-a, --agent <id>` | Only list terminals belonging to this agent | -       |
 | `--json`           | Output as JSON (for scripting)              | -       |
 
-## `maestro-cli show`
+## `cldex-cli show`
 
 Show details of a resource
 
-## `maestro-cli show agent <id>`
+## `cldex-cli show agent <id>`
 
 Show agent details including history and usage stats
 
@@ -162,7 +162,7 @@ Show agent details including history and usage stats
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli show playbook <id>`
+## `cldex-cli show playbook <id>`
 
 Show detailed information about a playbook
 
@@ -170,24 +170,24 @@ Show detailed information about a playbook
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli playbook <playbook-id>`
+## `cldex-cli playbook <playbook-id>`
 
 Run a playbook
 
-| Option                 | Description                                                                                                 | Default |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------- | ------- |
-| `--dry-run`            | Show what would be executed without running                                                                 | -       |
-| `--no-history`         | Do not write history entries                                                                                | -       |
-| `--json`               | Output as JSON lines (for scripting)                                                                        | -       |
-| `--debug`              | Show detailed debug output for troubleshooting                                                              | -       |
-| `--verbose`            | Show full prompt sent to agent on each iteration                                                            | -       |
-| `--no-synopsis`        | Skip synopsis generation after each task (reduces overhead)                                                 | -       |
-| `--wait`               | Wait for agent to become available if busy                                                                  | -       |
-| `--model <model>`      | Model to use for this run only, overriding the agent's configured default                                   | -       |
-| `--effort <effort>`    | Reasoning effort for this run only, overriding the agent's configured default                               | -       |
-| `--ignore-model-hints` | Ignore MAESTRO:MODEL markers in the documents and run every task at --model/--effort (or the agent default) | -       |
+| Option                 | Description                                                                                               | Default |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- | ------- |
+| `--dry-run`            | Show what would be executed without running                                                               | -       |
+| `--no-history`         | Do not write history entries                                                                              | -       |
+| `--json`               | Output as JSON lines (for scripting)                                                                      | -       |
+| `--debug`              | Show detailed debug output for troubleshooting                                                            | -       |
+| `--verbose`            | Show full prompt sent to agent on each iteration                                                          | -       |
+| `--no-synopsis`        | Skip synopsis generation after each task (reduces overhead)                                               | -       |
+| `--wait`               | Wait for agent to become available if busy                                                                | -       |
+| `--model <model>`      | Model to use for this run only, overriding the agent's configured default                                 | -       |
+| `--effort <effort>`    | Reasoning effort for this run only, overriding the agent's configured default                             | -       |
+| `--ignore-model-hints` | Ignore CLDEX:MODEL markers in the documents and run every task at --model/--effort (or the agent default) | -       |
 
-## `maestro-cli goal-run <agent-id> <goal>`
+## `cldex-cli goal-run <agent-id> <goal>`
 
 Launch a Goal-Driven Auto Run: pursue a free-text goal until done
 
@@ -198,38 +198,38 @@ Launch a Goal-Driven Auto Run: pursue a free-text goal until done
 | `--no-history`           | Do not write history entries                                                  | -       |
 | `--json`                 | Output as JSON lines (for scripting)                                          | -       |
 | `--verbose`              | Show full prompt sent to agent on each iteration                              | -       |
-| `--visible`              | Run inside the Maestro desktop app (visible Auto Run) instead of headlessly   | -       |
+| `--visible`              | Run inside the Cldex desktop app (visible Auto Run) instead of headlessly     | -       |
 | `--wait`                 | With --visible, wait for the agent to become available if busy                | -       |
 | `--model <model>`        | Model to use for this run only, overriding the agent's configured default     | -       |
 | `--effort <effort>`      | Reasoning effort for this run only, overriding the agent's configured default | -       |
 
-## `maestro-cli run-doc <docs>`
+## `cldex-cli run-doc <docs>`
 
 Run one or more Auto Run documents headlessly (no saved playbook required)
 
-| Option                  | Description                                                                                                 | Default |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- | ------- |
-| `-a, --agent <id>`      | Target agent by ID or name (use "maestro-cli list agents" to find agents)                                   | -       |
-| `-p, --prompt <text>`   | Custom prompt for the run (defaults to the Auto Run prompt)                                                 | -       |
-| `--loop`                | Enable looping                                                                                              | -       |
-| `--max-loops <n>`       | Maximum loop count (implies --loop)                                                                         | -       |
-| `--reset-on-completion` | Enable reset-on-completion for all documents                                                                | -       |
-| `--dry-run`             | Show what would be executed without running                                                                 | -       |
-| `--no-history`          | Do not write history entries                                                                                | -       |
-| `--json`                | Output as JSON lines (for scripting)                                                                        | -       |
-| `--debug`               | Show detailed debug output for troubleshooting                                                              | -       |
-| `--verbose`             | Show full prompt sent to agent on each iteration                                                            | -       |
-| `--no-synopsis`         | Skip synopsis generation after each task (reduces overhead)                                                 | -       |
-| `--wait`                | Wait for agent to become available if busy                                                                  | -       |
-| `--model <model>`       | Model to use for this run only, overriding the agent's configured default                                   | -       |
-| `--effort <effort>`     | Reasoning effort for this run only, overriding the agent's configured default                               | -       |
-| `--ignore-model-hints`  | Ignore MAESTRO:MODEL markers in the documents and run every task at --model/--effort (or the agent default) | -       |
+| Option                  | Description                                                                                               | Default |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- | ------- |
+| `-a, --agent <id>`      | Target agent by ID or name (use "cldex-cli list agents" to find agents)                                   | -       |
+| `-p, --prompt <text>`   | Custom prompt for the run (defaults to the Auto Run prompt)                                               | -       |
+| `--loop`                | Enable looping                                                                                            | -       |
+| `--max-loops <n>`       | Maximum loop count (implies --loop)                                                                       | -       |
+| `--reset-on-completion` | Enable reset-on-completion for all documents                                                              | -       |
+| `--dry-run`             | Show what would be executed without running                                                               | -       |
+| `--no-history`          | Do not write history entries                                                                              | -       |
+| `--json`                | Output as JSON lines (for scripting)                                                                      | -       |
+| `--debug`               | Show detailed debug output for troubleshooting                                                            | -       |
+| `--verbose`             | Show full prompt sent to agent on each iteration                                                          | -       |
+| `--no-synopsis`         | Skip synopsis generation after each task (reduces overhead)                                               | -       |
+| `--wait`                | Wait for agent to become available if busy                                                                | -       |
+| `--model <model>`       | Model to use for this run only, overriding the agent's configured default                                 | -       |
+| `--effort <effort>`     | Reasoning effort for this run only, overriding the agent's configured default                             | -       |
+| `--ignore-model-hints`  | Ignore CLDEX:MODEL markers in the documents and run every task at --model/--effort (or the agent default) | -       |
 
-## `maestro-cli clean`
+## `cldex-cli clean`
 
 Clean up orphaned resources
 
-## `maestro-cli clean playbooks`
+## `cldex-cli clean playbooks`
 
 Remove playbooks for deleted sessions
 
@@ -238,20 +238,20 @@ Remove playbooks for deleted sessions
 | `--dry-run` | Show what would be removed without actually removing | -       |
 | `--json`    | Output as JSON (for scripting)                       | -       |
 
-## `maestro-cli send <agent-id> <message>`
+## `cldex-cli send <agent-id> <message>`
 
 Send a message to an agent and get a JSON response
 
-| Option               | Description                                                                                                                                                                                                                  | Default |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `-s, --session <id>` | Resume a PROVIDER session id (the sessionId a previous send returned, or one from `list sessions`), not a Maestro tab id. Runs headless beside the desktop; to deliver into a live tab use `dispatch --tab <tab-id> --queue` | -       |
-| `-r, --read-only`    | Run in read-only/plan mode (agent cannot modify files)                                                                                                                                                                       | -       |
-| `-t, --tab`          | Open/focus the session tab in Maestro desktop                                                                                                                                                                                | -       |
-| `--no-system-prompt` | Skip the Maestro system prompt (agent identity, git branch, history path, conductor profile). Default is to include it for parity with the desktop app.                                                                      | -       |
+| Option               | Description                                                                                                                                                                                                                | Default |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `-s, --session <id>` | Resume a PROVIDER session id (the sessionId a previous send returned, or one from `list sessions`), not a Cldex tab id. Runs headless beside the desktop; to deliver into a live tab use `dispatch --tab <tab-id> --queue` | -       |
+| `-r, --read-only`    | Run in read-only/plan mode (agent cannot modify files)                                                                                                                                                                     | -       |
+| `-t, --tab`          | Open/focus the session tab in Cldex desktop                                                                                                                                                                                | -       |
+| `--no-system-prompt` | Skip the Cldex system prompt (agent identity, git branch, history path, conductor profile). Default is to include it for parity with the desktop app.                                                                      | -       |
 
-## `maestro-cli dispatch <agent-id> <message>`
+## `cldex-cli dispatch <agent-id> <message>`
 
-Dispatch a prompt to an agent in the Maestro desktop app and return its tab/session ID
+Dispatch a prompt to an agent in the Cldex desktop app and return its tab/session ID
 
 | Option                            | Description                                                                                                                                                                                                                                                                                                    | Default |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -269,11 +269,11 @@ Dispatch a prompt to an agent in the Maestro desktop app and return its tab/sess
 | `--callback-timeout <seconds>`    | Give up and fire a timeout callback after this long (default 3600, max 86400)                                                                                                                                                                                                                                  | -       |
 | `--shell`                         | Run &lt;message> as a shell command in the chat (command mode, the composer's `!`) instead of sending it to the agent. It runs now in the agent's working directory, even mid-turn; the agent never sees it. Returns a runId for `shell read`. Takes --tab, --background and --focus only.                     | -       |
 
-## `maestro-cli shell`
+## `cldex-cli shell`
 
 Read or stop a shell command run in an AI chat (start one with dispatch --shell)
 
-## `maestro-cli shell read <agent-id> [run-id]`
+## `cldex-cli shell read <agent-id> [run-id]`
 
 Print a chat shell command's output (default: the newest in the tab, whoever ran it)
 
@@ -285,7 +285,7 @@ Print a chat shell command's output (default: the newest in the tab, whoever ran
 | `--timeout <seconds>` | With --wait: give up and exit 1 after this long (default 120); the command keeps running | -       |
 | `--json`              | Output as JSON: status, exit code, duration, and output                                  | -       |
 
-## `maestro-cli shell stop <agent-id> [run-id]`
+## `cldex-cli shell stop <agent-id> [run-id]`
 
 Stop a running chat shell command, as the card's Stop button does
 
@@ -294,24 +294,24 @@ Stop a running chat shell command, as the card's Stop button does
 | `-t, --tab <id>` | AI tab to act on (default: the agent's active AI tab) | -       |
 | `--json`         | Output as JSON                                        | -       |
 
-## `maestro-cli ask <agent-id> <question>`
+## `cldex-cli ask <agent-id> <question>`
 
 Ask another agent a question and print its answer (background consult - never touches the target's open conversation)
 
-| Option                | Description                                                                                                                                                                                                                                  | Default |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `--from <agent-id>`   | Your own agent id. Names the consult on the target, keeps continuity across repeat asks, forwards your working directory so it can read your project, and lets Stop cancel the consult. Defaults to the agent this runs under inside Maestro | -       |
-| `--with-context`      | Forward your current transcript as context. Off by default: ask sends a self-contained question in a fresh context                                                                                                                           | -       |
-| `--btw`               | Ask a side question (`/btw`) instead: answered from a throwaway fork of the agent's tab conversation, runs even while that tab is busy, and is never written to it. Claude Code agents only; the answer also shows on that tab's /btw card   | -       |
-| `--tab <tab-id>`      | With --btw: the AI tab whose conversation to fork (default: its active tab)                                                                                                                                                                  | -       |
-| `--timeout <seconds>` | How long to wait for the answer (default 600, min 10, max 3600)                                                                                                                                                                              | -       |
-| `--json`              | Output the answer as JSON                                                                                                                                                                                                                    | -       |
+| Option                | Description                                                                                                                                                                                                                                | Default |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `--from <agent-id>`   | Your own agent id. Names the consult on the target, keeps continuity across repeat asks, forwards your working directory so it can read your project, and lets Stop cancel the consult. Defaults to the agent this runs under inside Cldex | -       |
+| `--with-context`      | Forward your current transcript as context. Off by default: ask sends a self-contained question in a fresh context                                                                                                                         | -       |
+| `--btw`               | Ask a side question (`/btw`) instead: answered from a throwaway fork of the agent's tab conversation, runs even while that tab is busy, and is never written to it. Claude Code agents only; the answer also shows on that tab's /btw card | -       |
+| `--tab <tab-id>`      | With --btw: the AI tab whose conversation to fork (default: its active tab)                                                                                                                                                                | -       |
+| `--timeout <seconds>` | How long to wait for the answer (default 600, min 10, max 3600)                                                                                                                                                                            | -       |
+| `--json`              | Output the answer as JSON                                                                                                                                                                                                                  | -       |
 
-## `maestro-cli queue`
+## `cldex-cli queue`
 
 Inspect and manage the desktop execution queue (from dispatch --queue)
 
-## `maestro-cli queue list`
+## `cldex-cli queue list`
 
 List queued execution items as JSON (all agents, or one with --agent)
 
@@ -319,7 +319,7 @@ List queued execution items as JSON (all agents, or one with --agent)
 | ------------------ | ----------------------------------------------------------------------- | ------- |
 | `-a, --agent <id>` | Only list items for this agent (default: every agent with queued items) | -       |
 
-## `maestro-cli queue remove <item-id>`
+## `cldex-cli queue remove <item-id>`
 
 Remove a queued item by its id (from dispatch --queue output or queue list)
 
@@ -327,11 +327,11 @@ Remove a queued item by its id (from dispatch --queue output or queue list)
 | ------------------ | ------------------------------------------------ | ------- |
 | `-a, --agent <id>` | Agent whose queue the item belongs to (required) | -       |
 
-## `maestro-cli window`
+## `cldex-cli window`
 
-List Maestro windows, and move agents or whole groups between them
+List Cldex windows, and move agents or whole groups between them
 
-## `maestro-cli window list`
+## `cldex-cli window list`
 
 List open windows and the agents each one holds
 
@@ -339,7 +339,7 @@ List open windows and the agents each one holds
 | -------- | -------------- | ------- |
 | `--json` | Output as JSON | -       |
 
-## `maestro-cli window move-agent <agent-id>`
+## `cldex-cli window move-agent <agent-id>`
 
 Move an agent (with its worktrees) to another window
 
@@ -348,7 +348,7 @@ Move an agent (with its worktrees) to another window
 | `--to <window>` | "new", "main", a window number, a window id, or a window name | -       |
 | `--json`        | Output as JSON                                                | -       |
 
-## `maestro-cli window move-group <group-id>`
+## `cldex-cli window move-group <group-id>`
 
 Move every agent in a group (with subgroups when nesting is on) to another window
 
@@ -357,11 +357,11 @@ Move every agent in a group (with subgroups when nesting is on) to another windo
 | `--to <window>` | "new", "main", a window number, a window id, or a window name | -       |
 | `--json`        | Output as JSON                                                | -       |
 
-## `maestro-cli account`
+## `cldex-cli account`
 
 List an agent's provider accounts, or switch the agent to another
 
-## `maestro-cli account list`
+## `cldex-cli account list`
 
 List the provider accounts an agent can run as, with who is signed in
 
@@ -370,7 +370,7 @@ List the provider accounts an agent can run as, with who is signed in
 | `-a, --agent <id>` | Agent to list accounts for | -       |
 | `--json`           | Output as JSON             | -       |
 
-## `maestro-cli account switch`
+## `cldex-cli account switch`
 
 Run an agent as another provider account (no login; open conversations carry over)
 
@@ -380,11 +380,11 @@ Run an agent as another provider account (no login; open conversations carry ove
 | `--to <accountKey>` | Account directory to switch to (see `account list`) | -       |
 | `--json`            | Output as JSON                                      | -       |
 
-## `maestro-cli snooze`
+## `cldex-cli snooze`
 
 Park a tab until later, and manage what is parked
 
-## `maestro-cli snooze tab <tab-id> <when>`
+## `cldex-cli snooze tab <tab-id> <when>`
 
 Snooze a tab or tiled group until &lt;when> (e.g. 2h, tomorrow, "next fri 3pm")
 
@@ -397,7 +397,7 @@ Snooze a tab or tiled group until &lt;when> (e.g. 2h, tomorrow, "next fri 3pm")
 | `--focus`                  | Show the confirmation flash (the default)                                                                       | -       |
 | `--json`                   | Output the stored snooze as JSON                                                                                | -       |
 
-## `maestro-cli snooze list`
+## `cldex-cli snooze list`
 
 List snoozed tabs across every agent, soonest wake first
 
@@ -406,7 +406,7 @@ List snoozed tabs across every agent, soonest wake first
 | `-a, --agent <id>` | Only list snoozes held by this agent | -       |
 | `--json`           | Output as JSON                       | -       |
 
-## `maestro-cli snooze wake <snooze-id>`
+## `cldex-cli snooze wake <snooze-id>`
 
 Bring a snoozed tab back right now (accepts a unique id prefix)
 
@@ -416,7 +416,7 @@ Bring a snoozed tab back right now (accepts a unique id prefix)
 | `--focus`      | Accepted and ignored: a wake restores the tab without focusing it | -       |
 | `--json`       | Output as JSON                                                    | -       |
 
-## `maestro-cli snooze dismiss <snooze-id>`
+## `cldex-cli snooze dismiss <snooze-id>`
 
 Drop a snooze and its tab - it won't come back
 
@@ -426,7 +426,7 @@ Drop a snooze and its tab - it won't come back
 | `--focus`      | Raise the toast (the default)                           | -       |
 | `--json`       | Output as JSON                                          | -       |
 
-## `maestro-cli snooze reschedule <snooze-id> <when>`
+## `cldex-cli snooze reschedule <snooze-id> <when>`
 
 Move a snooze to a new time, optionally rewriting its note or wake prompt
 
@@ -436,7 +436,7 @@ Move a snooze to a new time, optionally rewriting its note or wake prompt
 | `-p, --wake-prompt <text>` | Replace the wake prompt (empty string clears it)    | -       |
 | `--json`                   | Output as JSON                                      | -       |
 
-## `maestro-cli snooze history`
+## `cldex-cli snooze history`
 
 Snoozes that have already resolved - woken, unsnoozed, or dismissed
 
@@ -445,11 +445,11 @@ Snoozes that have already resolved - woken, unsnoozed, or dismissed
 | `--limit <n>` | Only show the newest &lt;n> entries | -       |
 | `--json`      | Output as JSON                      | -       |
 
-## `maestro-cli drafts`
+## `cldex-cli drafts`
 
 List, edit, send or delete unsent draft messages across agents
 
-## `maestro-cli drafts list`
+## `cldex-cli drafts list`
 
 List every unsent draft, agent by agent
 
@@ -458,7 +458,7 @@ List every unsent draft, agent by agent
 | `-a, --agent <id>` | Only list drafts in this agent | -       |
 | `--json`           | Output as JSON                 | -       |
 
-## `maestro-cli drafts edit <tab-id> <text>`
+## `cldex-cli drafts edit <tab-id> <text>`
 
 Replace a draft's text (accepts a unique tab id prefix; images and picks stay)
 
@@ -467,7 +467,7 @@ Replace a draft's text (accepts a unique tab id prefix; images and picks stay)
 | `-a, --agent <id>` | Agent that owns the tab         | -       |
 | `--json`           | Output the edited draft as JSON | -       |
 
-## `maestro-cli drafts send [tab-ids]`
+## `cldex-cli drafts send [tab-ids]`
 
 Send drafts to their own tabs, queued behind any work the agent has
 
@@ -477,7 +477,7 @@ Send drafts to their own tabs, queued behind any work the agent has
 | `-a, --agent <id>` | Only act on drafts in this agent          | -       |
 | `--json`           | Output as JSON                            | -       |
 
-## `maestro-cli drafts delete [tab-ids]`
+## `cldex-cli drafts delete [tab-ids]`
 
 Discard drafts: their text, staged images and Design Mode picks
 
@@ -487,7 +487,7 @@ Discard drafts: their text, staged images and Design Mode picks
 | `-a, --agent <id>` | Only act on drafts in this agent            | -       |
 | `--json`           | Output as JSON                              | -       |
 
-## `maestro-cli unsnooze <snooze-id>`
+## `cldex-cli unsnooze <snooze-id>`
 
 Bring a snoozed tab back right now (alias for "snooze wake")
 
@@ -497,11 +497,11 @@ Bring a snoozed tab back right now (alias for "snooze wake")
 | `--focus`      | Accepted and ignored: a wake restores the tab without focusing it | -       |
 | `--json`       | Output as JSON                                                    | -       |
 
-## `maestro-cli session`
+## `cldex-cli session`
 
 Inspect open desktop tabs and their conversation history
 
-## `maestro-cli session list`
+## `cldex-cli session list`
 
 List open desktop AI tabs and their tab/session IDs
 
@@ -513,7 +513,7 @@ List open desktop AI tabs and their tab/session IDs
 | `--type <kind>`    | Which tabs: ai (default), file, browser, terminal, or all. Non-AI tabs are listed under "tabs" in JSON | `"ai"`  |
 | `--json`           | Output as JSON (for scripting)                                                                         | -       |
 
-## `maestro-cli session show <tab-id>`
+## `cldex-cli session show <tab-id>`
 
 Print conversation history for a desktop tab
 
@@ -523,11 +523,11 @@ Print conversation history for a desktop tab
 | `--tail <n>`          | Only return the last N messages (applied after --since)              | -       |
 | `--json`              | Output as JSON (for scripting); default is a formatted transcript    | -       |
 
-## `maestro-cli group-chat`
+## `cldex-cli group-chat`
 
 Start, message, and inspect group chats in the desktop app
 
-## `maestro-cli group-chat start <name>`
+## `cldex-cli group-chat start <name>`
 
 Create a group chat and send its moderator the opening message
 
@@ -540,7 +540,7 @@ Create a group chat and send its moderator the opening message
 | `--message-file <path>`       | Read the opening message from a file                                               | -       |
 | `--json`                      | Output as JSON (for scripting)                                                     | -       |
 
-## `maestro-cli group-chat send <chat> [message]`
+## `cldex-cli group-chat send <chat> [message]`
 
 Send a message to a group chat (ID, ID prefix, or name); refused while busy
 
@@ -549,7 +549,7 @@ Send a message to a group chat (ID, ID prefix, or name); refused while busy
 | `--message-file <path>` | Read the message from a file   | -       |
 | `--json`                | Output as JSON (for scripting) | -       |
 
-## `maestro-cli group-chat status <chat>`
+## `cldex-cli group-chat status <chat>`
 
 Show a group chat's state, participants, and latest messages
 
@@ -558,7 +558,7 @@ Show a group chat's state, participants, and latest messages
 | `--tail <n>` | How many recent messages to print (default 5; 0 for none) | -       |
 | `--json`     | Output as JSON (for scripting)                            | -       |
 
-## `maestro-cli group-chat list`
+## `cldex-cli group-chat list`
 
 List group chats and whether each is busy
 
@@ -567,7 +567,7 @@ List group chats and whether each is busy
 | `--all`  | Include archived chats         | -       |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli group-chat stop <chat>`
+## `cldex-cli group-chat stop <chat>`
 
 Stop a group chat's moderator and participants
 
@@ -575,7 +575,7 @@ Stop a group chat's moderator and participants
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli group-chat add <chat> <agent>`
+## `cldex-cli group-chat add <chat> <agent>`
 
 Add an agent (ID, ID prefix, or name) to a group chat without an @mention; linked by ID
 
@@ -583,7 +583,7 @@ Add an agent (ID, ID prefix, or name) to a group chat without an @mention; linke
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli group-chat archive <chat>`
+## `cldex-cli group-chat archive <chat>`
 
 Archive a group chat (stops its moderator and participants); --restore brings it back
 
@@ -592,7 +592,7 @@ Archive a group chat (stops its moderator and participants); --restore brings it
 | `--restore` | Unarchive the chat instead     | -       |
 | `--json`    | Output as JSON (for scripting) | -       |
 
-## `maestro-cli group-chat unread <chat>`
+## `cldex-cli group-chat unread <chat>`
 
 Mark a group chat unread (the red dot on its Left Bar row)
 
@@ -600,7 +600,7 @@ Mark a group chat unread (the red dot on its Left Bar row)
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli group-chat read <chat>`
+## `cldex-cli group-chat read <chat>`
 
 Clear a group chat's unread dot
 
@@ -608,9 +608,9 @@ Clear a group chat's unread dot
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli open-file <file-path>`
+## `cldex-cli open-file <file-path>`
 
-Open a file as a preview tab in the Maestro desktop app (audio and video play in the floating media player instead; an http(s) URL to an MP4 or audio file streams in the player; a folder is revealed in the Files panel)
+Open a file as a preview tab in the Cldex desktop app (audio and video play in the floating media player instead; an http(s) URL to an MP4 or audio file streams in the player; a folder is revealed in the Files panel)
 
 | Option             | Description                                                                                               | Default |
 | ------------------ | --------------------------------------------------------------------------------------------------------- | ------- |
@@ -621,7 +621,7 @@ Open a file as a preview tab in the Maestro desktop app (audio and video play in
 | `--queue`          | Audio/video only: add to the media player queue and show the player without starting playback             | -       |
 | `--json`           | Output as JSON (for scripting)                                                                            | -       |
 
-## `maestro-cli open-visualization <path>`
+## `cldex-cli open-visualization <path>`
 
 Open a Codex visualize fragment in the system browser as a standalone page (Codex's own shell around the sandboxed frame), as the inline frame's Open in browser button does
 
@@ -633,7 +633,7 @@ Open a Codex visualize fragment in the system browser as a standalone page (Code
 | `--no-open`           | Only write the page; do not open a browser                                                                                                  | -       |
 | `--json`              | Output as JSON (for scripting)                                                                                                              | -       |
 
-## `maestro-cli open-graph [paths]`
+## `cldex-cli open-graph [paths]`
 
 Open the Document Graph over specific markdown files or a directory
 
@@ -643,9 +643,9 @@ Open the Document Graph over specific markdown files or a directory
 | `--focus <path>`   | Center the graph on this document (default: the most-linked one)                                     | -       |
 | `--json`           | Output as JSON (for scripting)                                                                       | -       |
 
-## `maestro-cli open-browser <url>`
+## `cldex-cli open-browser <url>`
 
-Open a URL as a browser tab in the Maestro desktop app (http(s), file://, or a path to a local .html/.htm file)
+Open a URL as a browser tab in the Cldex desktop app (http(s), file://, or a path to a local .html/.htm file)
 
 | Option             | Description                                                                                                   | Default |
 | ------------------ | ------------------------------------------------------------------------------------------------------------- | ------- |
@@ -654,9 +654,9 @@ Open a URL as a browser tab in the Maestro desktop app (http(s), file://, or a p
 | `--focus`          | Switch to the browser tab after opening it (default)                                                          | -       |
 | `--json`           | Output as JSON (for scripting)                                                                                | -       |
 
-## `maestro-cli open [surface]`
+## `cldex-cli open [surface]`
 
-Open a Maestro modal or dashboard (use --list to see every surface)
+Open a Cldex modal or dashboard (use --list to see every surface)
 
 | Option            | Description                                             | Default |
 | ----------------- | ------------------------------------------------------- | ------- |
@@ -664,11 +664,11 @@ Open a Maestro modal or dashboard (use --list to see every surface)
 | `--list`          | List every openable surface, its tabs, and its shortcut | -       |
 | `--json`          | Output as JSON (for scripting)                          | -       |
 
-## `maestro-cli image`
+## `cldex-cli image`
 
-List and save images pasted into a Maestro chat
+List and save images pasted into a Cldex chat
 
-## `maestro-cli image list`
+## `cldex-cli image list`
 
 List images pasted into an agent's conversation, newest first
 
@@ -679,7 +679,7 @@ List images pasted into an agent's conversation, newest first
 | `--limit <n>`        | Maximum images to show (default: 20)      | -       |
 | `--json`             | Output as JSON (for scripting)            | -       |
 
-## `maestro-cli image save [target]`
+## `cldex-cli image save [target]`
 
 Save a pasted image to disk (target: index, handle, or "latest")
 
@@ -692,15 +692,15 @@ Save a pasted image to disk (target: index, handle, or "latest")
 | `--force`             | Overwrite an existing file named by --output                      | -       |
 | `--json`              | Output as JSON (for scripting)                                    | -       |
 
-## `maestro-cli close-browser <tab-id>`
+## `cldex-cli close-browser <tab-id>`
 
-Close a browser tab in the Maestro desktop app (owning agent resolved by tab ID)
+Close a browser tab in the Cldex desktop app (owning agent resolved by tab ID)
 
 | Option   | Description                    | Default |
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli browser-pick <tab>`
+## `cldex-cli browser-pick <tab>`
 
 Add an element or a region of a browser tab to the agent's message, as Design Mode does (tab: id from open-browser, or browser:N)
 
@@ -715,7 +715,7 @@ Add an element or a region of a browser tab to the agent's message, as Design Mo
 | `--queue`              | Queue it as its own message instead of a chip         | -       |
 | `--json`               | Output as JSON (for scripting)                        | -       |
 
-## `maestro-cli browser-picks`
+## `cldex-cli browser-picks`
 
 List the Design Mode chips waiting in an agent's composer, edit one's note, or remove one
 
@@ -727,7 +727,7 @@ List the Design Mode chips waiting in an agent's composer, edit one's note, or r
 | `--remove <pickId>` | Remove this chip (id from the list, or from browser-pick) | -       |
 | `--json`            | Output as JSON (for scripting)                            | -       |
 
-## `maestro-cli browser-viewport <tab> [preset]`
+## `cldex-cli browser-viewport <tab> [preset]`
 
 Set or read the width a browser tab shows its page at (preset: fit, desktop, laptop, tablet, phone; omit to read). tab: id from open-browser, or browser:N
 
@@ -736,9 +736,9 @@ Set or read the width a browser tab shows its page at (preset: fit, desktop, lap
 | `-a, --agent <id>` | Agent that owns the tab (defaults to active) | -       |
 | `--json`           | Output as JSON (for scripting)               | -       |
 
-## `maestro-cli open-terminal`
+## `cldex-cli open-terminal`
 
-Open a new terminal tab in the Maestro desktop app
+Open a new terminal tab in the Cldex desktop app
 
 | Option                | Description                                                                                     | Default |
 | --------------------- | ----------------------------------------------------------------------------------------------- | ------- |
@@ -751,9 +751,9 @@ Open a new terminal tab in the Maestro desktop app
 | `--focus`             | Switch to the terminal tab after opening it (default)                                           | -       |
 | `--json`              | Output as JSON (for scripting)                                                                  | -       |
 
-## `maestro-cli send-terminal [command]`
+## `cldex-cli send-terminal [command]`
 
-Run a command in an existing Maestro terminal tab
+Run a command in an existing Cldex terminal tab
 
 | Option               | Description                                                               | Default |
 | -------------------- | ------------------------------------------------------------------------- | ------- |
@@ -763,9 +763,9 @@ Run a command in an existing Maestro terminal tab
 | `--no-enter`         | Type the command without pressing Enter                                   | -       |
 | `--json`             | Output as JSON (for scripting)                                            | -       |
 
-## `maestro-cli read-terminal`
+## `cldex-cli read-terminal`
 
-Read a Maestro terminal tab's output
+Read a Cldex terminal tab's output
 
 | Option               | Description                                                               | Default |
 | -------------------- | ------------------------------------------------------------------------- | ------- |
@@ -774,9 +774,9 @@ Read a Maestro terminal tab's output
 | `--tail <n>`         | Return only the last N lines (default: 200)                               | -       |
 | `--json`             | Output as JSON (for scripting)                                            | -       |
 
-## `maestro-cli refresh-files`
+## `cldex-cli refresh-files`
 
-Refresh the file tree in the Maestro desktop app (never moves the view)
+Refresh the file tree in the Cldex desktop app (never moves the view)
 
 | Option             | Description                                                               | Default |
 | ------------------ | ------------------------------------------------------------------------- | ------- |
@@ -784,7 +784,7 @@ Refresh the file tree in the Maestro desktop app (never moves the view)
 | `--background`     | Accepted and ignored: this refresh never moves the view or shows a notice | -       |
 | `--json`           | Output as JSON (for scripting)                                            | -       |
 
-## `maestro-cli files-root [directory]`
+## `cldex-cli files-root [directory]`
 
 Show or set which directory an agent's Files panel lists: its working directory or one of its Additional Directories (view only; never moves the view)
 
@@ -795,9 +795,9 @@ Show or set which directory an agent's Files panel lists: its working directory 
 | `--background`     | Accepted and ignored: this switch never moves the view or shows a notice | -       |
 | `--json`           | Output as JSON (for scripting)                                           | -       |
 
-## `maestro-cli refresh-auto-run`
+## `cldex-cli refresh-auto-run`
 
-Refresh Auto Run documents in the Maestro desktop app
+Refresh Auto Run documents in the Cldex desktop app
 
 | Option             | Description                                             | Default |
 | ------------------ | ------------------------------------------------------- | ------- |
@@ -806,13 +806,13 @@ Refresh Auto Run documents in the Maestro desktop app
 | `--focus`          | Switch to the target agent while refreshing             | -       |
 | `--json`           | Output as JSON (for scripting)                          | -       |
 
-## `maestro-cli auto-run <docs>`
+## `cldex-cli auto-run <docs>`
 
 Configure and optionally launch an auto-run with documents
 
 | Option                        | Description                                                                                                               | Default |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `-a, --agent <id>`            | Target agent by ID (use "maestro-cli list agents" to find IDs)                                                            | -       |
+| `-a, --agent <id>`            | Target agent by ID (use "cldex-cli list agents" to find IDs)                                                              | -       |
 | `-p, --prompt <text>`         | Custom prompt for the auto-run                                                                                            | -       |
 | `--loop`                      | Enable looping                                                                                                            | -       |
 | `--max-loops <n>`             | Maximum loop count (implies --loop)                                                                                       | -       |
@@ -827,10 +827,10 @@ Configure and optionally launch an auto-run with documents
 | `--pr-target-branch <branch>` | Target branch for the PR (defaults to the repo default branch)                                                            | -       |
 | `--model <model>`             | Model to use for this run only, overriding the agent's configured default                                                 | -       |
 | `--effort <effort>`           | Reasoning effort for this run only, overriding the agent's configured default                                             | -       |
-| `--ignore-model-hints`        | Ignore MAESTRO:MODEL markers in the documents and run every task at --model/--effort (or the agent default)               | -       |
+| `--ignore-model-hints`        | Ignore CLDEX:MODEL markers in the documents and run every task at --model/--effort (or the agent default)                 | -       |
 | `--queue`                     | Launch now if the agent is idle, otherwise queue behind its current Auto Run (implies --launch; list with auto-run-queue) | -       |
 
-## `maestro-cli auto-run-queue`
+## `cldex-cli auto-run-queue`
 
 List the Auto Runs queued behind an agent's current run, or remove, clear, or resume them
 
@@ -842,7 +842,7 @@ List the Auto Runs queued behind an agent's current run, or remove, clear, or re
 | `--resume`           | Release a held queue (after a Stop or a failed launch) and start the next run if the agent is idle | -       |
 | `--json`             | Output as JSON (for scripting)                                                                     | -       |
 
-## `maestro-cli stop-auto-run`
+## `cldex-cli stop-auto-run`
 
 Stop the active Auto Run for an agent
 
@@ -851,7 +851,7 @@ Stop the active Auto Run for an agent
 | `-a, --agent <id>` | Target agent ID                | -       |
 | `--json`           | Output as JSON (for scripting) | -       |
 
-## `maestro-cli resume-auto-run`
+## `cldex-cli resume-auto-run`
 
 Resume an Auto Run that paused on an error
 
@@ -860,7 +860,7 @@ Resume an Auto Run that paused on an error
 | `-a, --agent <id>` | Target agent ID                | -       |
 | `--json`           | Output as JSON (for scripting) | -       |
 
-## `maestro-cli skip-auto-run`
+## `cldex-cli skip-auto-run`
 
 Skip the current document of an error-paused Auto Run and continue
 
@@ -869,7 +869,7 @@ Skip the current document of an error-paused Auto Run and continue
 | `-a, --agent <id>` | Target agent ID                | -       |
 | `--json`           | Output as JSON (for scripting) | -       |
 
-## `maestro-cli abort-auto-run`
+## `cldex-cli abort-auto-run`
 
 Abort an error-paused Auto Run
 
@@ -878,7 +878,7 @@ Abort an error-paused Auto Run
 | `-a, --agent <id>` | Target agent ID                | -       |
 | `--json`           | Output as JSON (for scripting) | -       |
 
-## `maestro-cli reset-auto-run-tasks <filename>`
+## `cldex-cli reset-auto-run-tasks <filename>`
 
 Reset all completed [x] tasks back to [ ] in an Auto Run document
 
@@ -887,7 +887,7 @@ Reset all completed [x] tasks back to [ ] in an Auto Run document
 | `-a, --agent <id>` | Target agent ID                | -       |
 | `--json`           | Output as JSON (for scripting) | -       |
 
-## `maestro-cli auto-run-status`
+## `cldex-cli auto-run-status`
 
 Show whether an Auto Run is active and its document/task progress
 
@@ -896,7 +896,7 @@ Show whether an Auto Run is active and its document/task progress
 | `-a, --agent <id>` | Target agent ID                | -       |
 | `--json`           | Output as JSON (for scripting) | -       |
 
-## `maestro-cli auto-run-folder <path>`
+## `cldex-cli auto-run-folder <path>`
 
 Point an agent at a different Auto Run folder (relative paths resolve against this shell's cwd)
 
@@ -905,11 +905,11 @@ Point an agent at a different Auto Run folder (relative paths resolve against th
 | `-a, --agent <id>` | Target agent ID                | -       |
 | `--json`           | Output as JSON (for scripting) | -       |
 
-## `maestro-cli steer-auto-run`
+## `cldex-cli steer-auto-run`
 
 Course-correct a running Auto Run without stopping it
 
-## `maestro-cli steer-auto-run send <note>`
+## `cldex-cli steer-auto-run send <note>`
 
 Send a steering note; it is delivered at the start of the next task
 
@@ -920,7 +920,7 @@ Send a steering note; it is delivered at the start of the next task
 | `--focus`          | Show the confirmation flash (the default)                         | -       |
 | `--json`           | Output the stored note as JSON                                    | -       |
 
-## `maestro-cli steer-auto-run list`
+## `cldex-cli steer-auto-run list`
 
 Show the notes still waiting, and each delivered note with its task reply
 
@@ -931,7 +931,7 @@ Show the notes still waiting, and each delivered note with its task reply
 | `--focus`          | Accepted and ignored: reading the notes changes nothing on screen | -       |
 | `--json`           | Output as JSON, including each full reply                         | -       |
 
-## `maestro-cli steer-auto-run cancel <note-id>`
+## `cldex-cli steer-auto-run cancel <note-id>`
 
 Take back a note no task has read yet (accepts a unique id prefix)
 
@@ -942,11 +942,11 @@ Take back a note no task has read yet (accepts a unique id prefix)
 | `--focus`          | Accepted and ignored: cancelling a note raises no notice | -       |
 | `--json`           | Output the cancelled note as JSON                        | -       |
 
-## `maestro-cli diff-review`
+## `cldex-cli diff-review`
 
 Pin review comments to lines of an agent's git diff and send them as one review
 
-## `maestro-cli diff-review list`
+## `cldex-cli diff-review list`
 
 Show the pending comments, flagging any whose lines changed since
 
@@ -957,7 +957,7 @@ Show the pending comments, flagging any whose lines changed since
 | `--focus`          | Accepted and ignored: listing comments changes nothing on screen | -       |
 | `--json`           | Output as JSON                                                   | -       |
 
-## `maestro-cli diff-review add <path> <lines> <comment>`
+## `cldex-cli diff-review add <path> <lines> <comment>`
 
 Pin a comment to path:lines of the current diff (lines: 12 or 12-14)
 
@@ -969,7 +969,7 @@ Pin a comment to path:lines of the current diff (lines: 12 or 12-14)
 | `--focus`          | Accepted and ignored: adding a comment raises no notice     | -       |
 | `--json`           | Output the new comment as JSON                              | -       |
 
-## `maestro-cli diff-review edit <comment-id> <comment>`
+## `cldex-cli diff-review edit <comment-id> <comment>`
 
 Reword a pending comment, keeping its id and lines (accepts a unique id prefix)
 
@@ -980,7 +980,7 @@ Reword a pending comment, keeping its id and lines (accepts a unique id prefix)
 | `--focus`          | Accepted and ignored: editing a comment raises no notice | -       |
 | `--json`           | Output the updated comment as JSON                       | -       |
 
-## `maestro-cli diff-review remove <comment-id>`
+## `cldex-cli diff-review remove <comment-id>`
 
 Drop one pending comment (accepts a unique id prefix)
 
@@ -991,7 +991,7 @@ Drop one pending comment (accepts a unique id prefix)
 | `--focus`          | Accepted and ignored: removing a comment raises no notice | -       |
 | `--json`           | Output the removed comment as JSON                        | -       |
 
-## `maestro-cli diff-review clear`
+## `cldex-cli diff-review clear`
 
 Discard every pending comment
 
@@ -1002,7 +1002,7 @@ Discard every pending comment
 | `--focus`          | Accepted and ignored: discarding raises no notice | -       |
 | `--json`           | Output as JSON                                    | -       |
 
-## `maestro-cli diff-review send`
+## `cldex-cli diff-review send`
 
 Send every current comment to the agent as one queued prompt
 
@@ -1014,11 +1014,11 @@ Send every current comment to the agent as one queued prompt
 | `--focus`          | Take the user to the agent, as the Send Review button does         | -       |
 | `--json`           | Output what was sent, what was left behind, and the prompt as JSON | -       |
 
-## `maestro-cli file-review`
+## `cldex-cli file-review`
 
 Pin review comments to lines of a file and send them to an agent as one review
 
-## `maestro-cli file-review list <file>`
+## `cldex-cli file-review list <file>`
 
 Show the pending comments on a file, flagging any whose lines changed since
 
@@ -1029,7 +1029,7 @@ Show the pending comments on a file, flagging any whose lines changed since
 | `--focus`          | Accepted and ignored: listing comments changes nothing on screen | -       |
 | `--json`           | Output as JSON                                                   | -       |
 
-## `maestro-cli file-review add <file> <lines> <comment>`
+## `cldex-cli file-review add <file> <lines> <comment>`
 
 Pin a comment to lines of a file (lines: 12 or 12-14), quoting them from disk
 
@@ -1040,7 +1040,7 @@ Pin a comment to lines of a file (lines: 12 or 12-14), quoting them from disk
 | `--focus`          | Accepted and ignored: adding a comment raises no notice | -       |
 | `--json`           | Output the new comment as JSON                          | -       |
 
-## `maestro-cli file-review edit <file> <comment-id> <comment>`
+## `cldex-cli file-review edit <file> <comment-id> <comment>`
 
 Reword a pending comment, keeping its id and lines (accepts a unique id prefix)
 
@@ -1051,7 +1051,7 @@ Reword a pending comment, keeping its id and lines (accepts a unique id prefix)
 | `--focus`          | Accepted and ignored: editing a comment raises no notice | -       |
 | `--json`           | Output the updated comment as JSON                       | -       |
 
-## `maestro-cli file-review remove <file> <comment-id>`
+## `cldex-cli file-review remove <file> <comment-id>`
 
 Drop one pending comment (accepts a unique id prefix)
 
@@ -1062,7 +1062,7 @@ Drop one pending comment (accepts a unique id prefix)
 | `--focus`          | Accepted and ignored: removing a comment raises no notice | -       |
 | `--json`           | Output the removed comment as JSON                        | -       |
 
-## `maestro-cli file-review clear <file>`
+## `cldex-cli file-review clear <file>`
 
 Discard every pending comment on a file
 
@@ -1073,7 +1073,7 @@ Discard every pending comment on a file
 | `--focus`          | Accepted and ignored: discarding raises no notice | -       |
 | `--json`           | Output as JSON                                    | -       |
 
-## `maestro-cli file-review send <file>`
+## `cldex-cli file-review send <file>`
 
 Send every current comment on a file to the agent as one queued prompt
 
@@ -1085,11 +1085,11 @@ Send every current comment on a file to the agent as one queued prompt
 | `--focus`          | Take the user to the agent, as the Send Review button does         | -       |
 | `--json`           | Output what was sent, what was left behind, and the prompt as JSON | -       |
 
-## `maestro-cli prompt-link`
+## `cldex-cli prompt-link`
 
-Create, list, and revoke one-shot maestro://run links (the window: `open prompt-links`)
+Create, list, and revoke one-shot cldex://run links (the window: `open prompt-links`)
 
-## `maestro-cli prompt-link create <agent> [prompt]`
+## `cldex-cli prompt-link create <agent> [prompt]`
 
 Create a link that runs PROMPT in a new tab of AGENT; prints the URL once
 
@@ -1104,7 +1104,7 @@ Create a link that runs PROMPT in a new tab of AGENT; prints the URL once
 | `--focus`              | Accepted and ignored: creating a link changes nothing on screen             | -       |
 | `--json`               | Output the URL and link as JSON                                             | -       |
 
-## `maestro-cli prompt-link list`
+## `cldex-cli prompt-link list`
 
 List active prompt links (never their URLs: only a hash is stored)
 
@@ -1115,7 +1115,7 @@ List active prompt links (never their URLs: only a hash is stored)
 | `--focus`      | Accepted and ignored: listing changes nothing on screen | -       |
 | `--json`       | Output as JSON                                          | -       |
 
-## `maestro-cli prompt-link revoke <id>`
+## `cldex-cli prompt-link revoke <id>`
 
 Revoke a prompt link so it never runs again (accepts a unique id prefix)
 
@@ -1125,11 +1125,11 @@ Revoke a prompt link so it never runs again (accepts a unique id prefix)
 | `--focus`      | Accepted and ignored: revoking changes nothing on screen | -       |
 | `--json`       | Output the revoked link as JSON                          | -       |
 
-## `maestro-cli marketplace`
+## `cldex-cli marketplace`
 
 Browse and import Playbook Exchange playbooks (the modal: `open marketplace`)
 
-## `maestro-cli marketplace list`
+## `cldex-cli marketplace list`
 
 List playbooks in the official + local catalog
 
@@ -1140,7 +1140,7 @@ List playbooks in the official + local catalog
 | `--refresh`             | Bypass the catalog cache              | -       |
 | `--json`                | Output as JSON (for scripting)        | -       |
 
-## `maestro-cli marketplace show <playbook-id>`
+## `cldex-cli marketplace show <playbook-id>`
 
 Show a playbook's details, documents, and README
 
@@ -1148,7 +1148,7 @@ Show a playbook's details, documents, and README
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli marketplace import <playbook-id>`
+## `cldex-cli marketplace import <playbook-id>`
 
 Install a playbook into an agent's Auto Run folder
 
@@ -1158,7 +1158,7 @@ Install a playbook into an agent's Auto Run folder
 | `-f, --folder <name>` | Folder name under the Auto Run folder (default: from the title) | -       |
 | `--json`              | Output as JSON (for scripting)                                  | -       |
 
-## `maestro-cli remove-playbook <agent-id> <playbook-id>`
+## `cldex-cli remove-playbook <agent-id> <playbook-id>`
 
 Remove a saved playbook from an agent (find IDs via "list playbooks -a &lt;agent>")
 
@@ -1166,11 +1166,11 @@ Remove a saved playbook from an agent (find IDs via "list playbooks -a &lt;agent
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli cue`
+## `cldex-cli cue`
 
-Interact with Maestro Cue automation
+Interact with Cldex Cue automation
 
-## `maestro-cli cue trigger <subscription-name>`
+## `cldex-cli cue trigger <subscription-name>`
 
 Manually trigger a Cue subscription by name
 
@@ -1180,7 +1180,7 @@ Manually trigger a Cue subscription by name
 | `--json`                 | Output as JSON (for scripting)                    | -       |
 | `--source-agent-id <id>` | Agent ID to pass as source context for write-back | -       |
 
-## `maestro-cli cue list`
+## `cldex-cli cue list`
 
 List all Cue subscriptions across agents
 
@@ -1188,7 +1188,7 @@ List all Cue subscriptions across agents
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli cue status`
+## `cldex-cli cue status`
 
 Show whether the Cue engine is running, stopped, or blocked by a lease
 
@@ -1196,7 +1196,7 @@ Show whether the Cue engine is running, stopped, or blocked by a lease
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli cue model <subscription-name>`
+## `cldex-cli cue model <subscription-name>`
 
 Show or set the model tier, exact model, and effort a Cue subscription runs at (no setting flag = show)
 
@@ -1210,7 +1210,7 @@ Show or set the model tier, exact model, and effort a Cue subscription runs at (
 | `--clear-effort`           | Remove the effort and use the agent's own effort          | -       |
 | `--json`                   | Output as JSON (for scripting)                            | -       |
 
-## `maestro-cli cue enable <subscription>`
+## `cldex-cli cue enable <subscription>`
 
 Turn a Cue subscription on (name, or the full id from `cue list --json`)
 
@@ -1219,7 +1219,7 @@ Turn a Cue subscription on (name, or the full id from `cue list --json`)
 | `-a, --agent <id>` | Disambiguate a name several agents share | -       |
 | `--json`           | Output as JSON (for scripting)           | -       |
 
-## `maestro-cli cue disable <subscription>`
+## `cldex-cli cue disable <subscription>`
 
 Turn a Cue subscription off without deleting it
 
@@ -1228,7 +1228,7 @@ Turn a Cue subscription off without deleting it
 | `-a, --agent <id>` | Disambiguate a name several agents share | -       |
 | `--json`           | Output as JSON (for scripting)           | -       |
 
-## `maestro-cli cue pipelines`
+## `cldex-cli cue pipelines`
 
 List Cue pipelines with their owning agent, group, and suspended state
 
@@ -1238,7 +1238,7 @@ List Cue pipelines with their owning agent, group, and suspended state
 | `-g, --group <id-or-name>` | Only pipelines owned by an agent in this Left Bar group | -       |
 | `--json`                   | Output as JSON (for scripting)                          | -       |
 
-## `maestro-cli cue suspend [pipelines]`
+## `cldex-cli cue suspend [pipelines]`
 
 Switch off every subscription of the named pipelines, or of every pipeline an agent or group owns
 
@@ -1249,7 +1249,7 @@ Switch off every subscription of the named pipelines, or of every pipeline an ag
 | `--dry-run`                | Show which pipelines would change without writing anything      | -       |
 | `--json`                   | Output as JSON (for scripting)                                  | -       |
 
-## `maestro-cli cue resume [pipelines]`
+## `cldex-cli cue resume [pipelines]`
 
 Switch every subscription of the named pipelines back on, or of every pipeline an agent or group owns
 
@@ -1260,7 +1260,7 @@ Switch every subscription of the named pipelines back on, or of every pipeline a
 | `--dry-run`                | Show which pipelines would change without writing anything     | -       |
 | `--json`                   | Output as JSON (for scripting)                                 | -       |
 
-## `maestro-cli cue fleet`
+## `cldex-cli cue fleet`
 
 The Cue Dashboard: runs per hour over the last day, the next fires, what triggers what, and what needs attention
 
@@ -1270,7 +1270,7 @@ The Cue Dashboard: runs per hour over the last day, the next fires, what trigger
 | `--heartbeats`  | Count time.heartbeat runs too (hidden by default, like the Dashboard) | -       |
 | `--json`        | Output as JSON (for scripting)                                        | -       |
 
-## `maestro-cli cue activity`
+## `cldex-cli cue activity`
 
 Show recent Cue runs, newest first
 
@@ -1280,7 +1280,7 @@ Show recent Cue runs, newest first
 | `-n, --limit <n>`  | How many runs to show (default 20) | -       |
 | `--json`           | Output as JSON (for scripting)     | -       |
 
-## `maestro-cli cue schedule`
+## `cldex-cli cue schedule`
 
 Create a scheduled task (or --list / --cancel / --reschedule / --pause)
 
@@ -1314,11 +1314,11 @@ Create a scheduled task (or --list / --cancel / --reschedule / --pause)
 | `--keep-on-failure`        | Keep the subscription on a failed/timed-out run (default: self-destructs on both success and failure)                                                                        | -       |
 | `--json`                   | Output as JSON (for scripting)                                                                                                                                               | -       |
 
-## `maestro-cli cue pipeline`
+## `cldex-cli cue pipeline`
 
 Manage Cue pipeline layout entries (cue-pipeline-layout.json)
 
-## `maestro-cli cue pipeline list`
+## `cldex-cli cue pipeline list`
 
 List all pipelines in the layout file
 
@@ -1326,7 +1326,7 @@ List all pipelines in the layout file
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli cue pipeline get <name>`
+## `cldex-cli cue pipeline get <name>`
 
 Print one pipeline entry as JSON to stdout
 
@@ -1334,7 +1334,7 @@ Print one pipeline entry as JSON to stdout
 | -------- | ---------------------------------------------- | ------- |
 | `--json` | Output as JSON (default; flag kept for parity) | -       |
 
-## `maestro-cli cue pipeline export <name>`
+## `cldex-cli cue pipeline export <name>`
 
 Alias for `get`: print one pipeline entry as JSON to stdout
 
@@ -1342,7 +1342,7 @@ Alias for `get`: print one pipeline entry as JSON to stdout
 | -------- | ---------------------------------------------- | ------- |
 | `--json` | Output as JSON (default; flag kept for parity) | -       |
 
-## `maestro-cli cue pipeline add <name>`
+## `cldex-cli cue pipeline add <name>`
 
 Add a new pipeline entry from a JSON file
 
@@ -1352,7 +1352,7 @@ Add a new pipeline entry from a JSON file
 | `--force`       | Replace any existing pipeline with the same name/id      | -       |
 | `--json`        | Output as JSON (for scripting)                           | -       |
 
-## `maestro-cli cue pipeline replace <name>`
+## `cldex-cli cue pipeline replace <name>`
 
 Replace an existing pipeline entry from a JSON file
 
@@ -1361,7 +1361,7 @@ Replace an existing pipeline entry from a JSON file
 | `--from <file>` | JSON file with one pipeline entry (matches `get` output) | -       |
 | `--json`        | Output as JSON (for scripting)                           | -       |
 
-## `maestro-cli cue pipeline remove <name>`
+## `cldex-cli cue pipeline remove <name>`
 
 Remove a pipeline entry by name or id
 
@@ -1370,11 +1370,11 @@ Remove a pipeline entry by name or id
 | `--force` | Suppress the no-op error when the pipeline is already absent | -       |
 | `--json`  | Output as JSON (for scripting)                               | -       |
 
-## `maestro-cli director-notes`
+## `cldex-cli director-notes`
 
 Director's Notes: unified history and AI synopsis
 
-## `maestro-cli director-notes history`
+## `cldex-cli director-notes history`
 
 Show unified history across all agents
 
@@ -1387,9 +1387,9 @@ Show unified history across all agents
 | `-s, --search <text>` | Only entries whose summary, response, tab name, agent name, or sender match &lt;text> | -       |
 | `--json`              | Output as JSON (shorthand for --format json)                                          | -       |
 
-## `maestro-cli director-notes synopsis`
+## `cldex-cli director-notes synopsis`
 
-Generate AI synopsis of recent activity (requires running Maestro app)
+Generate AI synopsis of recent activity (requires running Cldex app)
 
 | Option                | Description                                          | Default |
 | --------------------- | ---------------------------------------------------- | ------- |
@@ -1397,19 +1397,19 @@ Generate AI synopsis of recent activity (requires running Maestro app)
 | `-f, --format <type>` | Output format: json, markdown, text (default: text)  | -       |
 | `--json`              | Output as JSON (shorthand for --format json)         | -       |
 
-## `maestro-cli status`
+## `cldex-cli status`
 
-Check if the Maestro desktop app is running and reachable, and how long it has been up
+Check if the Cldex desktop app is running and reachable, and how long it has been up
 
-## `maestro-cli version`
+## `cldex-cli version`
 
-Show the running Maestro app's version, build commit hash, and uptime
+Show the running Cldex app's version, build commit hash, and uptime
 
 | Option   | Description                    | Default |
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli doctor`
+## `cldex-cli doctor`
 
 Diagnose CLI connectivity, version skew, and configuration
 
@@ -1417,7 +1417,7 @@ Diagnose CLI connectivity, version skew, and configuration
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli install-command <provider>`
+## `cldex-cli install-command <provider>`
 
 Print the command that installs a provider CLI (e.g. codex) on this platform, for an agent whose CLI is missing
 
@@ -1426,20 +1426,20 @@ Print the command that installs a provider CLI (e.g. codex) on this platform, fo
 | `--platform <platform>` | Target platform: darwin, linux, or win32 (default: this machine) | -       |
 | `--json`                | Output as JSON (for scripting)                                   | -       |
 
-## `maestro-cli rollback [version]`
+## `cldex-cli rollback [version]`
 
-List earlier Maestro releases you can roll back to, or download one (e.g. 1.0.3) so the next restart installs it
+List earlier Cldex releases you can roll back to, or download one (e.g. 1.0.3) so the next restart installs it
 
 | Option         | Description                                                                       | Default |
 | -------------- | --------------------------------------------------------------------------------- | ------- |
 | `--prerelease` | Include beta and RC releases (default: the "Include pre-release updates" setting) | -       |
 | `--json`       | Output as JSON (for scripting)                                                    | -       |
 
-## `maestro-cli completions <shell>`
+## `cldex-cli completions <shell>`
 
 Print a shell completion script (bash, zsh, or fish)
 
-## `maestro-cli reference`
+## `cldex-cli reference`
 
 Print the full command reference (Markdown, or --format json)
 
@@ -1447,9 +1447,9 @@ Print the full command reference (Markdown, or --format json)
 | ------------------- | ----------------------------------- | ------- |
 | `--format <format>` | Output format: md (default) or json | -       |
 
-## `maestro-cli create-agent <name>`
+## `cldex-cli create-agent <name>`
 
-Create a new agent in the Maestro desktop app
+Create a new agent in the Cldex desktop app
 
 | Option                             | Description                                                                                                                                                                                     | Default         |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
@@ -1468,15 +1468,15 @@ Create a new agent in the Maestro desktop app
 | `--provider-path <path>`           | Custom provider path                                                                                                                                                                            | -               |
 | `--ssh-remote <id>`                | SSH remote ID for remote execution                                                                                                                                                              | -               |
 | `--ssh-cwd <path>`                 | Working directory on the SSH remote (the agent runs there; defaults to --cwd)                                                                                                                   | -               |
-| `--sync-history-to-remote <bool>`  | Sync history entries to .maestro/history/ on the remote host (true/false; requires --ssh-remote)                                                                                                | -               |
-| `--auto-run-folder <path>`         | Path to the agent Auto Run / playbooks folder (overrides the default &lt;cwd>/.maestro/playbooks)                                                                                               | -               |
+| `--sync-history-to-remote <bool>`  | Sync history entries to .cldex/history/ on the remote host (true/false; requires --ssh-remote)                                                                                                  | -               |
+| `--auto-run-folder <path>`         | Path to the agent Auto Run / playbooks folder (overrides the default &lt;cwd>/.cldex/playbooks)                                                                                                 | -               |
 | `--background`                     | Create the agent without selecting it (Left Bar selection stays put)                                                                                                                            | -               |
 | `--focus`                          | Select the new agent after creating it (default)                                                                                                                                                | -               |
 | `--json`                           | Output as JSON (for scripting)                                                                                                                                                                  | -               |
 
-## `maestro-cli create-group <name>`
+## `cldex-cli create-group <name>`
 
-Create a new group in the Maestro desktop app
+Create a new group in the Cldex desktop app
 
 | Option                | Description                                                                                            | Default |
 | --------------------- | ------------------------------------------------------------------------------------------------------ | ------- |
@@ -1486,26 +1486,26 @@ Create a new group in the Maestro desktop app
 | `--parent <group-id>` | Create inside this root group                                                                          | -       |
 | `--json`              | Output as JSON (for scripting)                                                                         | -       |
 
-## `maestro-cli remove-group <group-id>`
+## `cldex-cli remove-group <group-id>`
 
-Remove a group from the Maestro desktop app (agents inside are ungrouped, not deleted)
+Remove a group from the Cldex desktop app (agents inside are ungrouped, not deleted)
 
 | Option        | Description                                               | Default |
 | ------------- | --------------------------------------------------------- | ------- |
 | `-f, --force` | Delete even if the group still has agents (ungroups them) | -       |
 | `--json`      | Output as JSON (for scripting)                            | -       |
 
-## `maestro-cli rename-group <group-id> <new-name>`
+## `cldex-cli rename-group <group-id> <new-name>`
 
-Rename a group in the Maestro desktop app
+Rename a group in the Cldex desktop app
 
 | Option   | Description                    | Default |
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli update-group <group-id>`
+## `cldex-cli update-group <group-id>`
 
-Update a group's name, icon, color, or parent in the Maestro desktop app
+Update a group's name, icon, color, or parent in the Cldex desktop app
 
 | Option                | Description                                                                                            | Default |
 | --------------------- | ------------------------------------------------------------------------------------------------------ | ------- |
@@ -1520,13 +1520,13 @@ Update a group's name, icon, color, or parent in the Maestro desktop app
 | `--clear-parent`      | Promote the group to the top level                                                                     | -       |
 | `--json`              | Output as JSON (for scripting)                                                                         | -       |
 
-## `maestro-cli create-worktree`
+## `cldex-cli create-worktree`
 
 Create a new agent in a git worktree branched off an existing parent agent
 
 | Option                 | Description                                                                                                        | Default |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------ | ------- |
-| `-a, --agent <id>`     | Parent agent ID the worktree branches from (use "maestro-cli list agents" to find IDs)                             | -       |
+| `-a, --agent <id>`     | Parent agent ID the worktree branches from (use "cldex-cli list agents" to find IDs)                               | -       |
 | `-b, --branch <name>`  | Branch name for the worktree (created if it does not exist)                                                        | -       |
 | `--base-branch <name>` | Ref the new branch is based on when it does not yet exist (e.g. "rc" or "main"). Defaults to the parent repo HEAD. | -       |
 | `-m, --message <text>` | Optional initial prompt to dispatch to the new agent after creation                                                | -       |
@@ -1534,15 +1534,15 @@ Create a new agent in a git worktree branched off an existing parent agent
 | `--focus`              | Select the new worktree agent after creating it (default)                                                          | -       |
 | `--json`               | Output as JSON (for scripting)                                                                                     | -       |
 
-## `maestro-cli remove-agent <agent-id>`
+## `cldex-cli remove-agent <agent-id>`
 
-Remove an agent from the Maestro desktop app
+Remove an agent from the Cldex desktop app
 
 | Option   | Description                    | Default |
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli update-agent <agent-id>`
+## `cldex-cli update-agent <agent-id>`
 
 Update an existing agent's group, working directory, and per-agent settings
 
@@ -1552,7 +1552,7 @@ Update an existing agent's group, working directory, and per-agent settings
 | `-d, --cwd <path>`                 | Change the agent's working directory (resolved to absolute; agent must be stopped)                                                                                                                      | -       |
 | `--ssh-remote <id>`                | Set the SSH remote for remote execution (use "none" to revert to local; agent must be stopped)                                                                                                          | -       |
 | `--ssh-cwd <path>`                 | Working directory override on the SSH remote                                                                                                                                                            | -       |
-| `--sync-history-to-remote <bool>`  | Sync history entries to .maestro/history/ on the remote host (true/false)                                                                                                                               | -       |
+| `--sync-history-to-remote <bool>`  | Sync history entries to .cldex/history/ on the remote host (true/false)                                                                                                                                 | -       |
 | `--nudge <message>`                | Nudge message appended to every message (empty string clears)                                                                                                                                           | -       |
 | `--new-session-message <message>`  | Message prefixed to the first message of new sessions (empty string clears)                                                                                                                             | -       |
 | `--custom-path <path>`             | Override the agent binary path (empty string clears)                                                                                                                                                    | -       |
@@ -1564,21 +1564,21 @@ Update an existing agent's group, working directory, and per-agent settings
 | `--cyber-access-program <program>` | Codex Cyber Access Program every turn requests: default (clears; follow config.toml) \| standard (Daybreak off) \| daybreak_blue \| daybreak_red (Codex agents only; Daybreak needs account enrollment) | -       |
 | `--context-window <size>`          | Context window size in tokens (0 or "none" clears)                                                                                                                                                      | -       |
 | `--token-source <mode>`            | Claude token source: api \| tui \| dynamic (Claude Code agents only)                                                                                                                                    | -       |
-| `--maestro-p-path <path>`          | Override the maestro-p binary path (empty string clears)                                                                                                                                                | -       |
+| `--cldex-p-path <path>`            | Override the cldex-p binary path (empty string clears)                                                                                                                                                  | -       |
 | `--bookmark <bool>`                | Bookmark the agent in the Left Bar (true/false)                                                                                                                                                         | -       |
 | `--provider <type>`                | Switch the agent provider (resets tabs + clears provider config; requires --force)                                                                                                                      | -       |
 | `--force`                          | Confirm a destructive change (required for --provider)                                                                                                                                                  | -       |
 | `--json`                           | Output as JSON (for scripting)                                                                                                                                                                          | -       |
 
-## `maestro-cli rename-agent <agent-id> <new-name>`
+## `cldex-cli rename-agent <agent-id> <new-name>`
 
-Rename an agent in the Maestro desktop app
+Rename an agent in the Cldex desktop app
 
 | Option   | Description                    | Default |
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli bookmark <agent-id>`
+## `cldex-cli bookmark <agent-id>`
 
 Bookmark an agent (pins it to the Left Bar's Bookmarks section)
 
@@ -1586,7 +1586,7 @@ Bookmark an agent (pins it to the Left Bar's Bookmarks section)
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli unbookmark <agent-id>`
+## `cldex-cli unbookmark <agent-id>`
 
 Remove an agent's bookmark
 
@@ -1594,16 +1594,16 @@ Remove an agent's bookmark
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli focus-agent <agent-id>`
+## `cldex-cli focus-agent <agent-id>`
 
-Focus (select) an agent in the Maestro desktop UI
+Focus (select) an agent in the Cldex desktop UI
 
 | Option        | Description                                                                  | Default |
 | ------------- | ---------------------------------------------------------------------------- | ------- |
 | `--tab <tab>` | Also focus this AI tab of the agent: its ID, a unique ID prefix, or its name | -       |
 | `--json`      | Output as JSON (for scripting)                                               | -       |
 
-## `maestro-cli switch-mode <agent-id> <mode>`
+## `cldex-cli switch-mode <agent-id> <mode>`
 
 Switch an agent between "ai" and "terminal" mode
 
@@ -1613,11 +1613,11 @@ Switch an agent between "ai" and "terminal" mode
 | `--focus`      | Switch even when the agent is the one on screen (default)                                             | -       |
 | `--json`       | Output as JSON (for scripting)                                                                        | -       |
 
-## `maestro-cli tab`
+## `cldex-cli tab`
 
 Manage an agent's tabs in the desktop app
 
-## `maestro-cli tab new`
+## `cldex-cli tab new`
 
 Open a new tab for an agent (optionally seeded with a prompt)
 
@@ -1629,7 +1629,7 @@ Open a new tab for an agent (optionally seeded with a prompt)
 | `--focus`             | Switch to the new tab after creating it (default)               | -       |
 | `--json`              | Output as JSON (for scripting)                                  | -       |
 
-## `maestro-cli tab close <tab-id>`
+## `cldex-cli tab close <tab-id>`
 
 Close a tab (owning agent is resolved automatically)
 
@@ -1638,7 +1638,7 @@ Close a tab (owning agent is resolved automatically)
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab reopen`
+## `cldex-cli tab reopen`
 
 Reopen an agent's most recently closed tab (same as Cmd+Shift+T)
 
@@ -1649,7 +1649,7 @@ Reopen an agent's most recently closed tab (same as Cmd+Shift+T)
 | `--focus`          | Make the reopened tab the visible one (default)          | -       |
 | `--json`           | Output as JSON (for scripting)                           | -       |
 
-## `maestro-cli tab rename <tab-id> <new-name>`
+## `cldex-cli tab rename <tab-id> <new-name>`
 
 Rename a tab
 
@@ -1658,7 +1658,7 @@ Rename a tab
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab star <tab-id>`
+## `cldex-cli tab star <tab-id>`
 
 Star a tab
 
@@ -1667,7 +1667,7 @@ Star a tab
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab unstar <tab-id>`
+## `cldex-cli tab unstar <tab-id>`
 
 Unstar a tab
 
@@ -1676,7 +1676,7 @@ Unstar a tab
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab unread <tab-id>`
+## `cldex-cli tab unread <tab-id>`
 
 Mark a tab unread (flags it for the human in the tab bar)
 
@@ -1685,7 +1685,7 @@ Mark a tab unread (flags it for the human in the tab bar)
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab read <tab-id>`
+## `cldex-cli tab read <tab-id>`
 
 Clear a tab's unread marker
 
@@ -1694,7 +1694,7 @@ Clear a tab's unread marker
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab save-to-history <tab-id> <bool>`
+## `cldex-cli tab save-to-history <tab-id> <bool>`
 
 Enable/disable synopsizing this tab's completions into History (true/false)
 
@@ -1703,7 +1703,7 @@ Enable/disable synopsizing this tab's completions into History (true/false)
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab show <tab-id>`
+## `cldex-cli tab show <tab-id>`
 
 Show one tab's settings (model, effort, cyber access, thinking, access, history)
 
@@ -1712,7 +1712,7 @@ Show one tab's settings (model, effort, cyber access, thinking, access, history)
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab thinking <tab-id> <mode>`
+## `cldex-cli tab thinking <tab-id> <mode>`
 
 Set the thinking display: off, on, sticky, or cycle
 
@@ -1721,7 +1721,7 @@ Set the thinking display: off, on, sticky, or cycle
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab read-only <tab-id> <bool>`
+## `cldex-cli tab read-only <tab-id> <bool>`
 
 Put the tab in read-only/plan mode so the agent cannot modify files
 
@@ -1730,7 +1730,7 @@ Put the tab in read-only/plan mode so the agent cannot modify files
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab model <tab-id> <model>`
+## `cldex-cli tab model <tab-id> <model>`
 
 Override the model for this tab ("inherit" clears the override)
 
@@ -1739,7 +1739,7 @@ Override the model for this tab ("inherit" clears the override)
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab effort <tab-id> <level>`
+## `cldex-cli tab effort <tab-id> <level>`
 
 Override the effort/reasoning level for this tab ("inherit" clears it)
 
@@ -1748,7 +1748,7 @@ Override the effort/reasoning level for this tab ("inherit" clears it)
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab cyber-access <tab-id> <program>`
+## `cldex-cli tab cyber-access <tab-id> <program>`
 
 Override the Codex Cyber Access Program for this tab: standard (Daybreak off) | daybreak_blue | daybreak_red ("inherit" clears it)
 
@@ -1757,7 +1757,7 @@ Override the Codex Cyber Access Program for this tab: standard (Daybreak off) | 
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab enter-to-send <tab-id> <bool>`
+## `cldex-cli tab enter-to-send <tab-id> <bool>`
 
 Per-tab send key: true = Enter, false = Cmd+Enter, "inherit" = global setting
 
@@ -1766,7 +1766,7 @@ Per-tab send key: true = Enter, false = Cmd+Enter, "inherit" = global setting
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli tab move <tab-id> <position>`
+## `cldex-cli tab move <tab-id> <position>`
 
 Move a tab to a position in its agent's tab bar (0-based, or "first"/"last")
 
@@ -1775,7 +1775,7 @@ Move a tab to a position in its agent's tab bar (0-based, or "first"/"last")
 | `-a, --agent <id>` | Whose active tab, when &lt;tab-id> is "active" | -       |
 | `--json`           | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli create-ssh-remote <name>`
+## `cldex-cli create-ssh-remote <name>`
 
 Create a new SSH remote configuration
 
@@ -1792,7 +1792,7 @@ Create a new SSH remote configuration
 | `--set-default`            | Set as the global default SSH remote                                         | -       |
 | `--json`                   | Output as JSON (for scripting)                                               | -       |
 
-## `maestro-cli update-ssh-remote <remote-id>`
+## `cldex-cli update-ssh-remote <remote-id>`
 
 Update an existing SSH remote configuration
 
@@ -1816,7 +1816,7 @@ Update an existing SSH remote configuration
 | `--set-default`              | Set as the global default SSH remote                            | -       |
 | `--json`                     | Output as JSON (for scripting)                                  | -       |
 
-## `maestro-cli remove-ssh-remote <remote-id>`
+## `cldex-cli remove-ssh-remote <remote-id>`
 
 Remove an SSH remote configuration
 
@@ -1824,7 +1824,7 @@ Remove an SSH remote configuration
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli test-ssh-remote <remote-id>`
+## `cldex-cli test-ssh-remote <remote-id>`
 
 Test an SSH remote connection and report what the remote answered
 
@@ -1834,7 +1834,7 @@ Test an SSH remote connection and report what the remote answered
 | `--timeout <seconds>`   | Give up after this many seconds (default: 60)        | -       |
 | `--json`                | Output as JSON (for scripting)                       | -       |
 
-## `maestro-cli ssh-remote-status`
+## `cldex-cli ssh-remote-status`
 
 List SSH remotes the running app holds as unreachable, or re-check one (the dialog's "Check Now")
 
@@ -1843,11 +1843,11 @@ List SSH remotes the running app holds as unreachable, or re-check one (the dial
 | `--check <remote-id>` | Probe this remote now; exits 2 if it is still unreachable | -       |
 | `--json`              | Output as JSON (for scripting)                            | -       |
 
-## `maestro-cli display`
+## `cldex-cli display`
 
 View and manage typography (fonts, sizes, zoom)
 
-## `maestro-cli display font [surface] [value]`
+## `cldex-cli display font [surface] [value]`
 
 Get or set a surface font. Surfaces: interface, terminal, chat, filePreview, documentGraph, fileEditor. Pass "inherit" (or "inherit:terminal") to follow a root surface. Omit the surface to list all.
 
@@ -1855,7 +1855,7 @@ Get or set a surface font. Surfaces: interface, terminal, chat, filePreview, doc
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli display size <surface> [value]`
+## `cldex-cli display size <surface> [value]`
 
 Get or set a surface font size in px. Pass "inherit" to follow the interface size.
 
@@ -1863,7 +1863,7 @@ Get or set a surface font size in px. Pass "inherit" to follow the interface siz
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli display zoom [level]`
+## `cldex-cli display zoom [level]`
 
 Get or set the global zoom applied to every surface (e.g. 125% or 1.25)
 
@@ -1871,7 +1871,7 @@ Get or set the global zoom applied to every surface (e.g. 125% or 1.25)
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli display preset [name]`
+## `cldex-cli display preset [name]`
 
 Get the active typography preset, or reset every font and size to one (default | hacker | maesbro)
 
@@ -1879,7 +1879,7 @@ Get the active typography preset, or reset every font and size to one (default |
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli display heading [level]`
+## `cldex-cli display heading [level]`
 
 Get or set the font and size of a markdown heading level (h1-h6). Omit the level to list all six. Pass "default" to --font or --size to clear one field, or --reset to clear the level (or every level when none is named).
 
@@ -1890,19 +1890,19 @@ Get or set the font and size of a markdown heading level (h1-h6). Omit the level
 | `--reset`         | Restore the default style (one level, or all six when no level is named) | -       |
 | `--json`          | Output as JSON (for scripting)                                           | -       |
 
-## `maestro-cli display fonts`
+## `cldex-cli display fonts`
 
-List the fonts bundled with Maestro (guaranteed available on any machine)
+List the fonts bundled with Cldex (guaranteed available on any machine)
 
 | Option   | Description                    | Default |
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli settings`
+## `cldex-cli settings`
 
-View and manage Maestro configuration
+View and manage Cldex configuration
 
-## `maestro-cli settings list`
+## `cldex-cli settings list`
 
 List all settings with current values
 
@@ -1915,7 +1915,7 @@ List all settings with current values
 | `-c, --category <name>` | Filter by category (e.g., appearance, shell, editor)        | -       |
 | `--show-secrets`        | Show sensitive values like API keys (masked by default)     | -       |
 
-## `maestro-cli settings get <key>`
+## `cldex-cli settings get <key>`
 
 Get the value of a setting (supports dot-notation, e.g., encoreFeatures.directorNotes)
 
@@ -1924,7 +1924,7 @@ Get the value of a setting (supports dot-notation, e.g., encoreFeatures.director
 | `--json`        | Output as JSON (for scripting)                             | -       |
 | `-v, --verbose` | Show full details including description, type, and default | -       |
 
-## `maestro-cli settings set <key> <value>`
+## `cldex-cli settings set <key> <value>`
 
 Set a setting value (auto-detects type: bool, number, JSON, string)
 
@@ -1933,7 +1933,7 @@ Set a setting value (auto-detects type: bool, number, JSON, string)
 | `--json`       | Output as JSON (for scripting)                            | -       |
 | `--raw <json>` | Pass an explicit JSON value (bypasses auto type coercion) | -       |
 
-## `maestro-cli settings reset <key>`
+## `cldex-cli settings reset <key>`
 
 Reset a setting to its default value
 
@@ -1941,11 +1941,11 @@ Reset a setting to its default value
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli settings agent`
+## `cldex-cli settings agent`
 
 View and manage per-agent configuration
 
-## `maestro-cli settings agent list [agent-id]`
+## `cldex-cli settings agent list [agent-id]`
 
 List agent configurations (all agents or a specific one)
 
@@ -1954,7 +1954,7 @@ List agent configurations (all agents or a specific one)
 | `--json`        | Output as JSON lines (for scripting)  | -       |
 | `-v, --verbose` | Show descriptions for each config key | -       |
 
-## `maestro-cli settings agent get <agent-id> <key>`
+## `cldex-cli settings agent get <agent-id> <key>`
 
 Get a single agent config value
 
@@ -1963,7 +1963,7 @@ Get a single agent config value
 | `--json`        | Output as JSON (for scripting)          | -       |
 | `-v, --verbose` | Show full details including description | -       |
 
-## `maestro-cli settings agent set <agent-id> <key> <value>`
+## `cldex-cli settings agent set <agent-id> <key> <value>`
 
 Set an agent config value (auto-detects type)
 
@@ -1972,7 +1972,7 @@ Set an agent config value (auto-detects type)
 | `--json`       | Output as JSON (for scripting)                            | -       |
 | `--raw <json>` | Pass an explicit JSON value (bypasses auto type coercion) | -       |
 
-## `maestro-cli settings agent reset <agent-id> <key>`
+## `cldex-cli settings agent reset <agent-id> <key>`
 
 Remove an agent config key
 
@@ -1980,16 +1980,16 @@ Remove an agent config key
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli set-theme [name-or-id]`
+## `cldex-cli set-theme [name-or-id]`
 
-Switch the active Maestro theme (applies live). Use --list to see options.
+Switch the active Cldex theme (applies live). Use --list to see options.
 
 | Option       | Description                    | Default |
 | ------------ | ------------------------------ | ------- |
 | `-l, --list` | List available themes          | -       |
 | `--json`     | Output as JSON (for scripting) | -       |
 
-## `maestro-cli gloss [level]`
+## `cldex-cli gloss [level]`
 
 Set the surface gloss level: off, sheen, strong or max (applies live). Omit the level to see the current one.
 
@@ -1998,11 +1998,11 @@ Set the surface gloss level: off, sheen, strong or max (applies live). Omit the 
 | `-l, --list` | List the gloss levels and what each one does | -       |
 | `--json`     | Output as JSON (for scripting)               | -       |
 
-## `maestro-cli theme`
+## `cldex-cli theme`
 
 Manage the custom theme palette
 
-## `maestro-cli theme show`
+## `cldex-cli theme show`
 
 Print the current custom theme palette and base (reads from disk)
 
@@ -2010,7 +2010,7 @@ Print the current custom theme palette and base (reads from disk)
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli theme export`
+## `cldex-cli theme export`
 
 Export the custom theme as portable JSON (stdout, or --file &lt;path>)
 
@@ -2019,7 +2019,7 @@ Export the custom theme as portable JSON (stdout, or --file &lt;path>)
 | `-f, --file <path>` | Write the theme JSON to this file instead of stdout | -       |
 | `--json`            | Output as JSON (for scripting)                      | -       |
 
-## `maestro-cli theme import <file>`
+## `cldex-cli theme import <file>`
 
 Import a theme JSON file, apply it live, and activate it
 
@@ -2028,7 +2028,7 @@ Import a theme JSON file, apply it live, and activate it
 | `--no-activate` | Save the palette without switching to the Custom theme | -       |
 | `--json`        | Output as JSON (for scripting)                         | -       |
 
-## `maestro-cli theme set [assignments]`
+## `cldex-cli theme set [assignments]`
 
 Set custom theme colors (key=value, e.g. accent=#ff0000) and/or re-base
 
@@ -2038,11 +2038,11 @@ Set custom theme colors (key=value, e.g. accent=#ff0000) and/or re-base
 | `-a, --activate`  | Switch to the Custom theme after applying                  | -       |
 | `--json`          | Output as JSON (for scripting)                             | -       |
 
-## `maestro-cli live`
+## `cldex-cli live`
 
 Turn the web interface and its Cloudflare tunnel on or off
 
-## `maestro-cli live status`
+## `cldex-cli live status`
 
 Show whether the web interface is on, its URL, and the tunnel state
 
@@ -2050,7 +2050,7 @@ Show whether the web interface is on, its URL, and the tunnel state
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli live on`
+## `cldex-cli live on`
 
 Start the web interface on the local network. Rotates the URL token unless Persistent Web Link is on.
 
@@ -2059,15 +2059,15 @@ Start the web interface on the local network. Rotates the URL token unless Persi
 | `--tunnel` | Also start a Cloudflare tunnel for remote access (needs cloudflared) | -       |
 | `--json`   | Output as JSON (for scripting)                                       | -       |
 
-## `maestro-cli live off`
+## `cldex-cli live off`
 
-Stop the tunnel and the web interface (maestro-cli keeps working)
+Stop the tunnel and the web interface (cldex-cli keeps working)
 
 | Option   | Description                    | Default |
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli live tunnel <state>`
+## `cldex-cli live tunnel <state>`
 
 Start (on) or stop (off) the Cloudflare tunnel. "on" needs the web interface on.
 
@@ -2075,32 +2075,32 @@ Start (on) or stop (off) the Cloudflare tunnel. "on" needs the web interface on.
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli live tunnel-config`
+## `cldex-cli live tunnel-config`
 
 Show, set, or clear your own Cloudflare tunnel, so the remote URL stays the same across restarts. No options shows it.
 
 | Option                | Description                                                                       | Default |
 | --------------------- | --------------------------------------------------------------------------------- | ------- |
-| `--hostname <host>`   | Public hostname routed to the tunnel (e.g. maestro.example.com)                   | -       |
+| `--hostname <host>`   | Public hostname routed to the tunnel (e.g. cldex.example.com)                     | -       |
 | `--token <token>`     | Tunnel token from the Cloudflare dashboard (visible in `ps`; prefer --token-file) | -       |
 | `--token-file <path>` | Read the tunnel token from a file                                                 | -       |
 | `--name <tunnel>`     | Name or UUID of a tunnel made with `cloudflared tunnel create`                    | -       |
 | `--clear`             | Forget the named tunnel and go back to quick tunnels                              | -       |
 | `--json`              | Output as JSON (for scripting)                                                    | -       |
 
-## `maestro-cli live stable-link [action]`
+## `cldex-cli live stable-link [action]`
 
-One fixed Remote Control address through runmaestro.ai, free and with no account: "on", "off" (runmaestro.ai forgets it), or "rotate" (new link, the old one stops working). No action shows it.
+One fixed Remote Control address through cldex.invalid, free and with no account: "on", "off" (cldex.invalid forgets it), or "rotate" (new link, the old one stops working). No action shows it.
 
 | Option   | Description                    | Default |
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli encore`
+## `cldex-cli encore`
 
 List and toggle experimental Encore features
 
-## `maestro-cli encore list`
+## `cldex-cli encore list`
 
 List Encore features and whether each is enabled
 
@@ -2108,15 +2108,15 @@ List Encore features and whether each is enabled
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli encore enable <feature>`
+## `cldex-cli encore enable <feature>`
 
-Enable an Encore feature (directorNotes, usageStats, symphony, maestroCue, pianola)
+Enable an Encore feature (directorNotes, usageStats, symphony, cldexCue, pianola)
 
 | Option   | Description                    | Default |
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli encore disable <feature>`
+## `cldex-cli encore disable <feature>`
 
 Disable an Encore feature
 
@@ -2124,11 +2124,11 @@ Disable an Encore feature
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli pianola`
+## `cldex-cli pianola`
 
 Pianola manager agent: watch tabs, auto-answer or escalate per your rules
 
-## `maestro-cli pianola watch <tab-id>`
+## `cldex-cli pianola watch <tab-id>`
 
 Watch a desktop tab and act on awaiting-input prompts per your rules
 
@@ -2141,7 +2141,7 @@ Watch a desktop tab and act on awaiting-input prompts per your rules
 | `--once`               | Run a single iteration instead of looping                                       | -       |
 | `--json`               | Reserved for scripting; affects the disabled-feature error only                 | -       |
 
-## `maestro-cli pianola rules`
+## `cldex-cli pianola rules`
 
 List the configured Pianola rules
 
@@ -2149,7 +2149,7 @@ List the configured Pianola rules
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli pianola add-rule`
+## `cldex-cli pianola add-rule`
 
 Add a Pianola rule (how the manager agent turns a conversation into a durable rule)
 
@@ -2167,7 +2167,7 @@ Add a Pianola rule (how the manager agent turns a conversation into a durable ru
 | `--disabled`              | Create the rule disabled                              | -       |
 | `--json`                  | Output as JSON (for scripting)                        | -       |
 
-## `maestro-cli pianola learn`
+## `cldex-cli pianola learn`
 
 Crawl installed CLI transcripts into a labeled decision corpus (Claude Code + Codex)
 
@@ -2182,7 +2182,7 @@ Crawl installed CLI transcripts into a labeled decision corpus (Claude Code + Co
 | `--out <file>`       | Write the full corpus JSON to a file instead of stdout                  | -       |
 | `--json`             | Compact JSON output (for scripting)                                     | -       |
 
-## `maestro-cli pianola profile`
+## `cldex-cli pianola profile`
 
 Read a learned decision profile (per-project with --project, else global)
 
@@ -2191,7 +2191,7 @@ Read a learned decision profile (per-project with --project, else global)
 | `--project <path>` | Project path to read the profile for (falls back to global) | -       |
 | `--json`           | Output as JSON (for scripting)                              | -       |
 
-## `maestro-cli pianola set-profile`
+## `cldex-cli pianola set-profile`
 
 Save a learned decision profile from --file or stdin (per-project or global)
 
@@ -2202,7 +2202,7 @@ Save a learned decision profile from --file or stdin (per-project or global)
 | `--pair-count <n>` | How many decision pairs this profile was synthesized from      | -       |
 | `--json`           | Output as JSON (for scripting)                                 | -       |
 
-## `maestro-cli pianola log`
+## `cldex-cli pianola log`
 
 Show recent Pianola decisions from the audit log
 
@@ -2211,11 +2211,11 @@ Show recent Pianola decisions from the audit log
 | `--limit <n>` | Maximum number of records to show (default 20) | -       |
 | `--json`      | Output as JSON (for scripting)                 | -       |
 
-## `maestro-cli pianola plan`
+## `cldex-cli pianola plan`
 
 Author and inspect Pianola task plans (DAGs)
 
-## `maestro-cli pianola plan set`
+## `cldex-cli pianola plan set`
 
 Save a plan from --file or piped stdin (validated before write)
 
@@ -2224,7 +2224,7 @@ Save a plan from --file or piped stdin (validated before write)
 | `--file <path>` | Read the plan JSON from this file (else reads stdin) | -       |
 | `--json`        | Output as JSON (for scripting)                       | -       |
 
-## `maestro-cli pianola plan list`
+## `cldex-cli pianola plan list`
 
 List saved plans with a progress summary
 
@@ -2232,7 +2232,7 @@ List saved plans with a progress summary
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli pianola plan show <planId>`
+## `cldex-cli pianola plan show <planId>`
 
 Show one plan: its tasks, statuses, and dependencies
 
@@ -2240,7 +2240,7 @@ Show one plan: its tasks, statuses, and dependencies
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli pianola orchestrate <planId>`
+## `cldex-cli pianola orchestrate <planId>`
 
 Run a saved plan to completion, dispatching tasks as their dependencies finish
 
@@ -2251,11 +2251,11 @@ Run a saved plan to completion, dispatching tasks as their dependencies finish
 | `--once`               | Run a single iteration instead of looping | -       |
 | `--json`               | Output as JSON (for scripting)            | -       |
 
-## `maestro-cli pianola supervise`
+## `cldex-cli pianola supervise`
 
 Register desktop-supervised watchers and orchestrations (survive crashes/restarts)
 
-## `maestro-cli pianola supervise watch <tabId>`
+## `cldex-cli pianola supervise watch <tabId>`
 
 Register a supervised tab watcher the desktop keeps alive
 
@@ -2266,7 +2266,7 @@ Register a supervised tab watcher the desktop keeps alive
 | `--idle-hours <hours>` | Retire the watcher after this many hours with no tab activity (default 6, 0 = never) | -       |
 | `--json`               | Output as JSON (for scripting)                                                       | -       |
 
-## `maestro-cli pianola supervise orchestrate <planId>`
+## `cldex-cli pianola supervise orchestrate <planId>`
 
 Register a supervised plan orchestration the desktop keeps alive
 
@@ -2276,7 +2276,7 @@ Register a supervised plan orchestration the desktop keeps alive
 | `--interval <seconds>` | Polling interval in seconds (default 5) | -       |
 | `--json`               | Output as JSON (for scripting)          | -       |
 
-## `maestro-cli pianola supervise list`
+## `cldex-cli pianola supervise list`
 
 List registered supervised targets
 
@@ -2284,7 +2284,7 @@ List registered supervised targets
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli pianola supervise remove <id>`
+## `cldex-cli pianola supervise remove <id>`
 
 Unregister a supervised target by id (the desktop stops its child)
 
@@ -2292,7 +2292,7 @@ Unregister a supervised target by id (the desktop stops its child)
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli pianola supervise enable <id>`
+## `cldex-cli pianola supervise enable <id>`
 
 Enable a supervised target by id
 
@@ -2300,7 +2300,7 @@ Enable a supervised target by id
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli pianola supervise disable <id>`
+## `cldex-cli pianola supervise disable <id>`
 
 Disable a supervised target by id (the desktop stops its child)
 
@@ -2308,11 +2308,11 @@ Disable a supervised target by id (the desktop stops its child)
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli prompts`
+## `cldex-cli prompts`
 
-Read Maestro system prompts
+Read Cldex system prompts
 
-## `maestro-cli prompts list`
+## `cldex-cli prompts list`
 
 List all known prompt ids with descriptions
 
@@ -2320,21 +2320,21 @@ List all known prompt ids with descriptions
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli prompts get <id>`
+## `cldex-cli prompts get <id>`
 
-Print a prompt by id (honors user customizations from Settings → Maestro Prompts)
+Print a prompt by id (honors user customizations from Settings → Cldex Prompts)
 
 | Option   | Description                                   | Default |
 | -------- | --------------------------------------------- | ------- |
 | `--json` | Output as JSON object with metadata + content | -       |
 
-## `maestro-cli gist`
+## `cldex-cli gist`
 
 Publish session context to GitHub gists
 
-## `maestro-cli gist create <agent-id>`
+## `cldex-cli gist create <agent-id>`
 
-Publish an agent's session transcript as a GitHub gist (requires running Maestro app)
+Publish an agent's session transcript as a GitHub gist (requires running Cldex app)
 
 | Option                     | Description                                                                                              | Default |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- | ------- |
@@ -2342,11 +2342,11 @@ Publish an agent's session transcript as a GitHub gist (requires running Maestro
 | `-p, --public`             | Create a public gist (default: private)                                                                  | -       |
 | `-s, --session <id>`       | Publish one provider session's transcript (from `send -s <id>`) instead of the agent's open desktop tabs | -       |
 
-## `maestro-cli notify`
+## `cldex-cli notify`
 
-Show notifications in the Maestro desktop app
+Show notifications in the Cldex desktop app
 
-## `maestro-cli notify toast <title> <message>`
+## `cldex-cli notify toast <title> <message>`
 
 Show a toast notification (queued, click X or icon to dismiss)
 
@@ -2364,14 +2364,14 @@ Show a toast notification (queued, click X or icon to dismiss)
 | `--open-terminal [tab]`   | On click, switch to the agent and focus a terminal tab. Optional value is a tab id or name; bare uses the active terminal tab (requires --agent)                                                                               | -       |
 | `--open-browser <url>`    | On click, open this URL in a new in-app browser tab on the agent (requires --agent)                                                                                                                                            | -       |
 | `--open-browser-tab <id>` | On click, focus this existing in-app browser tab (the id `open-browser` printed; requires --agent)                                                                                                                             | -       |
-| `--open-url <url>`        | On click, open this URL in the system browser (opens outside Maestro; use --open-browser for an in-app tab)                                                                                                                    | -       |
+| `--open-url <url>`        | On click, open this URL in the system browser (opens outside Cldex; use --open-browser for an in-app tab)                                                                                                                      | -       |
 | `--json`                  | Output as JSON (for scripting)                                                                                                                                                                                                 | -       |
 
-## `maestro-cli notify inbox`
+## `cldex-cli notify inbox`
 
 Read and manage the desktop notification center history
 
-## `maestro-cli notify inbox list`
+## `cldex-cli notify inbox list`
 
 List retained notifications with stable IDs
 
@@ -2380,7 +2380,7 @@ List retained notifications with stable IDs
 | `--unread` | Only list unread entries | -       |
 | `--json`   | Output as JSON           | -       |
 
-## `maestro-cli notify inbox open`
+## `cldex-cli notify inbox open`
 
 Open the notification center
 
@@ -2388,7 +2388,7 @@ Open the notification center
 | -------- | -------------- | ------- |
 | `--json` | Output as JSON | -       |
 
-## `maestro-cli notify inbox close`
+## `cldex-cli notify inbox close`
 
 Close the notification center
 
@@ -2396,7 +2396,7 @@ Close the notification center
 | -------- | -------------- | ------- |
 | `--json` | Output as JSON | -       |
 
-## `maestro-cli notify inbox read-all`
+## `cldex-cli notify inbox read-all`
 
 Mark every history entry read
 
@@ -2404,7 +2404,7 @@ Mark every history entry read
 | -------- | -------------- | ------- |
 | `--json` | Output as JSON | -       |
 
-## `maestro-cli notify inbox clear`
+## `cldex-cli notify inbox clear`
 
 Clear retained history
 
@@ -2412,7 +2412,7 @@ Clear retained history
 | -------- | -------------- | ------- |
 | `--json` | Output as JSON | -       |
 
-## `maestro-cli notify inbox collapse`
+## `cldex-cli notify inbox collapse`
 
 Collapse expanded notification details
 
@@ -2420,7 +2420,7 @@ Collapse expanded notification details
 | -------- | -------------- | ------- |
 | `--json` | Output as JSON | -       |
 
-## `maestro-cli notify inbox dismiss [id]`
+## `cldex-cli notify inbox dismiss [id]`
 
 Dismiss one notification or all visible toasts and mark their entries read
 
@@ -2428,7 +2428,7 @@ Dismiss one notification or all visible toasts and mark their entries read
 | -------- | -------------- | ------- |
 | `--json` | Output as JSON | -       |
 
-## `maestro-cli notify inbox read <id>`
+## `cldex-cli notify inbox read <id>`
 
 Mark one notification read
 
@@ -2436,7 +2436,7 @@ Mark one notification read
 | -------- | -------------- | ------- |
 | `--json` | Output as JSON | -       |
 
-## `maestro-cli notify inbox activate <id>`
+## `cldex-cli notify inbox activate <id>`
 
 Run a notification body action
 
@@ -2444,7 +2444,7 @@ Run a notification body action
 | -------- | -------------- | ------- |
 | `--json` | Output as JSON | -       |
 
-## `maestro-cli notify inbox link <id>`
+## `cldex-cli notify inbox link <id>`
 
 Open a notification inline link
 
@@ -2452,7 +2452,7 @@ Open a notification inline link
 | -------- | -------------- | ------- |
 | `--json` | Output as JSON | -       |
 
-## `maestro-cli notify inbox detail <id>`
+## `cldex-cli notify inbox detail <id>`
 
 Expand full notification details in the inbox (requires notificationCenterDetails)
 
@@ -2460,7 +2460,7 @@ Expand full notification details in the inbox (requires notificationCenterDetail
 | -------- | -------------- | ------- |
 | `--json` | Output as JSON | -       |
 
-## `maestro-cli notify flash <message>`
+## `cldex-cli notify flash <message>`
 
 Show a center-screen flash (momentary, exclusive - replaces any active flash)
 
@@ -2471,11 +2471,11 @@ Show a center-screen flash (momentary, exclusive - replaces any active flash)
 | `-t, --timeout <seconds>` | Auto-dismiss after N seconds (range: (0, 5]; default 1.5)  | -       |
 | `--json`                  | Output as JSON (for scripting)                             | -       |
 
-## `maestro-cli profiling`
+## `cldex-cli profiling`
 
 Start/stop a Chromium performance capture in the desktop app (for perf iteration)
 
-## `maestro-cli profiling start`
+## `cldex-cli profiling start`
 
 Begin a performance capture (no-ops if one is already recording)
 
@@ -2485,7 +2485,7 @@ Begin a performance capture (no-ops if one is already recording)
 | `--send-to <agent>` | Agent (name or ID) that gets the saved profile in a new tab for analysis, however the capture ends                          | -       |
 | `--json`            | Output as JSON (for scripting)                                                                                              | -       |
 
-## `maestro-cli profiling stop`
+## `cldex-cli profiling stop`
 
 Stop the capture and write the compressed .zip bundle to --output
 
@@ -2494,7 +2494,7 @@ Stop the capture and write the compressed .zip bundle to --output
 | `-o, --output <path>` | Destination .zip path (absolute or relative to cwd; ~ expanded). Parent dirs are created. | -       |
 | `--json`              | Output as JSON (for scripting)                                                            | -       |
 
-## `maestro-cli profiling status`
+## `cldex-cli profiling status`
 
 Report whether a capture is recording, its buffer use, time cap, time left, and target agent
 
@@ -2502,11 +2502,11 @@ Report whether a capture is recording, its buffer use, time cap, time left, and 
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli cadenza`
+## `cldex-cli cadenza`
 
-Open small cadenza views to display or track work in the Maestro desktop app
+Open small cadenza views to display or track work in the Cldex desktop app
 
-## `maestro-cli cadenza open <id>`
+## `cldex-cli cadenza open <id>`
 
 Open (or replace by id) a cadenza view
 
@@ -2523,7 +2523,7 @@ Open (or replace by id) a cadenza view
 | `-a, --agent <id>`       | Owning agent - lets a file cadenza expand into its tab, and the reply target for --type decision                    | -       |
 | `--json`                 | Output as JSON (for scripting)                                                                                      | -       |
 
-## `maestro-cli cadenza update <id>`
+## `cldex-cli cadenza update <id>`
 
 Update fields of an open cadenza in place (the living view)
 
@@ -2536,7 +2536,7 @@ Update fields of an open cadenza in place (the living view)
 | `-c, --color <color>` | green \| yellow \| orange \| red \| theme          | -       |
 | `--json`              | Output as JSON (for scripting)                     | -       |
 
-## `maestro-cli cadenza close <id>`
+## `cldex-cli cadenza close <id>`
 
 Close a cadenza view by id
 
@@ -2544,11 +2544,11 @@ Close a cadenza view by id
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli movement`
+## `cldex-cli movement`
 
-Compose the agent-driven movement (free-placed data views) in the Maestro main window
+Compose the agent-driven movement (free-placed data views) in the Cldex main window
 
-## `maestro-cli movement begin <id>`
+## `cldex-cli movement begin <id>`
 
 Immediately show a host-rendered Concerto shell before its HTML is ready
 
@@ -2561,7 +2561,7 @@ Immediately show a host-rendered Concerto shell before its HTML is ready
 | `--height <px>`  | Shell height in px (default: 560)            | -       |
 | `--json`         | Output as JSON (for scripting)               | -       |
 
-## `maestro-cli movement add <id>`
+## `cldex-cli movement add <id>`
 
 Add (or replace by id) a native data view or interactive HTML mockup
 
@@ -2578,7 +2578,7 @@ Add (or replace by id) a native data view or interactive HTML mockup
 | `--html-file <path>` | Read an HTML document from a file (implies --type html)                 | -       |
 | `--json`             | Output as JSON (for scripting)                                          | -       |
 
-## `maestro-cli movement update <id>`
+## `cldex-cli movement update <id>`
 
 Update fields of an existing movement item in place
 
@@ -2595,7 +2595,7 @@ Update fields of an existing movement item in place
 | `--html-file <path>` | Read a new HTML document from a file (implies --type html) | -       |
 | `--json`             | Output as JSON (for scripting)                             | -       |
 
-## `maestro-cli movement move <id>`
+## `cldex-cli movement move <id>`
 
 Reposition a movement item
 
@@ -2605,7 +2605,7 @@ Reposition a movement item
 | `--y <px>` | New Y position                 | -       |
 | `--json`   | Output as JSON (for scripting) | -       |
 
-## `maestro-cli movement remove <id>`
+## `cldex-cli movement remove <id>`
 
 Remove a movement item by id
 
@@ -2613,7 +2613,7 @@ Remove a movement item by id
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli movement clear`
+## `cldex-cli movement clear`
 
 Remove all movement items
 
@@ -2621,7 +2621,7 @@ Remove all movement items
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli movement progress <id>`
+## `cldex-cli movement progress <id>`
 
 Report one Concerto track's current design phase and subdivision
 
@@ -2634,7 +2634,7 @@ Report one Concerto track's current design phase and subdivision
 | `--notes <pattern>` | Comma-separated quarter/eighth/sixteenth notes with optional +dotted, +triad, or +tie | -       |
 | `--json`            | Output as JSON (for scripting)                                                        | -       |
 
-## `maestro-cli movement state`
+## `cldex-cli movement state`
 
 Read the current movement layout (items + size) to compose around it
 
@@ -2642,7 +2642,7 @@ Read the current movement layout (items + size) to compose around it
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli movement inspect <id>`
+## `cldex-cli movement inspect <id>`
 
 Capture a live HTML Movement preview and report its runtime diagnostics
 
@@ -2651,7 +2651,7 @@ Capture a live HTML Movement preview and report its runtime diagnostics
 | `--output <png>` | Write the live mockup screenshot to this PNG path | -       |
 | `--json`         | Output as JSON (for scripting)                    | -       |
 
-## `maestro-cli movement interact <id>`
+## `cldex-cli movement interact <id>`
 
 Interact with a live HTML Movement by CSS selector
 
@@ -2662,25 +2662,25 @@ Interact with a live HTML Movement by CSS selector
 | `--value <text>`     | Text used with --type                                  | -       |
 | `--json`             | Output as JSON (for scripting)                         | -       |
 
-## `maestro-cli support-package`
+## `cldex-cli support-package`
 
 Write a sanitized support (debug) package zip, as Create Debug Package does, without a save dialog
 
-| Option               | Description                                                                               | Default |
-| -------------------- | ----------------------------------------------------------------------------------------- | ------- |
-| `-o, --output <dir>` | Directory to write maestro-debug-&lt;timestamp>.zip into (created if missing; ~ expanded) | -       |
-| `--no-logs`          | Leave out application logs                                                                | -       |
-| `--no-errors`        | Leave out recent errors                                                                   | -       |
-| `--no-sessions`      | Leave out agent/session metadata                                                          | -       |
-| `--no-group-chats`   | Leave out group chat metadata                                                             | -       |
-| `--no-batch-state`   | Leave out Auto Run state                                                                  | -       |
-| `--json`             | Output as JSON (for scripting)                                                            | -       |
+| Option               | Description                                                                             | Default |
+| -------------------- | --------------------------------------------------------------------------------------- | ------- |
+| `-o, --output <dir>` | Directory to write cldex-debug-&lt;timestamp>.zip into (created if missing; ~ expanded) | -       |
+| `--no-logs`          | Leave out application logs                                                              | -       |
+| `--no-errors`        | Leave out recent errors                                                                 | -       |
+| `--no-sessions`      | Leave out agent/session metadata                                                        | -       |
+| `--no-group-chats`   | Leave out group chat metadata                                                           | -       |
+| `--no-batch-state`   | Leave out Auto Run state                                                                | -       |
+| `--json`             | Output as JSON (for scripting)                                                          | -       |
 
-## `maestro-cli feedback`
+## `cldex-cli feedback`
 
 Send Feedback from the CLI: check gh, find duplicates, +1 an issue, or file a new one (open the modal with `open feedback`)
 
-## `maestro-cli feedback auth`
+## `cldex-cli feedback auth`
 
 Check that the GitHub CLI (gh) is installed, logged in, and allowed to file on the feedback repo (required to file); names the gh account, and prints the login command when signing in can fix it
 
@@ -2689,7 +2689,7 @@ Check that the GitHub CLI (gh) is installed, logged in, and allowed to file on t
 | `--fresh` | Skip the cached verdict (after logging in elsewhere) | -       |
 | `--json`  | Output as JSON (for scripting)                       | -       |
 
-## `maestro-cli feedback login`
+## `cldex-cli feedback login`
 
 Sign the GitHub CLI in for feedback (gh auth login, device code + browser), as the modal's "Log in to GitHub" does
 
@@ -2697,7 +2697,7 @@ Sign the GitHub CLI in for feedback (gh auth login, device code + browser), as t
 | -------- | ----------------------------------------- | ------- |
 | `--json` | Output the result as JSON (for scripting) | -       |
 
-## `maestro-cli feedback accounts`
+## `cldex-cli feedback accounts`
 
 List the provider accounts the Feedback chat can run as, in the order it tries them (first usable one wins)
 
@@ -2707,7 +2707,7 @@ List the provider accounts the Feedback chat can run as, in the order it tries t
 | `--clear`     | Forget the remembered account and pick automatically again                | -       |
 | `--json`      | Output as JSON (for scripting)                                            | -       |
 
-## `maestro-cli feedback diagnose`
+## `cldex-cli feedback diagnose`
 
 Read the live app state the Feedback chat starts from: agents that are busy, errored, limit-paused, retrying, or running Auto Run, plus recent warnings and errors (redacted, read-only)
 
@@ -2715,15 +2715,15 @@ Read the live app state the Feedback chat starts from: agents that are busy, err
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli feedback search <query>`
+## `cldex-cli feedback search <query>`
 
-Search RunMaestro/Maestro for issues matching a description
+Search caiqiyue/work-thread for issues matching a description
 
 | Option   | Description                    | Default |
 | -------- | ------------------------------ | ------- |
 | `--json` | Output as JSON (for scripting) | -       |
 
-## `maestro-cli feedback submit`
+## `cldex-cli feedback submit`
 
 File a GitHub issue exactly as the Feedback modal does. Stops on likely duplicates unless --force
 
@@ -2740,7 +2740,7 @@ File a GitHub issue exactly as the Feedback modal does. Stops on likely duplicat
 | `--force`                   | File even when possible duplicates exist                                             | -       |
 | `--json`                    | Output as JSON (for scripting)                                                       | -       |
 
-## `maestro-cli feedback subscribe <issue>`
+## `cldex-cli feedback subscribe <issue>`
 
 Add a +1 to an existing issue instead of filing a duplicate
 
@@ -2749,7 +2749,7 @@ Add a +1 to an existing issue instead of filing a duplicate
 | `--comment <text>` | Also post this comment on the issue | -       |
 | `--json`           | Output as JSON (for scripting)      | -       |
 
-## `maestro-cli stats`
+## `cldex-cli stats`
 
 Show aggregated Usage Dashboard metrics for a time range
 
@@ -2758,7 +2758,7 @@ Show aggregated Usage Dashboard metrics for a time range
 | `-r, --range <range>` | Time range: day, week, month, quarter, year, all (default: week) | -       |
 | `--json`              | Output the full aggregation object as JSON                       | -       |
 
-## `maestro-cli stats-tokens`
+## `cldex-cli stats-tokens`
 
 Show token usage, cost, and tokens per second (average and peak) per provider and model
 
@@ -2768,7 +2768,7 @@ Show token usage, cost, and tokens per second (average and peak) per provider an
 | `--refresh`           | Re-read changed transcripts instead of the app's cached result   | -       |
 | `--json`              | Output the full token usage object as JSON                       | -       |
 
-## `maestro-cli stats-indexing`
+## `cldex-cli stats-indexing`
 
 Show progress of a usage-data scan (a one-time re-read after an upgrade, or a first index)
 
@@ -2778,7 +2778,7 @@ Show progress of a usage-data scan (a one-time re-read after an upgrade, or a fi
 | `--timeout <seconds>` | With --wait, give up after this many seconds (exit code 1)    | -       |
 | `--json`              | Output as JSON                                                | -       |
 
-## `maestro-cli stats-query <sql>`
+## `cldex-cli stats-query <sql>`
 
 Run a read-only SQL query against the stats database (SELECT / read PRAGMA only)
 
@@ -2787,7 +2787,7 @@ Run a read-only SQL query against the stats database (SELECT / read PRAGMA only)
 | `-p, --param <value>` | Bind a value to a positional ? placeholder (repeatable, in order) | `[]`    |
 | `--json`              | Output rows as JSON instead of a tab-separated table              | -       |
 
-## `maestro-cli stats-delegation`
+## `cldex-cli stats-delegation`
 
 Show the delegation split (interactive turns vs Auto Run tasks vs Cue runs) for a range and per day
 
@@ -2796,7 +2796,7 @@ Show the delegation split (interactive turns vs Auto Run tasks vs Cue runs) for 
 | `-r, --range <range>` | Time range: day, week, month, quarter, year, all (default: week) | -       |
 | `--json`              | Output totals, delegated share, and the per-day split as JSON    | -       |
 
-## `maestro-cli stats-cue`
+## `cldex-cli stats-cue`
 
 Show the Usage Dashboard Cue tab: run totals, durations, and per-pipeline breakdowns
 
@@ -2806,7 +2806,7 @@ Show the Usage Dashboard Cue tab: run totals, durations, and per-pipeline breakd
 | `--exclude-trigger <type>` | Leave out a trigger type, like the Cue tab filter chips (repeatable) | `[]`    |
 | `--json`                   | Output the full Cue statistics object as JSON                        | -       |
 
-## `maestro-cli stats-plan-usage`
+## `cldex-cli stats-plan-usage`
 
 Show the last sampled plan usage per Anthropic (Claude) and OpenAI (Codex) account
 
@@ -2815,7 +2815,7 @@ Show the last sampled plan usage per Anthropic (Claude) and OpenAI (Codex) accou
 | `--provider <provider>` | Only one provider: claude or codex | -       |
 | `--json`                | Output the accounts as JSON        | -       |
 
-## `maestro-cli stats-agents`
+## `cldex-cli stats-agents`
 
 Show Agents Over Time: agents that existed each day, plus created and deleted
 
@@ -2824,7 +2824,7 @@ Show Agents Over Time: agents that existed each day, plus created and deleted
 | `-r, --range <range>` | Time range: day, week, month, quarter, year, all (default: week) | -       |
 | `--json`              | Output the daily series as JSON                                  | -       |
 
-## `maestro-cli stats-activity`
+## `cldex-cli stats-activity`
 
 Show Auto Run runs, wizard runs, resilience outages, and shortcut presses for a range and per day
 
@@ -2833,7 +2833,7 @@ Show Auto Run runs, wizard runs, resilience outages, and shortcut presses for a 
 | `-r, --range <range>` | Time range: day, week, month, quarter, year, all (default: week) | -       |
 | `--json`              | Output totals and the daily counts as JSON                       | -       |
 
-## `maestro-cli stats-export`
+## `cldex-cli stats-export`
 
 Export everything the Usage Dashboard reads for a range (the Export button)
 
@@ -2844,11 +2844,11 @@ Export everything the Usage Dashboard reads for a range (the Export button)
 | `-r, --range <range>`   | Time range: day, week, month, quarter, year, all (default: week) | -       |
 | `--json`                | Output the result (path, row counts, notes) as JSON              | -       |
 
-## `maestro-cli plugin`
+## `cldex-cli plugin`
 
-Author, validate, sign, and package Maestro plugins
+Author, validate, sign, and package Cldex plugins
 
-## `maestro-cli plugin init [dir]`
+## `cldex-cli plugin init [dir]`
 
 Scaffold a new plugin in &lt;dir> (defaults to the current directory)
 
@@ -2860,7 +2860,7 @@ Scaffold a new plugin in &lt;dir> (defaults to the current directory)
 | `--force`          | Scaffold into a non-empty directory                  | -       |
 | `--json`           | Output as JSON (for scripting)                       | -       |
 
-## `maestro-cli plugin validate [dir]`
+## `cldex-cli plugin validate [dir]`
 
 Validate &lt;dir>/plugin.json and, when present, its signature.json
 
@@ -2869,7 +2869,7 @@ Validate &lt;dir>/plugin.json and, when present, its signature.json
 | `--trusted-key <keys>` | Comma-separated base64 public keys to treat as trusted when resolving signature status | -       |
 | `--json`               | Output as JSON (for scripting)                                                         | -       |
 
-## `maestro-cli plugin sign <dir>`
+## `cldex-cli plugin sign <dir>`
 
 Sign &lt;dir> with ed25519 and write signature.json
 
@@ -2880,7 +2880,7 @@ Sign &lt;dir> with ed25519 and write signature.json
 | `--key-out <path>` | Where to write the generated private key (with --gen-key)   | -       |
 | `--json`           | Output as JSON (for scripting)                              | -       |
 
-## `maestro-cli plugin pack <dir>`
+## `cldex-cli plugin pack <dir>`
 
 Package &lt;dir> into a distributable archive (excludes node_modules/.git/keys)
 
@@ -2889,11 +2889,11 @@ Package &lt;dir> into a distributable archive (excludes node_modules/.git/keys)
 | `--out <file>` | Output archive path (default &lt;id>-&lt;version>.tgz) | -       |
 | `--json`       | Output as JSON (for scripting)                         | -       |
 
-## `maestro-cli mcp`
+## `cldex-cli mcp`
 
-Model Context Protocol bridge for Maestro plugin tools
+Model Context Protocol bridge for Cldex plugin tools
 
-## `maestro-cli mcp serve`
+## `cldex-cli mcp serve`
 
 Run an MCP stdio server exposing registered plugin tools (spawned by an agent via its MCP config)
 

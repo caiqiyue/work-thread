@@ -94,7 +94,7 @@ export const useFeedbackDraftStore = create<FeedbackDraftState>((set, get) => ({
 	setActiveDraft: (draft) => set({ activeDraft: draft }),
 	loadDrafts: async () => {
 		try {
-			const { drafts } = await window.maestro.feedback.drafts.list();
+			const { drafts } = await window.cldex.feedback.drafts.list();
 			set({ drafts });
 		} catch {
 			// Leave the existing list in place if the read fails.
@@ -118,7 +118,7 @@ export const useFeedbackDraftStore = create<FeedbackDraftState>((set, get) => ({
 		}
 		const run = async (): Promise<string | null> => {
 			try {
-				const { draft: saved } = await window.maestro.feedback.drafts.save(draft);
+				const { draft: saved } = await window.cldex.feedback.drafts.save(draft);
 				await get().loadDrafts();
 				set((state) => ({
 					activeDraftId: saved.id,
@@ -155,7 +155,7 @@ export const useFeedbackDraftStore = create<FeedbackDraftState>((set, get) => ({
 	},
 	deleteDraft: async (id) => {
 		try {
-			await window.maestro.feedback.drafts.delete(id);
+			await window.cldex.feedback.drafts.delete(id);
 		} catch {
 			// Refresh below regardless so the list reflects reality.
 		}

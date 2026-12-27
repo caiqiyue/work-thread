@@ -1,7 +1,7 @@
 # Cue: resolve the data directory without Electron
 
 First step of running Cue pipelines with the desktop app closed. The plan for
-that effort asks the runner to locate Maestro's data directory "without the
+that effort asks the runner to locate Cldex's data directory "without the
 desktop framework providing the path, and doing it identically to the app so
 both agree on where state lives". This change does that piece and nothing else.
 
@@ -12,13 +12,13 @@ both agree on where state lives". This change does that piece and nothing else.
 at runtime. Both now call `resolveUserDataDir()`
 (`src/shared/userDataDir.ts`), which mirrors the app's own rule:
 
-1. `MAESTRO_USER_DATA` wins. The app publishes its resolved path into the
+1. `CLDEX_USER_DATA` wins. The app publishes its resolved path into the
    environment at startup (`src/main/index.ts`), so in-app behavior is
    unchanged by construction, including demo mode and the dev redirect.
 2. Otherwise the platform default plus the app name - and the name is not
-   constant: Electron uses `package.json` `name` (`maestro`) unpackaged and
-   `build.productName` (`Maestro`) once packaged.
-3. Development adds the app's sibling hop to `maestro-dev`, unless
+   constant: Electron uses `package.json` `name` (`cldex`) unpackaged and
+   `build.productName` (`Cldex`) once packaged.
+3. Development adds the app's sibling hop to `cldex-dev`, unless
    `USE_PROD_DATA` is set.
 
 ## Why the app name matters
@@ -27,12 +27,12 @@ The repo already had three fallbacks and they disagree:
 
 | Implementation                       | Fallback name | Correct for   |
 | ------------------------------------ | ------------- | ------------- |
-| `src/cli/services/storage.ts`        | `Maestro`     | Installed app |
-| `src/shared/cli-server-discovery.ts` | `maestro`     | Dev run       |
-| `src/shared/cli-activity.ts`         | `maestro`     | Dev run       |
+| `src/cli/services/storage.ts`        | `Cldex`       | Installed app |
+| `src/shared/cli-server-discovery.ts` | `cldex`       | Dev run       |
+| `src/shared/cli-activity.ts`         | `cldex`       | Dev run       |
 
 They agree in practice only because the running app publishes
-`MAESTRO_USER_DATA` and all three prefer it. A process that starts with no app
+`CLDEX_USER_DATA` and all three prefer it. A process that starts with no app
 running - exactly the standalone runner this is building toward - falls through
 to the fallback, and then the spelling decides which database it opens. This
 change adds the resolver that knows the difference; adopting it in those three
@@ -43,10 +43,10 @@ A process with no Electron cannot tell those two spellings apart, so it assumes
 the installed one. `assertUserDataDirExists(dir)` exists for the standalone
 runner to call before opening anything: an absent directory means the guess was
 wrong, and creating it would put an empty database beside the real one. The
-error names the candidates it can see and points at `MAESTRO_USER_DATA`.
+error names the candidates it can see and points at `CLDEX_USER_DATA`.
 
 The mismatch only bites on a case-sensitive filesystem - Linux, where a
-headless runner lives. macOS folds `Maestro` and `maestro` into one directory.
+headless runner lives. macOS folds `Cldex` and `cldex` into one directory.
 
 ## Verification
 
@@ -59,7 +59,7 @@ headless runner lives. macOS folds `Maestro` and `maestro` into one directory.
   `app.getPath`. The list may shrink, never grow.
 - The main and shared suites pass (14918 tests).
 - `pipeline-layout-store.test.ts` stubbed `app.getPath` through an `electron`
-  module mock. It now points `MAESTRO_USER_DATA` at its scratch directory,
+  module mock. It now points `CLDEX_USER_DATA` at its scratch directory,
   which is what the store actually reads.
 
 ## Not in this stage

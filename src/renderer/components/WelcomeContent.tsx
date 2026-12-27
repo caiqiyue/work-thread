@@ -52,7 +52,9 @@ export function WelcomeContent({
 				</p>
 			)}
 			<button
-				onClick={() => openUrl('https://docs.runmaestro.ai/getting-started')}
+				onClick={() =>
+					openUrl('https://github.com/caiqiyue/work-thread/blob/main/docs/getting-started.md')
+				}
 				className="text-xs mt-4 hover:opacity-80 transition-colors"
 				style={{ color: theme.colors.accent }}
 			>

@@ -72,14 +72,14 @@ const memorySubs = [
 ];
 
 function canonicalPath(root: string): string {
-	return path.join(root, '.maestro', 'cue.yaml');
+	return path.join(root, '.cldex', 'cue.yaml');
 }
 function legacyPath(root: string): string {
-	return path.join(root, 'maestro-cue.yaml');
+	return path.join(root, 'cldex-cue.yaml');
 }
 
 function writeCanonical(root: string, subscriptions: Record<string, unknown>[]): void {
-	fs.mkdirSync(path.join(root, '.maestro'), { recursive: true });
+	fs.mkdirSync(path.join(root, '.cldex'), { recursive: true });
 	fs.writeFileSync(canonicalPath(root), HEADER + yaml.dump({ subscriptions }));
 }
 function writeLegacy(root: string, subscriptions: Record<string, unknown>[]): void {
@@ -233,7 +233,7 @@ describe('cue.yaml write coordination', () => {
 			expect(fs.readFileSync(canonicalPath(root), 'utf-8').startsWith(HEADER)).toBe(true);
 		});
 
-		it('keeps both when the project still uses the legacy maestro-cue.yaml', async () => {
+		it('keeps both when the project still uses the legacy cldex-cue.yaml', async () => {
 			writeLegacy(root, [task]);
 
 			let raced = false;
@@ -329,7 +329,7 @@ describe('cue.yaml write coordination', () => {
 	});
 
 	describe('the cross-process file lock on cue.yaml', () => {
-		const lockFile = () => path.join(root, '.maestro', 'cue.yaml.lock');
+		const lockFile = () => path.join(root, '.cldex', 'cue.yaml.lock');
 
 		it('writes under the lock and releases it afterwards', () => {
 			writeCanonical(root, [task]);
@@ -365,11 +365,11 @@ describe('cue.yaml write coordination', () => {
 			expect(fs.existsSync(lockFile())).toBe(false);
 		});
 
-		it('takes the lock on a first save when the .maestro folder does not exist yet', () => {
+		it('takes the lock on a first save when the .cldex folder does not exist yet', () => {
 			// Two first saves (both expecting no file) must run one after the other,
 			// so the second sees the first's file and is refused. That needs the
-			// lock even when there is no .maestro folder to put it in yet.
-			expect(fs.existsSync(path.join(root, '.maestro'))).toBe(false);
+			// lock even when there is no .cldex folder to put it in yet.
+			expect(fs.existsSync(path.join(root, '.cldex'))).toBe(false);
 			let lockedDuringWrite = false;
 			guardedCueYamlWriteSync(root, null, () => {
 				lockedDuringWrite = fs.existsSync(lockFile());

@@ -1,5 +1,5 @@
 /**
- * IPC Bridge - generic Web↔Main mirror of Electron's window.maestro.*
+ * IPC Bridge - generic Web↔Main mirror of Electron's window.cldex.*
  *
  * Lets a web client invoke any registered ipcMain handler and receive every
  * webContents.send push the desktop renderer would have received. This is the
@@ -190,7 +190,7 @@ export async function handleBridgeInvoke(
 		// The handler runs INSIDE the acting-user context, not beside it: the
 		// context has to be established before the call so every await the
 		// handler performs still reads the same account from `getActingUser()`.
-		// `client.user` is undefined for maestro-cli (admitted by its secret) and
+		// `client.user` is undefined for cldex-cli (admitted by its secret) and
 		// for every client when the gate is off, which reads as "the desktop".
 		const result = await runAsActingUser(client.user, () => handler(FAKE_EVENT, ...args));
 		send(client, {

@@ -16,7 +16,7 @@
  *   denies every permission; the guest denies window.open and ALL navigation.
  *
  * The message contract is unchanged from the srcdoc-iframe era: panel HTML
- * calls `parent.postMessage({ type: 'maestro:invokeCommand', commandId, args },
+ * calls `parent.postMessage({ type: 'cldex:invokeCommand', commandId, args },
  * '*')`. The guest preload forwards that one shape to this component as an
  * `ipc-message` event on the <webview> element, where it is namespaced to the
  * panel's owning plugin and forwarded over the EXISTING broker-gated
@@ -77,7 +77,7 @@ export function PluginPanelFrame({ theme, panel, frameClassName }: PluginPanelFr
 	const webviewRef = useRef<PanelWebviewElement | null>(null);
 
 	// Bridge: the guest preload forwards the panel's postMessage bridge
-	// (`{ type: 'maestro:invokeCommand', commandId, args }`) as an ipc-message
+	// (`{ type: 'cldex:invokeCommand', commandId, args }`) as an ipc-message
 	// on this element. Namespace the command to this panel's owning plugin so a
 	// panel can only ever invoke its own plugin's commands, then hand it to the
 	// broker-gated RPC. Also surface load failures (unknown/ungranted panel ⇒
@@ -93,7 +93,7 @@ export function PluginPanelFrame({ theme, panel, frameClassName }: PluginPanelFr
 			if (typeof payload !== 'object' || payload === null) return;
 			const { commandId, args } = payload as Record<string, unknown>;
 			if (typeof commandId !== 'string' || commandId.length === 0) return;
-			void window.maestro.plugins
+			void window.cldex.plugins
 				.invokeCommand(`${panel.pluginId}/${commandId}`, args)
 				.catch((err) => {
 					notifyToast({
@@ -119,7 +119,7 @@ export function PluginPanelFrame({ theme, panel, frameClassName }: PluginPanelFr
 	// whose panel it names and hand the value to the guest as structured-clone
 	// data. The renderer never inspects or evaluates the payload.
 	useEffect(() => {
-		return window.maestro.plugins.onPanelData(({ panelId, data }) => {
+		return window.cldex.plugins.onPanelData(({ panelId, data }) => {
 			if (panelId !== panel.id) return;
 			const webview = webviewRef.current;
 			if (!webview) return;

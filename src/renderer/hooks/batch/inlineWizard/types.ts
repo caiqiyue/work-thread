@@ -133,9 +133,9 @@ export interface InlineWizardState {
 	currentDocumentIndex: number;
 	/** The Claude agent session ID (from session_id in output) - used to switch tab after wizard completes */
 	agentSessionId: string | null;
-	/** Subfolder name where documents were saved (e.g., "Maestro-Marketing") - used for tab naming after wizard completes */
+	/** Subfolder name where documents were saved (e.g., "Cldex-Marketing") - used for tab naming after wizard completes */
 	subfolderName: string | null;
-	/** Full path to the subfolder where documents are saved (e.g., "/path/Auto Run Docs/Maestro-Marketing") */
+	/** Full path to the subfolder where documents are saved (e.g., "/path/Auto Run Docs/Cldex-Marketing") */
 	subfolderPath: string | null;
 	/** User-configured Auto Run folder path (overrides default projectPath/Auto Run Docs) */
 	autoRunFolderPath: string | null;
@@ -149,7 +149,7 @@ export interface InlineWizardState {
 	sessionCustomEnvVars?: Record<string, string>;
 	/** Custom model ID */
 	sessionCustomModel?: string;
-	/** The agent's Claude token source, so a TUI agent's wizard runs through maestro-p */
+	/** The agent's Claude token source, so a TUI agent's wizard runs through cldex-p */
 	sessionClaudeTokenSource?: ClaudeTokenSourceFields;
 	/** Conductor profile (user's About Me from settings) */
 	conductorProfile?: string;

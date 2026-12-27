@@ -9,7 +9,7 @@
 // the swap has landed.
 
 import { readFileSync } from 'fs';
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { sendSimpleCommand, failCommand } from '../services/session-command';
 import { formatSuccess } from '../output/formatter';
 import { isQuiet } from '../output/verbosity';
@@ -92,7 +92,7 @@ async function waitForLive(expected: boolean): Promise<LiveStatusResult> {
 	throw new Error(
 		`The web interface did not ${expected ? 'start' : 'stop'} within ${SWAP_TIMEOUT_MS / 1000}s` +
 			(lastError ? ` (${lastError})` : '') +
-			'. Check `maestro-cli live status` and the System Log.'
+			'. Check `cldex-cli live status` and the System Log.'
 	);
 }
 
@@ -102,12 +102,12 @@ function tunnelErrorWithHint(error: string): string {
 		return `${error}. Install cloudflared (macOS: \`brew install cloudflared\`), then retry.`;
 	}
 	if (/live mode is off/i.test(error)) {
-		return `${error} Run \`maestro-cli live on --tunnel\` to start both.`;
+		return `${error} Run \`cldex-cli live on --tunnel\` to start both.`;
 	}
 	return error;
 }
 
-/** One line on whether the running tunnel is reachable, and any restarts Maestro made. */
+/** One line on whether the running tunnel is reachable, and any restarts Cldex made. */
 export function describeTunnelHealth(health: TunnelHealth, now: number = Date.now()): string {
 	const state =
 		health.state === 'unknown' && health.lastCheckedAt === null
@@ -180,7 +180,7 @@ function printStatus(status: LiveStatusResult, options: LiveOptions, headline?: 
 	}
 }
 
-/** `maestro-cli live status` */
+/** `cldex-cli live status` */
 export async function liveStatus(options: LiveOptions): Promise<void> {
 	try {
 		const status = await readLiveStatus();
@@ -193,7 +193,7 @@ export async function liveStatus(options: LiveOptions): Promise<void> {
 
 /** Start the tunnel against a Live server that is already up. */
 async function startTunnelOrThrow(): Promise<void> {
-	const result = await withMaestroClient((client) =>
+	const result = await withCldexClient((client) =>
 		client.sendCommand<TunnelStartResult>(
 			{ type: 'live_tunnel_start' },
 			'live_tunnel_start_result',
@@ -205,7 +205,7 @@ async function startTunnelOrThrow(): Promise<void> {
 	}
 }
 
-/** `maestro-cli live on [--tunnel]` */
+/** `cldex-cli live on [--tunnel]` */
 export async function liveOn(options: LiveOnOptions): Promise<void> {
 	try {
 		const start = await sendSimpleCommand<LiveToggleResult>(
@@ -228,7 +228,7 @@ export async function liveOn(options: LiveOnOptions): Promise<void> {
 	}
 }
 
-/** `maestro-cli live off` - stops the tunnel too, as the LIVE panel does. */
+/** `cldex-cli live off` - stops the tunnel too, as the LIVE panel does. */
 export async function liveOff(options: LiveOptions): Promise<void> {
 	try {
 		const stop = await sendSimpleCommand<LiveToggleResult>(
@@ -243,7 +243,7 @@ export async function liveOff(options: LiveOptions): Promise<void> {
 	}
 }
 
-/** `maestro-cli live tunnel <on|off>` */
+/** `cldex-cli live tunnel <on|off>` */
 export async function liveTunnel(state: string, options: LiveOptions): Promise<void> {
 	const normalized = state.trim().toLowerCase();
 	if (normalized !== 'on' && normalized !== 'off') {
@@ -320,7 +320,7 @@ function printNamedTunnel(
 }
 
 /**
- * `maestro-cli live tunnel-config` - show, set, or clear the user's own
+ * `cldex-cli live tunnel-config` - show, set, or clear the user's own
  * Cloudflare tunnel (a fixed Remote Control address). Mirrors the LIVE panel's
  * "Your own domain" form.
  */
@@ -355,7 +355,7 @@ export async function liveTunnelConfig(options: LiveTunnelConfigOptions): Promis
 			throw new Error('--clear takes no other options.');
 		}
 
-		const result = await withMaestroClient((client) =>
+		const result = await withCldexClient((client) =>
 			client.sendCommand<NamedTunnelResult>(
 				{ type: 'live_tunnel_config_set', config },
 				'live_tunnel_config_set_result',
@@ -387,9 +387,7 @@ function printStableLink(result: StableLinkResult, options: LiveOptions, headlin
 	if (headline && !isQuiet()) console.log(formatSuccess(headline));
 	const summary = result.stableLink;
 	if (!summary) {
-		console.log(
-			'Stable link: off. Run `maestro-cli live stable-link on` to get one fixed address.'
-		);
+		console.log('Stable link: off. Run `cldex-cli live stable-link on` to get one fixed address.');
 		return;
 	}
 	console.log(`Stable link: ${summary.url ?? 'on (turn the web interface on to see the link)'}`);
@@ -402,18 +400,18 @@ function printStableLink(result: StableLinkResult, options: LiveOptions, headlin
 		const where = last.origin ?? 'offline';
 		console.log(
 			last.ok
-				? `  runmaestro.ai forwards to: ${where}`
-				: `  Last update to runmaestro.ai failed: ${last.error ?? 'unknown error'}`
+				? `  cldex.invalid forwards to: ${where}`
+				: `  Last update to cldex.invalid failed: ${last.error ?? 'unknown error'}`
 		);
 	} else {
-		console.log('  runmaestro.ai is updated when the tunnel next connects.');
+		console.log('  cldex.invalid is updated when the tunnel next connects.');
 	}
-	console.log('  Anyone with this link can control Maestro. Share it like a password.');
+	console.log('  Anyone with this link can control Cldex. Share it like a password.');
 }
 
 /**
- * `maestro-cli live stable-link [on|off|rotate]` - one fixed Remote Control
- * address through runmaestro.ai. No action reads the current state. Mirrors the
+ * `cldex-cli live stable-link [on|off|rotate]` - one fixed Remote Control
+ * address through cldex.invalid. No action reads the current state. Mirrors the
  * LIVE panel's "Stable link" toggle and its "New link" button.
  */
 export async function liveStableLink(
@@ -434,7 +432,7 @@ export async function liveStableLink(
 		if (!isStableLinkAction(normalized)) {
 			throw new Error(`Expected "on", "off", or "rotate", got "${action}".`);
 		}
-		const result = await withMaestroClient((client) =>
+		const result = await withCldexClient((client) =>
 			client.sendCommand<StableLinkResult>(
 				{ type: 'live_stable_link_set', action: normalized },
 				'live_stable_link_set_result',
@@ -444,7 +442,7 @@ export async function liveStableLink(
 		if (!result.success) throw new Error(result.error || 'Failed to change the stable link');
 		const headline =
 			normalized === 'off'
-				? 'Stable link is off; runmaestro.ai forgot it'
+				? 'Stable link is off; cldex.invalid forgot it'
 				: normalized === 'rotate'
 					? 'New stable link made; the old one no longer works'
 					: 'Stable link is on';

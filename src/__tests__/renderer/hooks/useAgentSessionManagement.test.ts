@@ -8,11 +8,11 @@ import { createMockSession as baseCreateMockSession } from '../../helpers/mockSe
 import type { RightPanelHandle } from '../../../renderer/components/RightPanel';
 import { createMockAITab } from '../../helpers/mockTab';
 
-type MaestroHistoryApi = typeof window.maestro.history;
+type CldexHistoryApi = typeof window.cldex.history;
 
-type MaestroAgentSessionsApi = typeof window.maestro.agentSessions;
+type CldexAgentSessionsApi = typeof window.cldex.agentSessions;
 
-type MaestroClaudeApi = typeof window.maestro.claude;
+type CldexClaudeApi = typeof window.cldex.claude;
 
 const createMockTab = (overrides: Partial<AITab> = {}): AITab =>
 	createMockAITab({
@@ -42,7 +42,7 @@ function seedActiveSession(session: Session | null) {
 }
 
 describe('useAgentSessionManagement', () => {
-	const originalMaestro = { ...window.maestro };
+	const originalCldex = { ...window.cldex };
 
 	const createRightPanelRef = (): RefObject<RightPanelHandle | null> =>
 		({ current: { refreshHistoryPanel: vi.fn() } }) as RefObject<RightPanelHandle | null>;
@@ -50,8 +50,8 @@ describe('useAgentSessionManagement', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 
-		window.maestro = {
-			...window.maestro,
+		window.cldex = {
+			...window.cldex,
 			history: {
 				add: vi.fn().mockResolvedValue(true),
 				getAll: vi.fn().mockResolvedValue([]),
@@ -62,20 +62,20 @@ describe('useAgentSessionManagement', () => {
 				listSessions: vi.fn().mockResolvedValue([]),
 				onExternalChange: vi.fn().mockReturnValue(() => {}),
 				reload: vi.fn().mockResolvedValue(true),
-			} satisfies MaestroHistoryApi,
+			} satisfies CldexHistoryApi,
 			agentSessions: {
-				...window.maestro.agentSessions,
+				...window.cldex.agentSessions,
 				read: vi.fn().mockResolvedValue({ messages: [], total: 0, hasMore: false }),
-			} satisfies MaestroAgentSessionsApi,
+			} satisfies CldexAgentSessionsApi,
 			claude: {
-				...window.maestro.claude,
+				...window.cldex.claude,
 				getSessionOrigins: vi.fn().mockResolvedValue({}),
-			} satisfies MaestroClaudeApi,
+			} satisfies CldexClaudeApi,
 		};
 	});
 
 	afterEach(() => {
-		Object.assign(window.maestro, originalMaestro);
+		Object.assign(window.cldex, originalCldex);
 	});
 
 	it('adds history entries using active session metadata', async () => {
@@ -108,7 +108,7 @@ describe('useAgentSessionManagement', () => {
 			});
 		});
 
-		const historyAdd = vi.mocked(window.maestro.history.add);
+		const historyAdd = vi.mocked(window.cldex.history.add);
 
 		expect(historyAdd).toHaveBeenCalledOnce();
 		const payload = historyAdd.mock.calls[0][0];
@@ -161,7 +161,7 @@ describe('useAgentSessionManagement', () => {
 			});
 		});
 
-		const payload = vi.mocked(window.maestro.history.add).mock.calls[0][0];
+		const payload = vi.mocked(window.cldex.history.add).mock.calls[0][0];
 
 		expect(payload).toMatchObject({
 			type: 'AUTO',
@@ -204,7 +204,7 @@ describe('useAgentSessionManagement', () => {
 			});
 		});
 
-		const payload = vi.mocked(window.maestro.history.add).mock.calls[0][0];
+		const payload = vi.mocked(window.cldex.history.add).mock.calls[0][0];
 
 		// Should use entry's contextUsage (75), not active session's (99)
 		expect(payload.contextUsage).toBe(75);
@@ -244,7 +244,7 @@ describe('useAgentSessionManagement', () => {
 				});
 			});
 
-			const [payload, sharedContext] = vi.mocked(window.maestro.history.add).mock.calls[0];
+			const [payload, sharedContext] = vi.mocked(window.cldex.history.add).mock.calls[0];
 			expect(payload.sessionId).toBe('local-agent');
 			expect(sharedContext).toBeUndefined();
 		});
@@ -261,7 +261,7 @@ describe('useAgentSessionManagement', () => {
 				});
 			});
 
-			const [, sharedContext] = vi.mocked(window.maestro.history.add).mock.calls[0];
+			const [, sharedContext] = vi.mocked(window.cldex.history.add).mock.calls[0];
 			expect(sharedContext).toEqual({ sshRemoteId: 'studio', remoteCwd: '/remote/project' });
 		});
 
@@ -277,7 +277,7 @@ describe('useAgentSessionManagement', () => {
 				});
 			});
 
-			const [, sharedContext] = vi.mocked(window.maestro.history.add).mock.calls[0];
+			const [, sharedContext] = vi.mocked(window.cldex.history.add).mock.calls[0];
 			expect(sharedContext).toBeUndefined();
 		});
 	});
@@ -311,7 +311,7 @@ describe('useAgentSessionManagement', () => {
 			await result.current.handleResumeSession('agent-123');
 		});
 
-		expect(window.maestro.agentSessions.read).not.toHaveBeenCalled();
+		expect(window.cldex.agentSessions.read).not.toHaveBeenCalled();
 		expect(setSessions).toHaveBeenCalledOnce();
 		expect(setActiveAgentSessionId).toHaveBeenCalledWith('agent-123');
 
@@ -409,7 +409,7 @@ describe('useAgentSessionManagement', () => {
 		const setSessions = vi.fn();
 		const setActiveAgentSessionId = vi.fn();
 
-		window.maestro.agentSessions.read = vi.fn().mockResolvedValue({
+		window.cldex.agentSessions.read = vi.fn().mockResolvedValue({
 			messages: [
 				{
 					type: 'user',
@@ -444,7 +444,7 @@ describe('useAgentSessionManagement', () => {
 		});
 
 		// Should have loaded messages from disk since existing tab had empty logs
-		expect(window.maestro.agentSessions.read).toHaveBeenCalled();
+		expect(window.cldex.agentSessions.read).toHaveBeenCalled();
 		expect(setSessions).toHaveBeenCalledOnce();
 		expect(setActiveAgentSessionId).toHaveBeenCalledWith('agent-123');
 
@@ -472,7 +472,7 @@ describe('useAgentSessionManagement', () => {
 		});
 		const setSessions = vi.fn();
 
-		window.maestro.agentSessions.read = vi.fn().mockResolvedValue({
+		window.cldex.agentSessions.read = vi.fn().mockResolvedValue({
 			messages: [
 				{ type: 'user', content: 'Hello', timestamp: '2024-01-01T00:00:00.000Z', uuid: 'msg-1' },
 			],
@@ -522,7 +522,7 @@ describe('useAgentSessionManagement', () => {
 		});
 		const setSessions = vi.fn();
 
-		window.maestro.agentSessions.read = vi.fn().mockResolvedValue({
+		window.cldex.agentSessions.read = vi.fn().mockResolvedValue({
 			messages: [
 				{ type: 'user', content: 'Hello', timestamp: '2024-01-01T00:00:00.000Z', uuid: 'msg-1' },
 			],
@@ -562,14 +562,14 @@ describe('useAgentSessionManagement', () => {
 			sessionSshRemoteConfig: { enabled: true, remoteId: 'studio' },
 		});
 
-		window.maestro.agentSessions.read = vi.fn().mockResolvedValue({
+		window.cldex.agentSessions.read = vi.fn().mockResolvedValue({
 			messages: [
 				{ type: 'user', content: 'Hello', timestamp: '2024-01-01T00:00:00.000Z', uuid: 'msg-1' },
 			],
 			total: 1,
 			hasMore: false,
 		});
-		window.maestro.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
+		window.cldex.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
 		seedActiveSession(activeSession);
 
 		const { result } = renderHook(() =>
@@ -593,11 +593,11 @@ describe('useAgentSessionManagement', () => {
 			);
 		});
 
-		expect(window.maestro.agentSessions.read).toHaveBeenCalledWith(
+		expect(window.cldex.agentSessions.read).toHaveBeenCalledWith(
 			'claude-code',
 			'/remote/project',
 			'agent-remote',
-			{ offset: 0, limit: 500 },
+			{ offset: 0, limit: 100 },
 			'studio'
 		);
 	});
@@ -619,13 +619,13 @@ describe('useAgentSessionManagement', () => {
 			},
 		];
 
-		window.maestro.agentSessions.read = vi.fn().mockResolvedValue({
+		window.cldex.agentSessions.read = vi.fn().mockResolvedValue({
 			messages,
 			total: messages.length,
 			hasMore: false,
 		});
 
-		window.maestro.claude.getSessionOrigins = vi.fn().mockResolvedValue({
+		window.cldex.claude.getSessionOrigins = vi.fn().mockResolvedValue({
 			'agent-456': { sessionName: 'Loaded Session', starred: true },
 		});
 
@@ -644,14 +644,14 @@ describe('useAgentSessionManagement', () => {
 			await result.current.handleResumeSession('agent-456');
 		});
 
-		expect(window.maestro.agentSessions.read).toHaveBeenCalledWith(
+		expect(window.cldex.agentSessions.read).toHaveBeenCalledWith(
 			'claude-code',
 			'/test/project',
 			'agent-456',
 			{ offset: 0, limit: 500 },
 			undefined
 		);
-		expect(window.maestro.claude.getSessionOrigins).toHaveBeenCalledOnce();
+		expect(window.cldex.claude.getSessionOrigins).toHaveBeenCalledOnce();
 		expect(setActiveAgentSessionId).toHaveBeenCalledWith('agent-456');
 
 		const updateFn = setSessions.mock.calls[0][0];
@@ -665,12 +665,14 @@ describe('useAgentSessionManagement', () => {
 			{
 				id: 'msg-1',
 				timestamp: new Date('2024-01-01T00:00:00.000Z').getTime(),
+				metadata: { historicalMessage: true },
 				source: 'user',
 				text: 'Hello',
 			},
 			{
 				id: 'msg-2',
 				timestamp: new Date('2024-01-01T00:00:01.000Z').getTime(),
+				metadata: { historicalMessage: true },
 				source: 'stdout',
 				text: 'Hi there',
 			},
@@ -679,7 +681,7 @@ describe('useAgentSessionManagement', () => {
 		expect(updatedSession.inputMode).toBe('ai');
 	});
 
-	it('preserves text content from messages that include tool use', async () => {
+	it('filters tool messages from resumed history', async () => {
 		const activeSession = createMockSession({
 			projectRoot: '/test/project',
 		});
@@ -708,13 +710,13 @@ describe('useAgentSessionManagement', () => {
 			},
 		];
 
-		window.maestro.agentSessions.read = vi.fn().mockResolvedValue({
+		window.cldex.agentSessions.read = vi.fn().mockResolvedValue({
 			messages,
 			total: messages.length,
 			hasMore: false,
 		});
 
-		window.maestro.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
+		window.cldex.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
 
 		seedActiveSession(activeSession);
 		const { result } = renderHook(() =>
@@ -737,11 +739,10 @@ describe('useAgentSessionManagement', () => {
 			(tab: AITab) => tab.agentSessionId === 'agent-tool'
 		);
 
-		// All 3 messages should be preserved - including the one with toolUse
-		expect(resumedTab?.logs).toHaveLength(3);
-		expect(resumedTab?.logs[0].text).toBe('Read file.ts');
-		expect(resumedTab?.logs[1].text).toBe('Let me read that file');
-		expect(resumedTab?.logs[2].text).toBe('Here is the content');
+		expect(resumedTab?.logs.map((log) => log.text)).toEqual([
+			'Read file.ts',
+			'Here is the content',
+		]);
 	});
 
 	it('skips message fetch when messages are already provided', async () => {
@@ -778,9 +779,9 @@ describe('useAgentSessionManagement', () => {
 		});
 
 		// Origin lookup is still called to get contextUsage for context window persistence
-		expect(window.maestro.claude.getSessionOrigins).toHaveBeenCalled();
+		expect(window.cldex.claude.getSessionOrigins).toHaveBeenCalled();
 		// But message fetch should be skipped since messages were provided
-		expect(window.maestro.agentSessions.read).not.toHaveBeenCalled();
+		expect(window.cldex.agentSessions.read).not.toHaveBeenCalled();
 	});
 
 	it('filters out tool-use-only messages with empty text content', async () => {
@@ -812,12 +813,12 @@ describe('useAgentSessionManagement', () => {
 			},
 		];
 
-		window.maestro.agentSessions.read = vi.fn().mockResolvedValue({
+		window.cldex.agentSessions.read = vi.fn().mockResolvedValue({
 			messages,
 			total: messages.length,
 			hasMore: false,
 		});
-		window.maestro.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
+		window.cldex.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
 
 		seedActiveSession(activeSession);
 		const { result } = renderHook(() =>
@@ -853,10 +854,10 @@ describe('useAgentSessionManagement', () => {
 		const setSessions = vi.fn();
 		const showFlash = vi.fn();
 
-		window.maestro.agentSessions.read = vi
+		window.cldex.agentSessions.read = vi
 			.fn()
 			.mockRejectedValue(new Error('ENOENT: no such file or directory'));
-		window.maestro.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
+		window.cldex.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
 
 		seedActiveSession(activeSession);
 		const { result } = renderHook(() =>
@@ -903,12 +904,12 @@ describe('useAgentSessionManagement', () => {
 			},
 		];
 
-		window.maestro.agentSessions.read = vi.fn().mockResolvedValue({
+		window.cldex.agentSessions.read = vi.fn().mockResolvedValue({
 			messages,
 			total: messages.length,
 			hasMore: false,
 		});
-		window.maestro.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
+		window.cldex.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
 
 		seedActiveSession(activeSession);
 		const { result } = renderHook(() =>
@@ -933,14 +934,14 @@ describe('useAgentSessionManagement', () => {
 	it('returns true when a session resumes successfully', async () => {
 		const activeSession = createMockSession({ projectRoot: '/test/project' });
 
-		window.maestro.agentSessions.read = vi.fn().mockResolvedValue({
+		window.cldex.agentSessions.read = vi.fn().mockResolvedValue({
 			messages: [
 				{ type: 'user', content: 'Hello', timestamp: '2024-01-01T00:00:00.000Z', uuid: 'msg-1' },
 			],
 			total: 1,
 			hasMore: false,
 		});
-		window.maestro.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
+		window.cldex.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
 
 		seedActiveSession(activeSession);
 		const { result } = renderHook(() =>
@@ -966,10 +967,10 @@ describe('useAgentSessionManagement', () => {
 		const showFlash = vi.fn();
 
 		// Aged-out session: read resolves with no messages.
-		window.maestro.agentSessions.read = vi
+		window.cldex.agentSessions.read = vi
 			.fn()
 			.mockResolvedValue({ messages: [], total: 0, hasMore: false });
-		window.maestro.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
+		window.cldex.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
 
 		seedActiveSession(activeSession);
 		const { result } = renderHook(() =>
@@ -1021,14 +1022,14 @@ describe('useAgentSessionManagement', () => {
 		});
 
 		const setActiveAgentSessionId = vi.fn();
-		window.maestro.agentSessions.read = vi.fn().mockResolvedValue({
+		window.cldex.agentSessions.read = vi.fn().mockResolvedValue({
 			messages: [
 				{ type: 'user', content: 'Hi', timestamp: '2024-01-01T00:00:00.000Z', uuid: 'msg-1' },
 			],
 			total: 1,
 			hasMore: false,
 		});
-		window.maestro.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
+		window.cldex.claude.getSessionOrigins = vi.fn().mockResolvedValue({});
 
 		try {
 			const { result } = renderHook(() =>
@@ -1057,11 +1058,11 @@ describe('useAgentSessionManagement', () => {
 
 			expect(resumed).toBe(true);
 			// Reads against the target's agent + projectRoot, not the active session's.
-			expect(window.maestro.agentSessions.read).toHaveBeenCalledWith(
+			expect(window.cldex.agentSessions.read).toHaveBeenCalledWith(
 				'codex',
 				'/target/project',
 				'agent-x',
-				{ offset: 0, limit: 500 },
+				{ offset: 0, limit: 500, excludeToolMessages: true },
 				undefined
 			);
 			expect(setActiveAgentSessionId).toHaveBeenCalledWith('agent-x');

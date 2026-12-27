@@ -47,7 +47,7 @@ Pianola can read your own past CLI transcripts and propose rules and a decision 
 On the Dashboard, open the Watching section and press **+**, then pick one of your agents. From the terminal:
 
 ```bash
-maestro-cli pianola watch <tab-id>
+cldex-cli pianola watch <tab-id>
 ```
 
 Add `--dry-run` to classify prompts without ever replying. That is the honest way to audit what Pianola would have done before you let it do anything.
@@ -71,8 +71,8 @@ Lower priority numbers run first, and **the first matching rule wins.** If you a
 From the terminal:
 
 ```bash
-maestro-cli pianola rules                                    # list (--json for scripting)
-maestro-cli pianola add-rule --action auto_answer --answer "yes"
+cldex-cli pianola rules                                    # list (--json for scripting)
+cldex-cli pianola add-rule --action auto_answer --answer "yes"
 ```
 
 ## The safety rules
@@ -89,9 +89,9 @@ These are not configurable, and that is the point.
 Beyond watching, Pianola can run a saved task plan, dispatching each task as its dependencies finish:
 
 ```bash
-maestro-cli pianola plan list
-maestro-cli pianola plan show <plan-id>
-maestro-cli pianola orchestrate <plan-id>
+cldex-cli pianola plan list
+cldex-cli pianola plan show <plan-id>
+cldex-cli pianola orchestrate <plan-id>
 ```
 
 Orchestrations are recorded in the agent run ledger alongside everything else, so a plan that ran overnight has the same audit trail as a prompt that was answered by a rule.
@@ -99,7 +99,7 @@ Orchestrations are recorded in the agent run ledger alongside everything else, s
 ## Learning from how you already work
 
 ```bash
-maestro-cli pianola learn
+cldex-cli pianola learn
 ```
 
 This crawls your installed CLI transcripts into a labeled decision corpus, then proposes rules and a decision profile from it. Nothing it learns takes effect on its own. Proposals wait in the Suggestions tab for you to approve.
@@ -109,9 +109,9 @@ This crawls your installed CLI transcripts into a labeled decision corpus, then 
 The desktop app keeps watchers alive across crashes and restarts:
 
 ```bash
-maestro-cli pianola supervise list
-maestro-cli pianola supervise watch <tab-id>
-maestro-cli pianola supervise disable <id>
+cldex-cli pianola supervise list
+cldex-cli pianola supervise watch <tab-id>
+cldex-cli pianola supervise disable <id>
 ```
 
 A supervised watcher retires itself, and its target is removed, when its tab has been closed or deleted for two minutes (a snoozed tab still counts as present), or when the tab has had no activity for six hours with nothing waiting on Pianola. Change the idle limit with `--idle-hours <hours>` (`0` keeps the watcher forever). The next `supervise watch` on that tab registers it again.

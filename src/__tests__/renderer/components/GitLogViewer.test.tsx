@@ -107,9 +107,9 @@ describe('GitLogViewer', () => {
 		...overrides,
 	});
 
-	const gitLogMock = () => vi.mocked(window.maestro.git.log);
-	const gitShowMock = () => vi.mocked(window.maestro.git.show);
-	const gitCommitCountMock = () => vi.mocked(window.maestro.git.commitCount);
+	const gitLogMock = () => vi.mocked(window.cldex.git.log);
+	const gitShowMock = () => vi.mocked(window.cldex.git.show);
+	const gitCommitCountMock = () => vi.mocked(window.cldex.git.commitCount);
 
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -119,7 +119,7 @@ describe('GitLogViewer', () => {
 		installLocalStorageMock();
 		// Graph view writes this; without a reset the next test mounts already in
 		// graph mode and the "hint only in graph view" assertion is a false fail.
-		window.localStorage.removeItem('maestro:gitLogViewer:viewMode');
+		window.localStorage.removeItem('cldex:gitLogViewer:viewMode');
 
 		gitLogMock().mockResolvedValue({
 			entries: [createGitLogEntry()],
@@ -1478,7 +1478,7 @@ this is not valid diff`,
 			subject: `commit ${hash}`,
 		});
 
-		const gitGraphMock = () => vi.mocked(window.maestro.git.graph);
+		const gitGraphMock = () => vi.mocked(window.cldex.git.graph);
 
 		const renderGraphView = async () => {
 			gitGraphMock().mockResolvedValue({
@@ -1690,7 +1690,7 @@ this is not valid diff`,
 						hash: 'aaa111aaa111aaa111aaa111aaa111aaa111aaa1',
 						shortHash: 'aaa111a',
 						subject: 'feat(wand): bring the sparkle back',
-						author: 'Pedram Amini',
+						author: 'cldex contributors',
 					}),
 					createGitLogEntry({
 						hash: 'bbb222bbb222bbb222bbb222bbb222bbb222bbb2',
@@ -1702,7 +1702,7 @@ this is not valid diff`,
 						hash: 'ccc333ccc333ccc333ccc333ccc333ccc333ccc3',
 						shortHash: 'ccc333c',
 						subject: 'perf(wand): animate the svg root',
-						author: 'Pedram Amini',
+						author: 'cldex contributors',
 					}),
 				],
 				error: undefined,
@@ -1836,7 +1836,7 @@ this is not valid diff`,
 		});
 
 		it('filters the graph too, and contracts it so the lines survive', async () => {
-			vi.mocked(window.maestro.git.graph).mockResolvedValue({
+			vi.mocked(window.cldex.git.graph).mockResolvedValue({
 				nodes: [
 					{
 						hash: 'm1',

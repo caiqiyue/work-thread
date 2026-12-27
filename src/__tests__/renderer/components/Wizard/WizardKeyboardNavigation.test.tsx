@@ -9,7 +9,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { WizardProvider, useWizard } from '../../../../renderer/components/Wizard/WizardContext';
-import { MaestroWizard } from '../../../../renderer/components/Wizard/MaestroWizard';
+import { CldexWizard } from '../../../../renderer/components/Wizard/CldexWizard';
 import { AgentSelectionScreen } from '../../../../renderer/components/Wizard/screens/AgentSelectionScreen';
 import { DirectorySelectionScreen } from '../../../../renderer/components/Wizard/screens/DirectorySelectionScreen';
 import { ConversationScreen } from '../../../../renderer/components/Wizard/screens/ConversationScreen';
@@ -146,12 +146,12 @@ vi.mock('../../../../renderer/components/MermaidRenderer', () => ({
 	MermaidRenderer: ({ chart }: { chart: string }) => <div data-testid="mermaid">{chart}</div>,
 }));
 
-// Mock the window.maestro API
-const mockMaestro = {
+// Mock the window.cldex API
+const mockCldex = {
 	agents: {
 		detect: vi.fn(),
 		get: vi.fn(),
-		getMaestroPDetectedPath: vi.fn().mockResolvedValue(null),
+		getCldexPDetectedPath: vi.fn().mockResolvedValue(null),
 		// The conversation screen's planner model picker reads these.
 		getModels: vi.fn().mockResolvedValue([]),
 		getConfigOptions: vi.fn().mockResolvedValue([]),
@@ -223,23 +223,23 @@ function WizardOpener({ theme }: { theme: Theme }) {
 			<button onClick={openWizard} data-testid="open-wizard">
 				Open Wizard
 			</button>
-			{state.isOpen && <MaestroWizard theme={theme} />}
+			{state.isOpen && <CldexWizard theme={theme} />}
 		</>
 	);
 }
 
 describe('Wizard Keyboard Navigation', () => {
 	beforeEach(() => {
-		// Setup window.maestro mock
-		(window as any).maestro = mockMaestro;
+		// Setup window.cldex mock
+		(window as any).cldex = mockCldex;
 
 		// Setup default mock responses
-		mockMaestro.agents.detect.mockResolvedValue(mockAgents);
-		mockMaestro.agents.get.mockResolvedValue(mockAgents[0]);
-		mockMaestro.git.isRepo.mockResolvedValue(true);
-		mockMaestro.settings.get.mockResolvedValue(undefined);
-		mockMaestro.settings.set.mockResolvedValue(undefined);
-		mockMaestro.dialog.selectFolder.mockResolvedValue('/test/path');
+		mockCldex.agents.detect.mockResolvedValue(mockAgents);
+		mockCldex.agents.get.mockResolvedValue(mockAgents[0]);
+		mockCldex.git.isRepo.mockResolvedValue(true);
+		mockCldex.settings.get.mockResolvedValue(undefined);
+		mockCldex.settings.set.mockResolvedValue(undefined);
+		mockCldex.dialog.selectFolder.mockResolvedValue('/test/path');
 	});
 
 	afterEach(() => {
@@ -273,7 +273,7 @@ describe('Wizard Keyboard Navigation', () => {
 			});
 
 			// Get the container with keyboard handler
-			const container = screen.getByText('Create a Maestro Agent').closest('div[tabindex]');
+			const container = screen.getByText('Create a Cldex Agent').closest('div[tabindex]');
 			expect(container).toBeInTheDocument();
 
 			// When only one agent is available, focus goes to name field, not tiles
@@ -307,7 +307,7 @@ describe('Wizard Keyboard Navigation', () => {
 				expect(screen.queryByText('Detecting available agents...')).not.toBeInTheDocument();
 			});
 
-			const container = screen.getByText('Create a Maestro Agent').closest('div[tabindex]');
+			const container = screen.getByText('Create a Cldex Agent').closest('div[tabindex]');
 
 			// Press Tab to move to name field
 			fireEvent.keyDown(container!, { key: 'Tab' });
@@ -331,7 +331,7 @@ describe('Wizard Keyboard Navigation', () => {
 			expect(nameInput).toHaveFocus();
 
 			// Get the container with keyboard handler
-			const container = screen.getByText('Create a Maestro Agent').closest('div[tabindex]');
+			const container = screen.getByText('Create a Cldex Agent').closest('div[tabindex]');
 
 			// Press Shift+Tab to go back to tiles
 			// Note: This triggers the keyboard handler but disabled buttons can't receive focus
@@ -349,7 +349,7 @@ describe('Wizard Keyboard Navigation', () => {
 				expect(screen.queryByText('Detecting available agents...')).not.toBeInTheDocument();
 			});
 
-			const container = screen.getByText('Create a Maestro Agent').closest('div[tabindex]');
+			const container = screen.getByText('Create a Cldex Agent').closest('div[tabindex]');
 			const claudeTile = screen.getByRole('button', { name: /claude code/i });
 
 			// Claude Code should be auto-selected (available agent)
@@ -555,7 +555,7 @@ describe('Wizard Keyboard Navigation', () => {
 		});
 
 		it('should toggle thinking display when clicking the thinking button', async () => {
-			// Note: Cmd+Shift+K shortcut is now handled at MaestroWizard level, not in ConversationScreen
+			// Note: Cmd+Shift+K shortcut is now handled at CldexWizard level, not in ConversationScreen
 			// This test verifies the button click toggle works correctly
 			renderWithProviders(<ConversationScreenWrapper theme={mockTheme} />);
 
@@ -646,7 +646,7 @@ describe('Wizard Keyboard Navigation', () => {
 		});
 	});
 
-	describe('MaestroWizard Integration', () => {
+	describe('CldexWizard Integration', () => {
 		it('should show exit confirmation when pressing Escape after step 1', async () => {
 			function TestWrapper() {
 				const { openWizard, state, goToStep, setSelectedAgent } = useWizard();
@@ -660,7 +660,7 @@ describe('Wizard Keyboard Navigation', () => {
 					}
 				}, [openWizard, goToStep, setSelectedAgent, state.isOpen]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
@@ -692,7 +692,7 @@ describe('Wizard Keyboard Navigation', () => {
 				return (
 					<>
 						<div data-testid="wizard-open">{state.isOpen ? 'open' : 'closed'}</div>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -700,7 +700,7 @@ describe('Wizard Keyboard Navigation', () => {
 			renderWithProviders(<TestWrapper />);
 
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Click close button on step 1
@@ -708,7 +708,7 @@ describe('Wizard Keyboard Navigation', () => {
 			fireEvent.click(closeButton);
 
 			// Wizard should close directly without confirmation on step 1
-			// The MaestroWizard's handleCloseRequest will call closeWizard directly when on step 1
+			// The CldexWizard's handleCloseRequest will call closeWizard directly when on step 1
 			await waitFor(
 				() => {
 					// After clicking close, the wizard should close directly (no confirmation on step 1)
@@ -731,7 +731,7 @@ describe('Wizard Keyboard Navigation', () => {
 				return (
 					<>
 						<div data-testid="wizard-open">{state.isOpen ? 'open' : 'closed'}</div>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
+						{state.isOpen && <CldexWizard theme={mockTheme} />}
 					</>
 				);
 			}
@@ -739,7 +739,7 @@ describe('Wizard Keyboard Navigation', () => {
 			renderWithProviders(<TestWrapper />);
 
 			await waitFor(() => {
-				expect(screen.getByText('Create a Maestro Agent')).toBeInTheDocument();
+				expect(screen.getByText('Create a Cldex Agent')).toBeInTheDocument();
 			});
 
 			// Click the backdrop (the div with wizard-backdrop class)
@@ -770,7 +770,7 @@ describe('Wizard Keyboard Navigation', () => {
 					}
 				}, [openWizard, goToStep, setSelectedAgent, state.isOpen]);
 
-				return state.isOpen ? <MaestroWizard theme={mockTheme} /> : null;
+				return state.isOpen ? <CldexWizard theme={mockTheme} /> : null;
 			}
 
 			renderWithProviders(<TestWrapper />);
@@ -947,9 +947,7 @@ describe('Wizard Keyboard Navigation', () => {
 				}, [openWizard, goToStep, setSelectedAgent, setGeneratedDocuments, state.isOpen]);
 
 				return (
-					<div onKeyDown={outsideHandler}>
-						{state.isOpen && <MaestroWizard theme={mockTheme} />}
-					</div>
+					<div onKeyDown={outsideHandler}>{state.isOpen && <CldexWizard theme={mockTheme} />}</div>
 				);
 			}
 

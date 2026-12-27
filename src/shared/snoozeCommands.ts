@@ -4,7 +4,7 @@
  * Snoozing parks a tab out of the tab bar until a chosen moment, and every one
  * of its verbs (park, list, wake, dismiss, reschedule, history) is reachable by
  * clicking. This module is what makes the same six reachable from
- * `maestro-cli snooze`, and it lives in `shared/` because all three processes
+ * `cldex-cli snooze`, and it lives in `shared/` because all three processes
  * need it: the CLI builds the request, the main process validates it on the way
  * through, and the renderer - which owns the authoritative snooze state -
  * answers it.

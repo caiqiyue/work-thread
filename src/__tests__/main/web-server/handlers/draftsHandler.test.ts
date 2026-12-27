@@ -1,4 +1,4 @@
-// Covers the draft_command WebSocket message that backs `maestro-cli drafts`.
+// Covers the draft_command WebSocket message that backs `cldex-cli drafts`.
 // The drafts live in the renderer, so this hop owes the caller three things:
 // refuse a send/delete that does not say what it acts on (it must never become
 // "send everything"), refuse an agent that does not exist, and always answer

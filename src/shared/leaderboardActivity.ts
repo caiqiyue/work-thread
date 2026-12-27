@@ -3,7 +3,7 @@
  * delegation split: lifetime tokens, weekly busy time and concurrency, and
  * lifetime delegation counts. All per install, all optional on the wire, each
  * group sent or omitted on its own. The site stores them for internal ranking
- * (`conductor_install_stats`, `conductor_install_weeks` in RunMaestro.ai).
+ * (`conductor_install_stats`, `conductor_install_weeks` in cldex.invalid).
  *
  * The weeks carry an ISO week key and durations only: no timestamps and no
  * hours of day.
@@ -72,7 +72,7 @@ export interface LeaderboardActivityFields {
  */
 export const LEADERBOARD_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** The provider ids the site accepts; every Maestro agent id fits. */
+/** The provider ids the site accepts; every Cldex agent id fits. */
 const AGENT_TYPE_PATTERN = /^[a-z0-9-]{1,32}$/;
 
 const isCount = (n: number) => Number.isFinite(n) && n >= 0;

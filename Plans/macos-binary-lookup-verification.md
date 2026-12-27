@@ -1,6 +1,6 @@
 # macOS verification: binary lookup and the release build
 
-The maestro-lib workplan asks for this in every part: "Binary lookup on macOS is
+The cldex-lib workplan asks for this in every part: "Binary lookup on macOS is
 a third path (Homebrew, app bundles, /usr/local) and must be checked even if
 there is no dedicated Mac runner." It had never been done - the CLI migration's
 real-provider runs were all on Windows - so this is that check, plus the
@@ -85,19 +85,19 @@ this machine in ~27s, every stage green:
 | `build:preload`                   | `dist/main/preload.js` emitted                |
 | `build:renderer`                  | `dist/renderer/index.html` + assets           |
 | `build:web-desktop`               | `dist/web-desktop/` emitted                   |
-| `build:cli`                       | `dist/cli/maestro-cli.js`, 5.0 MB             |
-| `build:maestro-p`                 | `dist/cli/maestro-p.js`, 199 KB               |
+| `build:cli`                       | `dist/cli/cldex-cli.js`, 5.0 MB               |
+| `build:cldex-p`                   | `dist/cli/cldex-p.js`, 199 KB                 |
 | `build:permission-relay-bridge`   | `dist/cli/permission-relay-bridge.js`, 7.4 KB |
 
-The built binaries run, not merely emit: `maestro-cli --version` reports
-`0.18.6-RC` and both `maestro-cli --help` and `maestro-p --help` print their
+The built binaries run, not merely emit: `cldex-cli --version` reports
+`0.18.6-RC` and both `cldex-cli --help` and `cldex-p --help` print their
 usage. The renderer build prints its usual chunk-size and
 `INEFFECTIVE_DYNAMIC_IMPORT` warnings (Director's Notes), which predate this
 work.
 
 Packaging was then run for macOS alone (`electron-builder --mac`; the `package`
 script also targets Windows and Linux, which need toolchains this machine does
-not have). It produced `release/mac-arm64/Maestro.app` and stopped at
+not have). It produced `release/mac-arm64/Cldex.app` and stopped at
 notarization: the bundle is ad-hoc signed (`Signature=adhoc`,
 `TeamIdentifier=not set`), so `@electron/notarize` refuses it and no dmg or zip
 is emitted. That needs an Apple Developer ID, which is a release-pipeline
@@ -169,14 +169,14 @@ is exported and does not), and the hand-built `~/.local/bin` path now uses the
    `~/go/bin` - where OpenCode's Go install lands. `~/go/bin` is in the
    **Windows** branch of `buildExpandedPath` only.
 
-4. **`maestro-cli update-agent --custom-path` is ignored by `maestro-cli
+4. **`cldex-cli update-agent --custom-path` is ignored by `cldex-cli
 send`.** The command reports success and writes `customPath` onto the session
    record, but CLI spawn resolution reads `getAgentCustomPath(toolType)`, which
-   is the provider-level `maestro-agent-configs.json`. Verified directly: with a
+   is the provider-level `cldex-agent-configs.json`. Verified directly: with a
    per-agent custom path set to a stub, `send` still ran the binary found on
    PATH. Desktop honors the session-level value: a Cue run with the same setting
    executed the stub, observed while verifying the Cue migration on
-   `feat/maestro-lib-cue-outcomes`, not on this branch. So the two surfaces
+   `feat/cldex-lib-cue-outcomes`, not on this branch. So the two surfaces
    disagree about what "this agent's binary path" means.
 
 5. **No macOS app-bundle probing.** Codex Desktop has rotated-version recovery

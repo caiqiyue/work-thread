@@ -65,7 +65,7 @@ describe('maybeAutoResetCodexUsage', () => {
 		redeemMock = vi.fn().mockResolvedValue({ ok: true, windowsReset: 2, attempted: true });
 		useCodexResetCreditsStore.setState({ load: loadMock, redeem: redeemMock });
 		(globalThis as { window?: unknown }).window = {
-			maestro: { agents: { getCustomEnvVars: vi.fn().mockResolvedValue(null) } },
+			cldex: { agents: { getCustomEnvVars: vi.fn().mockResolvedValue(null) } },
 		};
 	});
 
@@ -205,9 +205,9 @@ describe('maybeAutoResetCodexUsage', () => {
 		const providerHome = '/home/tester/.codex-team';
 		(
 			globalThis as unknown as {
-				window: { maestro: { agents: { getCustomEnvVars: ReturnType<typeof vi.fn> } } };
+				window: { cldex: { agents: { getCustomEnvVars: ReturnType<typeof vi.fn> } } };
 			}
-		).window.maestro.agents.getCustomEnvVars = vi
+		).window.cldex.agents.getCustomEnvVars = vi
 			.fn()
 			.mockResolvedValue({ CODEX_HOME: providerHome });
 		loadMock.mockImplementation(async () => {

@@ -41,7 +41,7 @@ export const processService = {
 	 */
 	spawn: (config: ProcessConfig): Promise<ProcessSpawnResult> =>
 		createIpcMethod({
-			call: () => window.maestro.process.spawn(config),
+			call: () => window.cldex.process.spawn(config),
 			errorContext: 'Process spawn',
 			rethrow: true,
 		}),
@@ -51,7 +51,7 @@ export const processService = {
 	 */
 	write: (sessionId: string, data: string): Promise<boolean> =>
 		createIpcMethod({
-			call: () => window.maestro.process.write(sessionId, data),
+			call: () => window.cldex.process.write(sessionId, data),
 			errorContext: 'Process write',
 			rethrow: true,
 		}),
@@ -61,7 +61,7 @@ export const processService = {
 	 */
 	interrupt: (sessionId: string): Promise<boolean> =>
 		createIpcMethod({
-			call: () => window.maestro.process.interrupt(sessionId),
+			call: () => window.cldex.process.interrupt(sessionId),
 			errorContext: 'Process interrupt',
 			rethrow: true,
 		}),
@@ -71,7 +71,7 @@ export const processService = {
 	 */
 	kill: (sessionId: string): Promise<boolean> =>
 		createIpcMethod({
-			call: () => window.maestro.process.kill(sessionId),
+			call: () => window.cldex.process.kill(sessionId),
 			errorContext: 'Process kill',
 			rethrow: true,
 		}),
@@ -81,7 +81,7 @@ export const processService = {
 	 */
 	resize: (sessionId: string, cols: number, rows: number): Promise<boolean> =>
 		createIpcMethod({
-			call: () => window.maestro.process.resize(sessionId, cols, rows),
+			call: () => window.cldex.process.resize(sessionId, cols, rows),
 			errorContext: 'Process resize',
 			rethrow: true,
 		}),
@@ -90,21 +90,21 @@ export const processService = {
 	 * Register handler for process data events
 	 */
 	onData(handler: ProcessDataHandler): () => void {
-		return window.maestro.process.onData(handler);
+		return window.cldex.process.onData(handler);
 	},
 
 	/**
 	 * Register handler for process exit events
 	 */
 	onExit(handler: ProcessExitHandler): () => void {
-		return window.maestro.process.onExit(handler);
+		return window.cldex.process.onExit(handler);
 	},
 
 	/**
 	 * Register handler for session-id events (batch mode)
 	 */
 	onSessionId(handler: ProcessSessionIdHandler): () => void {
-		return window.maestro.process.onSessionId(handler);
+		return window.cldex.process.onSessionId(handler);
 	},
 
 	/**
@@ -116,7 +116,7 @@ export const processService = {
 			toolEvent: { toolName: string; state?: unknown; timestamp: number }
 		) => void
 	): () => void {
-		return window.maestro.process.onToolExecution(handler);
+		return window.cldex.process.onToolExecution(handler);
 	},
 };
 
@@ -188,7 +188,7 @@ export async function probeSessionAiProcesses(
 	const deadline = rejectAfter(AI_PROCESS_PROBE_TIMEOUT_MS);
 	try {
 		const active = await Promise.race([
-			window.maestro.process.getActiveProcesses({
+			window.cldex.process.getActiveProcesses({
 				includeChildProcesses: false,
 			}),
 			deadline.promise,
@@ -236,7 +236,7 @@ export async function probeSessionAiProcesses(
  */
 export async function fetchLiveAiTurns(): Promise<LiveAiTurn[] | null> {
 	try {
-		const active = await window.maestro.process.getActiveProcesses({
+		const active = await window.cldex.process.getActiveProcesses({
 			includeChildProcesses: false,
 		});
 		return resolveLiveAiTurns(active);

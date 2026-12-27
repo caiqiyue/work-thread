@@ -1,6 +1,6 @@
 /**
  * @file autorun-launch-queue.test.ts
- * @description The per-agent queue behind `maestro-cli auto-run --queue`:
+ * @description The per-agent queue behind `cldex-cli auto-run --queue`:
  * launch-now on an idle agent, drain on a natural finish, hold on a Stop or a
  * failed launch, never drop a run, and survive a restart via the store file.
  */
@@ -27,7 +27,7 @@ const SETTLE_MS = 100;
 const START_TIMEOUT_MS = 1000;
 
 function docs(...names: string[]): ConfigureAutoRunConfig {
-	return { documents: names.map((name) => ({ filename: `/repo/.maestro/playbooks/${name}.md` })) };
+	return { documents: names.map((name) => ({ filename: `/repo/.cldex/playbooks/${name}.md` })) };
 }
 
 /** A launch that claims the agent the way the renderer's startBatchRun does. */

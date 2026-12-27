@@ -27,7 +27,7 @@ import {
 	buildRemoteInteractiveSpawn,
 	type ClaudeSpawnDecision,
 } from '../agents/resolveClaudeSpawnMode';
-import { ensureRemoteMaestroPProbed } from '../agents/probeRemoteMaestroP';
+import { ensureRemoteCldexPProbed } from '../agents/probeRemoteCldexP';
 import { getSshRemoteConfig, type SshRemoteSettingsStore } from './ssh-remote-resolver';
 import { getClaudeTokenMode, type ClaudeTokenSourceFields } from '../../shared/claudeTokenMode';
 
@@ -222,13 +222,13 @@ export interface GroomContextOptions {
 	/**
 	 * Claude token source of the agent this turn runs for (see
 	 * getClaudeTokenSourceFields). Set it whenever the turn belongs to one agent,
-	 * so an agent set to TUI runs this turn through maestro-p like its chat
+	 * so an agent set to TUI runs this turn through cldex-p like its chat
 	 * turns. Left undefined the turn runs `claude --print`, which is right for a
 	 * caller with no owning agent (Director's Notes, a utility agent).
 	 */
 	claudeTokenSource?: ClaudeTokenSourceFields;
 	/**
-	 * `projectRoot` is the owning agent's own working directory, so maestro-p may
+	 * `projectRoot` is the owning agent's own working directory, so cldex-p may
 	 * accept claude's folder-trust prompt there (#1872). Leave unset for any other
 	 * folder. Ignored on the API path.
 	 */
@@ -269,7 +269,7 @@ export async function groomContext(
 		return await groomContextOnce(options, processManager, agentDetector);
 	} catch (error) {
 		// The provider refused the effort level this turn asked for (see
-		// `shared/effortRejection.ts`). Callers pass an effort Maestro picked off
+		// `shared/effortRejection.ts`). Callers pass an effort Cldex picked off
 		// a static ladder for a throwaway turn, and a provider can retire a rung
 		// without notice - so run it once more at the agent's own effort rather
 		// than lose the summary. Only when an effort was actually sent, so a
@@ -412,31 +412,31 @@ async function groomContextOnce(
 	let sshRemoteCommand: string | undefined;
 	let sshRemoteUsed: SshRemoteConfig | null = null;
 
-	// Claude token source: an agent set to TUI runs this turn through maestro-p,
+	// Claude token source: an agent set to TUI runs this turn through cldex-p,
 	// the same as its chat turns. Same resolve-then-apply sequence as
 	// spawnGroupChatAgent; a non-Claude agent always resolves to API.
 	let claudeDecision: ClaudeSpawnDecision | null = null;
 	if (claudeTokenSource && agent.id === 'claude-code') {
 		const sshEnabled = !!sessionSshRemoteConfig?.enabled;
-		let sshMaestroPAvailable: boolean | undefined;
+		let sshCldexPAvailable: boolean | undefined;
 		if (sshEnabled && sshStore) {
 			const sshRemote = getSshRemoteConfig(sshStore, {
 				sessionSshConfig: sessionSshRemoteConfig,
 			}).config;
-			if (sshRemote) sshMaestroPAvailable = await ensureRemoteMaestroPProbed(sshRemote);
+			if (sshRemote) sshCldexPAvailable = await ensureRemoteCldexPProbed(sshRemote);
 		}
 		claudeDecision = resolveClaudeSpawnMode({
 			agent,
-			tokenMode: getClaudeTokenMode(claudeTokenSource, { sshEnabled, sshMaestroPAvailable }),
+			tokenMode: getClaudeTokenMode(claudeTokenSource, { sshEnabled, sshCldexPAvailable }),
 			sshEnabled,
 			sshRemoteId: sessionSshRemoteConfig?.remoteId ?? undefined,
 			command: resolvedCommand,
 			sessionCustomPath,
 			sessionCustomEnvVars: resolvedEnvVars,
-			maestroPPath: claudeTokenSource.maestroPPath,
+			cldexPPath: claudeTokenSource.cldexPPath,
 			now: new Date(),
 		});
-		if (!sshEnabled && claudeDecision.mode === 'interactive' && claudeDecision.maestroPBinPath) {
+		if (!sshEnabled && claudeDecision.mode === 'interactive' && claudeDecision.cldexPBinPath) {
 			const applied = applyClaudeSpawnDecision({
 				decision: claudeDecision,
 				interactiveModeArgs: agent.interactiveModeArgs,
@@ -469,7 +469,7 @@ async function groomContextOnce(
 		// grooming lands in the same directory the agent's own turns run in.
 		const remoteCwd = sessionSshRemoteConfig.workingDirOverride || projectRoot;
 
-		// Remote TUI: maestro-p on the remote host drives the remote claude.
+		// Remote TUI: cldex-p on the remote host drives the remote claude.
 		// Null for the API path, which leaves the plain claude spawn untouched.
 		const remoteInteractive = claudeDecision
 			? buildRemoteInteractiveSpawn({

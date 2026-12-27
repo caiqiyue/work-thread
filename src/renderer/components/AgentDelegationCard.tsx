@@ -4,7 +4,7 @@
  *
  * A typed `@mention` already shows who was consulted: the reply lands under an
  * attribution header naming the agent that answered. An agent that ran
- * `maestro-cli dispatch` or `maestro-cli ask` itself left only a command line in
+ * `cldex-cli dispatch` or `cldex-cli ask` itself left only a command line in
  * a tool card, so the same hand-off was visible one way and buried the other.
  * This pill closes that gap: the verb, the agent it went to (click to jump
  * there), the provider, and one line of what was handed over.

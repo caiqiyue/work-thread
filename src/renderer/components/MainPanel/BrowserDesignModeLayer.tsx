@@ -1054,7 +1054,7 @@ export function BrowserDesignModeLayer({
 				notifyToast({
 					color: 'red',
 					title: 'Pick Not Sent',
-					message: 'Maestro could not add this pick. The card is still open; try again.',
+					message: 'Cldex could not add this pick. The card is still open; try again.',
 				});
 			} finally {
 				handingOffRef.current = false;

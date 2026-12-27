@@ -119,7 +119,7 @@ export function usePluginKeybindings(): void {
 	}, [keybindings]);
 
 	useEffect(() => {
-		const plugins = window.maestro?.plugins;
+		const plugins = window.cldex?.plugins;
 		if (!plugins) return;
 
 		const onKeyDown = (e: KeyboardEvent): void => {

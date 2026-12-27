@@ -1,6 +1,6 @@
 /**
  * Which layers (modals, overlays) are mounted right now, readable from outside
- * the React tree. `LayerStackProvider` registers the reader; `maestro-cli open`
+ * the React tree. `LayerStackProvider` registers the reader; `cldex-cli open`
  * uses it to tell a surface that is on screen from one that was only asked for.
  */
 

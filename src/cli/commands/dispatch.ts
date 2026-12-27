@@ -1,9 +1,9 @@
-// Dispatch command - hand off a prompt to the Maestro desktop app and return
-// addressable tab/session IDs so callers (Maestro-Discord, Cue) can address
+// Dispatch command - hand off a prompt to the Cldex desktop app and return
+// addressable tab/session IDs so callers (Cldex-Discord, Cue) can address
 // the same tab on follow-up calls without owning a persistent channel.
 
 import { resolveAgentId, readSettingValue } from '../services/storage';
-import { withMaestroClient, UnsupportedCommandError } from '../services/maestro-client';
+import { withCldexClient, UnsupportedCommandError } from '../services/cldex-client';
 import { getSettingDefault } from '../../shared/settingsMetadata';
 import { resolveBackgroundFlag } from '../../shared/focusPlacement';
 import { callerMessageFields, readCallerIdentity } from '../../shared/agentDelegation';
@@ -206,7 +206,7 @@ function emitErrorJson(error: string, code: string): void {
 
 /**
  * Map a thrown dispatch/enqueue error to the stable DispatchResponse error
- * codes downstream consumers (Maestro-Discord, Cue) rely on. Shared by the
+ * codes downstream consumers (Cldex-Discord, Cue) rely on. Shared by the
  * send_command and enqueue_command paths so both surface "app down" vs
  * "session not found" vs "unsupported build" identically.
  */
@@ -255,14 +255,14 @@ function mapDispatchError(error: unknown, agentId: string): DispatchResponse {
 		lowerMsg.includes('websocket') ||
 		lowerMsg.includes('enotfound') ||
 		lowerMsg.includes('etimedout') ||
-		lowerMsg.includes('maestro desktop app is not running') ||
+		lowerMsg.includes('cldex desktop app is not running') ||
 		lowerMsg.includes('discovery file is stale') ||
-		lowerMsg.includes('not connected to maestro')
+		lowerMsg.includes('not connected to cldex')
 	) {
 		return {
 			success: false,
-			error: 'Maestro desktop is not running or not reachable',
-			code: 'MAESTRO_NOT_RUNNING',
+			error: 'Cldex desktop is not running or not reachable',
+			code: 'CLDEX_NOT_RUNNING',
 		};
 	}
 	if (
@@ -276,7 +276,7 @@ function mapDispatchError(error: unknown, agentId: string): DispatchResponse {
 		return {
 			success: false,
 			error:
-				'Maestro desktop acknowledged --new-tab without returning a tab id (cannot chain dispatch)',
+				'Cldex desktop acknowledged --new-tab without returning a tab id (cannot chain dispatch)',
 			code: 'NEW_TAB_NO_ID',
 		};
 	}
@@ -285,7 +285,7 @@ function mapDispatchError(error: unknown, agentId: string): DispatchResponse {
 
 /**
  * Run the dispatch flow. Exported separately from the CLI action so
- * programmatic callers (e.g., Maestro-Discord, Cue) and tests can invoke
+ * programmatic callers (e.g., Cldex-Discord, Cue) and tests can invoke
  * dispatch logic without re-shelling out.
  */
 export async function runDispatch(
@@ -372,7 +372,7 @@ export async function runDispatch(
 			return {
 				success: false,
 				error:
-					'--force is disabled. Enable it with: maestro-cli settings set allowConcurrentSend true',
+					'--force is disabled. Enable it with: cldex-cli settings set allowConcurrentSend true',
 				code: 'FORCE_NOT_ALLOWED',
 			};
 		}
@@ -395,7 +395,7 @@ export async function runDispatch(
 	const callback = buildCallbackFields(options, agentId);
 	if (!callback.ok) return callback.response;
 
-	// Who is dispatching, when this runs inside a Maestro agent's shell. The
+	// Who is dispatching, when this runs inside a Cldex agent's shell. The
 	// desktop uses it to mark the hand-off in the CALLER's transcript; a human or
 	// an external script has no identity and the message goes out unchanged.
 	const caller = callerMessageFields(readCallerIdentity(process.env));
@@ -405,7 +405,7 @@ export async function runDispatch(
 		return runQueueDispatch(agentId, message, options, background, callback.fields, caller);
 	}
 	try {
-		const dispatched = await withMaestroClient(async (client) => {
+		const dispatched = await withCldexClient(async (client) => {
 			if (options.newTab) {
 				const result = await client.sendCommand<{
 					success?: boolean;
@@ -433,13 +433,13 @@ export async function runDispatch(
 				// it is not (#1602).
 				if (result.success === false) {
 					throw new Error(
-						`NEW_TAB_REFUSED:${result.error || 'Maestro desktop refused the dispatch'}`
+						`NEW_TAB_REFUSED:${result.error || 'Cldex desktop refused the dispatch'}`
 					);
 				}
 				// `--new-tab`'s sole purpose is to surface a fresh tab id for
 				// chaining (`dispatch --tab <tabId>`). If the desktop acked
 				// without one (older build / race), fail loudly with a dedicated
-				// code so consumers (Maestro-Discord, Cue) can distinguish this
+				// code so consumers (Cldex-Discord, Cue) can distinguish this
 				// from a generic command failure instead of silently returning
 				// `tabId: null` from a "successful" response.
 				if (!result.tabId) {
@@ -489,7 +489,7 @@ export async function runDispatch(
 			// the caller its prompt was running when nothing had been delivered.
 			if (result.success === false) {
 				throw new DispatchRefusedError(
-					result.error || 'Maestro desktop refused the dispatch',
+					result.error || 'Cldex desktop refused the dispatch',
 					result.code || 'DISPATCH_REFUSED'
 				);
 			}
@@ -524,7 +524,7 @@ export async function runDispatch(
  * execution queue via the enqueue_command round-trip. A busy target joins the
  * queue (FIFO by timestamp); an idle target dispatches immediately. Returns the
  * tab/session id plus queue position so scripts can track status. The queue
- * lives in the desktop renderer, so this fails with MAESTRO_NOT_RUNNING when the
+ * lives in the desktop renderer, so this fails with CLDEX_NOT_RUNNING when the
  * app is down - exactly like every other dispatch mode.
  */
 async function runQueueDispatch(
@@ -536,7 +536,7 @@ async function runQueueDispatch(
 	callerFields: Record<string, unknown>
 ): Promise<DispatchResponse> {
 	try {
-		const result = await withMaestroClient(async (client) =>
+		const result = await withCldexClient(async (client) =>
 			client.sendCommand<{
 				success?: boolean;
 				tabId?: string;
@@ -640,7 +640,7 @@ async function runShellDispatch(
 	}
 
 	try {
-		const result = await withMaestroClient((client) =>
+		const result = await withCldexClient((client) =>
 			client.sendCommand<ChatShellCommandResult>(
 				{
 					type: 'chat_shell_command',

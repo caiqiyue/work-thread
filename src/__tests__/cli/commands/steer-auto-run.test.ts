@@ -1,5 +1,5 @@
 /**
- * Tests for the `maestro-cli steer-auto-run` verbs.
+ * Tests for the `cldex-cli steer-auto-run` verbs.
  *
  * What is worth pinning here is the CLI's own half, not the renderer's:
  *
@@ -12,8 +12,8 @@
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 const mockSession = {
@@ -39,7 +39,7 @@ import {
 	steerAutoRunList,
 	steerAutoRunSend,
 } from '../../../cli/commands/steer-auto-run';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { MAX_STEERING_NOTE_LENGTH } from '../../../shared/autorunSteering';
 import type {
 	SteeringDeliverySummary,
@@ -76,7 +76,7 @@ function stubDesktop(
 	} = {}
 ): void {
 	const pending = options.pending ?? PENDING;
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((msg: Record<string, unknown>) => {
 				sent.push(msg);
@@ -102,7 +102,7 @@ function printed(logSpy: MockInstance): string {
 	return logSpy.mock.calls.map((call) => String(call[0])).join('\n');
 }
 
-describe('maestro-cli steer-auto-run', () => {
+describe('cldex-cli steer-auto-run', () => {
 	let exitSpy: MockInstance;
 	let logSpy: MockInstance;
 

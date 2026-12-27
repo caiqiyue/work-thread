@@ -36,7 +36,7 @@ export function AccountPill({ theme, label, title, testId }: AccountPillProps) {
 	);
 }
 
-/** `pedramamini @ github.com` for a gh account. */
+/** `developer @ github.com` for a gh account. */
 export function ghAccountLabel(account: { host: string; login: string }): string {
 	return `${account.login} @ ${account.host}`;
 }

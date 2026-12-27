@@ -22,7 +22,7 @@ const KNOWN = new Set([
 	'☁-substrate',
 	'café-bot',
 	'日本語-agent',
-	'runmaestro.ai',
+	'cldex.invalid',
 ]);
 
 describe('AGENT_MENTION_PATTERN_SOURCE', () => {
@@ -156,13 +156,13 @@ describe('tokenizeMentions', () => {
 		]);
 	});
 
-	it('chips a dotted agent name as an agent, not a file (the @RunMaestro.ai regression)', () => {
-		// `RunMaestro.ai` is path-shaped (dotted extension) but names a known agent,
+	it('chips a dotted agent name as an agent, not a file (the @cldex.invalid regression)', () => {
+		// `cldex.invalid` is path-shaped (dotted extension) but names a known agent,
 		// so the roster wins and it must chip as an agent - otherwise the mention is
 		// silently dropped from dispatch.
-		expect(tokenizeMentions('ping @RunMaestro.ai now', KNOWN)).toEqual([
+		expect(tokenizeMentions('ping @cldex.invalid now', KNOWN)).toEqual([
 			{ kind: 'text', value: 'ping ' },
-			{ kind: 'agent', value: '@RunMaestro.ai', name: 'RunMaestro.ai' },
+			{ kind: 'agent', value: '@cldex.invalid', name: 'cldex.invalid' },
 			{ kind: 'text', value: ' now' },
 		]);
 	});
@@ -178,12 +178,12 @@ describe('tokenizeMentions', () => {
 
 	it('routes all three mentions when one agent name carries a dot', () => {
 		// The exact reported case: three @mentions where the middle name has a dot.
-		const roster = new Set(['maestro-marketing', 'runmaestro.ai', 'pedtome-pedsidian']);
-		const input = 'next? @Maestro-Marketing @RunMaestro.ai @PedTome-Pedsidian';
+		const roster = new Set(['cldex-marketing', 'cldex.invalid', 'pedtome-pedsidian']);
+		const input = 'next? @Cldex-Marketing @cldex.invalid @PedTome-Pedsidian';
 		const agents = tokenizeMentions(input, roster).filter((s) => s.kind === 'agent');
 		expect(agents.map((s) => (s.kind === 'agent' ? s.name : ''))).toEqual([
-			'Maestro-Marketing',
-			'RunMaestro.ai',
+			'Cldex-Marketing',
+			'cldex.invalid',
 			'PedTome-Pedsidian',
 		]);
 		expect(reconstruct(tokenizeMentions(input, roster))).toBe(input);

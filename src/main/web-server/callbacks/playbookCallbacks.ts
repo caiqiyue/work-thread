@@ -10,7 +10,7 @@ export function registerPlaybookCallbacks(
 	const remoteRequest = createRemoteRequest(deps.getMainWindow);
 
 	// Playbook CRUD callbacks - list / create / update / delete.
-	// All forward to the renderer which calls window.maestro.playbooks.* IPC.
+	// All forward to the renderer which calls window.cldex.playbooks.* IPC.
 	server.setListPlaybooksCallback(async (sessionId) =>
 		remoteRequest<WebPlaybook[]>(
 			'listPlaybooks',

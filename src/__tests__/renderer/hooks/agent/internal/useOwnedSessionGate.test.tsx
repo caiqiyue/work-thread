@@ -158,8 +158,8 @@ describe('useAgentDataListener window scoping', () => {
 			initialLoadComplete: false,
 			removedWorktreePaths: new Set(),
 		} as never);
-		(window as unknown as { maestro: unknown }).maestro = {
-			...((window as unknown as { maestro?: Record<string, unknown> }).maestro || {}),
+		(window as unknown as { cldex: unknown }).cldex = {
+			...((window as unknown as { cldex?: Record<string, unknown> }).cldex || {}),
 			process: {
 				onData: vi.fn((h: (sessionId: string, data: string) => void) => {
 					handler = h;

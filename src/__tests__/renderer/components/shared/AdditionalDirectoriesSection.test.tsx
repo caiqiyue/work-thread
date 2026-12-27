@@ -14,8 +14,8 @@ const selectFolder = vi.fn();
 
 beforeEach(() => {
 	selectFolder.mockReset();
-	(window as any).maestro = {
-		...(window as any).maestro,
+	(window as any).cldex = {
+		...(window as any).cldex,
 		dialog: { selectFolder },
 	};
 });

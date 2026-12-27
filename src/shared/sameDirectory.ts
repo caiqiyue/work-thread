@@ -2,7 +2,7 @@
  * Comparing two directory paths the way the user means them.
  *
  * Pure and CLI-safe: the renderer uses it to decide whether a working-directory
- * edit is a real move, and both the renderer and `maestro-cli` use it to match
+ * edit is a real move, and both the renderer and `cldex-cli` use it to match
  * a requested Files panel root against the agent's additional directories.
  */
 

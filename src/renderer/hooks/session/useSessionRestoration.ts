@@ -34,7 +34,7 @@ import {
 import { migrateLegacySnoozedTabs } from '../../utils/snoozeHelpers';
 import { collectTerminalScrollbackKeys } from '../../utils/terminalTabHelpers';
 import { isMediaStreamUrl } from '../../../shared/mediaTypes';
-import { PLAYBOOKS_DIR } from '../../../shared/maestro-paths';
+import { PLAYBOOKS_DIR } from '../../../shared/cldex-paths';
 import { logger } from '../../utils/logger';
 import { readPersistedActiveSessionId } from '../../utils/activeSessionPersistence';
 import { useSessionLifecycleSync } from './useSessionLifecycleSync';
@@ -71,7 +71,7 @@ const TAB_COLLECTION_FIELDS = [
  * It has to run before anything else in restoreSession and again on its error
  * fallback: when restoration threw on such a field, the fallback used to hand
  * the raw session to the store, and the tab strip then threw on every render,
- * so the app crashed on each launch (MAESTRO-16B).
+ * so the app crashed on each launch (CLDEX-16B).
  */
 function withArrayTabCollections(session: Session): Session {
 	let repaired: Session | null = null;
@@ -175,7 +175,7 @@ export function useSessionRestoration(): SessionRestorationReturn {
 	const validateAgentInBackground = useCallback(
 		async (sessionId: string, toolType: string, sshRemoteId: string | undefined) => {
 			try {
-				const agent = await window.maestro.agents.get(toolType, sshRemoteId);
+				const agent = await window.cldex.agents.get(toolType, sshRemoteId);
 				if (!agent) {
 					logger.error(`[validateAgentInBackground] Agent not found for toolType: ${toolType}`);
 					setSessions((prev) =>
@@ -280,7 +280,7 @@ export function useSessionRestoration(): SessionRestorationReturn {
 		if (deferredLoadsFailed.current.has(key)) return;
 		if (deferredLoadsInFlight.current.has(key)) return;
 		deferredLoadsInFlight.current.add(key);
-		void window.maestro.sessions
+		void window.cldex.sessions
 			.getDeferredContent(session.id, tabId, includeCommands)
 			.then((content) => {
 				updateSessionWith(session.id, (current) => {
@@ -833,8 +833,8 @@ export function useSessionRestoration(): SessionRestorationReturn {
 			try {
 				window.__updateSplash?.(50, 'Seating the musicians...');
 				const savedSessions = isWebDesktop()
-					? await window.maestro.sessions.getBootstrap()
-					: await window.maestro.sessions.getAll();
+					? await window.cldex.sessions.getBootstrap()
+					: await window.cldex.sessions.getAll();
 
 				// Handle sessions
 				if (savedSessions && savedSessions.length > 0) {
@@ -845,7 +845,7 @@ export function useSessionRestoration(): SessionRestorationReturn {
 					// tabs, deleted agents). Only after a successful load - pruning
 					// against an empty list would wipe every snapshot.
 					if (isLifecycleOwner) {
-						window.maestro.terminalScrollback
+						window.cldex.terminalScrollback
 							.prune(collectTerminalScrollbackKeys(restoredSessions))
 							.catch((err) => {
 								logger.warn('[Restore] Failed to prune terminal scrollback:', undefined, err);
@@ -922,7 +922,7 @@ export function useSessionRestoration(): SessionRestorationReturn {
 				//
 				// So: never persist a registry we never successfully read.
 				try {
-					const savedGroups = await window.maestro.groups.getAll();
+					const savedGroups = await window.cldex.groups.getAll();
 					setGroups(savedGroups && savedGroups.length > 0 ? savedGroups : []);
 					setGroupsLoaded(true);
 				} catch (groupsError) {
@@ -938,7 +938,7 @@ export function useSessionRestoration(): SessionRestorationReturn {
 
 				// Load group chats
 				try {
-					const savedGroupChats = await window.maestro.groupChat.list();
+					const savedGroupChats = await window.cldex.groupChat.list();
 					setGroupChats(savedGroupChats || []);
 				} catch (gcError) {
 					logger.error('Failed to load group chats:', undefined, gcError);

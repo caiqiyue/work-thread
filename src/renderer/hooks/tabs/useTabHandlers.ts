@@ -18,7 +18,7 @@ export { getTabDerivedState, useTabDerivedState } from './internal/useTabDerived
 
 /**
  * Tab action callbacks only. Paint/derived tab strip state lives in MainPanel via
- * {@link getTabDerivedState} so MaestroConsoleInner is not on the chrome equality path.
+ * {@link getTabDerivedState} so CldexConsoleInner is not on the chrome equality path.
  *
  * @param inputRef - The AI composer textarea, so creating a tab can land the
  *   caret in it the way `Cmd+T` already does. Same shape as the ref

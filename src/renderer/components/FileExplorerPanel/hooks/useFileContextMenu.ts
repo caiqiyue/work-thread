@@ -67,7 +67,7 @@ interface UseFileContextMenuResult {
 	handleCopyFileName: () => void;
 	handleDownloadFile: () => Promise<void>;
 	handleOpenInDefaultApp: () => void;
-	handleOpenInMaestroBrowser: () => void;
+	handleOpenInCldexBrowser: () => void;
 	handleOpenInExplorer: () => void;
 	handleOpenNewFile: () => void;
 	handleOpenNewFolder: () => void;
@@ -502,7 +502,7 @@ export function useFileContextMenu({
 		const openAll = () => {
 			for (const file of files) {
 				const absolutePath = `${treeRoot}/${file.path}`;
-				void window.maestro?.shell?.openPath(absolutePath);
+				void window.cldex?.shell?.openPath(absolutePath);
 			}
 			onShowFlash?.(`Opened ${files.length} file${files.length !== 1 ? 's' : ''}`);
 		};
@@ -550,7 +550,7 @@ export function useFileContextMenu({
 			const nodesByAbsolutePath = new Map(
 				multiDeleteModal.nodes.map((item) => [`${treeRoot}/${item.path}`, item])
 			);
-			const { results } = await window.maestro.fs.deleteMany([...nodesByAbsolutePath.keys()], {
+			const { results } = await window.cldex.fs.deleteMany([...nodesByAbsolutePath.keys()], {
 				sshRemoteId,
 			});
 			batchCompleted = true;
@@ -642,14 +642,14 @@ export function useFileContextMenu({
 		const remotePath = `${treeRoot}/${menu.path}`;
 		const fileName = menu.node.name;
 		try {
-			const destPath = await window.maestro.dialog.saveFile({
+			const destPath = await window.cldex.dialog.saveFile({
 				defaultPath: fileName,
 				title: 'Download File',
 			});
 			// User cancelled the save dialog.
 			if (!destPath) return;
 
-			await window.maestro.fs.downloadRemoteFile(remotePath, sshRemoteId, destPath);
+			await window.cldex.fs.downloadRemoteFile(remotePath, sshRemoteId, destPath);
 			onShowFlash?.(`Downloaded "${fileName}"`);
 		} catch (error) {
 			captureException(error, {
@@ -669,12 +669,12 @@ export function useFileContextMenu({
 	const handleOpenInDefaultApp = useCallback(() => {
 		if (contextMenu) {
 			const absolutePath = `${treeRoot}/${contextMenu.path}`;
-			window.maestro?.shell?.openPath(absolutePath);
+			window.cldex?.shell?.openPath(absolutePath);
 		}
 		setContextMenu(null);
 	}, [contextMenu, treeRoot]);
 
-	const handleOpenInMaestroBrowser = useCallback(() => {
+	const handleOpenInCldexBrowser = useCallback(() => {
 		if (contextMenu && contextMenu.node && contextMenu.node.type === 'file' && onOpenBrowserTabAt) {
 			const absolutePath = `${treeRoot}/${contextMenu.path}`;
 			onOpenBrowserTabAt(localPathToFileUrl(absolutePath), { title: contextMenu.node.name });
@@ -685,7 +685,7 @@ export function useFileContextMenu({
 	const handleOpenInExplorer = useCallback(() => {
 		if (contextMenu) {
 			const absolutePath = `${treeRoot}/${contextMenu.path}`;
-			window.maestro?.shell?.showItemInFolder(absolutePath);
+			window.cldex?.shell?.showItemInFolder(absolutePath);
 		}
 		setContextMenu(null);
 	}, [contextMenu, treeRoot]);
@@ -751,7 +751,7 @@ export function useFileContextMenu({
 		const folderName = menu.node.name;
 		const absolutePath = `${treeRoot}/${menu.path}`;
 		try {
-			const result = await window.maestro.fs.compressFolder(absolutePath, { sshRemoteId });
+			const result = await window.cldex.fs.compressFolder(absolutePath, { sshRemoteId });
 			notifyToast({
 				color: 'green',
 				title: 'Folder compressed',
@@ -806,7 +806,7 @@ export function useFileContextMenu({
 		handleCopyFileName,
 		handleDownloadFile,
 		handleOpenInDefaultApp,
-		handleOpenInMaestroBrowser,
+		handleOpenInCldexBrowser,
 		handleOpenInExplorer,
 		handleOpenNewFile,
 		handleOpenNewFolder,

@@ -2,13 +2,13 @@
  * Web Login accounts and their browser sessions, persisted as one JSON file
  * in userData (`web-users.json`).
  *
- * Deliberately NOT a key in `maestro-settings`: `settings:getAll` hands the
+ * Deliberately NOT a key in `cldex-settings`: `settings:getAll` hands the
  * whole settings store to any bridge caller, so a hash stored there would be
  * readable by every logged-in browser. Its own file is reachable only through
  * the `webLogin:*` IPC channels, which the bridge refuses.
  *
  * Sessions are persisted beside the accounts so a phone stays signed in across
- * a Maestro restart. A session id is 256 random bits and carries no more
+ * a Cldex restart. A session id is 256 random bits and carries no more
  * authority than the URL token already stored in plain text in the same
  * directory.
  */

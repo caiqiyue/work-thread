@@ -130,7 +130,7 @@ export const APPEARANCE_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	headingTypography: {
 		description:
-			'Per-level font overrides for rendered markdown headings, keyed h1-h6: { "h1": { "fontFamily": "Georgia", "fontSize": 28 } }. An empty fontFamily keeps the surrounding text font; a fontSize of 0 keeps the default relative size. Sizes are px before zoom. Applies to the AI chat, file previews, Auto Run, and every other rendered markdown view. Use "maestro-cli display heading" to edit one level.',
+			'Per-level font overrides for rendered markdown headings, keyed h1-h6: { "h1": { "fontFamily": "Georgia", "fontSize": 28 } }. An empty fontFamily keeps the surrounding text font; a fontSize of 0 keeps the default relative size. Sizes are px before zoom. Applies to the AI chat, file previews, Auto Run, and every other rendered markdown view. Use "cldex-cli display heading" to edit one level.',
 		type: 'object',
 		default: {},
 		category: 'appearance',
@@ -179,13 +179,13 @@ export const APPEARANCE_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	updatesPromptSeen: {
 		description:
-			'Whether the first-run step covering release candidate updates, crash reporting, and the Maestro CLI install has been shown.',
+			'Whether the first-run step covering release candidate updates, crash reporting, and the Cldex CLI install has been shown.',
 		type: 'boolean',
 		default: false,
 		category: 'appearance',
 	},
 	agentPowersPromptSeen: {
-		description: 'Whether the "your agents can drive Maestro" first-run step has been shown.',
+		description: 'Whether the "your agents can drive Cldex" first-run step has been shown.',
 		type: 'boolean',
 		default: false,
 		category: 'appearance',
@@ -212,7 +212,7 @@ export const APPEARANCE_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	feedbackAccountKey: {
 		description:
-			'Provider account (profile key) that last carried a Send Feedback conversation. The next conversation tries it first. Null until one succeeds. Set by hand with `maestro-cli feedback accounts --use <key>`.',
+			'Provider account (profile key) that last carried a Send Feedback conversation. The next conversation tries it first. Null until one succeeds. Set by hand with `cldex-cli feedback accounts --use <key>`.',
 		type: 'string',
 		default: null,
 		category: 'internal',
@@ -309,7 +309,7 @@ export const APPEARANCE_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	showLeftPanelCollapsedInitials: {
 		description:
-			'When the left side bar is collapsed, label each agent with two letters from its name (e.g. "MR" for "Maestro RC"), tinted with its status color. Turn off to show a plain status dot instead.',
+			'When the left side bar is collapsed, label each agent with two letters from its name (e.g. "MR" for "Cldex RC"), tinted with its status color. Turn off to show a plain status dot instead.',
 		type: 'boolean',
 		default: true,
 		category: 'appearance',
@@ -337,7 +337,7 @@ export const APPEARANCE_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	},
 	showLeftPanelCueIndicator: {
 		description:
-			'Show the Maestro Cue activity indicator (lightning bolt) next to agents with active Cue subscriptions in the left side bar. Hidden when the Maestro Cue Encore Feature is disabled.',
+			'Show the Cldex Cue activity indicator (lightning bolt) next to agents with active Cue subscriptions in the left side bar. Hidden when the Cldex Cue Encore Feature is disabled.',
 		type: 'boolean',
 		default: true,
 		category: 'appearance',

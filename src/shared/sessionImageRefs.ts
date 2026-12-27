@@ -1,14 +1,14 @@
 /**
  * Session image references - the shape of a persisted conversation image.
  *
- * Pasted screenshots are relocated out of `maestro-sessions.json` into a
+ * Pasted screenshots are relocated out of `cldex-sessions.json` into a
  * content-addressed store on disk (`src/main/storage/session-image-store.ts`)
- * and the transcript keeps only a reference: `maestro-image://store/<sha>.<ext>`.
+ * and the transcript keeps only a reference: `cldex-image://store/<sha>.<ext>`.
  *
  * Three runtimes read that reference and each reaches the bytes differently:
  *
  *   - Electron desktop: `<img src>` loads it straight through the
- *     `maestro-image` protocol registered in `src/main/index.ts`.
+ *     `cldex-image` protocol registered in `src/main/index.ts`.
  *   - web-desktop browser bundle: a browser has no handler for the custom
  *     scheme, so the same reference is rewritten to the token-scoped HTTP route
  *     the embedded web server exposes (`src/main/web-server/routes/imageRoutes.ts`,
@@ -21,12 +21,12 @@
  * resolved, from any of those entry points.
  */
 
-export const SESSION_IMAGE_REF_PREFIX = 'maestro-image://store/';
+export const SESSION_IMAGE_REF_PREFIX = 'cldex-image://store/';
 
 /** Lowercase-hex sha256 basename with a known image extension. */
 export const SESSION_IMAGE_BASENAME_RE = /^[0-9a-f]{64}\.(png|jpe?g|gif|webp|bmp|svg)$/;
 
-/** True if `value` is a `maestro-image://store/...` reference. */
+/** True if `value` is a `cldex-image://store/...` reference. */
 export function isSessionImageRef(value: unknown): value is string {
 	return typeof value === 'string' && value.startsWith(SESSION_IMAGE_REF_PREFIX);
 }
@@ -56,7 +56,7 @@ export function sessionImageHttpPath(apiBase: string, basename: string): string 
 }
 
 /**
- * Query parameters the `maestro-image` protocol handler understands for
+ * Query parameters the `cldex-image` protocol handler understands for
  * on-the-fly (disk-cached) downscaling. Bare refs - no query - always serve the
  * original bytes, so the lightbox, clipboard copy, and every export path are
  * unaffected.

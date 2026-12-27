@@ -4,12 +4,12 @@
  * Some agent CLIs (notably Codex) do not propagate parent process env into the
  * MCP subprocesses they spawn - they only set the env declared in the user-level
  * MCP config TOML. That breaks env-based session binding because we cannot bake
- * a per-Maestro-session id into a single global TOML block at install time.
+ * a per-Cldex-session id into a single global TOML block at install time.
  *
  * The fallback: at handshake time the MCP subprocess sends its own `process.ppid`
  * (the agent CLI that spawned it). We walk that chain up a small number of hops
- * until we find a PID registered with ProcessManager as a Maestro-spawned agent,
- * and bind the connection to that agent's owning Maestro session.
+ * until we find a PID registered with ProcessManager as a Cldex-spawned agent,
+ * and bind the connection to that agent's owning Cldex session.
  *
  * Walking handles cases where the agent CLI is run under a shell wrapper (PTY
  * spawns, Windows `cmd /c`, etc.), so the MCP subprocess's direct parent isn't
@@ -149,7 +149,7 @@ export async function getParentPid(pid: number): Promise<number | null> {
 
 /**
  * Walk up the parent chain starting at `startPid`, asking `lookup` at each step
- * whether that PID maps to a known Maestro agent session. Returns the first
+ * whether that PID maps to a known Cldex agent session. Returns the first
  * match, or null if no ancestor within `MAX_PID_WALK_HOPS` hops is known.
  *
  * `getParent` is injected so tests can drive the walk without forking real

@@ -36,7 +36,7 @@ export function usePluginContributions(): AggregatedContributions {
 	useEffect(() => {
 		// The plugins API is absent in the web build (and before the preload bridge
 		// is ready); treat that exactly like feature-off and stay on empty buckets.
-		const plugins = window.maestro?.plugins;
+		const plugins = window.cldex?.plugins;
 		if (!plugins) return;
 
 		let cancelled = false;

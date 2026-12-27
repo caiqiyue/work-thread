@@ -1,5 +1,5 @@
 /**
- * Types for `maestro-cli dispatch --notify-on-complete` (dispatch with callback).
+ * Types for `cldex-cli dispatch --notify-on-complete` (dispatch with callback).
  *
  * A dispatch callback is an ephemeral, in-memory promise that "when THIS
  * dispatch finishes, wake the caller with a real turn in its live tab". It is

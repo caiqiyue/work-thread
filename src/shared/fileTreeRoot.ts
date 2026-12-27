@@ -3,7 +3,7 @@
  *
  * By default the panel lists the agent's working directory. When the agent has
  * Additional Directories, the user can point the panel at one of them instead
- * (the `⋯` switcher beside the path, or `maestro-cli files-root`). That choice
+ * (the `⋯` switcher beside the path, or `cldex-cli files-root`). That choice
  * is stored on the agent as `fileTreeRoot` and only changes what the panel
  * lists: the agent still runs in its working directory.
  *
@@ -11,7 +11,7 @@
  * Additional Directories with some access. Remove the grant and the panel falls
  * back to the working directory on its own, with no cleanup pass needed.
  *
- * Pure and CLI-safe, so the renderer and `maestro-cli` resolve it the same way.
+ * Pure and CLI-safe, so the renderer and `cldex-cli` resolve it the same way.
  */
 
 import type { AdditionalDirectory } from './types';

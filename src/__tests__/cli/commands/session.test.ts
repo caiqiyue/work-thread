@@ -1,9 +1,9 @@
 /**
  * @file session.test.ts
- * @description Tests for `maestro-cli session list` and `session show`
+ * @description Tests for `cldex-cli session list` and `session show`
  *
  * These two commands are PR2 of the CLI surface refactor: read-only
- * conversation-state inspection used by external pollers (Maestro-Discord,
+ * conversation-state inspection used by external pollers (Cldex-Discord,
  * Cue follow-ups) that paired with `dispatch` form the "write then poll"
  * loop the design plan calls out.
  *
@@ -15,12 +15,12 @@
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 }));
 
 import { sessionList, sessionShow } from '../../../cli/commands/session';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 
 describe('session list command', () => {
 	let consoleSpy: MockInstance;
@@ -51,7 +51,7 @@ describe('session list command', () => {
 				},
 			],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -77,7 +77,7 @@ describe('session list command', () => {
 			success: true,
 			sessions: [],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -101,7 +101,7 @@ describe('session list command', () => {
 				success: true,
 				sessions: entries,
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+			vi.mocked(withCldexClient).mockImplementation(async (action) => {
 				const mockClient = { sendCommand: mockSendCommand };
 				return action(mockClient as never);
 			});
@@ -149,7 +149,7 @@ describe('session list command', () => {
 				},
 			],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -206,7 +206,7 @@ describe('session list command', () => {
 				sessions,
 				...(tabs ? { tabs } : {}),
 			});
-			vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+			vi.mocked(withCldexClient).mockImplementation(async (action) =>
 				action({ sendCommand: mockSendCommand } as never)
 			);
 			return mockSendCommand;
@@ -363,7 +363,7 @@ describe('session list command', () => {
 				},
 			],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -373,31 +373,31 @@ describe('session list command', () => {
 		expect(consoleSpy.mock.calls[0][0]).toContain('unknown');
 	});
 
-	it('maps connection errors to MAESTRO_NOT_RUNNING (consistent with dispatch)', async () => {
-		vi.mocked(withMaestroClient).mockRejectedValue(new Error('ECONNREFUSED'));
+	it('maps connection errors to CLDEX_NOT_RUNNING (consistent with dispatch)', async () => {
+		vi.mocked(withCldexClient).mockRejectedValue(new Error('ECONNREFUSED'));
 
 		await sessionList({ json: true });
 
 		const output = JSON.parse(consoleSpy.mock.calls[0][0]);
 		expect(output.success).toBe(false);
-		expect(output.code).toBe('MAESTRO_NOT_RUNNING');
+		expect(output.code).toBe('CLDEX_NOT_RUNNING');
 		expect(processExitSpy).toHaveBeenCalledWith(1);
 	});
 
 	it.each([
-		['Maestro desktop app is not running'],
-		['Maestro discovery file is stale (app may have crashed)'],
-		['Not connected to Maestro'],
-	])('maps MaestroClient error "%s" to MAESTRO_NOT_RUNNING', async (errorMessage) => {
+		['Cldex desktop app is not running'],
+		['Cldex discovery file is stale (app may have crashed)'],
+		['Not connected to Cldex'],
+	])('maps CldexClient error "%s" to CLDEX_NOT_RUNNING', async (errorMessage) => {
 		// Same three pre-WebSocket throws covered by dispatch.test - keeping the
 		// mapping in sync means external scripts can branch on a single error
 		// code regardless of which CLI verb they used.
-		vi.mocked(withMaestroClient).mockRejectedValue(new Error(errorMessage));
+		vi.mocked(withCldexClient).mockRejectedValue(new Error(errorMessage));
 
 		await sessionList({ json: true });
 
 		const output = JSON.parse(consoleSpy.mock.calls[0][0]);
-		expect(output.code).toBe('MAESTRO_NOT_RUNNING');
+		expect(output.code).toBe('CLDEX_NOT_RUNNING');
 		expect(processExitSpy).toHaveBeenCalledWith(1);
 	});
 });
@@ -437,7 +437,7 @@ describe('session show command', () => {
 				},
 			],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -486,7 +486,7 @@ describe('session show command', () => {
 				},
 			],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -520,7 +520,7 @@ describe('session show command', () => {
 			agentSessionId: null,
 			messages: [],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -542,7 +542,7 @@ describe('session show command', () => {
 			agentSessionId: null,
 			messages: [],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -574,7 +574,7 @@ describe('session show command', () => {
 			agentSessionId: null,
 			messages: [],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -597,7 +597,7 @@ describe('session show command', () => {
 			agentSessionId: null,
 			messages: [],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -617,7 +617,7 @@ describe('session show command', () => {
 		expect(output.success).toBe(false);
 		expect(output.code).toBe('INVALID_OPTION');
 		expect(processExitSpy).toHaveBeenCalledWith(1);
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 
 	it('forwards --tail as an integer to the desktop', async () => {
@@ -630,7 +630,7 @@ describe('session show command', () => {
 			agentSessionId: null,
 			messages: [],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -650,7 +650,7 @@ describe('session show command', () => {
 		expect(output.success).toBe(false);
 		expect(output.code).toBe('INVALID_OPTION');
 		expect(processExitSpy).toHaveBeenCalledWith(1);
-		expect(withMaestroClient).not.toHaveBeenCalled();
+		expect(withCldexClient).not.toHaveBeenCalled();
 	});
 
 	it.each([['5abc'], ['1.9'], ['5e2'], ['  '], ['']])(
@@ -666,7 +666,7 @@ describe('session show command', () => {
 			expect(output.success).toBe(false);
 			expect(output.code).toBe('INVALID_OPTION');
 			expect(processExitSpy).toHaveBeenCalledWith(1);
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 		}
 	);
 
@@ -685,7 +685,7 @@ describe('session show command', () => {
 			agentSessionId: null,
 			messages: [],
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -705,7 +705,7 @@ describe('session show command', () => {
 			error: 'Tab not found: tab-bogus',
 			code: 'TAB_NOT_FOUND',
 		});
-		vi.mocked(withMaestroClient).mockImplementation(async (action) => {
+		vi.mocked(withCldexClient).mockImplementation(async (action) => {
 			const mockClient = { sendCommand: mockSendCommand };
 			return action(mockClient as never);
 		});
@@ -718,14 +718,14 @@ describe('session show command', () => {
 		expect(processExitSpy).toHaveBeenCalledWith(1);
 	});
 
-	it('maps connection errors to MAESTRO_NOT_RUNNING', async () => {
-		vi.mocked(withMaestroClient).mockRejectedValue(new Error('ECONNREFUSED'));
+	it('maps connection errors to CLDEX_NOT_RUNNING', async () => {
+		vi.mocked(withCldexClient).mockRejectedValue(new Error('ECONNREFUSED'));
 
 		await sessionShow('tab-1', {});
 
 		const output = JSON.parse(consoleSpy.mock.calls[0][0]);
 		expect(output.success).toBe(false);
-		expect(output.code).toBe('MAESTRO_NOT_RUNNING');
+		expect(output.code).toBe('CLDEX_NOT_RUNNING');
 		expect(processExitSpy).toHaveBeenCalledWith(1);
 	});
 });

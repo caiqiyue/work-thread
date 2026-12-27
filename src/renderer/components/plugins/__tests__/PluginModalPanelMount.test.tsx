@@ -90,7 +90,7 @@ function renderMount() {
 beforeEach(() => {
 	// Structurally-compatible test double; the real bridge carries management
 	// methods this path never calls.
-	window.maestro.plugins = pluginBridge as unknown as typeof window.maestro.plugins;
+	window.cldex.plugins = pluginBridge as unknown as typeof window.cldex.plugins;
 	pluginBridge.contributions.mockReset().mockResolvedValue({ ...EMPTY, panels: [panel()] });
 	pluginBridge.onChanged.mockClear();
 	pluginBridge.onPanelVisibility.mockClear();

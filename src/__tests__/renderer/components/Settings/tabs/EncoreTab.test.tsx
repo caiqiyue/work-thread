@@ -9,12 +9,12 @@
  * This suite mocks ExtensionsView to render whatever `settingsBodies` it
  * receives, so it verifies:
  * - EncoreTab builds a settingsBodies map with exactly the four configurable
- *   first-party keys (usageStats/symphony/maestroCue/directorNotes), each wired
+ *   first-party keys (usageStats/symphony/cldexCue/directorNotes), each wired
  *   to its real config body (asserted via the body's data-setting-id anchor).
  * - Pianola has no inline config body (it uses its own modal).
  * - The real Director's Notes hook chain: agent detection is gated on
  *   isOpen && directorNotes-enabled; provider changes + custom config persist
- *   through window.maestro; models load for capable agents.
+ *   through window.cldex; models load for capable agents.
  * - The real Usage & Stats lookback control persists through useSettings.
  *
  * Section-body rendering (labels, slider, markers) is covered by the section
@@ -240,12 +240,12 @@ describe('EncoreTab', () => {
 		vi.useFakeTimers();
 		mockUseSettingsOverrides = {};
 
-		vi.mocked(window.maestro.agents.detect).mockResolvedValue(mockAllAgents);
-		vi.mocked(window.maestro.agents.getConfig).mockResolvedValue({});
-		vi.mocked(window.maestro.agents.setConfig).mockResolvedValue(undefined);
-		vi.mocked(window.maestro.agents.getModels).mockResolvedValue([]);
-		vi.mocked(window.maestro.wakatime.checkCli).mockResolvedValue({ available: false });
-		vi.mocked(window.maestro.wakatime.validateApiKey).mockResolvedValue({ valid: false });
+		vi.mocked(window.cldex.agents.detect).mockResolvedValue(mockAllAgents);
+		vi.mocked(window.cldex.agents.getConfig).mockResolvedValue({});
+		vi.mocked(window.cldex.agents.setConfig).mockResolvedValue(undefined);
+		vi.mocked(window.cldex.agents.getModels).mockResolvedValue([]);
+		vi.mocked(window.cldex.wakatime.checkCli).mockResolvedValue({ available: false });
+		vi.mocked(window.cldex.wakatime.validateApiKey).mockResolvedValue({ valid: false });
 	});
 
 	afterEach(() => {
@@ -277,7 +277,7 @@ describe('EncoreTab', () => {
 
 			expect(screen.getByTestId('settings-body-usageStats')).toBeInTheDocument();
 			expect(screen.getByTestId('settings-body-symphony')).toBeInTheDocument();
-			expect(screen.getByTestId('settings-body-maestroCue')).toBeInTheDocument();
+			expect(screen.getByTestId('settings-body-cldexCue')).toBeInTheDocument();
 			expect(screen.getByTestId('settings-body-directorNotes')).toBeInTheDocument();
 			// Pianola configures via its own modal - no inline body in the map.
 			expect(screen.queryByTestId('settings-body-pianola')).not.toBeInTheDocument();
@@ -312,7 +312,7 @@ describe('EncoreTab', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(window.maestro.agents.detect).toHaveBeenCalled();
+			expect(window.cldex.agents.detect).toHaveBeenCalled();
 		});
 
 		it('does not detect agents when the tab is closed', async () => {
@@ -322,7 +322,7 @@ describe('EncoreTab', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(window.maestro.agents.detect).not.toHaveBeenCalled();
+			expect(window.cldex.agents.detect).not.toHaveBeenCalled();
 		});
 
 		it('does not detect agents when DN is disabled', async () => {
@@ -332,7 +332,7 @@ describe('EncoreTab', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(window.maestro.agents.detect).not.toHaveBeenCalled();
+			expect(window.cldex.agents.detect).not.toHaveBeenCalled();
 		});
 	});
 
@@ -416,7 +416,7 @@ describe('EncoreTab', () => {
 			await act(async () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
-			vi.mocked(window.maestro.agents.getConfig).mockClear();
+			vi.mocked(window.cldex.agents.getConfig).mockClear();
 
 			fireEvent.change(screen.getByLabelText('Select synopsis provider agent'), {
 				target: { value: 'codex' },
@@ -433,11 +433,11 @@ describe('EncoreTab', () => {
 				customArgs: undefined,
 				customEnvVars: undefined,
 			});
-			expect(window.maestro.agents.getConfig).toHaveBeenCalledWith('codex');
+			expect(window.cldex.agents.getConfig).toHaveBeenCalledWith('codex');
 		});
 	});
 
-	// ── 4. Director's Notes: customize panel (real hook → window.maestro) ───
+	// ── 4. Director's Notes: customize panel (real hook → window.cldex) ───
 
 	describe("Director's Notes customize panel", () => {
 		beforeEach(() => {
@@ -456,7 +456,7 @@ describe('EncoreTab', () => {
 			await act(async () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
-			vi.mocked(window.maestro.agents.getConfig).mockClear();
+			vi.mocked(window.cldex.agents.getConfig).mockClear();
 
 			fireEvent.click(screen.getByTitle('Customize provider settings'));
 			await act(async () => {
@@ -465,11 +465,11 @@ describe('EncoreTab', () => {
 
 			expect(screen.getByTestId('agent-config-panel')).toBeInTheDocument();
 			expect(screen.getByTestId('agent-config-agent-id')).toHaveTextContent('claude-code');
-			expect(window.maestro.agents.getConfig).toHaveBeenCalledWith('claude-code');
+			expect(window.cldex.agents.getConfig).toHaveBeenCalledWith('claude-code');
 		});
 
-		it('persists agent config to window.maestro.agents.setConfig on config blur', async () => {
-			vi.mocked(window.maestro.agents.getConfig).mockResolvedValue({ model: 'claude-3-sonnet' });
+		it('persists agent config to window.cldex.agents.setConfig on config blur', async () => {
+			vi.mocked(window.cldex.agents.getConfig).mockResolvedValue({ model: 'claude-3-sonnet' });
 			render(<EncoreTab theme={mockTheme} isOpen={true} />);
 			await act(async () => {
 				await vi.advanceTimersByTimeAsync(100);
@@ -484,21 +484,21 @@ describe('EncoreTab', () => {
 			await act(async () => {
 				await vi.advanceTimersByTimeAsync(50);
 			});
-			vi.mocked(window.maestro.agents.setConfig).mockClear();
+			vi.mocked(window.cldex.agents.setConfig).mockClear();
 			fireEvent.click(screen.getByTestId('trigger-config-blur'));
 			await act(async () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(window.maestro.agents.setConfig).toHaveBeenCalledWith(
+			expect(window.cldex.agents.setConfig).toHaveBeenCalledWith(
 				'claude-code',
 				expect.objectContaining({ model: 'claude-3-opus' })
 			);
 		});
 
 		it('loads models only for agents that support model selection', async () => {
-			vi.mocked(window.maestro.agents.detect).mockResolvedValue([claudeWithModels]);
-			vi.mocked(window.maestro.agents.getModels).mockResolvedValue([
+			vi.mocked(window.cldex.agents.detect).mockResolvedValue([claudeWithModels]);
+			vi.mocked(window.cldex.agents.getModels).mockResolvedValue([
 				'claude-3-opus',
 				'claude-3-sonnet',
 			]);
@@ -512,7 +512,7 @@ describe('EncoreTab', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(window.maestro.agents.getModels).toHaveBeenCalledWith('claude-code');
+			expect(window.cldex.agents.getModels).toHaveBeenCalledWith('claude-code');
 			expect(screen.getByTestId('agent-config-available-models')).toHaveTextContent(
 				JSON.stringify(['claude-3-opus', 'claude-3-sonnet'])
 			);
@@ -529,12 +529,12 @@ describe('EncoreTab', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(window.maestro.agents.getModels).not.toHaveBeenCalled();
+			expect(window.cldex.agents.getModels).not.toHaveBeenCalled();
 		});
 
 		it('refreshes models with force=true from the panel refresh action', async () => {
-			vi.mocked(window.maestro.agents.detect).mockResolvedValue([claudeWithModels]);
-			vi.mocked(window.maestro.agents.getModels).mockResolvedValue(['model-1']);
+			vi.mocked(window.cldex.agents.detect).mockResolvedValue([claudeWithModels]);
+			vi.mocked(window.cldex.agents.getModels).mockResolvedValue(['model-1']);
 			render(<EncoreTab theme={mockTheme} isOpen={true} />);
 			await act(async () => {
 				await vi.advanceTimersByTimeAsync(100);
@@ -544,14 +544,14 @@ describe('EncoreTab', () => {
 			await act(async () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
-			vi.mocked(window.maestro.agents.getModels).mockClear();
+			vi.mocked(window.cldex.agents.getModels).mockClear();
 
 			fireEvent.click(screen.getByTestId('trigger-refresh-models'));
 			await act(async () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(window.maestro.agents.getModels).toHaveBeenCalledWith('claude-code', true);
+			expect(window.cldex.agents.getModels).toHaveBeenCalledWith('claude-code', true);
 		});
 	});
 
@@ -560,7 +560,7 @@ describe('EncoreTab', () => {
 	describe("Director's Notes detection failure", () => {
 		it('recovers from a detection error without getting stuck detecting', async () => {
 			mockUseSettingsOverrides = { encoreFeatures: { directorNotes: true } };
-			vi.mocked(window.maestro.agents.detect).mockRejectedValue(new Error('Detection failed'));
+			vi.mocked(window.cldex.agents.detect).mockRejectedValue(new Error('Detection failed'));
 
 			render(<EncoreTab theme={mockTheme} isOpen={true} />);
 			await act(async () => {

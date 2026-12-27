@@ -119,7 +119,7 @@ function getItemDisplayName(
 		return agentSessionId.substring(0, 8).toUpperCase();
 	}
 
-	// Fall back to Maestro session name
+	// Fall back to Cldex session name
 	return session.name;
 }
 
@@ -140,7 +140,7 @@ const ThinkingItemRow = memo(
 	}) => {
 		const { session, tab } = item;
 		const tabDisplayName = getItemDisplayName(session, tab, namedSessions);
-		const maestroName = session.name; // The name from the left sidebar
+		const cldexName = session.name; // The name from the left sidebar
 		const tokens = session.currentCycleTokens || 0;
 		const thinkingStartTime = tab?.thinkingStartTime || session.thinkingStartTime;
 
@@ -156,9 +156,9 @@ const ThinkingItemRow = memo(
 						className="w-2 h-2 rounded-full shrink-0 animate-pulse"
 						style={{ backgroundColor: theme.colors.warning }}
 					/>
-					{/* Maestro session name (from left bar) + Tab name */}
+					{/* Cldex session name (from left bar) + Tab name */}
 					<span className="text-xs truncate">
-						<span className="font-medium">{maestroName}</span>
+						<span className="font-medium">{cldexName}</span>
 						<span style={{ color: theme.colors.textDim }}> / </span>
 						<span style={{ color: theme.colors.textDim }}>{tabDisplayName}</span>
 					</span>
@@ -680,7 +680,7 @@ function ThinkingStatusPillInner({
 				theme={theme}
 				autoRunState={autoRunState}
 				sessionId={activeSessionId}
-				// A run mirrored from another Maestro window has no local loop for
+				// A run mirrored from another Cldex window has no local loop for
 				// Stop to reach, so drop the button rather than draw a dead one. The
 				// Right Panel card and the Auto Run tab keep a disabled Stop that
 				// explains why; this pill is too tight for that copy.
@@ -741,7 +741,7 @@ function ThinkingStatusPillInner({
 	const primaryTokens = primarySession.currentCycleTokens || 0;
 
 	// Get display components
-	const maestroSessionName = primarySession.name;
+	const cldexSessionName = primarySession.name;
 
 	// Use tab's agentSessionId if available, fallback to session's (legacy)
 	const agentSessionId = primaryTab?.agentSessionId || primarySession.agentSessionId;
@@ -760,7 +760,7 @@ function ThinkingStatusPillInner({
 	const displayIsSessionId = !customName && !tabName && Boolean(agentSessionId);
 
 	// For tooltip, show all available info
-	const tooltipParts = [maestroSessionName];
+	const tooltipParts = [cldexSessionName];
 	if (agentSessionId) tooltipParts.push(`Claude: ${agentSessionId}`);
 	if (tabName) tooltipParts.push(`Tab: ${tabName}`);
 	if (customName) tooltipParts.push(`Named: ${customName}`);
@@ -787,7 +787,7 @@ function ThinkingStatusPillInner({
 					style={{ backgroundColor: theme.colors.warning }}
 				/>
 
-				{/* Maestro session name - always visible, truncates on narrow widths. Clickable:
+				{/* Cldex session name - always visible, truncates on narrow widths. Clickable:
 				    it jumps to the thinking tab, same as the tab-name segment. The tab-name
 				    segment is the first thing container queries drop on narrow widths, so the
 				    name has to carry the jump too or the pill loses its only affordance. */}
@@ -797,7 +797,7 @@ function ThinkingStatusPillInner({
 					style={{ color: theme.colors.textMain }}
 					title={`Jump to this tab · ${fullTooltip}`}
 				>
-					{maestroSessionName}
+					{cldexSessionName}
 				</button>
 
 				{/* Token info / Thinking placeholder - carries its own divider so hiding the

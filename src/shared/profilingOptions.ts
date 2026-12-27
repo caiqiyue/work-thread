@@ -1,6 +1,6 @@
 /**
  * What a performance capture is started with, shared by the start dialog, the
- * main process, and `maestro-cli profiling start`.
+ * main process, and `cldex-cli profiling start`.
  *
  * Two choices travel with a capture: how long it may run (a time cap, or "until
  * the trace buffer fills") and which agent, if any, receives the saved bundle
@@ -118,13 +118,13 @@ export function parseProfilingStartChoice(raw: unknown): ProfilingStartChoice | 
 }
 
 /** The agent name that is the first-time default target, compared by {@link agentNameMatchKey}. */
-export const DEFAULT_PROFILING_TARGET_NAME = 'maestro';
+export const DEFAULT_PROFILING_TARGET_NAME = 'cldex';
 
 /**
  * Where the start dialog opens.
  *
  * The last choice wins whenever one was made and its agent still exists, so the
- * dialog remembers. Otherwise the default target is the agent named "Maestro"
+ * dialog remembers. Otherwise the default target is the agent named "Cldex"
  * (emoji, whitespace, and case ignored), checked; with no such agent the box
  * starts unchecked.
  */
@@ -136,10 +136,10 @@ export function resolveProfilingStartDefaults(
 	if (last?.agentId && agents.some((a) => a.id === last.agentId)) {
 		return { maxDuration, sendTo: last.sendTo, agentId: last.agentId };
 	}
-	const maestro = agents.find((a) => agentNameMatchKey(a.name) === DEFAULT_PROFILING_TARGET_NAME);
-	if (maestro) {
+	const cldex = agents.find((a) => agentNameMatchKey(a.name) === DEFAULT_PROFILING_TARGET_NAME);
+	if (cldex) {
 		// A user who turned sending off keeps it off; the target is still filled in.
-		return { maxDuration, sendTo: last ? last.sendTo : true, agentId: maestro.id };
+		return { maxDuration, sendTo: last ? last.sendTo : true, agentId: cldex.id };
 	}
 	return { maxDuration, sendTo: false, agentId: null };
 }
@@ -147,8 +147,8 @@ export function resolveProfilingStartDefaults(
 /** The prompt the receiving agent gets, naming the bundle by absolute path. */
 export function buildProfileAnalysisPrompt(bundlePath: string): string {
 	return (
-		`Analyze this Maestro performance profile: ${bundlePath}. ` +
-		`Run \`node scripts/analyze-perf-trace.mjs ${bundlePath}\` from the Maestro repo, ` +
+		`Analyze this Cldex performance profile: ${bundlePath}. ` +
+		`Run \`node scripts/analyze-perf-trace.mjs ${bundlePath}\` from the Cldex repo, ` +
 		`attribute the main-process and renderer hot spots to code, and propose fixes.`
 	);
 }

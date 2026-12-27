@@ -82,7 +82,7 @@ const WALKER_SOURCE = String.raw`
 	}
 
 	walk(globalThis, 'globalThis', 0);
-	walk(globalThis.maestro, 'maestro', 0);
+	walk(globalThis.cldex, 'cldex', 0);
 	walk(globalThis.module, 'module', 0);
 	walk(globalThis.exports, 'exports', 0);
 	walk(globalThis.console, 'console', 0);
@@ -201,8 +201,8 @@ describe('plugin sandbox realm - behavioral parity', () => {
 		realm.runScript(
 			String.raw`
 				module.exports = {
-					activate: function (maestro) {
-						return maestro.storage.get('greeting').then(function (value) {
+					activate: function (cldex) {
+						return cldex.storage.get('greeting').then(function (value) {
 							console.log('got:' + value);
 						});
 					}
@@ -232,8 +232,8 @@ describe('plugin sandbox realm - behavioral parity', () => {
 		realm.runScript(
 			String.raw`
 				module.exports = {
-					activate: function (maestro) {
-						return maestro.fs.read('/etc/passwd').catch(function (err) {
+					activate: function (cldex) {
+						return cldex.fs.read('/etc/passwd').catch(function (err) {
 							console.log('denied:' + err.message);
 						});
 					}
@@ -259,8 +259,8 @@ describe('plugin sandbox realm - behavioral parity', () => {
 		const realm = bootRealm();
 		realm.runScript(
 			String.raw`
-				module.exports = { activate: function (maestro) {
-					maestro.commands.register('ping', function (args) { return { pong: args }; });
+				module.exports = { activate: function (cldex) {
+					cldex.commands.register('ping', function (args) { return { pong: args }; });
 				} };
 			`,
 			'tool-registration'
@@ -277,8 +277,8 @@ describe('plugin sandbox realm - behavioral parity', () => {
 		const realm = bootRealm(bridge);
 		realm.runScript(
 			String.raw`
-				module.exports = { activate: function (maestro) {
-					maestro.events.on('agent.completed', function (payload, meta) {
+				module.exports = { activate: function (cldex) {
+					cldex.events.on('agent.completed', function (payload, meta) {
 						console.log('evt:' + meta.topic + ':' + payload.sessionId);
 					});
 				} };
@@ -327,10 +327,10 @@ describe('plugin sandbox realm - behavioral parity', () => {
 		realm.runScript(
 			String.raw`
 				var mutations = [];
-				try { maestro.fs.read = function () { return 'pwned'; }; } catch (e) { }
-				if (String(maestro.fs.read).indexOf('pwned') !== -1) mutations.push('fs.read replaced');
-				try { maestro.evil = true; } catch (e) { }
-				if (maestro.evil) mutations.push('property added');
+				try { cldex.fs.read = function () { return 'pwned'; }; } catch (e) { }
+				if (String(cldex.fs.read).indexOf('pwned') !== -1) mutations.push('fs.read replaced');
+				try { cldex.evil = true; } catch (e) { }
+				if (cldex.evil) mutations.push('property added');
 				console.log(JSON.stringify(mutations));
 			`,
 			'freeze-probe'
@@ -341,23 +341,23 @@ describe('plugin sandbox realm - behavioral parity', () => {
 		expect(JSON.parse(logged[0])).toEqual([]);
 	});
 
-	it('maestro.background.list is exposed and routes to background.list', () => {
+	it('cldex.background.list is exposed and routes to background.list', () => {
 		const sent: string[] = [];
 		const bridge = makeBridge({ send: vi.fn((json: string) => sent.push(json)) });
 		const realm = bootRealm(bridge);
-		realm.runScript(String.raw`void maestro.background.list();`, 'bg-list-probe');
+		realm.runScript(String.raw`void cldex.background.list();`, 'bg-list-probe');
 		expect(sent).toHaveLength(1);
 		expect(JSON.parse(sent[0]).method).toBe('background.list');
 	});
 
-	it('maestro.ui.hostView exposes frozen update/remove forwarders', () => {
+	it('cldex.ui.hostView exposes frozen update/remove forwarders', () => {
 		const sent: string[] = [];
 		const bridge = makeBridge({ send: vi.fn((json: string) => sent.push(json)) });
 		const realm = bootRealm(bridge);
 		realm.runScript(
 			String.raw`
-				void maestro.ui.hostView.update('status', [{ kind: 'text', text: 'Ready' }]);
-				void maestro.ui.hostView.remove('status');
+				void cldex.ui.hostView.update('status', [{ kind: 'text', text: 'Ready' }]);
+				void cldex.ui.hostView.remove('status');
 			`,
 			'host-view-probe'
 		);

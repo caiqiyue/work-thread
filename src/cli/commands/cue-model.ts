@@ -1,10 +1,10 @@
 /**
- * `maestro-cli cue model <subscription>` - read or change the model a Cue
+ * `cldex-cli cue model <subscription>` - read or change the model a Cue
  * subscription runs on: its model tier (or an exact model) and its effort.
  *
  * With no setting flag it prints the current choice. With `--tier`, `--model`,
  * `--effort`, `--clear-model`, or `--clear-effort` it rewrites that
- * subscription in the owning agent's `.maestro/cue.yaml`. This is the CLI twin
+ * subscription in the owning agent's `.cldex/cue.yaml`. This is the CLI twin
  * of the Model and Effort selectors on a Pipeline Graph agent node and in the
  * Scheduled Tasks form, and it works on any subscription that runs an agent,
  * scheduled or not.

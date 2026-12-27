@@ -1,4 +1,4 @@
-// Covers the reopen_closed_tab WebSocket message that backs `maestro-cli tab
+// Covers the reopen_closed_tab WebSocket message that backs `cldex-cli tab
 // reopen`. The closed-tab history lives only in the renderer, so this hop owes
 // the caller three things: refuse an agent that does not exist, read
 // `background` as an opt-in only on a literal true, and ALWAYS answer with the

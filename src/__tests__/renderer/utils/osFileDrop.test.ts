@@ -8,7 +8,7 @@ import {
 
 const mockGetPathForFile = vi.fn();
 const mockSaveAttachment = vi.fn();
-(window as any).maestro = {
+(window as any).cldex = {
 	fs: { getPathForFile: (file: unknown) => mockGetPathForFile(file) },
 	attachments: {
 		save: (sessionId: string, base64: string, filename: string) =>
@@ -36,7 +36,7 @@ describe('osFileDrop', () => {
 		});
 
 		it('returns false for internal element drags', () => {
-			expect(dragHasOsFiles(makeDataTransfer(['application/x-maestro-file-path']))).toBe(false);
+			expect(dragHasOsFiles(makeDataTransfer(['application/x-cldex-file-path']))).toBe(false);
 		});
 
 		it('returns false for a null dataTransfer', () => {

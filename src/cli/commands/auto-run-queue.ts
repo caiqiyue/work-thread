@@ -3,7 +3,7 @@
 // queue (every agent's queue when no --agent is given); --remove, --clear and
 // --resume change it and print the queue as it stands afterwards.
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { errorFrameMessage, failCommand, resolveAgentOrFail } from '../services/session-command';
 import { formatRelativeTime } from '../../shared/formatters';
 import { queuedAutoRunDocumentNames, type AutoRunQueueSnapshot } from '../../shared/autoRunQueue';
@@ -45,7 +45,7 @@ export async function autoRunQueue(options: AutoRunQueueOptions): Promise<void> 
 
 	let reply: AutoRunQueueReply;
 	try {
-		reply = await withMaestroClient((client) =>
+		reply = await withCldexClient((client) =>
 			client.sendCommand<AutoRunQueueReply>(
 				{
 					type: 'auto_run_queue',
@@ -114,6 +114,6 @@ function printQueue(queue: AutoRunQueueSnapshot): void {
 		);
 	});
 	if (queue.held || !queue.running) {
-		console.log(`  Start the next run: maestro-cli auto-run-queue --resume -a ${queue.agentId}`);
+		console.log(`  Start the next run: cldex-cli auto-run-queue --resume -a ${queue.agentId}`);
 	}
 }

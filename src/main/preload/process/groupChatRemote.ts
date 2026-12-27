@@ -93,7 +93,7 @@ export function createGroupChatRemoteApi() {
 		},
 
 		/**
-		 * Subscribe to remote archive/unarchive group chat (maestro-cli group-chat archive)
+		 * Subscribe to remote archive/unarchive group chat (cldex-cli group-chat archive)
 		 * Uses request-response pattern with a unique responseChannel
 		 */
 		onRemoteArchiveGroupChat: (
@@ -114,7 +114,7 @@ export function createGroupChatRemoteApi() {
 
 		/**
 		 * Subscribe to remote set/clear of a group chat's unread dot
-		 * (maestro-cli group-chat unread|read). Request-response with a unique responseChannel.
+		 * (cldex-cli group-chat unread|read). Request-response with a unique responseChannel.
 		 */
 		onRemoteSetGroupChatUnread: (
 			callback: (chatId: string, unread: boolean, responseChannel: string) => void

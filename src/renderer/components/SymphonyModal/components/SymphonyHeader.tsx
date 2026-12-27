@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import { Music, HelpCircle, Github, RefreshCw, X } from 'lucide-react';
 import { GhostIconButton } from '../../ui/GhostIconButton';
 import type { Theme } from '../../../types';
-import { buildMaestroUrl } from '../../../utils/buildMaestroUrl';
+import { buildCldexUrl } from '../../../utils/buildCldexUrl';
 import { openUrl } from '../../../utils/openUrl';
 import { formatCacheAge } from '../helpers/formatters';
 import { elevatedSurfaceStyle } from '../../../utils/elevatedSurface';
@@ -59,7 +59,7 @@ export const SymphonyHeader = forwardRef<HTMLButtonElement, SymphonyHeaderProps>
 						className="text-lg font-semibold"
 						style={{ color: theme.colors.textMain }}
 					>
-						Maestro Symphony
+						Cldex Symphony
 					</h2>
 					{/* Help button */}
 					<div className="relative">
@@ -67,7 +67,7 @@ export const SymphonyHeader = forwardRef<HTMLButtonElement, SymphonyHeaderProps>
 							ref={helpButtonRef}
 							onClick={onToggleHelp}
 							className="p-1 rounded hover:bg-white/10 transition-colors"
-							title="About Maestro Symphony"
+							title="About Cldex Symphony"
 							aria-label="Help"
 							aria-expanded={showHelp}
 							aria-controls={helpPopoverId}
@@ -83,16 +83,16 @@ export const SymphonyHeader = forwardRef<HTMLButtonElement, SymphonyHeaderProps>
 								}}
 							>
 								<h3 className="text-sm font-semibold mb-2" style={{ color: theme.colors.textMain }}>
-									About Maestro Symphony
+									About Cldex Symphony
 								</h3>
 								<p className="text-xs mb-3" style={{ color: theme.colors.textDim }}>
-									Symphony connects Maestro users with open source projects seeking AI-assisted
+									Symphony connects Cldex users with open source projects seeking AI-assisted
 									contributions. Browse projects, find issues labeled with{' '}
 									<code
 										className="px-1 py-0.5 rounded text-xs"
 										style={{ backgroundColor: theme.colors.bgActivity }}
 									>
-										runmaestro.ai
+										cldex.invalid
 									</code>
 									, and contribute by running Auto Run documents that maintainers have prepared.
 								</p>
@@ -105,13 +105,17 @@ export const SymphonyHeader = forwardRef<HTMLButtonElement, SymphonyHeaderProps>
 								</p>
 								<button
 									onClick={() => {
-										openUrl(buildMaestroUrl('https://docs.runmaestro.ai/symphony'));
+										openUrl(
+											buildCldexUrl(
+												'https://github.com/caiqiyue/work-thread/blob/main/docs/symphony.md'
+											)
+										);
 										onCloseHelp();
 									}}
 									className="text-xs hover:opacity-80 transition-colors"
 									style={{ color: theme.colors.accent }}
 								>
-									docs.runmaestro.ai/symphony
+									docs.cldex.invalid/symphony
 								</button>
 								<div className="mt-3 pt-3 border-t" style={{ borderColor: theme.colors.border }}>
 									<button
@@ -128,7 +132,9 @@ export const SymphonyHeader = forwardRef<HTMLButtonElement, SymphonyHeaderProps>
 					{/* Register Project link */}
 					<button
 						onClick={() => {
-							openUrl(buildMaestroUrl('https://docs.runmaestro.ai/symphony'));
+							openUrl(
+								buildCldexUrl('https://github.com/caiqiyue/work-thread/blob/main/docs/symphony.md')
+							);
 						}}
 						className="px-2 py-1 rounded hover:bg-white/10 transition-colors flex items-center gap-1.5 text-xs"
 						title="Register your project for Symphony contributions"

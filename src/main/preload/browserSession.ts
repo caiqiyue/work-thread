@@ -1,7 +1,7 @@
 /**
  * Preload API for Browser Session operations
  *
- * Provides the window.maestro.browserSession namespace for:
+ * Provides the window.cldex.browserSession namespace for:
  * - Clearing per-partition browsing data (cookies, storage, cache) of
  *   embedded browser tabs
  */

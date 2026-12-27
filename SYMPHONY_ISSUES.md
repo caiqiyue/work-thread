@@ -4,11 +4,11 @@ Maintainers create GitHub Issues to define contribution opportunities for the Sy
 
 ## Overview
 
-Symphony issues are standard GitHub issues with the `runmaestro.ai` label. The issue body contains paths to Auto Run documents that define the work to be done. When a contributor starts working on an issue, a draft PR is automatically created to claim it.
+Symphony issues are standard GitHub issues with the `cldex.invalid` label. The issue body contains paths to Auto Run documents that define the work to be done. When a contributor starts working on an issue, a draft PR is automatically created to claim it.
 
 ## Issue Requirements
 
-1. **Label**: Add the `runmaestro.ai` label to the issue
+1. **Label**: Add the `cldex.invalid` label to the issue
 2. **Title**: Clear description of the contribution (e.g., "Add unit tests for user module")
 3. **Body**: List the Auto Run document paths (one per line)
 
@@ -17,8 +17,8 @@ Symphony issues are standard GitHub issues with the `runmaestro.ai` label. The i
 Simply list the paths to your Auto Run documents:
 
 ```
-.maestro/autorun/add-user-tests.md
-.maestro/autorun/add-user-tests-2.md
+.cldex/autorun/add-user-tests.md
+.cldex/autorun/add-user-tests-2.md
 ```
 
 That's it! No special formatting required. The system will:
@@ -35,25 +35,25 @@ The following formats are recognized:
 ```markdown
 # Bare paths (recommended)
 
-.maestro/autorun/task-1.md
-.maestro/autorun/task-2.md
+.cldex/autorun/task-1.md
+.cldex/autorun/task-2.md
 
 # Markdown list items
 
-- .maestro/autorun/task-1.md
-- `.maestro/autorun/task-2.md`
+- .cldex/autorun/task-1.md
+- `.cldex/autorun/task-2.md`
 
 # Numbered lists
 
-1. .maestro/autorun/task-1.md
-2. .maestro/autorun/task-2.md
+1. .cldex/autorun/task-1.md
+2. .cldex/autorun/task-2.md
 ```
 
 ## Example Issue
 
 **Title**: Add comprehensive tests for the authentication module
 
-**Labels**: `runmaestro.ai`
+**Labels**: `cldex.invalid`
 
 **Body**:
 
@@ -61,9 +61,9 @@ The following formats are recognized:
 Add test coverage for the authentication module.
 
 Documents to process:
-.maestro/autorun/auth-unit-tests.md
-.maestro/autorun/auth-integration-tests.md
-.maestro/autorun/auth-e2e-tests.md
+.cldex/autorun/auth-unit-tests.md
+.cldex/autorun/auth-integration-tests.md
+.cldex/autorun/auth-e2e-tests.md
 
 ## Context
 
@@ -137,7 +137,7 @@ When #1 is completed, remove `blocking` from #2. When #2 is completed, remove `b
 
 An issue is **available** for contribution when:
 
-- It has the `runmaestro.ai` label
+- It has the `cldex.invalid` label
 - It is **open** (not closed)
 - It does **not** have the `blocking` label
 - There is **no open PR** with "Closes #N" in the body
@@ -181,7 +181,7 @@ When a contributor starts working on an issue, a draft PR is immediately created
 For complex tasks, organize your documents like this:
 
 ```
-.maestro/autorun/
+.cldex/autorun/
 ├── feature-1-setup.md      # First: Set up files/structure
 ├── feature-1-implement.md  # Second: Implement the feature
 ├── feature-1-tests.md      # Third: Add tests
@@ -202,5 +202,5 @@ As a maintainer:
 ## Questions?
 
 - See [SYMPHONY_REGISTRY.md](SYMPHONY_REGISTRY.md) for registry information
-- Check the [Maestro documentation](https://docs.runmaestro.ai) for Auto Run guides
-- Open an issue on the Maestro repository for support
+- Check the [Cldex documentation](https://github.com/caiqiyue/work-thread/blob/main/docs) for Auto Run guides
+- Open an issue on the Cldex repository for support

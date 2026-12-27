@@ -2,9 +2,9 @@
  * Registry backup: keep a copy of a stored list before an empty one replaces it.
  *
  * Two on-disk registries are the ONLY copy of what they hold. The group
- * registry (`maestro-groups.json`) carries every group's name, emoji and
+ * registry (`cldex-groups.json`) carries every group's name, emoji and
  * collapsed state; agents reference groups by id alone. The session registry
- * (`maestro-sessions.json`) carries every agent, its tabs and its transcript
+ * (`cldex-sessions.json`) carries every agent, its tabs and its transcript
  * references. Empty either one and there is nothing on disk to rebuild it from.
  *
  * Both live under the configurable sync path, which may be a cloud folder that

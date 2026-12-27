@@ -60,10 +60,10 @@ async function fetchCueSourceTotals(timeRange: StatsTimeRange): Promise<CueSourc
 	// The namespace itself is optional: the web bridge doesn't expose
 	// `cueStats`. A failure resolves to null: the source chart draws without
 	// its Cue slice rather than erroring the Overview.
-	if (!window.maestro.cueStats) return null;
+	if (!window.cldex.cueStats) return null;
 	try {
 		// Totals-only read: the full Cue aggregate is far heavier than three numbers.
-		return await window.maestro.cueStats.getSourceTotals(timeRange);
+		return await window.cldex.cueStats.getSourceTotals(timeRange);
 	} catch (err) {
 		logger.warn('Failed to fetch Cue totals for source chart:', undefined, err);
 		return null;
@@ -77,17 +77,17 @@ async function fetchUsageDashboard(timeRange: StatsTimeRange): Promise<UsageDash
 		// rejecting: they are additions to a dashboard that already works
 		// without them, and one failing query must not blank every chart.
 		const [stats, dbSize, delegation, lifetime, byDay] = await Promise.all([
-			window.maestro.stats.getAggregation(timeRange),
-			window.maestro.stats.getDatabaseSize(),
-			window.maestro.stats.getDelegationTotals(timeRange).catch((err) => {
+			window.cldex.stats.getAggregation(timeRange),
+			window.cldex.stats.getDatabaseSize(),
+			window.cldex.stats.getDelegationTotals(timeRange).catch((err) => {
 				logger.warn('Failed to fetch delegation totals:', undefined, err);
 				return null;
 			}),
-			window.maestro.stats.getDelegationTotals('all').catch((err) => {
+			window.cldex.stats.getDelegationTotals('all').catch((err) => {
 				logger.warn('Failed to fetch lifetime delegation totals:', undefined, err);
 				return null;
 			}),
-			window.maestro.stats.getDelegationByDay(timeRange).catch((err) => {
+			window.cldex.stats.getDelegationByDay(timeRange).catch((err) => {
 				logger.warn('Failed to fetch delegation day series:', undefined, err);
 				return [] as DelegationDay[];
 			}),
@@ -176,7 +176,7 @@ export function useUsageDashboardData({
 		if (!isOpen) return;
 
 		let debounceTimer: ReturnType<typeof setTimeout> | null = null;
-		const unsubscribe = window.maestro.stats.onStatsUpdate((table) => {
+		const unsubscribe = window.cldex.stats.onStatsUpdate((table) => {
 			if (!statsUpdateConcerns(table, USAGE_DASHBOARD_TABLES)) return;
 			if (debounceTimer) clearTimeout(debounceTimer);
 			debounceTimer = setTimeout(() => {

@@ -30,11 +30,11 @@ that report was handled without one, or because it almost went wrong.
 
 Reports arrive three ways. Check all three; they often overlap.
 
-| Channel                         | Where to look                                                                                           |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Email (serious/critical)        | `pedram@runmaestro.ai`, usually with an attached report                                                 |
-| Private advisory (GitHub)       | `gh api repos/RunMaestro/Maestro/security-advisories --jq '.[] \| "\(.ghsa_id) \(.state) \(.summary)"'` |
-| Public issue (`security` label) | `gh issue list -R RunMaestro/Maestro --label security --state open`                                     |
+| Channel                         | Where to look                                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Email (serious/critical)        | `developer@cldex.invalid`, usually with an attached report                                                |
+| Private advisory (GitHub)       | `gh api repos/caiqiyue/work-thread/security-advisories --jq '.[] \| "\(.ghsa_id) \(.state) \(.summary)"'` |
+| Public issue (`security` label) | `gh issue list -R caiqiyue/work-thread --label security --state open`                                     |
 
 Acknowledge the reporter within a day, before any analysis: thank them, say
 you are on it, and point them to Discord for a direct line. Do not promise a
@@ -72,7 +72,7 @@ Tell the reporter your score and why, and invite their view. Reporters accept
 a reasoned downgrade; they do not accept a silent one.
 
 Out of scope, per SECURITY.md: a process already running as the same user, an
-attacker with physical access, and bugs in the agent CLIs Maestro spawns.
+attacker with physical access, and bugs in the agent CLIs Cldex spawns.
 
 ## Phase 3: Advisory (draft)
 
@@ -86,23 +86,23 @@ versions (say plainly when there are none), Residual risk, Credits.
 Fill the fields over the API (PATCH accepts all of them while in draft):
 
 ```bash
-gh api -X PATCH repos/RunMaestro/Maestro/security-advisories/<GHSA> --input advisory.json
+gh api -X PATCH repos/caiqiyue/work-thread/security-advisories/<GHSA> --input advisory.json
 ```
 
-| Field                | Value                                                                                                                                    |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `cvss_vector_string` | from Phase 2                                                                                                                             |
-| `cwe_ids`            | every CWE that applies, most specific first                                                                                              |
-| `vulnerabilities`    | ecosystem `other`, name `Maestro`; one entry per channel: `<= 0.17.7` patched `0.17.8`, `>= 0.18.0-RC, <= 0.18.7-RC` patched `0.18.8-RC` |
-| `credits`            | every reporter, type `reporter`, earliest report first                                                                                   |
+| Field                | Value                                                                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `cvss_vector_string` | from Phase 2                                                                                                                           |
+| `cwe_ids`            | every CWE that applies, most specific first                                                                                            |
+| `vulnerabilities`    | ecosystem `other`, name `Cldex`; one entry per channel: `<= 0.17.7` patched `0.17.8`, `>= 0.18.0-RC, <= 0.18.7-RC` patched `0.18.8-RC` |
+| `credits`            | every reporter, type `reporter`, earliest report first                                                                                 |
 
-Ecosystem `other` is correct for a desktop app: nobody installs Maestro as a
+Ecosystem `other` is correct for a desktop app: nobody installs Cldex as a
 dependency, so there are no Dependabot alerts to send.
 
 **Request the CVE now**, while it is a draft:
 
 ```bash
-gh api -X POST repos/RunMaestro/Maestro/security-advisories/<GHSA>/cve
+gh api -X POST repos/caiqiyue/work-thread/security-advisories/<GHSA>/cve
 ```
 
 GitHub is the CNA for this repo and reviews within 3 working days. **Nothing
@@ -118,7 +118,7 @@ neither one is evidence either way. Request once, write down the date, and poll
 ### Fix on main
 
 - Work in the main checkout and commit to `main`. Push from a throwaway
-  worktree (`maestro-cli create-worktree`) with a real
+  worktree (`cldex-cli create-worktree`) with a real
   `npm ci --engine-strict=false` + `npm rebuild` when the shared
   `node_modules` holds rc's tree. Check `node_modules/fastify/package.json`
   against `package.json` before trusting any type-check.
@@ -166,7 +166,7 @@ In this order, each step only after the one before is verified:
 1. Both releases pass `release.mjs verify` (prerelease flag and `latest`
    checked).
 2. Publish the advisory:
-   `gh api -X PATCH repos/RunMaestro/Maestro/security-advisories/<GHSA> -f state=published`.
+   `gh api -X PATCH repos/caiqiyue/work-thread/security-advisories/<GHSA> -f state=published`.
    Confirm it is public: `curl -s -o /dev/null -w "%{http_code}" <advisory URL>`
    returns `200` with no login.
 3. Comment on and close any public issue for the bug: what changed, the fixed
@@ -200,7 +200,7 @@ In this order, each step only after the one before is verified:
 
 > Thank you for your time, energy, and report. I'm processing this now and will
 > get back to you as soon as possible. If you want to chat with me directly,
-> I'm available on the Maestro Discord.
+> I'm available on the Cldex Discord.
 
 ### Fixed and credited
 

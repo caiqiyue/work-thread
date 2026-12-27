@@ -6327,7 +6327,7 @@ This is a Symphony task document.
 								created_at: '2024-01-01',
 								updated_at: '2024-01-01',
 								labels: [
-									{ name: 'runmaestro.ai', color: '0075ca' },
+									{ name: 'cldex.invalid', color: '0075ca' },
 									{ name: 'enhancement', color: 'a2eeef' },
 									{ name: 'good first issue', color: '7057ff' },
 								],
@@ -6342,13 +6342,13 @@ This is a Symphony task document.
 			const handler = getIssuesHandler();
 			const result = await handler!({} as any, 'owner/repo');
 
-			// Should exclude the runmaestro.ai label
+			// Should exclude the cldex.invalid label
 			expect(result.issues[0].labels).toHaveLength(2);
 			expect(result.issues[0].labels).toContainEqual({ name: 'enhancement', color: 'a2eeef' });
 			expect(result.issues[0].labels).toContainEqual({ name: 'good first issue', color: '7057ff' });
 		});
 
-		it('should filter out the runmaestro.ai label from the labels list', async () => {
+		it('should filter out the cldex.invalid label from the labels list', async () => {
 			mockFetch
 				.mockResolvedValueOnce({
 					ok: true,
@@ -6363,7 +6363,7 @@ This is a Symphony task document.
 								user: { login: 'user' },
 								created_at: '2024-01-01',
 								updated_at: '2024-01-01',
-								labels: [{ name: 'runmaestro.ai', color: '0075ca' }],
+								labels: [{ name: 'cldex.invalid', color: '0075ca' }],
 							},
 						]),
 				})
@@ -6423,7 +6423,7 @@ This is a Symphony task document.
 								created_at: '2024-01-01',
 								updated_at: '2024-01-01',
 								labels: [
-									{ name: 'runmaestro.ai', color: '0075ca' },
+									{ name: 'cldex.invalid', color: '0075ca' },
 									{ name: 'blocking', color: 'e4e669' },
 								],
 							},
@@ -6436,7 +6436,7 @@ This is a Symphony task document.
 								user: { login: 'user' },
 								created_at: '2024-01-01',
 								updated_at: '2024-01-01',
-								labels: [{ name: 'runmaestro.ai', color: '0075ca' }],
+								labels: [{ name: 'cldex.invalid', color: '0075ca' }],
 							},
 						]),
 				})
@@ -6452,7 +6452,7 @@ This is a Symphony task document.
 			const blockedIssue = result.issues.find((i: any) => i.number === 1);
 			expect(blockedIssue.labels).toContainEqual({ name: 'blocking', color: 'e4e669' });
 
-			// Issue 2 should have no labels (runmaestro.ai filtered out)
+			// Issue 2 should have no labels (cldex.invalid filtered out)
 			const availableIssue = result.issues.find((i: any) => i.number === 2);
 			expect(availableIssue.labels).toHaveLength(0);
 		});

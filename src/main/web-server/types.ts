@@ -93,7 +93,7 @@ export interface LastResponsePreview {
 }
 
 /**
- * AI Tab type for multi-tab support within a Maestro session.
+ * AI Tab type for multi-tab support within a Cldex session.
  */
 export interface AITabData {
 	id: string;
@@ -259,7 +259,7 @@ export interface WebClient {
 	/**
 	 * The Web Login account behind this socket, resolved once at the upgrade
 	 * from the session cookie. Undefined when the gate is off and for
-	 * `maestro-cli` (admitted by its secret, not signed in), both of which mean
+	 * `cldex-cli` (admitted by its secret, not signed in), both of which mean
 	 * "the desktop" to `getActingUser()`. Every bridge dispatch from this client
 	 * runs in this user's acting context.
 	 */
@@ -271,7 +271,7 @@ export interface WebClient {
 	 */
 	sessionId?: string;
 	/**
-	 * True when the upgrade presented this boot's CLI secret (`maestro-cli`).
+	 * True when the upgrade presented this boot's CLI secret (`cldex-cli`).
 	 * A browser cannot set custom headers on a WebSocket upgrade, so this is
 	 * how a handler tells the CLI from a web client. Handlers a browser must
 	 * never reach (switching Live mode or its tunnel) refuse sockets without it.
@@ -439,21 +439,21 @@ export type StarTabCallback = (
  */
 export type SnoozeCommandCallback = (request: SnoozeCommandRequest) => Promise<SnoozeCommandResult>;
 /**
- * One draft verb (`maestro-cli drafts`), forwarded to the renderer that owns
+ * One draft verb (`cldex-cli drafts`), forwarded to the renderer that owns
  * the drafts. Resolves rather than rejects on a miss, for the same reason
  * `SnoozeCommandCallback` does.
  */
 export type DraftCommandCallback = (request: DraftCommandRequest) => Promise<DraftCommandResult>;
-/** `maestro-cli account` - list an agent's provider accounts, or switch it to one. Resolves on a miss. */
+/** `cldex-cli account` - list an agent's provider accounts, or switch it to one. Resolves on a miss. */
 export type AccountCommandCallback = (
 	request: AccountCommandRequest
 ) => Promise<AccountCommandResult>;
-/** `maestro-cli dispatch --shell` / `shell` - command mode in an AI chat. Resolves on a miss. */
+/** `cldex-cli dispatch --shell` / `shell` - command mode in an AI chat. Resolves on a miss. */
 export type ChatShellCommandCallback = (
 	request: ChatShellCommandRequest
 ) => Promise<ChatShellCommandResult>;
 /**
- * Reopen an agent's most recently closed tab (`maestro-cli tab reopen`). The
+ * Reopen an agent's most recently closed tab (`cldex-cli tab reopen`). The
  * closed-tab history lives only in the renderer, so it answers. Resolves rather
  * than rejects on a miss, for the same reason `SnoozeCommandCallback` does.
  */
@@ -479,7 +479,7 @@ export type DiffReviewCommandCallback = (
 	request: DiffReviewCommandRequest
 ) => Promise<DiffReviewCommandResult>;
 /**
- * `maestro-cli window` - list windows, or move an agent or a whole group
+ * `cldex-cli window` - list windows, or move an agent or a whole group
  * between them. Answered by the primary window through the same WindowContext
  * methods the Left Bar menus call. Resolves rather than rejects on a miss.
  */
@@ -535,12 +535,12 @@ export type OpenModalParams = { surface: string; tab?: string };
 export type OpenModalCallback = (params: OpenModalParams) => Promise<OpenSurfaceResult>;
 /**
  * Callback type for atomically creating a new AI tab and dispatching a prompt into it.
- * Returns the new tab id alongside success so callers (e.g. `maestro-cli dispatch
+ * Returns the new tab id alongside success so callers (e.g. `cldex-cli dispatch
  * --new-tab`) can address the same tab on later calls without owning a persistent
  * channel.
  */
 /**
- * Consult another agent and return its answer (`maestro-cli ask`).
+ * Consult another agent and return its answer (`cldex-cli ask`).
  *
  * Rides the same cross-agent consult path a typed `@mention` does - a hidden
  * tab on the target, no focus, no unread - but resolves with the answer instead
@@ -577,7 +577,7 @@ export type ConsultAgentResult = {
 export type ConsultAgentCallback = (params: ConsultAgentParams) => Promise<ConsultAgentResult>;
 /**
  * Mark a delivered CLI dispatch in the transcript of the agent that ran it
- * (`maestro-cli dispatch` from an agent's shell). Fire-and-forget: the dispatch
+ * (`cldex-cli dispatch` from an agent's shell). Fire-and-forget: the dispatch
  * already succeeded, and the pill is a record of it, not part of it.
  */
 export type NoteAgentDelegationCallback = (notice: AgentDelegationNotice) => void;
@@ -604,7 +604,7 @@ export type NewAITabWithPromptCallback = (
  * renderer's authoritative execution queue. When the target session is busy the
  * prompt joins `session.executionQueue` (FIFO by timestamp); when idle it is
  * dispatched immediately through the same path as a plain `dispatch`. Surfaced
- * so `maestro-cli dispatch --queue` can report the queue position to callers.
+ * so `cldex-cli dispatch --queue` can report the queue position to callers.
  */
 export type EnqueueCommandFailureReason = 'session-not-found' | 'tab-not-found' | 'no-ai-tabs';
 export type EnqueueCommandResult = {
@@ -637,7 +637,7 @@ export type EnqueueCommandCallback = (
 ) => Promise<EnqueueCommandResult>;
 /**
  * A single queued item, mirrored from the renderer's executionQueue for CLI
- * inspection (`maestro-cli queue list`). Tracks the renderer QueuedItem shape.
+ * inspection (`cldex-cli queue list`). Tracks the renderer QueuedItem shape.
  */
 export interface QueuedItemSnapshot {
 	id: string;
@@ -652,7 +652,7 @@ export interface QueuedItemSnapshot {
 }
 /**
  * Per-session queue snapshot returned by the list_queue round-trip. Carries the
- * session state alongside the queued items so `maestro-cli queue list` can show
+ * session state alongside the queued items so `cldex-cli queue list` can show
  * whether the agent is currently busy.
  */
 export interface QueueSessionSnapshot {
@@ -700,7 +700,7 @@ export type OpenBrowserTabCallback = (
 export type CloseBrowserTabCallback = (tabId: string) => Promise<boolean>;
 
 /**
- * Design Mode by selector or by region (`maestro-cli browser-pick`). Names an
+ * Design Mode by selector or by region (`cldex-cli browser-pick`). Names an
  * element (`selector`) or a region in guest CSS px (`rect`), exactly one.
  * `tab` is either the tab id `open-browser` returned or the tab's Coworking id
  * (`browser:N`), resolved against `sessionId`. The pick runs through the
@@ -737,7 +737,7 @@ export type PickBrowserElementCallback = (
 	request: PickBrowserElementRequest
 ) => Promise<PickBrowserElementResult>;
 /**
- * Set or read a browser tab's viewport preset (`maestro-cli browser-viewport`).
+ * Set or read a browser tab's viewport preset (`cldex-cli browser-viewport`).
  * `tab` is either the tab id `open-browser` returned or the tab's Coworking id
  * (`browser:N`), resolved against `sessionId`, as `PickBrowserElementRequest`'s
  * is. With `preset` the tab is set to it; without, it is only read. Runs through
@@ -765,7 +765,7 @@ export type BrowserViewportCallback = (
 	request: BrowserViewportRequest
 ) => Promise<BrowserViewportResult>;
 /**
- * One Design Mode chip verb (`maestro-cli browser-picks`), forwarded to the
+ * One Design Mode chip verb (`cldex-cli browser-picks`), forwarded to the
  * renderer that holds the chips staged in the agent's composer and answered
  * with what it found or removed. Resolves rather than rejects on a miss, for
  * the same reason `SnoozeCommandCallback` does.
@@ -992,7 +992,7 @@ export type InteractMovementDesignerCallback = (
 export type NotifyCenterFlashCallback = (params: NotifyCenterFlashParams) => Promise<boolean>;
 /**
  * Everything a support package collects from (agent detector, process manager,
- * stores). `maestro-cli support-package` and `feedback submit --support-package`
+ * stores). `cldex-cli support-package` and `feedback submit --support-package`
  * need it to build the same zip the desktop's Create Debug Package does.
  */
 export type GetDebugPackageDepsCallback = () => DebugPackageDependencies;
@@ -1025,7 +1025,7 @@ export type LaunchGoalRunCallback = (
 	}
 ) => Promise<{
 	success: boolean;
-	/** Id of the AI tab the run surfaces on, for the `maestro://` deep link. */
+	/** Id of the AI tab the run surfaces on, for the `cldex://` deep link. */
 	tabId?: string;
 	/** Stable machine-readable failure code (AGENT_BUSY, SESSION_NOT_FOUND, ...). */
 	code?: string;
@@ -1048,13 +1048,13 @@ export type GetBionifyReadingModeCallback = () => boolean;
 export type GetCustomCommandsCallback = () => CustomAICommand[];
 
 // =============================================================================
-// External Session Inspection (maestro-cli session list / session show)
+// External Session Inspection (cldex-cli session list / session show)
 // =============================================================================
 
 /**
- * Single open AI tab surfaced by `maestro-cli session list`.
+ * Single open AI tab surfaced by `cldex-cli session list`.
  *
- * `tabId` is the addressable identifier consumers (Maestro-Discord, Cue) pass
+ * `tabId` is the addressable identifier consumers (Cldex-Discord, Cue) pass
  * back to `dispatch --session <id>` and `session show <id>`. `sessionId` is
  * an alias kept for symmetry with `dispatch`'s response shape - the duplicate
  * field lets polling consumers use whichever name they prefer.
@@ -1356,8 +1356,8 @@ export type UpdateSessionSshCallback = (
  * Update an agent's editable per-session config from the CLI/web. `configPatch`
  * is a partial bag of the fields the Edit Agent modal exposes (nudge / new
  * session message, custom binary path / args / env vars, model, effort, context
- * window, and the Claude token-source tri-state `enableMaestroP` /
- * `maestroPMode` / `maestroPPath`). Only the provided keys are applied; a key
+ * window, and the Claude token-source tri-state `enableCldexP` /
+ * `cldexPMode` / `cldexPPath`). Only the provided keys are applied; a key
  * present with value `null` clears that field to undefined. Typed as a plain
  * record because the payload crosses the IPC bridge to the renderer.
  */
@@ -1443,7 +1443,7 @@ export type ListWorktreesForSessionCallback = (sessionId: string) => Promise<Lis
 // =============================================================================
 
 /**
- * Group chat message and state as the web interface and maestro-cli see them.
+ * Group chat message and state as the web interface and cldex-cli see them.
  * The shapes live in shared/groupChatRemote so the renderer that answers these
  * requests and the bridge that relays them cannot drift.
  */

@@ -112,7 +112,7 @@ export interface ManagedProcess {
 	 *  need to inspect on disk (Copilot CLI events.jsonl). */
 	agentSessionId?: string;
 	/**
-	 * The resumed claude session this turn's session is a copy of (maestro-p's
+	 * The resumed claude session this turn's session is a copy of (cldex-p's
 	 * `copied_from_session_id`: claude carried the conversation to the signed-in
 	 * account under a new id). Forwarded with `process:session-id` so the tab
 	 * adopts the copy instead of keeping the resumed id.
@@ -165,11 +165,11 @@ export interface ManagedProcess {
 	sshRemotePidFile?: string;
 	dataBuffer?: string;
 	dataBufferTimeout?: NodeJS.Timeout;
-	/** Env vars Maestro explicitly set on this process (global, then the session's own set or else the agent-level set),
-	 *  with `~/` paths expanded and MAESTRO_SESSION_RESUMED included when applicable.
+	/** Env vars Cldex explicitly set on this process (global, then the session's own set or else the agent-level set),
+	 *  with `~/` paths expanded and CLDEX_SESSION_RESUMED included when applicable.
 	 *  Inherited system env is NOT included - this is the actionable set shown in the
 	 *  Process Details modal. */
-	maestroEnvVars?: Record<string, string>;
+	cldexEnvVars?: Record<string, string>;
 	/** Kill/interrupt handle for server-backed processes (OpenCode SDK path). When
 	 *  set, this process has no `ptyProcess`/`childProcess`; ProcessManager routes
 	 *  lifecycle calls through here instead of OS signals. */

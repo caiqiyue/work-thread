@@ -62,7 +62,7 @@ function createMockAgentConfig(overrides: Partial<AgentConfig> = {}): AgentConfi
 // Setup
 // ============================================================================
 
-// Mock window.maestro (add to existing window, don't replace it)
+// Mock window.cldex (add to existing window, don't replace it)
 const mockSpawn = vi.fn().mockResolvedValue({ pid: 123, success: true });
 const mockKill = vi.fn().mockResolvedValue(true);
 const mockInterrupt = vi.fn().mockResolvedValue(true);
@@ -70,7 +70,7 @@ const mockDetect = vi.fn().mockResolvedValue([]);
 const mockGetAgent = vi.fn().mockResolvedValue(null);
 const mockClearError = vi.fn().mockResolvedValue(undefined);
 
-(window as any).maestro = {
+(window as any).cldex = {
 	process: {
 		spawn: mockSpawn,
 		kill: mockKill,
@@ -86,7 +86,7 @@ const mockClearError = vi.fn().mockResolvedValue(undefined);
 	prompts: {
 		get: vi.fn((id: string) => {
 			const prompts: Record<string, string> = {
-				'maestro-system-prompt': 'Mock system prompt for {{CWD}}',
+				'cldex-system-prompt': 'Mock system prompt for {{CWD}}',
 				'autorun-synopsis': '',
 				'image-only-default': 'Describe this image',
 				'commit-command': '',
@@ -106,8 +106,8 @@ vi.mock('../../../renderer/services/git', () => ({
 	},
 }));
 
-// Prompt content is now loaded via window.maestro.prompts.get() and cached at module level.
-// The window.maestro.prompts mock is set up below in the window.maestro block.
+// Prompt content is now loaded via window.cldex.prompts.get() and cached at module level.
+// The window.cldex.prompts mock is set up below in the window.cldex block.
 
 // Mock substituteTemplateVariables - pass through the template as-is for simplicity
 vi.mock('../../../renderer/utils/templateVariables', () => ({
@@ -318,7 +318,7 @@ describe('agentStore', () => {
 			expect(updated.aiTabs[0].agentError).toBeUndefined();
 		});
 
-		it('calls window.maestro.agentError.clearError IPC', () => {
+		it('calls window.cldex.agentError.clearError IPC', () => {
 			const session = createMockSession({ id: 'session-1', state: 'error' });
 			useSessionStore.getState().setSessions([session]);
 
@@ -1505,7 +1505,7 @@ describe('agentStore', () => {
 				expect(requestTabAutoNameForMessage).not.toHaveBeenCalled();
 			});
 
-			it("does not name a tab from a released consult hold (Maestro's own note)", async () => {
+			it("does not name a tab from a released consult hold (Cldex's own note)", async () => {
 				seedUnnamedTab();
 				await useAgentStore.getState().processQueuedItem(
 					'session-1',

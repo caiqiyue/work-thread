@@ -1,6 +1,6 @@
 /**
- * Covers the document-name half of the `maestro:configureAutoRun` listener -
- * the renderer end of `maestro-cli auto-run --save-as` and `--launch`.
+ * Covers the document-name half of the `cldex:configureAutoRun` listener -
+ * the renderer end of `cldex-cli auto-run --save-as` and `--launch`.
  */
 import { renderHook } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -34,7 +34,7 @@ vi.mock('../../../../renderer/utils/sentry', () => ({
 
 const ack = vi.fn();
 const SESSION_ID = 'agent-1';
-const FOLDER = '/repo/.maestro/playbooks';
+const FOLDER = '/repo/.cldex/playbooks';
 
 function makeSession(): Session {
 	return createMockSession({
@@ -65,7 +65,7 @@ function setup(startBatchRun: ReturnType<typeof vi.fn>, sessions: Session[] = [m
 
 function launch(config: Record<string, unknown> = {}) {
 	window.dispatchEvent(
-		new CustomEvent('maestro:configureAutoRun', {
+		new CustomEvent('cldex:configureAutoRun', {
 			detail: {
 				sessionId: SESSION_ID,
 				config: {
@@ -83,19 +83,19 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	(window as any).maestro = {
+	(window as any).cldex = {
 		process: { sendRemoteConfigureAutoRunResponse: ack },
 		logger: { log: vi.fn() },
 	};
 });
 
 // that kept the absolute paths could never run.
-describe('maestro:configureAutoRun document names', () => {
+describe('cldex:configureAutoRun document names', () => {
 	const create = vi.fn();
 
 	beforeEach(() => {
 		create.mockResolvedValue({ success: true, playbook: { id: 'pb-1' } });
-		(window as any).maestro.playbooks = { create };
+		(window as any).cldex.playbooks = { create };
 	});
 
 	it('saves a playbook with folder-relative names without .md', async () => {

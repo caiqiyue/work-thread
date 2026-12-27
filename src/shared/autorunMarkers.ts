@@ -1,5 +1,5 @@
 /**
- * Maestro's Auto Run document markers, and what state each one is in.
+ * Cldex's Auto Run document markers, and what state each one is in.
  *
  * A playbook carries three kinds of HTML-comment marker, and they share a
  * problem: an HTML comment renders as nothing, so a marker that is actively
@@ -11,16 +11,16 @@
  *
  * | Marker              | Effect when live                                  |
  * | ------------------- | ------------------------------------------------- |
- * | `MAESTRO:HITL`      | Pauses the run until a human ticks the box         |
- * | `maestro:halt`      | Refuses to start; must be removed by hand          |
- * | `MAESTRO:MODEL`     | Changes the model/effort the next task runs at     |
+ * | `CLDEX:HITL`      | Pauses the run until a human ticks the box         |
+ * | `cldex:halt`      | Refuses to start; must be removed by hand          |
+ * | `CLDEX:MODEL`     | Changes the model/effort the next task runs at     |
  *
  * This module owns the regexes and the state resolution for all three, so the
  * engines and the renderer agree on what is live. It lives in `shared/` because
  * the CLI engine cannot import from `src/renderer`, and a marker that meant one
  * thing to the engine and another to the pill would be worse than no pill.
  *
- * {@link scanMaestroMarkers} is the rendering side: every marker, with status.
+ * {@link scanCldexMarkers} is the rendering side: every marker, with status.
  * {@link findPendingHitlGate} and {@link detectHaltMarker} are the engine side,
  * moved here unchanged from the desktop and CLI engines respectively.
  */
@@ -33,29 +33,29 @@ import {
 import { parseModelMarker, type ModelHint } from './autorunModelHints';
 
 /**
- * `<!-- MAESTRO:HITL reason="..." artifact="..." -->`
+ * `<!-- CLDEX:HITL reason="..." artifact="..." -->`
  *
  * The marker may span multiple lines in source, but a single line is the unit
  * because playbook authors place it on its own line per the documented
  * convention.
  */
-export const HITL_MARKER_REGEX = /<!--\s*MAESTRO:HITL\b([^]*?)-->/;
+export const HITL_MARKER_REGEX = /<!--\s*CLDEX:HITL\b([^]*?)-->/;
 
 /**
- * `<!-- maestro:halt -->` or `<!-- maestro:halt: reason -->`
+ * `<!-- cldex:halt -->` or `<!-- cldex:halt: reason -->`
  *
  * Case-insensitive on the keyword to tolerate agent variations, but the literal
- * token `maestro:halt` is required to keep false positives effectively zero.
+ * token `cldex:halt` is required to keep false positives effectively zero.
  */
-export const HALT_MARKER_REGEX = /<!--\s*maestro:halt\s*(?::\s*([^>]*?))?\s*-->/i;
+export const HALT_MARKER_REGEX = /<!--\s*cldex:halt\s*(?::\s*([^>]*?))?\s*-->/i;
 
-/** `<!-- MAESTRO:MODEL tier="high" effort="high" -->` */
-export const MODEL_MARKER_REGEX = /<!--\s*MAESTRO:MODEL\b([^]*?)-->/i;
+/** `<!-- CLDEX:MODEL tier="high" effort="high" -->` */
+export const MODEL_MARKER_REGEX = /<!--\s*CLDEX:MODEL\b([^]*?)-->/i;
 
 /**
  * Inline code spans, so a marker someone QUOTED in prose is not obeyed.
  *
- * `` `<!-- maestro:halt: reason -->` `` in a sentence is an author showing the
+ * `` `<!-- cldex:halt: reason -->` `` in a sentence is an author showing the
  * syntax; the same bytes without backticks are an agent using it. Markers carry
  * no backticks of their own, so the naive lazy match is exact here.
  */
@@ -67,7 +67,7 @@ function stripInlineCode(line: string): string {
 }
 
 /** Any of the three, for the cheap "is this comment ours at all" test. */
-const ANY_MARKER_REGEX = /<!--\s*(?:MAESTRO:HITL|maestro:halt|MAESTRO:MODEL)\b/i;
+const ANY_MARKER_REGEX = /<!--\s*(?:CLDEX:HITL|cldex:halt|CLDEX:MODEL)\b/i;
 
 export interface HitlGate {
 	reason: string;
@@ -193,7 +193,7 @@ export interface HaltMarker {
 }
 
 /**
- * Find the `<!-- maestro:halt -->` early-exit marker a run must obey.
+ * Find the `<!-- cldex:halt -->` early-exit marker a run must obey.
  *
  * An EXECUTING agent writes this marker into the current Auto Run document to
  * abort the whole playbook: no further tasks in this document, no further
@@ -203,7 +203,7 @@ export interface HaltMarker {
  * The hard part is that an AUTHORING agent writes the same bytes for the
  * opposite purpose. Playbook authors are told they may call out halt-worthy
  * conditions, so they produce lines like "if the build is broken, write
- * `<!-- maestro:halt: build broken -->`" - a DESCRIPTION of a halt, not a
+ * `<!-- cldex:halt: build broken -->`" - a DESCRIPTION of a halt, not a
  * halt. Matched naively that description blocks the playbook before its first
  * task ever runs, and because an HTML comment renders as nothing, the user sees
  * a playbook that refuses to start with no visible cause. That is the failure
@@ -256,7 +256,7 @@ export function detectHaltMarker(content: string): { halted: boolean; reason?: s
 export function describeUnresolvedHaltMarker(document: string, halt: HaltMarker): string {
 	return `Document "${document}" contains an unresolved halt marker on line ${halt.line + 1}${
 		halt.reason ? `: ${halt.reason}` : ''
-	}. Remove the <!-- maestro:halt --> marker before re-running. If the playbook only means to DESCRIBE when a run should stop, wrap the marker in backticks or a code fence so it reads as an example.`;
+	}. Remove the <!-- cldex:halt --> marker before re-running. If the playbook only means to DESCRIBE when a run should stop, wrap the marker in backticks or a code fence so it reads as an example.`;
 }
 
 /**
@@ -269,7 +269,7 @@ export function describeUnresolvedHaltMarker(document: string, halt: HaltMarker)
  *   passed, and a halt blocks wherever it sits.
  * - `spent` - it has already been passed and is now inert. A HITL gate whose
  *   box has been ticked; a model hint whose section is finished.
- * - `invalid` - it names a value Maestro does not understand, so it will be
+ * - `invalid` - it names a value Cldex does not understand, so it will be
  *   ignored. Worth showing loudly: the author thinks it is doing something.
  *
  * The `upcoming` / `spent` split exists because collapsing them told the reader
@@ -301,7 +301,7 @@ export interface ScannedMarker {
 }
 
 /**
- * Every Maestro marker in a document, in source order, each with its status.
+ * Every Cldex marker in a document, in source order, each with its status.
  *
  * This is what the renderer draws pills from. It answers the question a reader
  * actually has - "is this thing going to stop my run?" - rather than merely
@@ -323,7 +323,7 @@ export interface ScannedMarker {
  * and quotation-aware in the same three positions {@link findHaltMarker} uses,
  * so the pill and the engine cannot disagree about whether a run will stop.
  */
-export function scanMaestroMarkers(content: string): ScannedMarker[] {
+export function scanCldexMarkers(content: string): ScannedMarker[] {
 	const markers: ScannedMarker[] = [];
 	// HITL markers whose status is still unknown because no task has appeared
 	// below them yet. Resolved in bulk when the next task line decides for all.
@@ -441,7 +441,7 @@ export function scanMaestroMarkers(content: string): ScannedMarker[] {
 	return markers;
 }
 
-/** True when a line carries any Maestro marker. Cheap pre-filter for renderers. */
-export function hasMaestroMarker(text: string): boolean {
+/** True when a line carries any Cldex marker. Cheap pre-filter for renderers. */
+export function hasCldexMarker(text: string): boolean {
 	return ANY_MARKER_REGEX.test(text);
 }

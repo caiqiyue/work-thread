@@ -1,7 +1,7 @@
 /**
  * Cue IPC service
  *
- * Wraps all window.maestro.cue.* IPC calls with consistent error handling via
+ * Wraps all window.cldex.cue.* IPC calls with consistent error handling via
  * createIpcMethod. Read methods return a safe default on failure; write methods
  * rethrow so callers can handle or report errors.
  */
@@ -27,7 +27,7 @@ export const cueService = {
 
 	async getSettings(): Promise<CueSettings> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.getSettings(),
+			call: () => window.cldex.cue.getSettings(),
 			errorContext: 'Cue getSettings',
 			defaultValue: {} as CueSettings,
 		});
@@ -35,7 +35,7 @@ export const cueService = {
 
 	async saveSettings(settings: CueSettings): Promise<CueSaveSettingsResult> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.saveSettings(settings),
+			call: () => window.cldex.cue.saveSettings(settings),
 			errorContext: 'Cue saveSettings',
 			rethrow: true,
 		});
@@ -43,7 +43,7 @@ export const cueService = {
 
 	async getStatus(): Promise<CueSessionStatus[]> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.getStatus(),
+			call: () => window.cldex.cue.getStatus(),
 			errorContext: 'Cue getStatus',
 			defaultValue: [],
 		});
@@ -51,7 +51,7 @@ export const cueService = {
 
 	async getGraphData(): Promise<CueGraphSession[]> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.getGraphData(),
+			call: () => window.cldex.cue.getGraphData(),
 			errorContext: 'Cue getGraphData',
 			// An empty graph is a real answer (no cue.yaml anywhere). A failed
 			// read must not look like one: the graph view would count it as a
@@ -62,7 +62,7 @@ export const cueService = {
 
 	async getActiveRuns(): Promise<CueRunResult[]> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.getActiveRuns(),
+			call: () => window.cldex.cue.getActiveRuns(),
 			errorContext: 'Cue getActiveRuns',
 			defaultValue: [],
 		});
@@ -70,7 +70,7 @@ export const cueService = {
 
 	async getActivityLog(limit?: number): Promise<CueRunResult[]> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.getActivityLog(limit),
+			call: () => window.cldex.cue.getActivityLog(limit),
 			errorContext: 'Cue getActivityLog',
 			defaultValue: [],
 		});
@@ -82,7 +82,7 @@ export const cueService = {
 		includeHeartbeats: boolean;
 	}): Promise<CueFleetRunGroup[]> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.getFleetHourRuns(options),
+			call: () => window.cldex.cue.getFleetHourRuns(options),
 			errorContext: 'Cue getFleetHourRuns',
 			// The hour list says "Nothing ran" for an empty answer; a failed
 			// query must not read the same.
@@ -92,7 +92,7 @@ export const cueService = {
 
 	async getQueueStatus(): Promise<Record<string, number>> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.getQueueStatus(),
+			call: () => window.cldex.cue.getQueueStatus(),
 			errorContext: 'Cue getQueueStatus',
 			defaultValue: {},
 		});
@@ -100,7 +100,7 @@ export const cueService = {
 
 	async getMetrics(): Promise<import('../../main/cue/cue-metrics').CueMetrics | null> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.getMetrics(),
+			call: () => window.cldex.cue.getMetrics(),
 			errorContext: 'Cue getMetrics',
 			defaultValue: null,
 		});
@@ -108,7 +108,7 @@ export const cueService = {
 
 	async getFanInHealth(): Promise<import('../../main/cue/cue-fan-in-tracker').FanInHealthEntry[]> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.getFanInHealth(),
+			call: () => window.cldex.cue.getFanInHealth(),
 			errorContext: 'Cue getFanInHealth',
 			defaultValue: [],
 		});
@@ -126,7 +126,7 @@ export const cueService = {
 		// in handleSave (which is now strictly more informative - the IPC
 		// error message propagates instead of "did not persist").
 		return createIpcMethod({
-			call: () => window.maestro.cue.readYaml(projectRoot),
+			call: () => window.cldex.cue.readYaml(projectRoot),
 			errorContext: 'Cue readYaml',
 			rethrow: true,
 		});
@@ -134,7 +134,7 @@ export const cueService = {
 
 	async loadPipelineLayout(): Promise<Record<string, unknown> | null> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.loadPipelineLayout(),
+			call: () => window.cldex.cue.loadPipelineLayout(),
 			errorContext: 'Cue loadPipelineLayout',
 			defaultValue: null,
 		});
@@ -147,7 +147,7 @@ export const cueService = {
 		// fallback. Callers (CueYamlEditor) already catch the rejection and
 		// gate Save by setting isValid=false + a meaningful error.
 		return createIpcMethod({
-			call: () => window.maestro.cue.validateYaml(content),
+			call: () => window.cldex.cue.validateYaml(content),
 			errorContext: 'Cue validateYaml',
 			rethrow: true,
 		});
@@ -157,7 +157,7 @@ export const cueService = {
 
 	async enable(): Promise<void> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.enable(),
+			call: () => window.cldex.cue.enable(),
 			errorContext: 'Cue enable',
 			rethrow: true,
 		});
@@ -165,7 +165,7 @@ export const cueService = {
 
 	async disable(): Promise<void> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.disable(),
+			call: () => window.cldex.cue.disable(),
 			errorContext: 'Cue disable',
 			rethrow: true,
 		});
@@ -173,7 +173,7 @@ export const cueService = {
 
 	async stopRun(runId: string): Promise<boolean> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.stopRun(runId),
+			call: () => window.cldex.cue.stopRun(runId),
 			errorContext: 'Cue stopRun',
 			rethrow: true,
 		});
@@ -185,7 +185,7 @@ export const cueService = {
 	// rather than throwing on completed/stopped runs.
 	async getRunLiveOutput(runId: string): Promise<{ stdout: string; stderr: string } | null> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.getRunLiveOutput(runId),
+			call: () => window.cldex.cue.getRunLiveOutput(runId),
 			errorContext: 'Cue getRunLiveOutput',
 			defaultValue: null,
 		});
@@ -193,7 +193,7 @@ export const cueService = {
 
 	async stopAll(): Promise<void> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.stopAll(),
+			call: () => window.cldex.cue.stopAll(),
 			errorContext: 'Cue stopAll',
 			rethrow: true,
 		});
@@ -205,7 +205,7 @@ export const cueService = {
 		sourceAgentId?: string
 	): Promise<boolean> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.triggerSubscription(subscriptionName, prompt, sourceAgentId),
+			call: () => window.cldex.cue.triggerSubscription(subscriptionName, prompt, sourceAgentId),
 			errorContext: 'Cue triggerSubscription',
 			rethrow: true,
 		});
@@ -213,7 +213,7 @@ export const cueService = {
 
 	async refreshSession(sessionId: string, projectRoot: string): Promise<void> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.refreshSession(sessionId, projectRoot),
+			call: () => window.cldex.cue.refreshSession(sessionId, projectRoot),
 			errorContext: 'Cue refreshSession',
 			rethrow: true,
 		});
@@ -221,7 +221,7 @@ export const cueService = {
 
 	async removeSession(sessionId: string): Promise<void> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.removeSession(sessionId),
+			call: () => window.cldex.cue.removeSession(sessionId),
 			errorContext: 'Cue removeSession',
 			rethrow: true,
 		});
@@ -233,7 +233,7 @@ export const cueService = {
 
 	async listScheduledTasks(): Promise<{ tasks: ScheduledTask[]; warnings: string[] }> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.listScheduledTasks(),
+			call: () => window.cldex.cue.listScheduledTasks(),
 			errorContext: 'Cue listScheduledTasks',
 			defaultValue: { tasks: [], warnings: [] },
 		});
@@ -241,7 +241,7 @@ export const cueService = {
 
 	async createScheduledTask(input: ScheduledTaskCreateInput): Promise<{ names: string[] }> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.createScheduledTask(input),
+			call: () => window.cldex.cue.createScheduledTask(input),
 			errorContext: 'Cue createScheduledTask',
 			rethrow: true,
 		});
@@ -253,7 +253,7 @@ export const cueService = {
 		patch: ScheduledTaskUpdateInput
 	): Promise<{ updated: boolean; reason?: string }> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.updateScheduledTask(projectRoot, name, patch),
+			call: () => window.cldex.cue.updateScheduledTask(projectRoot, name, patch),
 			errorContext: 'Cue updateScheduledTask',
 			rethrow: true,
 		});
@@ -264,7 +264,7 @@ export const cueService = {
 		name: string
 	): Promise<{ removed: boolean; reason?: string }> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.cancelScheduledTask(projectRoot, name),
+			call: () => window.cldex.cue.cancelScheduledTask(projectRoot, name),
 			errorContext: 'Cue cancelScheduledTask',
 			rethrow: true,
 		});
@@ -282,7 +282,7 @@ export const cueService = {
 		options?: { preserveForeign?: boolean; baseContent?: string | null }
 	): Promise<{ changed: boolean; content: string; conflict?: boolean }> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.writeYaml(projectRoot, content, promptFiles, options),
+			call: () => window.cldex.cue.writeYaml(projectRoot, content, promptFiles, options),
 			errorContext: 'Cue writeYaml',
 			rethrow: true,
 		});
@@ -292,7 +292,7 @@ export const cueService = {
 	 *  kept, with only this install's removed (`preservedForeign` > 0). */
 	async deleteYaml(projectRoot: string): Promise<{ deleted: boolean; preservedForeign: number }> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.deleteYaml(projectRoot),
+			call: () => window.cldex.cue.deleteYaml(projectRoot),
 			errorContext: 'Cue deleteYaml',
 			rethrow: true,
 		});
@@ -311,7 +311,7 @@ export const cueService = {
 		warnings: string[];
 	}> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.renamePipeline(oldName, newName),
+			call: () => window.cldex.cue.renamePipeline(oldName, newName),
 			errorContext: 'Cue renamePipeline',
 			rethrow: true,
 		});
@@ -324,7 +324,7 @@ export const cueService = {
 		enabled: boolean
 	): Promise<{ subscriptionsUpdated: number; rootsWritten: string[]; warnings: string[] }> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.setPipelinesEnabled(pipelineNames, enabled),
+			call: () => window.cldex.cue.setPipelinesEnabled(pipelineNames, enabled),
 			errorContext: 'Cue setPipelinesEnabled',
 			rethrow: true,
 		});
@@ -332,7 +332,7 @@ export const cueService = {
 
 	async savePipelineLayout(layout: Record<string, unknown>): Promise<void> {
 		return createIpcMethod({
-			call: () => window.maestro.cue.savePipelineLayout(layout),
+			call: () => window.cldex.cue.savePipelineLayout(layout),
 			errorContext: 'Cue savePipelineLayout',
 			rethrow: true,
 		});
@@ -341,6 +341,6 @@ export const cueService = {
 	// ── Event passthrough ─────────────────────────────────────────────────────
 
 	onActivityUpdate(callback: (data: CueLogPayload) => void): () => void {
-		return window.maestro.cue.onActivityUpdate(callback);
+		return window.cldex.cue.onActivityUpdate(callback);
 	},
 };

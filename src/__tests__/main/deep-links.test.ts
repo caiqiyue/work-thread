@@ -42,29 +42,29 @@ import { parseDeepLink, setupDeepLinkHandling } from '../../main/deep-links';
 
 describe('parseDeepLink', () => {
 	describe('focus action', () => {
-		it('should parse maestro://focus', () => {
-			expect(parseDeepLink('maestro://focus')).toEqual({ action: 'focus' });
+		it('should parse cldex://focus', () => {
+			expect(parseDeepLink('cldex://focus')).toEqual({ action: 'focus' });
 		});
 
 		it('should parse empty path as focus', () => {
-			expect(parseDeepLink('maestro://')).toEqual({ action: 'focus' });
+			expect(parseDeepLink('cldex://')).toEqual({ action: 'focus' });
 		});
 
 		it('should parse protocol-only as focus', () => {
-			expect(parseDeepLink('maestro:')).toEqual({ action: 'focus' });
+			expect(parseDeepLink('cldex:')).toEqual({ action: 'focus' });
 		});
 	});
 
 	describe('session action', () => {
 		it('should parse session URL', () => {
-			expect(parseDeepLink('maestro://session/abc123')).toEqual({
+			expect(parseDeepLink('cldex://session/abc123')).toEqual({
 				action: 'session',
 				sessionId: 'abc123',
 			});
 		});
 
 		it('should parse session URL with tab', () => {
-			expect(parseDeepLink('maestro://session/abc123/tab/tab456')).toEqual({
+			expect(parseDeepLink('cldex://session/abc123/tab/tab456')).toEqual({
 				action: 'session',
 				sessionId: 'abc123',
 				tabId: 'tab456',
@@ -72,14 +72,14 @@ describe('parseDeepLink', () => {
 		});
 
 		it('should decode URI-encoded session IDs', () => {
-			expect(parseDeepLink('maestro://session/session%20with%20space')).toEqual({
+			expect(parseDeepLink('cldex://session/session%20with%20space')).toEqual({
 				action: 'session',
 				sessionId: 'session with space',
 			});
 		});
 
 		it('should decode URI-encoded tab IDs', () => {
-			expect(parseDeepLink('maestro://session/abc/tab/tab%2Fslash')).toEqual({
+			expect(parseDeepLink('cldex://session/abc/tab/tab%2Fslash')).toEqual({
 				action: 'session',
 				sessionId: 'abc',
 				tabId: 'tab/slash',
@@ -87,12 +87,12 @@ describe('parseDeepLink', () => {
 		});
 
 		it('should return null for session without ID', () => {
-			expect(parseDeepLink('maestro://session')).toBeNull();
-			expect(parseDeepLink('maestro://session/')).toBeNull();
+			expect(parseDeepLink('cldex://session')).toBeNull();
+			expect(parseDeepLink('cldex://session/')).toBeNull();
 		});
 
 		it('should ignore extra path segments after tab ID', () => {
-			const result = parseDeepLink('maestro://session/abc/tab/tab1/extra/stuff');
+			const result = parseDeepLink('cldex://session/abc/tab/tab1/extra/stuff');
 			expect(result).toEqual({
 				action: 'session',
 				sessionId: 'abc',
@@ -103,46 +103,46 @@ describe('parseDeepLink', () => {
 
 	describe('group action', () => {
 		it('should parse group URL', () => {
-			expect(parseDeepLink('maestro://group/grp789')).toEqual({
+			expect(parseDeepLink('cldex://group/grp789')).toEqual({
 				action: 'group',
 				groupId: 'grp789',
 			});
 		});
 
 		it('should decode URI-encoded group IDs', () => {
-			expect(parseDeepLink('maestro://group/group%20name')).toEqual({
+			expect(parseDeepLink('cldex://group/group%20name')).toEqual({
 				action: 'group',
 				groupId: 'group name',
 			});
 		});
 
 		it('should return null for group without ID', () => {
-			expect(parseDeepLink('maestro://group')).toBeNull();
-			expect(parseDeepLink('maestro://group/')).toBeNull();
+			expect(parseDeepLink('cldex://group')).toBeNull();
+			expect(parseDeepLink('cldex://group/')).toBeNull();
 		});
 	});
 
 	describe('Windows compatibility', () => {
-		it('should handle Windows maestro: prefix (no double slash)', () => {
-			expect(parseDeepLink('maestro:session/abc123')).toEqual({
+		it('should handle Windows cldex: prefix (no double slash)', () => {
+			expect(parseDeepLink('cldex:session/abc123')).toEqual({
 				action: 'session',
 				sessionId: 'abc123',
 			});
 		});
 
 		it('should handle Windows focus without double slash', () => {
-			expect(parseDeepLink('maestro:focus')).toEqual({ action: 'focus' });
+			expect(parseDeepLink('cldex:focus')).toEqual({ action: 'focus' });
 		});
 	});
 
 	describe('error handling', () => {
 		it('should return null for unrecognized resource', () => {
-			expect(parseDeepLink('maestro://unknown/abc')).toBeNull();
+			expect(parseDeepLink('cldex://unknown/abc')).toBeNull();
 		});
 
 		it('should return null for completely malformed URLs', () => {
 			// parseDeepLink is tolerant of most inputs, but unrecognized resources return null
-			expect(parseDeepLink('maestro://settings')).toBeNull();
+			expect(parseDeepLink('cldex://settings')).toBeNull();
 		});
 	});
 });
@@ -158,7 +158,7 @@ describe('single-instance lock', () => {
 
 describe('run action (Prompt Links)', () => {
 	it('parses a run URL', () => {
-		expect(parseDeepLink('maestro://run/tok123')).toEqual({ action: 'run', token: 'tok123' });
+		expect(parseDeepLink('cldex://run/tok123')).toEqual({ action: 'run', token: 'tok123' });
 	});
 
 	it('hands the token to the Prompt Links service and never to the renderer', () => {
@@ -182,7 +182,7 @@ describe('run action (Prompt Links)', () => {
 			| undefined;
 		expect(openUrl).toBeDefined();
 
-		openUrl?.({ preventDefault: vi.fn() }, 'maestro://run/secret-token-value');
+		openUrl?.({ preventDefault: vi.fn() }, 'cldex://run/secret-token-value');
 
 		expect(firePromptLink).toHaveBeenCalledWith('secret-token-value', expect.any(Function));
 		// The link's own `open` setting decides focus; the handler must not raise
@@ -192,6 +192,6 @@ describe('run action (Prompt Links)', () => {
 		// The token never reaches the log in full.
 		const logged = JSON.stringify(vi.mocked(logger.info).mock.calls);
 		expect(logged).not.toContain('secret-token-value');
-		expect(logged).toContain('maestro://run/secr...');
+		expect(logged).toContain('cldex://run/secr...');
 	});
 });

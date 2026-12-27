@@ -197,7 +197,7 @@ const PlaybackRateMenu = memo(function PlaybackRateMenu({
  * Wraps a native <audio>/<video> element - Electron ships Chromium with
  * proprietary codecs, so MP3/AAC/H.264 play without any bundled decoder - and
  * puts a themed transport on top of it. Bytes arrive over the
- * `maestro-media://` protocol with range support, so scrubbing a large file
+ * `cldex-media://` protocol with range support, so scrubbing a large file
  * does not load it into memory.
  *
  * Playback speed is read from and written back to the global settings store,
@@ -301,7 +301,7 @@ export const MediaViewer = memo(function MediaViewer({
 
 		void (async () => {
 			try {
-				const resolved = await window.maestro.fs.readFile(path);
+				const resolved = await window.cldex.fs.readFile(path);
 				if (cancelled) return;
 				if (resolved === null) {
 					// Deleted or moved: the read handler returns null for a path that
@@ -445,7 +445,7 @@ export const MediaViewer = memo(function MediaViewer({
 		// A URL has no disk to ask; the error card speaks for it.
 		if (isRemoteMediaUrl(path)) return;
 		const forPath = path;
-		void window.maestro.fs
+		void window.cldex.fs
 			.stat(forPath)
 			.then((info) => {
 				if (!info && pathRef.current === forPath) setLoadState('missing');
@@ -537,8 +537,8 @@ export const MediaViewer = memo(function MediaViewer({
 
 	const isRemote = isRemoteMediaUrl(path);
 	const openExternally = useCallback(() => {
-		if (isRemoteMediaUrl(path)) void window.maestro.shell.openExternal(path);
-		else void window.maestro.shell.openPath(path);
+		if (isRemoteMediaUrl(path)) void window.cldex.shell.openExternal(path);
+		else void window.cldex.shell.openPath(path);
 	}, [path]);
 
 	// Close the speed menu on any outside click. Both the button and the portaled

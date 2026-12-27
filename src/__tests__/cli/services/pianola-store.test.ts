@@ -1,7 +1,7 @@
 /**
  * @file pianola-store.test.ts
  * @description Tests for the Pianola CLI storage (rules read + decision log).
- * Uses a temp MAESTRO_USER_DATA dir so reads/writes are isolated.
+ * Uses a temp CLDEX_USER_DATA dir so reads/writes are isolated.
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -23,14 +23,14 @@ let tmpDir: string;
 let prevEnv: string | undefined;
 
 beforeEach(() => {
-	prevEnv = process.env.MAESTRO_USER_DATA;
+	prevEnv = process.env.CLDEX_USER_DATA;
 	tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pianola-store-'));
-	process.env.MAESTRO_USER_DATA = tmpDir;
+	process.env.CLDEX_USER_DATA = tmpDir;
 });
 
 afterEach(() => {
-	if (prevEnv === undefined) delete process.env.MAESTRO_USER_DATA;
-	else process.env.MAESTRO_USER_DATA = prevEnv;
+	if (prevEnv === undefined) delete process.env.CLDEX_USER_DATA;
+	else process.env.CLDEX_USER_DATA = prevEnv;
 	fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 

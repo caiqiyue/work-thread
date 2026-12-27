@@ -28,18 +28,18 @@ export function isWebDesktop(): boolean {
 		cached = false;
 		return cached;
 	}
-	// Primary signal: the server injects __MAESTRO_CONFIG__ into the page so
+	// Primary signal: the server injects __CLDEX_CONFIG__ into the page so
 	// the bridge knows where to connect. Its presence is a load-bearing
 	// indicator that we are NOT inside Electron. (Read via cast - the same
 	// global is declared with a stricter shape elsewhere in src/web, and
 	// re-augmenting it from the renderer would collide.)
-	const cfg = (window as { __MAESTRO_CONFIG__?: unknown }).__MAESTRO_CONFIG__;
+	const cfg = (window as { __CLDEX_CONFIG__?: unknown }).__CLDEX_CONFIG__;
 	if (cfg) {
 		cached = true;
 		return cached;
 	}
 	// Defensive secondary signal: serving path. The server injects
-	// __MAESTRO_CONFIG__ inline before any module runs, so the primary signal
+	// __CLDEX_CONFIG__ inline before any module runs, so the primary signal
 	// above covers the token-root case; this only catches the legacy
 	// `/<token>/desktop` alias if config injection were ever absent.
 	if (typeof window.location !== 'undefined') {

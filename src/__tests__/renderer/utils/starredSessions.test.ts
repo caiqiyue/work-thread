@@ -13,31 +13,27 @@ const ref = { agentId: 'claude-code', projectPath: '/proj', agentSessionId: 'asi
 
 describe('persistSessionStarred', () => {
 	beforeEach(() => {
-		vi.mocked(window.maestro.claude.updateSessionStarred).mockClear();
-		vi.mocked(window.maestro.agentSessions.setSessionStarred).mockClear();
+		vi.mocked(window.cldex.claude.updateSessionStarred).mockClear();
+		vi.mocked(window.cldex.agentSessions.setSessionStarred).mockClear();
 	});
 
 	it('writes a Claude star to the Claude origins store, never the generic store', async () => {
 		await persistSessionStarred(ref, true);
 
-		expect(window.maestro.claude.updateSessionStarred).toHaveBeenCalledWith(
-			'/proj',
-			'asid-1',
-			true
-		);
-		expect(window.maestro.agentSessions.setSessionStarred).not.toHaveBeenCalled();
+		expect(window.cldex.claude.updateSessionStarred).toHaveBeenCalledWith('/proj', 'asid-1', true);
+		expect(window.cldex.agentSessions.setSessionStarred).not.toHaveBeenCalled();
 	});
 
 	it('writes every other provider star to the generic store', async () => {
 		await persistSessionStarred({ ...ref, agentId: 'codex' }, false);
 
-		expect(window.maestro.agentSessions.setSessionStarred).toHaveBeenCalledWith(
+		expect(window.cldex.agentSessions.setSessionStarred).toHaveBeenCalledWith(
 			'codex',
 			'/proj',
 			'asid-1',
 			false
 		);
-		expect(window.maestro.claude.updateSessionStarred).not.toHaveBeenCalled();
+		expect(window.cldex.claude.updateSessionStarred).not.toHaveBeenCalled();
 	});
 
 	it('notifies starred-session listeners once the write resolves', async () => {
@@ -53,7 +49,7 @@ describe('persistSessionStarred', () => {
 	it('rejects and does not notify when the write fails', async () => {
 		const handler = vi.fn();
 		const unsubscribe = onStarredSessionsChanged(handler);
-		vi.mocked(window.maestro.claude.updateSessionStarred).mockRejectedValueOnce(
+		vi.mocked(window.cldex.claude.updateSessionStarred).mockRejectedValueOnce(
 			new Error('disk full')
 		);
 

@@ -5,7 +5,7 @@
  * Verifies:
  * - Query events group per tab, with duration / auto% / recency aggregates
  * - Tab names resolve from open, snoozed, and recently-closed tabs, falling
- *   back to the id octet for tabs Maestro can no longer name
+ *   back to the id octet for tabs Cldex can no longer name
  * - Open tabs with no recorded queries still get a row
  * - The Open / Last 10 / Last 25 / All filters, and the sortable column
  *   headers including their flip-vs-switch direction rule

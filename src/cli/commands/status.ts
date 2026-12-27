@@ -1,25 +1,25 @@
-// Status command - check if Maestro desktop app is running and reachable
+// Status command - check if Cldex desktop app is running and reachable
 
 import { readCliServerInfo, isCliServerRunning } from '../../shared/cli-server-discovery';
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { ExitCode } from '../exit-codes';
 import { describeAppUptime } from '../../shared/appUptime';
 
 export async function status(): Promise<void> {
 	const info = readCliServerInfo();
 	if (!info) {
-		console.log('Maestro desktop app is not running');
+		console.log('Cldex desktop app is not running');
 		process.exit(ExitCode.NotRunning);
 	}
 
 	if (!isCliServerRunning()) {
-		console.log('Maestro discovery file is stale (app may have crashed)');
+		console.log('Cldex discovery file is stale (app may have crashed)');
 		process.exit(ExitCode.NotRunning);
 	}
 
 	try {
 		// Ping to verify WebSocket connectivity
-		await withMaestroClient(async (client) => {
+		await withCldexClient(async (client) => {
 			await client.sendCommand<{ type: string }>({ type: 'ping' }, 'pong');
 
 			// Get session count
@@ -36,7 +36,7 @@ export async function status(): Promise<void> {
 			const uptime =
 				typeof appInfo.startedAt === 'number' ? describeAppUptime(appInfo.startedAt) : null;
 			console.log(
-				`Maestro is running on port ${info.port} with ${sessionCount} agent${sessionCount !== 1 ? 's' : ''}` +
+				`Cldex is running on port ${info.port} with ${sessionCount} agent${sessionCount !== 1 ? 's' : ''}` +
 					(uptime ? `, up ${uptime.duration} (since ${uptime.since})` : '')
 			);
 		});

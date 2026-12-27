@@ -1,17 +1,17 @@
-# Maestro Symphony Registry
+# Cldex Symphony Registry
 
 The central registry for open source projects participating in Symphony.
 
 ## Overview
 
-Symphony connects open source maintainers with AI-powered contributors. Maintainers register their repositories, create Auto Run documents, and open GitHub Issues with the `runmaestro.ai` label. Contributors browse available tasks and complete them via Maestro's Auto Run feature.
+Symphony connects open source maintainers with AI-powered contributors. Maintainers register their repositories, create Auto Run documents, and open GitHub Issues with the `cldex.invalid` label. Contributors browse available tasks and complete them via Cldex's Auto Run feature.
 
 ## Repository Structure
 
-The registry lives in the main Maestro repository:
+The registry lives in the main Cldex repository:
 
 ```
-RunMaestro/Maestro/
+caiqiyue/work-thread/
 ├── symphony-registry.json    # Central list of all projects
 └── docs/
     └── SYMPHONY_REGISTRY.md  # This documentation
@@ -62,9 +62,9 @@ RunMaestro/Maestro/
 ## How It Works
 
 1. **Maintainers register once** by submitting a PR to add their repo to `symphony-registry.json`
-2. **Maintainers create Auto Run documents** in their repository (e.g., `.maestro/autorun/`)
-3. **Maintainers open GitHub Issues** with the `runmaestro.ai` label, listing document paths
-4. **Contributors browse** available issues in Maestro Symphony
+2. **Maintainers create Auto Run documents** in their repository (e.g., `.cldex/autorun/`)
+3. **Maintainers open GitHub Issues** with the `cldex.invalid` label, listing document paths
+4. **Contributors browse** available issues in Cldex Symphony
 5. **One-click contribution** clones the repo, creates a draft PR (claiming the issue), and runs Auto Run
 6. **Finalize PR** when all documents are processed
 7. **Maintainer reviews** and merges the contribution
@@ -96,7 +96,7 @@ Before registering, ensure your repository:
 
 ### Registration Steps
 
-1. **Fork** the `RunMaestro/Maestro` repository
+1. **Fork** the `caiqiyue/work-thread` repository
 2. **Add your entry** to `symphony-registry.json`:
 
 ```json
@@ -118,15 +118,15 @@ Before registering, ensure your repository:
 ```
 
 3. **Submit a PR** with your repository details
-4. Once merged, **create issues** with the `runmaestro.ai` label to enable contributions
+4. Once merged, **create issues** with the `cldex.invalid` label to enable contributions
 
 ### After Registration
 
 Once your repository is in the registry:
 
-1. Create a `.maestro/autorun/` directory in your repo (optional, but recommended)
+1. Create a `.cldex/autorun/` directory in your repo (optional, but recommended)
 2. Write Auto Run documents for contribution tasks
-3. Open GitHub Issues with the `runmaestro.ai` label
+3. Open GitHub Issues with the `cldex.invalid` label
 4. List the document paths in the issue body
 
 See [SYMPHONY_ISSUES.md](SYMPHONY_ISSUES.md) for detailed issue formatting guidelines.
@@ -154,5 +154,5 @@ The Symphony client caches the registry for 2 hours to reduce API calls. Changes
 ## Questions?
 
 - See [SYMPHONY_ISSUES.md](SYMPHONY_ISSUES.md) for issue formatting
-- Check the [Maestro documentation](https://docs.runmaestro.ai) for Auto Run guides
-- Open an issue on the Maestro repository for support
+- Check the [Cldex documentation](https://github.com/caiqiyue/work-thread/blob/main/docs) for Auto Run guides
+- Open an issue on the Cldex repository for support

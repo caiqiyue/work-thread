@@ -111,13 +111,13 @@ describe('XTerminal scrollback persistence', () => {
 		mockTerminalInstances.length = 0;
 		mockSerialize.mockReset();
 		mockSerialize.mockReturnValue('SNAPSHOT');
-		window.maestro.process.onData = vi.fn((listener) => {
+		window.cldex.process.onData = vi.fn((listener) => {
 			emitPtyData = listener;
 			return () => {};
 		});
-		window.maestro.process.resize = vi.fn().mockResolvedValue(true);
-		window.maestro.terminalScrollback.load = vi.fn().mockResolvedValue(null);
-		window.maestro.terminalScrollback.save = vi.fn().mockResolvedValue(true);
+		window.cldex.process.resize = vi.fn().mockResolvedValue(true);
+		window.cldex.terminalScrollback.load = vi.fn().mockResolvedValue(null);
+		window.cldex.terminalScrollback.save = vi.fn().mockResolvedValue(true);
 	});
 
 	afterEach(() => {
@@ -126,7 +126,7 @@ describe('XTerminal scrollback persistence', () => {
 
 	it('writes restored history before output that arrived while it loaded', async () => {
 		let resolveLoad: (value: string | null) => void = () => {};
-		window.maestro.terminalScrollback.load = vi.fn(
+		window.cldex.terminalScrollback.load = vi.fn(
 			() => new Promise<string | null>((resolve) => (resolveLoad = resolve))
 		);
 		const ref = createRef<XTerminalHandle>();
@@ -142,19 +142,19 @@ describe('XTerminal scrollback persistence', () => {
 		await flushPromises();
 
 		const writes = writtenText();
-		expect(window.maestro.terminalScrollback.load).toHaveBeenCalledWith(KEY);
+		expect(window.cldex.terminalScrollback.load).toHaveBeenCalledWith(KEY);
 		expect(writes[0]).toMatch(/^old history/);
 		expect(writes[0]).toContain('restored from previous session');
 		expect(writes.slice(1)).toEqual(['Starting terminal...', 'new prompt $ ']);
 
 		// Output held back during the restore still gets saved.
 		act(() => vi.advanceTimersByTime(TERMINAL_SCROLLBACK_SAVE_DELAY_MS));
-		expect(window.maestro.terminalScrollback.save).toHaveBeenCalledTimes(1);
+		expect(window.cldex.terminalScrollback.save).toHaveBeenCalledTimes(1);
 	});
 
 	it('drops the stale restore and pre-clear output when cleared mid-restore', async () => {
 		let resolveLoad: (value: string | null) => void = () => {};
-		window.maestro.terminalScrollback.load = vi.fn(
+		window.cldex.terminalScrollback.load = vi.fn(
 			() => new Promise<string | null>((resolve) => (resolveLoad = resolve))
 		);
 		const ref = createRef<XTerminalHandle>();
@@ -173,12 +173,12 @@ describe('XTerminal scrollback persistence', () => {
 
 		// The cleared buffer is saved, so the pre-clear snapshot cannot come back on restart.
 		act(() => vi.advanceTimersByTime(TERMINAL_SCROLLBACK_SAVE_DELAY_MS));
-		expect(window.maestro.terminalScrollback.save).toHaveBeenCalledTimes(1);
+		expect(window.cldex.terminalScrollback.save).toHaveBeenCalledTimes(1);
 	});
 
 	it('does not save a partial buffer when unmounted before restored writes parse', async () => {
 		let resolveLoad: (value: string | null) => void = () => {};
-		window.maestro.terminalScrollback.load = vi.fn(
+		window.cldex.terminalScrollback.load = vi.fn(
 			() => new Promise<string | null>((resolve) => (resolveLoad = resolve))
 		);
 		const parseCallbacks: Array<() => void> = [];
@@ -198,12 +198,12 @@ describe('XTerminal scrollback persistence', () => {
 
 		// The unmount flush must not serialize the buffer while the restore is still parsing.
 		act(() => vi.advanceTimersByTime(TERMINAL_SCROLLBACK_SAVE_DELAY_MS));
-		expect(window.maestro.terminalScrollback.save).not.toHaveBeenCalled();
+		expect(window.cldex.terminalScrollback.save).not.toHaveBeenCalled();
 	});
 
 	it('hands output held back by an unmount mid-restore to the next mount', async () => {
 		const loads: Array<(value: string | null) => void> = [];
-		window.maestro.terminalScrollback.load = vi.fn(
+		window.cldex.terminalScrollback.load = vi.fn(
 			() => new Promise<string | null>((resolve) => loads.push(resolve))
 		);
 		const first = render(
@@ -240,11 +240,11 @@ describe('XTerminal scrollback persistence', () => {
 		act(() => vi.advanceTimersByTime(TERMINAL_SCROLLBACK_SAVE_DELAY_MS - 1));
 		act(() => emitPtyData(KEY, 'b'));
 		act(() => vi.advanceTimersByTime(TERMINAL_SCROLLBACK_SAVE_DELAY_MS - 1));
-		expect(window.maestro.terminalScrollback.save).not.toHaveBeenCalled();
+		expect(window.cldex.terminalScrollback.save).not.toHaveBeenCalled();
 
 		act(() => vi.advanceTimersByTime(1));
-		expect(window.maestro.terminalScrollback.save).toHaveBeenCalledTimes(1);
-		expect(window.maestro.terminalScrollback.save).toHaveBeenCalledWith(KEY, 'SNAPSHOT');
+		expect(window.cldex.terminalScrollback.save).toHaveBeenCalledTimes(1);
+		expect(window.cldex.terminalScrollback.save).toHaveBeenCalledWith(KEY, 'SNAPSHOT');
 		expect(mockSerialize).toHaveBeenCalledWith(
 			expect.objectContaining({ excludeAltBuffer: true, excludeModes: true })
 		);
@@ -260,7 +260,7 @@ describe('XTerminal scrollback persistence', () => {
 			act(() => vi.advanceTimersByTime(step));
 		}
 
-		expect(window.maestro.terminalScrollback.save).toHaveBeenCalledTimes(1);
+		expect(window.cldex.terminalScrollback.save).toHaveBeenCalledTimes(1);
 	});
 
 	it('flushes a pending save on beforeunload', async () => {
@@ -270,7 +270,7 @@ describe('XTerminal scrollback persistence', () => {
 		act(() => emitPtyData(KEY, 'output'));
 		window.dispatchEvent(new Event('beforeunload'));
 
-		expect(window.maestro.terminalScrollback.save).toHaveBeenCalledTimes(1);
+		expect(window.cldex.terminalScrollback.save).toHaveBeenCalledTimes(1);
 	});
 
 	it('neither loads nor saves without persistScrollback', async () => {
@@ -281,7 +281,7 @@ describe('XTerminal scrollback persistence', () => {
 		act(() => vi.advanceTimersByTime(TERMINAL_SCROLLBACK_MAX_SAVE_WAIT_MS));
 
 		expect(writtenText()).toEqual(['output']);
-		expect(window.maestro.terminalScrollback.load).not.toHaveBeenCalled();
-		expect(window.maestro.terminalScrollback.save).not.toHaveBeenCalled();
+		expect(window.cldex.terminalScrollback.load).not.toHaveBeenCalled();
+		expect(window.cldex.terminalScrollback.save).not.toHaveBeenCalled();
 	});
 });

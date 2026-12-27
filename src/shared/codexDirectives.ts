@@ -8,10 +8,10 @@
  *
  *     - :codex-followup[Design the schema]{prompt="Design the canonical schema."}
  *
- * Maestro renders that verbatim today, which is the bug this module starts to
+ * Cldex renders that verbatim today, which is the bug this module starts to
  * close. The emitting convention is fixed by the first-party Codex plugin
  * skills bundled on disk (`skills/documents/SKILL.md`), so the grammar is a
- * wire format: it is decided by the producer and Maestro only gets to read it.
+ * wire format: it is decided by the producer and Cldex only gets to read it.
  *
  * Nothing here renders. This is the parser alone - one directive at the head of
  * a string (`parseCodexDirective`) and every KNOWN directive in a whole string
@@ -296,7 +296,7 @@ export function parseCodexDirective(
 }
 
 /**
- * Every directive name Maestro understands.
+ * Every directive name Cldex understands.
  *
  * The allowlist is a hard requirement, not a nicety. The grammar is permissive
  * enough that ordinary prose about CSS parses as a directive - `a::before{...}`
@@ -320,7 +320,7 @@ export type KnownCodexDirective = (typeof KNOWN_CODEX_DIRECTIVES)[number];
 
 const KNOWN_CODEX_DIRECTIVE_SET: ReadonlySet<string> = new Set(KNOWN_CODEX_DIRECTIVES);
 
-/** True when `name` is a directive Maestro knows how to render. */
+/** True when `name` is a directive Cldex knows how to render. */
 export function isKnownCodexDirective(name: string): name is KnownCodexDirective {
 	return KNOWN_CODEX_DIRECTIVE_SET.has(name);
 }

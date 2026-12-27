@@ -5,8 +5,8 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 	UnsupportedCommandError: class UnsupportedCommandError extends Error {},
 }));
 vi.mock('../../../cli/services/storage', () => ({
@@ -15,12 +15,12 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { runDispatch } from '../../../cli/commands/dispatch';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { resolveAgentId } from '../../../cli/services/storage';
 
 function mockSend(result: Record<string, unknown>) {
 	const captured: Array<Record<string, unknown>> = [];
-	vi.mocked(withMaestroClient).mockImplementation(async (action: (c: never) => unknown) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action: (c: never) => unknown) =>
 		action({
 			sendCommand: vi.fn().mockImplementation((payload: Record<string, unknown>) => {
 				captured.push(payload);

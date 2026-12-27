@@ -2,7 +2,7 @@
  * Movement payloads reach the Electron renderer through a direct
  * `webContents.send`, which bypasses `safeSend` and therefore the web-desktop
  * bridge fanout. Without an explicit broadcast a browser client's Movement
- * store stays empty forever, and every `maestro://concerto/movement/<id>` chip
+ * store stays empty forever, and every `cldex://concerto/movement/<id>` chip
  * reports the panel as unavailable (#1442).
  */
 

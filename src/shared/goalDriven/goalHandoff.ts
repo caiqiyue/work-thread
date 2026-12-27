@@ -11,7 +11,7 @@
  * desktop runners can share the exact same wording and formatting.
  */
 
-import { stripMaestroMarkers } from './goalMarkers';
+import { stripCldexMarkers } from './goalMarkers';
 
 /**
  * The prompt sent (as a session resume) to a just-finished iteration to produce
@@ -40,12 +40,12 @@ export const GOAL_SYNOPSIS_REQUEST_PROMPT = [
 export const MAX_HANDOFF_BLURB_LENGTH = 1500;
 
 /**
- * Normalize a raw agent response into a clean handoff blurb: strip any Maestro
+ * Normalize a raw agent response into a clean handoff blurb: strip any Cldex
  * control markers, trim, and cap the length. Returns an empty string when there
  * is nothing usable to carry forward.
  */
 export function sanitizeHandoffBlurb(response: string | undefined | null): string {
-	const cleaned = stripMaestroMarkers(response ?? '').trim();
+	const cleaned = stripCldexMarkers(response ?? '').trim();
 	if (!cleaned) return '';
 	if (cleaned.length <= MAX_HANDOFF_BLURB_LENGTH) return cleaned;
 	return `${cleaned.slice(0, MAX_HANDOFF_BLURB_LENGTH).trimEnd()}…`;

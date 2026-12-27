@@ -42,7 +42,7 @@ export const CUE_DAILY_SLOWEST_RUNS = 10;
 export interface CueDailyStatsKey {
 	/** Raw `cue_events.type`. */
 	type: string;
-	/** Maestro agent id. */
+	/** Cldex agent id. */
 	sessionId: string;
 	subscriptionName: string;
 	pipelineId: string;
@@ -65,7 +65,7 @@ export interface CueHourStats {
 
 /** A slow run as stored: a {@link CueSlowRun} that can still resolve its provider later. */
 export interface CueDailySlowRun extends CueSlowRun {
-	/** Maestro agent id. */
+	/** Cldex agent id. */
 	sessionId: string;
 }
 

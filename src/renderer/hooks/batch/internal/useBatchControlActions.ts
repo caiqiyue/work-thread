@@ -63,7 +63,7 @@ export function useBatchControlActions({
 	 */
 	const stopBatchRun = useCallback(
 		(sessionId: string) => {
-			// A mirrored run belongs to another Maestro client: the loop that polls
+			// A mirrored run belongs to another Cldex client: the loop that polls
 			// `stopRequestedRefs` and the promise `errorResolutionRefs` unblocks both
 			// live over there. Acting here would dispatch a local state change and
 			// re-broadcast it - overwriting the owner's state in main's tracker with
@@ -101,7 +101,7 @@ export function useBatchControlActions({
 			// frame, and would create an errorResolution promise nothing resolves.
 			if (isMirroredBatchRun(sessionId)) return;
 
-			window.maestro.logger.autorun(
+			window.cldex.logger.autorun(
 				`Auto Run paused due to ${error.type}: ${error.message}`,
 				sessionId,
 				{
@@ -154,7 +154,7 @@ export function useBatchControlActions({
 			if (isMirroredBatchRun(sessionId)) return;
 			if (!isMountedRef.current) return;
 
-			window.maestro.logger.autorun(`Skipping document after error`, sessionId, {});
+			window.cldex.logger.autorun(`Skipping document after error`, sessionId, {});
 
 			// The user resolved this pause themselves; a timer firing later would
 			// resume a loop that is already moving. The attempt count survives - a
@@ -200,7 +200,7 @@ export function useBatchControlActions({
 			if (isMirroredBatchRun(sessionId)) return;
 			if (!isMountedRef.current) return;
 
-			window.maestro.logger.autorun(`Resuming Auto Run after error resolution`, sessionId, {});
+			window.cldex.logger.autorun(`Resuming Auto Run after error resolution`, sessionId, {});
 
 			// Reached both by the user clicking Resume and by the auto-resume timer
 			// firing. Either way any OTHER pending timer must be dropped, and the
@@ -239,7 +239,7 @@ export function useBatchControlActions({
 			if (isMirroredBatchRun(sessionId)) return;
 			if (!isMountedRef.current) return;
 
-			window.maestro.logger.autorun(`Auto Run aborted due to error`, sessionId, {});
+			window.cldex.logger.autorun(`Auto Run aborted due to error`, sessionId, {});
 
 			clearAutoResume(sessionId);
 			stopRequestedRefs.current[sessionId] = true;

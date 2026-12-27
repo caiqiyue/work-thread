@@ -8,7 +8,7 @@ import { useDashboardResource } from './useDashboardResource';
 export function useAutoRunSessions(timeRange: StatsTimeRange) {
 	return useDashboardResource<AutoRunSession[]>(
 		`autorun-sessions:${timeRange}`,
-		() => window.maestro.stats.getAutoRunSessions(timeRange),
+		() => window.cldex.stats.getAutoRunSessions(timeRange),
 		'fetchAutoRunSessions',
 		{ tables: ['auto_run'] }
 	);

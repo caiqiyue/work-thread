@@ -1,7 +1,7 @@
 /**
  * Audio / Video Media Types
  *
- * Canonical extension lists, MIME mapping, and the `maestro-media://` stream
+ * Canonical extension lists, MIME mapping, and the `cldex-media://` stream
  * URL format shared by the main process (protocol handler + `fs:readFile`) and
  * the renderer (MediaViewer).
  *
@@ -20,9 +20,9 @@
  */
 
 /** Custom protocol scheme that streams local media files to the renderer. */
-export const MEDIA_SCHEME = 'maestro-media';
+export const MEDIA_SCHEME = 'cldex-media';
 
-/** Host segment of a media stream URL: `maestro-media://stream/<token>/<hex>`. */
+/** Host segment of a media stream URL: `cldex-media://stream/<token>/<hex>`. */
 export const MEDIA_STREAM_HOST = 'stream';
 
 /** Extension -> MIME type for audio formats Chromium can decode. */
@@ -56,7 +56,7 @@ export type MediaKind = 'audio' | 'video';
  * appends it instead, leaving whatever is playing alone - that is how opening
  * ten files at once plays the first and lines up the other nine. Queueing into
  * an idle player loads the file PAUSED, so it is also how an agent puts media
- * on screen for the user to start themselves (`maestro-cli open-file --queue`).
+ * on screen for the user to start themselves (`cldex-cli open-file --queue`).
  *
  * Ignored for everything that is not media.
  */
@@ -181,7 +181,7 @@ export function parseMediaStreamUrl(url: string, expectedToken: string): string 
 /**
  * Whether a media item's `path` is a remote http(s) URL rather than a local file.
  *
- * Remote media skips the `maestro-media://` protocol entirely: the element
+ * Remote media skips the `cldex-media://` protocol entirely: the element
  * loads the URL itself, and Chromium range-requests a progressive MP4
  * (H.264/AAC) over HTTP the same way it seeks a local file. Adaptive formats
  * (HLS, DASH) and live transports (RTSP, RTMP) are NOT covered - they need a

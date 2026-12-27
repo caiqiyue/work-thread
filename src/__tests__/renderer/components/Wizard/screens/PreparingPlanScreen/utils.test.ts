@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { getFactPlainText } from '../../../../../../renderer/components/Wizard/screens/PreparingPlanScreen/utils/austinFacts';
+import { getFactPlainText } from '../../../../../../renderer/components/Wizard/screens/PreparingPlanScreen/utils/workflowFacts';
 import {
 	countCreatedFileTasks,
 	upsertCreatedFile,
 } from '../../../../../../renderer/components/Wizard/screens/PreparingPlanScreen/utils/createdFiles';
 
 describe('PreparingPlanScreen utils', () => {
-	it('removes markdown link URLs from Austin facts', () => {
-		expect(getFactPlainText('Visit [Austin](https://example.com) today')).toBe(
-			'Visit Austin today'
+	it('removes markdown link URLs from Workflow facts', () => {
+		expect(getFactPlainText('Visit [Workflow](https://example.com) today')).toBe(
+			'Visit Workflow today'
 		);
 	});
 

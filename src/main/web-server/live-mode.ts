@@ -3,12 +3,12 @@
  *
  * One implementation behind three callers: the desktop's `live:*` and
  * `tunnel:*` IPC handlers, and the `live_*` WebSocket messages that
- * `maestro-cli live` sends. Keeping the lifecycle here means a toggle from the
+ * `cldex-cli live` sends. Keeping the lifecycle here means a toggle from the
  * CLI and a toggle from the LIVE panel cannot drift on token rotation, the
  * loopback/LAN swap, or the CLI discovery file.
  *
  * Two servers share one slot:
- * - the loopback CLI server (`ensureCliServer`), always up so maestro-cli works;
+ * - the loopback CLI server (`ensureCliServer`), always up so cldex-cli works;
  * - the LAN server (`startLiveServer`), up only while Live Mode is on.
  * Turning Live on or off REPLACES the server in that slot, which closes every
  * WebSocket on the old one, including the CLI connection that asked for it.
@@ -69,7 +69,7 @@ export interface LiveModeDependencies {
 	createWebServer: (options?: WebServerOptions) => WebServer;
 	settingsStore: SettingsStoreInterface;
 	/**
-	 * A store on this machine only (`maestro-bootstrap` in userData). Remote
+	 * A store on this machine only (`cldex-bootstrap` in userData). Remote
 	 * Control's restart memory lives here, never in `settingsStore`: settings
 	 * can sit in a synced Storage Location, and a flag set on one machine must
 	 * not open a public tunnel on another.
@@ -77,7 +77,7 @@ export interface LiveModeDependencies {
 	machineLocalStore: MachineLocalStore;
 }
 
-/** The machine-local store surface Live Mode uses (`maestro-bootstrap`, or a test double). */
+/** The machine-local store surface Live Mode uses (`cldex-bootstrap`, or a test double). */
 export interface MachineLocalStore {
 	get(key: 'remoteControlWasOn'): boolean | undefined;
 	get(key: 'remoteControlNamedTunnel'): unknown;
@@ -99,7 +99,7 @@ export type RemoteControlRestoreRequest = 'persistent-web-link' | 'auto-start';
 export interface StartLiveServerOptions {
 	/**
 	 * Set only by the launch paths. Turns Remote Control back on when it was on
-	 * when Maestro last ran on this machine. A user, CLI, or web start leaves it
+	 * when Cldex last ran on this machine. A user, CLI, or web start leaves it
 	 * unset, so turning Live on never opens a public tunnel as a side effect.
 	 */
 	restoreRemoteControl?: RemoteControlRestoreRequest;
@@ -246,7 +246,7 @@ export async function ensureCliServer(deps: LiveModeDependencies): Promise<boole
 	}
 
 	logger.error(
-		`Gave up starting CLI server after ${ENSURE_CLI_MAX_ATTEMPTS} attempts - maestro-cli will be unavailable until Live Mode is toggled`,
+		`Gave up starting CLI server after ${ENSURE_CLI_MAX_ATTEMPTS} attempts - cldex-cli will be unavailable until Live Mode is toggled`,
 		'CliServer'
 	);
 	return false;
@@ -258,7 +258,7 @@ let cliDiscoveryWatchdog: ReturnType<typeof setInterval> | null = null;
 /**
  * Default interval between watchdog checks.
  *
- * Short on purpose: maestro-cli is the user's hands-off entry point and a 30s
+ * Short on purpose: cldex-cli is the user's hands-off entry point and a 30s
  * window of "command says app isn't running" is enough to retrain muscle
  * memory toward toggling Live Mode. 5s self-heals well before the user gives
  * up and reaches for the UI.
@@ -285,7 +285,7 @@ export function startCliDiscoveryWatchdog(
 		const webServer = deps.getWebServer();
 		if (!webServer) {
 			// No server yet (initial ensureCliServer never succeeded) - try to
-			// bring one up so maestro-cli works without forcing a Live Mode toggle.
+			// bring one up so cldex-cli works without forcing a Live Mode toggle.
 			void ensureCliServer(deps).catch((err: unknown) => {
 				logger.error(
 					`Watchdog ensureCliServer failed: ${err instanceof Error ? err.message : String(err)}`,
@@ -334,7 +334,7 @@ export function stopCliDiscoveryWatchdog(): void {
 // ============================================================================
 
 /**
- * Settings key: whether Live Mode was on when Maestro last ran. With a
+ * Settings key: whether Live Mode was on when Cldex last ran. With a
  * Persistent Web Link, launch turns Live back on so the link keeps working
  * across a restart or an update. Quitting does not clear it; only turning
  * Live off does.
@@ -349,8 +349,8 @@ export const LIVE_MODE_WAS_ON_KEY = 'webInterfaceWasLive';
 export const LIVE_LAST_PORT_KEY = 'webInterfaceLastPort';
 
 /**
- * Machine-local key (`maestro-bootstrap`): whether Remote Control (the
- * Cloudflare tunnel) was on when Maestro last ran on this machine. A launch
+ * Machine-local key (`cldex-bootstrap`): whether Remote Control (the
+ * Cloudflare tunnel) was on when Cldex last ran on this machine. A launch
  * path that brings Live Mode up starts the tunnel again. Quitting does not
  * clear it; turning the tunnel or Live off does. A quick tunnel gets a new
  * `*.trycloudflare.com` address on every start, so this brings the switch
@@ -360,7 +360,7 @@ export const LIVE_LAST_PORT_KEY = 'webInterfaceLastPort';
 export const REMOTE_CONTROL_WAS_ON_KEY = 'remoteControlWasOn';
 
 /**
- * Machine-local key (`maestro-bootstrap`): the user's own Cloudflare tunnel
+ * Machine-local key (`cldex-bootstrap`): the user's own Cloudflare tunnel
  * (hostname plus token or tunnel name). With it, Remote Control runs that
  * tunnel and keeps one address across restarts instead of a quick tunnel's new
  * one. Machine-local for two reasons: the token is a secret, and two machines
@@ -371,7 +371,7 @@ export const REMOTE_CONTROL_NAMED_TUNNEL_KEY = 'remoteControlNamedTunnel';
 /**
  * True until the first Live Mode start of this process has run. Only that
  * start can restore Remote Control, and only when a launch path asked for it.
- * Any later start (a port change, `maestro-cli live on`, a window reload)
+ * Any later start (a port change, `cldex-cli live on`, a window reload)
  * never restarts the tunnel on its own.
  */
 let remoteControlRestorePending = true;
@@ -470,7 +470,7 @@ defaultTunnelManager.onEstablished((url) => {
 	rememberRemoteControl(registeredDeps?.machineLocalStore, true);
 	// Every connect, reconnects included, gets a new quick-tunnel origin: tell
 	// the stable link relay. A named tunnel has no relay origin, so the relay is
-	// told this Maestro is offline there rather than left on a dead address.
+	// told this Cldex is offline there rather than left on a dead address.
 	void publishStableLink(registeredDeps?.machineLocalStore, relayOriginFromTunnelUrl(url));
 	notifyLiveModeChanged(registeredDeps?.getWebServer() ?? null);
 });
@@ -490,9 +490,9 @@ setStableLinkChangeListener(() => {
  * Settle the one restore decision of this process. Every Live start calls this,
  * so the first start of a run decides: when a launch path asked
  * (`restoreRemoteControl`; for `auto-start`, only when auto-start was on when
- * this process started) and Remote Control was on when Maestro last ran on
+ * this process started) and Remote Control was on when Cldex last ran on
  * this machine, the tunnel starts again. Any other first start (the LIVE
- * toggle, `maestro-cli live on`) spends the decision without a tunnel. Not
+ * toggle, `cldex-cli live on`) spends the decision without a tunnel. Not
  * awaited: cloudflared can take up to 30s, and the Live start must not wait
  * for it. The LIVE panel follows the result through live:stateChanged.
  */
@@ -526,7 +526,7 @@ function restoreRemoteControlOnce(
 
 /**
  * At launch, turn Live Mode back on when the user has a Persistent Web Link
- * and Live was on when Maestro last ran (quit, crash, or update restart).
+ * and Live was on when Cldex last ran (quit, crash, or update restart).
  * Skipped when "start the web interface automatically" is on: the renderer
  * owns that start, and two starts at once would race for the server slot.
  * This is a launch path, so it also brings Remote Control back.
@@ -607,7 +607,7 @@ export function getLiveModeState(
 
 /**
  * Tell every window the Live Mode state changed. The LIVE panel keeps its
- * state in React, so without this a toggle from `maestro-cli live` would leave
+ * state in React, so without this a toggle from `cldex-cli live` would leave
  * the panel showing the old state. Broadcast rather than main-window only:
  * each window draws its own Left Bar with its own LIVE panel.
  */
@@ -693,7 +693,7 @@ export async function startLiveServer(
 				started = await webServer.start();
 			} catch (error) {
 				if (rememberedPort === null || !isAddressInUse(error)) throw error;
-				// Another program took the remembered port while Maestro was
+				// Another program took the remembered port while Cldex was
 				// closed. Serving on a new port beats not serving at all; the
 				// token still persists, and the new port is remembered below.
 				logger.warn(
@@ -767,7 +767,7 @@ export async function stopLiveServer(
 	const webServer = getWebServer();
 	if (!webServer) {
 		// Even with no server, ensure the CLI channel is available so
-		// maestro-cli works after Live Mode toggles.
+		// cldex-cli works after Live Mode toggles.
 		await ensureCliServer(deps);
 		return { success: true };
 	}
@@ -785,7 +785,7 @@ export async function stopLiveServer(
 
 	// Bring the CLI server back up on a fresh port + token, bound to
 	// loopback. The user turned off Live Mode (closing the LAN URL) but
-	// the CLI server must remain reachable for maestro-cli.
+	// the CLI server must remain reachable for cldex-cli.
 	await ensureCliServer(deps);
 	notifyLiveModeChanged(getWebServer());
 	return { success: true };
@@ -825,7 +825,7 @@ export async function disableAllLive(
 	}
 
 	// Bring the CLI server back up on a fresh port + token, bound to
-	// loopback, so maestro-cli keeps working after Live Mode is disabled.
+	// loopback, so cldex-cli keeps working after Live Mode is disabled.
 	await ensureCliServer(deps);
 	notifyLiveModeChanged(getWebServer());
 	return { success: true, count };
@@ -1000,11 +1000,11 @@ export async function setNamedTunnel(
 }
 
 // ============================================================================
-// Stable link (fixed Remote Control address through runmaestro.ai)
+// Stable link (fixed Remote Control address through cldex.invalid)
 // ============================================================================
 
 /**
- * Tell the stable link relay this Maestro is offline, so its page says so
+ * Tell the stable link relay this Cldex is offline, so its page says so
  * instead of forwarding to a dead tunnel. Not awaited: the quit path cannot
  * wait on the network, and a lost update only leaves a dead forward behind.
  */
@@ -1062,7 +1062,7 @@ function stableLinkToken(webServer: WebServer | null, settingsStore?: SettingsSt
 /**
  * What the LIVE panel and the CLI show for the stable link: the link to
  * bookmark (never the write key), why it cannot forward yet, and how the last
- * update to runmaestro.ai went. Null while the stable link is off.
+ * update to cldex.invalid went. Null while the stable link is off.
  */
 export function getStableLinkSummary(
 	webServer: WebServer | null,
@@ -1093,7 +1093,7 @@ export interface SetStableLinkResult {
 }
 
 /**
- * Turn the stable link on (keeps the existing link), off (runmaestro.ai
+ * Turn the stable link on (keeps the existing link), off (cldex.invalid
  * forgets it), or make a new one (the old link stops working). Off and rotate
  * remove the old link from the relay first and stop if they cannot: saying the
  * link is gone while it still forwards would be worse than an error.
@@ -1121,7 +1121,7 @@ export async function setStableLink(
 		};
 	}
 
-	// One path for the LIVE panel and `maestro-cli live stable-link`: a link
+	// One path for the LIVE panel and `cldex-cli live stable-link`: a link
 	// that cannot survive a restart is not made at all.
 	if (action !== 'off') {
 		const persistError = ensurePersistentWebLink(webServer, deps.settingsStore);

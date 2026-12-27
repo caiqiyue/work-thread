@@ -22,7 +22,7 @@ export function WebInterfaceSection({
 				<ToggleSettingRow
 					theme={theme}
 					title="Turn on web interface at launch"
-					description="Automatically make Maestro's full UI available in a browser. Enabling this also turns it on now."
+					description="Automatically make Cldex's full UI available in a browser. Enabling this also turns it on now."
 					checked={webInterfaceAutoStart}
 					onChange={setWebInterfaceAutoStart}
 					ariaLabel="Turn on web interface at launch"

@@ -1,7 +1,7 @@
 /**
  * Default Auto Run folder name for an imported marketplace playbook.
  *
- * Shared by the Playbook Exchange modal and `maestro-cli marketplace import`,
+ * Shared by the Playbook Exchange modal and `cldex-cli marketplace import`,
  * so a CLI import lands in the same folder the modal would have proposed.
  */
 export function generateDefaultFolderName(title: string): string {

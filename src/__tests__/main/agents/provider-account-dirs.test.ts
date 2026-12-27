@@ -67,7 +67,7 @@ function makeAccountDir(root: string, name: string, sessionsSubdir: string): str
 let tmpRoot: string;
 
 beforeEach(() => {
-	tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-account-dirs-'));
+	tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-account-dirs-'));
 	fs.mkdirSync(path.join(tmpRoot, 'home'), { recursive: true });
 	fs.mkdirSync(path.join(tmpRoot, 'elsewhere'), { recursive: true });
 	// realpath so macOS's /var -> /private/var symlink does not make every
@@ -231,7 +231,7 @@ describe('getProviderAccountDirs', () => {
 		expect(dirs).toEqual([defaultHome]);
 	});
 
-	it("honours Maestro's own environment for a user who exports the var", async () => {
+	it("honours Cldex's own environment for a user who exports the var", async () => {
 		makeAccountDir(homeDir, '.copilot', 'session-state');
 		const exported = makeAccountDir(outsideHome, 'copilot-exported', 'session-state');
 
@@ -310,7 +310,7 @@ describe('resolveAgentAccountDir', () => {
 		).toBe(agentDir);
 	});
 
-	it('falls back through Settings -> Environment, then Maestro env, then the default', () => {
+	it('falls back through Settings -> Environment, then Cldex env, then the default', () => {
 		const globalDir = path.join(outsideHome, 'global');
 		const envDir = path.join(outsideHome, 'env');
 		const sessions = [agent()];
@@ -356,7 +356,7 @@ describe('resolveAgentAccountDir', () => {
 				sessions: [agent()],
 			})
 		).toBe(defaultDir);
-		// A blank in Settings -> Environment cancels Maestro's own launch env.
+		// A blank in Settings -> Environment cancels Cldex's own launch env.
 		expect(
 			resolveAgentAccountDir('agent-1', {
 				...layered,

@@ -2,7 +2,7 @@
  * useThinkingItems - narrow store subscription for the ThinkingStatusPill.
  *
  * PERF: Does not subscribe to the full `sessions` array reference. Uses
- * `useStoreWithEqualityFn` so MaestroConsoleInner / MainPanel are not
+ * `useStoreWithEqualityFn` so CldexConsoleInner / MainPanel are not
  * re-rendered on log streaming; only the leaf that paints the pill updates
  * when busy/orphan/token fields that the pill displays actually change.
  */

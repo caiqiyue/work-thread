@@ -93,7 +93,7 @@ describe('setupErrorListener: effort refused by the provider', () => {
 	});
 
 	it('notes a value the user picked but does not report it as ladder drift', () => {
-		// `ultra` is offered in the Codex dropdown and never chosen by Maestro.
+		// `ultra` is offered in the Codex dropdown and never chosen by Cldex.
 		// A model refusing it is the user's setting to change, not a stale table.
 		processManager.emit('agent-error', 'agent-1-ai-tab-1', refusal('ultra'));
 

@@ -77,7 +77,7 @@ vi.mock('../../../../../renderer/hooks/settings/useSettings', () => {
 		// Conductor Profile
 		conductorProfile: '',
 		setConductorProfile: mockSetConductorProfile,
-		// Global show-Maestro hotkey
+		// Global show-Cldex hotkey
 		globalShowHotkey: [],
 		setGlobalShowHotkey: vi.fn(),
 		// Shell settings
@@ -152,13 +152,13 @@ describe('GeneralTab', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 
-		// Reset window.maestro mocks
-		vi.mocked(window.maestro.shells.detect).mockResolvedValue(mockShells);
-		vi.mocked(window.maestro.sync.getDefaultPath).mockResolvedValue('/default/path');
-		vi.mocked(window.maestro.sync.getSettings).mockResolvedValue({
+		// Reset window.cldex mocks
+		vi.mocked(window.cldex.shells.detect).mockResolvedValue(mockShells);
+		vi.mocked(window.cldex.sync.getDefaultPath).mockResolvedValue('/default/path');
+		vi.mocked(window.cldex.sync.getSettings).mockResolvedValue({
 			customSyncPath: undefined,
 		} as any);
-		vi.mocked(window.maestro.sync.getCurrentStoragePath).mockResolvedValue('/current/path');
+		vi.mocked(window.cldex.sync.getCurrentStoragePath).mockResolvedValue('/current/path');
 	});
 
 	afterEach(() => {
@@ -194,7 +194,7 @@ describe('GeneralTab', () => {
 			expect(screen.getByText('Storage Location')).toBeInTheDocument();
 		});
 
-		it('places the Maestro CLI section directly below the Conductor Profile', async () => {
+		it('places the Cldex CLI section directly below the Conductor Profile', async () => {
 			const { container } = render(<GeneralTab theme={mockTheme} isOpen={true} />);
 
 			await act(async () => {
@@ -206,7 +206,7 @@ describe('GeneralTab', () => {
 			);
 			const profileIndex = ids.indexOf('general-conductor-profile');
 			expect(profileIndex).toBeGreaterThanOrEqual(0);
-			expect(ids[profileIndex + 1]).toBe('general-maestro-cli');
+			expect(ids[profileIndex + 1]).toBe('general-cldex-cli');
 		});
 
 		it('should not render when isOpen is false (effects skipped)', async () => {
@@ -218,7 +218,7 @@ describe('GeneralTab', () => {
 
 			// The component still renders its JSX, but effects that fetch data won't fire
 			// Verify the sync load effects didn't run
-			expect(window.maestro.sync.getDefaultPath).not.toHaveBeenCalled();
+			expect(window.cldex.sync.getDefaultPath).not.toHaveBeenCalled();
 		});
 	});
 
@@ -324,7 +324,7 @@ describe('GeneralTab', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(window.maestro.shells.detect).toHaveBeenCalled();
+			expect(window.cldex.shells.detect).toHaveBeenCalled();
 		});
 
 		it('should load shells on mouseenter of shell button', async () => {
@@ -1488,7 +1488,7 @@ describe('GeneralTab', () => {
 	// =========================================================================
 	describe('Shell Detection Failure', () => {
 		it('should handle shell detection failure gracefully', async () => {
-			vi.mocked(window.maestro.shells.detect).mockRejectedValue(new Error('Detection failed'));
+			vi.mocked(window.cldex.shells.detect).mockRejectedValue(new Error('Detection failed'));
 
 			render(<GeneralTab theme={mockTheme} isOpen={true} />);
 
@@ -1512,7 +1512,7 @@ describe('GeneralTab', () => {
 
 		it('should show loading state during shell detection', async () => {
 			// Mock shells.detect to never resolve (stays loading)
-			vi.mocked(window.maestro.shells.detect).mockImplementation(() => new Promise(() => {}));
+			vi.mocked(window.cldex.shells.detect).mockImplementation(() => new Promise(() => {}));
 
 			render(<GeneralTab theme={mockTheme} isOpen={true} />);
 
@@ -1539,9 +1539,9 @@ describe('GeneralTab', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(window.maestro.sync.getDefaultPath).toHaveBeenCalled();
-			expect(window.maestro.sync.getSettings).toHaveBeenCalled();
-			expect(window.maestro.sync.getCurrentStoragePath).toHaveBeenCalled();
+			expect(window.cldex.sync.getDefaultPath).toHaveBeenCalled();
+			expect(window.cldex.sync.getSettings).toHaveBeenCalled();
+			expect(window.cldex.sync.getCurrentStoragePath).toHaveBeenCalled();
 		});
 
 		it('should display the default storage path', async () => {

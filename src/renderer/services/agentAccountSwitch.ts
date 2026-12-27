@@ -46,16 +46,16 @@ export interface AgentAccountContext {
 }
 
 async function readProviderEnv(toolType: string): Promise<Record<string, string>> {
-	return (await window.maestro.agents.getCustomEnvVars(toolType)) ?? {};
+	return (await window.cldex.agents.getCustomEnvVars(toolType)) ?? {};
 }
 
 /**
  * The account the agent's process is pointed at. Resolved in the main process
  * from the same layers the spawner reads, so an inherited CLAUDE_CONFIG_DIR /
- * CODEX_HOME (set in Maestro's launch env, invisible to the renderer) counts.
+ * CODEX_HOME (set in Cldex's launch env, invisible to the renderer) counts.
  */
 async function currentAccountKey(session: Session): Promise<string | null> {
-	const dir = await window.maestro.agents.resolveAccountDir({
+	const dir = await window.cldex.agents.resolveAccountDir({
 		toolType: session.toolType,
 		customEnvVars: session.customEnvVars,
 		sshRemote: Boolean(session.sessionSshRemoteConfig?.enabled),
@@ -103,7 +103,7 @@ function runningTurn(session: Session): boolean {
 export async function loadAgentAccountContext(session: Session): Promise<AgentAccountContext> {
 	const blocker = blockerFor(session, await readProviderEnv(session.toolType));
 	if (blocker) return { blocker, currentAccountKey: null, identities: [] };
-	const identities = await window.maestro.agents.getProviderAccounts(session.toolType);
+	const identities = await window.cldex.agents.getProviderAccounts(session.toolType);
 	return {
 		blocker: null,
 		currentAccountKey: await currentAccountKey(session),
@@ -214,9 +214,9 @@ async function moveAgentToAccount(
 		if (saveError) return { ok: false, error: saveError };
 		return { ok: true, unchanged: true, missingConversations: 0 };
 	}
-	// Only a directory Maestro lists is a switch target. Anything else would point
+	// Only a directory Cldex lists is a switch target. Anything else would point
 	// the agent at a dir with no login, and the next turn would fail to sign in.
-	const known = await window.maestro.agents.getProviderAccounts(session.toolType);
+	const known = await window.cldex.agents.getProviderAccounts(session.toolType);
 	if (!known.some((account) => account.accountKey === target)) {
 		return { ok: false, error: `${targetAccountKey} is not one of this provider's accounts.` };
 	}
@@ -233,7 +233,7 @@ async function moveAgentToAccount(
 	if (movingAccount) {
 		try {
 			for (const providerSessionId of carried) {
-				const result = await window.maestro.agents.carryProviderSession({
+				const result = await window.cldex.agents.carryProviderSession({
 					toolType: session.toolType,
 					fromAccountKey,
 					toAccountKey: target,
@@ -326,7 +326,7 @@ function withoutParkedVar(
 
 /**
  * Write the live agent to the store now, so a switch is on disk before it is
- * reported done: `maestro-cli show agent` and every other reader of the stored
+ * reported done: `cldex-cli show agent` and every other reader of the stored
  * agent would otherwise see the old account until the debounced save. A browser
  * client leaves it to that save, which carries the baseline the host needs.
  * Returns why it failed, or null.
@@ -337,10 +337,7 @@ async function saveAgentRecord(sessionId: string): Promise<string | null> {
 	if (!session) return 'That agent no longer exists.';
 	const failed = `${session.name} uses the new account now, but the change could not be saved`;
 	try {
-		const saved = await window.maestro.sessions.setMany(
-			[prepareSessionForPersistence(session)],
-			[]
-		);
+		const saved = await window.cldex.sessions.setMany([prepareSessionForPersistence(session)], []);
 		return saved === false ? `${failed}.` : null;
 	} catch (err) {
 		return `${failed}: ${err instanceof Error ? err.message : String(err)}`;

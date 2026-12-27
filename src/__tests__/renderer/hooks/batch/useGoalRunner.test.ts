@@ -3,7 +3,7 @@
  * the public useBatchProcessor hook so the real routing, reducer, broadcast, and
  * time-tracking wiring is in play (mirrors the approach in
  * useBatchProcessor.test.ts). The agent is mocked via onSpawnAgent returning a
- * scripted sequence of responses whose `<!-- maestro:... -->` markers drive the
+ * scripted sequence of responses whose `<!-- cldex:... -->` markers drive the
  * loop. See src/shared/goalDriven/* for the pure parser/evaluator under test.
  */
 
@@ -30,11 +30,11 @@ vi.mock('../../../../renderer/stores/notificationStore', () => ({
 
 const SESSION_ID = 'test-session-id';
 
-/** Build a `<!-- maestro:progress N | rationale -->` response string. */
+/** Build a `<!-- cldex:progress N | rationale -->` response string. */
 function progressResponse(n: number, rationale?: string): string {
 	const marker = rationale
-		? `<!-- maestro:progress ${n} | ${rationale} -->`
-		: `<!-- maestro:progress ${n} -->`;
+		? `<!-- cldex:progress ${n} | ${rationale} -->`
+		: `<!-- cldex:progress ${n} -->`;
 	return `Synopsis: did work toward iteration ${n}.\n\n${marker}`;
 }
 
@@ -134,10 +134,10 @@ describe('useGoalRunner (Goal-Driven Auto Run engine)', () => {
 		mockPowerAddReason = vi.fn();
 		mockPowerRemoveReason = vi.fn();
 
-		window.maestro = {
-			...window.maestro,
+		window.cldex = {
+			...window.cldex,
 			prompts: {
-				...window.maestro.prompts,
+				...window.cldex.prompts,
 				get: vi.fn().mockResolvedValue({
 					success: true,
 					content:
@@ -145,11 +145,11 @@ describe('useGoalRunner (Goal-Driven Auto Run engine)', () => {
 				}),
 			},
 			web: {
-				...window.maestro.web,
+				...window.cldex.web,
 				broadcastAutoRunState: vi.fn(),
 			},
 			agentSessions: {
-				...window.maestro.agentSessions,
+				...window.cldex.agentSessions,
 				registerSessionOrigin: vi.fn().mockResolvedValue(undefined),
 			},
 			power: {
@@ -257,10 +257,10 @@ describe('useGoalRunner (Goal-Driven Auto Run engine)', () => {
 		expect(iterationEntries[0].summary).toBe('Goal progress: 30% - scaffolded');
 		expect(iterationEntries[1].summary).toBe('Goal progress: 70% - data layer migrated');
 
-		// The internal `<!-- maestro:... -->` control markers are stripped from the
+		// The internal `<!-- cldex:... -->` control markers are stripped from the
 		// stored body so they can never leak into any history render surface.
 		for (const entry of iterationEntries) {
-			expect(entry.fullResponse).not.toContain('<!-- maestro:');
+			expect(entry.fullResponse).not.toContain('<!-- cldex:');
 		}
 
 		// Final summary entry reflects completion.
@@ -328,7 +328,7 @@ describe('useGoalRunner (Goal-Driven Auto Run engine)', () => {
 			success: true,
 			agentSessionId: 'goal-agent-0',
 			// Include a marker to prove it gets stripped from the injected blurb.
-			response: 'Migrated the data layer; UI still pending.\n\n<!-- maestro:progress 40 -->',
+			response: 'Migrated the data layer; UI still pending.\n\n<!-- cldex:progress 40 -->',
 		});
 
 		const { result } = renderProcessor([createMockSession()], [createMockGroup()]);
@@ -352,13 +352,13 @@ describe('useGoalRunner (Goal-Driven Auto Run engine)', () => {
 		expect(handoffPrompt).toBe(GOAL_SYNOPSIS_REQUEST_PROMPT);
 
 		// First iteration prompt has no predecessor block; the second carries the note
-		// (with the maestro marker stripped).
+		// (with the cldex marker stripped).
 		const firstPrompt = mockOnSpawnAgent.mock.calls[0][1] as string;
 		const secondPrompt = mockOnSpawnAgent.mock.calls[1][1] as string;
 		expect(firstPrompt).not.toContain('Handoff From Your Predecessor');
 		expect(secondPrompt).toContain('Handoff From Your Predecessor');
 		expect(secondPrompt).toContain('Migrated the data layer; UI still pending.');
-		expect(secondPrompt).not.toContain('<!-- maestro:');
+		expect(secondPrompt).not.toContain('<!-- cldex:');
 	});
 
 	it('does not request a handoff when the agent cannot resume', async () => {
@@ -454,20 +454,20 @@ describe('useGoalRunner (Goal-Driven Auto Run engine)', () => {
 			);
 		});
 
-		const commitAll = window.maestro.git.commitAll as ReturnType<typeof vi.fn>;
+		const commitAll = window.cldex.git.commitAll as ReturnType<typeof vi.fn>;
 		// One commit per iteration (2 iterations: 40% then 100%).
 		expect(commitAll).toHaveBeenCalledTimes(2);
 		// Commits run in the session cwd with an iteration-stamped message.
 		expect(commitAll).toHaveBeenNthCalledWith(
 			1,
 			'/test/path',
-			'Maestro Auto Run (goal) iteration 1 - staged the schema',
+			'Cldex Auto Run (goal) iteration 1 - staged the schema',
 			undefined
 		);
 		expect(commitAll).toHaveBeenNthCalledWith(
 			2,
 			'/test/path',
-			'Maestro Auto Run (goal) iteration 2 - done',
+			'Cldex Auto Run (goal) iteration 2 - done',
 			undefined
 		);
 	});
@@ -489,11 +489,11 @@ describe('useGoalRunner (Goal-Driven Auto Run engine)', () => {
 			);
 		});
 
-		expect(window.maestro.git.commitAll).not.toHaveBeenCalled();
+		expect(window.cldex.git.commitAll).not.toHaveBeenCalled();
 	});
 
 	it('continues the run when an iteration commit fails', async () => {
-		(window.maestro.git.commitAll as ReturnType<typeof vi.fn>).mockResolvedValue({
+		(window.cldex.git.commitAll as ReturnType<typeof vi.fn>).mockResolvedValue({
 			success: false,
 			committed: false,
 			error: 'no git identity configured',
@@ -585,7 +585,7 @@ describe('useGoalRunner (Goal-Driven Auto Run engine)', () => {
 	it('exits "deadlock" when the agent declares one', async () => {
 		const responses = [
 			progressResponse(40, 'working'),
-			`Synopsis: blocked.\n\n<!-- maestro:progress 40 | cannot proceed: missing API key -->\n<!-- maestro:deadlock -->`,
+			`Synopsis: blocked.\n\n<!-- cldex:progress 40 | cannot proceed: missing API key -->\n<!-- cldex:deadlock -->`,
 		];
 		let call = 0;
 		mockOnSpawnAgent.mockImplementation(async () => ({
@@ -694,7 +694,7 @@ describe('useGoalRunner (Goal-Driven Auto Run engine)', () => {
 			expect(mockOnSpawnAgent).toHaveBeenCalled();
 		});
 		await waitFor(() => {
-			expect(window.maestro.stats.startAutoRun).toHaveBeenCalled();
+			expect(window.cldex.stats.startAutoRun).toHaveBeenCalled();
 		});
 		expect(mockPowerAddReason).toHaveBeenCalledWith(`autorun:${SESSION_ID}`);
 
@@ -716,8 +716,8 @@ describe('useGoalRunner (Goal-Driven Auto Run engine)', () => {
 
 		// COMPLETE_BATCH + endAutoRun + power release.
 		expect(result.current.getBatchState(SESSION_ID).isRunning).toBe(false);
-		expect(window.maestro.stats.endAutoRun).toHaveBeenCalledTimes(1);
-		const endCall = (window.maestro.stats.endAutoRun as ReturnType<typeof vi.fn>).mock.calls[0];
+		expect(window.cldex.stats.endAutoRun).toHaveBeenCalledTimes(1);
+		const endCall = (window.cldex.stats.endAutoRun as ReturnType<typeof vi.fn>).mock.calls[0];
 		expect(endCall[2]).toBe(100); // finalProgress recorded as "completed tasks"
 		expect(mockPowerRemoveReason).toHaveBeenCalledWith(`autorun:${SESSION_ID}`);
 	});

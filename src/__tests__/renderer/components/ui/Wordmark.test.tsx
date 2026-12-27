@@ -79,7 +79,7 @@ describe('boot splash wordmarks', () => {
 	 * import WORDMARK_FONT_STACK and carry a hand-synced copy instead. These
 	 * assert the copies have not drifted - and, for the web splash, that it
 	 * declares a font at all: it previously inherited `body`, which resolves
-	 * --maestro-font-interface, so the logo followed the user's reading font.
+	 * --cldex-font-interface, so the logo followed the user's reading font.
 	 */
 	const leadingFamily = WORDMARK_FONT_STACK.split(',')[0].trim();
 
@@ -104,7 +104,7 @@ describe('boot splash wordmarks', () => {
 				'';
 			// Comments explain WHY the variable is avoided, so strip them before
 			// asserting the rules themselves never reference it.
-			expect(stripCssComments(block)).not.toContain('--maestro-font-interface');
+			expect(stripCssComments(block)).not.toContain('--cldex-font-interface');
 		}
 	});
 });

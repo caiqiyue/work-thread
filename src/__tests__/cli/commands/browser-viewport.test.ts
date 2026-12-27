@@ -1,13 +1,13 @@
 /**
  * @file browser-viewport.test.ts
- * @description Tests for `maestro-cli browser-viewport` (set or read the width a
+ * @description Tests for `cldex-cli browser-viewport` (set or read the width a
  * browser tab shows its page at).
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', () => ({
+	withCldexClient: vi.fn(),
 	resolveSessionId: vi.fn(() => 'active-session'),
 }));
 
@@ -17,7 +17,7 @@ vi.mock('../../../cli/services/storage', () => ({
 }));
 
 import { browserViewport } from '../../../cli/commands/open-browser';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 import { readActiveAgentId, resolveAgentId } from '../../../cli/services/storage';
 import { BROWSER_VIEWPORT_PRESETS } from '../../../shared/browserViewport';
 
@@ -26,7 +26,7 @@ type SentMessage = Record<string, unknown>;
 /** Stub the desktop: record what the CLI sent and answer with `reply`. */
 function stubDesktop(reply: Record<string, unknown>) {
 	const sent: Array<{ message: SentMessage; responseType: string }> = [];
-	vi.mocked(withMaestroClient).mockImplementation(async (fn) => {
+	vi.mocked(withCldexClient).mockImplementation(async (fn) => {
 		const client = {
 			sendCommand: vi.fn(async (message: SentMessage, responseType: string) => {
 				sent.push({ message, responseType });
@@ -211,7 +211,7 @@ describe('browser-viewport command', () => {
 
 			await browserViewport('tab-uuid', 'phone', {});
 
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 			expect(errorSpy).toHaveBeenCalledWith(
 				expect.stringContaining(
 					'No active agent recorded. Pass --agent <id> to say whose tab you mean.'
@@ -228,7 +228,7 @@ describe('browser-viewport command', () => {
 
 			await browserViewport('tab-uuid', undefined, { agent: 'ghost' });
 
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 			expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Agent not found: ghost'));
 			expect(exitSpy).toHaveBeenCalledWith(1);
 		});
@@ -242,7 +242,7 @@ describe('browser-viewport command', () => {
 
 				await browserViewport('tab-uuid', preset, { json: true });
 
-				expect(withMaestroClient).not.toHaveBeenCalled();
+				expect(withCldexClient).not.toHaveBeenCalled();
 				expect(JSON.parse(printed(logSpy)[0])).toEqual({
 					success: false,
 					error: `Unknown viewport preset "${preset}". Use one of: fit, desktop, laptop, tablet, phone`,
@@ -256,7 +256,7 @@ describe('browser-viewport command', () => {
 
 			await browserViewport('   ', 'phone', { json: true });
 
-			expect(withMaestroClient).not.toHaveBeenCalled();
+			expect(withCldexClient).not.toHaveBeenCalled();
 			expect(JSON.parse(printed(logSpy)[0])).toEqual({
 				success: false,
 				error: 'Tab cannot be empty',
@@ -319,19 +319,19 @@ describe('browser-viewport command', () => {
 
 			expect(JSON.parse(printed(logSpy)[0])).toEqual({
 				success: false,
-				error: "Maestro did not report the tab's viewport",
+				error: "Cldex did not report the tab's viewport",
 			});
 			expect(exitSpy).toHaveBeenCalledWith(1);
 		});
 
 		it('reports the app being unreachable', async () => {
-			vi.mocked(withMaestroClient).mockRejectedValueOnce(new Error('Maestro is not running'));
+			vi.mocked(withCldexClient).mockRejectedValueOnce(new Error('Cldex is not running'));
 
 			await browserViewport('tab-uuid', undefined, { json: true });
 
 			expect(JSON.parse(printed(logSpy)[0])).toEqual({
 				success: false,
-				error: 'Maestro is not running',
+				error: 'Cldex is not running',
 			});
 			expect(exitSpy).toHaveBeenCalledWith(1);
 		});

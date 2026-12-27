@@ -2,7 +2,7 @@
  * Longest prompt (in UTF-8 bytes) left in argv on Linux and macOS. Linux caps
  * a SINGLE argument at 128 KiB (MAX_ARG_STRLEN) and macOS caps argv plus the
  * environment at 1 MiB; either overrun fails the spawn with `spawn E2BIG`
- * (MAESTRO-VR, MAESTRO-RM). Same value the rc line uses.
+ * (CLDEX-VR, CLDEX-RM). Same value the rc line uses.
  */
 export const POSIX_PROMPT_ARGV_MAX_BYTES = 100_000;
 

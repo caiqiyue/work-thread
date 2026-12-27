@@ -142,8 +142,8 @@ export function CodeCommentCard({
 			{file && location && (
 				<span style={{ display: 'block', marginTop: '0.35em', fontSize: '0.85em' }}>
 					<LinkComponent
-						href={`maestro-file://${file}`}
-						data-maestro-file={file}
+						href={`cldex-file://${file}`}
+						data-cldex-file={file}
 						title={file}
 						aria-label={`Open ${location}`}
 					>

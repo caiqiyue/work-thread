@@ -1,7 +1,7 @@
 /**
  * @file updatesHandler.test.ts
  * @description Tests for the list_rollback_targets / rollback_update WebSocket
- * handlers behind `maestro-cli rollback`. They must call the same functions as
+ * handlers behind `cldex-cli rollback`. They must call the same functions as
  * the Check for Updates modal, and refuse every socket that is not the CLI: a
  * browser must never be able to downgrade the host.
  */
@@ -48,7 +48,7 @@ describe('updates WebSocket handlers', () => {
 		vi.mocked(listRollbackTargets).mockResolvedValue({
 			currentVersion: '1.0.4',
 			releases: [],
-			releasesUrl: 'https://github.com/RunMaestro/Maestro/releases',
+			releasesUrl: 'https://github.com/caiqiyue/work-thread/releases',
 		});
 		vi.mocked(downloadRollback).mockResolvedValue({ success: true, version: '1.0.3' });
 	});
@@ -90,7 +90,7 @@ describe('updates WebSocket handlers', () => {
 			vi.mocked(listRollbackTargets).mockResolvedValue({
 				currentVersion: '1.0.4',
 				releases: [],
-				releasesUrl: 'https://github.com/RunMaestro/Maestro/releases',
+				releasesUrl: 'https://github.com/caiqiyue/work-thread/releases',
 				error: 'GitHub API error: 503',
 			});
 			const ctx = makeCtx();

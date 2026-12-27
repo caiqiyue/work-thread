@@ -57,7 +57,7 @@ import {
  *
  * Returns:
  * - 'passthrough': xterm should NOT handle this key (return false to xterm) -
- *   the event bubbles to Maestro's window-level shortcut handler instead.
+ *   the event bubbles to Cldex's window-level shortcut handler instead.
  * - 'handle': xterm should handle this key normally (return true to xterm).
  */
 export type XtermKeyAction =
@@ -149,7 +149,7 @@ export function evaluateCustomKeyEvent(
 	if (e.metaKey) return 'passthrough';
 	// Let Ctrl+Shift combos through (cross-platform app shortcuts)
 	if (e.ctrlKey && e.shiftKey) return 'passthrough';
-	// Only pass Alt/Option combos through when they match a bound Maestro shortcut
+	// Only pass Alt/Option combos through when they match a bound Cldex shortcut
 	// by physical key (e.code), so Option-composed characters on non-US layouts
 	// (e.g. German Option+7 = |, Option+5 = [, Option+L = @) reach xterm.
 	if (e.altKey) {
@@ -171,7 +171,7 @@ export function evaluateCustomKeyEvent(
 // ============================================================================
 
 /**
- * Map a Maestro Theme to xterm.js ITheme.
+ * Map a Cldex Theme to xterm.js ITheme.
  * Uses ANSI fields from ThemeColors when available, falling back to
  * mode-appropriate defaults (dark → One Dark palette, light → GitHub palette).
  */
@@ -281,7 +281,7 @@ export function buildTerminalSearchDecorations(theme: Theme): ISearchDecorationO
 
 /**
  * URL regex matching HTTP/HTTPS URLs, with an optional routing hint
- * (`maestro+https://`, `system+https://`), trimming trailing punctuation.
+ * (`cldex+https://`, `system+https://`), trimming trailing punctuation.
  */
 export const TERMINAL_URL_PATTERN = new RegExp(
 	`(?:${URL_ROUTING_HINT_PREFIX_SOURCE})?` +
@@ -337,7 +337,7 @@ export interface XTerminalHandle {
 export interface XTerminalProps {
 	/** IPC routing key - format: `{sessionId}-terminal-{tabId}` */
 	sessionId: string;
-	/** Active Maestro theme */
+	/** Active Cldex theme */
 	theme: Theme;
 	fontFamily: string;
 	fontSize?: number;
@@ -497,7 +497,7 @@ export const XTerminal = forwardRef<XTerminalHandle, XTerminalProps>(function XT
 		const snapshot = serializeScrollbackWithinCap((rows) =>
 			addon.serialize({ scrollback: rows, excludeAltBuffer: true, excludeModes: true })
 		);
-		window.maestro.terminalScrollback.save(sessionId, snapshot).catch((err) => {
+		window.cldex.terminalScrollback.save(sessionId, snapshot).catch((err) => {
 			logger.warn('[XTerminal] Failed to save scrollback:', undefined, err);
 		});
 	}, [sessionId]);
@@ -644,7 +644,7 @@ export const XTerminal = forwardRef<XTerminalHandle, XTerminalProps>(function XT
 		const last = lastSentSizeRef.current;
 		if (last && last.cols === cols && last.rows === rows) return;
 		onResize?.(cols, rows);
-		window.maestro.process
+		window.cldex.process
 			.resize(sessionId, cols, rows)
 			.then((delivered) => {
 				if (delivered) lastSentSizeRef.current = { cols, rows };
@@ -765,7 +765,7 @@ export const XTerminal = forwardRef<XTerminalHandle, XTerminalProps>(function XT
 			// setWindowOpenHandler blocks - clicks silently fail.
 			linkHandler: {
 				// Without this xterm drops every OSC 8 URI that is not http(s), which
-				// includes routing-hinted ones (`maestro+https://`). activateTerminalLink
+				// includes routing-hinted ones (`cldex+https://`). activateTerminalLink
 				// re-applies the http(s)-only rule after stripping the hint.
 				allowNonHttpProtocols: true,
 				activate(event, text) {
@@ -864,7 +864,7 @@ export const XTerminal = forwardRef<XTerminalHandle, XTerminalProps>(function XT
 			}
 		};
 
-		// Forward passthrough shortcuts to Maestro's window-level handler. xterm
+		// Forward passthrough shortcuts to Cldex's window-level handler. xterm
 		// captures keydown on its internal textarea and can prevent bubbling, so we
 		// stopPropagation the original event and re-dispatch a synthetic copy directly
 		// on window. This guarantees shortcuts like Cmd+K, Cmd+J, Cmd+W, Alt+Cmd+J
@@ -894,7 +894,7 @@ export const XTerminal = forwardRef<XTerminalHandle, XTerminalProps>(function XT
 				...SESSION_JUMP_SHORTCUTS,
 			]);
 			if (typeof action === 'object' && action.action === 'write') {
-				window.maestro.process.write(sessionId, action.data);
+				window.cldex.process.write(sessionId, action.data);
 				return false;
 			}
 			if (typeof action === 'object' && action.action === 'scroll') {
@@ -1119,7 +1119,7 @@ export const XTerminal = forwardRef<XTerminalHandle, XTerminalProps>(function XT
 			// clear the save also records the cleared buffer, so the old snapshot cannot return.
 			if (pending.length > 0 || restoreClearedRef.current) scheduleScrollbackSave();
 		};
-		window.maestro.terminalScrollback.load(sessionId).then(finish, (err) => {
+		window.cldex.terminalScrollback.load(sessionId).then(finish, (err) => {
 			logger.warn('[XTerminal] Failed to load saved scrollback:', undefined, err);
 			finish(null);
 		});
@@ -1131,7 +1131,7 @@ export const XTerminal = forwardRef<XTerminalHandle, XTerminalProps>(function XT
 
 	// IPC: receive data from PTY → write to terminal
 	useEffect(() => {
-		const cleanup = window.maestro.process.onData((sid: string, data: string) => {
+		const cleanup = window.cldex.process.onData((sid: string, data: string) => {
 			if (sid === sessionId) {
 				writeToTerminal(data);
 				scheduleScrollbackSave();
@@ -1165,7 +1165,7 @@ export const XTerminal = forwardRef<XTerminalHandle, XTerminalProps>(function XT
 				out = toControlChar(data);
 				sticky.onConsume();
 			}
-			window.maestro.process.write(sessionId, out).catch(() => {
+			window.cldex.process.write(sessionId, out).catch(() => {
 				// Write failures are surfaced by the process exit handler
 			});
 			onData?.(out);

@@ -67,7 +67,7 @@ export function PluginUiItemsSlot({
 
 	const activate = async (item: UiItemContribution): Promise<void> => {
 		try {
-			const result = await window.maestro.plugins.invokeCommand(`${item.pluginId}/${item.command}`);
+			const result = await window.cldex.plugins.invokeCommand(`${item.pluginId}/${item.command}`);
 			notifyToast({
 				color: result.dispatched ? 'green' : 'orange',
 				title: 'Plugins',

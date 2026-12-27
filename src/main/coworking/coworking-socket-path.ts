@@ -18,7 +18,7 @@ import * as path from 'path';
  * `sockaddr_un.sun_path` is a fixed-size char array: 104 bytes on macOS/BSD,
  * 108 on Linux. Going over does not truncate - bind() rejects the address and
  * Node surfaces `listen EINVAL`, which is what a deep userData directory hit
- * in the field (MAESTRO-WH).
+ * in the field (CLDEX-WH).
  */
 const SUN_PATH_MAX = process.platform === 'linux' ? 108 : 104;
 
@@ -35,7 +35,7 @@ export function getBridgeSocketPath(): string {
 		// Per-user named pipe. Derive the slug from a hash of the FULL userData
 		// path so the pipe name is unique per OS user; path.basename would be the
 		// same app-folder name for every account and collide across users.
-		return `\\\\.\\pipe\\maestro-coworking-${userDataSlug(userData)}`;
+		return `\\\\.\\pipe\\cldex-coworking-${userDataSlug(userData)}`;
 	}
 
 	// Preferred: alongside the rest of the per-userData runtime state.
@@ -54,5 +54,5 @@ export function getBridgeSocketPath(): string {
 	// so the socket stays unique per data directory. Callers all resolve the
 	// path through this function, so the bridge and the env var agents read
 	// (COWORKING_SOCKET_ENV_VAR) stay in sync automatically.
-	return path.posix.join(os.tmpdir(), `maestro-coworking-${userDataSlug(userData)}.sock`);
+	return path.posix.join(os.tmpdir(), `cldex-coworking-${userDataSlug(userData)}.sock`);
 }

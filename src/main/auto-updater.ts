@@ -1,5 +1,5 @@
 /**
- * Auto-updater module for Maestro
+ * Auto-updater module for Cldex
  * Uses electron-updater to download and install updates from GitHub releases
  *
  * Note: electron-updater accesses electron.app at module load time, so we use
@@ -205,7 +205,7 @@ function linuxPackageType(): string {
 	}
 }
 
-const RELEASES_URL = 'https://github.com/RunMaestro/Maestro/releases';
+const RELEASES_URL = 'https://github.com/caiqiyue/work-thread/releases';
 
 /**
  * Whether a `/proc/<pid>/status` text has the `no_new_privs` flag set. With it
@@ -248,11 +248,11 @@ export function describeLinuxInstallFailure(
 	packageType: string,
 	file: string | null
 ): string {
-	const parts = [`Maestro could not install the update: ${reason}.`];
+	const parts = [`Cldex could not install the update: ${reason}.`];
 	const command = file ? manualLinuxInstallCommand(packageType, file) : null;
 	if (file) parts.push(`The downloaded package is kept at ${file}.`);
 	if (command) {
-		parts.push(`To install it, run this in a terminal outside Maestro, then restart: ${command}`);
+		parts.push(`To install it, run this in a terminal outside Cldex, then restart: ${command}`);
 	}
 	parts.push(`Or download the package from ${RELEASES_URL}`);
 	return parts.join(' ');
@@ -275,7 +275,7 @@ function getAutoUpdater(): AppUpdater {
 		_autoUpdater!.autoInstallOnAppQuit = true;
 		_autoUpdater!.allowPrerelease = false;
 		// electron-updater logs to the console by default, which a packaged build
-		// never keeps. Route it to Maestro's log so an install that goes wrong
+		// never keeps. Route it to Cldex's log so an install that goes wrong
 		// (which package manager ran, what it printed) shows up in a debug package.
 		_autoUpdater!.logger = {
 			info: (message?: unknown) => logger.info(String(message), 'electron-updater'),
@@ -439,7 +439,7 @@ function setupIpcHandlers(): void {
 		const appImage = isLinux() && Boolean(process.env.APPIMAGE);
 		const packageType = isLinux() ? linuxPackageType() : '';
 		// A .deb/.rpm/pacman install runs the package manager through sudo or
-		// pkexec unless Maestro already runs as root.
+		// pkexec unless Cldex already runs as root.
 		const systemPackage = isLinux() && !appImage;
 		// Only a non-root install runs the package manager through sudo or pkexec.
 		const elevates = systemPackage && process.getuid?.() !== 0;
@@ -488,7 +488,7 @@ function setupIpcHandlers(): void {
 		}
 		// The AppImage updater spawns the new AppImage from inside quitAndInstall,
 		// while this process still holds the single-instance lock. The new process
-		// would find the lock taken, hand its argv to us, and exit, so Maestro
+		// would find the lock taken, hand its argv to us, and exit, so Cldex
 		// closed without relaunching (#2223). Release the lock first, and take it
 		// back if the install failed and this process keeps running.
 		// An object, not a `let`: TypeScript does not see the listener assign it.
@@ -537,7 +537,7 @@ export interface DownloadReleaseResult {
 
 /**
  * Download a release so the next restart installs it. The one download path:
- * the modal's Download button, its Roll Back button, and `maestro-cli
+ * the modal's Download button, its Roll Back button, and `cldex-cli
  * rollback` all land here, and progress reaches every open modal through
  * `updates:status`.
  *
@@ -638,7 +638,7 @@ export async function downloadRelease(
 }
 
 /**
- * Download an earlier release so the next restart rolls Maestro back to it.
+ * Download an earlier release so the next restart rolls Cldex back to it.
  * Accepts `1.0.3` or `v1.0.3`, and refuses anything that is not a release tag
  * strictly older than the running version: a newer one is an update, not a
  * rollback, and a malformed one must never reach the feed URL.

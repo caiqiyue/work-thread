@@ -111,11 +111,11 @@ export interface AppAgentModalsProps {
  * AppAgentModals - Renders agent error and context transfer modals
  *
  * Contains:
- * - LeaderboardRegistrationModal: Register for the runmaestro.ai leaderboard
+ * - LeaderboardRegistrationModal: Register for the cldex.invalid leaderboard
  * - AgentErrorModal: Display agent errors with recovery options (agents and group chats)
  * - MergeSessionModal: Merge current context into another session
  * - TransferProgressModal: Show progress during cross-agent context transfer
- * - SendToAgentModal: Send session context to another Maestro session
+ * - SendToAgentModal: Send session context to another Cldex session
  */
 export const AppAgentModals = memo(function AppAgentModals({
 	theme,
@@ -195,7 +195,7 @@ export const AppAgentModals = memo(function AppAgentModals({
 		}
 		// Refresh agent detection so a cached "not found" result does not survive
 		// into the retried spawn.
-		await window.maestro?.agents?.reprobe?.(initialSession.toolType)?.catch(() => undefined);
+		await window.cldex?.agents?.reprobe?.(initialSession.toolType)?.catch(() => undefined);
 		// Re-read live session/tab state after the await: the user may have closed
 		// the agent or tab while reprobe was running.
 		const liveSession = selectSessionById(sessionId)(useSessionStore.getState());

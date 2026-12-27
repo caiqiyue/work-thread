@@ -68,8 +68,8 @@ beforeEach(() => {
 		initialLoadComplete: false,
 		removedWorktreePaths: new Set(),
 	});
-	(window as any).maestro = {
-		...((window as any).maestro || {}),
+	(window as any).cldex = {
+		...((window as any).cldex || {}),
 		process: mockProcess,
 		stats: { recordQuery: vi.fn().mockResolvedValue(undefined) },
 		logger: { log: vi.fn() },
@@ -205,7 +205,7 @@ describe('useAgentExitListener', () => {
 			const updated = useSessionStore.getState().sessions[0];
 			expect(updated.aiTabs[0].state).toBe('idle');
 			expect(updated.state).toBe('idle');
-			expect((window as any).maestro.stats.recordQuery).not.toHaveBeenCalled();
+			expect((window as any).cldex.stats.recordQuery).not.toHaveBeenCalled();
 		});
 
 		it('leaves the execution queue intact and dispatches nothing', async () => {
@@ -650,7 +650,7 @@ describe('useAgentExitListener', () => {
 				activeSessionId: viewing ? 'sess-1' : '',
 			});
 			const speak = vi.fn().mockResolvedValue(undefined);
-			window.maestro.notification.speak = speak;
+			window.cldex.notification.speak = speak;
 			useNotificationStore.getState().setAudioFeedback(true, 'say');
 			renderHook(() => useAgentExitListener(makeDeps()));
 			await act(async () => {

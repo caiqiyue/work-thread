@@ -1,5 +1,5 @@
 /**
- * Answers `maestro-cli window` (the `window_command` message) in the primary
+ * Answers `cldex-cli window` (the `window_command` message) in the primary
  * window's renderer.
  *
  * Every move goes through the SAME `WindowContext` methods the Left Bar menus
@@ -89,7 +89,7 @@ export async function runRemoteWindowCommand(
 	ctx: WindowCommandContext
 ): Promise<WindowCommandResult> {
 	if (ctx.windows.length === 0) {
-		return { success: false, error: 'Multi-window is not available in this Maestro client' };
+		return { success: false, error: 'Multi-window is not available in this Cldex client' };
 	}
 	if (request.action === 'list') {
 		return { success: true, windows: summarizeWindows(ctx.windows) };

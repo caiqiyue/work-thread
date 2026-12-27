@@ -27,7 +27,7 @@ export interface UseWebBroadcastingReturn {
  * History panel, which shows the active agent.
  *
  * The panel never shows another local agent's file, but it does merge entries
- * other hosts wrote (over SSH, or into the project's `.maestro/history/`).
+ * other hosts wrote (over SSH, or into the project's `.cldex/history/`).
  * Those raise no change event, so an agent that has them keeps refreshing on
  * every append rather than going stale.
  */
@@ -42,7 +42,7 @@ async function shouldRefreshHistoryPanel(changedSessionId?: string): Promise<boo
 	const projectPath = session.projectRoot || session.cwd;
 	if (!projectPath) return false;
 	try {
-		return await window.maestro.history.hasLocalShared(projectPath);
+		return await window.cldex.history.hasLocalShared(projectPath);
 	} catch (error) {
 		captureException(error, { extra: { operation: 'history:hasLocalShared' } });
 		return true;
@@ -68,7 +68,7 @@ export function useWebBroadcasting(deps: UseWebBroadcastingDeps): UseWebBroadcas
 
 	// Listen for external history changes (e.g., from CLI) and refresh history panel
 	useEffect(() => {
-		const unsubscribe = window.maestro.history.onExternalChange(async (changedSessionId) => {
+		const unsubscribe = window.cldex.history.onExternalChange(async (changedSessionId) => {
 			if (await shouldRefreshHistoryPanel(changedSessionId)) {
 				rightPanelRef.current?.refreshHistoryPanel();
 			}

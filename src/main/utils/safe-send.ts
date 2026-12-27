@@ -107,7 +107,7 @@ export interface InvokerEvent {
  * Reading `event.sender.isDestroyed()` directly is what threw
  * `Cannot read properties of undefined (reading 'isDestroyed')` from inside a git
  * child's stdout handler for every pull or push started from a browser
- * (MAESTRO-14Y): an uncaught exception in the main process, and a live console
+ * (CLDEX-14Y): an uncaught exception in the main process, and a live console
  * that never showed a line of output.
  */
 export function sendToInvoker(event: InvokerEvent, channel: string, ...args: unknown[]): void {

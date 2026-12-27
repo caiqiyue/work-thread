@@ -33,7 +33,7 @@ vi.mock('../../../renderer/utils/sentry', () => ({
 }));
 
 vi.mock('../../../renderer/utils/spawnHelpers', () => ({
-	prepareMaestroSystemPrompt: vi.fn().mockResolvedValue('mock-system-prompt'),
+	prepareCldexSystemPrompt: vi.fn().mockResolvedValue('mock-system-prompt'),
 }));
 
 // ============================================================================
@@ -106,7 +106,7 @@ beforeEach(() => {
 	// exporting useNotificationStore, which resetStores imports.
 	useSessionStore.setState(useSessionStore.getInitialState(), true);
 
-	(window as any).maestro = {
+	(window as any).cldex = {
 		agents: {
 			get: vi.fn().mockResolvedValue({
 				command: 'claude',
@@ -229,9 +229,9 @@ describe('useForkConversation', () => {
 
 			const newTab = getSessions()[0].aiTabs.find((t) => t.id !== 'source-tab')!;
 			await waitFor(() => {
-				expect((window as any).maestro.process.spawn).toHaveBeenCalledTimes(1);
+				expect((window as any).cldex.process.spawn).toHaveBeenCalledTimes(1);
 			});
-			const spawnArgs = (window as any).maestro.process.spawn.mock.calls[0][0];
+			const spawnArgs = (window as any).cldex.process.spawn.mock.calls[0][0];
 			expect(spawnArgs.sessionId).toBe(`${session.id}-ai-${newTab.id}`);
 			expect(spawnArgs.toolType).toBe('claude-code');
 			expect(spawnArgs.command).toBe('/usr/bin/claude');
@@ -302,13 +302,13 @@ describe('useForkConversation', () => {
 
 			expect(setSessions).not.toHaveBeenCalled();
 			expect(getSessions()[0].aiTabs).toHaveLength(1);
-			expect((window as any).maestro.process.spawn).not.toHaveBeenCalled();
+			expect((window as any).cldex.process.spawn).not.toHaveBeenCalled();
 		});
 	});
 
 	describe('error path', () => {
 		it('flips tab and session back to idle and appends an error log on spawn failure', async () => {
-			(window as any).maestro.process.spawn = vi.fn().mockRejectedValueOnce(new Error('boom'));
+			(window as any).cldex.process.spawn = vi.fn().mockRejectedValueOnce(new Error('boom'));
 
 			const session = buildSession();
 			const { fork, getSessions } = mountHook([session], session.id);

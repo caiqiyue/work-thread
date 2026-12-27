@@ -13,7 +13,7 @@
  * the main process (src/main/plugins/plugin-store-main.ts).
  */
 
-/** Filename of the persisted plugin enable-state, in the Maestro user data dir. */
+/** Filename of the persisted plugin enable-state, in the Cldex user data dir. */
 export const PLUGIN_STATE_FILENAME = 'pianola-plugins.json';
 
 /** Filename of the persisted per-plugin permission grants. */

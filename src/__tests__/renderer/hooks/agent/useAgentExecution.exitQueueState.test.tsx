@@ -12,7 +12,7 @@
  *   - Exit with no queued items and no busy tabs still settles the session idle
  *   - Exit that dequeues an item marks the target tab busy (with its user log)
  *   - Exit that dequeues an item for a closed tab marks the orphan busy
- *   - Exit leaves an item queued when its target tab is still mid-turn (MAESTRO-ZS)
+ *   - Exit leaves an item queued when its target tab is still mid-turn (CLDEX-ZS)
  *   - A held item whose busy target is a closed (orphan) tab keeps the agent busy
  *   - A failed dispatch after the exit is logged, not left as an unhandled rejection
  */
@@ -29,7 +29,7 @@ vi.mock('../../../../renderer/stores/settingsStore', () => ({
 }));
 
 vi.mock('../../../../renderer/utils/spawnHelpers', () => ({
-	prepareMaestroSystemPrompt: vi.fn(async () => undefined),
+	prepareCldexSystemPrompt: vi.fn(async () => undefined),
 	getStdinFlags: () => ({ sendPromptViaStdin: false, sendPromptViaStdinRaw: false }),
 }));
 
@@ -54,17 +54,17 @@ let emitExit: ((sessionId: string, code: number) => void) | null = null;
 let spawnedSessionId = '';
 
 /**
- * The mock replaces `window.maestro` wholesale rather than patching it, so the
+ * The mock replaces `window.cldex` wholesale rather than patching it, so the
  * original has to be put back or every later suite in the same worker inherits
  * this stub.
  */
-let originalMaestro: unknown;
+let originalCldex: unknown;
 
-function installMaestroMock() {
+function installCldexMock() {
 	emitExit = null;
 	spawnedSessionId = '';
-	originalMaestro = (window as unknown as { maestro: unknown }).maestro;
-	(window as unknown as { maestro: unknown }).maestro = {
+	originalCldex = (window as unknown as { cldex: unknown }).cldex;
+	(window as unknown as { cldex: unknown }).cldex = {
 		agents: { get: vi.fn(async () => ({ command: 'claude', args: [], capabilities: {} })) },
 		process: {
 			spawn: vi.fn(async (config: { sessionId: string }) => {
@@ -144,11 +144,11 @@ const queuedMessage = (tabId: string): QueuedItem =>
 describe('useAgentExecution - Auto Run exit vs. parallel tab busy state', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		installMaestroMock();
+		installCldexMock();
 	});
 
 	afterEach(() => {
-		(window as unknown as { maestro: unknown }).maestro = originalMaestro;
+		(window as unknown as { cldex: unknown }).cldex = originalCldex;
 	});
 
 	it('leaves still-running parallel tabs busy when the batch task exits', async () => {
@@ -241,7 +241,7 @@ describe('useAgentExecution - Auto Run exit vs. parallel tab busy state', () => 
 		expect(next.activeTabId).toBe('tab-a');
 	});
 
-	// MAESTRO-ZS: the user sent a prompt on tab-b while Auto Run was running, so
+	// CLDEX-ZS: the user sent a prompt on tab-b while Auto Run was running, so
 	// tab-b's own `-ai-tab-b` process is live and a follow-up is queued for it.
 	// Dispatching that follow-up when the batch task exits collided with the live
 	// process ("Agent process already running for session ...-ai-tab-b").

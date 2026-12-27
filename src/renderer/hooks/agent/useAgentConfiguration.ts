@@ -17,7 +17,7 @@ import type { SshRemoteConfig, AgentSshRemoteConfig } from '../../../shared/type
 import { logger } from '../../utils/logger';
 
 declare const window: Window & {
-	maestro: {
+	cldex: {
 		agents: {
 			detect: (sshRemoteId?: string) => Promise<AgentConfig[]>;
 			getConfig: (agentId: string) => Promise<Record<string, any> | null>;
@@ -50,11 +50,11 @@ export interface UseAgentConfigurationOptions {
 		/** Env vars switched off in the editor: parked, never spawned with. */
 		customEnvVarsDisabled?: Record<string, string>;
 		/** Claude token-source: legacy Adaptive opt-in (off => pure API). */
-		enableMaestroP?: boolean;
-		/** Refines `enableMaestroP`: 'interactive' always TUI, 'dynamic' auto-switch. */
-		maestroPMode?: 'interactive' | 'dynamic';
-		/** Optional override path to the maestro-p binary. */
-		maestroPPath?: string;
+		enableCldexP?: boolean;
+		/** Refines `enableCldexP`: 'interactive' always TUI, 'dynamic' auto-switch. */
+		cldexPMode?: 'interactive' | 'dynamic';
+		/** Optional override path to the cldex-p binary. */
+		cldexPPath?: string;
 	};
 }
 
@@ -87,13 +87,13 @@ export interface UseAgentConfigurationReturn {
 	customEnvVarsDisabled: Record<string, string>;
 	setCustomEnvVarsDisabled: Dispatch<SetStateAction<Record<string, string>>>;
 
-	// Claude token source (maestro-p TUI vs `claude --print` API)
-	enableMaestroP: boolean;
-	setEnableMaestroP: (enabled: boolean) => void;
-	maestroPMode: 'interactive' | 'dynamic';
-	setMaestroPMode: (mode: 'interactive' | 'dynamic') => void;
-	maestroPPath: string;
-	setMaestroPPath: (path: string) => void;
+	// Claude token source (cldex-p TUI vs `claude --print` API)
+	enableCldexP: boolean;
+	setEnableCldexP: (enabled: boolean) => void;
+	cldexPMode: 'interactive' | 'dynamic';
+	setCldexPMode: (mode: 'interactive' | 'dynamic') => void;
+	cldexPPath: string;
+	setCldexPPath: (path: string) => void;
 
 	// Agent config (model, context window, etc.)
 	agentConfig: Record<string, any>;
@@ -160,12 +160,12 @@ export function useAgentConfiguration(
 		initialValues?.customEnvVarsDisabled ?? {}
 	);
 
-	// Claude token source (maestro-p TUI vs `claude --print` API)
-	const [enableMaestroP, setEnableMaestroP] = useState(initialValues?.enableMaestroP ?? false);
-	const [maestroPMode, setMaestroPMode] = useState<'interactive' | 'dynamic'>(
-		initialValues?.maestroPMode ?? 'dynamic'
+	// Claude token source (cldex-p TUI vs `claude --print` API)
+	const [enableCldexP, setEnableCldexP] = useState(initialValues?.enableCldexP ?? false);
+	const [cldexPMode, setCldexPMode] = useState<'interactive' | 'dynamic'>(
+		initialValues?.cldexPMode ?? 'dynamic'
 	);
-	const [maestroPPath, setMaestroPPath] = useState(initialValues?.maestroPPath ?? '');
+	const [cldexPPath, setCldexPPath] = useState(initialValues?.cldexPPath ?? '');
 
 	// Agent config
 	const [agentConfig, setAgentConfig] = useState<Record<string, any>>({});
@@ -200,9 +200,9 @@ export function useAgentConfiguration(
 		setCustomPath('');
 		setCustomArgs('');
 		setCustomEnvVars({});
-		setEnableMaestroP(false);
-		setMaestroPMode('dynamic');
-		setMaestroPPath('');
+		setEnableCldexP(false);
+		setCldexPMode('dynamic');
+		setCldexPPath('');
 		setAgentConfig({});
 		agentConfigRef.current = {};
 		setAvailableModels([]);
@@ -228,7 +228,7 @@ export function useAgentConfiguration(
 		const requestId = ++latestDetectRequestRef.current;
 		setIsDetecting(true);
 		try {
-			const agents = await window.maestro.agents.detect(detectionRemoteId);
+			const agents = await window.cldex.agents.detect(detectionRemoteId);
 			if (latestDetectRequestRef.current !== requestId) return; // stale
 			const filtered = agentFilter
 				? agents.filter(agentFilter)
@@ -256,7 +256,7 @@ export function useAgentConfiguration(
 		async (agentId: string) => {
 			const requestId = ++latestLoadRequestRef.current;
 
-			const config = await window.maestro.agents.getConfig(agentId);
+			const config = await window.cldex.agents.getConfig(agentId);
 			if (latestLoadRequestRef.current !== requestId) return; // stale
 			setAgentConfig(config || {});
 			agentConfigRef.current = config || {};
@@ -266,7 +266,7 @@ export function useAgentConfiguration(
 			if (agent?.capabilities?.supportsModelSelection) {
 				setLoadingModels(true);
 				try {
-					const models = await window.maestro.agents.getModels(agentId);
+					const models = await window.cldex.agents.getModels(agentId);
 					if (latestLoadRequestRef.current !== requestId) return; // stale
 					setAvailableModels(models);
 				} catch (err) {
@@ -290,7 +290,7 @@ export function useAgentConfiguration(
 						await Promise.all(
 							dynamicSelects.map(async (opt: any) => {
 								try {
-									const options = await window.maestro.agents.getConfigOptions(agentId, opt.key);
+									const options = await window.cldex.agents.getConfigOptions(agentId, opt.key);
 									results[opt.key] = options;
 								} catch {
 									// Silently fall back to static options
@@ -312,7 +312,7 @@ export function useAgentConfiguration(
 
 	// Save agent config via IPC
 	const saveAgentConfig = useCallback(async (agentId: string): Promise<boolean> => {
-		return await window.maestro.agents.setConfig(agentId, agentConfigRef.current);
+		return await window.cldex.agents.setConfig(agentId, agentConfigRef.current);
 	}, []);
 
 	// Refresh models
@@ -320,7 +320,7 @@ export function useAgentConfiguration(
 		if (!selectedAgent) return;
 		setLoadingModels(true);
 		try {
-			const models = await window.maestro.agents.getModels(selectedAgent, true);
+			const models = await window.cldex.agents.getModels(selectedAgent, true);
 			setAvailableModels(models);
 		} catch (err) {
 			logger.error('Failed to refresh models:', undefined, err);
@@ -333,7 +333,7 @@ export function useAgentConfiguration(
 	const refreshAgent = useCallback(async () => {
 		setRefreshingAgent(true);
 		try {
-			const agents = await window.maestro.agents.detect(detectionRemoteId);
+			const agents = await window.cldex.agents.detect(detectionRemoteId);
 			// The host changed while this ran: its detection owns the list now.
 			if (detectionRemoteIdRef.current !== detectionRemoteId) return;
 			const filtered = agentFilter
@@ -357,9 +357,9 @@ export function useAgentConfiguration(
 			setCustomPath('');
 			setCustomArgs('');
 			setCustomEnvVars({});
-			setEnableMaestroP(false);
-			setMaestroPMode('dynamic');
-			setMaestroPPath('');
+			setEnableCldexP(false);
+			setCldexPMode('dynamic');
+			setCldexPPath('');
 			setAgentConfig({});
 			agentConfigRef.current = {};
 			setAvailableModels([]);
@@ -394,7 +394,7 @@ export function useAgentConfiguration(
 		if (shouldLoadSshRemotes) {
 			(async () => {
 				try {
-					const configsResult = await window.maestro.sshRemote.getConfigs();
+					const configsResult = await window.cldex.sshRemote.getConfigs();
 					if (configsResult.success && configsResult.configs) {
 						setSshRemotes(configsResult.configs);
 					}
@@ -440,12 +440,12 @@ export function useAgentConfiguration(
 		setCustomEnvVarsDisabled,
 
 		// Claude token source
-		enableMaestroP,
-		setEnableMaestroP,
-		maestroPMode,
-		setMaestroPMode,
-		maestroPPath,
-		setMaestroPPath,
+		enableCldexP,
+		setEnableCldexP,
+		cldexPMode,
+		setCldexPMode,
+		cldexPPath,
+		setCldexPPath,
 
 		// Agent config
 		agentConfig,

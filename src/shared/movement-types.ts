@@ -114,11 +114,11 @@ export interface MovementItemState {
 	title?: string;
 }
 
-/** Snapshot of the movement returned to `maestro-cli movement state`. */
+/** Snapshot of the movement returned to `cldex-cli movement state`. */
 export interface MovementStateSnapshot {
 	/** Non-minimized items only, ordered from back to front. */
 	items: MovementItemState[];
-	/** Maestro renderer viewport size in px, so the agent can place within bounds. */
+	/** Cldex renderer viewport size in px, so the agent can place within bounds. */
 	width: number;
 	height: number;
 	/** Whether the Concerto stage window is currently closed. Panels survive a

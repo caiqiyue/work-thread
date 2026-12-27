@@ -46,7 +46,7 @@ vi.mock('../../../../main/utils/terminalFilter', () => ({
 vi.mock('../../../../main/process-manager/utils/envBuilder', () => ({
 	buildPtyTerminalEnv: vi.fn(() => ({ TERM: 'xterm-256color' })),
 	buildChildProcessEnv: vi.fn(() => ({ PATH: '/usr/bin' })),
-	collectMaestroEnvVars: vi.fn(() => ({})),
+	collectCldexEnvVars: vi.fn(() => ({})),
 }));
 
 vi.mock('../../../../shared/platformDetection', () => ({
@@ -137,20 +137,20 @@ describe('PtySpawner', () => {
 				createBaseConfig({
 					shell: undefined,
 					command: 'ssh',
-					args: ['pedram@pedtome.example.com'],
+					args: ['developer@pedtome.example.com'],
 				})
 			);
 
 			expect(mockPtySpawn).toHaveBeenCalledWith(
 				'ssh',
-				['pedram@pedtome.example.com'],
+				['developer@pedtome.example.com'],
 				expect.objectContaining({ name: 'xterm-256color' })
 			);
 		});
 
 		it('passes through ssh args including -t flag and remote command', () => {
 			const { spawner } = createTestContext();
-			const sshArgs = ['-t', 'pedram@pedtome.example.com', 'cd "/project" && exec $SHELL'];
+			const sshArgs = ['-t', 'developer@pedtome.example.com', 'cd "/project" && exec $SHELL'];
 			spawner.spawn(
 				createBaseConfig({
 					shell: undefined,
@@ -168,7 +168,13 @@ describe('PtySpawner', () => {
 
 		it('passes through ssh args with -i and -p flags', () => {
 			const { spawner } = createTestContext();
-			const sshArgs = ['-i', '/home/user/.ssh/id_rsa', '-p', '2222', 'pedram@pedtome.example.com'];
+			const sshArgs = [
+				'-i',
+				'/home/user/.ssh/id_rsa',
+				'-p',
+				'2222',
+				'developer@pedtome.example.com',
+			];
 			spawner.spawn(
 				createBaseConfig({
 					shell: undefined,

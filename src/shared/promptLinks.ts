@@ -1,14 +1,14 @@
 /**
- * Prompt Links - `maestro://run/<token>` URLs that open a new AI tab in one
+ * Prompt Links - `cldex://run/<token>` URLs that open a new AI tab in one
  * agent and send one prompt there.
  *
  * A link that runs a prompt is a code-execution path: anyone who gets a user to
- * click a `maestro://` URL (an email, a web page, a calendar invite from a
+ * click a `cldex://` URL (an email, a web page, a calendar invite from a
  * stranger) reaches an agent that runs with the user's credentials. So the URL
  * carries ONLY an opaque, random token. The agent, the prompt, the use budget
- * and the expiry live in Maestro, keyed by a hash of that token:
+ * and the expiry live in Cldex, keyed by a hash of that token:
  *
- *   - A forged link names no token Maestro knows, so it does nothing.
+ *   - A forged link names no token Cldex knows, so it does nothing.
  *   - A leaked link can only run the prompt its owner wrote, never a new one.
  *   - Links are one-shot by default; `maxUses` widens that on purpose.
  *   - Any link can be revoked on its own, and expires if the owner asked.
@@ -36,7 +36,7 @@ export const PROMPT_LINK_MAX_USES = 10_000;
 
 /**
  * Where the new tab opens when the link fires. `background` leaves the user's
- * view alone and raises a toast; `foreground` brings Maestro forward on the
+ * view alone and raises a toast; `foreground` brings Cldex forward on the
  * new tab.
  */
 export type PromptLinkOpenMode = 'background' | 'foreground';
@@ -46,7 +46,7 @@ export const PROMPT_LINK_OPEN_MODES: readonly PromptLinkOpenMode[] = ['backgroun
 /** A stored link as every surface sees it. The token hash never leaves main. */
 export interface PromptLinkPublic {
 	id: string;
-	/** Agent (Maestro session) the prompt runs in. */
+	/** Agent (Cldex session) the prompt runs in. */
 	agentId: string;
 	prompt: string;
 	label?: string;
@@ -124,7 +124,7 @@ export function describePromptLinkRefusal(reason: PromptLinkRefusal): string {
 		case 'disabled':
 			return 'Prompt Links is turned off. Turn it on in Settings > Encore Features to run prompt links.';
 		case 'not-found':
-			return 'This prompt link is not known to this Maestro. It may be mistyped, from another machine, or forged.';
+			return 'This prompt link is not known to this Cldex. It may be mistyped, from another machine, or forged.';
 		case 'revoked':
 			return 'This prompt link was revoked.';
 		case 'expired':
@@ -136,7 +136,7 @@ export function describePromptLinkRefusal(reason: PromptLinkRefusal): string {
 		case 'agent-missing':
 			return 'The agent this prompt link targets no longer exists.';
 		case 'not-ready':
-			return 'Maestro was not ready to open a tab. The link was not used; click it again.';
+			return 'Cldex was not ready to open a tab. The link was not used; click it again.';
 	}
 }
 
@@ -240,7 +240,7 @@ export function resolvePromptLinkId(
 }
 
 // ============================================================================
-// `maestro-cli prompt-link` wire request
+// `cldex-cli prompt-link` wire request
 // ============================================================================
 
 export type PromptLinkCommandRequest =

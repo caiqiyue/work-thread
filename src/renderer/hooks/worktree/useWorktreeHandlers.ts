@@ -160,7 +160,7 @@ function isSkippableBranch(branch: string | null | undefined): boolean {
  */
 async function resolveRepoRoot(path: string, sshRemoteId?: string): Promise<string | null> {
 	try {
-		const info = await window.maestro.git.worktreeInfo(path, sshRemoteId);
+		const info = await window.cldex.git.worktreeInfo(path, sshRemoteId);
 		if (!info.success || !info.exists || !info.repoRoot) return null;
 		return normalizePath(info.repoRoot);
 	} catch (err) {
@@ -180,7 +180,7 @@ async function scanConfiguredWorktrees(
 	basePath: string,
 	sshRemoteId?: string
 ): Promise<
-	Awaited<ReturnType<typeof window.maestro.git.scanWorktreeDirectory>> & {
+	Awaited<ReturnType<typeof window.cldex.git.scanWorktreeDirectory>> & {
 		normalizeSessionPath: (path: string) => string;
 		normalizeWorktreePath: (path: string) => string;
 		confirmedMissingSessionIds: Set<string>;
@@ -260,7 +260,7 @@ async function scanConfiguredWorktrees(
 			.map((session) => session.id)
 	);
 	if (!sshRemoteId) {
-		const scan = await window.maestro.git.scanWorktreeDirectory(basePath, sshRemoteId);
+		const scan = await window.cldex.git.scanWorktreeDirectory(basePath, sshRemoteId);
 		const unresolvedPaths = Array.isArray(scan.unresolvedPaths) ? [...scan.unresolvedPaths] : [];
 		const malformedMetadata =
 			scan.unresolvedPaths !== undefined &&
@@ -321,12 +321,7 @@ async function scanConfiguredWorktrees(
 		resolvedSessionPaths,
 		missingSessionPaths,
 		unresolvedSessionPaths,
-	} = await window.maestro.git.listWorktrees(
-		parentSession.cwd,
-		sshRemoteId,
-		basePath,
-		sessionPaths
-	);
+	} = await window.cldex.git.listWorktrees(parentSession.cwd, sshRemoteId, basePath, sessionPaths);
 	if (!Array.isArray(worktrees) || worktrees.length === 0) {
 		throw new Error('Could not list remote worktrees');
 	}
@@ -857,7 +852,7 @@ export function useWorktreeHandlers(deps: UseWorktreeHandlersDeps = {}): Worktre
 
 			try {
 				// Create the worktree via git (pass SSH remote ID for remote sessions)
-				const result = await window.maestro.git.worktreeSetup(
+				const result = await window.cldex.git.worktreeSetup(
 					activeSession.cwd,
 					worktreePath,
 					branchName,
@@ -987,7 +982,7 @@ export function useWorktreeHandlers(deps: UseWorktreeHandlersDeps = {}): Worktre
 			// Create the worktree via git (pass SSH remote ID for remote sessions).
 			// baseBranch is honored only when the named branch doesn't already exist
 			// - see git.ts handler for the full semantics.
-			const result = await window.maestro.git.worktreeSetup(
+			const result = await window.cldex.git.worktreeSetup(
 				createWtSession.cwd,
 				worktreePath,
 				branchName,
@@ -1098,7 +1093,7 @@ export function useWorktreeHandlers(deps: UseWorktreeHandlersDeps = {}): Worktre
 		const deleteWtSession = useModalStore.getState().getData('deleteWorktree')?.session ?? null;
 		if (!deleteWtSession) return;
 		// Remove the session AND delete the worktree from disk
-		const result = await window.maestro.git.removeWorktree(deleteWtSession.cwd, true);
+		const result = await window.cldex.git.removeWorktree(deleteWtSession.cwd, true);
 		if (!result.success) {
 			throw new Error(result.error || 'Failed to remove worktree');
 		}
@@ -1129,7 +1124,7 @@ export function useWorktreeHandlers(deps: UseWorktreeHandlersDeps = {}): Worktre
 				sessionId: session?.id,
 			});
 			if (session) {
-				await window.maestro.history.add({
+				await window.cldex.history.add({
 					id: generateId(),
 					type: 'USER',
 					timestamp: Date.now(),
@@ -1432,7 +1427,7 @@ export function useWorktreeHandlers(deps: UseWorktreeHandlersDeps = {}): Worktre
 			// The agents this scan removed are gone from the Left Bar; record the
 			// closure so the Usage Dashboard's agent count drops on this day.
 			const closedAt = Date.now();
-			for (const id of closedIds) void window.maestro.stats.recordSessionClosed(id, closedAt);
+			for (const id of closedIds) void window.cldex.stats.recordSessionClosed(id, closedAt);
 		}
 
 		if (newWorktreeSessions.length > 0) {
@@ -1516,7 +1511,7 @@ export function useWorktreeHandlers(deps: UseWorktreeHandlersDeps = {}): Worktre
 
 		// Start chokidar watchers, logging failures so they don't go silent
 		for (const session of watchableSessions) {
-			window.maestro.git
+			window.cldex.git
 				.watchWorktreeDirectory(
 					session.id,
 					session.worktreeConfig!.basePath,
@@ -1538,7 +1533,7 @@ export function useWorktreeHandlers(deps: UseWorktreeHandlersDeps = {}): Worktre
 		}
 
 		// Set up listener for discovered worktrees (from chokidar)
-		const cleanupListener = window.maestro.git.onWorktreeDiscovered(async (data) => {
+		const cleanupListener = window.cldex.git.onWorktreeDiscovered(async (data) => {
 			try {
 				const { sessionId, worktree } = data;
 				logger.warn(`[WT-DEBUG] onWorktreeDiscovered fired:`, undefined, { sessionId, worktree });
@@ -1591,7 +1586,7 @@ export function useWorktreeHandlers(deps: UseWorktreeHandlersDeps = {}): Worktre
 					// disable the repo-root guard for chokidar discoveries with no
 					// production signal. An explicit "not a repo" still resolves to
 					// `info.success=false` and falls through to the legacy fallback.
-					window.maestro.git.worktreeInfo(worktree.path, sshRemoteId).catch((err) => {
+					window.cldex.git.worktreeInfo(worktree.path, sshRemoteId).catch((err) => {
 						logger.error(
 							`[WorktreeWatcher] worktreeInfo failed for ${worktree.path}:`,
 							undefined,
@@ -1677,7 +1672,7 @@ export function useWorktreeHandlers(deps: UseWorktreeHandlersDeps = {}): Worktre
 		});
 
 		// Listen for worktree removals (e.g., git worktree remove from CLI)
-		const cleanupRemovalListener = window.maestro.git.onWorktreeRemoved((data) => {
+		const cleanupRemovalListener = window.cldex.git.onWorktreeRemoved((data) => {
 			const { sessionId, worktreePath } = data;
 			if (typeof worktreePath !== 'string') return;
 			logger.warn(`[WT-DEBUG] onWorktreeRemoved fired:`, undefined, { sessionId, worktreePath });
@@ -1721,7 +1716,7 @@ export function useWorktreeHandlers(deps: UseWorktreeHandlersDeps = {}): Worktre
 			cleanupRemovalListener();
 			document.removeEventListener('visibilitychange', handleVisibilityChange);
 			for (const session of watchableSessions) {
-				window.maestro.git.unwatchWorktreeDirectory(session.id);
+				window.cldex.git.unwatchWorktreeDirectory(session.id);
 			}
 		};
 	}, [isLifecycleOwner, worktreeConfigKey, defaultSaveToHistory, scanWorktreeConfigs]);
@@ -1757,7 +1752,7 @@ export function useWorktreeHandlers(deps: UseWorktreeHandlersDeps = {}): Worktre
 					try {
 						// Get SSH remote ID for parent session (check both runtime and config)
 						const parentSshRemoteId = getSshRemoteId(session);
-						const result = await window.maestro.git.scanWorktreeDirectory(
+						const result = await window.cldex.git.scanWorktreeDirectory(
 							session.worktreeParentPath!,
 							parentSshRemoteId
 						);

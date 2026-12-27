@@ -48,7 +48,7 @@ import { trimPersistedLogs } from '../../../shared/deferredSessionContent';
  * Thrown by `persistInternal` when the session registry was never read back
  * from disk. Matched by message in `persistSessions` so it is kept out of
  * Sentry - it is a user-environment condition (an unmounted sync folder, a
- * corrupt file), not a Maestro bug, and reporting it on every mutation for
+ * corrupt file), not a Cldex bug, and reporting it on every mutation for
  * the rest of the run would only be noise.
  */
 export const SESSIONS_NOT_READ_MESSAGE =
@@ -453,8 +453,8 @@ export function useDebouncedPersistence(
 				: [];
 			const ok =
 				tombstones.length > 0
-					? await window.maestro.sessions.setMany(sessionsForPersistence, tombstones)
-					: await window.maestro.sessions.setAll(sessionsForPersistence);
+					? await window.cldex.sessions.setMany(sessionsForPersistence, tombstones)
+					: await window.cldex.sessions.setAll(sessionsForPersistence);
 			if (ok === false) {
 				throw new Error('Session persistence returned false (recoverable disk error)');
 			}
@@ -472,7 +472,7 @@ export function useDebouncedPersistence(
 			return;
 		}
 		const dirtyForPersistence = sessionsToPersist.map(prepareSessionForPersistence);
-		const ok = await window.maestro.sessions.setMany(dirtyForPersistence, tombstones);
+		const ok = await window.cldex.sessions.setMany(dirtyForPersistence, tombstones);
 		if (ok === false) {
 			throw new Error('sessions:setMany returned false (recoverable disk error)');
 		}
@@ -509,8 +509,8 @@ export function useDebouncedPersistence(
 			// process deliberately returned false from setAll/setMany (e.g. a
 			// transient ENOSPC) - it throws purely to preserve `isPending` for the
 			// retry below. That's an expected, user-environment condition, not a
-			// Maestro bug, so keep it out of Sentry. Genuine flush failures (real
-			// exceptions) still report. (MAESTRO-QF)
+			// Cldex bug, so keep it out of Sentry. Genuine flush failures (real
+			// exceptions) still report. (CLDEX-QF)
 			const message = err instanceof Error ? err.message : String(err);
 			if (!message.includes('recoverable disk error') && message !== SESSIONS_NOT_READ_MESSAGE) {
 				captureException(err instanceof Error ? err : new Error(String(err)), {

@@ -225,7 +225,7 @@ vi.mock('../../../renderer/hooks/settings/useSettings', () => {
 		setToastDuration: mockSetToastDuration,
 		idleNotificationEnabled: false,
 		setIdleNotificationEnabled: mockSetIdleNotificationEnabled,
-		idleNotificationCommand: 'say Maestro is idle',
+		idleNotificationCommand: 'say Cldex is idle',
 		setIdleNotificationCommand: mockSetIdleNotificationCommand,
 		// Update settings
 		checkForUpdatesOnStartup: true,
@@ -243,7 +243,7 @@ vi.mock('../../../renderer/hooks/settings/useSettings', () => {
 		// Conductor profile settings
 		conductorProfile: '',
 		setConductorProfile: vi.fn(),
-		// Global show-Maestro hotkey
+		// Global show-Cldex hotkey
 		globalShowHotkey: [],
 		setGlobalShowHotkey: vi.fn(),
 		// Context management settings
@@ -456,14 +456,14 @@ describe('SettingsModal', () => {
 				directorNotes: false,
 				usageStats: true,
 				symphony: true,
-				maestroCue: false,
+				cldexCue: false,
 				pianola: false,
 				plugins: false,
 			},
 		});
 
-		// Reset window.maestro mocks
-		vi.mocked(window.maestro.agents.detect).mockResolvedValue([
+		// Reset window.cldex mocks
+		vi.mocked(window.cldex.agents.detect).mockResolvedValue([
 			{
 				id: 'claude-code',
 				name: 'Claude Code',
@@ -480,26 +480,26 @@ describe('SettingsModal', () => {
 			},
 			{ id: 'openai-codex', name: 'OpenAI Codex', available: false, hidden: false },
 		] as AgentConfig[]);
-		vi.mocked(window.maestro.agents.getConfig).mockResolvedValue({});
-		vi.mocked(window.maestro.settings.get).mockResolvedValue(undefined);
-		vi.mocked(window.maestro.shells.detect).mockResolvedValue([
+		vi.mocked(window.cldex.agents.getConfig).mockResolvedValue({});
+		vi.mocked(window.cldex.settings.get).mockResolvedValue(undefined);
+		vi.mocked(window.cldex.shells.detect).mockResolvedValue([
 			{ id: 'zsh', name: 'Zsh', path: '/bin/zsh', available: true },
 			{ id: 'bash', name: 'Bash', path: '/bin/bash', available: true },
 		] as ShellInfo[]);
 
-		// Add missing mocks to window.maestro
-		(window.maestro as any).fonts = {
+		// Add missing mocks to window.cldex
+		(window.cldex as any).fonts = {
 			detect: vi.fn().mockResolvedValue(['Menlo', 'Monaco', 'Courier New']),
 		};
-		(window.maestro as any).agents.getAllCustomPaths = vi.fn().mockResolvedValue({});
-		(window.maestro as any).agents.setCustomPath = vi.fn().mockResolvedValue(undefined);
-		(window.maestro as any).agents.setConfig = vi.fn().mockResolvedValue(undefined);
+		(window.cldex as any).agents.getAllCustomPaths = vi.fn().mockResolvedValue({});
+		(window.cldex as any).agents.setCustomPath = vi.fn().mockResolvedValue(undefined);
+		(window.cldex as any).agents.setConfig = vi.fn().mockResolvedValue(undefined);
 		// Generic capability-snapshot stubs so any agentStore call made from
 		// Settings stays inert in tests that don't exercise that pipeline.
-		(window.maestro as any).agents.getAllSnapshots = vi.fn().mockResolvedValue({});
-		(window.maestro as any).agents.getSnapshot = vi.fn().mockResolvedValue(null);
-		(window.maestro as any).agents.reprobe = vi.fn().mockResolvedValue(null);
-		(window.maestro as any).agents.onSnapshotUpdated = vi.fn().mockReturnValue(() => {});
+		(window.cldex as any).agents.getAllSnapshots = vi.fn().mockResolvedValue({});
+		(window.cldex as any).agents.getSnapshot = vi.fn().mockResolvedValue(null);
+		(window.cldex as any).agents.reprobe = vi.fn().mockResolvedValue(null);
+		(window.cldex as any).agents.onSnapshotUpdated = vi.fn().mockReturnValue(() => {});
 	});
 
 	afterEach(() => {
@@ -563,7 +563,7 @@ describe('SettingsModal', () => {
 			});
 
 			// Theme tab should show theme mode sections
-			expect(screen.getByText('dark Mode')).toBeInTheDocument();
+			expect(screen.getByText('More themes')).toBeInTheDocument();
 		});
 
 		it('marks the active tab for the nav to scroll into view', async () => {
@@ -754,7 +754,7 @@ describe('SettingsModal', () => {
 
 	describe('keyboard tab navigation', () => {
 		// Sidebar is alphabetized by label, so the order under no LLM flag is:
-		// About, AI Commands, Display, Environment, General, Maestro Prompts,
+		// About, AI Commands, Display, Environment, General, Cldex Prompts,
 		// Notifications, Plugins, Shortcuts, SSH Hosts, Themes.
 		it('should navigate to next tab with Cmd+Shift+] from default (general)', async () => {
 			render(<SettingsModal {...createDefaultProps({ initialTab: 'general' })} />);
@@ -766,15 +766,15 @@ describe('SettingsModal', () => {
 			// Start on general tab
 			expect(screen.getByText('Default Terminal Shell')).toBeInTheDocument();
 
-			// Press Cmd+Shift+] - alphabetically the next tab after General is Maestro Prompts
+			// Press Cmd+Shift+] - alphabetically the next tab after General is Cldex Prompts
 			fireEvent.keyDown(window, { key: ']', metaKey: true, shiftKey: true });
 
 			await act(async () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			// Maestro Prompts tab should now be the active sidebar entry
-			expect(screen.getByTitle('Maestro Prompts')).toHaveClass('font-bold');
+			// Cldex Prompts tab should now be the active sidebar entry
+			expect(screen.getByTitle('Cldex Prompts')).toHaveClass('font-bold');
 		});
 
 		it('should navigate to previous tab with Cmd+Shift+[ from shortcuts', async () => {
@@ -805,7 +805,7 @@ describe('SettingsModal', () => {
 			});
 
 			// Themes is the last tab alphabetically
-			expect(screen.getByText('dark Mode')).toBeInTheDocument();
+			expect(screen.getByText('More themes')).toBeInTheDocument();
 
 			// Press Cmd+Shift+] to wrap to About (first tab alphabetically)
 			fireEvent.keyDown(window, { key: ']', metaKey: true, shiftKey: true });
@@ -834,7 +834,7 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(screen.getByText('dark Mode')).toBeInTheDocument();
+			expect(screen.getByText('More themes')).toBeInTheDocument();
 		});
 	});
 
@@ -902,7 +902,7 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect((window.maestro as any).fonts.detect).toHaveBeenCalled();
+			expect((window.cldex as any).fonts.detect).toHaveBeenCalled();
 		});
 	});
 
@@ -1129,7 +1129,7 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(window.maestro.shells.detect).toHaveBeenCalled();
+			expect(window.cldex.shells.detect).toHaveBeenCalled();
 		});
 
 		it('should call setDefaultShell when shell is selected', async () => {
@@ -1390,9 +1390,10 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(screen.getByText('dark Mode')).toBeInTheDocument();
-			expect(screen.getByText('light Mode')).toBeInTheDocument();
-			expect(screen.getByText('vibe Mode')).toBeInTheDocument();
+			fireEvent.click(screen.getByText('More themes'));
+			expect(screen.getByText('Dark Mode')).toBeInTheDocument();
+			expect(screen.getByText('Light Mode')).toBeInTheDocument();
+			expect(screen.getByText('Vibe Mode')).toBeInTheDocument();
 		});
 
 		it('should display theme buttons', async () => {
@@ -1402,6 +1403,7 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
+			fireEvent.click(screen.getByText('More themes'));
 			expect(screen.getByText('Dracula')).toBeInTheDocument();
 			expect(screen.getByText('GitHub Light')).toBeInTheDocument();
 			expect(screen.getByText('Pedurple')).toBeInTheDocument();
@@ -1415,6 +1417,7 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
+			fireEvent.click(screen.getByText('More themes'));
 			fireEvent.click(screen.getByRole('button', { name: 'GitHub Light' }));
 			expect(mockSetActiveThemeId).toHaveBeenCalledWith('github-light');
 		});
@@ -1428,6 +1431,7 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
+			fireEvent.click(screen.getByText('More themes'));
 			const draculaButton = screen.getByText('Dracula').closest('button');
 			expect(draculaButton).toHaveClass('ring-2');
 		});
@@ -1449,8 +1453,9 @@ describe('SettingsModal', () => {
 			});
 
 			// Find the theme picker container (the div with tabIndex=0 and onKeyDown handler)
+			fireEvent.click(screen.getByText('More themes'));
 			const themePickerContainer = screen
-				.getByText('dark Mode')
+				.getByText('Dark Mode')
 				.closest('[data-setting-id="theme-picker"]');
 
 			// Fire Tab keydown on the theme picker container
@@ -1539,8 +1544,8 @@ describe('SettingsModal', () => {
 			// The Test button routes through showOsNotification(), which on the
 			// Electron desktop path forwards to the notification bridge with the
 			// (title, body, sessionId, tabId) signature.
-			expect(window.maestro.notification.show).toHaveBeenCalledWith(
-				'Maestro',
+			expect(window.cldex.notification.show).toHaveBeenCalledWith(
+				'Cldex',
 				'Test notification - notifications are working!',
 				undefined,
 				undefined
@@ -1614,7 +1619,7 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(50);
 			});
 
-			expect(window.maestro.notification.speak).toHaveBeenCalled();
+			expect(window.cldex.notification.speak).toHaveBeenCalled();
 		});
 
 		it('should display toast duration setting', async () => {
@@ -1687,7 +1692,7 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(50);
 			});
 
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('customFonts', ['My Custom Font']);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('customFonts', ['My Custom Font']);
 		});
 
 		it('should add custom font on Enter key', async () => {
@@ -1705,7 +1710,7 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(50);
 			});
 
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('customFonts', ['My Custom Font']);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('customFonts', ['My Custom Font']);
 		});
 
 		it('should not add empty custom font', async () => {
@@ -1725,10 +1730,7 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(50);
 			});
 
-			expect(window.maestro.settings.set).not.toHaveBeenCalledWith(
-				'customFonts',
-				expect.anything()
-			);
+			expect(window.cldex.settings.set).not.toHaveBeenCalledWith('customFonts', expect.anything());
 		});
 	});
 
@@ -1739,7 +1741,7 @@ describe('SettingsModal', () => {
 			// degrades to a fallback list flagged unreliable, and the picker then
 			// suppresses its availability annotations rather than declaring
 			// installed fonts missing.
-			(window.maestro as any).fonts.detect.mockRejectedValue(new Error('Font detection failed'));
+			(window.cldex as any).fonts.detect.mockRejectedValue(new Error('Font detection failed'));
 			const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
 
 			render(<SettingsModal {...createDefaultProps({ initialTab: 'display' })} />);
@@ -1763,9 +1765,7 @@ describe('SettingsModal', () => {
 		});
 
 		it('should handle shell detection failure gracefully', async () => {
-			vi.mocked(window.maestro.shells.detect).mockRejectedValue(
-				new Error('Shell detection failed')
-			);
+			vi.mocked(window.cldex.shells.detect).mockRejectedValue(new Error('Shell detection failed'));
 
 			const consoleSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
 
@@ -1925,11 +1925,11 @@ describe('SettingsModal', () => {
 	describe('Custom notification Stop button', () => {
 		it('should show Stop button when Command Chain is running and handle click', async () => {
 			// Mock speak to return a notificationId
-			vi.mocked(window.maestro.notification.speak).mockResolvedValue({
+			vi.mocked(window.cldex.notification.speak).mockResolvedValue({
 				success: true,
 				notificationId: 123,
 			});
-			vi.mocked(window.maestro.notification.stopSpeak).mockResolvedValue({ success: true });
+			vi.mocked(window.cldex.notification.stopSpeak).mockResolvedValue({ success: true });
 
 			render(<SettingsModal {...createDefaultProps({ initialTab: 'notifications' })} />);
 
@@ -1955,15 +1955,15 @@ describe('SettingsModal', () => {
 				await vi.advanceTimersByTimeAsync(100);
 			});
 
-			expect(window.maestro.notification.stopSpeak).toHaveBeenCalledWith(123);
+			expect(window.cldex.notification.stopSpeak).toHaveBeenCalledWith(123);
 		});
 
 		it('should handle stopSpeak error gracefully', async () => {
-			vi.mocked(window.maestro.notification.speak).mockResolvedValue({
+			vi.mocked(window.cldex.notification.speak).mockResolvedValue({
 				success: true,
 				notificationId: 456,
 			});
-			vi.mocked(window.maestro.notification.stopSpeak).mockRejectedValue(new Error('Stop failed'));
+			vi.mocked(window.cldex.notification.stopSpeak).mockRejectedValue(new Error('Stop failed'));
 
 			const consoleSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
 
@@ -1993,7 +1993,7 @@ describe('SettingsModal', () => {
 		});
 
 		it('should handle speak error gracefully', async () => {
-			vi.mocked(window.maestro.notification.speak).mockRejectedValue(new Error('Speak failed'));
+			vi.mocked(window.cldex.notification.speak).mockRejectedValue(new Error('Speak failed'));
 
 			const consoleSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
 
@@ -2018,13 +2018,13 @@ describe('SettingsModal', () => {
 		it('should return to Test button when command completes', async () => {
 			// Set up a mock that captures the onCommandCompleted callback
 			let capturedCallback: ((notificationId: number) => void) | null = null;
-			vi.mocked(window.maestro.notification.onCommandCompleted).mockImplementation((callback) => {
+			vi.mocked(window.cldex.notification.onCommandCompleted).mockImplementation((callback) => {
 				capturedCallback = callback;
 				return () => {
 					capturedCallback = null;
 				};
 			});
-			vi.mocked(window.maestro.notification.speak).mockResolvedValue({
+			vi.mocked(window.cldex.notification.speak).mockResolvedValue({
 				success: true,
 				notificationId: 789,
 			});
@@ -2086,8 +2086,9 @@ describe('SettingsModal', () => {
 			});
 
 			// Find the theme picker container
+			fireEvent.click(screen.getByText('More themes'));
 			const themePickerContainer = screen
-				.getByText('dark Mode')
+				.getByText('Dark Mode')
 				.closest('[data-setting-id="theme-picker"]');
 
 			// Fire Shift+Tab keydown
@@ -2214,7 +2215,7 @@ describe('SettingsModal', () => {
 	describe('Custom font removal', () => {
 		it('should remove custom font when X is clicked', async () => {
 			// Preload custom fonts
-			vi.mocked(window.maestro.settings.get).mockResolvedValue(['MyCustomFont', 'AnotherFont']);
+			vi.mocked(window.cldex.settings.get).mockResolvedValue(['MyCustomFont', 'AnotherFont']);
 
 			render(<SettingsModal {...createDefaultProps({ initialTab: 'display' })} />);
 
@@ -2243,7 +2244,7 @@ describe('SettingsModal', () => {
 			});
 
 			// Should save updated custom fonts (without MyCustomFont)
-			expect(window.maestro.settings.set).toHaveBeenCalledWith('customFonts', ['AnotherFont']);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith('customFonts', ['AnotherFont']);
 		});
 	});
 
@@ -2268,7 +2269,7 @@ describe('SettingsModal', () => {
 
 	describe('Font availability checking', () => {
 		it('should check font availability using normalized names', async () => {
-			(window.maestro as any).fonts.detect.mockResolvedValue(['JetBrains Mono', 'Fira Code']);
+			(window.cldex as any).fonts.detect.mockResolvedValue(['JetBrains Mono', 'Fira Code']);
 
 			render(<SettingsModal {...createDefaultProps({ initialTab: 'display' })} />);
 
@@ -2322,7 +2323,7 @@ describe('SettingsModal', () => {
 			});
 
 			// shells.detect should only have been called once
-			expect(window.maestro.shells.detect).toHaveBeenCalledTimes(1);
+			expect(window.cldex.shells.detect).toHaveBeenCalledTimes(1);
 		});
 	});
 
@@ -2381,7 +2382,7 @@ describe('SettingsModal', () => {
 					directorNotes: false,
 					usageStats: true,
 					symphony: true,
-					maestroCue: false,
+					cldexCue: false,
 					pianola: true,
 					plugins: false,
 				},
@@ -2419,12 +2420,12 @@ describe('SettingsModal', () => {
 					directorNotes: false,
 					usageStats: true,
 					symphony: true,
-					maestroCue: false,
+					cldexCue: false,
 					pianola: false,
 					plugins: true,
 				},
 			});
-			vi.mocked(window.maestro.plugins.list).mockResolvedValue({
+			vi.mocked(window.cldex.plugins.list).mockResolvedValue({
 				plugins: [
 					{
 						id: pluginId,
@@ -2433,7 +2434,7 @@ describe('SettingsModal', () => {
 							name: 'Settings Plugin',
 							version: '0.1.0',
 							tier: 1,
-							maestro: { minHostApi: '1.7.0' },
+							cldex: { minHostApi: '1.7.0' },
 							entry: 'dist/entry.js',
 							permissions: [],
 						},
@@ -2445,7 +2446,7 @@ describe('SettingsModal', () => {
 					},
 				],
 			});
-			vi.mocked(window.maestro.plugins.contributions).mockResolvedValue({
+			vi.mocked(window.cldex.plugins.contributions).mockResolvedValue({
 				themes: [],
 				iconPacks: [],
 				prompts: [],
@@ -2501,7 +2502,7 @@ describe('SettingsModal', () => {
 
 			fireEvent.click(screen.getByTestId('extension-setting-input'));
 
-			expect(window.maestro.settings.set).toHaveBeenCalledWith(`plugins.${pluginId}.poll`, true);
+			expect(window.cldex.settings.set).toHaveBeenCalledWith(`plugins.${pluginId}.poll`, true);
 		});
 
 		it('should hide plugin settings for disabled plugins', async () => {
@@ -2511,12 +2512,12 @@ describe('SettingsModal', () => {
 					directorNotes: false,
 					usageStats: true,
 					symphony: true,
-					maestroCue: false,
+					cldexCue: false,
 					pianola: false,
 					plugins: true,
 				},
 			});
-			vi.mocked(window.maestro.plugins.list).mockResolvedValue({
+			vi.mocked(window.cldex.plugins.list).mockResolvedValue({
 				plugins: [
 					{
 						id: pluginId,
@@ -2525,7 +2526,7 @@ describe('SettingsModal', () => {
 							name: 'Disabled Settings Plugin',
 							version: '0.1.0',
 							tier: 1,
-							maestro: { minHostApi: '1.7.0' },
+							cldex: { minHostApi: '1.7.0' },
 							entry: 'dist/entry.js',
 							permissions: [],
 						},
@@ -2537,7 +2538,7 @@ describe('SettingsModal', () => {
 					},
 				],
 			});
-			vi.mocked(window.maestro.plugins.contributions).mockResolvedValue({
+			vi.mocked(window.cldex.plugins.contributions).mockResolvedValue({
 				themes: [],
 				iconPacks: [],
 				prompts: [],
@@ -2584,7 +2585,7 @@ describe('SettingsModal', () => {
 			});
 
 			expect(screen.queryByTestId('extension-configure')).not.toBeInTheDocument();
-			expect(window.maestro.settings.set).not.toHaveBeenCalledWith(
+			expect(window.cldex.settings.set).not.toHaveBeenCalledWith(
 				`plugins.${pluginId}.poll`,
 				expect.anything()
 			);
@@ -2651,7 +2652,7 @@ describe('SettingsModal', () => {
 			expect(screen.getByText('Default lookback window')).toBeInTheDocument();
 		});
 
-		it('Maestro Symphony tile: Settings shows Registry Sources when enabled', async () => {
+		it('Cldex Symphony tile: Settings shows Registry Sources when enabled', async () => {
 			// Store default has symphony enabled.
 			render(<SettingsModal {...createDefaultProps()} />);
 			await act(async () => {
@@ -2671,13 +2672,13 @@ describe('SettingsModal', () => {
 			expect(within(panel).getByText('Registry Sources')).toBeInTheDocument();
 		});
 
-		it('Maestro Symphony tile: Settings shows the disabled hint when off', async () => {
+		it('Cldex Symphony tile: Settings shows the disabled hint when off', async () => {
 			useSettingsStore.setState({
 				encoreFeatures: {
 					directorNotes: false,
 					usageStats: true,
 					symphony: false,
-					maestroCue: false,
+					cldexCue: false,
 					pianola: false,
 					plugins: false,
 				},
@@ -2713,7 +2714,7 @@ describe('SettingsModal', () => {
 						directorNotes: true,
 						usageStats: true,
 						symphony: true,
-						maestroCue: false,
+						cldexCue: false,
 						pianola: false,
 						plugins: false,
 					},

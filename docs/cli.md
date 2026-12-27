@@ -1,47 +1,47 @@
 ---
 title: CLI
-description: Send messages to agents, list sessions, run playbooks, and manage Maestro settings from the command line.
+description: Send messages to agents, list sessions, run playbooks, and manage Cldex settings from the command line.
 icon: square-terminal
 ---
 
-Maestro includes a CLI tool (`maestro-cli`) for sending messages to agents, browsing sessions, running playbooks, managing settings, and controlling resources from the command line, cron jobs, or CI/CD pipelines. The CLI requires Node.js (which you already have if you're using Claude Code).
+Cldex includes a CLI tool (`cldex-cli`) for sending messages to agents, browsing sessions, running playbooks, managing settings, and controlling resources from the command line, cron jobs, or CI/CD pipelines. The CLI requires Node.js (which you already have if you're using Claude Code).
 
 ## Installation
 
-The CLI is bundled with Maestro as a JavaScript file. Create a shell wrapper to run it:
+The CLI is bundled with Cldex as a JavaScript file. Create a shell wrapper to run it:
 
 ```bash
-# macOS (after installing Maestro.app)
-printf '#!/bin/bash\nnode "/Applications/Maestro.app/Contents/Resources/maestro-cli.js" "$@"\n' | sudo tee /usr/local/bin/maestro-cli && sudo chmod +x /usr/local/bin/maestro-cli
+# macOS (after installing Cldex.app)
+printf '#!/bin/bash\nnode "/Applications/Cldex.app/Contents/Resources/cldex-cli.js" "$@"\n' | sudo tee /usr/local/bin/cldex-cli && sudo chmod +x /usr/local/bin/cldex-cli
 
 # Linux (deb/rpm installs to /opt)
-printf '#!/bin/bash\nnode "/opt/Maestro/resources/maestro-cli.js" "$@"\n' | sudo tee /usr/local/bin/maestro-cli && sudo chmod +x /usr/local/bin/maestro-cli
+printf '#!/bin/bash\nnode "/opt/Cldex/resources/cldex-cli.js" "$@"\n' | sudo tee /usr/local/bin/cldex-cli && sudo chmod +x /usr/local/bin/cldex-cli
 
 # Windows (PowerShell as Administrator) - create a batch file
 @"
 @echo off
-node "%ProgramFiles%\Maestro\resources\maestro-cli.js" %*
-"@ | Out-File -FilePath "$env:ProgramFiles\Maestro\maestro-cli.cmd" -Encoding ASCII
+node "%ProgramFiles%\Cldex\resources\cldex-cli.js" %*
+"@ | Out-File -FilePath "$env:ProgramFiles\Cldex\cldex-cli.cmd" -Encoding ASCII
 ```
 
-**Linux AppImage.** A running AppImage lives in a temporary mount (`/tmp/.mount_*`) that gets a new name on every launch, so a hand-written wrapper cannot point into it. Use **Settings > Install / Update CLI**: it writes a shim that re-enters the AppImage in node mode, plus a bootstrap beside it that resolves the bundled CLI from the mount that run creates. The shim keeps working after a restart and while the desktop app is closed. After an AppImage update that renames the file, launch the new AppImage once so Maestro can repair the shim. Maestro also repairs an older shim that pointed at a `/tmp/.mount_*` path at the next launch.
+**Linux AppImage.** A running AppImage lives in a temporary mount (`/tmp/.mount_*`) that gets a new name on every launch, so a hand-written wrapper cannot point into it. Use **Settings > Install / Update CLI**: it writes a shim that re-enters the AppImage in node mode, plus a bootstrap beside it that resolves the bundled CLI from the mount that run creates. The shim keeps working after a restart and while the desktop app is closed. After an AppImage update that renames the file, launch the new AppImage once so Cldex can repair the shim. Cldex also repairs an older shim that pointed at a `/tmp/.mount_*` path at the next launch.
 
 For a mount-free wrapper, extract the AppImage once to a directory that stays, and point the wrapper there:
 
 ```bash
 # Extracts to ./squashfs-root; repeat after each AppImage update
-./maestro-<version>-x86_64.AppImage --appimage-extract
-rm -rf "$HOME/maestro-app"               # replace the previous extraction
-mv squashfs-root "$HOME/maestro-app"     # any directory you keep
-printf '#!/bin/bash\nELECTRON_RUN_AS_NODE=1 "%s/maestro-app/maestro" "%s/maestro-app/resources/maestro-cli.js" "$@"\n' "$HOME" "$HOME" | sudo tee /usr/local/bin/maestro-cli && sudo chmod +x /usr/local/bin/maestro-cli
+./cldex-<version>-x86_64.AppImage --appimage-extract
+rm -rf "$HOME/cldex-app"               # replace the previous extraction
+mv squashfs-root "$HOME/cldex-app"     # any directory you keep
+printf '#!/bin/bash\nELECTRON_RUN_AS_NODE=1 "%s/cldex-app/cldex" "%s/cldex-app/resources/cldex-cli.js" "$@"\n' "$HOME" "$HOME" | sudo tee /usr/local/bin/cldex-cli && sudo chmod +x /usr/local/bin/cldex-cli
 ```
 
-If a Settings-installed shim at `~/.local/bin/maestro-cli` takes precedence in `PATH`, remove it and its bootstrap with `rm -f "$HOME/.local/bin/maestro-cli" "$HOME/.local/bin/maestro-cli-bootstrap.js"`. Then check that `command -v maestro-cli` resolves to `/usr/local/bin/maestro-cli`.
+If a Settings-installed shim at `~/.local/bin/cldex-cli` takes precedence in `PATH`, remove it and its bootstrap with `rm -f "$HOME/.local/bin/cldex-cli" "$HOME/.local/bin/cldex-cli-bootstrap.js"`. Then check that `command -v cldex-cli` resolves to `/usr/local/bin/cldex-cli`.
 
 Alternatively, run directly with Node.js:
 
 ```bash
-node "/Applications/Maestro.app/Contents/Resources/maestro-cli.js" list groups
+node "/Applications/Cldex.app/Contents/Resources/cldex-cli.js" list groups
 ```
 
 ## Usage
@@ -62,15 +62,15 @@ Commands exit with a standardized code so scripts and CI can branch on the failu
 | `0`  | Success                                                    |
 | `1`  | Generic / uncategorized failure                            |
 | `2`  | Invalid usage (unknown flag, bad argument, nothing to do)  |
-| `3`  | The Maestro desktop app is not running or not reachable    |
+| `3`  | The Cldex desktop app is not running or not reachable      |
 | `4`  | The running app does not support the command (older build) |
 | `5`  | The app was reachable but did not respond in time          |
 
 ### Who Moves the View (`--background` / `--focus`)
 
-Focus belongs to whoever is at the keyboard. An agent may create a surface; it should not decide you ought to be looking at it. Every verb that can move the Maestro view or raise a notice therefore accepts `--background`, which means exactly two things: the active agent does not change, and the active tab inside any agent does not change. The surface is still created and still addressable - it lands in the tab bar the way a browser opens a background tab.
+Focus belongs to whoever is at the keyboard. An agent may create a surface; it should not decide you ought to be looking at it. Every verb that can move the Cldex view or raise a notice therefore accepts `--background`, which means exactly two things: the active agent does not change, and the active tab inside any agent does not change. The surface is still created and still addressable - it lands in the tab bar the way a browser opens a background tab.
 
-Maestro's own system prompt tells agents to **pass `--background` by default** and to drop it only when you asked to be shown something. What follows describes what each verb does when the flag is absent, which is unchanged.
+Cldex's own system prompt tells agents to **pass `--background` by default** and to drop it only when you asked to be shown something. What follows describes what each verb does when the flag is absent, which is unchanged.
 
 `--focus` is the opposite ask, and it ships on every one of these verbs even where it only names the current default. If both are passed, `--focus` wins.
 
@@ -106,13 +106,13 @@ Send a message to an agent and receive a structured JSON response. Supports crea
 
 ```bash
 # Send a message to an agent (creates a new session)
-maestro-cli send <agent-id> "describe the authentication flow"
+cldex-cli send <agent-id> "describe the authentication flow"
 
 # Resume an existing session for follow-up
-maestro-cli send <agent-id> "now add rate limiting" -s <session-id>
+cldex-cli send <agent-id> "now add rate limiting" -s <session-id>
 
 # Send in read-only mode (agent can read but not modify files)
-maestro-cli send <agent-id> "analyze the code structure" -r
+cldex-cli send <agent-id> "analyze the code structure" -r
 ```
 
 The response is always JSON:
@@ -150,13 +150,13 @@ On failure, `success` is `false` and an `error` field is included:
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `-s, --session <id>` | Resume a provider session (the `sessionId` a previous `send` returned, or one from `list sessions`) instead of creating a new one |
 | `-r, --read-only`    | Run in read-only/plan mode (agent cannot modify files)                                                                            |
-| `-t, --tab`          | Open/focus the agent's session tab in the Maestro desktop app                                                                     |
+| `-t, --tab`          | Open/focus the agent's session tab in the Cldex desktop app                                                                       |
 
-`send` runs headless, beside the desktop: it never writes into a desktop tab. `--session` takes a **provider** session id, not a Maestro tab id. A tab id is refused with `SESSION_IS_TAB_ID`, and the provider session of a tab that is mid-turn is refused with `TAB_BUSY` (resuming it would put a second writer on one conversation). Both errors name the command that does what you meant: to deliver a message into a live tab, waiting behind a busy turn, use `maestro-cli dispatch <agent-id> "<message>" --tab <tab-id> --queue`.
+`send` runs headless, beside the desktop: it never writes into a desktop tab. `--session` takes a **provider** session id, not a Cldex tab id. A tab id is refused with `SESSION_IS_TAB_ID`, and the provider session of a tab that is mid-turn is refused with `TAB_BUSY` (resuming it would put a second writer on one conversation). Both errors name the command that does what you meant: to deliver a message into a live tab, waiting behind a busy turn, use `cldex-cli dispatch <agent-id> "<message>" --tab <tab-id> --queue`.
 
-For desktop-handoff workflows (route the message through a desktop tab, return an addressable tab id, etc.) use [`maestro-cli dispatch`](#dispatching-to-a-desktop-tab) instead.
+For desktop-handoff workflows (route the message through a desktop tab, return an addressable tab id, etc.) use [`cldex-cli dispatch`](#dispatching-to-a-desktop-tab) instead.
 
-Error codes: `AGENT_NOT_FOUND`, `AGENT_UNSUPPORTED`, `<AGENT>_NOT_FOUND` (e.g. `CLAUDE_CODE_NOT_FOUND`, `CODEX_NOT_FOUND`), `SESSION_IS_TAB_ID`, `TAB_BUSY`, `MAESTRO_NOT_RUNNING`, `COMMAND_FAILED`.
+Error codes: `AGENT_NOT_FOUND`, `AGENT_UNSUPPORTED`, `<AGENT>_NOT_FOUND` (e.g. `CLAUDE_CODE_NOT_FOUND`, `CODEX_NOT_FOUND`), `SESSION_IS_TAB_ID`, `TAB_BUSY`, `CLDEX_NOT_RUNNING`, `COMMAND_FAILED`.
 
 Supported agent types: any installed provider - `claude-code`, `codex`, `opencode`, `factory-droid`, `copilot-cli`, `hermes`, `pi`, `qwen3-coder`, `omp`.
 
@@ -165,30 +165,30 @@ Supported agent types: any installed provider - `claude-code`, `codex`, `opencod
 Messages whose first character is a Unicode dash (U+2014 em dash or U+2013 en dash), a double hyphen (`--`), or an ASCII hyphen/minus (`-`) collide with option parsing and will be rejected as unknown flags. Use the standard `--` end-of-options separator so the message is passed verbatim:
 
 ```bash
-maestro-cli send <agent-id> -- "- revise the spec"
-maestro-cli send <agent-id> -s <session-id> -- "--re-run"
-maestro-cli dispatch <agent-id> -- "--force the rewrite"
+cldex-cli send <agent-id> -- "- revise the spec"
+cldex-cli send <agent-id> -s <session-id> -- "--re-run"
+cldex-cli dispatch <agent-id> -- "--force the rewrite"
 ```
 
 Everything after `--` is treated as positional, so any flags you need must come before the separator. For `send` that's `-s`, `-r`, `-t` (`-t` is the boolean focus flag here); for `dispatch` it's `-t`/`--tab`, `--new-tab`, `-f`.
 
 ### Dispatching to a Desktop Tab
 
-`dispatch` hands a prompt to an agent in the running Maestro desktop app and returns the tab/session id, so callers can address the same tab on follow-up calls without holding a persistent channel. Use this for orchestration use cases (Cue pipelines, external bots, multi-step automations).
+`dispatch` hands a prompt to an agent in the running Cldex desktop app and returns the tab/session id, so callers can address the same tab on follow-up calls without holding a persistent channel. Use this for orchestration use cases (Cue pipelines, external bots, multi-step automations).
 
 ```bash
 # Dispatch to the active tab of an agent
-maestro-cli dispatch <agent-id> "review the PR description"
+cldex-cli dispatch <agent-id> "review the PR description"
 
 # Open a fresh tab and dispatch the prompt into it
-maestro-cli dispatch <agent-id> "start a new review pass" --new-tab
+cldex-cli dispatch <agent-id> "start a new review pass" --new-tab
 
 # Continue a previous dispatch by targeting its tab
-maestro-cli dispatch <agent-id> "and now run the tests" -t <tab-id>
+cldex-cli dispatch <agent-id> "and now run the tests" -t <tab-id>
 
 # Force a write into a tab that is itself mid-turn (requires allowConcurrentSend=true).
 # An idle tab of a busy agent needs no --force: it runs its own turn in parallel.
-maestro-cli dispatch <agent-id> "interrupt with this" -f
+cldex-cli dispatch <agent-id> "interrupt with this" -f
 ```
 
 Output is always JSON. `sessionId` and `tabId` are the same value, duplicated so polling consumers can use either name:
@@ -216,13 +216,13 @@ Output is always JSON. `sessionId` and `tabId` are the same value, duplicated so
 A tool that reads a tab, asks someone, and sends the answer back must not land that answer on a newer question. Name the message you are answering:
 
 ```bash
-LAST=$(maestro-cli session show <tab-id> --tail 1 --json | jq -r '.messages[-1].id')
-maestro-cli dispatch <agent-id> "Yes, use the first one" --tab <tab-id> --if-last-message "$LAST"
+LAST=$(cldex-cli session show <tab-id> --tail 1 --json | jq -r '.messages[-1].id')
+cldex-cli dispatch <agent-id> "Yes, use the first one" --tab <tab-id> --if-last-message "$LAST"
 ```
 
 If the tab has a newer message, or a turn is running in it, nothing is sent and the command exits 1 with code `LAST_MESSAGE_CHANGED`. The app makes this check in the same step that writes the prompt into the tab, so there is no gap to poll across. Two sends that answer the same message cannot both land.
 
-Error codes: `INVALID_OPTIONS`, `AGENT_NOT_FOUND`, `FORCE_NOT_ALLOWED`, `MAESTRO_NOT_RUNNING`, `SESSION_NOT_FOUND`, `DISPATCH_REFUSED`, `LAST_MESSAGE_CHANGED`, `UNSUPPORTED` (the running app is older than this flag), `NEW_TAB_NO_ID`, `COMMAND_FAILED`. `DISPATCH_REFUSED` fires when the desktop declines the prompt, most often because the target tab is mid-turn (use `--queue` to wait for it). `NEW_TAB_NO_ID` fires when the desktop app acknowledges `--new-tab` without returning a tab id, leaving callers nothing to chain follow-up dispatches against. Requires the Maestro desktop app to be running.
+Error codes: `INVALID_OPTIONS`, `AGENT_NOT_FOUND`, `FORCE_NOT_ALLOWED`, `CLDEX_NOT_RUNNING`, `SESSION_NOT_FOUND`, `DISPATCH_REFUSED`, `LAST_MESSAGE_CHANGED`, `UNSUPPORTED` (the running app is older than this flag), `NEW_TAB_NO_ID`, `COMMAND_FAILED`. `DISPATCH_REFUSED` fires when the desktop declines the prompt, most often because the target tab is mid-turn (use `--queue` to wait for it). `NEW_TAB_NO_ID` fires when the desktop app acknowledges `--new-tab` without returning a tab id, leaving callers nothing to chain follow-up dispatches against. Requires the Cldex desktop app to be running.
 
 ### Run a Shell Command in an AI Chat (`dispatch --shell`)
 
@@ -230,17 +230,17 @@ Error codes: `INVALID_OPTIONS`, `AGENT_NOT_FOUND`, `FORCE_NOT_ALLOWED`, `MAESTRO
 
 ```bash
 # Run in the agent's active AI tab, or in a named one
-maestro-cli dispatch <agent-id> --shell "git status"
-maestro-cli dispatch <agent-id> --shell --tab <tab-id> "npm test"
+cldex-cli dispatch <agent-id> --shell "git status"
+cldex-cli dispatch <agent-id> --shell --tab <tab-id> "npm test"
 
 # Read the output back. With no run id: the newest command in the tab.
-maestro-cli shell read <agent-id>
+cldex-cli shell read <agent-id>
 
 # Wait for it to finish, and get the exit code
-maestro-cli shell read <agent-id> <run-id> --wait --timeout 300 --json
+cldex-cli shell read <agent-id> <run-id> --wait --timeout 300 --json
 
 # Press the card's Stop button
-maestro-cli shell stop <agent-id> <run-id>
+cldex-cli shell stop <agent-id> <run-id>
 ```
 
 `dispatch --shell` returns as soon as the card exists, so it does not wait for the command. The reply adds two fields to the usual ones: `runId`, which names the run for `shell read` and `shell stop`, and `cwd`, where it runs.
@@ -252,22 +252,22 @@ maestro-cli shell stop <agent-id> <run-id>
 
 `shell read` prints the output alone on stdout, with escape codes removed, and the status on stderr. `--json` returns a `run` object: `status`, `exitCode`, `durationMs`, `output`, `totalLines`, and `truncated` when the card hit its output cap. It reads commands you typed in the app too.
 
-| `status`      | Meaning                                                   |
-| ------------- | --------------------------------------------------------- |
-| `running`     | Still going; `output` is what it has printed so far       |
-| `finished`    | Exited on its own; see `exitCode`                         |
-| `cancelled`   | Stopped with `shell stop` or the card's Stop button       |
-| `interrupted` | Maestro quit while it was running, so it has no exit code |
+| `status`      | Meaning                                                 |
+| ------------- | ------------------------------------------------------- |
+| `running`     | Still going; `output` is what it has printed so far     |
+| `finished`    | Exited on its own; see `exitCode`                       |
+| `cancelled`   | Stopped with `shell stop` or the card's Stop button     |
+| `interrupted` | Cldex quit while it was running, so it has no exit code |
 
 With `--wait`, `shell read` exits 1 if the command is still running at the timeout (default 120 seconds). It prints the output so far, and the command keeps running.
 
 ### Dispatch with Callback (`--notify-on-complete`)
 
-`dispatch` is fire-and-forget: it returns a tab id and exits, and nothing tells the caller when that delegated run finished. `--notify-on-complete` closes that loop. When the dispatch finishes, Maestro starts a **real turn in the calling agent's live tab** carrying the result plus a handle to the full output, so an orchestrator can run build -> review -> fix -> verify without a human relaying "it's done, carry on".
+`dispatch` is fire-and-forget: it returns a tab id and exits, and nothing tells the caller when that delegated run finished. `--notify-on-complete` closes that loop. When the dispatch finishes, Cldex starts a **real turn in the calling agent's live tab** carrying the result plus a handle to the full output, so an orchestrator can run build -> review -> fix -> verify without a human relaying "it's done, carry on".
 
 ```bash
 # Delegate a review, and wake me when it is done
-maestro-cli dispatch <reviewer-agent> "review the diff on feat/x" \
+cldex-cli dispatch <reviewer-agent> "review the diff on feat/x" \
 	--new-tab \
 	--notify-on-complete <orchestrator-agent>
 ```
@@ -297,7 +297,7 @@ The response echoes the armed callback:
 - **Correlated.** The callback is bound to the `(target agent, target tab)` pair established at dispatch time, and only arms once the dispatched process actually starts. Other tabs of the same agent, and a predecessor turn a `--queue`d dispatch is waiting behind, never trigger it. This is why an explicit `--new-tab` or `--tab` is required.
 - **Fires exactly once**, on final completion. A second exit is a no-op.
 - **Auto Run aware.** If the dispatched prompt starts an Auto Run, the callback waits for the whole batch, not for task 1. A 6-task run wakes the caller once.
-- **Carries a handle, not just a slice.** The inlined result is capped at 5000 characters (same as Cue's `{{CUE_SOURCE_OUTPUT}}`); `{{DISPATCH_TARGET_ID}}` and `{{DISPATCH_TAB_ID}}` let the caller read the untruncated transcript with `maestro-cli session show <tabId>`.
+- **Carries a handle, not just a slice.** The inlined result is capped at 5000 characters (same as Cue's `{{CUE_SOURCE_OUTPUT}}`); `{{DISPATCH_TARGET_ID}}` and `{{DISPATCH_TAB_ID}}` let the caller read the untruncated transcript with `cldex-cli session show <tabId>`.
 - **Busy-safe delivery.** The wake-up turn goes through the same execution queue `dispatch --queue` uses, so a busy caller gets it on its next idle turn instead of having it dropped or interleaved.
 - **Self-cleaning.** Entries live in a main-process registry, never in `cue.yaml`. They expire on timeout and are dropped when the dispatch is rejected. They do not survive a desktop restart.
 - **Non-blocking.** The dispatching turn ends normally; the callback opens a new turn later.
@@ -317,22 +317,22 @@ Browse an agent's session history, sorted most recent to oldest. Supports pagina
 
 ```bash
 # List the 25 most recent sessions
-maestro-cli list sessions <agent-id>
+cldex-cli list sessions <agent-id>
 
 # Limit to 10 results
-maestro-cli list sessions <agent-id> -l 10
+cldex-cli list sessions <agent-id> -l 10
 
 # Paginate: skip the first 25, show next 25
-maestro-cli list sessions <agent-id> -k 25
+cldex-cli list sessions <agent-id> -k 25
 
 # Page 3 of 10-item pages
-maestro-cli list sessions <agent-id> -l 10 -k 20
+cldex-cli list sessions <agent-id> -l 10 -k 20
 
 # Search for sessions by keyword (matches session name and first message)
-maestro-cli list sessions <agent-id> -s "authentication"
+cldex-cli list sessions <agent-id> -s "authentication"
 
 # Combine limit, skip, and search with JSON output
-maestro-cli list sessions <agent-id> -l 50 -k 0 -s "refactor" --json
+cldex-cli list sessions <agent-id> -l 50 -k 0 -s "refactor" --json
 ```
 
 | Flag                     | Description                                        | Default |
@@ -372,43 +372,43 @@ Currently supported for `claude-code` agents.
 
 ### Session Inspection
 
-Inspect open AI tabs across the running Maestro desktop app and read their conversation history. Pair `dispatch --new-tab` (writes, returns a `tabId`) with `session show <tabId>` (reads, supports `--since` and `--tail`) to build a stateless poll loop without owning a persistent connection - used by Maestro-Discord and Cue follow-ups.
+Inspect open AI tabs across the running Cldex desktop app and read their conversation history. Pair `dispatch --new-tab` (writes, returns a `tabId`) with `session show <tabId>` (reads, supports `--since` and `--tail`) to build a stateless poll loop without owning a persistent connection - used by Cldex-Discord and Cue follow-ups.
 
-Both verbs talk to the running desktop over the same WebSocket as `dispatch`. There is no on-disk fallback: if the app is not running, the CLI exits with code `MAESTRO_NOT_RUNNING`.
+Both verbs talk to the running desktop over the same WebSocket as `dispatch`. There is no on-disk fallback: if the app is not running, the CLI exits with code `CLDEX_NOT_RUNNING`.
 
 #### List Open Tabs
 
-Flatten the open tabs across every Maestro agent into addressable entries. By default the list holds the AI tabs the tab strips draw, so its count matches the screen:
+Flatten the open tabs across every Cldex agent into addressable entries. By default the list holds the AI tabs the tab strips draw, so its count matches the screen:
 
 ```bash
 # Default: compact text (one tab per line)
-maestro-cli session list
+cldex-cli session list
 
 # JSON for scripting
-maestro-cli session list --json
+cldex-cli session list --json
 
 # Hidden tabs only, visible plus hidden, or every tab with its visibility
-maestro-cli session list --hidden
-maestro-cli session list --include-hidden --json
-maestro-cli session list --all
+cldex-cli session list --hidden
+cldex-cli session list --include-hidden --json
+cldex-cli session list --all
 
 # File, browser, and terminal tabs too (or one kind: file, browser, terminal)
-maestro-cli session list --type all
+cldex-cli session list --type all
 ```
 
 Every entry carries a `visibility`:
 
-| `visibility` | Meaning                                                                                                    |
-| ------------ | ---------------------------------------------------------------------------------------------------------- |
-| `visible`    | The tab strip draws a chip for it, standalone or inside a tiled group                                      |
-| `hidden`     | A real tab the tab bar does not show, such as the transcript a `maestro-cli ask` consult leaves behind     |
-| `orphaned`   | The tab has no slot in the strip at all: a close that did not fully apply. Maestro clears these at startup |
+| `visibility` | Meaning                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| `visible`    | The tab strip draws a chip for it, standalone or inside a tiled group                                    |
+| `hidden`     | A real tab the tab bar does not show, such as the transcript a `cldex-cli ask` consult leaves behind     |
+| `orphaned`   | The tab has no slot in the strip at all: a close that did not fully apply. Cldex clears these at startup |
 
 The default lists `visible` tabs only; `--hidden` lists the hidden ones, `--include-hidden` lists both, and `--all` adds orphans. `session list --type all` with no scope flag counts the same tabs as the Usage Dashboard **Open Tabs** card. AI entries also carry `hidden` and `inTabOrder` (whether the agent's tab order holds a ref for the tab; a tab tiled into a group has none but is still on screen).
 
 Default text columns: `state` (`busy` / `idle`), star (`★` if starred), `tabId`, agent name + id, tab name, `createdAt` (relative), and `[hidden]` or `[orphaned: ...]` on a tab that is not visible. A file, browser, or terminal row shows its kind, `*` if it is the agent's selected tab of that kind, `tabId`, agent, name, and the file path, URL, or shell directory. One tab per line so the output pipes cleanly into `grep`, `awk`, etc. A last line counts the tabs the chosen scope left out.
 
-JSON envelope. `scope` is `visible`, `hidden`, `visible+hidden`, or `all`; `type` is the `--type` value; `counts` holds every tab of the chosen type by visibility, whatever the scope listed; `visibilityReported` is `false` when the running Maestro is too old to tell hidden tabs apart. AI tabs are always in `sessions`. With a `--type` other than `ai`, the file, browser, and terminal tabs are in `tabs`:
+JSON envelope. `scope` is `visible`, `hidden`, `visible+hidden`, or `all`; `type` is the `--type` value; `counts` holds every tab of the chosen type by visibility, whatever the scope listed; `visibilityReported` is `false` when the running Cldex is too old to tell hidden tabs apart. AI tabs are always in `sessions`. With a `--type` other than `ai`, the file, browser, and terminal tabs are in `tabs`:
 
 ```json
 {
@@ -449,7 +449,7 @@ JSON envelope. `scope` is `visible`, `hidden`, `visible+hidden`, or `all`; `type
 }
 ```
 
-To extract just `tabId`s with `jq`: `maestro-cli session list --json | jq '.sessions[].tabId'`.
+To extract just `tabId`s with `jq`: `cldex-cli session list --json | jq '.sessions[].tabId'`.
 
 #### Show Conversation History
 
@@ -457,23 +457,23 @@ Print a tab's live conversation log, including the user message of a turn that i
 
 ```bash
 # Default: formatted transcript (header + per-message blocks)
-maestro-cli session show <tab-id>
+cldex-cli session show <tab-id>
 
 # JSON for scripting
-maestro-cli session show <tab-id> --json
+cldex-cli session show <tab-id> --json
 
 # Only messages newer than an ISO-8601 timestamp
-maestro-cli session show <tab-id> --since "2026-04-28T10:00:00Z"
+cldex-cli session show <tab-id> --since "2026-04-28T10:00:00Z"
 
 # `--since` also accepts a bare epoch number (auto-detects ms vs sec by magnitude,
 # so both `Date.now()` and `Date.now() / 1000` cursors work without a unit flag)
-maestro-cli session show <tab-id> --since 1714268000
+cldex-cli session show <tab-id> --since 1714268000
 
 # Cap at the last N messages (applied after `--since`)
-maestro-cli session show <tab-id> --tail 20
+cldex-cli session show <tab-id> --tail 20
 
 # Combine cursor + cap for poll loops
-maestro-cli session show <tab-id> --since "$LAST_TS" --tail 50
+cldex-cli session show <tab-id> --since "$LAST_TS" --tail 50
 ```
 
 | Flag                  | Description                                                                                |
@@ -512,32 +512,32 @@ JSON shape:
 
 `role` is a coarse classification (`user` | `assistant` | `system` | `tool` | `thinking` | `error` | `unknown`) so conversational consumers can branch on intent; the raw `source` is preserved alongside for callers that need to discriminate further. ISO timestamps are emitted verbatim so a `messages[-1].timestamp` from one call can be fed directly back into `--since` on the next.
 
-Error codes: `MISSING_TAB_ID`, `TAB_NOT_FOUND`, `INVALID_OPTION`, `MAESTRO_NOT_RUNNING`, `COMMAND_FAILED`. All errors are emitted as `{ "success": false, "error": "...", "code": "..." }` with exit code `1`.
+Error codes: `MISSING_TAB_ID`, `TAB_NOT_FOUND`, `INVALID_OPTION`, `CLDEX_NOT_RUNNING`, `COMMAND_FAILED`. All errors are emitted as `{ "success": false, "error": "...", "code": "..." }` with exit code `1`.
 
 ### Pasted Images (`image list` / `image save`)
 
-An image pasted into a Maestro chat reaches the agent as pixels in its context: the agent can see the screenshot, but it has no path to the file, so "save that to the repo" used to be a right-click only you could perform. These two verbs give the agent the same reach.
+An image pasted into a Cldex chat reaches the agent as pixels in its context: the agent can see the screenshot, but it has no path to the file, so "save that to the repo" used to be a right-click only you could perform. These two verbs give the agent the same reach.
 
 ```bash
 # What has been pasted, newest first
-maestro-cli image list --limit 5
-maestro-cli image list -a <agent-id> -t <tab-id> --json
+cldex-cli image list --limit 5
+cldex-cli image list -a <agent-id> -t <tab-id> --json
 
 # The most recent image, into the current working directory
-maestro-cli image save
+cldex-cli image save
 
 # By index (from `image list`) or by handle, to an exact path
-maestro-cli image save 3 -o docs/screenshots/dashboard.png
-maestro-cli image save 9ca2e320 -o assets/
+cldex-cli image save 3 -o docs/screenshots/dashboard.png
+cldex-cli image save 9ca2e320 -o assets/
 
 # Every image in one conversation, into a folder
-maestro-cli image save --all -t <tab-id> -o screenshots/
+cldex-cli image save --all -t <tab-id> -o screenshots/
 ```
 
 `image list` prints one image per line: index, handle, age, agent, tab, and the first line of the message it came in on.
 
 ```
-  1  9ca2e320  2m ago        Maestro  Discord Message Bus  why wasn't this picked up by our Cue pipeline?
+  1  9ca2e320  2m ago        Cldex  Discord Message Bus  why wasn't this picked up by our Cue pipeline?
   2  f8d010b2  9h ago        Kensho   Fibonacci Ingest     notes from a verbal session, see the image
 ```
 
@@ -565,20 +565,20 @@ Error codes: `AGENT_NOT_FOUND`, `NO_IMAGES`, `IMAGE_NOT_FOUND`, `AMBIGUOUS_IMAGE
 
 ### Creating, Updating, and Removing Agents
 
-Create, mutate, or delete agents directly from the command line. Requires the Maestro desktop app to be running.
+Create, mutate, or delete agents directly from the command line. Requires the Cldex desktop app to be running.
 
 ```bash
 # Create a Claude Code agent with a working directory
-maestro-cli create-agent "My Agent" -d /path/to/project
+cldex-cli create-agent "My Agent" -d /path/to/project
 
 # Create a Codex agent with custom model and environment variables
-maestro-cli create-agent "Codex Worker" -d . -t codex --model gpt-5.3-codex --env API_KEY=abc123
+cldex-cli create-agent "Codex Worker" -d . -t codex --model gpt-5.3-codex --env API_KEY=abc123
 
 # Create an agent with SSH remote execution
-maestro-cli create-agent "Remote Agent" -d /home/user/project -t claude-code --ssh-remote <remote-id>
+cldex-cli create-agent "Remote Agent" -d /home/user/project -t claude-code --ssh-remote <remote-id>
 
 # Create an agent with all options
-maestro-cli create-agent "Full Config" -d /workspace \
+cldex-cli create-agent "Full Config" -d /workspace \
 	-t claude-code \
 	-g <group-id> \
 	--nudge "Always write tests" \
@@ -595,46 +595,46 @@ maestro-cli create-agent "Full Config" -d /workspace \
 	--auto-run-folder ~/playbooks/full-config
 
 # Remove an agent
-maestro-cli remove-agent <agent-id>
+cldex-cli remove-agent <agent-id>
 
 # Rename an agent
-maestro-cli rename-agent <agent-id> "New Name"
+cldex-cli rename-agent <agent-id> "New Name"
 
 # Move an agent into a group (use "none" to ungroup)
-maestro-cli update-agent <agent-id> --group <group-id>
-maestro-cli update-agent <agent-id> --group none
+cldex-cli update-agent <agent-id> --group <group-id>
+cldex-cli update-agent <agent-id> --group none
 
 # Change an agent's working directory (refused while the agent process is running)
-maestro-cli update-agent <agent-id> --cwd /new/path/to/project
+cldex-cli update-agent <agent-id> --cwd /new/path/to/project
 
 # Combine both in a single call
-maestro-cli update-agent <agent-id> --group <group-id> --cwd /new/path
+cldex-cli update-agent <agent-id> --group <group-id> --cwd /new/path
 
 # Edit the agent's settings - the same fields as the Edit Agent modal
-maestro-cli update-agent <agent-id> --nudge "Always write tests"
-maestro-cli update-agent <agent-id> --new-session-message "You are a senior engineer"
-maestro-cli update-agent <agent-id> --model opus --effort high --context-window 200000
-maestro-cli update-agent <agent-id> --env DEBUG=true --env LOG_LEVEL=info
-maestro-cli update-agent <agent-id> --custom-path /usr/local/bin/claude --custom-args "--verbose"
+cldex-cli update-agent <agent-id> --nudge "Always write tests"
+cldex-cli update-agent <agent-id> --new-session-message "You are a senior engineer"
+cldex-cli update-agent <agent-id> --model opus --effort high --context-window 200000
+cldex-cli update-agent <agent-id> --env DEBUG=true --env LOG_LEVEL=info
+cldex-cli update-agent <agent-id> --custom-path /usr/local/bin/claude --custom-args "--verbose"
 
 # Clear a field by passing an empty string; --clear-env empties the env map
-maestro-cli update-agent <agent-id> --nudge ""
-maestro-cli update-agent <agent-id> --clear-env
+cldex-cli update-agent <agent-id> --nudge ""
+cldex-cli update-agent <agent-id> --clear-env
 
 # Set the Claude token source (Claude Code agents only): api | tui | dynamic
-maestro-cli update-agent <agent-id> --token-source tui
+cldex-cli update-agent <agent-id> --token-source tui
 
 # Update SSH execution config (use "none" to revert to local)
-maestro-cli update-agent <agent-id> --ssh-remote <remote-id> --ssh-cwd /remote/workdir
-maestro-cli update-agent <agent-id> --ssh-remote none
-maestro-cli update-agent <agent-id> --sync-history-to-remote true
+cldex-cli update-agent <agent-id> --ssh-remote <remote-id> --ssh-cwd /remote/workdir
+cldex-cli update-agent <agent-id> --ssh-remote none
+cldex-cli update-agent <agent-id> --sync-history-to-remote true
 ```
 
-`update-agent` mutates an existing agent in place, writing the same live desktop Session the Edit Agent modal edits (not the per-agent config store that `settings agent set` writes). Read the current values back with `maestro-cli show agent <id> --json`.
+`update-agent` mutates an existing agent in place, writing the same live desktop Session the Edit Agent modal edits (not the per-agent config store that `settings agent set` writes). Read the current values back with `cldex-cli show agent <id> --json`.
 
 The group update reuses the same write path as drag-and-drop in the Left Bar. The cwd update moves the agent as a whole: the working directory, the project root the Files panel and Edit dialog read, and an Auto Run folder that lives inside the old directory all follow the new path (an Auto Run folder elsewhere is left where you put it). Provider conversations stored under the old path may not resume from the new one. Stop the agent before changing its cwd or SSH config; the underlying PTY's working directory and spawn target are fixed at launch time, so the renderer refuses those updates while the agent is busy or its process is alive and surfaces the reason on stderr. The remaining settings (nudge, messages, model, effort, env, token source, etc.) are spawn-time values and apply on the next launch, so they are accepted even while the agent is running.
 
-For text fields, passing an empty string (for example `--nudge ""`) clears the field. `--env` replaces the environment map with the provided pairs; `--clear-env` empties it. `--context-window 0` (or `none`) clears the context-window override. `--token-source` only carries meaning for Claude Code agents: `api` uses `claude --print` (per-token API credit), `tui` drives the maestro-p TUI (Max-plan quota), and `dynamic` starts on the TUI and falls back to API when a usage window hits its limit. The `tui` and `dynamic` modes need the [maestro-p helper](https://runmaestro.ai/maestro-p/) on PATH; it is bundled locally, but for SSH remotes it must be installed on the remote host. See [Provider Notes](/provider-notes#token-source-max-plan-vs-api).
+For text fields, passing an empty string (for example `--nudge ""`) clears the field. `--env` replaces the environment map with the provided pairs; `--clear-env` empties it. `--context-window 0` (or `none`) clears the context-window override. `--token-source` only carries meaning for Claude Code agents: `api` uses `claude --print` (per-token API credit), `tui` drives the cldex-p TUI (Max-plan quota), and `dynamic` starts on the TUI and falls back to API when a usage window hits its limit. The `tui` and `dynamic` modes need the [cldex-p helper](https://github.com/caiqiyue/work-thread/cldex-p/) on PATH; it is bundled locally, but for SSH remotes it must be installed on the remote host. See [Provider Notes](/provider-notes#token-source-max-plan-vs-api).
 
 | Flag                              | Description                                                                                                                                        | Default |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -642,7 +642,7 @@ For text fields, passing an empty string (for example `--nudge ""`) clears the f
 | `-d, --cwd <path>`                | New working directory (resolved to absolute). Agent must be stopped                                                                                | -       |
 | `--ssh-remote <id>`               | SSH remote for remote execution. Use `none` to revert to local. Agent must be stopped                                                              | -       |
 | `--ssh-cwd <path>`                | Working directory override on the SSH remote. Agent must be stopped                                                                                | -       |
-| `--sync-history-to-remote <bool>` | Sync history entries to `.maestro/history/` on the remote host                                                                                     | -       |
+| `--sync-history-to-remote <bool>` | Sync history entries to `.cldex/history/` on the remote host                                                                                       | -       |
 | `--nudge <message>`               | Nudge message appended to every message. Empty string clears                                                                                       | -       |
 | `--new-session-message <message>` | Message prefixed to the first message of new sessions. Empty string clears                                                                         | -       |
 | `--custom-path <path>`            | Override the agent binary path. Empty string clears                                                                                                | -       |
@@ -653,72 +653,72 @@ For text fields, passing an empty string (for example `--nudge ""`) clears the f
 | `--effort <level>`                | Effort/reasoning level override. Empty string clears                                                                                               | -       |
 | `--context-window <size>`         | Context window size in tokens. `0` or `none` clears                                                                                                | -       |
 | `--token-source <mode>`           | Claude Code token source: `api`, `tui`, or `dynamic` (Claude Code agents only)                                                                     | -       |
-| `--maestro-p-path <path>`         | Override the maestro-p binary path. Empty string clears                                                                                            | -       |
+| `--cldex-p-path <path>`           | Override the cldex-p binary path. Empty string clears                                                                                              | -       |
 | `--provider <type>`               | Switch the agent's provider. Destructive: resets tabs and clears provider config. Requires `--force`. Cannot be combined with other settings edits | -       |
 | `--force`                         | Confirm a destructive change (required for `--provider`)                                                                                           | -       |
 | `--json`                          | Machine-readable JSON output                                                                                                                       | -       |
 
 The flag table below covers `create-agent`:
 
-| Flag                              | Description                                              | Default                    |
-| --------------------------------- | -------------------------------------------------------- | -------------------------- |
-| `-d, --cwd <path>`                | Working directory for the agent (required)               | -                          |
-| `-t, --type <type>`               | Agent type (claude-code, codex, opencode, factory-droid) | `claude-code`              |
-| `-g, --group <id>`                | Group ID to assign the agent to                          | -                          |
-| `--nudge <message>`               | Nudge message appended to every user message             | -                          |
-| `--new-session-message <message>` | Message prefixed to first message in new sessions        | -                          |
-| `--custom-path <path>`            | Custom binary path for the agent CLI                     | -                          |
-| `--custom-args <args>`            | Custom CLI arguments                                     | -                          |
-| `--env <KEY=VALUE>`               | Environment variable (repeatable)                        | -                          |
-| `--model <model>`                 | Model override (e.g., sonnet, opus)                      | -                          |
-| `--effort <level>`                | Effort/reasoning level override                          | -                          |
-| `--context-window <size>`         | Context window size in tokens                            | -                          |
-| `--provider-path <path>`          | Custom provider path                                     | -                          |
-| `--ssh-remote <id>`               | SSH remote ID for remote execution                       | -                          |
-| `--ssh-cwd <path>`                | Working directory override on the SSH remote             | -                          |
-| `--auto-run-folder <path>`        | Auto Run / playbooks folder for this agent               | `<cwd>/.maestro/playbooks` |
-| `--background`                    | Create the agent without selecting it in the Left Bar    | -                          |
-| `--focus`                         | Select the new agent after creating it (default)         | -                          |
-| `--json`                          | Machine-readable JSON output                             | -                          |
+| Flag                              | Description                                              | Default                  |
+| --------------------------------- | -------------------------------------------------------- | ------------------------ |
+| `-d, --cwd <path>`                | Working directory for the agent (required)               | -                        |
+| `-t, --type <type>`               | Agent type (claude-code, codex, opencode, factory-droid) | `claude-code`            |
+| `-g, --group <id>`                | Group ID to assign the agent to                          | -                        |
+| `--nudge <message>`               | Nudge message appended to every user message             | -                        |
+| `--new-session-message <message>` | Message prefixed to first message in new sessions        | -                        |
+| `--custom-path <path>`            | Custom binary path for the agent CLI                     | -                        |
+| `--custom-args <args>`            | Custom CLI arguments                                     | -                        |
+| `--env <KEY=VALUE>`               | Environment variable (repeatable)                        | -                        |
+| `--model <model>`                 | Model override (e.g., sonnet, opus)                      | -                        |
+| `--effort <level>`                | Effort/reasoning level override                          | -                        |
+| `--context-window <size>`         | Context window size in tokens                            | -                        |
+| `--provider-path <path>`          | Custom provider path                                     | -                        |
+| `--ssh-remote <id>`               | SSH remote ID for remote execution                       | -                        |
+| `--ssh-cwd <path>`                | Working directory override on the SSH remote             | -                        |
+| `--auto-run-folder <path>`        | Auto Run / playbooks folder for this agent               | `<cwd>/.cldex/playbooks` |
+| `--background`                    | Create the agent without selecting it in the Left Bar    | -                        |
+| `--focus`                         | Select the new agent after creating it (default)         | -                        |
+| `--json`                          | Machine-readable JSON output                             | -                        |
 
 ### Creating, Updating, and Removing Groups
 
-Manage Left Bar groups from the command line, including their appearance and nesting, so a bootstrap script or CI job can reproduce a whole workspace layout without anyone clicking through the desktop UI. Requires the Maestro desktop app to be running. Use a group ID with `create-agent -g` or `update-agent --group` to place agents into it, and `update-agent --group none` to move an agent back out.
+Manage Left Bar groups from the command line, including their appearance and nesting, so a bootstrap script or CI job can reproduce a whole workspace layout without anyone clicking through the desktop UI. Requires the Cldex desktop app to be running. Use a group ID with `create-agent -g` or `update-agent --group` to place agents into it, and `update-agent --group none` to move an agent back out.
 
 ```bash
 # Create a group
-maestro-cli create-group "Backend"
+cldex-cli create-group "Backend"
 
 # Create a group with an emoji icon
-maestro-cli create-group "Backend" -e 🔧
+cldex-cli create-group "Backend" -e 🔧
 
 # Create a group with a built-in icon and a label color
-maestro-cli create-group "Backend" --icon rocket --color '#EF4444'
+cldex-cli create-group "Backend" --icon rocket --color '#EF4444'
 
 # Create a group nested inside a root group
-maestro-cli create-group "API" --parent <root-group-id>
+cldex-cli create-group "API" --parent <root-group-id>
 
 # Machine-readable output (returns the new group ID and its stored appearance)
-maestro-cli create-group "Backend" --json
+cldex-cli create-group "Backend" --json
 
 # Change a group's name, icon, and color
-maestro-cli update-group <group-id> --name "Frontend" --icon layers --color '#3B82F6'
+cldex-cli update-group <group-id> --name "Frontend" --icon layers --color '#3B82F6'
 
 # Move a group inside a root group, or promote it back to the top level
-maestro-cli update-group <group-id> --parent <root-group-id>
-maestro-cli update-group <group-id> --clear-parent
+cldex-cli update-group <group-id> --parent <root-group-id>
+cldex-cli update-group <group-id> --clear-parent
 
 # Remove appearance you set earlier
-maestro-cli update-group <group-id> --clear-icon --clear-color
+cldex-cli update-group <group-id> --clear-icon --clear-color
 
 # Remove an (empty) group
-maestro-cli remove-group <group-id>
+cldex-cli remove-group <group-id>
 
 # Remove a group that still has agents (ungroups them first)
-maestro-cli remove-group <group-id> --force
+cldex-cli remove-group <group-id> --force
 
 # Rename a group (kept for backward compatibility; update-group --name does the same)
-maestro-cli rename-group <group-id> "Frontend"
+cldex-cli rename-group <group-id> "Frontend"
 ```
 
 Removing a group never deletes the agents inside it: the desktop ungroups any members (moves them to no group) and then removes the group. `remove-group` refuses a non-empty group unless you pass `--force`, so you don't accidentally scatter a populated group. Group IDs support partial-ID resolution.
@@ -739,7 +739,7 @@ Notes on behavior:
 - **Icon and color survive the Groups+ feature gate.** Turning Groups+ off falls back to the legacy emoji presentation but does not discard stored icon and color; turning it back on restores them.
 - Group nesting is one level deep: a root group can hold child groups, but a child group cannot hold its own children.
 
-`maestro-cli list groups --json` reports `icon`, `color`, and `parentGroupId` alongside the existing fields, so a script can read back exactly what it set.
+`cldex-cli list groups --json` reports `icon`, `color`, and `parentGroupId` alongside the existing fields, so a script can read back exactly what it set.
 
 `create-group` flags:
 
@@ -779,15 +779,15 @@ The CLI half of the Left Bar's **Move to Window** menus. `move-agent` carries on
 
 ```bash
 # See which windows exist and what each holds
-maestro-cli window list
+cldex-cli window list
 
 # Pull a whole group out into a new window
-maestro-cli window move-group <group-id> --to new
+cldex-cli window move-group <group-id> --to new
 
 # Bring an agent back to the main window, or into window 2 / a named window
-maestro-cli window move-agent <agent-id> --to main
-maestro-cli window move-agent <agent-id> --to 2
-maestro-cli window move-agent <agent-id> --to "Research"
+cldex-cli window move-agent <agent-id> --to main
+cldex-cli window move-agent <agent-id> --to 2
+cldex-cli window move-agent <agent-id> --to "Research"
 ```
 
 `--to` takes `new`, `main`, a window number (as shown by `window list` and the Left Bar badge), a window id, or a custom window name. Agent and group IDs accept the usual partial-ID resolution. Moving onto the window that already holds everything succeeds and moves nothing.
@@ -803,13 +803,13 @@ Branch a new agent off an existing parent agent into its own git worktree, witho
 
 ```bash
 # Create a worktree agent off a parent, on a new branch
-maestro-cli create-worktree -a <parent-agent-id> -b feature/new-thing
+cldex-cli create-worktree -a <parent-agent-id> -b feature/new-thing
 
 # Base the new branch on a specific ref when it does not yet exist
-maestro-cli create-worktree -a <parent-agent-id> -b feature/new-thing --base-branch rc
+cldex-cli create-worktree -a <parent-agent-id> -b feature/new-thing --base-branch rc
 
 # Create the worktree and immediately dispatch an initial prompt to it
-maestro-cli create-worktree -a <parent-agent-id> -b feature/new-thing -m "Start on the API layer"
+cldex-cli create-worktree -a <parent-agent-id> -b feature/new-thing -m "Start on the API layer"
 ```
 
 The worktree is created in the parent agent's configured Worktree Directory (`show agent <id> --json` reports it as `worktreeBasePath`), so it appears in the Left Bar like one made from the desktop. This is the only supported way for an agent to create a worktree: a bare `git worktree add` produces a checkout the desktop never learns about.
@@ -832,118 +832,118 @@ Steer the desktop UI itself: focus an agent, flip an agent between AI and termin
 
 ```bash
 # Focus (select) an agent in the Left Bar; optionally focus a specific tab
-maestro-cli focus-agent <agent-id>
-maestro-cli focus-agent <agent-id> --tab <tab-id>
-maestro-cli focus-agent <agent-id> --tab "Release Notes"   # a tab by its name
+cldex-cli focus-agent <agent-id>
+cldex-cli focus-agent <agent-id> --tab <tab-id>
+cldex-cli focus-agent <agent-id> --tab "Release Notes"   # a tab by its name
 
 # Switch an agent between AI chat and terminal mode
-maestro-cli switch-mode <agent-id> ai
-maestro-cli switch-mode <agent-id> terminal
+cldex-cli switch-mode <agent-id> ai
+cldex-cli switch-mode <agent-id> terminal
 
 # Open a new tab for an agent (optionally seed an AI tab with a prompt)
-maestro-cli tab new -a <agent-id>
-maestro-cli tab new -a <agent-id> --prompt "Start reviewing the API layer"
+cldex-cli tab new -a <agent-id>
+cldex-cli tab new -a <agent-id> --prompt "Start reviewing the API layer"
 
 # Create the tab without taking the view from whoever is working
-maestro-cli tab new -a <agent-id> --background
+cldex-cli tab new -a <agent-id> --background
 
 # Close, rename, star, or unstar a tab. The owning agent is resolved from the
 # tab ID automatically, so you only need the tab ID (exact or a unique prefix).
-maestro-cli tab close <tab-id>
-maestro-cli tab rename <tab-id> "Docs"
-maestro-cli tab star <tab-id>
-maestro-cli tab unstar <tab-id>
+cldex-cli tab close <tab-id>
+cldex-cli tab rename <tab-id> "Docs"
+cldex-cli tab star <tab-id>
+cldex-cli tab unstar <tab-id>
 
 # Reopen the agent's most recently closed tab (same as Cmd+Shift+T). Add
 # --background to restore it without changing the tab the agent is showing.
-maestro-cli tab reopen -a <agent-id>
-maestro-cli tab reopen -a <agent-id> --background
+cldex-cli tab reopen -a <agent-id>
+cldex-cli tab reopen -a <agent-id> --background
 
 # Flag a tab for the human with the unread dot, or clear it
-maestro-cli tab unread <tab-id>
-maestro-cli tab read <tab-id>
+cldex-cli tab unread <tab-id>
+cldex-cli tab read <tab-id>
 
 # Turn the tab's History synopsis on or off
-maestro-cli tab save-to-history <tab-id> false
+cldex-cli tab save-to-history <tab-id> false
 
 # Per-tab settings - the same switches as the composer chips. "active" means
 # the tab on screen; add -a <agent-id> to say whose.
-maestro-cli tab show active                     # read them all back
-maestro-cli tab thinking <tab-id> sticky        # off | on | sticky | cycle
-maestro-cli tab read-only <tab-id> true         # plan mode: no file writes
-maestro-cli tab model <tab-id> opus             # "inherit" clears the override
-maestro-cli tab effort <tab-id> high            # "inherit" clears the override
-maestro-cli tab cyber-access <tab-id> off       # Codex Daybreak: off | daybreak_blue | daybreak_red | inherit
-maestro-cli tab enter-to-send <tab-id> false    # "inherit" = global setting
+cldex-cli tab show active                     # read them all back
+cldex-cli tab thinking <tab-id> sticky        # off | on | sticky | cycle
+cldex-cli tab read-only <tab-id> true         # plan mode: no file writes
+cldex-cli tab model <tab-id> opus             # "inherit" clears the override
+cldex-cli tab effort <tab-id> high            # "inherit" clears the override
+cldex-cli tab cyber-access <tab-id> off       # Codex Daybreak: off | daybreak_blue | daybreak_red | inherit
+cldex-cli tab enter-to-send <tab-id> false    # "inherit" = global setting
 
 # Move a tab in the tab bar (0-based index, or "first" / "last")
-maestro-cli tab move <tab-id> first
-maestro-cli tab move <tab-id> 2
+cldex-cli tab move <tab-id> first
+cldex-cli tab move <tab-id> 2
 
 # Pin an agent to the Bookmarks section at the top of the Left Bar
-maestro-cli bookmark <agent-id>
-maestro-cli unbookmark <agent-id>
+cldex-cli bookmark <agent-id>
+cldex-cli unbookmark <agent-id>
 ```
 
 `tab new` and `switch-mode` both take `--background` / `--focus`; see [Who Moves the View](#who-moves-the-view---background----focus). `switch-mode --background` refuses when the target is the agent already on screen, since the mode change _is_ the view change there, and tells you to re-run with `--focus` if you meant it anyway.
 
-Find tab IDs with `maestro-cli session list`. `tab new` returns the new tab's ID (printed, or in the JSON payload with `--json`). Every verb that takes a `<tab-id>` also accepts the literal `active`, which resolves to the tab the agent currently has selected - `-a <agent-id>` says whose, and without it the CLI uses the agent the desktop has focused.
+Find tab IDs with `cldex-cli session list`. `tab new` returns the new tab's ID (printed, or in the JSON payload with `--json`). Every verb that takes a `<tab-id>` also accepts the literal `active`, which resolves to the tab the agent currently has selected - `-a <agent-id>` says whose, and without it the CLI uses the agent the desktop has focused.
 
-An agent running inside Maestro gets its **own** tab ID in its system prompt (the `Tab ID` line under Session Information, from the `{{TAB_ID}}` variable), so you can just tell it "close this tab" or "rename this tab to Docs" and it will act on the right one. Every other entry in `session list` is a different live conversation, so agents are instructed never to guess a tab ID from that list.
+An agent running inside Cldex gets its **own** tab ID in its system prompt (the `Tab ID` line under Session Information, from the `{{TAB_ID}}` variable), so you can just tell it "close this tab" or "rename this tab to Docs" and it will act on the right one. Every other entry in `session list` is a different live conversation, so agents are instructed never to guess a tab ID from that list.
 
-Bookmark, unread, star, and save-to-history are explicit set operations rather than toggles, so re-running a script lands on the same state either way. `tab thinking` is the one exception, and only in its `cycle` form, which advances one step the way clicking the chip does. Read the current values back with `maestro-cli tab show <tab-id>`, `maestro-cli show agent <id> --json` (field `bookmarked`), or `maestro-cli session list --json` (fields `starred`, `thinking`, `readOnly`, `model`, `effort`, `cyberAccessProgram`, `saveToHistory`, `enterToSend`, `active`).
+Bookmark, unread, star, and save-to-history are explicit set operations rather than toggles, so re-running a script lands on the same state either way. `tab thinking` is the one exception, and only in its `cycle` form, which advances one step the way clicking the chip does. Read the current values back with `cldex-cli tab show <tab-id>`, `cldex-cli show agent <id> --json` (field `bookmarked`), or `cldex-cli session list --json` (fields `starred`, `thinking`, `readOnly`, `model`, `effort`, `cyberAccessProgram`, `saveToHistory`, `enterToSend`, `active`).
 
-`model`, `effort`, and `enter-to-send` are per-tab overrides: `inherit` clears the override so the tab follows the agent's model/effort or the global `enterToSendAI` setting again. That is not the same as `false` - `tab enter-to-send <tab-id> false` pins the tab to Cmd+Enter even when the global default is Enter. Agent-wide defaults still live on `maestro-cli update-agent <id> --model/--effort`. `bookmark` also has a flag form, `maestro-cli update-agent <id> --bookmark true`, for when you are already changing other agent settings in the same call.
+`model`, `effort`, and `enter-to-send` are per-tab overrides: `inherit` clears the override so the tab follows the agent's model/effort or the global `enterToSendAI` setting again. That is not the same as `false` - `tab enter-to-send <tab-id> false` pins the tab to Cmd+Enter even when the global default is Enter. Agent-wide defaults still live on `cldex-cli update-agent <id> --model/--effort`. `bookmark` also has a flag form, `cldex-cli update-agent <id> --bookmark true`, for when you are already changing other agent settings in the same call.
 
-`tab cyber-access` is the Codex Daybreak switch from the model menu, for one tab. `off` (or `standard`) runs the tab without Daybreak, and `inherit` follows the agent's Cyber Access setting again, then `daybreak = true` in its `config.toml`. Not every model supports Daybreak: `maestro-cli show agent <id> --json` lists each model of the account under `codexModels` with a `daybreak` flag. Unlike the menu, `tab model` never changes Daybreak for you. Both verbs print a warning (`codexModelWarning` in `--json`) when Codex would refuse the resulting pair.
+`tab cyber-access` is the Codex Daybreak switch from the model menu, for one tab. `off` (or `standard`) runs the tab without Daybreak, and `inherit` follows the agent's Cyber Access setting again, then `daybreak = true` in its `config.toml`. Not every model supports Daybreak: `cldex-cli show agent <id> --json` lists each model of the account under `codexModels` with a `daybreak` flag. Unlike the menu, `tab model` never changes Daybreak for you. Both verbs print a warning (`codexModelWarning` in `--json`) when Codex would refuse the resulting pair.
 
 ### Listing Resources
 
 ```bash
 # List all groups
-maestro-cli list groups
+cldex-cli list groups
 
 # List all agents
-maestro-cli list agents
-maestro-cli list agents -g <group-id>
-maestro-cli list agents --group <group-id>
+cldex-cli list agents
+cldex-cli list agents -g <group-id>
+cldex-cli list agents --group <group-id>
 
 # Show agent details (history, usage stats, cost)
-maestro-cli show agent <agent-id>
+cldex-cli show agent <agent-id>
 
 # List all playbooks (or filter by agent)
-maestro-cli list playbooks
-maestro-cli list playbooks -a <agent-id>
-maestro-cli list playbooks --agent <agent-id>
+cldex-cli list playbooks
+cldex-cli list playbooks -a <agent-id>
+cldex-cli list playbooks --agent <agent-id>
 
 # Show playbook details
-maestro-cli show playbook <playbook-id>
+cldex-cli show playbook <playbook-id>
 ```
 
 ### Running Playbooks
 
 ```bash
 # Run a playbook
-maestro-cli playbook <playbook-id>
+cldex-cli playbook <playbook-id>
 
 # Dry run (shows what would be executed)
-maestro-cli playbook <playbook-id> --dry-run
+cldex-cli playbook <playbook-id> --dry-run
 
 # Run without writing to history
-maestro-cli playbook <playbook-id> --no-history
+cldex-cli playbook <playbook-id> --no-history
 
 # Wait for agent if busy, with verbose output
-maestro-cli playbook <playbook-id> --wait --verbose
+cldex-cli playbook <playbook-id> --wait --verbose
 
 # Debug mode for troubleshooting
-maestro-cli playbook <playbook-id> --debug
+cldex-cli playbook <playbook-id> --debug
 
 # Run this playbook on a different model than the agent's default
-maestro-cli playbook <playbook-id> --model opus --effort high
+cldex-cli playbook <playbook-id> --model opus --effort high
 
 # Clean orphaned playbooks (for deleted sessions)
-maestro-cli clean playbooks
-maestro-cli clean playbooks --dry-run
+cldex-cli clean playbooks
+cldex-cli clean playbooks --dry-run
 ```
 
 ### Goal-Driven Auto Run
@@ -952,32 +952,32 @@ Spec-Driven runs (the `playbook` command above) work through a checklist of docu
 
 ```bash
 # Run until the goal is reached or a deadlock is detected (infinite iterations)
-maestro-cli goal-run <agent-id> "Migrate the settings store from Redux to Zustand and keep all tests green"
+cldex-cli goal-run <agent-id> "Migrate the settings store from Redux to Zustand and keep all tests green"
 
 # Spell out what "done" looks like (guides the agent; not matched automatically)
-maestro-cli goal-run <agent-id> "Improve test coverage" \
+cldex-cli goal-run <agent-id> "Improve test coverage" \
   --exit-criteria "Done when coverage is above 90% and all tests pass"
 
 # Cap the number of iterations
-maestro-cli goal-run <agent-id> "Refactor the auth module" --max-iterations 10
+cldex-cli goal-run <agent-id> "Refactor the auth module" --max-iterations 10
 
 # Machine-parseable JSON lines for scripting / CI
-maestro-cli goal-run <agent-id> "Fix all lint errors" --json
+cldex-cli goal-run <agent-id> "Fix all lint errors" --json
 
 # Show the full prompt sent to the agent each iteration
-maestro-cli goal-run <agent-id> "Tidy the codebase" --verbose
+cldex-cli goal-run <agent-id> "Tidy the codebase" --verbose
 
 # Run without writing history entries
-maestro-cli goal-run <agent-id> "Quick experiment" --no-history
+cldex-cli goal-run <agent-id> "Quick experiment" --no-history
 
 # Pursue the goal on a different model than the agent's default
-maestro-cli goal-run <agent-id> "Port the parser to the new API" --model opus --effort high
+cldex-cli goal-run <agent-id> "Port the parser to the new API" --model opus --effort high
 
 # Run it INSIDE the desktop app, where you can watch it, instead of headlessly
-maestro-cli goal-run <agent-id> "Migrate the settings store" --visible
+cldex-cli goal-run <agent-id> "Migrate the settings store" --visible
 
 # Same, but queue behind whatever the agent is doing rather than failing
-maestro-cli goal-run <agent-id> "Migrate the settings store" --visible --wait --json
+cldex-cli goal-run <agent-id> "Migrate the settings store" --visible --wait --json
 ```
 
 | Option                   | Description                                                                       | Default       |
@@ -1004,16 +1004,16 @@ never appears in the agent's Auto Run surface.
 
 `--visible` hands the run to the **running desktop app** instead. It then
 behaves exactly like a run started from the Auto Run modal's **Go** button:
-it shows up in the Auto Run panel, `maestro-cli stop-auto-run -a <agent-id>`
-stops it, and `maestro-cli session list` reports it. The CLI returns as soon as
+it shows up in the Auto Run panel, `cldex-cli stop-auto-run -a <agent-id>`
+stops it, and `cldex-cli session list` reports it. The CLI returns as soon as
 the desktop confirms the run has started rather than streaming iterations, and
-prints a `maestro://session/<agent-id>/tab/<tab-id>` deep link that reopens it.
+prints a `cldex://session/<agent-id>/tab/<tab-id>` deep link that reopens it.
 
 Use it when an orchestrating agent needs to launch a worker the user can watch;
 use the headless default for CI and scripting.
 
 `--visible` **fails closed**. If the desktop app is not reachable it exits with
-`MAESTRO_NOT_RUNNING` rather than quietly running headlessly, because a silent
+`CLDEX_NOT_RUNNING` rather than quietly running headlessly, because a silent
 fallback is invisible in exactly the surface you were pointing at. Other stable
 failure codes: `AGENT_BUSY` (the agent already has an Auto Run going - pass
 `--wait` to queue instead), `AUTO_RUN_DISABLED`, `SESSION_NOT_FOUND`,
@@ -1032,7 +1032,7 @@ With `--json`, a successful launch emits a single `visible_launch` event:
 	"sessionId": "agent-123",
 	"tabId": "tab-9",
 	"status": "running",
-	"uri": "maestro://session/agent-123/tab/tab-9"
+	"uri": "cldex://session/agent-123/tab/tab-9"
 }
 ```
 
@@ -1042,24 +1042,24 @@ is the tab the returned deep link addresses.
 
 ### Running Documents Without a Playbook (`run-doc`)
 
-`run-doc` runs one or more Auto Run `.md` documents directly, without saving a playbook first. Like `playbook`, it runs **headlessly** - it spawns the target agent itself and streams events, so it works whether or not the Maestro desktop window is open. This is the reliable way to execute a document an agent just wrote.
+`run-doc` runs one or more Auto Run `.md` documents directly, without saving a playbook first. Like `playbook`, it runs **headlessly** - it spawns the target agent itself and streams events, so it works whether or not the Cldex desktop window is open. This is the reliable way to execute a document an agent just wrote.
 
 ```bash
 # Run a single document on an agent (by ID or name)
-maestro-cli run-doc plans/frontend-plan.md --agent "Frontend"
+cldex-cli run-doc plans/frontend-plan.md --agent "Frontend"
 
 # The path may be relative to the agent's Auto Run folder, relative to the
 # current directory, or absolute. Multiple documents run in sequence.
-maestro-cli run-doc plan-a.md plan-b.md --agent <agent-id>
+cldex-cli run-doc plan-a.md plan-b.md --agent <agent-id>
 
 # Wait for the agent if it is busy, loop until all tasks are done
-maestro-cli run-doc plans/migrate.md --agent <agent-id> --wait --loop
+cldex-cli run-doc plans/migrate.md --agent <agent-id> --wait --loop
 
 # JSON output for scripting; skip history writes
-maestro-cli run-doc plans/spec.md --agent <agent-id> --json --no-history
+cldex-cli run-doc plans/spec.md --agent <agent-id> --json --no-history
 
 # Run this document on a different model than the agent's default
-maestro-cli run-doc plans/spec.md --agent <agent-id> --model opus --effort high
+cldex-cli run-doc plans/spec.md --agent <agent-id> --model opus --effort high
 ```
 
 `run-doc` accepts the same execution flags as `playbook` (`--dry-run`, `--no-history`, `--json`, `--debug`, `--verbose`, `--no-synopsis`, `--wait`, `--model`, `--effort`, `--ignore-model-hints`) plus `--prompt`, `--loop`, `--max-loops`, and `--reset-on-completion`. When no `--prompt` is given it uses the default Auto Run prompt.
@@ -1074,17 +1074,17 @@ configured model, but nothing is written back to the agent. When the run ends,
 the agent is exactly as it was.
 
 `playbook`, `run-doc`, and `auto-run` also take `--ignore-model-hints`. It skips
-every `MAESTRO:MODEL` marker in the run's documents, so each task runs at
+every `CLDEX:MODEL` marker in the run's documents, so each task runs at
 `--model` / `--effort` (or the agent's configured default when those are
 omitted) instead of the tier the document asked for. `goal-run` has no
 documents, so it has no such flag.
 
 ```bash
-maestro-cli playbook <playbook-id> --model opus
-maestro-cli playbook <playbook-id> --model opus --ignore-model-hints
-maestro-cli run-doc plans/spec.md --agent <agent-id> --model opus
-maestro-cli goal-run <agent-id> "Ship the migration" --model opus --effort high
-maestro-cli auto-run doc1.md --agent <agent-id> --launch --model opus
+cldex-cli playbook <playbook-id> --model opus
+cldex-cli playbook <playbook-id> --model opus --ignore-model-hints
+cldex-cli run-doc plans/spec.md --agent <agent-id> --model opus
+cldex-cli goal-run <agent-id> "Ship the migration" --model opus --effort high
+cldex-cli auto-run doc1.md --agent <agent-id> --launch --model opus
 ```
 
 Notes:
@@ -1110,29 +1110,29 @@ Notes:
 
 ### Prompt Customization
 
-The CLI uses the same core system prompts as the desktop app. When you customize prompts via Settings → **Maestro Prompts**, those customizations are stored in `core-prompts-customizations.json` in the Maestro data directory and are automatically picked up by the CLI during playbook runs.
+The CLI uses the same core system prompts as the desktop app. When you customize prompts via Settings → **Cldex Prompts**, those customizations are stored in `core-prompts-customizations.json` in the Cldex data directory and are automatically picked up by the CLI during playbook runs.
 
 The prompts most relevant to CLI playbook execution are:
 
-| Prompt ID               | Controls                                      |
-| ----------------------- | --------------------------------------------- |
-| `autorun-default`       | Default Auto Run task execution behavior      |
-| `autorun-synopsis`      | Synopsis generation after task completion     |
-| `commit-command`        | `/commit` command behavior                    |
-| `maestro-system-prompt` | Maestro system context injected into sessions |
-| `context-grooming`      | Context grooming during transfers             |
+| Prompt ID             | Controls                                    |
+| --------------------- | ------------------------------------------- |
+| `autorun-default`     | Default Auto Run task execution behavior    |
+| `autorun-synopsis`    | Synopsis generation after task completion   |
+| `commit-command`      | `/commit` command behavior                  |
+| `cldex-system-prompt` | Cldex system context injected into sessions |
+| `context-grooming`    | Context grooming during transfers           |
 
-To customize these prompts, either use the desktop app's **Maestro Prompts** tab or edit the JSON file directly:
+To customize these prompts, either use the desktop app's **Cldex Prompts** tab or edit the JSON file directly:
 
 ```text
 # macOS
-~/Library/Application Support/Maestro/core-prompts-customizations.json
+~/Library/Application Support/Cldex/core-prompts-customizations.json
 
 # Linux
-~/.config/Maestro/core-prompts-customizations.json
+~/.config/Cldex/core-prompts-customizations.json
 
 # Windows
-%APPDATA%\Maestro\core-prompts-customizations.json
+%APPDATA%\Cldex\core-prompts-customizations.json
 ```
 
 The file format is:
@@ -1151,64 +1151,64 @@ The file format is:
 
 ### Reading Prompts (`prompts list` / `prompts get`)
 
-The CLI exposes Maestro's prompt registry directly so other agents can self-fetch reference material on demand. Parent prompts can use the `{{REF:name}}` directive (see [Prompt Customization → Include Directives](/prompt-customization#include-directives)) to expand into a one-line pointer; the agent then runs `prompts get` to retrieve the full content.
+The CLI exposes Cldex's prompt registry directly so other agents can self-fetch reference material on demand. Parent prompts can use the `{{REF:name}}` directive (see [Prompt Customization → Include Directives](/prompt-customization#include-directives)) to expand into a one-line pointer; the agent then runs `prompts get` to retrieve the full content.
 
 ```bash
 # List every available prompt id with description and category
-maestro-cli prompts list
+cldex-cli prompts list
 
 # JSON output for scripting
-maestro-cli prompts list --json
+cldex-cli prompts list --json
 
 # Print a specific prompt's content (honors user customizations)
-maestro-cli prompts get _maestro-cli
-maestro-cli prompts get autorun-default
+cldex-cli prompts get _cldex-cli
+cldex-cli prompts get autorun-default
 
 # Include metadata in the response
-maestro-cli prompts get _maestro-cue --json
+cldex-cli prompts get _cldex-cue --json
 ```
 
-`prompts get` returns the same content the desktop app would deliver, so customizations made via Settings → **Maestro Prompts** are reflected immediately. Bundled include fragments use a leading underscore in their id (e.g., `_maestro-cli`, `_history-format`); standalone prompts do not.
+`prompts get` returns the same content the desktop app would deliver, so customizations made via Settings → **Cldex Prompts** are reflected immediately. Bundled include fragments use a leading underscore in their id (e.g., `_cldex-cli`, `_history-format`); standalone prompts do not.
 
 ### Managing Settings
 
-View and modify any Maestro configuration setting directly from the CLI. Changes take effect immediately in the running desktop app - no restart required.
+View and modify any Cldex configuration setting directly from the CLI. Changes take effect immediately in the running desktop app - no restart required.
 
 ```bash
 # List all settings with current values
-maestro-cli settings list
+cldex-cli settings list
 
 # List with descriptions (great for understanding what each setting does)
-maestro-cli settings list -v
+cldex-cli settings list -v
 
 # Filter by category
-maestro-cli settings list -c appearance
-maestro-cli settings list -c shell -v
+cldex-cli settings list -c appearance
+cldex-cli settings list -c shell -v
 
 # Show only setting keys
-maestro-cli settings list --keys-only
+cldex-cli settings list --keys-only
 
 # Get a specific setting
-maestro-cli settings get fontSize
-maestro-cli settings get activeThemeId
+cldex-cli settings get fontSize
+cldex-cli settings get activeThemeId
 
 # Get nested settings with dot-notation
-maestro-cli settings get encoreFeatures.directorNotes
+cldex-cli settings get encoreFeatures.directorNotes
 
 # Get with full details (type, default, description)
-maestro-cli settings get fontSize -v
+cldex-cli settings get fontSize -v
 
 # Set a setting (type is auto-detected)
-maestro-cli settings set fontSize 16
-maestro-cli settings set audioFeedbackEnabled true
-maestro-cli settings set activeThemeId monokai
-maestro-cli settings set defaultShowThinking on
+cldex-cli settings set fontSize 16
+cldex-cli settings set audioFeedbackEnabled true
+cldex-cli settings set activeThemeId monokai
+cldex-cli settings set defaultShowThinking on
 
 # Set complex values with explicit JSON
-maestro-cli settings set localIgnorePatterns --raw '["node_modules",".git","dist"]'
+cldex-cli settings set localIgnorePatterns --raw '["node_modules",".git","dist"]'
 
 # Reset a setting to its default value
-maestro-cli settings reset fontSize
+cldex-cli settings reset fontSize
 ```
 
 | Flag                    | Description                                             | Commands      |
@@ -1224,7 +1224,7 @@ maestro-cli settings reset fontSize
 **Categories:** appearance, editor, shell, notifications, updates, logging, web, ssh, file-indexing, context, document-graph, stats, accessibility, integrations, onboarding, advanced, internal.
 
 <Tip>
-Use `maestro-cli settings list -v` from inside an AI agent conversation to give the agent full context about every available setting and what it controls.
+Use `cldex-cli settings list -v` from inside an AI agent conversation to give the agent full context about every available setting and what it controls.
 </Tip>
 
 ### Theme and Encore Features
@@ -1233,63 +1233,63 @@ Ergonomic, validated wrappers over the underlying settings, for the customizatio
 
 ```bash
 # Switch the active theme by ID or display name (case-insensitive)
-maestro-cli set-theme tokyo-night
-maestro-cli set-theme "Catppuccin Mocha"
+cldex-cli set-theme tokyo-night
+cldex-cli set-theme "Catppuccin Mocha"
 
 # See every available theme
-maestro-cli set-theme --list
+cldex-cli set-theme --list
 
 # Set how much light the app chrome catches (Settings -> Themes -> Surface Gloss)
-maestro-cli gloss strong
+cldex-cli gloss strong
 
 # See the current level and what each one does
-maestro-cli gloss
-maestro-cli gloss --list
+cldex-cli gloss
+cldex-cli gloss --list
 
 # List Encore (experimental) features and whether each is enabled
-maestro-cli encore list
+cldex-cli encore list
 
 # Enable or disable an Encore feature
-maestro-cli encore enable symphony
-maestro-cli encore disable maestroCue
+cldex-cli encore enable symphony
+cldex-cli encore disable cldexCue
 ```
 
-Encore feature IDs: `directorNotes`, `usageStats`, `symphony`, `maestroCue`. Friendly aliases are accepted (for example `group-chat` for `symphony`, `cue` for `maestroCue`).
+Encore feature IDs: `directorNotes`, `usageStats`, `symphony`, `cldexCue`. Friendly aliases are accepted (for example `group-chat` for `symphony`, `cue` for `cldexCue`).
 
 Gloss levels, least to most: `off` (the shipped flat look), `sheen`, `strong`, `max`. Gloss only adds highlights and shadows to the sidebars, headers, tab bar and composer, so it changes no theme color and leaves text exactly as legible. It has no effect on light themes.
 
 ### Web Interface and Remote Access
 
-`maestro-cli live` does what the LIVE panel in the Left Bar header does: it starts the web interface on your local network and, optionally, a Cloudflare tunnel so you can reach it from anywhere.
+`cldex-cli live` does what the LIVE panel in the Left Bar header does: it starts the web interface on your local network and, optionally, a Cloudflare tunnel so you can reach it from anywhere.
 
 ```bash
 # Start the web interface (prints the local URL)
-maestro-cli live on
+cldex-cli live on
 
 # Start the web interface and a Cloudflare tunnel in one step
-maestro-cli live on --tunnel
+cldex-cli live on --tunnel
 
 # Start or stop only the tunnel (the web interface must be on)
-maestro-cli live tunnel on
-maestro-cli live tunnel off
+cldex-cli live tunnel on
+cldex-cli live tunnel off
 
 # Show the current state, URLs, tunnel health, and whether cloudflared is installed
-maestro-cli live status --json
+cldex-cli live status --json
 
-# Keep one remote URL for free, with no account: the stable link through runmaestro.ai
-maestro-cli live stable-link on
-maestro-cli live stable-link rotate
+# Stable links require a relay, unavailable in this build
+cldex-cli live stable-link on
+cldex-cli live stable-link rotate
 
 # Keep one remote URL: run your own Cloudflare tunnel instead of a quick tunnel
-maestro-cli live tunnel-config --hostname maestro.example.com --token-file ~/maestro-tunnel.token
-maestro-cli live tunnel-config --hostname maestro.example.com --name maestro
-maestro-cli live tunnel-config --clear
+cldex-cli live tunnel-config --hostname cldex.example.com --token-file ~/cldex-tunnel.token
+cldex-cli live tunnel-config --hostname cldex.example.com --name cldex
+cldex-cli live tunnel-config --clear
 
 # Stop the tunnel and the web interface
-maestro-cli live off
+cldex-cli live off
 ```
 
-The tunnel needs `cloudflared` on your PATH (macOS: `brew install cloudflared`). A quick tunnel gets a new `*.trycloudflare.com` address each start. `live stable-link on` gives it one fixed link through runmaestro.ai (see [A Stable Link](./remote-control#a-stable-link-free-no-account)), and `live tunnel-config` makes Remote Control run your own tunnel on a fixed hostname instead (see [A Fixed Remote Address](./remote-control#a-fixed-remote-address-your-own-domain)). `live on` gives the web interface a new URL token each time unless Persistent Web Link is on in the LIVE panel, which also keeps the port and brings Live back on after a restart. `live on` and `live off` restart the server that `maestro-cli` talks to, so each waits a moment for the app to come back before it reports.
+The tunnel needs `cloudflared` on your PATH (macOS: `brew install cloudflared`). A quick tunnel gets a new `*.trycloudflare.com` address each start. `live tunnel-config` makes Remote Control run your own tunnel on a fixed hostname instead (see [A Fixed Remote Address](./remote-control#a-fixed-remote-address-your-own-domain)). `live on` gives the web interface a new URL token each time unless Persistent Web Link is on in the LIVE panel, which also keeps the port and brings Live back on after a restart. `live on` and `live off` restart the server that `cldex-cli` talks to, so each waits a moment for the app to come back before it reports.
 
 ### Custom Theme Palette
 
@@ -1297,20 +1297,20 @@ The tunnel needs `cloudflared` on your PATH (macOS: `brew install cloudflared`).
 
 ```bash
 # Print the current custom palette and its base theme (reads from disk; works offline)
-maestro-cli theme show
-maestro-cli theme show --json
+cldex-cli theme show
+cldex-cli theme show --json
 
 # Export the custom theme as portable JSON (stdout, or to a file)
-maestro-cli theme export
-maestro-cli theme export --file my-theme.json
+cldex-cli theme export
+cldex-cli theme export --file my-theme.json
 
 # Import a theme JSON file, apply it live, and activate it
-maestro-cli theme import my-theme.json
-maestro-cli theme import my-theme.json --no-activate   # save the palette without switching to it
+cldex-cli theme import my-theme.json
+cldex-cli theme import my-theme.json --no-activate   # save the palette without switching to it
 
 # Set individual colors (key=value); optionally re-base from a built-in theme first
-maestro-cli theme set accent=#ff0000 bgMain=#1a1a1a
-maestro-cli theme set --base dracula accent=#ff79c6 --activate
+cldex-cli theme set accent=#ff0000 bgMain=#1a1a1a
+cldex-cli theme set --base dracula accent=#ff79c6 --activate
 ```
 
 Export files are byte-compatible with the in-app Custom Theme Builder, so a palette round-trips between the UI and CLI. `theme show` and `theme export` read the on-disk settings store directly (no running app required); `theme import` and `theme set` apply live through the running desktop app. Imports are validated the same way as the in-app importer: every required color key must be present and every value must be a valid CSS color.
@@ -1333,22 +1333,22 @@ Each agent (Claude Code, Codex, OpenCode, Factory Droid) can have its own config
 
 ```bash
 # List all agent configurations
-maestro-cli settings agent list
+cldex-cli settings agent list
 
 # List config for a specific agent
-maestro-cli settings agent list claude-code
+cldex-cli settings agent list claude-code
 
 # Get a specific agent config value
-maestro-cli settings agent get codex model
-maestro-cli settings agent get claude-code customPath
+cldex-cli settings agent get codex model
+cldex-cli settings agent get claude-code customPath
 
 # Set agent config values
-maestro-cli settings agent set codex contextWindow 128000
-maestro-cli settings agent set claude-code customPath /usr/local/bin/claude
-maestro-cli settings agent set codex customEnvVars --raw '{"DEBUG":"true"}'
+cldex-cli settings agent set codex contextWindow 128000
+cldex-cli settings agent set claude-code customPath /usr/local/bin/claude
+cldex-cli settings agent set codex customEnvVars --raw '{"DEBUG":"true"}'
 
 # Remove an agent config key
-maestro-cli settings agent reset codex model
+cldex-cli settings agent reset codex model
 ```
 
 | Flag            | Description                           | Commands      |
@@ -1375,25 +1375,25 @@ print them to stderr. These notices do not stop the turn or become part of the
 assistant's answer; actual turn failures still use normal error handling.
 
 <Info>
-Settings and agent config changes made via the CLI are automatically detected by the running Maestro desktop app. The app watches for file changes and reloads immediately - it's as if you toggled the setting in the Settings modal yourself.
+Settings and agent config changes made via the CLI are automatically detected by the running Cldex desktop app. The app watches for file changes and reloads immediately - it's as if you toggled the setting in the Settings modal yourself.
 </Info>
 
 ### Managing SSH Remotes
 
-Create, list, update, and remove SSH remote configurations. These commands read and write directly to the Maestro settings file - no running desktop app required.
+Create, list, update, and remove SSH remote configurations. These commands read and write directly to the Cldex settings file - no running desktop app required.
 
 ```bash
 # List all configured SSH remotes
-maestro-cli list ssh-remotes
+cldex-cli list ssh-remotes
 
 # Create a new SSH remote
-maestro-cli create-ssh-remote "Dev Server" -H 192.168.1.100 -u deploy
+cldex-cli create-ssh-remote "Dev Server" -H 192.168.1.100 -u deploy
 
 # Create with SSH config mode (uses ~/.ssh/config)
-maestro-cli create-ssh-remote "Prod" -H prod-host --ssh-config
+cldex-cli create-ssh-remote "Prod" -H prod-host --ssh-config
 
 # Create with all options
-maestro-cli create-ssh-remote "Build Server" \
+cldex-cli create-ssh-remote "Build Server" \
 	-H build.example.com \
 	-p 2222 \
 	-u ci \
@@ -1402,19 +1402,19 @@ maestro-cli create-ssh-remote "Build Server" \
 	--set-default
 
 # Reach a host through a tunnel with extra ssh -o options
-maestro-cli create-ssh-remote "Tunnelled box" \
+cldex-cli create-ssh-remote "Tunnelled box" \
 	-H internal.example.com \
 	-u deploy \
 	--ssh-option 'ProxyCommand=cloudflared access ssh --hostname %h' \
 	--ssh-option ConnectTimeout=45
 
 # Update an existing remote (merges by default)
-maestro-cli update-ssh-remote <remote-id> --ssh-option ConnectTimeout=60
-maestro-cli update-ssh-remote <remote-id> --clear-ssh-options
-maestro-cli update-ssh-remote <remote-id> --enabled false
+cldex-cli update-ssh-remote <remote-id> --ssh-option ConnectTimeout=60
+cldex-cli update-ssh-remote <remote-id> --clear-ssh-options
+cldex-cli update-ssh-remote <remote-id> --enabled false
 
 # Remove an SSH remote
-maestro-cli remove-ssh-remote <remote-id>
+cldex-cli remove-ssh-remote <remote-id>
 ```
 
 `create-ssh-remote` flags:
@@ -1448,7 +1448,7 @@ replace the set outright. Passing an empty string to `-u` or `-k` clears it.
 | `--json`              | Machine-readable JSON output, including `resolvedSshOptions`   | -       |
 
 A command-line `-o` outranks `~/.ssh/config`, so `--ssh-option` is the only way
-to change one of Maestro's connection defaults (`ConnectTimeout`, `BatchMode`,
+to change one of Cldex's connection defaults (`ConnectTimeout`, `BatchMode`,
 and friends). `list ssh-remotes --json` and `update-ssh-remote --json` both
 report `resolvedSshOptions`, the full merged set `ssh` actually receives, which
 is what answers "did my `ConnectTimeout` take effect?". See
@@ -1456,7 +1456,7 @@ is what answers "did my `ConnectTimeout` take effect?". See
 merge rules.
 
 <Info>
-SSH remote changes made via the CLI are detected by the running Maestro desktop app through file watching, just like settings changes.
+SSH remote changes made via the CLI are detected by the running Cldex desktop app through file watching, just like settings changes.
 </Info>
 
 ## Partial IDs
@@ -1465,8 +1465,8 @@ All commands that accept an agent ID, group ID, or SSH remote ID support partial
 
 ```bash
 # These are equivalent if "a1b2" uniquely matches one agent
-maestro-cli send a1b2c3d4-e5f6-7890-abcd-ef1234567890 "hello"
-maestro-cli send a1b2 "hello"
+cldex-cli send a1b2c3d4-e5f6-7890-abcd-ef1234567890 "hello"
+cldex-cli send a1b2 "hello"
 ```
 
 If the partial ID is ambiguous, the CLI will show all matches.
@@ -1477,7 +1477,7 @@ By default, commands output human-readable formatted text. Use `--json` for mach
 
 ```bash
 # Human-readable output (default)
-maestro-cli list groups
+cldex-cli list groups
 GROUPS (2)
 
   🎨  Frontend
@@ -1486,16 +1486,16 @@ GROUPS (2)
       group-def456
 
 # JSON output for scripting
-maestro-cli list groups --json
+cldex-cli list groups --json
 {"type":"group","id":"group-abc123","name":"Frontend","emoji":"🎨","collapsed":false,"timestamp":...}
 {"type":"group","id":"group-def456","name":"Backend","emoji":"⚙️","collapsed":false,"timestamp":...}
 
 # Note: list agents outputs a JSON array (not JSONL)
-maestro-cli list agents --json
+cldex-cli list agents --json
 [{"id":"agent-abc123","name":"My Agent","toolType":"claude-code","cwd":"/path/to/project",...}]
 
 # Running a playbook with JSON streams events
-maestro-cli playbook <playbook-id> --json
+cldex-cli playbook <playbook-id> --json
 {"type":"start","timestamp":...,"playbook":{...}}
 {"type":"document_start","timestamp":...,"document":"tasks.md","taskCount":5}
 {"type":"task_start","timestamp":...,"taskIndex":0}
@@ -1509,23 +1509,23 @@ The `send` command always outputs JSON (no `--json` flag needed).
 
 ### Desktop Integration
 
-Commands for interacting with the running Maestro desktop app. These are especially useful for AI agents to trigger UI updates after creating or modifying files.
+Commands for interacting with the running Cldex desktop app. These are especially useful for AI agents to trigger UI updates after creating or modifying files.
 
-#### Open a Maestro Surface (Modal or Dashboard)
+#### Open a Cldex Surface (Modal or Dashboard)
 
-Bring up one of Maestro's modals or dashboards in the running app, optionally on a specific tab. This is how an agent answers "where do I see X?" by _showing_ you rather than describing a menu path.
+Bring up one of Cldex's modals or dashboards in the running app, optionally on a specific tab. This is how an agent answers "where do I see X?" by _showing_ you rather than describing a menu path.
 
 ```bash
 # Every openable surface, with its tabs and hotkey
-maestro-cli open --list
+cldex-cli open --list
 
-# Open Maestro Cue
-maestro-cli open cue
+# Open Cldex Cue
+cldex-cli open cue
 
 # Deep-link to a tab
-maestro-cli open cue --tab scheduled
-maestro-cli open settings --tab shortcuts
-maestro-cli open usage-dashboard --tab cue
+cldex-cli open cue --tab scheduled
+cldex-cli open settings --tab shortcuts
+cldex-cli open usage-dashboard --tab cue
 ```
 
 | Flag              | Description                                             |
@@ -1539,22 +1539,22 @@ Surfaces are addressed by id or alias (`usage`, `stats`, and `dashboard` all rea
 On success the command also prints how to reach that surface by hand:
 
 ```
-Opened Maestro Cue (scheduled tab) in Maestro.
-You can also reach Maestro Cue yourself: press Alt+Q, or open the command palette and search "Maestro Cue", or click the lightning-bolt icon in the Left Bar footer.
+Opened Cldex Cue (scheduled tab) in Cldex.
+You can also reach Cldex Cue yourself: press Alt+Q, or open the command palette and search "Cldex Cue", or click the lightning-bolt icon in the Left Bar footer.
 ```
 
 That second line is the point: an agent should relay it, so opening a surface for you teaches you the hotkey instead of making you ask again next time.
 
 `Opened` means the surface is on screen: the command waits for it to appear. When it does not appear within a few seconds, the command withdraws the request, prints the reason, and exits 1.
 
-Surfaces behind an Encore Feature that you have switched off (Cue, Symphony, Director's Notes, the Usage Dashboard) refuse to open. Maestro says so in a toast, and the command prints the same reason and exits 1, rather than silently doing nothing or turning your setting back on.
+Surfaces behind an Encore Feature that you have switched off (Cue, Symphony, Director's Notes, the Usage Dashboard) refuse to open. Cldex says so in a toast, and the command prints the same reason and exits 1, rather than silently doing nothing or turning your setting back on.
 
 #### Open a File
 
-Open a file as a preview tab in the Maestro desktop app. Without `--agent`, a shell inside Maestro (an agent's own turn, or a terminal tab) opens the file in the agent it belongs to, so `maestro-cli open-file ~/.bashrc` typed in a terminal tab lands in that tab's agent. Elsewhere the owning agent is auto-detected by which agent's working directory the file lives in (longest-prefix match, most-recently-active wins on ties), and a path outside every agent's directory is an error. Pass `--agent <id>` to name the agent yourself.
+Open a file as a preview tab in the Cldex desktop app. Without `--agent`, a shell inside Cldex (an agent's own turn, or a terminal tab) opens the file in the agent it belongs to, so `cldex-cli open-file ~/.bashrc` typed in a terminal tab lands in that tab's agent. Elsewhere the owning agent is auto-detected by which agent's working directory the file lives in (longest-prefix match, most-recently-active wins on ties), and a path outside every agent's directory is an error. Pass `--agent <id>` to name the agent yourself.
 
 ```bash
-maestro-cli open-file <file-path> [-a <id>] [--background | --no-switch] [--queue]
+cldex-cli open-file <file-path> [-a <id>] [--background | --no-switch] [--queue]
 ```
 
 | Flag               | Description                                                                                               |
@@ -1574,7 +1574,7 @@ This is also the verb that plays media. A local audio or video file does not bec
 Audio and video never open as a tab: they go to the [floating media player](/media-player), and a plain `open-file` starts playing. `--queue` puts the file in the player without pressing play. If nothing is loaded, the file loads paused and the player appears; if something is already loaded, the file lines up behind it and nothing is interrupted. A minimized player comes back either way. It never switches agents, since the player is app-wide. To hand someone a playlist to start themselves, queue each file in order:
 
 ```bash
-for f in episodes/*.mp3; do maestro-cli open-file "$f" --queue; done
+for f in episodes/*.mp3; do cldex-cli open-file "$f" --queue; done
 ```
 
 `--queue` on a file that is not audio or video is an error.
@@ -1582,37 +1582,37 @@ for f in episodes/*.mp3; do maestro-cli open-file "$f" --queue; done
 Pass an `http://` or `https://` URL instead of a path to stream it in the player. This covers progressive MP4 (H.264 video, AAC audio) and plain audio files such as MP3 or M4A. Adaptive and live formats (HLS `.m3u8`, DASH, RTSP, RTMP) are not supported. A URL never becomes a tab and never switches agents; it is filed under `--agent`, or the agent that owns your shell's current directory. `--queue` works the same as for a file:
 
 ```bash
-maestro-cli open-file https://example.com/clip.mp4 --queue
+cldex-cli open-file https://example.com/clip.mp4 --queue
 ```
 
 #### Open a Browser Tab
 
-Open a URL as a browser tab in the Maestro desktop app. Accepted inputs:
+Open a URL as a browser tab in the Cldex desktop app. Accepted inputs:
 
 - `http(s)` URLs. Scheme-less inputs like `localhost:3000` or `example.com:8080` are auto-prefixed with `https://`.
 - `file://` URLs to an existing local file, such as a generated report or dashboard.
 - A path to an existing local `.html` or `.htm` file: absolute, `~/...`, or `./...` relative to the current directory. It opens as a `file://` URL.
 
-Other schemes (`javascript:`, `mailto:`, `data:`) and network file locations (`file://server/share`, UNC paths) are refused. Local files open only from `maestro-cli`: the web and mobile interfaces cannot open them.
+Other schemes (`javascript:`, `mailto:`, `data:`) and network file locations (`file://server/share`, UNC paths) are refused. Local files open only from `cldex-cli`: the web and mobile interfaces cannot open them.
 
 By default this **switches the UI** to the target agent and makes the new tab visible. Pass `--background` to create the tab without moving the user: the active agent is left alone and whatever tab they were looking at stays on screen. Either way the command prints the new tab's ID, which is the handle for `close-browser`.
 
 ```bash
 # Open in the active agent (switches the UI to it)
-maestro-cli open-browser https://docs.runmaestro.ai
+cldex-cli open-browser https://github.com/caiqiyue/work-thread/tree/main/docs
 
 # Scheme-less - gets https:// prepended
-maestro-cli open-browser localhost:3000
+cldex-cli open-browser localhost:3000
 
 # Target a specific agent
-maestro-cli open-browser https://github.com/RunMaestro/Maestro -a <agent-id>
+cldex-cli open-browser https://github.com/caiqiyue/work-thread -a <agent-id>
 
 # Background tab - does not switch agents or change the visible tab
-maestro-cli open-browser https://example.com/docs --background -a <agent-id>
+cldex-cli open-browser https://example.com/docs --background -a <agent-id>
 
 # A local HTML file, by path or by file:// URL
-maestro-cli open-browser ~/Reports/weekly.html --background -a <agent-id>
-maestro-cli open-browser file:///Users/me/Reports/weekly.html
+cldex-cli open-browser ~/Reports/weekly.html --background -a <agent-id>
+cldex-cli open-browser file:///Users/me/Reports/weekly.html
 ```
 
 | Flag               | Description                                                      |
@@ -1631,7 +1631,7 @@ maestro-cli open-browser file:///Users/me/Reports/weekly.html
 Close a browser tab by the ID that `open-browser` returned. The owning agent is resolved from the tab ID, so no `--agent` is needed. Exits non-zero if no such tab exists, so cleanup scripts can tell a real close from a no-op.
 
 ```bash
-maestro-cli close-browser <tab-id>
+cldex-cli close-browser <tab-id>
 ```
 
 | Flag     | Description                    |
@@ -1640,20 +1640,20 @@ maestro-cli close-browser <tab-id>
 
 #### Open a Terminal Tab
 
-Open a fresh terminal tab in the Maestro desktop app. The working directory must resolve inside the target agent's `cwd`; paths outside it are rejected.
+Open a fresh terminal tab in the Cldex desktop app. The working directory must resolve inside the target agent's `cwd`; paths outside it are rejected.
 
 ```bash
 # Open a terminal in the active agent's cwd with the default shell
-maestro-cli open-terminal
+cldex-cli open-terminal
 
 # Custom cwd, shell, and tab label
-maestro-cli open-terminal --cwd ./packages/api --shell bash --name "API tests"
+cldex-cli open-terminal --cwd ./packages/api --shell bash --name "API tests"
 
 # Start a dev server in a named terminal
-maestro-cli open-terminal --name "Dev server" --command "npm run dev"
+cldex-cli open-terminal --name "Dev server" --command "npm run dev"
 
 # Target a specific agent
-maestro-cli open-terminal -a <agent-id> --name "Build watch"
+cldex-cli open-terminal -a <agent-id> --name "Build watch"
 ```
 
 | Flag               | Description                                                         | Default     |
@@ -1676,17 +1676,17 @@ The command prints the new tab's ID. Keep it: it is the handle for `send-termina
 
 ```bash
 # Run something in the agent's active terminal
-maestro-cli send-terminal "npm test"
+cldex-cli send-terminal "npm test"
 
 # Target a terminal by the ID open-terminal printed, or by its tab name
-maestro-cli send-terminal --tab <tab-id> "git status"
-maestro-cli send-terminal --tab "Dev server" "npm run build"
+cldex-cli send-terminal --tab <tab-id> "git status"
+cldex-cli send-terminal --tab "Dev server" "npm run build"
 
 # Stop whatever is running (Ctrl-C)
-maestro-cli send-terminal --tab "Dev server" --control C
+cldex-cli send-terminal --tab "Dev server" --control C
 
 # Type the command but leave it unexecuted, so a human can read it first
-maestro-cli send-terminal --no-enter "rm -rf ./dist"
+cldex-cli send-terminal --no-enter "rm -rf ./dist"
 ```
 
 | Flag                 | Description                                                  | Default                     |
@@ -1709,18 +1709,18 @@ Notes:
 
 ```bash
 # Last 200 lines of the agent's active terminal
-maestro-cli read-terminal
+cldex-cli read-terminal
 
 # Target a specific tab, by ID or by name
-maestro-cli read-terminal --tab <tab-id>
-maestro-cli read-terminal --tab "Dev server" --tail 50
+cldex-cli read-terminal --tab <tab-id>
+cldex-cli read-terminal --tab "Dev server" --tail 50
 
 # Run something, then read what it printed
-maestro-cli send-terminal --tab "Dev server" "npm run build" && \
-    sleep 5 && maestro-cli read-terminal --tab "Dev server"
+cldex-cli send-terminal --tab "Dev server" "npm run build" && \
+    sleep 5 && cldex-cli read-terminal --tab "Dev server"
 
 # Structured output - `busy` tells you whether the command is still running
-maestro-cli read-terminal --tab "Dev server" --json
+cldex-cli read-terminal --tab "Dev server" --json
 ```
 
 | Flag                 | Description                          | Default                     |
@@ -1744,9 +1744,9 @@ Notes:
 Terminal tabs live in the desktop app, so this asks the running app rather than reading from disk.
 
 ```bash
-maestro-cli list terminals              # every agent
-maestro-cli list terminals -a <agent-id>
-maestro-cli list terminals --json
+cldex-cli list terminals              # every agent
+cldex-cli list terminals -a <agent-id>
+cldex-cli list terminals --json
 ```
 
 Each row is `state | active-marker | tabId | agent | name | cwd`, with the startup command appended when the tab has one. `*` marks the agent's active terminal (the one `send-terminal` writes to by default).
@@ -1756,7 +1756,7 @@ Each row is `state | active-marker | tabId | agent | name | cwd`, with the start
 Refresh the file tree sidebar after creating multiple files or making significant filesystem changes:
 
 ```bash
-maestro-cli refresh-files [--agent <id>] [--background]
+cldex-cli refresh-files [--agent <id>] [--background]
 ```
 
 This one never disturbs you: it renders no notice and moves no selection, since the Files panel it refreshes is only drawn for the agent already on screen. `--background` is accepted and ignored, so an agent that passes it on every command does not get a usage error here.
@@ -1766,7 +1766,7 @@ This one never disturbs you: it renders no notice and moves no selection, since 
 Refresh the Auto Run document list after creating or modifying auto-run documents:
 
 ```bash
-maestro-cli refresh-auto-run [--agent <id>] [--background | --focus]
+cldex-cli refresh-auto-run [--agent <id>] [--background | --focus]
 ```
 
 Unflagged (or with `--background`), this never moves the view: an agent already on screen is refreshed silently, and an off-screen one is left alone, since its documents are re-read the moment you switch to it anyway. `--focus` **switches to the target agent** and flashes the document count on screen. This is the one verb whose default is background, because a focusing refresh only ever moved you when you were looking at a different agent.
@@ -1787,13 +1787,13 @@ Surface notifications in the running desktop app from any script, hook, or agent
 
 Both commands accept `--color`, one of five canonical values:
 
-| Color    | Looks like                  | When to use                                                         |
-| -------- | --------------------------- | ------------------------------------------------------------------- |
-| `theme`  | Active Maestro theme accent | **Default.** Generic confirmation with no semantic                  |
-| `green`  | Success green               | Succeeded ("Build passed", "Tests green", "Deploy complete")        |
-| `yellow` | Warning yellow              | Soft heads-up ("Quota at 60%", "Slow query detected")               |
-| `orange` | Warm orange (`#f97316`)     | More emphatic warning ("Approaching context limit", "Quota at 90%") |
-| `red`    | Error red                   | Failure / blocked ("CI failed", "Auth expired", "Sync error")       |
+| Color    | Looks like                | When to use                                                         |
+| -------- | ------------------------- | ------------------------------------------------------------------- |
+| `theme`  | Active Cldex theme accent | **Default.** Generic confirmation with no semantic                  |
+| `green`  | Success green             | Succeeded ("Build passed", "Tests green", "Deploy complete")        |
+| `yellow` | Warning yellow            | Soft heads-up ("Quota at 60%", "Slow query detected")               |
+| `orange` | Warm orange (`#f97316`)   | More emphatic warning ("Approaching context limit", "Quota at 90%") |
+| `red`    | Error red                 | Failure / blocked ("CI failed", "Auth expired", "Sync error")       |
 
 Pick `theme` when you don't have an opinion - the flash/toast will visually match whatever theme the user is running.
 
@@ -1801,47 +1801,47 @@ Pick `theme` when you don't have an opinion - the flash/toast will visually matc
 
 ```bash
 # Default - themed, queue-based, auto-dismisses on the app's default schedule.
-maestro-cli notify toast "Build" "Compiled in 3.2s"
+cldex-cli notify toast "Build" "Compiled in 3.2s"
 
 # Pick a color and a custom timeout (in seconds, max 60).
-maestro-cli notify toast "Tests" "All green" --color green --timeout 10
-maestro-cli notify toast "Quota" "Approaching limit" --color orange --timeout 30
-maestro-cli notify toast "Tests failing" "12 failures in auth.test.ts" --color red
+cldex-cli notify toast "Tests" "All green" --color green --timeout 10
+cldex-cli notify toast "Quota" "Approaching limit" --color orange --timeout 30
+cldex-cli notify toast "Tests failing" "12 failures in auth.test.ts" --color red
 
 # Sticky - user must click to dismiss. Cannot combine with --timeout.
-maestro-cli notify toast "Action required" "Approve the PR before EOD" \
+cldex-cli notify toast "Action required" "Approve the PR before EOD" \
     --color red --dismissible
 
 # Toast linked to an agent (clicking jumps to it).
-maestro-cli notify toast "Auto Run done" "All tasks completed" --agent <agent-id>
+cldex-cli notify toast "Auto Run done" "All tasks completed" --agent <agent-id>
 
 # Jump to a specific AI tab inside the agent.
-maestro-cli notify toast "Diff ready" "Switch to review tab" \
+cldex-cli notify toast "Diff ready" "Switch to review tab" \
     --agent <agent-id> --tab <tab-id>
 
 # Open a file in the agent's File Preview pane on click.
-maestro-cli notify toast "Patch ready" "Open the diff" \
+cldex-cli notify toast "Patch ready" "Open the diff" \
     --agent <agent-id> --open-file src/foo.ts
 
 # Focus one of the agent's terminal tabs on click. The value is a tab id or
 # its name; bare --open-terminal lands on the agent's active terminal tab.
-maestro-cli notify toast "Dev server crashed" "Exit code 1" \
+cldex-cli notify toast "Dev server crashed" "Exit code 1" \
     --agent <agent-id> --open-terminal "Dev server"
 
 # Open a URL in an in-app browser tab on the agent, or focus a browser tab
 # that is already open (the id `open-browser` printed).
-maestro-cli notify toast "Preview ready" "localhost:3000" \
+cldex-cli notify toast "Preview ready" "localhost:3000" \
     --agent <agent-id> --open-browser http://localhost:3000
-maestro-cli notify toast "Docs updated" "Back to the page you had open" \
+cldex-cli notify toast "Docs updated" "Back to the page you had open" \
     --agent <agent-id> --open-browser-tab <browser-tab-id>
 
-# Open an external URL in the system browser on click (outside Maestro).
-maestro-cli notify toast "Run finished" "View logs" \
+# Open an external URL in the system browser on click (outside Cldex).
+cldex-cli notify toast "Run finished" "View logs" \
     --open-url https://example.com/logs
 
 # Render an inline action link beneath the message body (separate from
 # the body click). Useful for "view PR" style affordances.
-maestro-cli notify toast "PR opened" "Auto Run completed" \
+cldex-cli notify toast "PR opened" "Auto Run completed" \
     --agent <agent-id> \
     --action-url https://github.com/org/repo/pull/42 --action-label "View PR"
 ```
@@ -1857,7 +1857,7 @@ maestro-cli notify toast "PR opened" "Auto Run completed" \
 | `--open-terminal [tab]`   | On click, focus a terminal tab on the agent (id or name; bare = its active one). Requires `--agent` |
 | `--open-browser <url>`    | On click, open the URL in a new in-app browser tab on the agent. Requires `--agent`                 |
 | `--open-browser-tab <id>` | On click, focus an existing in-app browser tab. Requires `--agent`                                  |
-| `--open-url <url>`        | On click, open the URL in the system browser (outside Maestro)                                      |
+| `--open-url <url>`        | On click, open the URL in the system browser (outside Cldex)                                        |
 | `--action-url <url>`      | Inline link rendered beneath the message body (separate from the body click - opens in browser)     |
 | `--action-label <text>`   | Label for `--action-url` (defaults to the URL itself); requires `--action-url`                      |
 | `--json`                  | JSON output for scripting                                                                           |
@@ -1868,15 +1868,15 @@ The body-click hierarchy is: the `--open-*` flags (mutually exclusive with each 
 
 ```bash
 # Default - themed, auto-dismisses after 1.5s.
-maestro-cli notify flash "Deployed"
+cldex-cli notify flash "Deployed"
 
 # Pick a color. Use --timeout in seconds (max 5).
-maestro-cli notify flash "Tests passed" --color green
-maestro-cli notify flash "Production deploy starting" --color orange --detail "v1.42.0"
-maestro-cli notify flash "CI failed on main" --color red --timeout 5
+cldex-cli notify flash "Tests passed" --color green
+cldex-cli notify flash "Production deploy starting" --color orange --detail "v1.42.0"
+cldex-cli notify flash "CI failed on main" --color red --timeout 5
 
 # Add a second line of detail.
-maestro-cli notify flash "Cache cleared" --detail "1.2 GB freed" --timeout 3
+cldex-cli notify flash "Cache cleared" --detail "1.2 GB freed" --timeout 3
 ```
 
 | Flag            | Description                                                    |
@@ -1898,64 +1898,64 @@ Set up and optionally launch an auto-run session with one or more markdown docum
 
 ```bash
 # Configure documents for auto-run
-maestro-cli auto-run doc1.md doc2.md
+cldex-cli auto-run doc1.md doc2.md
 
 # Configure and immediately launch
-maestro-cli auto-run doc1.md doc2.md --agent <agent-id> --launch
+cldex-cli auto-run doc1.md doc2.md --agent <agent-id> --launch
 
 # Add a custom prompt for the agent
-maestro-cli auto-run doc1.md --prompt "Focus on test coverage"
+cldex-cli auto-run doc1.md --prompt "Focus on test coverage"
 
 # Save as a reusable playbook
-maestro-cli auto-run doc1.md doc2.md --save-as "Auth Rewrite"
+cldex-cli auto-run doc1.md doc2.md --save-as "Auth Rewrite"
 
 # Enable looping (re-run documents after completion)
-maestro-cli auto-run doc1.md --loop --launch
+cldex-cli auto-run doc1.md --loop --launch
 
 # Loop with a maximum number of iterations
-maestro-cli auto-run doc1.md --loop --max-loops 3 --launch
+cldex-cli auto-run doc1.md --loop --max-loops 3 --launch
 
 # Reset task checkboxes on completion (useful with looping)
-maestro-cli auto-run doc1.md --reset-on-completion --loop --launch
+cldex-cli auto-run doc1.md --reset-on-completion --loop --launch
 
 # Run the auto-run inside a fresh git worktree on a dedicated branch
-maestro-cli auto-run doc1.md --agent <agent-id> --launch \
+cldex-cli auto-run doc1.md --agent <agent-id> --launch \
   --worktree --branch feature/auto-x --worktree-path ../repo-auto-x
 
 # Open a PR against the repo's default branch when the auto-run finishes
-maestro-cli auto-run doc1.md --agent <agent-id> --launch \
+cldex-cli auto-run doc1.md --agent <agent-id> --launch \
   --worktree --branch feature/auto-x --worktree-path ../repo-auto-x \
   --create-pr
 
 # Target a specific base branch for the PR
-maestro-cli auto-run doc1.md --agent <agent-id> --launch \
+cldex-cli auto-run doc1.md --agent <agent-id> --launch \
   --worktree --branch feature/auto-x --worktree-path ../repo-auto-x \
   --create-pr --pr-target-branch develop
 
 # Run this one auto-run on a different model than the agent's default
-maestro-cli auto-run doc1.md --agent <agent-id> --launch --model opus
+cldex-cli auto-run doc1.md --agent <agent-id> --launch --model opus
 
 # Override the reasoning effort too (provider-dependent)
-maestro-cli auto-run doc1.md --agent <agent-id> --launch --model opus --effort high
+cldex-cli auto-run doc1.md --agent <agent-id> --launch --model opus --effort high
 ```
 
-| Flag                          | Description                                                                                               |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `-a, --agent <id>`            | Target agent to run the documents (partial ID supported)                                                  |
-| `-p, --prompt <text>`         | Custom prompt/instructions for the agent                                                                  |
-| `--loop`                      | Enable looping (re-run documents after completion)                                                        |
-| `--max-loops <n>`             | Maximum number of loop iterations (implies `--loop`)                                                      |
-| `--save-as <name>`            | Save the configuration as a named playbook                                                                |
-| `--launch`                    | Immediately start the auto-run after configuring                                                          |
-| `--reset-on-completion`       | Reset task checkboxes when documents complete                                                             |
-| `--worktree`                  | Run the auto-run inside a git worktree (requires `--launch`, `--branch`, and `--worktree-path`)           |
-| `--branch <name>`             | Branch name for the worktree (created if it does not exist)                                               |
-| `--worktree-path <path>`      | Filesystem path for the worktree (must be a sibling of the repo, not nested inside it)                    |
-| `--create-pr`                 | Open a GitHub PR when the auto-run completes successfully                                                 |
-| `--pr-target-branch <branch>` | Target branch for the PR (defaults to the repo's default branch)                                          |
-| `--model <model>`             | Model to use for this run only, overriding the agent's configured default                                 |
-| `--effort <effort>`           | Reasoning effort for this run only, overriding the agent's configured default                             |
-| `--ignore-model-hints`        | Skip the documents' `MAESTRO:MODEL` markers; every task runs at `--model`/`--effort` or the agent default |
+| Flag                          | Description                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `-a, --agent <id>`            | Target agent to run the documents (partial ID supported)                                                |
+| `-p, --prompt <text>`         | Custom prompt/instructions for the agent                                                                |
+| `--loop`                      | Enable looping (re-run documents after completion)                                                      |
+| `--max-loops <n>`             | Maximum number of loop iterations (implies `--loop`)                                                    |
+| `--save-as <name>`            | Save the configuration as a named playbook                                                              |
+| `--launch`                    | Immediately start the auto-run after configuring                                                        |
+| `--reset-on-completion`       | Reset task checkboxes when documents complete                                                           |
+| `--worktree`                  | Run the auto-run inside a git worktree (requires `--launch`, `--branch`, and `--worktree-path`)         |
+| `--branch <name>`             | Branch name for the worktree (created if it does not exist)                                             |
+| `--worktree-path <path>`      | Filesystem path for the worktree (must be a sibling of the repo, not nested inside it)                  |
+| `--create-pr`                 | Open a GitHub PR when the auto-run completes successfully                                               |
+| `--pr-target-branch <branch>` | Target branch for the PR (defaults to the repo's default branch)                                        |
+| `--model <model>`             | Model to use for this run only, overriding the agent's configured default                               |
+| `--effort <effort>`           | Reasoning effort for this run only, overriding the agent's configured default                           |
+| `--ignore-model-hints`        | Skip the documents' `CLDEX:MODEL` markers; every task runs at `--model`/`--effort` or the agent default |
 
 `--model` and `--effort` are **run-scoped**: they apply to every task spawn in
 this auto-run and are never written back to the agent. The agent's interactive
@@ -1967,7 +1967,7 @@ without changing the child worktree session's own configured model. See
 Every document must sit inside the agent's Auto Run folder. A saved playbook
 stores each one relative to that folder, so `--save-as` and `--launch` both
 refuse a document outside it and name the file. When a saved playbook names a
-document that no longer exists, `maestro-cli playbook` fails with
+document that no longer exists, `cldex-cli playbook` fails with
 `DOCUMENT_NOT_FOUND` and lists the missing paths.
 
 Worktree mode reuses the desktop app's Auto Run pipeline: the app creates the
@@ -1982,18 +1982,18 @@ Once an Auto Run is going, these commands stop it or recover it from an error pa
 
 ```bash
 # Stop the active Auto Run for an agent
-maestro-cli stop-auto-run -a <agent-id>
+cldex-cli stop-auto-run -a <agent-id>
 
 # When an Auto Run pauses on an error, choose how to proceed:
-maestro-cli resume-auto-run -a <agent-id>   # clear the error and continue
-maestro-cli skip-auto-run -a <agent-id>     # skip the failing document, continue with the next
-maestro-cli abort-auto-run -a <agent-id>    # stop the run entirely
+cldex-cli resume-auto-run -a <agent-id>   # clear the error and continue
+cldex-cli skip-auto-run -a <agent-id>     # skip the failing document, continue with the next
+cldex-cli abort-auto-run -a <agent-id>    # stop the run entirely
 
 # Revert all completed [x] tasks back to [ ] in one document so it can re-run
-maestro-cli reset-auto-run-tasks loop/step-1.md -a <agent-id>
+cldex-cli reset-auto-run-tasks loop/step-1.md -a <agent-id>
 
 # Delete a saved playbook (find IDs with "list playbooks -a <agent-id>")
-maestro-cli remove-playbook <agent-id> <playbook-id>
+cldex-cli remove-playbook <agent-id> <playbook-id>
 ```
 
 The filename for `reset-auto-run-tasks` is relative to the agent's Auto Run folder; absolute paths and `..` traversal are rejected.
@@ -2004,17 +2004,17 @@ A steering note changes a run's direction without stopping it: the note parks un
 
 ```bash
 # Send a note; it is delivered at the start of the next task
-maestro-cli steer-auto-run send "Use the v3 endpoint for the rest of these tasks" -a <agent-id>
+cldex-cli steer-auto-run send "Use the v3 endpoint for the rest of these tasks" -a <agent-id>
 
 # Read the notes still waiting, and each delivered note with its task's reply
-maestro-cli steer-auto-run list -a <agent-id>
-maestro-cli steer-auto-run list -a <agent-id> --json   # includes each full reply
+cldex-cli steer-auto-run list -a <agent-id>
+cldex-cli steer-auto-run list -a <agent-id> --json   # includes each full reply
 
 # Take back a note no task has read yet (accepts a unique id prefix)
-maestro-cli steer-auto-run cancel <note-id> -a <agent-id>
+cldex-cli steer-auto-run cancel <note-id> -a <agent-id>
 ```
 
-`send` is refused when no Auto Run is active on the agent, or when the run belongs to another Maestro client: there is no next task to hand the note to. A note longer than 4000 characters is refused rather than cut to fit. `list` keeps working after the run ends, since the reply to a run's last note arrives as it finishes; the notes are cleared when the next run starts. `send --background` queues the note without the on-screen "Steering note queued" flash.
+`send` is refused when no Auto Run is active on the agent, or when the run belongs to another Cldex client: there is no next task to hand the note to. A note longer than 4000 characters is refused rather than cut to fit. `list` keeps working after the run ends, since the reply to a run's last note arrives as it finishes; the notes are cleared when the next run starts. `send --background` queues the note without the on-screen "Steering note queued" flash.
 
 ### Reviewing an Agent's Diff
 
@@ -2022,24 +2022,24 @@ Pin review comments to lines of an agent's current `git diff`, then send them to
 
 ```bash
 # Comment on lines 12-14 of the new version of a file
-maestro-cli diff-review add src/app.ts 12-14 "Parse RETRIES as a number" -a <agent-id>
+cldex-cli diff-review add src/app.ts 12-14 "Parse RETRIES as a number" -a <agent-id>
 
 # Comment on a removed line (numbered in the previous version)
-maestro-cli diff-review add src/app.ts 7 "Why remove this?" --side old -a <agent-id>
+cldex-cli diff-review add src/app.ts 7 "Why remove this?" --side old -a <agent-id>
 
 # Read the pending comments; outdated ones are flagged
-maestro-cli diff-review list -a <agent-id>
+cldex-cli diff-review list -a <agent-id>
 
 # Reword one in place, keeping its id and lines (accepts a unique id prefix)
-maestro-cli diff-review edit <comment-id> "Parse RETRIES with parseInt" -a <agent-id>
+cldex-cli diff-review edit <comment-id> "Parse RETRIES with parseInt" -a <agent-id>
 
 # Drop one (accepts a unique id prefix), or all of them
-maestro-cli diff-review remove <comment-id> -a <agent-id>
-maestro-cli diff-review clear -a <agent-id>
+cldex-cli diff-review remove <comment-id> -a <agent-id>
+cldex-cli diff-review clear -a <agent-id>
 
 # Send every current comment as one queued prompt
-maestro-cli diff-review send -a <agent-id>
-maestro-cli diff-review send -a <agent-id> --compose   # put it in the agent's message box instead
+cldex-cli diff-review send -a <agent-id>
+cldex-cli diff-review send -a <agent-id> --compose   # put it in the agent's message box instead
 ```
 
 The lines must be ones the diff shows, inside one hunk, as in the viewer. A comment whose lines changed since it was written is outdated: `list` flags it, and `send` leaves it pending and reports it rather than point the agent at the wrong code. `send` is quiet by default (no agent or tab switch, no flash), since an agent calling it is not the person looking at the screen; `--focus` takes the user to the agent the way the button does.
@@ -2050,30 +2050,30 @@ Pin review comments to lines of any file, then send them to an agent as one revi
 
 ```bash
 # Comment on line 3, or lines 4-5
-maestro-cli file-review add docs/plan.md 3 "Say which parser" -a <agent-id>
-maestro-cli file-review add docs/plan.md 4-5 "Merge these into one step" -a <agent-id>
+cldex-cli file-review add docs/plan.md 3 "Say which parser" -a <agent-id>
+cldex-cli file-review add docs/plan.md 4-5 "Merge these into one step" -a <agent-id>
 
 # Read the pending comments; outdated ones are flagged
-maestro-cli file-review list docs/plan.md -a <agent-id>
+cldex-cli file-review list docs/plan.md -a <agent-id>
 
 # Reword one in place, or drop one (both accept a unique id prefix), or all of them
-maestro-cli file-review edit docs/plan.md <comment-id> "Name the YAML parser" -a <agent-id>
-maestro-cli file-review remove docs/plan.md <comment-id> -a <agent-id>
-maestro-cli file-review clear docs/plan.md -a <agent-id>
+cldex-cli file-review edit docs/plan.md <comment-id> "Name the YAML parser" -a <agent-id>
+cldex-cli file-review remove docs/plan.md <comment-id> -a <agent-id>
+cldex-cli file-review clear docs/plan.md -a <agent-id>
 
 # Send every current comment as one queued prompt
-maestro-cli file-review send docs/plan.md -a <agent-id>
-maestro-cli file-review send docs/plan.md -a <agent-id> --compose   # put it in the agent's message box instead
+cldex-cli file-review send docs/plan.md -a <agent-id>
+cldex-cli file-review send docs/plan.md -a <agent-id> --compose   # put it in the agent's message box instead
 ```
 
 A comment whose lines changed since it was written is outdated: `list` flags it, and `send` leaves it pending and reports it. As with `diff-review send`, `send` is quiet by default; `--focus` takes the user to the agent the way the button does.
 
 ### Checking Status
 
-Check if the Maestro desktop app is running and reachable:
+Check if the Cldex desktop app is running and reachable:
 
 ```bash
-maestro-cli status
+cldex-cli status
 ```
 
 Returns the app version, uptime, and connection status.
@@ -2083,8 +2083,8 @@ Returns the app version, uptime, and connection status.
 When a command isn't working, `doctor` runs a checklist covering the most common causes in one shot: the desktop app reachable, the running build's version vs. this CLI's, whether the running app understands newer commands, and whether configured SSH remotes are well-formed.
 
 ```bash
-maestro-cli doctor
-maestro-cli doctor --json
+cldex-cli doctor
+cldex-cli doctor --json
 ```
 
 ```
@@ -2096,7 +2096,7 @@ maestro-cli doctor --json
   ✓ SSH remotes - 2 configured, all well-formed
 ```
 
-The version and "App handles commands" checks catch the most common gotcha: a freshly-built CLI talking to an older desktop app that's still running. When the app is behind, new commands fail because their handlers don't exist in the running build - rebuild and restart the desktop app. The CLI surfaces this directly: a command the running app doesn't recognize fails fast with "The running Maestro app does not support the '...' command" instead of a generic timeout.
+The version and "App handles commands" checks catch the most common gotcha: a freshly-built CLI talking to an older desktop app that's still running. When the app is behind, new commands fail because their handlers don't exist in the running build - rebuild and restart the desktop app. The CLI surfaces this directly: a command the running app doesn't recognize fails fast with "The running Cldex app does not support the '...' command" instead of a generic timeout.
 
 ### Shell Completions
 
@@ -2104,60 +2104,60 @@ Generate a completion script for your shell and source it:
 
 ```bash
 # zsh - add to a directory on your fpath, or source from ~/.zshrc
-maestro-cli completions zsh > ~/.maestro-cli-completion.zsh
-echo 'source ~/.maestro-cli-completion.zsh' >> ~/.zshrc
+cldex-cli completions zsh > ~/.cldex-cli-completion.zsh
+echo 'source ~/.cldex-cli-completion.zsh' >> ~/.zshrc
 
 # bash
-maestro-cli completions bash >> ~/.bashrc
+cldex-cli completions bash >> ~/.bashrc
 
 # fish
-maestro-cli completions fish > ~/.config/fish/completions/maestro-cli.fish
+cldex-cli completions fish > ~/.config/fish/completions/cldex-cli.fish
 ```
 
-The script is generated by introspecting the live command tree, so regenerating it after a CLI upgrade picks up new commands and flags automatically. The full command list is also available as `maestro-cli reference` (Markdown or `--format json`); [docs/cli-reference.md](cli-reference.md) is generated from it via `npm run gen:cli-reference`.
+The script is generated by introspecting the live command tree, so regenerating it after a CLI upgrade picks up new commands and flags automatically. The full command list is also available as `cldex-cli reference` (Markdown or `--format json`); [docs/cli-reference.md](cli-reference.md) is generated from it via `npm run gen:cli-reference`.
 
 ## Cue Automation
 
-Interact with Maestro Cue subscriptions directly from the command line.
+Interact with Cldex Cue subscriptions directly from the command line.
 
 ### Listing Subscriptions
 
 List all Cue subscriptions across all agents:
 
 ```bash
-maestro-cli cue list
+cldex-cli cue list
 
 # JSON output (for scripting)
-maestro-cli cue list --json
+cldex-cli cue list --json
 ```
 
 Shows each subscription's name, event type, agent, enabled status, and last trigger time.
 
 ### Scheduling Tasks
 
-`cue schedule` is the command surface for anything time-driven: a one-shot reminder, a daily job, or a repeating check. It writes straight to the agent's `.maestro/cue.yaml`, so it works with the desktop app closed, and everything it creates shows up in the app under **Maestro Cue → Scheduled Tasks** (`maestro-cli open cue --tab scheduled`).
+`cue schedule` is the command surface for anything time-driven: a one-shot reminder, a daily job, or a repeating check. It writes straight to the agent's `.cldex/cue.yaml`, so it works with the desktop app closed, and everything it creates shows up in the app under **Cldex Cue → Scheduled Tasks** (`cldex-cli open cue --tab scheduled`).
 
 ```bash
 # One-shot, relative
-maestro-cli cue schedule --in 20m --agent "Cyber Stocks" --prompt "Check the deploy status."
+cldex-cli cue schedule --in 20m --agent "Cyber Stocks" --prompt "Check the deploy status."
 
 # One-shot, absolute (local wall clock or ISO-8601 with an offset)
-maestro-cli cue schedule --at "2026-08-20 16:00" --agent Pedsidian --notify --sticky --message "Push the rc branch"
+cldex-cli cue schedule --at "2026-08-20 16:00" --agent Pedsidian --notify --sticky --message "Push the rc branch"
 
 # Every weekday at 9am
-maestro-cli cue schedule --daily-at 09:00 --days mon,tue,wed,thu,fri --agent Pedsidian --prompt "Draft the standup notes."
+cldex-cli cue schedule --daily-at 09:00 --days mon,tue,wed,thu,fri --agent Pedsidian --prompt "Draft the standup notes."
 
 # Twice a day, every day
-maestro-cli cue schedule --daily-at 09:00,17:30 --agent Neema --prompt "Sweep the inbox."
+cldex-cli cue schedule --daily-at 09:00,17:30 --agent Neema --prompt "Sweep the inbox."
 
 # Every 30 minutes
-maestro-cli cue schedule --every 30m --agent "ODIN Market" --prompt "Poll the market feed."
+cldex-cli cue schedule --every 30m --agent "ODIN Market" --prompt "Poll the market feed."
 
 # Into an existing conversation: an agent scheduling its own follow-up from its tab
-maestro-cli cue schedule --at "2026-11-11 15:00" --here --prompt "Find more candidates."
+cldex-cli cue schedule --at "2026-11-11 15:00" --here --prompt "Find more candidates."
 
 # Into a named tab of an agent
-maestro-cli cue schedule --in 1d --agent Pedsidian --tab 810dda7e --prompt "Check the draft again."
+cldex-cli cue schedule --in 1d --agent Pedsidian --tab 810dda7e --prompt "Check the draft again."
 ```
 
 By default a scheduled prompt runs as its own detached Cue turn, and its output lands in History and `cue activity`, not in any tab. `--tab` (or `--here`, for the tab the command runs from) delivers it into that tab instead, the same as `dispatch --tab --queue`: it waits behind a busy turn, the reply marks the tab unread, and the view never moves. If the tab was closed by the time the task fires, the prompt goes to a new tab of the agent and a toast says so. The tab keeps its own model, so `--tier`, `--model`, and `--effort` are refused with it.
@@ -2166,20 +2166,20 @@ Inspect and edit what is scheduled:
 
 ```bash
 # Everything, across every agent
-maestro-cli cue schedule --list
+cldex-cli cue schedule --list
 
 # Only the repeating daily jobs, as JSON
-maestro-cli cue schedule --list --kind daily --json
+cldex-cli cue schedule --list --kind daily --json
 
 # Move a task's fire time (pass the timing flag that matches its kind)
-maestro-cli cue schedule --reschedule standup --daily-at 09:15
+cldex-cli cue schedule --reschedule standup --daily-at 09:15
 
 # Stop it firing without deleting it, then bring it back
-maestro-cli cue schedule --pause standup
-maestro-cli cue schedule --resume standup
+cldex-cli cue schedule --pause standup
+cldex-cli cue schedule --resume standup
 
 # Delete it
-maestro-cli cue schedule --cancel standup
+cldex-cli cue schedule --cancel standup
 ```
 
 | Flag                       | Description                                                              |
@@ -2220,20 +2220,20 @@ Notes:
 
 ### Setting a Subscription's Model
 
-`cue model` shows or changes the model one Cue subscription runs on: a model tier or an exact model, plus an effort level. It works on any subscription that runs an agent, including scheduled tasks and pipeline steps, and it is the CLI twin of the **Model** and **Effort** selectors on a Pipeline Graph agent node and in the Scheduled Tasks form. Like `cue schedule`, it edits the agent's `.maestro/cue.yaml` directly, so it works with the desktop app closed.
+`cue model` shows or changes the model one Cue subscription runs on: a model tier or an exact model, plus an effort level. It works on any subscription that runs an agent, including scheduled tasks and pipeline steps, and it is the CLI twin of the **Model** and **Effort** selectors on a Pipeline Graph agent node and in the Scheduled Tasks form. Like `cue schedule`, it edits the agent's `.cldex/cue.yaml` directly, so it works with the desktop app closed.
 
 ```bash
 # Show the current choice and what it resolves to for that agent's provider
-maestro-cli cue model nightly-review
+cldex-cli cue model nightly-review
 
 # Run a step on the provider's top model at low effort
-maestro-cli cue model nightly-review --tier high --effort low
+cldex-cli cue model nightly-review --tier high --effort low
 
 # Pin an exact model (for providers with no tier mapping, such as Codex)
-maestro-cli cue model triage --model gpt-5.5-codex
+cldex-cli cue model triage --model gpt-5.5-codex
 
 # Go back to the agent's own model and effort
-maestro-cli cue model nightly-review --clear-model --clear-effort
+cldex-cli cue model nightly-review --clear-model --clear-effort
 ```
 
 | Flag                       | Description                                                      |
@@ -2259,13 +2259,13 @@ Manually trigger a Cue subscription by name, bypassing its normal event conditio
 
 ```bash
 # Trigger a subscription
-maestro-cli cue trigger <subscription-name>
+cldex-cli cue trigger <subscription-name>
 
 # Trigger with a custom prompt (overrides the configured prompt)
-maestro-cli cue trigger <subscription-name> --prompt "Deploy to staging only"
+cldex-cli cue trigger <subscription-name> --prompt "Deploy to staging only"
 
 # JSON output (for scripting)
-maestro-cli cue trigger <subscription-name> --json
+cldex-cli cue trigger <subscription-name> --json
 ```
 
 | Flag                     | Description                                                          |
@@ -2280,13 +2280,13 @@ The `--prompt` flag is especially useful for `cli.trigger` subscriptions, where 
 
 ```bash
 # Trigger a review pipeline after finishing work
-maestro-cli cue trigger "code-review" --prompt "Review the changes in the auth module"
+cldex-cli cue trigger "code-review" --prompt "Review the changes in the auth module"
 
 # Trigger a deploy from CI
-maestro-cli cue trigger "deploy" --prompt "Deploy commit abc123 to production" --json
+cldex-cli cue trigger "deploy" --prompt "Deploy commit abc123 to production" --json
 
 # Re-run a failed automation
-maestro-cli cue trigger "lint-on-save"
+cldex-cli cue trigger "lint-on-save"
 ```
 
 ## Director's Notes
@@ -2295,20 +2295,20 @@ Director's Notes is an Encore feature (`encoreFeatures.directorNotes`) that buil
 
 ```bash
 # Show recent unified history (last N days, default 7)
-maestro-cli director-notes history -d 3
+cldex-cli director-notes history -d 3
 
 # Limit to user-initiated entries only
-maestro-cli director-notes history --filter user -l 50
+cldex-cli director-notes history --filter user -l 50
 
 # Search the whole lookback window (same match as the app's search box)
-maestro-cli director-notes history --search persona -d 30
+cldex-cli director-notes history --search persona -d 30
 
 # Markdown output for piping into a doc
-maestro-cli director-notes history -f markdown -d 1
+cldex-cli director-notes history -f markdown -d 1
 
 # AI synopsis of the past day (requires the desktop app running)
-maestro-cli director-notes synopsis -d 1
-maestro-cli director-notes synopsis --json
+cldex-cli director-notes synopsis -d 1
+cldex-cli director-notes synopsis --json
 ```
 
 | Subcommand | Flag                  | Description                                                                                   |
@@ -2320,26 +2320,26 @@ maestro-cli director-notes synopsis --json
 | `history`  | `-l, --limit <n>`     | Maximum entries to show (default 100)                                                         |
 | `history`  | `-s, --search <text>` | Only entries whose summary, response, tab name, agent name, or sender match, case-insensitive |
 
-`synopsis` requires the desktop app to be running; `history` reads from disk and works offline. If `encoreFeatures.directorNotes` is disabled, enable it first with `maestro-cli settings set encoreFeatures.directorNotes true`.
+`synopsis` requires the desktop app to be running; `history` reads from disk and works offline. If `encoreFeatures.directorNotes` is disabled, enable it first with `cldex-cli settings set encoreFeatures.directorNotes true`.
 
-The provider follows the app's Director's Notes setting. By default that is "use the first available provider", so the desktop picks an installed agent when the run starts and `--json` reports which one actually ran. Pin it with `maestro-cli settings set directorNotesSettings.autoSelectProvider false`.
+The provider follows the app's Director's Notes setting. By default that is "use the first available provider", so the desktop picks an installed agent when the run starts and `--json` reports which one actually ran. Pin it with `cldex-cli settings set directorNotesSettings.autoSelectProvider false`.
 
 ## Publishing Session Transcripts to Gists
 
-Publish an agent's session transcript to a GitHub gist so you can share it with collaborators or attach it to a bug report. Routes through the running Maestro desktop app (which holds the live transcript) and uses the user's authenticated `gh` CLI under the hood.
+Publish an agent's session transcript to a GitHub gist so you can share it with collaborators or attach it to a bug report. Routes through the running Cldex desktop app (which holds the live transcript) and uses the user's authenticated `gh` CLI under the hood.
 
 ```bash
 # Create a private gist (default)
-maestro-cli gist create <agent-id>
+cldex-cli gist create <agent-id>
 
 # Add a description
-maestro-cli gist create <agent-id> -d "Auth refactor pairing session"
+cldex-cli gist create <agent-id> -d "Auth refactor pairing session"
 
 # Make it public
-maestro-cli gist create <agent-id> --public -d "Repro for issue #1234"
+cldex-cli gist create <agent-id> --public -d "Repro for issue #1234"
 
 # Publish one provider session instead of the agent's open tabs
-maestro-cli gist create <agent-id> --session <session-id>
+cldex-cli gist create <agent-id> --session <session-id>
 ```
 
 | Flag                       | Description                                                        | Default        |
@@ -2356,48 +2356,48 @@ Output is JSON with the gist URL on success:
 
 ### Publishing a headless session
 
-Without `--session`, `gist create` publishes the transcripts of the agent's **open AI tabs** in the desktop app. Headless callers (chat bridges, playbooks, Cue pipelines, CI) run their conversations with `maestro-cli send -s <session-id>` and have no tab, so for them that publishes an unrelated conversation - and a gist is readable by anyone holding the URL.
+Without `--session`, `gist create` publishes the transcripts of the agent's **open AI tabs** in the desktop app. Headless callers (chat bridges, playbooks, Cue pipelines, CI) run their conversations with `cldex-cli send -s <session-id>` and have no tab, so for them that publishes an unrelated conversation - and a gist is readable by anyone holding the URL.
 
 Pass the same session id you sent with:
 
 ```bash
-SESSION=$(maestro-cli send <agent-id> "..." | jq -r .sessionId)
-maestro-cli send <agent-id> "follow-up" -s "$SESSION"
-maestro-cli gist create <agent-id> --session "$SESSION"
+SESSION=$(cldex-cli send <agent-id> "..." | jq -r .sessionId)
+cldex-cli send <agent-id> "follow-up" -s "$SESSION"
+cldex-cli gist create <agent-id> --session "$SESSION"
 ```
 
 The desktop app publishes that session and nothing else: it uses the open tab holding the session when there is one, otherwise it reads the provider's stored transcript (SSH remotes included). If the session cannot be found it fails with `GIST_CREATE_FAILED` rather than falling back to the open tabs. The response echoes `agentSessionId` so you can confirm what was published.
 
-Requires the Maestro desktop app to be running and `gh` to be authenticated (`gh auth login`). Error codes: `AGENT_NOT_FOUND`, `INVALID_SESSION`, `MAESTRO_NOT_RUNNING`, `GIST_CREATE_FAILED`.
+Requires the Cldex desktop app to be running and `gh` to be authenticated (`gh auth login`). Error codes: `AGENT_NOT_FOUND`, `INVALID_SESSION`, `CLDEX_NOT_RUNNING`, `GIST_CREATE_FAILED`.
 
 ## Scheduling with Cron
 
 ```bash
 # Run a playbook every hour (use --json for log parsing)
-0 * * * * /usr/local/bin/maestro-cli playbook <playbook-id> --json >> /var/log/maestro.jsonl 2>&1
+0 * * * * /usr/local/bin/cldex-cli playbook <playbook-id> --json >> /var/log/cldex.jsonl 2>&1
 ```
 
 ## Agent Integration
 
-Maestro agents are automatically informed about `maestro-cli` through the system prompt. Each agent receives the platform-appropriate CLI invocation command via the `{{MAESTRO_CLI_PATH}}` template variable, which resolves to the full `node "/path/to/maestro-cli.js"` command for the current OS.
+Cldex agents are automatically informed about `cldex-cli` through the system prompt. Each agent receives the platform-appropriate CLI invocation command via the `{{CLDEX_CLI_PATH}}` template variable, which resolves to the full `node "/path/to/cldex-cli.js"` command for the current OS.
 
 This means agents can:
 
-- **Read settings** to understand the current Maestro configuration
+- **Read settings** to understand the current Cldex configuration
 - **Change settings** on behalf of the user (e.g., "switch to the nord theme", "increase font size")
 - **Manage agent configs** (e.g., "set the Codex context window to 128000")
 - **List resources** like agents, groups, and playbooks
-- **Open files** in the Maestro file preview tab
+- **Open files** in the Cldex file preview tab
 - **Refresh the file tree** after creating or modifying files
 - **Configure and launch auto-runs** with documents they create
 - **Send messages** to other agents for inter-agent coordination
 - **Discover Cue subscriptions** with `cue list` and **trigger automation pipelines** with `cue trigger`
 
-When a user asks an agent to change a Maestro setting, the agent can use the CLI directly rather than instructing the user to navigate the settings modal. Changes take effect instantly.
+When a user asks an agent to change a Cldex setting, the agent can use the CLI directly rather than instructing the user to navigate the settings modal. Changes take effect instantly.
 
 The system prompt instructs agents to use `settings list -v` to discover available settings with descriptions, giving them full context to reason about configuration changes.
 
 ## Requirements
 
 - At least one AI agent CLI must be installed and in PATH (Claude Code, Codex, or OpenCode)
-- Maestro config files must exist (created automatically when you use the GUI)
+- Cldex config files must exist (created automatically when you use the GUI)

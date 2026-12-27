@@ -15,7 +15,7 @@ export interface ProviderAvailabilityBarProps {
 	theme: Theme;
 	/** Providers detected on the target machine. */
 	availableCount: number;
-	/** Providers Maestro supports at all. */
+	/** Providers Cldex supports at all. */
 	totalCount: number;
 	/** Follows "available" - see `providerLocationLabel`. */
 	locationLabel: string;

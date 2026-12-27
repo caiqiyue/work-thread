@@ -168,7 +168,7 @@ function createChildSession(
 }
 
 type RegistryEntry = NonNullable<
-	Awaited<ReturnType<typeof window.maestro.git.listWorktrees>>['worktrees']
+	Awaited<ReturnType<typeof window.cldex.git.listWorktrees>>['worktrees']
 >[number];
 
 // Commit hashes do not participate in reconciliation; keep valid defaults out of each scenario.
@@ -221,11 +221,11 @@ beforeEach(() => {
 		defaultShowThinking: 'off',
 	} as any);
 
-	// Ensure window.maestro.git has our mocks
-	if (!(window.maestro as any).git) {
-		(window.maestro as any).git = {};
+	// Ensure window.cldex.git has our mocks
+	if (!(window.cldex as any).git) {
+		(window.cldex as any).git = {};
 	}
-	Object.assign((window.maestro as any).git, mockGit);
+	Object.assign((window.cldex as any).git, mockGit);
 });
 
 afterEach(() => {
@@ -875,7 +875,7 @@ describe('handleCreateWorktreeFromConfig', () => {
 		);
 	});
 
-	it('focuses existing session and skips duplicate when branch is already open in Maestro', async () => {
+	it('focuses existing session and skips duplicate when branch is already open in Cldex', async () => {
 		const existingChild = createChildSession({
 			id: 'child-existing',
 			cwd: '/projects/other/feature-new',
@@ -6366,7 +6366,7 @@ describe('Local child identity and watcher targets', () => {
 // chokidar in the main process runs ONE watcher per watching agent and fires
 // `worktree:discovered` carrying that watcher's sessionId
 // (src/main/ipc/handlers/git.ts). The intended behavior:
-//   - Maestro-spawned worktrees (web Auto Run, Create Worktree) attach to the
+//   - Cldex-spawned worktrees (web Auto Run, Create Worktree) attach to the
 //     launching agent. spawnWorktreeAgentAndDispatch marks the resolved path as
 //     recently-created so every watcher skips it (the spawn already built the
 //     child under the launcher).
@@ -6409,7 +6409,7 @@ describe('Worktree attribution across same-repo agents (PR #946)', () => {
 		branch: 'feat-autorun',
 	};
 
-	it('Maestro-spawned worktree (dedup mark active) is skipped by sibling watchers; the launcher already owns it', async () => {
+	it('Cldex-spawned worktree (dedup mark active) is skipped by sibling watchers; the launcher already owns it', async () => {
 		useSessionStore.setState({
 			sessions: [watcherAgent('sibling-B')],
 			activeSessionId: 'sibling-B',

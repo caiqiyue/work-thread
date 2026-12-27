@@ -5,7 +5,7 @@ const commit = {
 	hash: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678',
 	shortHash: 'a1b2c3d',
 	subject: 'fix(usage): keep a capped plan account on the dashboard',
-	author: 'Pedram Amini',
+	author: 'cldex contributors',
 	date: '2026-09-17T02:52:13-05:00',
 	refs: ['HEAD -> rc', 'origin/rc'],
 };
@@ -37,7 +37,7 @@ describe('matchesGitLogTerms', () => {
 
 	it('matches the subject, the author, a ref and the date', () => {
 		expect(matchesGitLogTerms(commit, gitLogSearchTerms('dashboard'))).toBe(true);
-		expect(matchesGitLogTerms(commit, gitLogSearchTerms('pedram'))).toBe(true);
+		expect(matchesGitLogTerms(commit, gitLogSearchTerms('contributors'))).toBe(true);
 		expect(matchesGitLogTerms(commit, gitLogSearchTerms('origin/rc'))).toBe(true);
 		expect(matchesGitLogTerms(commit, gitLogSearchTerms('2026-09'))).toBe(true);
 	});
@@ -50,8 +50,8 @@ describe('matchesGitLogTerms', () => {
 	});
 
 	it('does not match a term straddling two fields', () => {
-		// 'rc' ends the last ref and 'Pedram' starts the author; concatenating the
-		// haystack would invent 'rcpedram' as a hit.
+		// 'rc' ends the last ref and 'Developer' starts the author; concatenating the
+		// haystack would invent 'rcdeveloper' as a hit.
 		expect(matchesGitLogTerms(commit, ['a1b2c3dfix'])).toBe(false);
 	});
 

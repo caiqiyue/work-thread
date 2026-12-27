@@ -12,7 +12,7 @@
  * is exactly the height the viewport lost: `screen.height - innerHeight`, in
  * portrait, in a standalone web app. A healthy WebKit reports a difference of
  * 0 and carries the value in `env()`, so the stylesheet combines the two with
- * `max()` into `--maestro-top-inset` (see the standalone block in index.css).
+ * `max()` into `--cldex-top-inset` (see the standalone block in index.css).
  *
  * `navigator.standalone` is deliberately the only gate. Android PWAs also run
  * in `display-mode: standalone`, but there the page never extends under the
@@ -40,7 +40,7 @@ export interface StandaloneViewportSample {
 export const MAX_STATUS_BAR_INSET_PX = 80;
 
 /** CSS custom property the measured inset is published under, on `<html>`. */
-export const STATUS_BAR_INSET_PROPERTY = '--maestro-status-bar-inset';
+export const STATUS_BAR_INSET_PROPERTY = '--cldex-status-bar-inset';
 
 /**
  * CSS custom property carrying the height actually visible to the user, on
@@ -59,7 +59,7 @@ export const STATUS_BAR_INSET_PROPERTY = '--maestro-status-bar-inset';
  * `visualViewport.height` is the half that does shrink, so publishing it lets
  * the phone rules size a modal to what the user can actually see.
  */
-export const VIEWPORT_HEIGHT_PROPERTY = '--maestro-viewport-height';
+export const VIEWPORT_HEIGHT_PROPERTY = '--cldex-viewport-height';
 
 /**
  * The status bar height WebKit hid from `env()`, or 0 when there is nothing to

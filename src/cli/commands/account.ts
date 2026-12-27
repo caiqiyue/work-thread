@@ -53,7 +53,7 @@ async function sendAccount(
 	}
 }
 
-/** `maestro-cli account list --agent <id>` */
+/** `cldex-cli account list --agent <id>` */
 export async function accountList(options: AccountOptions): Promise<void> {
 	const sessionId = resolveAgentOrFail(options.agent, options.json);
 	const result = await sendAccount({ action: 'list', sessionId }, options.json);
@@ -74,7 +74,7 @@ export async function accountList(options: AccountOptions): Promise<void> {
 	}
 }
 
-/** `maestro-cli account switch --agent <id> --to <accountKey>` */
+/** `cldex-cli account switch --agent <id> --to <accountKey>` */
 export async function accountSwitch(options: AccountOptions): Promise<void> {
 	const sessionId = resolveAgentOrFail(options.agent, options.json);
 	if (!options.to) {

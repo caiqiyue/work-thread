@@ -9,7 +9,7 @@ vi.mock('../../../../renderer/stores/centerFlashStore', () => ({
 describe('useAgentModelEffortOptions', () => {
 	it('keeps a Refresh result when the slower first discovery lands after it', async () => {
 		let finishInitial: (models: string[]) => void = () => {};
-		vi.mocked(window.maestro.agents.getModels).mockImplementation(
+		vi.mocked(window.cldex.agents.getModels).mockImplementation(
 			(_agentId: string, force?: boolean) =>
 				force
 					? Promise.resolve(['fresh-model'])

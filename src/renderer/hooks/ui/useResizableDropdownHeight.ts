@@ -9,7 +9,7 @@
  *   picked on a big monitor comes back when the window returns to one.
  * - The RENDERED max height is the preferred height clamped to the room
  *   between the dropdown's top and the bottom of the window, re-measured on
- *   open and on every window resize (moving Maestro to a smaller monitor
+ *   open and on every window resize (moving Cldex to a smaller monitor
  *   resizes the window). When the room is smaller than the minimum, the room
  *   wins: a short dropdown is usable, one cut off by the screen edge is not.
  *

@@ -275,7 +275,7 @@ export function resolveMentionedTargetSessionIds(
 	}
 
 	// Pass the roster (the token keys) so a file-shaped agent name like
-	// `@RunMaestro.ai` parses as an agent mention instead of being dropped as a
+	// `@cldex.invalid` parses as an agent mention instead of being dropped as a
 	// file. Without it, the dot classifies the body as a path and the mention is
 	// silently lost.
 	const mentions = parseAgentMentions(message, new Set(byToken.keys()));

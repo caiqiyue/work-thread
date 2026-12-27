@@ -64,7 +64,7 @@ describe('renderLoginPage', () => {
 	it('renders the wordmark and the two named fields', () => {
 		const html = render();
 
-		expect(html).toContain('MAESTRO');
+		expect(html).toContain('CLDEX');
 		expect(html).toContain('name="username"');
 		expect(html).toContain('name="password"');
 		expect(html).toContain('autocomplete="current-password"');
@@ -78,7 +78,7 @@ describe('renderLoginPage', () => {
 		expect(html).toContain('"auth/login"');
 	});
 
-	it('paints with the active theme so the wall looks like Maestro', () => {
+	it('paints with the active theme so the wall looks like Cldex', () => {
 		const html = render();
 
 		expect(html).toContain(`--bg-main: ${theme.colors.bgMain};`);

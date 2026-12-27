@@ -180,14 +180,14 @@ describe('walkLocalFileTree', () => {
 		expect(result.tree.map((n) => n.name)).toEqual(['src']);
 	});
 
-	it('keeps .maestro visible even when the ignore patterns match it', async () => {
+	it('keeps .cldex visible even when the ignore patterns match it', async () => {
 		mockTree({
 			'/project': [
-				{ name: '.maestro', kind: 'dir' },
+				{ name: '.cldex', kind: 'dir' },
 				{ name: '.env', kind: 'file' },
 				{ name: 'src', kind: 'dir' },
 			],
-			'/project/.maestro': [],
+			'/project/.cldex': [],
 			'/project/src': [],
 		});
 
@@ -196,7 +196,7 @@ describe('walkLocalFileTree', () => {
 			ignorePatterns: ['.*'],
 		});
 
-		expect(result.tree.map((n) => n.name)).toEqual(['.maestro', 'src']);
+		expect(result.tree.map((n) => n.name)).toEqual(['.cldex', 'src']);
 	});
 
 	it('classifies a symlink by its target', async () => {
@@ -331,30 +331,30 @@ describe('walkLocalFileTree', () => {
 	});
 
 	describe('always-visible directories', () => {
-		it('reads .maestro before its siblings', async () => {
+		it('reads .cldex before its siblings', async () => {
 			mockTree({
 				'/project': [
 					{ name: 'src', kind: 'dir' },
-					{ name: '.maestro', kind: 'dir' },
+					{ name: '.cldex', kind: 'dir' },
 				],
-				'/project/.maestro': [],
+				'/project/.cldex': [],
 				'/project/src': [],
 			});
 
 			await walkLocalFileTree('/project', { maxDepth: 5 });
 
-			expect(scannedPaths()).toEqual(['/project', '/project/.maestro', '/project/src']);
+			expect(scannedPaths()).toEqual(['/project', '/project/.cldex', '/project/src']);
 		});
 
-		it('loads .maestro in full even past the entry cap', async () => {
+		it('loads .cldex in full even past the entry cap', async () => {
 			mockTree({
 				'/project': [
-					{ name: '.maestro', kind: 'dir' },
+					{ name: '.cldex', kind: 'dir' },
 					{ name: 'a.txt', kind: 'file' },
 					{ name: 'b.txt', kind: 'file' },
 					{ name: 'c.txt', kind: 'file' },
 				],
-				'/project/.maestro': [
+				'/project/.cldex': [
 					{ name: 'cue.yaml', kind: 'file' },
 					{ name: 'p1.md', kind: 'file' },
 					{ name: 'p2.md', kind: 'file' },
@@ -364,18 +364,18 @@ describe('walkLocalFileTree', () => {
 
 			const result = await walkLocalFileTree('/project', { maxDepth: 5, maxEntries: 2 });
 
-			expect(result.tree.find((n) => n.name === '.maestro')?.children).toHaveLength(4);
+			expect(result.tree.find((n) => n.name === '.cldex')?.children).toHaveLength(4);
 			expect(result.tree.filter((n) => n.type === 'file')).toHaveLength(2);
 			expect(result.truncated).toBe(true);
 		});
 
-		it('does not let .maestro spend a sibling directory budget', async () => {
+		it('does not let .cldex spend a sibling directory budget', async () => {
 			mockTree({
 				'/project': [
-					{ name: '.maestro', kind: 'dir' },
+					{ name: '.cldex', kind: 'dir' },
 					{ name: 'src', kind: 'dir' },
 				],
-				'/project/.maestro': [
+				'/project/.cldex': [
 					{ name: 'a.md', kind: 'file' },
 					{ name: 'b.md', kind: 'file' },
 					{ name: 'c.md', kind: 'file' },
@@ -391,14 +391,14 @@ describe('walkLocalFileTree', () => {
 			const result = await walkLocalFileTree('/project', { maxDepth: 5, maxEntries: 3 });
 
 			expect(result.tree.find((n) => n.name === 'src')?.children).toHaveLength(2);
-			expect(result.tree.find((n) => n.name === '.maestro')?.children).toHaveLength(5);
+			expect(result.tree.find((n) => n.name === '.cldex')?.children).toHaveLength(5);
 		});
 
-		it('propagates the unlimited budget through nested .maestro descendants', async () => {
+		it('propagates the unlimited budget through nested .cldex descendants', async () => {
 			mockTree({
-				'/project': [{ name: '.maestro', kind: 'dir' }],
-				'/project/.maestro': [{ name: 'playbooks', kind: 'dir' }],
-				'/project/.maestro/playbooks': [
+				'/project': [{ name: '.cldex', kind: 'dir' }],
+				'/project/.cldex': [{ name: 'playbooks', kind: 'dir' }],
+				'/project/.cldex/playbooks': [
 					{ name: 'one.md', kind: 'file' },
 					{ name: 'two.md', kind: 'file' },
 					{ name: 'three.md', kind: 'file' },
@@ -407,30 +407,30 @@ describe('walkLocalFileTree', () => {
 
 			const result = await walkLocalFileTree('/project', { maxDepth: 5, maxEntries: 1 });
 
-			const maestro = result.tree.find((n) => n.name === '.maestro');
-			expect(maestro?.children?.find((n) => n.name === 'playbooks')?.children).toHaveLength(3);
+			const cldex = result.tree.find((n) => n.name === '.cldex');
+			expect(cldex?.children?.find((n) => n.name === 'playbooks')?.children).toHaveLength(3);
 		});
 
-		it('stops .maestro at the hard ALWAYS_VISIBLE_MAX_ENTRIES ceiling (#2208)', async () => {
+		it('stops .cldex at the hard ALWAYS_VISIBLE_MAX_ENTRIES ceiling (#2208)', async () => {
 			const overflow = ALWAYS_VISIBLE_MAX_ENTRIES + 5;
 			mockTree({
-				'/project': [{ name: '.maestro', kind: 'dir' }],
-				'/project/.maestro': [
+				'/project': [{ name: '.cldex', kind: 'dir' }],
+				'/project/.cldex': [
 					...Array.from({ length: overflow }, (_, i) => ({
 						name: `f${i}.md`,
 						kind: 'file' as const,
 					})),
 					{ name: 'zz-nested', kind: 'dir' as const },
 				],
-				'/project/.maestro/zz-nested': [{ name: 'never.md', kind: 'file' }],
+				'/project/.cldex/zz-nested': [{ name: 'never.md', kind: 'file' }],
 			});
 
 			const result = await walkLocalFileTree('/project', { maxDepth: 5 });
 
-			const maestro = result.tree.find((n) => n.name === '.maestro');
-			const files = maestro?.children?.filter((n) => n.type === 'file') ?? [];
+			const cldex = result.tree.find((n) => n.name === '.cldex');
+			const files = cldex?.children?.filter((n) => n.type === 'file') ?? [];
 			expect(files).toHaveLength(ALWAYS_VISIBLE_MAX_ENTRIES);
-			expect(maestro?.children?.find((n) => n.name === 'zz-nested')?.children).toEqual([]);
+			expect(cldex?.children?.find((n) => n.name === 'zz-nested')?.children).toEqual([]);
 			expect(result.truncated).toBe(true);
 		});
 	});

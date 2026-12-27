@@ -29,11 +29,11 @@ describe('goalHandoff', () => {
 			expect(sanitizeHandoffBlurb('   \n  ')).toBe('');
 		});
 
-		it('strips Maestro control markers and trims', () => {
-			const raw = 'Data layer done.\n\n<!-- maestro:progress 60 | wip -->\n';
+		it('strips Cldex control markers and trims', () => {
+			const raw = 'Data layer done.\n\n<!-- cldex:progress 60 | wip -->\n';
 			const out = sanitizeHandoffBlurb(raw);
 			expect(out).toBe('Data layer done.');
-			expect(out).not.toContain('maestro:');
+			expect(out).not.toContain('cldex:');
 		});
 
 		it('caps overly long blurbs and appends an ellipsis', () => {

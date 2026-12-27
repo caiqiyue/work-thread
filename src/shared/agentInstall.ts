@@ -4,7 +4,7 @@
  *
  * A turn whose binary cannot be started used to surface as a bare
  * `Agent exited with code 1` (or `spawn codex ENOENT`), which gives the user
- * nothing to act on: the fix lives entirely outside Maestro, in a terminal they
+ * nothing to act on: the fix lives entirely outside Cldex, in a terminal they
  * have to think of opening. Classifying the failure as `agent_not_installed`
  * lets the error name the problem and print the install command for the
  * platform the user is actually on, as text they can copy.
@@ -36,7 +36,7 @@ export interface AgentInstallInfo {
 }
 
 /**
- * Install metadata per agent. `null` means Maestro has no install path to offer
+ * Install metadata per agent. `null` means Cldex has no install path to offer
  * (the Terminal agent is a plain shell; the providers at the bottom have no
  * verified install line yet).
  *
@@ -108,7 +108,7 @@ const AGENT_INSTALL_INFO: Record<AgentId, AgentInstallInfo | null> = {
 };
 
 /**
- * Install metadata for an agent, or null when Maestro has none (unknown ids
+ * Install metadata for an agent, or null when Cldex has none (unknown ids
  * included - we never guess a command to run in a shell).
  */
 export function getAgentInstallInfo(agentId: AgentId | string): AgentInstallInfo | null {
@@ -147,7 +147,7 @@ export interface MissingBinaryEvidence {
 	/** Everything the process wrote to stderr. Stdout is deliberately NOT read. */
 	stderr?: string;
 	/**
-	 * The executable Maestro actually launched, when the caller knows it. An
+	 * The executable Cldex actually launched, when the caller knows it. An
 	 * exit-status report can name a CHILD command ("sh: git: not found"), so the
 	 * name in stderr is compared with this before calling the provider missing.
 	 */
@@ -231,7 +231,7 @@ function missingExecutableFromStderr(stderr: string): string | null {
  *
  * Exit-status evidence also requires `command`: a started CLI can propagate a
  * 127 from a child it ran, so the missing name in stderr must match the binary
- * Maestro launched. `ENOENT` is different, because it comes from the spawn of
+ * Cldex launched. `ENOENT` is different, because it comes from the spawn of
  * that binary rather than from output.
  */
 export function classifyMissingBinary(
@@ -307,7 +307,7 @@ export function agentNotInstalledMessage(
 		: docsUrl
 			? `Install it from ${docsUrl}`
 			: `Follow the ${name} install guide.`;
-	return `${cli} not installed. Maestro could not find the ${name} command on this machine's PATH. ${remedy}`;
+	return `${cli} not installed. Cldex could not find the ${name} command on this machine's PATH. ${remedy}`;
 }
 
 /**

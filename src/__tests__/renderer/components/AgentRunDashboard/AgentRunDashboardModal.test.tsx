@@ -39,13 +39,13 @@ const baseRun: AgentRun = {
 	updatedAt: 1_704_067_260_000,
 	provider: 'claude-code',
 	agentName: 'Alpha Engineer',
-	cwd: '/repo/maestro',
+	cwd: '/repo/cldex',
 	branch: 'agent-run-dashboard',
 	prompt: 'Implement parser dashboard',
 	status: 'completed',
 	sessionId: 'session-alpha',
 	tabId: 'tab-alpha',
-	artifacts: [{ name: 'summary.md', path: '/repo/maestro/summary.md', kind: 'markdown' }],
+	artifacts: [{ name: 'summary.md', path: '/repo/cldex/summary.md', kind: 'markdown' }],
 	touchedFiles: ['src/parser.ts', 'src/parser.test.ts'],
 	checks: [{ name: 'focused vitest', status: 'passed', summary: '12 tests passed' }],
 	reviews: [
@@ -159,7 +159,7 @@ const pianolaCampaign: Campaign = {
 	source: {
 		adapter: 'pianola',
 		planId: 'launch-plan',
-		filename: 'maestro-pianola-plans.json',
+		filename: 'cldex-pianola-plans.json',
 	},
 	metadata: { pianola: { planId: 'launch-plan' } },
 };
@@ -175,7 +175,7 @@ type AgentRunApiMock = {
 };
 
 function agentRunApi(): AgentRunApiMock {
-	return window.maestro.agentRun as unknown as AgentRunApiMock;
+	return window.cldex.agentRun as unknown as AgentRunApiMock;
 }
 
 function renderModal(onNavigateToSession = vi.fn()): Mock {
@@ -266,7 +266,7 @@ describe('AgentRunDashboardModal', () => {
 		expect(screen.getByText('Run started')).toBeInTheDocument();
 	});
 
-	it('jumps to the linked Maestro session and tab when a selected run has IDs', async () => {
+	it('jumps to the linked Cldex session and tab when a selected run has IDs', async () => {
 		const onNavigateToSession = renderModal();
 		fireEvent.click(await screen.findByText('Implement parser dashboard'));
 

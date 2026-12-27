@@ -2,7 +2,7 @@
  * @file claude-slash-command-probe.test.ts
  * @description Tests for src/main/agents/claude-slash-command-probe.ts - the
  * zero-token `/help` probe that fills the slash-command list for agents whose
- * turns run through maestro-p (whose TUI announces no commands).
+ * turns run through cldex-p (whose TUI announces no commands).
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';

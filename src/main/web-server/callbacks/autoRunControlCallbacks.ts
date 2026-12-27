@@ -92,7 +92,7 @@ export function registerAutoRunControlCallbacks(
 		const targetWindow = getWindowForSession?.(request.sessionId) ?? getMainWindow();
 		if (!targetWindow || !isWebContentsAvailable(targetWindow)) {
 			logger.warn('No window is available for autoRunSteeringCommand', 'WebServer');
-			return { success: false, error: 'Maestro window is not available' };
+			return { success: false, error: 'Cldex window is not available' };
 		}
 		return requestFromRenderer<SteeringCommandResult>(
 			targetWindow,
@@ -101,7 +101,7 @@ export function registerAutoRunControlCallbacks(
 				// A miss RESOLVES rather than rejecting: the caller is a CLI process,
 				// and a thrown error there reads as a broken command rather than as
 				// the renderer never answering.
-				fallback: { success: false, error: 'Maestro did not answer the steering request' },
+				fallback: { success: false, error: 'Cldex did not answer the steering request' },
 				parse: normalizeSteeringCommandResult,
 				args: [request],
 			}

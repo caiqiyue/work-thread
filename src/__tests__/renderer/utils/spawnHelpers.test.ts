@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { prepareMaestroSystemPrompt } from '../../../renderer/utils/spawnHelpers';
+import { prepareCldexSystemPrompt } from '../../../renderer/utils/spawnHelpers';
 
 vi.mock('../../../renderer/utils/templateVariables', () => ({
 	substituteTemplateVariables: vi.fn((content: string, vars: Record<string, any>) => {
@@ -19,7 +19,7 @@ vi.mock('../../../renderer/services/git', () => ({
 	},
 }));
 
-describe('prepareMaestroSystemPrompt', () => {
+describe('prepareCldexSystemPrompt', () => {
 	const baseSession = {
 		id: 'session-1',
 		cwd: '/test/project',
@@ -29,8 +29,8 @@ describe('prepareMaestroSystemPrompt', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		(window as any).maestro = {
-			...(window as any).maestro,
+		(window as any).cldex = {
+			...(window as any).cldex,
 			prompts: {
 				get: vi.fn().mockResolvedValue({
 					success: true,
@@ -44,36 +44,36 @@ describe('prepareMaestroSystemPrompt', () => {
 	});
 
 	it('returns undefined when prompt load fails', async () => {
-		(window as any).maestro.prompts.get.mockResolvedValue({
+		(window as any).cldex.prompts.get.mockResolvedValue({
 			success: false,
 			error: 'not found',
 		});
-		const result = await prepareMaestroSystemPrompt({ session: baseSession });
+		const result = await prepareCldexSystemPrompt({ session: baseSession });
 		expect(result).toBeUndefined();
 	});
 
 	it('returns undefined when prompt content is empty', async () => {
-		(window as any).maestro.prompts.get.mockResolvedValue({
+		(window as any).cldex.prompts.get.mockResolvedValue({
 			success: true,
 			content: '',
 		});
-		const result = await prepareMaestroSystemPrompt({ session: baseSession });
+		const result = await prepareCldexSystemPrompt({ session: baseSession });
 		expect(result).toBeUndefined();
 	});
 
 	it('returns substituted prompt', async () => {
-		const result = await prepareMaestroSystemPrompt({
+		const result = await prepareCldexSystemPrompt({
 			session: baseSession,
 			activeTabId: 'tab-42',
 		});
 		expect(result).toBeDefined();
 		expect(typeof result).toBe('string');
-		expect((window as any).maestro.prompts.get).toHaveBeenCalledWith('maestro-system-prompt');
+		expect((window as any).cldex.prompts.get).toHaveBeenCalledWith('cldex-system-prompt');
 	});
 
 	it('resolves git branch when session is a git repo', async () => {
 		const { gitService } = await import('../../../renderer/services/git');
-		const result = await prepareMaestroSystemPrompt({
+		const result = await prepareCldexSystemPrompt({
 			session: { ...baseSession, isGitRepo: true },
 		});
 		expect(result).toBeDefined();
@@ -82,7 +82,7 @@ describe('prepareMaestroSystemPrompt', () => {
 
 	it('skips git branch when session is not a git repo', async () => {
 		const { gitService } = await import('../../../renderer/services/git');
-		await prepareMaestroSystemPrompt({
+		await prepareCldexSystemPrompt({
 			session: { ...baseSession, isGitRepo: false },
 		});
 		expect(gitService.getStatus).not.toHaveBeenCalled();
@@ -91,46 +91,46 @@ describe('prepareMaestroSystemPrompt', () => {
 	it('handles git status errors gracefully', async () => {
 		const { gitService } = await import('../../../renderer/services/git');
 		vi.mocked(gitService.getStatus).mockRejectedValueOnce(new Error('git failed'));
-		const result = await prepareMaestroSystemPrompt({
+		const result = await prepareCldexSystemPrompt({
 			session: { ...baseSession, isGitRepo: true },
 		});
 		expect(result).toBeDefined();
 	});
 
 	it('fetches history file path for non-SSH sessions', async () => {
-		await prepareMaestroSystemPrompt({ session: baseSession });
-		expect((window as any).maestro.history.getFilePath).toHaveBeenCalledWith('session-1');
+		await prepareCldexSystemPrompt({ session: baseSession });
+		expect((window as any).cldex.history.getFilePath).toHaveBeenCalledWith('session-1');
 	});
 
 	it('skips history file path for SSH sessions (sshRemoteId)', async () => {
-		await prepareMaestroSystemPrompt({
+		await prepareCldexSystemPrompt({
 			session: { ...baseSession, sshRemoteId: 'remote-1' },
 		});
-		expect((window as any).maestro.history.getFilePath).not.toHaveBeenCalled();
+		expect((window as any).cldex.history.getFilePath).not.toHaveBeenCalled();
 	});
 
 	it('skips history file path for SSH sessions (sessionSshRemoteConfig)', async () => {
-		await prepareMaestroSystemPrompt({
+		await prepareCldexSystemPrompt({
 			session: { ...baseSession, sessionSshRemoteConfig: { enabled: true } },
 		});
-		expect((window as any).maestro.history.getFilePath).not.toHaveBeenCalled();
+		expect((window as any).cldex.history.getFilePath).not.toHaveBeenCalled();
 	});
 
 	it('handles history file path errors gracefully', async () => {
-		(window as any).maestro.history.getFilePath.mockRejectedValueOnce(new Error('history failed'));
-		const result = await prepareMaestroSystemPrompt({ session: baseSession });
+		(window as any).cldex.history.getFilePath.mockRejectedValueOnce(new Error('history failed'));
+		const result = await prepareCldexSystemPrompt({ session: baseSession });
 		expect(result).toBeDefined();
 	});
 
 	it('re-injects prompt on every call (no resume-based skip)', async () => {
 		// Regression: prior impl returned undefined when a legacy `agentSessionId`
 		// was present. Because Claude Code's --append-system-prompt is NOT persisted
-		// into the session transcript, resuming with `--resume` dropped the Maestro
+		// into the session transcript, resuming with `--resume` dropped the Cldex
 		// prompt from turn 2 onward. The prompt MUST be re-injected on every spawn.
-		const first = await prepareMaestroSystemPrompt({ session: baseSession });
-		const second = await prepareMaestroSystemPrompt({ session: baseSession });
+		const first = await prepareCldexSystemPrompt({ session: baseSession });
+		const second = await prepareCldexSystemPrompt({ session: baseSession });
 		expect(first).toBeDefined();
 		expect(second).toBeDefined();
-		expect((window as any).maestro.prompts.get).toHaveBeenCalledTimes(2);
+		expect((window as any).cldex.prompts.get).toHaveBeenCalledTimes(2);
 	});
 });

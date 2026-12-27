@@ -59,12 +59,12 @@ function fakeAnchor(holder: { value: Anchor | null }, available = true): AnchorS
 }
 
 it('createKeyringAnchor degrades unavailable native keyring to session-only', () => {
-	const missing = createKeyringAnchor('com.maestro.test', 'freshness', () => null);
+	const missing = createKeyringAnchor('com.cldex.test', 'freshness', () => null);
 	expect(missing.available()).toBe(false);
 	expect(missing.read()).toBeNull();
 	expect(() => missing.write({ installSecret: 's', epoch: 1 })).not.toThrow();
 
-	const throwing = createKeyringAnchor('com.maestro.test', 'freshness', () => {
+	const throwing = createKeyringAnchor('com.cldex.test', 'freshness', () => {
 		throw new Error('native module unavailable');
 	});
 	expect(throwing.available()).toBe(false);
@@ -93,7 +93,7 @@ it('createKeyringAnchor wraps a lazy keyring Entry module', () => {
 		}
 	}
 
-	const anchor = createKeyringAnchor('com.maestro.test', 'freshness', () => ({
+	const anchor = createKeyringAnchor('com.cldex.test', 'freshness', () => ({
 		Entry: FakeEntry,
 	}));
 
@@ -125,7 +125,7 @@ function makeStore(seal: SealProvider, anchor: AnchorStore, seq = { n: 0 }): Aut
 }
 
 beforeEach(() => {
-	tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-ledger-'));
+	tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-ledger-'));
 	ledgerPath = path.join(tmpDir, 'auth-ledger.bin');
 });
 

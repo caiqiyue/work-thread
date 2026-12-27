@@ -367,7 +367,7 @@ describe('profiling/content-tracing', () => {
 	});
 
 	describe('time cap and target agent', () => {
-		const target = { agentId: 'agent-1', agentName: 'Maestro' };
+		const target = { agentId: 'agent-1', agentName: 'Cldex' };
 
 		it('ends a capped recording through the same auto-stop handler, naming the cap', async () => {
 			vi.useFakeTimers();

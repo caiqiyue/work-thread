@@ -1,8 +1,8 @@
 /**
- * Maestro Cue - first-party plugin supervisor hooks (encore-lifts L3).
+ * Cldex Cue - first-party plugin supervisor hooks (encore-lifts L3).
  *
  * The Cue engine IS the feature's one supervised background service
- * (`cue.engine` in MAESTRO_CUE_FIRST_PARTY_PLUGIN): every watcher, GitHub
+ * (`cue.engine` in CLDEX_CUE_FIRST_PARTY_PLUGIN): every watcher, GitHub
  * poller, schedule timer, and the recovery heartbeat live inside
  * `CueEngine.start()`/`stop()`. These hooks route the first-party bridge's
  * lifecycle (marketplace tile enable/disable, grant revocation, fail-closed
@@ -34,7 +34,7 @@ export interface CueEngineLifecycle {
 }
 
 /**
- * Build the `firstPartySupervisors.maestroCue` hooks over a live engine
+ * Build the `firstPartySupervisors.cldexCue` hooks over a live engine
  * getter. A null engine (headless boot, teardown) makes both hooks no-ops -
  * there is nothing running to reconcile or stop.
  */

@@ -7,7 +7,7 @@
 // what makes an agent able to configure a remote end to end rather than build one
 // it cannot check.
 //
-// It dials directly rather than asking the desktop to, so it works with Maestro
+// It dials directly rather than asking the desktop to, so it works with Cldex
 // closed and reports the transport's own errors verbatim. The command line is
 // assembled by the SAME shared builder the app and the agent spawn use, so a
 // remote that passes here cannot connect differently when an agent runs on it.

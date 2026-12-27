@@ -155,7 +155,7 @@ interface RightPanelProps {
 	// Document Graph handlers
 	onFocusFileInGraph?: (relativePath: string) => void;
 
-	// Browser tab handler - used by file-tree "Open in Maestro Browser"
+	// Browser tab handler - used by file-tree "Open in Cldex Browser"
 	onOpenBrowserTabAt?: (url: string, options?: { title?: string }) => void;
 }
 
@@ -208,7 +208,7 @@ export const RightPanel = memo(
 		const batchError = useBatchStore(
 			useCallback((s) => s.batchRunStates[sessionId ?? '']?.error, [sessionId])
 		);
-		// A run mirrored from another Maestro window renders in full but is not
+		// A run mirrored from another Cldex window renders in full but is not
 		// steerable from here - its loop and the refs these controls poke live in
 		// the window that started it.
 		const isMirroredRun = useIsMirroredBatchRun(sessionId);
@@ -520,7 +520,7 @@ export const RightPanel = memo(
 				tabIndex={0}
 				data-panel="right"
 				data-open={rightPanelOpen ? 'true' : 'false'}
-				className={`chrome-sheen border-l flex flex-col ${rightPanelTransitionClass} outline-none relative ${rightPanelOpen ? '' : 'w-0 overflow-hidden opacity-0'} maestro-side-panel maestro-side-panel--right`}
+				className={`chrome-sheen border-l flex flex-col ${rightPanelTransitionClass} outline-none relative ${rightPanelOpen ? '' : 'w-0 overflow-hidden opacity-0'} cldex-side-panel cldex-side-panel--right`}
 				style={
 					{
 						width: rightPanelOpen ? `${rightPanelWidth}px` : '0',
@@ -819,7 +819,7 @@ export const RightPanel = memo(
 							errorPaused={errorPaused}
 						/>
 
-						{/* Live playbook status from .maestro/STATUS.json */}
+						{/* Live playbook status from .cldex/STATUS.json */}
 						{currentSessionBatchState.playbookStatus && (
 							<div
 								className="mb-2 px-2 py-1.5 rounded text-xs-plus leading-relaxed"

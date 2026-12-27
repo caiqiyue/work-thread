@@ -1,6 +1,6 @@
 import type { UseSettingsReturn } from '../../../../hooks/settings/useSettings';
 import type { ShellInfo, Theme } from '../../../../types';
-import type { MaestroCliStatus } from '../../../../../shared/maestro-cli';
+import type { CldexCliStatus } from '../../../../../shared/cldex-cli';
 
 export interface GeneralTabProps {
 	theme: Theme;
@@ -19,8 +19,8 @@ export interface ShellSettingsState {
 	selectShell: (shell: ShellInfo) => void;
 }
 
-export interface MaestroCliState {
-	status: MaestroCliStatus | null;
+export interface CldexCliState {
+	status: CldexCliStatus | null;
 	statusError: string | null;
 	checking: boolean;
 	installing: boolean;

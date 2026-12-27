@@ -177,7 +177,7 @@ export interface AgentSessionStorage {
 	 * `accountDir` is the provider's config/home root for one account
 	 * (`~/.codex-work`), NOT the sessions subdir under it. It exists because a
 	 * provider's account-selecting env var (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`,
-	 * `COPILOT_HOME`) is set per agent in `customEnvVars` and never in Maestro's
+	 * `COPILOT_HOME`) is set per agent in `customEnvVars` and never in Cldex's
 	 * own environment, so a storage that resolved its root from `process.env`
 	 * would read a directory no agent ever used. Undefined keeps the default
 	 * root, so callers that do not attribute by account need not pass it.

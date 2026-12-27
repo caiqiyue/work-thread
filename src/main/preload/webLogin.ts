@@ -1,5 +1,5 @@
 /**
- * Preload API for Web Login account management (`window.maestro.webLogin`).
+ * Preload API for Web Login account management (`window.cldex.webLogin`).
  *
  * Mirrors the six `webLogin:*` channels registered in
  * `src/main/ipc/handlers/webLogin.ts`. Desktop-only by construction: the

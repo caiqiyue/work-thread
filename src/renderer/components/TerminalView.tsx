@@ -207,7 +207,7 @@ export const TerminalView = memo(
 		const activeTab = getActiveTerminalTab(session);
 
 		// Touch key bar → PTY. Writes the raw escape sequence through the SAME path
-		// keyboard input uses (window.maestro.process.write), targeting the active
+		// keyboard input uses (window.cldex.process.write), targeting the active
 		// terminal tab. Focus is preserved by the buttons themselves (pointer-down is
 		// prevented), so the virtual keyboard stays up.
 		const handleTouchKey = useCallback(
@@ -215,7 +215,7 @@ export const TerminalView = memo(
 				const tab = getActiveTerminalTab(session);
 				if (!tab) return;
 				const terminalSessionId = getTerminalSessionId(session.id, tab.id);
-				window.maestro.process.write(terminalSessionId, sequence).catch(() => {
+				window.cldex.process.write(terminalSessionId, sequence).catch(() => {
 					// Write failures are surfaced by the process exit handler
 				});
 			},
@@ -236,7 +236,7 @@ export const TerminalView = memo(
 					// redraws the current line at the top of a fresh screen.
 					terminalRefs.current.get(activeTab.id)?.clear();
 					const terminalSessionId = getTerminalSessionId(session.id, activeTab.id);
-					window.maestro.process.write(terminalSessionId, '\x0c').catch(() => {
+					window.cldex.process.write(terminalSessionId, '\x0c').catch(() => {
 						// Write failures are surfaced by the process exit handler
 					});
 				},
@@ -367,7 +367,7 @@ export const TerminalView = memo(
 
 		// Subscribe to PTY exit events for terminal tabs in this session
 		useEffect(() => {
-			const cleanup = window.maestro.process.onExit(
+			const cleanup = window.cldex.process.onExit(
 				(exitSessionId: string, code: number, signal?: number) => {
 					const parsed = parseTerminalSessionId(exitSessionId);
 					if (!parsed || parsed.sessionId !== session.id) return;

@@ -1,7 +1,7 @@
 /**
  * Tests for src/renderer/services/reopenClosedTab.ts
  *
- * The renderer half of `maestro-cli tab reopen`. It must reopen into the agent
+ * The renderer half of `cldex-cli tab reopen`. It must reopen into the agent
  * the caller NAMED (not the active one), say so when there is nothing to
  * reopen, and leave the agent's visible tab alone on a background reopen.
  */

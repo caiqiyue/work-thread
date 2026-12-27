@@ -13,7 +13,7 @@ import {
 	registerPersistenceHandlers,
 	SESSION_LIFECYCLE_SYNC_CHANNEL,
 	PersistenceHandlerDependencies,
-	MaestroSettings,
+	CldexSettings,
 	SessionsData,
 	GroupsData,
 } from '../../../../main/ipc/handlers/persistence';
@@ -123,7 +123,7 @@ describe('persistence IPC handlers', () => {
 		mockSessionsStore = {
 			get: vi.fn().mockReturnValue([]),
 			set: vi.fn(),
-			path: '/mock/maestro-sessions.json',
+			path: '/mock/cldex-sessions.json',
 		};
 
 		mockGroupsStore = {
@@ -153,7 +153,7 @@ describe('persistence IPC handlers', () => {
 
 		// Register handlers
 		const deps: PersistenceHandlerDependencies = {
-			settingsStore: mockSettingsStore as unknown as Store<MaestroSettings>,
+			settingsStore: mockSettingsStore as unknown as Store<CldexSettings>,
 			sessionsStore: mockSessionsStore as unknown as Store<SessionsData>,
 			groupsStore: mockGroupsStore as unknown as Store<GroupsData>,
 			getWebServer: getWebServerFn,
@@ -266,7 +266,7 @@ describe('persistence IPC handlers', () => {
 				handlers.clear();
 				emitPluginEvent = vi.fn();
 				const deps: PersistenceHandlerDependencies = {
-					settingsStore: mockSettingsStore as unknown as Store<MaestroSettings>,
+					settingsStore: mockSettingsStore as unknown as Store<CldexSettings>,
 					sessionsStore: mockSessionsStore as unknown as Store<SessionsData>,
 					groupsStore: mockGroupsStore as unknown as Store<GroupsData>,
 					getWebServer: getWebServerFn,
@@ -323,7 +323,7 @@ describe('persistence IPC handlers', () => {
 				handlers.clear();
 				const localEmit = vi.fn();
 				const { noteSessionActivated } = registerPersistenceHandlers({
-					settingsStore: mockSettingsStore as unknown as Store<MaestroSettings>,
+					settingsStore: mockSettingsStore as unknown as Store<CldexSettings>,
 					sessionsStore: mockSessionsStore as unknown as Store<SessionsData>,
 					groupsStore: mockGroupsStore as unknown as Store<GroupsData>,
 					getWebServer: getWebServerFn,
@@ -359,7 +359,7 @@ describe('persistence IPC handlers', () => {
 				handlers.clear();
 				const localEmit = vi.fn();
 				const { noteSessionActivated } = registerPersistenceHandlers({
-					settingsStore: mockSettingsStore as unknown as Store<MaestroSettings>,
+					settingsStore: mockSettingsStore as unknown as Store<CldexSettings>,
 					sessionsStore: mockSessionsStore as unknown as Store<SessionsData>,
 					groupsStore: mockGroupsStore as unknown as Store<GroupsData>,
 					getWebServer: getWebServerFn,
@@ -481,7 +481,7 @@ describe('persistence IPC handlers', () => {
 				const handler = handlers.get('settings:set');
 
 				await expect(handler!(bridgeEvent, 'encoreFeatures.webLogin', false)).rejects.toThrow(
-					/only be changed from the Maestro desktop/
+					/only be changed from the Cldex desktop/
 				);
 				expect(mockSettingsStore.set).not.toHaveBeenCalled();
 			});
@@ -864,7 +864,7 @@ describe('persistence IPC handlers', () => {
 			// Re-register handlers with null webServer
 			handlers.clear();
 			const deps: PersistenceHandlerDependencies = {
-				settingsStore: mockSettingsStore as unknown as Store<MaestroSettings>,
+				settingsStore: mockSettingsStore as unknown as Store<CldexSettings>,
 				sessionsStore: mockSessionsStore as unknown as Store<SessionsData>,
 				groupsStore: mockGroupsStore as unknown as Store<GroupsData>,
 				getWebServer: () => null,
@@ -1816,7 +1816,7 @@ describe('persistence IPC handlers', () => {
 			expect(backupSessionsBeforeWipeMock).toHaveBeenCalledWith(
 				stored,
 				[],
-				'/mock/maestro-sessions.json'
+				'/mock/cldex-sessions.json'
 			);
 			expect(mockSessionsStore.set).toHaveBeenCalledWith('sessions', []);
 		});

@@ -4,7 +4,7 @@
  * per-plugin partition (`plugin:<id>`) and the panel's own `plugin-panel://`
  * document URL, never srcdoc/inline HTML - under the non-suppressible
  * provenance line. The bridge accepts ONLY the guest preload's
- * `maestro:invokeCommand` ipc-message, namespaces the command to the owning
+ * `cldex:invokeCommand` ipc-message, namespaces the command to the owning
  * plugin, and forwards it over the broker-gated invokeCommand RPC. A failed
  * document load (unknown/ungranted panel) swaps the frame for an error state.
  */
@@ -38,9 +38,7 @@ function dispatchIpcMessage(webview: Element, channel: string, payload: unknown)
 }
 
 beforeEach(() => {
-	vi.mocked(window.maestro.plugins.invokeCommand)
-		.mockReset()
-		.mockResolvedValue({ dispatched: true });
+	vi.mocked(window.cldex.plugins.invokeCommand).mockReset().mockResolvedValue({ dispatched: true });
 });
 
 afterEach(() => cleanup());
@@ -69,25 +67,25 @@ describe('PluginPanelFrame render isolation', () => {
 		const webview = container.querySelector('webview');
 		expect(webview).not.toBeNull();
 
-		dispatchIpcMessage(webview!, 'maestro:invokeCommand', {
+		dispatchIpcMessage(webview!, 'cldex:invokeCommand', {
 			commandId: 'open',
 			args: { n: 1 },
 		});
 		await waitFor(() =>
-			expect(window.maestro.plugins.invokeCommand).toHaveBeenCalledWith('acme.tools/open', {
+			expect(window.cldex.plugins.invokeCommand).toHaveBeenCalledWith('acme.tools/open', {
 				n: 1,
 			})
 		);
 
-		vi.mocked(window.maestro.plugins.invokeCommand).mockClear();
+		vi.mocked(window.cldex.plugins.invokeCommand).mockClear();
 		// Wrong channel, malformed payloads, and non-string commandId are ignored.
 		dispatchIpcMessage(webview!, 'other-channel', { commandId: 'open' });
-		dispatchIpcMessage(webview!, 'maestro:invokeCommand', null);
-		dispatchIpcMessage(webview!, 'maestro:invokeCommand', { commandId: 42 });
-		dispatchIpcMessage(webview!, 'maestro:invokeCommand', { commandId: '' });
+		dispatchIpcMessage(webview!, 'cldex:invokeCommand', null);
+		dispatchIpcMessage(webview!, 'cldex:invokeCommand', { commandId: 42 });
+		dispatchIpcMessage(webview!, 'cldex:invokeCommand', { commandId: '' });
 
 		await Promise.resolve();
-		expect(window.maestro.plugins.invokeCommand).not.toHaveBeenCalled();
+		expect(window.cldex.plugins.invokeCommand).not.toHaveBeenCalled();
 	});
 
 	it('shows the error state when the panel document fails to load', async () => {

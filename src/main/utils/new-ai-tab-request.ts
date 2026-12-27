@@ -24,10 +24,10 @@ export const NEW_AI_TAB_REQUEST_TIMEOUT_MS = 5000;
  * deliver twice (a Prompt Link) checks for it: the prompt MAY have run, so the
  * request is uncertain rather than refused.
  */
-export const NEW_AI_TAB_TIMEOUT_ERROR = 'Maestro desktop did not answer in time';
+export const NEW_AI_TAB_TIMEOUT_ERROR = 'Cldex desktop did not answer in time';
 
 /** The reason text when there is no window to ask. Nothing was delivered. */
-export const NEW_AI_TAB_NO_WINDOW_ERROR = 'Maestro desktop window is not available';
+export const NEW_AI_TAB_NO_WINDOW_ERROR = 'Cldex desktop window is not available';
 
 export function requestNewAITabWithPrompt(
 	getMainWindow: () => BrowserWindow | null,

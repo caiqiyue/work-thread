@@ -45,7 +45,7 @@ describe('ClaudeResetGrants', () => {
 		vi.setSystemTime(new Date('2026-12-01T12:00:00Z'));
 		getClaudeResetGrantsMock = vi.fn();
 		(global as any).window = (global as any).window ?? {};
-		(window as any).maestro = {
+		(window as any).cldex = {
 			agents: {
 				getClaudeResetGrants: getClaudeResetGrantsMock,
 				consumeClaudeResetGrant: vi.fn(),

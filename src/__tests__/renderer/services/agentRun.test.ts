@@ -34,7 +34,7 @@ const campaign: Campaign = {
 };
 
 function agentRunApi() {
-	return window.maestro.agentRun as unknown as {
+	return window.cldex.agentRun as unknown as {
 		list: ReturnType<typeof vi.fn>;
 		record: ReturnType<typeof vi.fn>;
 		show: ReturnType<typeof vi.fn>;

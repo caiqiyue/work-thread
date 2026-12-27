@@ -1,5 +1,5 @@
 /**
- * `maestro-cli cue suspend|resume|pipelines` - switch whole Cue pipelines off
+ * `cldex-cli cue suspend|resume|pipelines` - switch whole Cue pipelines off
  * and back on, by pipeline name, by owning agent, or by Left Bar group.
  *
  * The CLI twin of the Suspend / Resume buttons on the Cue modal's Pipeline List

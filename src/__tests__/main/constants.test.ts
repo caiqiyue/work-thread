@@ -20,13 +20,13 @@ import {
 describe('main/constants', () => {
 	describe('resolveSharedDataPath', () => {
 		it('shares the install data directory outside demo mode', () => {
-			expect(resolveSharedDataPath('/data/maestro', { enabled: false, path: '/tmp/demo' })).toBe(
-				'/data/maestro'
+			expect(resolveSharedDataPath('/data/cldex', { enabled: false, path: '/tmp/demo' })).toBe(
+				'/data/cldex'
 			);
 		});
 
 		it('keeps a demo profile sealed inside its own directory', () => {
-			expect(resolveSharedDataPath('/data/maestro', { enabled: true, path: '/tmp/demo' })).toBe(
+			expect(resolveSharedDataPath('/data/cldex', { enabled: true, path: '/tmp/demo' })).toBe(
 				'/tmp/demo'
 			);
 		});

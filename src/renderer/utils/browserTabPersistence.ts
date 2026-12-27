@@ -5,11 +5,11 @@ import {
 	parseBrowserViewportPreset,
 } from '../../shared/browserViewport';
 
-const BROWSER_TAB_PARTITION_PREFIX = 'persist:maestro-browser-session-';
+const BROWSER_TAB_PARTITION_PREFIX = 'persist:cldex-browser-session-';
 // Ephemeral (incognito) browser tabs use a partition WITHOUT the `persist:`
 // prefix, so Electron keeps their session data purely in memory and discards
 // it when the app quits.
-export const EPHEMERAL_BROWSER_TAB_PARTITION_PREFIX = 'maestro-ephemeral-';
+export const EPHEMERAL_BROWSER_TAB_PARTITION_PREFIX = 'cldex-ephemeral-';
 export const DEFAULT_BROWSER_TAB_URL = 'about:blank';
 export const DEFAULT_BROWSER_TAB_TITLE = 'New Tab';
 
@@ -162,7 +162,7 @@ export function isHttpBrowserTabUrl(url: string | null | undefined): boolean {
  * Electron resolves the `src` attribute with `new URL(src, location.href)` from
  * inside `WebViewElement.connectedCallback`, so an unparseable URL throws
  * "Failed to construct 'URL': Invalid URL" synchronously during React's commit
- * phase and takes the whole renderer tree down (MAESTRO-QX/QY/QZ).
+ * phase and takes the whole renderer tree down (CLDEX-QX/QY/QZ).
  *
  * `tab.url` is NOT guaranteed parseable: the webview's own navigation events
  * write it back, and `did-fail-load` reports the raw target as `validatedURL` -
@@ -174,7 +174,7 @@ export function isHttpBrowserTabUrl(url: string | null | undefined): boolean {
  *
  * Parsed WITHOUT a base, unlike Electron, so a relative path also falls back to
  * about:blank. Relative is never what a browser tab wants: the base is
- * `app://app/index.html`, so it would load Maestro's own bundle into the tab.
+ * `app://app/index.html`, so it would load Cldex's own bundle into the tab.
  */
 export function toWebviewSrc(url: string | null | undefined): string {
 	const trimmed = typeof url === 'string' ? url.trim() : '';

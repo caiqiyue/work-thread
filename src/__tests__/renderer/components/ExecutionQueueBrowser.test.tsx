@@ -879,7 +879,7 @@ describe('ExecutionQueueBrowser', () => {
 
 			expect(screen.getByText('WAITING FOR CONNECTION')).toHaveAttribute(
 				'title',
-				'This message will run after Maestro reconnects'
+				'This message will run after Cldex reconnects'
 			);
 		});
 

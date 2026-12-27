@@ -31,22 +31,22 @@ export function CadenzaHudRoot() {
 	// Same bridge the in-app layer rides; events are routed to this window's
 	// webContents by the main process (see cadenza HUD window wiring).
 	useEffect(() => {
-		const off = window.maestro?.process?.onRemoteCadenza?.((payload) => {
+		const off = window.cldex?.process?.onRemoteCadenza?.((payload) => {
 			applyCadenzaPayload(payload);
 		});
 		// A chat "point" chip flashes a cadenza; main routes it here since cadenzas
 		// live in this HUD renderer.
-		const offFlash = window.maestro?.process?.onRemoteCadenzaFlash?.((id) => {
+		const offFlash = window.cldex?.process?.onRemoteCadenzaFlash?.((id) => {
 			useCadenzaStore.getState().flashItem(id);
 		});
 		// The "stash all cadenzas" hotkey is pressed in the main window; the cards
 		// are here, so main mirrors the toggle into this renderer.
-		const offHidden = window.maestro?.process?.onRemoteCadenzaHidden?.((hidden) => {
+		const offHidden = window.cldex?.process?.onRemoteCadenzaHidden?.((hidden) => {
 			useCadenzaStore.getState().setHidden(hidden);
 		});
 		// Tell main the subscription is live so it can flush the cadenza that
 		// triggered this (lazily created) window - otherwise the first one is lost.
-		window.maestro?.process?.notifyCadenzaHudReady?.();
+		window.cldex?.process?.notifyCadenzaHudReady?.();
 		return () => {
 			off?.();
 			offFlash?.();

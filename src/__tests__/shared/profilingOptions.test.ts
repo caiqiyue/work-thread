@@ -9,8 +9,8 @@ import {
 
 const agents = [
 	{ id: 'a1', name: 'Docs' },
-	{ id: 'a2', name: '🎼 Maestro' },
-	{ id: 'a3', name: 'Maestro Cue' },
+	{ id: 'a2', name: '🎼 Cldex' },
+	{ id: 'a3', name: 'Cldex Cue' },
 ];
 
 describe('profiling start options', () => {
@@ -34,7 +34,7 @@ describe('profiling start options', () => {
 	});
 
 	describe('resolveProfilingStartDefaults', () => {
-		it('first time: 1m and the agent named Maestro, emoji and case ignored, checked', () => {
+		it('first time: 1m and the agent named Cldex, emoji and case ignored, checked', () => {
 			expect(resolveProfilingStartDefaults(agents, null)).toEqual({
 				maxDuration: '1m',
 				sendTo: true,
@@ -42,7 +42,7 @@ describe('profiling start options', () => {
 			});
 		});
 
-		it('first time with no Maestro agent: unchecked, nothing picked', () => {
+		it('first time with no Cldex agent: unchecked, nothing picked', () => {
 			expect(resolveProfilingStartDefaults([agents[0], agents[2]], null)).toEqual({
 				maxDuration: '1m',
 				sendTo: false,
@@ -56,7 +56,7 @@ describe('profiling start options', () => {
 			).toEqual({ maxDuration: '5m', sendTo: true, agentId: 'a1' });
 		});
 
-		it('falls back to Maestro when the last target is gone, keeping sending off if it was off', () => {
+		it('falls back to Cldex when the last target is gone, keeping sending off if it was off', () => {
 			expect(
 				resolveProfilingStartDefaults(agents, {
 					maxDuration: 'full',

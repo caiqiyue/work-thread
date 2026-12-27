@@ -24,7 +24,7 @@ vi.mock('os', async () => {
 	// for Node.js built-ins in Vitest's SSR mode.
 	// eslint-disable-next-line @typescript-eslint/no-require-imports
 	const realOs = await import('node:os');
-	const homedirMock = vi.fn(() => '/tmp/maestro-session-storage-home');
+	const homedirMock = vi.fn(() => '/tmp/cldex-session-storage-home');
 	const overrides = { homedir: homedirMock, tmpdir: realOs.tmpdir };
 	return {
 		...realOs,
@@ -36,7 +36,7 @@ vi.mock('os', async () => {
 vi.mock('electron', () => ({
 	app: {
 		getPath: vi.fn(() =>
-			path.join('/tmp/maestro-session-storage-home', 'Library', 'Application Support', 'Maestro')
+			path.join('/tmp/cldex-session-storage-home', 'Library', 'Application Support', 'Cldex')
 		),
 	},
 }));
@@ -304,7 +304,7 @@ describe('OpenCodeSessionStorage', () => {
 
 describe('CodexSessionStorage', () => {
 	/** A second CODEX_HOME account, used by the account fan-out test. */
-	const codexWorkAccountDir = path.join('/tmp/maestro-session-storage-home', '.codex-work');
+	const codexWorkAccountDir = path.join('/tmp/cldex-session-storage-home', '.codex-work');
 
 	afterEach(async () => {
 		await fs.rm(codexWorkAccountDir, { recursive: true, force: true });
@@ -414,13 +414,13 @@ describe('CodexSessionStorage', () => {
 describe('CopilotSessionStorage', () => {
 	let originalCopilotHome: string | undefined;
 	const copilotSessionStateDir = path.join(
-		'/tmp/maestro-session-storage-home',
+		'/tmp/cldex-session-storage-home',
 		'.copilot',
 		'session-state'
 	);
 
 	/** A second COPILOT_HOME account, used by the account fan-out test. */
-	const copilotWorkAccountDir = path.join('/tmp/maestro-session-storage-home', '.copilot-work');
+	const copilotWorkAccountDir = path.join('/tmp/cldex-session-storage-home', '.copilot-work');
 
 	async function writeCopilotSessionFixture(
 		sessionId: string,
@@ -438,7 +438,7 @@ describe('CopilotSessionStorage', () => {
 	beforeEach(async () => {
 		originalCopilotHome = process.env.COPILOT_HOME;
 		delete process.env.COPILOT_HOME;
-		await fs.rm(path.join('/tmp/maestro-session-storage-home', '.copilot'), {
+		await fs.rm(path.join('/tmp/cldex-session-storage-home', '.copilot'), {
 			recursive: true,
 			force: true,
 		});
@@ -446,7 +446,7 @@ describe('CopilotSessionStorage', () => {
 	});
 
 	afterEach(async () => {
-		await fs.rm(path.join('/tmp/maestro-session-storage-home', '.copilot'), {
+		await fs.rm(path.join('/tmp/cldex-session-storage-home', '.copilot'), {
 			recursive: true,
 			force: true,
 		});

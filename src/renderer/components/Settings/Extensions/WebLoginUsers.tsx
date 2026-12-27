@@ -63,7 +63,7 @@ export function WebLoginUsers({ theme }: WebLoginUsersProps) {
 
 	const refresh = useCallback(async () => {
 		try {
-			const list = await window.maestro.webLogin.listUsers();
+			const list = await window.cldex.webLogin.listUsers();
 			setUsers(list);
 			setLoadError(null);
 		} catch (err) {
@@ -102,7 +102,7 @@ export function WebLoginUsers({ theme }: WebLoginUsersProps) {
 		}
 		setCreating(true);
 		try {
-			const created = await window.maestro.webLogin.createUser({
+			const created = await window.cldex.webLogin.createUser({
 				username,
 				password,
 				...(displayName.trim() ? { displayName } : {}),
@@ -138,7 +138,7 @@ export function WebLoginUsers({ theme }: WebLoginUsersProps) {
 			}
 			setRowBusyId(user.id);
 			try {
-				await window.maestro.webLogin.setPassword(user.id, resetPassword);
+				await window.cldex.webLogin.setPassword(user.id, resetPassword);
 				closeResetForm();
 				await refresh();
 				notifyToast({
@@ -159,7 +159,7 @@ export function WebLoginUsers({ theme }: WebLoginUsersProps) {
 		async (user: WebUserPublic) => {
 			setRowBusyId(user.id);
 			try {
-				await window.maestro.webLogin.setDisabled(user.id, !user.disabled);
+				await window.cldex.webLogin.setDisabled(user.id, !user.disabled);
 				await refresh();
 				notifyToast({
 					color: user.disabled ? 'green' : 'yellow',
@@ -181,7 +181,7 @@ export function WebLoginUsers({ theme }: WebLoginUsersProps) {
 		async (user: WebUserPublic) => {
 			setRowBusyId(user.id);
 			try {
-				await window.maestro.webLogin.deleteUser(user.id);
+				await window.cldex.webLogin.deleteUser(user.id);
 				setConfirmDeleteId(null);
 				await refresh();
 				notifyToast({
@@ -217,8 +217,8 @@ export function WebLoginUsers({ theme }: WebLoginUsersProps) {
 				<span>
 					The web interface is served over plain HTTP on your network. Passwords typed on the LAN
 					travel in the clear. Use the Remote Control tunnel or a network you trust. This
-					machine&apos;s maestro-cli is never asked to log in; every browser is, including one on
-					this machine.
+					machine&apos;s cldex-cli is never asked to log in; every browser is, including one on this
+					machine.
 				</span>
 			</div>
 

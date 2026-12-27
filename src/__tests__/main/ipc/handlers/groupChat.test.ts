@@ -35,7 +35,7 @@ import type { GroupChatHistoryEntry } from '../../../../shared/group-chat-types'
 // The queue writes a real `queue.json`. One fixed path let two checkouts running
 // the suite at once read each other's queue, and a failed run left its items
 // behind for the next one.
-const groupChatsDir = join(tmpdir(), `maestro-test-group-chats-${process.pid}`);
+const groupChatsDir = join(tmpdir(), `cldex-test-group-chats-${process.pid}`);
 afterAll(() => rmSync(groupChatsDir, { recursive: true, force: true }));
 
 // Mock electron's ipcMain
@@ -1430,21 +1430,21 @@ describe('isExpectedGroomingFailure', () => {
 	// resetContext grooms a participant for a context summary and always recovers
 	// by starting a fresh session. Failures caused by the user's environment are
 	// therefore expected and must not reach Sentry.
-	it('treats a deleted provider session as expected (MAESTRO-JB)', () => {
+	it('treats a deleted provider session as expected (CLDEX-JB)', () => {
 		expect(isExpectedGroomingFailure(new Error('Session not found: abc-123'))).toBe(true);
 	});
 
-	it('treats an uninstalled agent as expected (MAESTRO-KA)', () => {
+	it('treats an uninstalled agent as expected (CLDEX-KA)', () => {
 		expect(isExpectedGroomingFailure(new Error('Agent claude-code is not available'))).toBe(true);
 	});
 
-	it('treats a grooming process that would not launch as expected (MAESTRO-JS)', () => {
+	it('treats a grooming process that would not launch as expected (CLDEX-JS)', () => {
 		expect(
 			isExpectedGroomingFailure(new Error('Failed to spawn grooming process for claude-code'))
 		).toBe(true);
 	});
 
-	it('treats revoked provider credentials as expected (MAESTRO-K7)', () => {
+	it('treats revoked provider credentials as expected (CLDEX-K7)', () => {
 		expect(
 			isExpectedGroomingFailure(
 				new Error(
@@ -1464,7 +1464,7 @@ describe('isExpectedGroomingFailure', () => {
 		expect(isExpectedGroomingFailure(undefined)).toBe(false);
 	});
 
-	it('treats account and connection errors the parser already classified as expected (MAESTRO-K7)', () => {
+	it('treats account and connection errors the parser already classified as expected (CLDEX-K7)', () => {
 		for (const [type, message] of [
 			['auth_expired', 'Grooming error: Authentication failed. Sign in again to continue.'],
 			['auth_expired', 'Grooming error: Unauthorized access. Please check your API key.'],
@@ -1481,7 +1481,7 @@ describe('isExpectedGroomingFailure', () => {
 		}
 	});
 
-	it('treats provider wordings of a missing session as expected (MAESTRO-JB)', () => {
+	it('treats provider wordings of a missing session as expected (CLDEX-JB)', () => {
 		expect(
 			isExpectedGroomingFailure(
 				new Error(

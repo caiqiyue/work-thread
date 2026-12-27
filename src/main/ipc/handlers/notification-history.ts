@@ -20,10 +20,10 @@ export function registerNotificationHistoryHandlers(): void {
 		records: NotificationHistoryRecord[];
 		legacyMigrationComplete: boolean;
 	}>({
-		name: 'maestro-notification-history',
+		name: 'cldex-notification-history',
 		cwd,
 		defaults: { records: [], legacyMigrationComplete: false },
-		deserialize: createStoreDeserializer(path.join(cwd, 'maestro-notification-history.json')),
+		deserialize: createStoreDeserializer(path.join(cwd, 'cldex-notification-history.json')),
 	});
 	const broadcast = createSafeSend(() => BrowserWindow.getAllWindows());
 	let revision = 0;

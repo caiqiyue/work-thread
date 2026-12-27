@@ -89,11 +89,11 @@ export type AgentErrorPatterns = {
  *   "Claude AI usage limit reached|1755500000"   (legacy epoch form)
  *
  * ANCHORED at the start and length-capped on purpose. A result body is ordinary
- * assistant prose, and Maestro's own agents discuss usage limits constantly, so
+ * assistant prose, and Cldex's own agents discuss usage limits constantly, so
  * anything looser turns a normal answer into a phantom failure.
  *
  * The limit KINDS are enumerated rather than wildcarded, and the list is the same
- * one `LIMIT_REGEX` in `src/maestro-p/tui-driver.ts` uses. A wildcard matched
+ * one `LIMIT_REGEX` in `src/cldex-p/tui-driver.ts` uses. A wildcard matched
  * "You've hit your disk limit" and would hand an ordinary answer to the retry
  * scheduler as a quota outage; the two matchers reading the same banner must not
  * disagree about what counts as one.
@@ -123,7 +123,7 @@ export function isClaudeLimitNotice(text: string): boolean {
 // whichever surface shows it, because only that surface knows the credential:
 // telling an ANTHROPIC_AUTH_TOKEN agent to run a login command sends the user
 // somewhere that cannot help, and `claude login` is not even a real command (the
-// CLI's flow is the `/login` slash command). Maestro signs the user in from the
+// CLI's flow is the `/login` slash command). Cldex signs the user in from the
 // ReauthModal, so no message here should name a terminal command.
 const CLAUDE_ERROR_PATTERNS: AgentErrorPatterns = {
 	auth_expired: [
@@ -390,7 +390,7 @@ const OPENCODE_ERROR_PATTERNS: AgentErrorPatterns = {
 	// a spent plan window is not a transient throttle. OpenCode Go reports
 	// "Go usage limit exceeded"; without these it parsed as `unknown`, so the
 	// retry paths ignored it and group chat grooming reported it to Sentry as
-	// a Maestro fault (MAESTRO-17W).
+	// a Cldex fault (CLDEX-17W).
 	rate_limited: [
 		{
 			pattern: /usage.?limit|hit your.*limit/i,
@@ -469,7 +469,7 @@ const OPENCODE_ERROR_PATTERNS: AgentErrorPatterns = {
 			//
 			// Note: opencode itself surfaces this exact string for causes other
 			// than a truly deleted session (OPENCODE_SERVER_PASSWORD auth
-			// mismatches, corrupted session JSON) - Maestro can't distinguish
+			// mismatches, corrupted session JSON) - Cldex can't distinguish
 			// those from a real deletion once opencode has collapsed them into
 			// the same message.
 			pattern: /\bsession not found\b/i,
@@ -771,7 +771,7 @@ const CODEX_ERROR_PATTERNS: AgentErrorPatterns = {
 			// The CLI exits 1 with stderr like:
 			//   "thread/resume: thread/resume failed: no rollout found for thread id <uuid>"
 			// Without this pattern it fell through to a dead-end "Agent exited with
-			// code 1" crash instead of Maestro's in-place fresh-session recovery
+			// code 1" crash instead of Cldex's in-place fresh-session recovery
 			// (which re-seeds the prior conversation from the tab transcript). See #1042.
 			pattern: /no rollout found|rollout not found/i,
 			message: 'Previous Codex session could not be found. Starting fresh conversation.',
@@ -938,7 +938,7 @@ const FACTORY_DROID_ERROR_PATTERNS: AgentErrorPatterns = {
 
 /**
  * Actionable message shown when an SSH remote host answers with a Windows shell.
- * Maestro builds the remote command for a POSIX shell (see ssh-command-builder.ts:
+ * Cldex builds the remote command for a POSIX shell (see ssh-command-builder.ts:
  * /bin/bash --norc --noprofile + single-quote escaping), which cmd.exe and
  * PowerShell cannot run. The fix is on the host: point OpenSSH's DefaultShell at
  * Git Bash or WSL bash (see src/shared/sshRemoteShell.ts and issue #995).
@@ -1051,7 +1051,7 @@ export const SSH_ERROR_PATTERNS: AgentErrorPatterns = {
 
 	agent_crashed: [
 		// Windows remote host detection (issue #995).
-		// Maestro builds the remote command for a POSIX shell. When the SSH
+		// Cldex builds the remote command for a POSIX shell. When the SSH
 		// remote is Windows, its default shell (cmd.exe or PowerShell) cannot
 		// run /bin/bash and the process dies with a bare exit 1. The phrases
 		// below are emitted ONLY by Windows shells, never by a POSIX shell, so

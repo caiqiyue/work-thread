@@ -5,7 +5,7 @@
  *
  *   GET https://api.anthropic.com/api/oauth/usage?cedar_ember=1&skip_spend=1
  *
- * It answers in well under a second, where the `maestro-p --status` probe
+ * It answers in well under a second, where the `cldex-p --status` probe
  * starts a whole Claude Code TUI and scrapes its screen. It also carries the
  * account's reset grants (`cedar_ember`), which the screen never shows.
  *

@@ -1,5 +1,5 @@
 /**
- * `{{INCLUDE:name}}` expansion for Maestro prompts.
+ * `{{INCLUDE:name}}` expansion for Cldex prompts.
  *
  * Both prompt loaders resolve includes: the desktop's prompt manager
  * (`src/main/prompt-manager.ts`) and the CLI's (`src/cli/services/prompt-loader.ts`).

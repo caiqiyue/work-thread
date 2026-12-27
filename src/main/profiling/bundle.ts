@@ -37,9 +37,9 @@ function completenessLine(meta: ProfileMetadata): string {
 
 function readme(meta: ProfileMetadata): string {
 	return [
-		'# Maestro Performance Profile bundle',
+		'# Cldex Performance Profile bundle',
 		'',
-		`Captured ${meta.capturedAt} from Maestro v${meta.appVersion} (${meta.platform} ${meta.arch}).`,
+		`Captured ${meta.capturedAt} from Cldex v${meta.appVersion} (${meta.platform} ${meta.arch}).`,
 		`Recording ran for ${(meta.profilingDurationMs / 1000).toFixed(1)}s.`,
 		'',
 		completenessLine(meta),

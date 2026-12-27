@@ -47,7 +47,7 @@ import 'react-diff-view/style/index.css';
 
 export type GitDiffViewType = 'unified' | 'split';
 
-const VIEW_TYPE_STORAGE_KEY = 'maestro.gitDiffViewer.viewType';
+const VIEW_TYPE_STORAGE_KEY = 'cldex.gitDiffViewer.viewType';
 
 const NO_OUTDATED: ReadonlySet<string> = new Set();
 
@@ -315,7 +315,7 @@ export const GitDiffViewer = memo(function GitDiffViewer({
 	}, [canReview, reviewKey, dropEditor]);
 
 	// A discard of this repo's review from anywhere (the tray's Discard, or
-	// `maestro-cli diff-review clear`) closes the open box too, so closing the
+	// `cldex-cli diff-review clear`) closes the open box too, so closing the
 	// viewer cannot park the discarded text again. Keyed on the repo as well,
 	// so switching repos (handled above) is not mistaken for a discard.
 	const discardCount = useDiffReviewStore((s) => s.discardsByKey[reviewKey] ?? 0);
@@ -388,7 +388,7 @@ export const GitDiffViewer = memo(function GitDiffViewer({
 			const trimmed = body.trim();
 			if (!current || !trimmed) return;
 			const store = useDiffReviewStore.getState();
-			// An edited comment can vanish under the open box (`maestro-cli
+			// An edited comment can vanish under the open box (`cldex-cli
 			// diff-review remove`); saving it then puts it back rather than
 			// dropping what the user typed.
 			const stillThere = (store.commentsByKey[reviewKey] ?? []).some((c) => c.id === current.id);
@@ -558,7 +558,7 @@ export const GitDiffViewer = memo(function GitDiffViewer({
 			byKey.set(key, [...(byKey.get(key) ?? []), comment]);
 		}
 		// A box with no saved comment to draw it in: a new comment, or an edit
-		// whose comment was removed under it (`maestro-cli diff-review remove`).
+		// whose comment was removed under it (`cldex-cli diff-review remove`).
 		// Either way it stays on its lines, so the text typed in it survives.
 		const editingOrphan = !!editing?.id && !comments.some((c) => c.id === editing.id);
 		const newDraftKey =

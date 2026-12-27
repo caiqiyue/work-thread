@@ -1,5 +1,5 @@
 /**
- * useAgentCommandExitListener - registers `window.maestro.process.onCommandExit`
+ * useAgentCommandExitListener - registers `window.cldex.process.onCommandExit`
  *
  * Fires when a shell command spawned via `runCommand` finishes. If any AI
  * tab is still busy the session stays busy (the exit code only governs the
@@ -21,7 +21,7 @@ export function useAgentCommandExitListener(): void {
 		const setSessions = useSessionStore.getState().setSessions;
 		const getSessions = () => useSessionStore.getState().sessions;
 
-		const unsubscribe = window.maestro.process.onCommandExit((sessionId: string, code: number) => {
+		const unsubscribe = window.cldex.process.onCommandExit((sessionId: string, code: number) => {
 			// Window scoping: ignore agents this window doesn't own (broadcast events).
 			if (!ownedGate.current?.(sessionId)) return;
 			const actualSessionId = sessionId;

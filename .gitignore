@@ -1,4 +1,4 @@
-# Maestro
+# Cldex
 NOTES.md
 REFACTORING.md
 Auto\ Run\ Docs/
@@ -7,8 +7,8 @@ Work\ Trees/
 community-data/
 .mcp.json
 specs/
-.maestro/
-maestro-cue.yaml
+.cldex/
+cldex-cue.yaml
 sm/
 
 # Tests

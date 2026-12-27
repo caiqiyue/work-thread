@@ -529,7 +529,7 @@ export const SummaryCards = memo(function SummaryCards({
 
 	// Open tabs: every chip the tab strips draw (AI, file, browser, terminal).
 	// Hidden AI tabs (consults) draw no chip. The same rules answer
-	// `maestro-cli session list --type all`, so the two numbers agree (#2008).
+	// `cldex-cli session list --type all`, so the two numbers agree (#2008).
 	const openTabs = useMemo(() => {
 		const byType = { ai: 0, file: 0, browser: 0, terminal: 0 };
 		let unread = 0;

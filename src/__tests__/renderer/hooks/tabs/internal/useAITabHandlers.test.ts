@@ -71,7 +71,7 @@ describe('useAITabHandlers', () => {
 		runtimeMocks.isWebDesktop.mockReturnValue(true);
 		const requestNewTab = vi.fn(() => new Promise(() => {}));
 		(
-			window.maestro.web as typeof window.maestro.web & { requestNewTab: typeof requestNewTab }
+			window.cldex.web as typeof window.cldex.web & { requestNewTab: typeof requestNewTab }
 		).requestNewTab = requestNewTab;
 
 		const { result } = renderHook(() => useAITabHandlers());
@@ -95,7 +95,7 @@ describe('useAITabHandlers', () => {
 		} as any);
 		const requestNewTab = vi.fn().mockResolvedValue({ tabId: 'ai-2' });
 		(
-			window.maestro.web as typeof window.maestro.web & { requestNewTab: typeof requestNewTab }
+			window.cldex.web as typeof window.cldex.web & { requestNewTab: typeof requestNewTab }
 		).requestNewTab = requestNewTab;
 
 		const { result } = renderHook(() => useAITabHandlers());
@@ -126,7 +126,7 @@ describe('useAITabHandlers', () => {
 			return { tabId: 'ai-2' };
 		});
 		(
-			window.maestro.web as typeof window.maestro.web & { requestNewTab: typeof requestNewTab }
+			window.cldex.web as typeof window.cldex.web & { requestNewTab: typeof requestNewTab }
 		).requestNewTab = requestNewTab;
 
 		const { result } = renderHook(() => useAITabHandlers());
@@ -150,7 +150,7 @@ describe('useAITabHandlers', () => {
 				})
 		);
 		(
-			window.maestro.web as typeof window.maestro.web & { requestNewTab: typeof requestNewTab }
+			window.cldex.web as typeof window.cldex.web & { requestNewTab: typeof requestNewTab }
 		).requestNewTab = requestNewTab;
 		const textarea = document.createElement('textarea');
 		document.body.appendChild(textarea);
@@ -177,12 +177,12 @@ describe('useAITabHandlers', () => {
 	it('routes browser closes to the desktop without minting a local replacement', async () => {
 		setupSession({ id: 'session-1', aiTabs: [createMockAITab({ id: 'ai-1' })] });
 		runtimeMocks.isWebDesktop.mockReturnValue(true);
-		window.maestro.web.requestCloseTab = vi.fn().mockResolvedValue(true);
+		window.cldex.web.requestCloseTab = vi.fn().mockResolvedValue(true);
 		const { result } = renderHook(() => useAITabHandlers());
 
 		await act(async () => result.current.handleTabClose('ai-1'));
 
-		expect(window.maestro.web.requestCloseTab).toHaveBeenCalledWith('session-1', 'ai-1');
+		expect(window.cldex.web.requestCloseTab).toHaveBeenCalledWith('session-1', 'ai-1');
 		// Inventory sync supplies the replacement id minted by the desktop.
 		expect(getSession().aiTabs.map((tab) => tab.id)).toEqual(['ai-1']);
 	});
@@ -190,16 +190,16 @@ describe('useAITabHandlers', () => {
 	it('only sends a browser close after draft confirmation', async () => {
 		setupSession({ id: 'session-1', aiTabs: [createMockAITab({ id: 'ai-1' })] });
 		runtimeMocks.isWebDesktop.mockReturnValue(true);
-		window.maestro.web.requestCloseTab = vi.fn().mockResolvedValue(true);
+		window.cldex.web.requestCloseTab = vi.fn().mockResolvedValue(true);
 		setLiveDraft('ai-1', 'keep until confirmed');
 		const { result } = renderHook(() => useAITabHandlers());
 
 		act(() => result.current.handleTabClose('ai-1'));
-		expect(window.maestro.web.requestCloseTab).not.toHaveBeenCalled();
+		expect(window.cldex.web.requestCloseTab).not.toHaveBeenCalled();
 		expect(getLiveDraft('ai-1')).toBe('keep until confirmed');
 		await act(async () => useModalStore.getState().modals.get('confirm')?.data?.onConfirm());
 
-		expect(window.maestro.web.requestCloseTab).toHaveBeenCalledWith('session-1', 'ai-1');
+		expect(window.cldex.web.requestCloseTab).toHaveBeenCalledWith('session-1', 'ai-1');
 		expect(getLiveDraft('ai-1')).toBeUndefined();
 	});
 
@@ -208,7 +208,7 @@ describe('useAITabHandlers', () => {
 		async (failure) => {
 			setupSession({ aiTabs: [createMockAITab({ id: 'ai-1' })] });
 			runtimeMocks.isWebDesktop.mockReturnValue(true);
-			window.maestro.web.requestCloseTab =
+			window.cldex.web.requestCloseTab =
 				failure === 'unavailable'
 					? vi.fn().mockResolvedValue(false)
 					: vi.fn().mockRejectedValue(new Error('disconnected'));
@@ -235,12 +235,12 @@ describe('useAITabHandlers', () => {
 			],
 		});
 		runtimeMocks.isWebDesktop.mockReturnValue(true);
-		window.maestro.web.requestCloseTab = vi.fn().mockResolvedValue(true);
+		window.cldex.web.requestCloseTab = vi.fn().mockResolvedValue(true);
 		const { result } = renderHook(() => useAITabHandlers());
 
 		await act(async () => result.current.handleCloseAllTabs());
 
-		expect(vi.mocked(window.maestro.web.requestCloseTab).mock.calls).toEqual([
+		expect(vi.mocked(window.cldex.web.requestCloseTab).mock.calls).toEqual([
 			['session-1', 'ai-1'],
 			['session-1', 'ai-2'],
 		]);
@@ -387,7 +387,7 @@ describe('useAITabHandlers', () => {
 			result.current.handleTabStar('ai-1', true);
 		});
 
-		expect(window.maestro.agentSessions.setSessionStarred).toHaveBeenCalledWith(
+		expect(window.cldex.agentSessions.setSessionStarred).toHaveBeenCalledWith(
 			'codex',
 			'/repo',
 			'agent-1',

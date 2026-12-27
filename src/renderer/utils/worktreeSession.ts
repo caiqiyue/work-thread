@@ -155,7 +155,7 @@ export function buildWorktreeSession(params: BuildWorktreeSessionParams): Sessio
  */
 export function recordWorktreeAgentsCreated(sessions: readonly Session[]): void {
 	for (const session of sessions) {
-		void window.maestro.stats.recordSessionCreated({
+		void window.cldex.stats.recordSessionCreated({
 			sessionId: session.id,
 			agentType: session.toolType,
 			projectPath: session.cwd,

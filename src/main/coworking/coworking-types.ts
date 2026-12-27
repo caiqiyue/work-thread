@@ -3,7 +3,7 @@
  *
  * Coworking exposes the active AI tab's session terminals to the agent as MCP
  * tools (`list_terminals`, `read_terminal`). The MCP server runs as a stdio
- * subprocess spawned by the agent's MCP client; it talks back to Maestro main
+ * subprocess spawned by the agent's MCP client; it talks back to Cldex main
  * via a private Unix-domain-socket / named-pipe IPC bridge.
  */
 
@@ -18,13 +18,13 @@ export type {
 } from '../../shared/coworkingBrowser';
 
 /** Public name of the MCP server entry written into each agent's user-level config. */
-export const COWORKING_MCP_SERVER_NAME = 'maestro-coworking';
+export const COWORKING_MCP_SERVER_NAME = 'cldex-coworking';
 
 /** Env var name read by the MCP-server subprocess to find the IPC bridge socket. */
-export const COWORKING_SOCKET_ENV_VAR = 'MAESTRO_COWORKING_SOCKET';
+export const COWORKING_SOCKET_ENV_VAR = 'CLDEX_COWORKING_SOCKET';
 
 /**
- * Env var name carrying the OWNING Maestro window's bridge socket path, injected
+ * Env var name carrying the OWNING Cldex window's bridge socket path, injected
  * per-spawn by ProcessManager into the agent CLI env. Takes precedence over
  * COWORKING_SOCKET_ENV_VAR, which lives in the shared user-level MCP config as a
  * single global value (last install wins). Agent CLIs that propagate parent env
@@ -33,15 +33,15 @@ export const COWORKING_SOCKET_ENV_VAR = 'MAESTRO_COWORKING_SOCKET';
  * config. CLIs that do NOT propagate env (Codex) fall back to
  * COWORKING_SOCKET_ENV_VAR and are single-window only.
  */
-export const COWORKING_SOCKET_OVERRIDE_ENV_VAR = 'MAESTRO_COWORKING_SOCKET_OVERRIDE';
+export const COWORKING_SOCKET_OVERRIDE_ENV_VAR = 'CLDEX_COWORKING_SOCKET_OVERRIDE';
 
 /**
- * Env var name carrying the Maestro session id of the agent process that owns
+ * Env var name carrying the Cldex session id of the agent process that owns
  * this MCP subprocess. Set by the main process at agent-CLI spawn time; relied
- * on at handshake to bind the bridge connection to one Maestro session, so an
+ * on at handshake to bind the bridge connection to one Cldex session, so an
  * agent can never read another agent's terminals regardless of UI focus.
  */
-export const COWORKING_SESSION_ID_ENV_VAR = 'MAESTRO_COWORKING_SESSION_ID';
+export const COWORKING_SESSION_ID_ENV_VAR = 'CLDEX_COWORKING_SESSION_ID';
 
 /**
  * Description of a terminal tab as advertised to the agent via `list_terminals`.
@@ -59,7 +59,7 @@ export interface CoworkingTerminalEntry {
 
 /**
  * Internal registry record. `tabUuid` is the canonical TerminalTab.id used
- * to fetch buffers from the renderer; `sessionId` is the owning Maestro
+ * to fetch buffers from the renderer; `sessionId` is the owning Cldex
  * session (a.k.a. "agent" in user-facing language). The renderer pushes
  * these via the preload bridge whenever tabs open / close / rename, and
  * whenever the active session changes.
@@ -71,7 +71,7 @@ export interface CoworkingTerminalRecord extends CoworkingTerminalEntry {
 
 /**
  * Server spec written into each agent's user-level MCP config.
- * Stable across Maestro upgrades because both `command` and `socketPath`
+ * Stable across Cldex upgrades because both `command` and `socketPath`
  * are absolute paths under the OS userData dir.
  */
 export interface CoworkingMcpServerSpec {
@@ -133,7 +133,7 @@ export function parseCoworkingId(id: string): number | null {
 // main-process-internal record type and the id helpers live here.
 
 /** Internal registry record. `tabUuid` is the renderer BrowserTab.id used to
- *  drive the live webview; `sessionId` is the owning Maestro session.
+ *  drive the live webview; `sessionId` is the owning Cldex session.
  *  `hiddenFromAgent` mirrors the per-tab eye toggle: hidden records keep their
  *  stable `browser:N` id (so unhiding never renumbers) but are excluded from
  *  every agent-facing list/read/interact lookup in the registry. */

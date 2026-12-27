@@ -1,5 +1,5 @@
 /**
- * Cue Engine Core - thin façade for Maestro Cue event-driven automation.
+ * Cue Engine Core - thin façade for Cldex Cue event-driven automation.
  *
  * Coordinates a small set of single-responsibility services. The engine itself
  * owns no Cue runtime state - every mutable thing (sessions, dedup keys, run
@@ -754,7 +754,7 @@ export class CueEngine {
 			this.leaseBlockedReason = result.reason;
 			this.meteredOnLog(
 				'warn',
-				`[CUE] Not starting: ${result.reason}. Only one Maestro process may run Cue for a data directory, or every subscription would fire twice.`
+				`[CUE] Not starting: ${result.reason}. Only one Cldex process may run Cue for a data directory, or every subscription would fire twice.`
 			);
 			return false;
 		} catch (err) {
@@ -862,12 +862,12 @@ export class CueEngine {
 		if (stillHeld) return true;
 		this.meteredOnLog(
 			'warn',
-			'[CUE] Another Maestro process took over the Cue engine lease; stopping this engine so subscriptions do not fire twice.'
+			'[CUE] Another Cldex process took over the Cue engine lease; stopping this engine so subscriptions do not fire twice.'
 		);
 		this.stopInternal({ preserveSharedQueue: true });
 		// Cue is still switched on, so keep watching: when that process quits this
 		// one takes the engine back rather than staying idle until a restart.
-		this.leaseBlockedReason = 'Another Maestro process took over the Cue engine lease';
+		this.leaseBlockedReason = 'Another Cldex process took over the Cue engine lease';
 		this.scheduleLeaseRetry();
 		return false;
 	}
@@ -1117,7 +1117,7 @@ export class CueEngine {
 	}
 
 	/**
-	 * The fleet summary behind the Dashboard tab and `maestro-cli cue fleet`:
+	 * The fleet summary behind the Dashboard tab and `cldex-cli cue fleet`:
 	 * runs by hour, upcoming fires, chains and what needs attention.
 	 */
 	getFleetSummary(nowMs: number = Date.now()): CueFleetSummary {
@@ -1279,7 +1279,7 @@ export class CueEngine {
 	/**
 	 * Persist updated global Cue settings to every known cue.yaml on disk and
 	 * refresh the in-memory session configs so the engine immediately reflects
-	 * the new values. Used by the Settings → Encore Features → Maestro Cue
+	 * the new values. Used by the Settings → Encore Features → Cldex Cue
 	 * panel, which autosaves on change without involving the pipeline editor.
 	 *
 	 * Strategy: read each unique session config root's raw YAML, swap only the
@@ -1588,7 +1588,7 @@ export class CueEngine {
 			// fills it in; a manual trigger does not, so without this enrichment the
 			// agent receives an empty task list and reports "nothing to do" even when
 			// the watched file has open tasks (issue #1151). Scan the watched file(s)
-			// now so Run Now / `maestro-cli cue trigger` behaves like the auto scan.
+			// now so Run Now / `cldex-cli cue trigger` behaves like the auto scan.
 			const taskPayload =
 				sub.event === 'task.pending' && sub.watch
 					? this.buildManualTaskPendingPayload(ownerSessionId, sub.watch)

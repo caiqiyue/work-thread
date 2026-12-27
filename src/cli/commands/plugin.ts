@@ -1,7 +1,7 @@
 /**
- * Maestro plugin authoring CLI commands.
+ * Cldex plugin authoring CLI commands.
  *
- * `maestro plugin` lets a plugin author scaffold, validate, sign, and package a
+ * `cldex plugin` lets a plugin author scaffold, validate, sign, and package a
  * plugin without the desktop app. The manifest/signature contracts are the pure
  * shared modules under src/shared/plugins (the same ones the host loads against),
  * so a plugin that validates and signs here is byte-identical to what the main
@@ -43,7 +43,7 @@ import {
 import type { SignatureManifest, SignatureStatus } from '../../shared/plugins/signing';
 import { collectPluginArchiveFiles, packPluginArchive } from '../../shared/plugins/plugin-archive';
 
-/** Version of @maestro/plugin-sdk the scaffold pins (kept in sync with the SDK). */
+/** Version of @cldex/plugin-sdk the scaffold pins (kept in sync with the SDK). */
 const PLUGIN_SDK_VERSION = '0.2.0';
 
 export interface PluginInitOptions {
@@ -252,8 +252,8 @@ function buildManifest(id: string, name: string, tier: PluginTier): Record<strin
 		name,
 		version: '0.1.0',
 		tier,
-		maestro: { minHostApi: HOST_API_VERSION },
-		description: `${name} - a Maestro plugin.`,
+		cldex: { minHostApi: HOST_API_VERSION },
+		description: `${name} - a Cldex plugin.`,
 		contributes: {},
 	};
 	if (tier !== 0) {
@@ -265,31 +265,31 @@ function buildManifest(id: string, name: string, tier: PluginTier): Record<strin
 	return manifest;
 }
 
-/** The tier-1 sandboxed entrypoint stub (typed against @maestro/plugin-sdk). */
+/** The tier-1 sandboxed entrypoint stub (typed against @cldex/plugin-sdk). */
 function entryJsTemplate(): string {
 	return [
-		'// Maestro plugin entrypoint (tier 1).',
+		'// Cldex plugin entrypoint (tier 1).',
 		'//',
-		'// Maestro loads this file in a sandbox as a CommonJS-style script (no',
+		'// Cldex loads this file in a sandbox as a CommonJS-style script (no',
 		'// bundler and no Node `require`): assign an object with optional',
 		'// activate() / deactivate() to `module.exports`. activate() runs once when',
 		'// the plugin is enabled and receives the brokered host API; deactivate()',
 		'// runs once on unload. Everything you can do is mediated by the capabilities',
 		'// you declare in plugin.json and the user grants at install.',
 		'//',
-		'// Types come from @maestro/plugin-sdk via the JSDoc @import tag below, so',
+		'// Types come from @cldex/plugin-sdk via the JSDoc @import tag below, so',
 		'// editors type-check this plain-JS entrypoint without a build step.',
 		'',
-		"/** @import { MaestroSdk, PluginModule } from '@maestro/plugin-sdk' */",
+		"/** @import { CldexSdk, PluginModule } from '@cldex/plugin-sdk' */",
 		'',
 		'/**',
 		' * Called once when the plugin is activated.',
-		' * @param {MaestroSdk} maestro The brokered Maestro host API.',
+		' * @param {CldexSdk} cldex The brokered Cldex host API.',
 		' * @returns {void | Promise<void>}',
 		' */',
-		'function activate(maestro) {',
+		'function activate(cldex) {',
 		'\t// Your plugin code goes here.',
-		'\tvoid maestro;',
+		'\tvoid cldex;',
 		'}',
 		'',
 		'/**',
@@ -314,7 +314,7 @@ function packageJsonTemplate(id: string): string {
 		type: 'commonjs',
 		main: 'entry.js',
 		devDependencies: {
-			'@maestro/plugin-sdk': `^${PLUGIN_SDK_VERSION}`,
+			'@cldex/plugin-sdk': `^${PLUGIN_SDK_VERSION}`,
 		},
 	};
 	return JSON.stringify(pkg, null, 2) + '\n';
@@ -340,7 +340,7 @@ function tsconfigTemplate(): string {
 
 /** README for the scaffolded plugin. */
 function readmeTemplate(id: string, name: string, tier: PluginTier): string {
-	const lines = [`# ${name}`, '', `A Maestro plugin (\`${id}\`, tier ${tier}).`, ''];
+	const lines = [`# ${name}`, '', `A Cldex plugin (\`${id}\`, tier ${tier}).`, ''];
 	if (tier !== 0) {
 		lines.push(
 			'## Develop',
@@ -364,9 +364,9 @@ function readmeTemplate(id: string, name: string, tier: PluginTier): string {
 		'## Validate, sign, and package',
 		'',
 		'```bash',
-		'maestro-cli plugin validate .',
-		'maestro-cli plugin sign . --gen-key --key-out ./signing-key.pem',
-		'maestro-cli plugin pack .',
+		'cldex-cli plugin validate .',
+		'cldex-cli plugin sign . --gen-key --key-out ./signing-key.pem',
+		'cldex-cli plugin pack .',
 		'```',
 		''
 	);
@@ -389,7 +389,7 @@ function gitignoreTemplate(): string {
 /**
  * Scaffold a new plugin in <dir>. Writes a plugin.json that passes the shared
  * validator, plus an entry.js stub (tier >= 1), README.md, .gitignore, and (for
- * code tiers) a package.json + tsconfig referencing @maestro/plugin-sdk.
+ * code tiers) a package.json + tsconfig referencing @cldex/plugin-sdk.
  */
 export function pluginInit(dir: string | undefined, options: PluginInitOptions): void {
 	const fail = makeFail(options.json);
@@ -398,9 +398,7 @@ export function pluginInit(dir: string | undefined, options: PluginInitOptions):
 	const tier = parseTier(options.tier);
 	if (tier === null) return fail(`--tier must be 0, 1, or 2 (got "${options.tier}")`);
 
-	const id = options.id
-		? options.id.trim()
-		: slugifyId(path.basename(targetDir)) || 'maestro-plugin';
+	const id = options.id ? options.id.trim() : slugifyId(path.basename(targetDir)) || 'cldex-plugin';
 	if (!PLUGIN_ID_PATTERN.test(id)) {
 		return fail(
 			`plugin id "${id}" is invalid: use lowercase letters, digits, and . _ - separators, ` +

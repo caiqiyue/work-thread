@@ -5,7 +5,7 @@
 // non-zero on failure. Centralizing that here keeps the per-command files thin
 // and the behavior consistent across the whole CLI surface.
 
-import { withMaestroClient } from './maestro-client';
+import { withCldexClient } from './cldex-client';
 import { resolveAgentId, readActiveAgentId } from './storage';
 import type { DesktopTabEntry, DesktopTabListing } from '../../shared/desktopTabs';
 import { isAgentGuid } from '../../shared/group-chat-types';
@@ -29,7 +29,7 @@ export interface SimpleResult {
 export async function sendSimpleCommand<
 	T extends Pick<SimpleResult, 'success' | 'error'> = SimpleResult,
 >(payload: Record<string, unknown>, responseType: string, timeoutMs?: number): Promise<T> {
-	return withMaestroClient((client) =>
+	return withCldexClient((client) =>
 		timeoutMs === undefined
 			? client.sendCommand<T>(payload, responseType)
 			: client.sendCommand<T>(payload, responseType, timeoutMs)
@@ -145,7 +145,7 @@ async function readListingWithTab(tabId: string): Promise<Required<DesktopTabLis
 
 /** The whole listing: the AI tabs, plus the file, browser and terminal tabs. */
 async function readDesktopTabListing(): Promise<Required<DesktopTabListing>> {
-	const res = await withMaestroClient((client) =>
+	const res = await withCldexClient((client) =>
 		client.sendCommand<Partial<DesktopTabListing>>(
 			{ type: 'list_desktop_sessions' },
 			'desktop_sessions_list'

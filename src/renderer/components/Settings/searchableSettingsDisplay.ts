@@ -287,7 +287,7 @@ export const DISPLAY_SETTINGS: SearchableSetting[] = [
 			'claude -p',
 			'tui',
 			'tui wrapper',
-			'maestro-p',
+			'cldex-p',
 			'token source',
 			'attribution',
 			'badge',
@@ -505,7 +505,7 @@ export const DISPLAY_SETTINGS: SearchableSetting[] = [
 			'buttons',
 			'visibility',
 			'deep link',
-			'maestro://',
+			'cldex://',
 		],
 	},
 	{

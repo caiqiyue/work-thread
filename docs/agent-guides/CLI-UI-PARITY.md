@@ -1,7 +1,7 @@
 # CLI / UI Parity Audit
 
 Rule (constitutional, see CLAUDE.md): anything a person can do by pointing and
-clicking in Maestro, an agent MUST be able to do through `maestro-cli`, through
+clicking in Cldex, an agent MUST be able to do through `cldex-cli`, through
 the same code path. A UI action ships with its CLI verb. This file records where
 that holds today, where it does not yet, and why.
 
@@ -15,7 +15,7 @@ Commander tree by `npm run gen:cli-reference`.
 ## Focus belongs to the human (`--background` / `--focus`)
 
 An agent may create a surface. It may not decide the human should be looking at
-it. Every verb that can move the Maestro view or raise a notice carries a
+it. Every verb that can move the Cldex view or raise a notice carries a
 `background` bit so a caller that wants to stay out of the way has a way to say
 so, and the bundled system prompt tells agents to pass it by DEFAULT.
 
@@ -93,7 +93,7 @@ target's active tab, so a question sent that way lands in the middle of whatever
 the user has open with that agent - quietly, which is worse, because they find it
 later with no idea where it came from.
 
-`maestro-cli ask` is the verb for a question. It routes to the cross-agent
+`cldex-cli ask` is the verb for a question. It routes to the cross-agent
 consult path (`cross_agent_ask` -> `consultAgent` -> `runCrossAgentAsk` ->
 `sendCrossAgentRequest`), the same one a typed `@mention` takes: a hidden tab on
 the target, a fresh context, no focus, no unread, and the answer returned to the
@@ -201,7 +201,7 @@ things a scriptable operation needs:
    persistence.
 
 The handler lives in `useAppRemoteEventListeners.ts`
-(`maestro:remoteUpdateSessionConfig`). It holds two allowlists: agent fields,
+(`cldex:remoteUpdateSessionConfig`). It holds two allowlists: agent fields,
 and - when the patch carries a `tabId` - AI tab fields. Adding a scriptable
 field usually means one allowlist entry plus one CLI verb.
 
@@ -230,11 +230,11 @@ of taking a second round trip or trusting a value the caller guessed.
 
 ## Covered
 
-Notification center history uses the live desktop `notificationStore` over a request-response bridge. Main owns durable append/read/clear mutations in `maestro-notification-history.json`; renderer snapshots are synchronized across windows, and CLI results await committed writes. `notify inbox list --unread` filters the snapshot, `read <id>` / `read-all` update read state, `clear` clears history, `dismiss [id]` dismisses one entry or clears visible toasts, and `activate <id>` / `link <id>` run the same entry and inline-link actions as the UI. Every result includes the resulting unread count and history. `detail <id>` / `collapse` expand and collapse the same in-inbox details view. The five opt-in inbox preferences are registered settings and can be changed with `settings set <key> <value>`. `open notification-center` and `notify inbox open` open the app-level popover even when the Main Panel header is absent.
+Notification center history uses the live desktop `notificationStore` over a request-response bridge. Main owns durable append/read/clear mutations in `cldex-notification-history.json`; renderer snapshots are synchronized across windows, and CLI results await committed writes. `notify inbox list --unread` filters the snapshot, `read <id>` / `read-all` update read state, `clear` clears history, `dismiss [id]` dismisses one entry or clears visible toasts, and `activate <id>` / `link <id>` run the same entry and inline-link actions as the UI. Every result includes the resulting unread count and history. `detail <id>` / `collapse` expand and collapse the same in-inbox details view. The five opt-in inbox preferences are registered settings and can be changed with `settings set <key> <value>`. `open notification-center` and `notify inbox open` open the app-level popover even when the Main Panel header is absent.
 
 | Point-and-click action                                                                                                    | CLI                                                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| See how long Maestro has been up (About modal, palette **Show Maestro Uptime**)                                           | `version` (`--json`: `startedAt`, `uptimeSeconds`), `status`                                                                |
+| See how long Cldex has been up (About modal, palette **Show Cldex Uptime**)                                               | `version` (`--json`: `startedAt`, `uptimeSeconds`), `status`                                                                |
 | Open / close notification center                                                                                          | `open notification-center`, `notify inbox open` / `close`                                                                   |
 | Read / clear / activate notification history                                                                              | `notify inbox list`, `read`, `read-all`, `clear`, `activate`, `link`                                                        |
 | Dismiss one / all visible notifications                                                                                   | `notify inbox dismiss [id]`                                                                                                 |
@@ -303,7 +303,7 @@ Notification center history uses the live desktop `notificationStore` over a req
 | Start / End Performance Profiling                                                                                         | `profiling start [--max 30s\|1m\|2m\|5m\|full] [--send-to <agent>]`, `profiling status`, `profiling stop -o <zip>`          |
 | LIVE panel: web interface on/off, Cloudflare tunnel on/off, URLs                                                          | `live on [--tunnel]`, `live off`, `live tunnel on\|off`; read: `live status`                                                |
 | LIVE panel: Remote Control "Use your own domain" (named Cloudflare tunnel)                                                | `live tunnel-config --hostname <h> --token-file <f>\|--name <n>`, `--clear`; read: `live tunnel-config`                     |
-| LIVE panel: Stable Link toggle and "New link" (fixed address through runmaestro.ai)                                       | `live stable-link on\|off\|rotate`; read: `live stable-link`                                                                |
+| LIVE panel: Stable Link toggle and "New link" (fixed address through cldex.invalid)                                       | `live stable-link on\|off\|rotate`; read: `live stable-link`                                                                |
 | Cue dashboard: subscription on/off switch                                                                                 | `cue enable <sub>`, `cue disable <sub>` (any event type)                                                                    |
 | Cue Pipeline List: Suspend / Resume (row), Suspend all / Resume all (By agent, By group sections)                         | `cue suspend\|resume [pipeline...] [--agent] [--group] [--dry-run]`; read: `cue pipelines [--agent] [--group]`              |
 | Cue dashboard: activity log                                                                                               | `cue activity [-a <agent>] [-n <limit>]`                                                                                    |
@@ -318,7 +318,7 @@ Notification center history uses the live desktop `notificationStore` over a req
 | Git Diff review comments (add, edit, remove, discard, send, compose)                                                      | `diff-review add <path> <lines> <text>`, `edit`, `list`, `remove`, `clear`, `send --compose`                                |
 | File Preview review comments: Comment on Line(s), edit, remove, discard, send, compose                                    | `file-review add <file> <lines> <text>`, `edit`, `list`, `remove`, `clear`, `send --compose`                                |
 | Playbook Exchange: browse, README, install                                                                                | `marketplace list`, `marketplace show <id>`, `marketplace import`                                                           |
-| Prompt Links window and tile: create, list, revoke a `maestro://run` link (open the window: `open prompt-links`)          | `prompt-link create <agent> [prompt]`, `prompt-link list [--all]`, `prompt-link revoke <id>`                                |
+| Prompt Links window and tile: create, list, revoke a `cldex://run` link (open the window: `open prompt-links`)            | `prompt-link create <agent> [prompt]`, `prompt-link list [--all]`, `prompt-link revoke <id>`                                |
 | Usage Dashboard: Tokens tab and Overview token speed (avg / peak tok/s)                                                   | `stats-tokens [-r <range>] [--refresh] [--json]`                                                                            |
 | Usage Dashboard: Activity tab Prompts section (prompt cadence)                                                            | `stats [-r <range>] [--json]` (JSON under `prompts`)                                                                        |
 | Usage-data scan progress (modal / corner card)                                                                            | `stats-indexing [--wait] [--timeout <s>] [--json]` (Hide / background are view-only)                                        |
@@ -404,7 +404,7 @@ a design constraint; they are simply not built yet.
     view preferences with nothing for an agent to act on; the values never
     reach main, so a verb needs a renderer round trip. Double-click on the grip
     resets the first two. The DESKTOP's side panel widths stay reachable:
-    `maestro-cli settings set leftSidebarWidth|rightPanelWidth`.
+    `cldex-cli settings set leftSidebarWidth|rightPanelWidth`.
     The Table of Contents depth (`toc.maxDepth`, `components/Toc/tocDepth.ts`)
     is the same kind of value: it changes only which headings the panel lists.
 11. **Log in to a provider account** (Usage Dashboard quota row "Log in",
@@ -455,7 +455,7 @@ pipeline` reaches the graph but cannot name what it shows. Pure view state
 15. **Verify whether a provider CLI is detected after installing it.**
     `install-command <provider>` prints the install command so an agent can run
     it in its own shell, and the desktop refreshes detection on Retry via
-    `agents:reprobe`, but there is no `maestro-cli` read verb yet that queries
+    `agents:reprobe`, but there is no `cldex-cli` read verb yet that queries
     `agents:detect` or `agents:reprobe` to report detected provider binaries.
     Agents can check `command -v <binary>` (or `where <binary>` on Windows) in
     their own shell.
@@ -463,7 +463,7 @@ pipeline` reaches the graph but cannot name what it shows. Pure view state
     resets** block, **Reset now**). Neither the Codex reset credits
     (`agents:getCodexResetCredits` / `agents:consumeCodexResetCredit`) nor the
     Claude reset grants (`agents:getClaudeResetGrants` /
-    `agents:consumeClaudeResetGrant`) have a `maestro-cli` verb. The main-process
+    `agents:consumeClaudeResetGrant`) have a `cldex-cli` verb. The main-process
     primitives take a plain account dir, so a verb is a thin WS route over
     `codex-reset-credits.ts` / `claude-reset-grants.ts`. It must keep the
     renderer's guards: one claim at a time per account, and a confirmation (an
@@ -513,19 +513,19 @@ still missing. Grouped, highest value first:
   as `tab group list|rename|break-apart|close`, routed through
   `closeTabGroup()` / `breakApartGroup()` so the CLI and the chip share one
   implementation.
-- **Playbooks:** update an existing one, export/import `.maestro-playbook.zip`.
+- **Playbooks:** update an existing one, export/import `.cldex-playbook.zip`.
 - **Group chat:** delete, rename, edit moderator, remove a participant, export.
 - **History:** delete an entry, toggle validated, generate a synopsis now, search.
 - **Diagnostics:** Process Monitor kill (`process list/kill`), read/clear system
   logs (`logs`), reset stuck busy state, restart agent, retry, re-auth.
 - **SSH remotes:** test, edit, enable/disable, set default.
-- **Prompts:** edit or reset a Maestro prompt (`prompts set/reset`).
+- **Prompts:** edit or reset a Cldex prompt (`prompts set/reset`).
 - **Web access:** QR pairing, persistent token (`live on/off/status` and the tunnel are covered).
 - **Updates:** check/download/install. (Rollback's list and download are covered by
   `rollback`; its restart is the same install verb missing here.) A CLI install verb must call
   `saveAutoRunsForRestart('update')` (`src/renderer/services/autoRunRestartResume.ts`) first, the
   same as the modal's Restart and Resume, or running Auto Runs will not resume.
-- **Quit:** there is no `maestro-cli` quit verb. One must go through `quitApp()`
+- **Quit:** there is no `cldex-cli` quit verb. One must go through `quitApp()`
   (`src/renderer/services/appQuit.ts`), which saves Auto Runs before `confirmQuit()`, as
   `handleConfirmQuit` and the Quit when idle watcher do.
 - **Exports:** tab as HTML.
@@ -540,18 +540,18 @@ still missing. Grouped, highest value first:
 
 ## cldex interface preferences
 
-| UI action                               | CLI path                                                                                                      | Shared implementation                                                                    | Verification                                 |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Choose English or Simplified Chinese    | `maestro-cli settings set appLanguage en` or `maestro-cli settings set appLanguage zh-CN`                     | Settings metadata and persisted settings; renderer hydrates through `resolveAppLanguage` | `maestro-cli settings get appLanguage`       |
-| Choose neutral dark or light appearance | `maestro-cli settings set activeThemeId github-dark` or `maestro-cli settings set activeThemeId github-light` | Shared theme registry and persisted settings                                             | `maestro-cli settings get activeThemeId`     |
-| Follow device appearance                | `maestro-cli settings set themeFollowSystem true`                                                             | Existing theme-follow-system settings                                                    | `maestro-cli settings get themeFollowSystem` |
+| UI action                               | CLI path                                                                                                  | Shared implementation                                                                    | Verification                               |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Choose English or Simplified Chinese    | `cldex-cli settings set appLanguage en` or `cldex-cli settings set appLanguage zh-CN`                     | Settings metadata and persisted settings; renderer hydrates through `resolveAppLanguage` | `cldex-cli settings get appLanguage`       |
+| Choose neutral dark or light appearance | `cldex-cli settings set activeThemeId github-dark` or `cldex-cli settings set activeThemeId github-light` | Shared theme registry and persisted settings                                             | `cldex-cli settings get activeThemeId`     |
+| Follow device appearance                | `cldex-cli settings set themeFollowSystem true`                                                           | Existing theme-follow-system settings                                                    | `cldex-cli settings get themeFollowSystem` |
 
 Interface language is a personal UI preference. These controls do not change provider prompts or user/agent content. No installer is generated by changing these preferences.
 
 ## Feishu extension parity
 
 The machine-local Feishu extension uses `src/main/feishu/service.ts` for both
-`window.maestro.feishu.request()` and `maestro-cli feishu request` (JSON stdin).
+`window.cldex.feishu.request()` and `cldex-cli feishu request` (JSON stdin).
 The same typed request supports enable/disable, isolated CLI installation,
 credential save plus automatic validation, identity selection, login/status/logout,
 Wiki spaces/nodes with pagination, upload, and download. Secrets are never CLI
@@ -562,7 +562,7 @@ are not supported. See `docs/feishu.md` for use and local-data boundaries.
 
 ## SSH directory browser and interface language
 
-`maestro-cli ssh-directories <remote-id> [directory] [--all]` lists folders using
+`cldex-cli ssh-directories <remote-id> [directory] [--all]` lists folders using
 `readDirRemote`, the same SSH filesystem implementation behind the desktop
 `fs.readDir(path, remoteId)`. The New/Edit Agent directory buttons and additional
 directory rows use this read-only listing. Picking a directory fills the existing

@@ -18,7 +18,7 @@ function renderText(text: string) {
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	(window as any).maestro = { ...(window as any).maestro, shell: { openExternal: vi.fn() } };
+	(window as any).cldex = { ...(window as any).cldex, shell: { openExternal: vi.fn() } };
 });
 
 describe('linkifyNode', () => {
@@ -26,7 +26,7 @@ describe('linkifyNode', () => {
 		const { getByText } = renderText('see https://example.com/a.');
 		fireEvent.click(getByText('https://example.com/a'));
 		expect(openUrl).toHaveBeenCalledWith('https://example.com/a', { ctrlKey: false });
-		expect((window as any).maestro.shell.openExternal).not.toHaveBeenCalled();
+		expect((window as any).cldex.shell.openExternal).not.toHaveBeenCalled();
 	});
 
 	it('passes Cmd-click through as the inversion modifier', () => {
@@ -36,8 +36,8 @@ describe('linkifyNode', () => {
 	});
 
 	it('links a routing-hinted URL as one link, hint included', () => {
-		const { getByText } = renderText('preview at maestro+http://localhost:5173 now');
-		fireEvent.click(getByText('maestro+http://localhost:5173'));
-		expect(openUrl).toHaveBeenCalledWith('maestro+http://localhost:5173', { ctrlKey: false });
+		const { getByText } = renderText('preview at cldex+http://localhost:5173 now');
+		fireEvent.click(getByText('cldex+http://localhost:5173'));
+		expect(openUrl).toHaveBeenCalledWith('cldex+http://localhost:5173', { ctrlKey: false });
 	});
 });

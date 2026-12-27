@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Launch a PACKAGED Maestro build and prove it starts: the main process stays
+// Launch a PACKAGED Cldex build and prove it starts: the main process stays
 // up, the renderer loads from app://, React mounts, the preload bridge exists,
 // the stats database (better-sqlite3) opens, and nothing throws uncaught while
 // it settles.
@@ -12,9 +12,9 @@
 //   node scripts/smoke-launch-packaged.mjs                 # this platform's release/ output
 //   node scripts/smoke-launch-packaged.mjs --app <binary>  # an explicit executable
 //
-// The app runs in demo mode (MAESTRO_DEMO_DIR in a fresh temp folder), so it
+// The app runs in demo mode (CLDEX_DEMO_DIR in a fresh temp folder), so it
 // never touches the user's real data and never meets the single-instance lock
-// of a Maestro that is already running.
+// of a Cldex that is already running.
 
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -42,12 +42,12 @@ export function defaultAppPath(platform = process.platform, arch = process.arch)
 				rootDir,
 				'release',
 				arch === 'arm64' ? 'mac-arm64' : 'mac',
-				'Maestro.app/Contents/MacOS/Maestro'
+				'Cldex.app/Contents/MacOS/Cldex'
 			);
 		case 'win32':
-			return path.join(rootDir, 'release', 'win-unpacked', 'Maestro.exe');
+			return path.join(rootDir, 'release', 'win-unpacked', 'Cldex.exe');
 		default:
-			return path.join(rootDir, 'release', 'linux-unpacked', 'maestro');
+			return path.join(rootDir, 'release', 'linux-unpacked', 'cldex');
 	}
 }
 
@@ -93,7 +93,7 @@ export function assessProbe(probe) {
 	if (!probe) return ['no app://app renderer page is open'];
 	const failures = [];
 	if (!(probe.rootChildren > 0)) failures.push('React did not mount into #root');
-	if (!probe.hasBridge) failures.push('window.maestro (the preload bridge) is missing');
+	if (!probe.hasBridge) failures.push('window.cldex (the preload bridge) is missing');
 	if (probe.errorBoundary) failures.push('the renderer is showing the error boundary');
 	return failures;
 }
@@ -116,7 +116,7 @@ export function assessAppOutput(output) {
 
 const PROBE_EXPRESSION = `({
 	rootChildren: document.getElementById('root')?.childElementCount ?? 0,
-	hasBridge: typeof window.maestro === 'object' && window.maestro !== null,
+	hasBridge: typeof window.cldex === 'object' && window.cldex !== null,
 	errorBoundary: /Something went wrong/.test(document.body?.innerText ?? ''),
 })`;
 
@@ -190,8 +190,8 @@ async function run(options) {
 	const app = path.resolve(options.app ?? defaultAppPath());
 	if (!fs.existsSync(app)) throw new Error(`Packaged app not found: ${app}`);
 
-	const demoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-smoke-'));
-	const env = { ...process.env, MAESTRO_DEMO_DIR: demoDir };
+	const demoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-smoke-'));
+	const env = { ...process.env, CLDEX_DEMO_DIR: demoDir };
 	// Set inside an Electron-hosted shell (an agent's terminal), this makes the
 	// binary run as plain Node and reject every Chromium flag.
 	delete env.ELECTRON_RUN_AS_NODE;

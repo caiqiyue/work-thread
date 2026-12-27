@@ -1,10 +1,10 @@
 ---
 title: Cross-Agent Mentions
-description: Consult another agent inline by typing @name in any chat. Maestro forwards your conversation and streams the reply straight back.
+description: Consult another agent inline by typing @name in any chat. Cldex forwards your conversation and streams the reply straight back.
 icon: at
 ---
 
-Cross-Agent Mentions let you pull another agent into your current conversation without leaving it. Type `@` in any AI input, pick an agent, and Maestro forwards the relevant slice of your chat to that agent, runs it in the background, and streams its answer back inline - stamped with who replied.
+Cross-Agent Mentions let you pull another agent into your current conversation without leaving it. Type `@` in any AI input, pick an agent, and Cldex forwards the relevant slice of your chat to that agent, runs it in the background, and streams its answer back inline - stamped with who replied.
 
 It is the lightweight cousin of [Group Chat](./group-chat): no moderator, no shared room, no ceremony. Just a quick "what does the backend agent think about this?" from wherever you already are. Each mention buys you exactly one answer, and you stay the moderator: if the reply needs a follow-up, you write it. When you want an agent to run that back and forth for you instead, open a [Group Chat](./group-chat). For a side-by-side overview of both approaches, see [Agent Collaboration](./agent-collaboration).
 
@@ -21,7 +21,7 @@ It is the lightweight cousin of [Group Chat](./group-chat): no moderator, no sha
 2. Keep typing to filter, or use the arrow keys. Pick an agent to insert an `@name` token, which renders as a chip.
 3. Write your question as usual and send. The `@name` stays in your message so the consulted agent knows it was addressed.
 
-The picker uses a **single `@` for everything**. Maestro tells files and agents apart by shape: a path-like body such as `@src/app.ts` or `@notes.md` is a file reference, while a bare word like `@codex` is matched against your live roster of agents and groups. A `@word` that names nothing stays plain text.
+The picker uses a **single `@` for everything**. Cldex tells files and agents apart by shape: a path-like body such as `@src/app.ts` or `@notes.md` is a file reference, while a bare word like `@codex` is matched against your live roster of agents and groups. A `@word` that names nothing stays plain text.
 
 <Tip>
   You can also type the whole token by hand. `@Review-Bot` and `@review-bot` resolve to the same agent - matching is case-insensitive. If an agent's name has spaces, use hyphens (`@My-Project` for "My Project").
@@ -31,10 +31,10 @@ The picker uses a **single `@` for everything**. Maestro tells files and agents 
 
 The consultation is **non-blocking and isolated**:
 
-- Maestro forwards a window of your current tab's transcript plus your prompt to the target agent.
+- Cldex forwards a window of your current tab's transcript plus your prompt to the target agent.
 - The target runs as a **fresh, ephemeral process** - it is not injected into that agent's own live chat, so the consultation never pollutes the other agent's main conversation.
-- The answer is still kept. Maestro writes it to a dedicated **consult tab** on the target agent, labeled with who asked (`↩ YourAgent`), so the target has a durable record of what it was consulted about. That agent's History also logs a "Consulted by _YourAgent_" entry, so it remembers who reached out.
-- **Continuity per thread.** Ask the same agent again from the **same tab** and Maestro resumes its consult session, so it carries forward your earlier consults from that thread. A mention from a different tab starts a fresh consult in its own tab.
+- The answer is still kept. Cldex writes it to a dedicated **consult tab** on the target agent, labeled with who asked (`↩ YourAgent`), so the target has a durable record of what it was consulted about. That agent's History also logs a "Consulted by _YourAgent_" entry, so it remembers who reached out.
+- **Continuity per thread.** Ask the same agent again from the **same tab** and Cldex resumes its consult session, so it carries forward your earlier consults from that thread. A mention from a different tab starts a fresh consult in its own tab.
 - Your chat is never blocked. A small pill at the top of the input shows in-flight consultations (each agent's name and elapsed seconds); click it to expand the list. Each agent in that list is itself a link: click it to jump straight to the consult tab working on your question, so you can watch the answer being written. Keep typing while you wait.
 - **The consulted agent shows as busy.** While it is answering, its dot in the Left Bar pulses amber and reads "Answering a consult", the same way an agent working on its own turn does. It is only a status: the consult still raises no unread mark and no bell, so nothing is left for you to clear once the answer lands.
 - When the target finishes, its reply streams back **inline into the chat you are already in**, attributed to the agent that answered.
@@ -64,11 +64,11 @@ Whether your **current** agent also answers depends on where the mention sits:
 - **Start the message with an `@agent` mention** (`@Backend does this look right?`) and the message is treated as addressed to the mentioned agent(s) only. Your current agent stays quiet; you still see your message in the chat as the anchor for the replies that stream back.
 - **Put the mention later in the sentence** (`does this look right to @Backend?`) and your current agent answers too, with the consulted agent's reply arriving alongside it. Use this when you want both perspectives.
 
-When your current agent answers too, it does not finish before the consult does. It starts right away and does its own share of the work while the mentioned agent thinks, but it is told to hold its final answer. A **WAITING FOR CONSULT** item sits at the top of the queue in the meantime. Nothing else you send to that tab can run ahead of it. Once every mentioned agent has replied, Maestro sends the replies to your agent word for word, and your agent writes its final answer with both sets of findings in hand. If a mentioned agent fails, your agent is told why and finishes anyway. If you press **Stop**, the wait is dropped.
+When your current agent answers too, it does not finish before the consult does. It starts right away and does its own share of the work while the mentioned agent thinks, but it is told to hold its final answer. A **WAITING FOR CONSULT** item sits at the top of the queue in the meantime. Nothing else you send to that tab can run ahead of it. Once every mentioned agent has replied, Cldex sends the replies to your agent word for word, and your agent writes its final answer with both sets of findings in hand. If a mentioned agent fails, your agent is told why and finishes anyway. If you press **Stop**, the wait is dropped.
 
 ### First, at the same time, or after: say it in plain words
 
-When both agents work on a message, your wording decides the order. You do not need special syntax. Maestro reads the words around the mention:
+When both agents work on a message, your wording decides the order. You do not need special syntax. Cldex reads the words around the mention:
 
 | You write something like                                                                                                                                | What happens                                                                                                                                                                                                      |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -76,9 +76,9 @@ When both agents work on a message, your wording decides the order. You do not n
 | `check with @Backend first, then write the migration`, `based on what @Backend says, update the schema`, `ask @Backend about the schema, then write it` | **Consult first.** The mentioned agent answers first. Your agent does not start until the reply is in, and then gets the reply and your message together.                                                         |
 | `research MNQ and feed whatever we learn over to @Kensho`, `fix it, then send the results to @Docs`, `let @PM know`                                     | **Hand-off.** Your agent does the work first. When its turn ends, its final answer and your message go to the mentioned agent. That agent's reply shows up in your chat, and your agent is not sent another turn. |
 
-A strip above the message box shows which of these Maestro picked before you press Enter. If it guessed wrong, change the wording. Words like "first" or "based on what @agent says" mean consult first. "Then send it to @agent" or "let @agent know" means a hand-off. Leave both out and the two agents run in parallel. A message has one order. If two mentions disagree ("ask @A first, then send it to @B"), consult first wins, so both agents are consulted before your agent starts.
+A strip above the message box shows which of these Cldex picked before you press Enter. If it guessed wrong, change the wording. Words like "first" or "based on what @agent says" mean consult first. "Then send it to @agent" or "let @agent know" means a hand-off. Leave both out and the two agents run in parallel. A message has one order. If two mentions disagree ("ask @A first, then send it to @B"), consult first wins, so both agents are consulted before your agent starts.
 
-A hand-off goes out only when your agent's turn ends cleanly. If you press **Stop**, or the turn fails, nothing is sent, and a note in the chat says so. The same wording works from `maestro-cli dispatch`, because the CLI and the message box use the same routing rules.
+A hand-off goes out only when your agent's turn ends cleanly. If you press **Stop**, or the turn fails, nothing is sent, and a note in the chat says so. The same wording works from `cldex-cli dispatch`, because the CLI and the message box use the same routing rules.
 
 A leading `@file` reference (`@src/app.ts what does this do?`) is a question for your current agent about that file, so it does not count as addressing another agent.
 
@@ -94,9 +94,9 @@ A **hand-off** has its own switch, **Hand-offs**, in the same section, and it de
 
 ## Controlling How Much Context You Share
 
-By default Maestro forwards your **entire current transcript** so the other agent has the full picture. When that is more than you want to share, add a natural-language hint to your message and Maestro narrows the slice automatically:
+By default Cldex forwards your **entire current transcript** so the other agent has the full picture. When that is more than you want to share, add a natural-language hint to your message and Cldex narrows the slice automatically:
 
-| You write...                                          | Maestro forwards...                            |
+| You write...                                          | Cldex forwards...                              |
 | ----------------------------------------------------- | ---------------------------------------------- |
 | _(nothing)_                                           | The full transcript (default)                  |
 | "the **last 5 messages**"                             | The last 5 conversational messages             |
@@ -104,7 +104,7 @@ By default Maestro forwards your **entire current transcript** so the other agen
 | "**share the last 10**"                               | The last 10 messages                           |
 | "look at **this thread**", "the **most recent** part" | A small recent window (about the last 5 turns) |
 
-An explicit count always wins over a softer hint, and the hint is read from your prose only - the `@name` token itself is ignored when Maestro decides the window.
+An explicit count always wins over a softer hint, and the hint is read from your prose only - the `@name` token itself is ignored when Cldex decides the window.
 
 <Tip>
   Example: `@Backend given the last 3 messages, is our retry logic still correct?` sends only the tail of the conversation, not the whole thing.
@@ -128,7 +128,7 @@ The consult above is something you type. An agent that decides mid-task it needs
 agent's knowledge reaches the same machinery through the CLI:
 
 ```bash
-maestro-cli ask "Substrate PedTome" "How does your /GUID + password gate work?" \
+cldex-cli ask "Substrate PedTome" "How does your /GUID + password gate work?" \
   --from <its own agent id>
 ```
 
@@ -141,7 +141,7 @@ both because the caller is an agent rather than you:
 - **The question stands alone.** No transcript is forwarded unless the agent passes
   `--with-context`, so the target starts from a genuinely fresh context.
 
-`maestro-cli dispatch` is the other verb, and it is not a substitute. Dispatch hands over
+`cldex-cli dispatch` is the other verb, and it is not a substitute. Dispatch hands over
 **work**, and the prompt lands in a real tab - which means it appears in the middle of
 whatever conversation you have open with that agent. Asking a question that way interrupts
 you and sends the answer to the screen rather than to the agent that needed it.

@@ -248,7 +248,7 @@ function closeTabForSession(sessionId: string, tabUuid: string): BrowserOpResult
 
 /**
  * Set or read a browser tab's viewport preset (the host-only `viewport` op,
- * `maestro-cli browser-viewport`). A pure store update, like `closeTab`: the
+ * `cldex-cli browser-viewport`). A pure store update, like `closeTab`: the
  * preset is a saved field of the tab, so it needs no live webview, works for any
  * agent's tab (focused or not) and never moves the view. A write ends in
  * updateBrowserTab() + normalizeBrowserTabUpdates(), the route the toolbar
@@ -318,7 +318,7 @@ async function capturePickTarget(
 }
 
 /**
- * The host-only `pick` op (`maestro-cli browser-pick`): the same capture,
+ * The host-only `pick` op (`cldex-cli browser-pick`): the same capture,
  * crop, and composer delivery as Design Mode, for an element by selector (a
  * click) or a region by rect (a drag). The pick lands as a chip; the result
  * carries the block it adds at send and the chip's id. With `op.queue` it is
@@ -509,7 +509,7 @@ export async function resolveAndRun(
 	if (!requesting) {
 		return {
 			ok: false,
-			content: 'Browser tab is not live: its Maestro agent session was not found.',
+			content: 'Browser tab is not live: its Cldex agent session was not found.',
 		};
 	}
 
@@ -597,7 +597,7 @@ export async function resolveAndRun(
 	return {
 		ok: false,
 		content:
-			'Browser tab is not live: its Maestro agent is not focused and background browsing is off. ' +
+			'Browser tab is not live: its Cldex agent is not focused and background browsing is off. ' +
 			'list_browsers and get_browser_url still work; focus this agent (or enable background ' +
 			'Coworking browsers in Settings) to read or drive its browser tabs.',
 	};
@@ -631,7 +631,7 @@ export function useCoworkingBrowserResponder(
 	browserViewRefs: MutableRefObject<Map<string, BrowserTabViewHandle>>
 ): void {
 	useEffect(() => {
-		const bridge = window.maestro?.coworking;
+		const bridge = window.cldex?.coworking;
 		if (!bridge) return;
 		const off = bridge.onRequestBrowserOp(
 			(tabUuid, sessionId, op, responseChannel, needsConfirm) => {

@@ -153,7 +153,7 @@ export function SshRemoteModal({
 	useEffect(() => {
 		if (isOpen && !initialConfig) {
 			setSshConfigLoading(true);
-			window.maestro.sshRemote
+			window.cldex.sshRemote
 				.getSshConfigHosts()
 				.then((result) => {
 					if (result.success && result.hosts) {
@@ -798,7 +798,7 @@ export function SshRemoteModal({
 					helperText={
 						<>
 							Passed to ssh as <span className="font-mono">-o KEY=VALUE</span>, overriding
-							Maestro&apos;s defaults. Use for a tunnelled host (
+							Cldex&apos;s defaults. Use for a tunnelled host (
 							<span className="font-mono">ProxyCommand</span>,{' '}
 							<span className="font-mono">ProxyJump</span>) or a slower link (
 							<span className="font-mono">ConnectTimeout</span>). These win over ~/.ssh/config.

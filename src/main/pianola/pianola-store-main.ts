@@ -2,7 +2,7 @@
  * Pianola main-process storage.
  *
  * Thin wrapper over the shared `createPianolaFsStore` factory: the desktop store
- * reads/writes the Maestro user-data dir with tab-indented JSON. All read /
+ * reads/writes the Cldex user-data dir with tab-indented JSON. All read /
  * validate / atomic-write / compaction logic is shared with the CLI store so the
  * two can never drift; only the data dir and JSON formatting differ here.
  */
@@ -18,9 +18,9 @@ import { createPianolaFsStore } from '../../shared/pianola/fs-store';
 
 export type { RulesLoadResult, PianolaPlan, PianolaSupervisedTarget };
 
-/** Resolve the Maestro data dir, matching the CLI's getConfigDir semantics. */
+/** Resolve the Cldex data dir, matching the CLI's getConfigDir semantics. */
 function pianolaDir(): string {
-	if (process.env.MAESTRO_USER_DATA) return path.resolve(process.env.MAESTRO_USER_DATA);
+	if (process.env.CLDEX_USER_DATA) return path.resolve(process.env.CLDEX_USER_DATA);
 	return app.getPath('userData');
 }
 

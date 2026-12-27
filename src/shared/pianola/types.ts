@@ -1,7 +1,7 @@
 /**
  * Pianola - shared contracts.
  *
- * Pianola is Maestro's autonomous manager agent (Encore-gated, flag `pianola`).
+ * Pianola is Cldex's autonomous manager agent (Encore-gated, flag `pianola`).
  * It watches agent tabs, detects when an agent is awaiting the user, classifies
  * the ask and its risk, then either auto-answers low-risk prompts from the user's
  * rules or escalates. These contracts are shared across main, renderer, and CLI.
@@ -49,7 +49,7 @@ export interface AwaitingInputSignal {
 /**
  * A normalized message the classifier reads. Mirrors the WebSocket
  * `SessionHistoryMessage` shape so the CLI watcher can feed
- * `maestro-cli session show --json` output in directly.
+ * `cldex-cli session show --json` output in directly.
  */
 export interface PianolaMessage {
 	id: string;

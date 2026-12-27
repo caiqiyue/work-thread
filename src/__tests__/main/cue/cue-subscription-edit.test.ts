@@ -23,15 +23,15 @@ import {
 const HEADER = '# Pipeline: Review (color: #06b6d4)\n\n';
 
 function writeCueYaml(projectRoot: string, subscriptions: Record<string, unknown>[]): void {
-	fs.mkdirSync(path.join(projectRoot, '.maestro'), { recursive: true });
+	fs.mkdirSync(path.join(projectRoot, '.cldex'), { recursive: true });
 	fs.writeFileSync(
-		path.join(projectRoot, '.maestro', 'cue.yaml'),
+		path.join(projectRoot, '.cldex', 'cue.yaml'),
 		HEADER + yaml.dump({ subscriptions })
 	);
 }
 
 function readCueYaml(projectRoot: string): { raw: string; subs: Record<string, unknown>[] } {
-	const raw = fs.readFileSync(path.join(projectRoot, '.maestro', 'cue.yaml'), 'utf-8');
+	const raw = fs.readFileSync(path.join(projectRoot, '.cldex', 'cue.yaml'), 'utf-8');
 	const parsed = yaml.load(raw) as { subscriptions: Record<string, unknown>[] };
 	return { raw, subs: parsed.subscriptions };
 }
@@ -222,8 +222,8 @@ describe('cue-subscription-edit', () => {
 		it('skips an agent with no cue.yaml and warns about one that does not parse', () => {
 			const brokenRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cue-sub-edit-c-'));
 			try {
-				fs.mkdirSync(path.join(brokenRoot, '.maestro'), { recursive: true });
-				fs.writeFileSync(path.join(brokenRoot, '.maestro', 'cue.yaml'), 'subscriptions: [\n');
+				fs.mkdirSync(path.join(brokenRoot, '.cldex'), { recursive: true });
+				fs.writeFileSync(path.join(brokenRoot, '.cldex', 'cue.yaml'), 'subscriptions: [\n');
 
 				const { matches, warnings } = findSubscriptionsByName(
 					[

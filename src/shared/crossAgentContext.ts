@@ -81,7 +81,7 @@ export const DEFAULT_RECENT_TURNS = 5;
  *   `normalizeMentionName` output; downstream matching folds to lowercase.
  * - Path-like bodies (`@src/x`, `@notes.md`) are files, not agents, and skipped -
  *   UNLESS the body names a known agent/group (see `knownMentionNames`), so an
- *   agent named with a dot or slash (`@RunMaestro.ai`) is still an agent mention.
+ *   agent named with a dot or slash (`@cldex.invalid`) is still an agent mention.
  * - Mid-word (`foo@bar`) and `@`-run (`@@x`) candidates are skipped.
  *
  * @param knownMentionNames - lowercased set of mentionable agent/group names.
@@ -123,7 +123,7 @@ export function parseAgentMentions(
  *
  * Shape-only: whether the leading name resolves to a real agent is decided by
  * the caller (it pairs this with a non-empty resolved-target list). Pass
- * `knownMentionNames` so a leading file-shaped agent name (`@RunMaestro.ai fix
+ * `knownMentionNames` so a leading file-shaped agent name (`@cldex.invalid fix
  * this`) is recognized as a leading agent mention and suppresses the local send.
  */
 export function messageStartsWithAgentMention(

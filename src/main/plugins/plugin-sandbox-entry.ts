@@ -12,7 +12,7 @@
  *
  * REALM CONSTRUCTION INVARIANT (the load-bearing part of this file): nothing
  * reachable from plugin code may be a host-realm value. Every function and
- * object the plugin can touch (the maestro SDK, console, timers, module /
+ * object the plugin can touch (the cldex SDK, console, timers, module /
  * exports, and everything transitively reachable from them) is constructed
  * INSIDE the vm context by a precompiled bootstrap script, from JSON-only
  * data. Host bridge functions are captured in bootstrap closures - never
@@ -79,7 +79,7 @@ export interface SandboxRealm {
 	invokeTool(json: string): Promise<string>;
 	/** Run the context callback registered for host timer `id`. */
 	fireTimer(id: number): void;
-	/** Call the plugin's `activate(maestro)` export, if present. */
+	/** Call the plugin's `activate(cldex)` export, if present. */
 	activate(): Promise<void>;
 	/** Call the plugin's `deactivate()` export, if present. */
 	deactivate(): Promise<void>;
@@ -238,7 +238,7 @@ const BOOTSTRAP_SOURCE = String.raw`(function bootstrap(bridge) {
 		});
 	}
 
-	// ---- the maestro SDK (broker-gated RPC only; frozen with CONTEXT
+	// ---- the cldex SDK (broker-gated RPC only; frozen with CONTEXT
 	// intrinsics so plugin code cannot mutate or extend the surface) ----------
 	function buildSdk(pluginId) {
 		return Object.freeze({
@@ -361,7 +361,7 @@ const BOOTSTRAP_SOURCE = String.raw`(function bootstrap(bridge) {
 
 	function init(pluginId) {
 		sdk = buildSdk(String(pluginId));
-		globalThis.maestro = sdk;
+		globalThis.cldex = sdk;
 		globalThis.module = moduleShim;
 		globalThis.exports = moduleShim.exports;
 		globalThis.console = sandboxConsole;
@@ -406,7 +406,7 @@ const BOOTSTRAP_SOURCE = String.raw`(function bootstrap(bridge) {
 })`;
 
 const bootstrapScript = new vm.Script(BOOTSTRAP_SOURCE, {
-	filename: 'maestro-sandbox-bootstrap',
+	filename: 'cldex-sandbox-bootstrap',
 });
 
 /** The factory shape the bootstrap script evaluates to inside the context. */

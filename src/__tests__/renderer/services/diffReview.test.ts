@@ -312,7 +312,7 @@ describe('deliverDiffReview', () => {
 	});
 });
 
-describe('runRemoteDiffReviewCommand (maestro-cli diff-review)', () => {
+describe('runRemoteDiffReviewCommand (cldex-cli diff-review)', () => {
 	const key = () => diffReviewKey(target().cwd);
 
 	beforeEach(() => {

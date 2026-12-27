@@ -5,7 +5,7 @@ import type { Theme, ThemeMode } from '../types';
 import type { ConductorBadge } from '../constants/conductorBadges';
 import { useModalLayer } from '../hooks/ui/useModalLayer';
 import { MODAL_PRIORITIES } from '../constants/modalPriorities';
-import { AnimatedMaestro } from './MaestroSilhouette';
+import { AnimatedCldex } from './CldexSilhouette';
 import { EscCloseButton } from './ui/EscCloseButton';
 import {
 	formatCumulativeTime,
@@ -14,15 +14,15 @@ import {
 } from '../constants/conductorBadges';
 import { safeClipboardWriteBlob } from '../utils/clipboard';
 import { openUrl } from '../utils/openUrl';
-import { buildMaestroUrl } from '../utils/buildMaestroUrl';
+import { buildCldexUrl } from '../utils/buildCldexUrl';
 import { logger } from '../utils/logger';
 import { Z_LAYERS } from '../constants/zLayers';
-import { MAESTRO_LINKS } from './ui/MaestroLinks';
+import { CLDEX_LINKS } from './ui/CldexLinks';
 import { HoverTooltip } from './ui/HoverTooltip';
 import { FittingLabel } from './ui/FittingLabel';
 
-/** The swag shop entry of the shared Maestro links, so icon and copy match the About modal. */
-const SWAG_LINK = MAESTRO_LINKS.find((link) => link.id === 'swag')!;
+/** The repository entry of the shared Cldex links, so icon and copy match the About modal. */
+const PROJECT_LINK = CLDEX_LINKS.find((link) => link.id === 'website')!;
 
 interface StandingOvationOverlayProps {
 	theme: Theme;
@@ -39,11 +39,11 @@ interface StandingOvationOverlayProps {
 }
 
 /** Silhouette height in px. Sized so the whole card fits a 720px-tall window. */
-const MAESTRO_SIZE = 96;
+const CLDEX_SIZE = 96;
 
 /**
  * Full-screen celebration overlay for badge unlocks and new records
- * Features animated maestro, confetti-like effects, and badge information
+ * Features animated cldex, confetti-like effects, and badge information
  */
 export function StandingOvationOverlay({
 	theme,
@@ -67,7 +67,7 @@ export function StandingOvationOverlay({
 	// State
 	const nextBadge = getNextBadge(badge);
 	const isDark = themeMode === 'dark';
-	const maestroVariant = isDark ? 'light' : 'dark';
+	const cldexVariant = isDark ? 'light' : 'dark';
 	const [shareMenuOpen, setShareMenuOpen] = useState(false);
 	const [copySuccess, setCopySuccess] = useState(false);
 	const [isClosing, setIsClosing] = useState(false);
@@ -296,7 +296,7 @@ export function StandingOvationOverlay({
 		ctx.font = 'bold 12px system-ui';
 		ctx.fillStyle = textDim;
 		ctx.textAlign = 'center';
-		ctx.fillText('MAESTRO • Agent Orchestration Command Center', width / 2, height - 20);
+		ctx.fillText('CLDEX • Agent Orchestration Command Center', width / 2, height - 20);
 
 		return canvas;
 	}, [badge, cumulativeTimeMs, recordTimeMs, isNewRecord, purpleAccent, theme.colors]);
@@ -346,7 +346,7 @@ export function StandingOvationOverlay({
 		try {
 			const canvas = await generateShareImage();
 			const link = document.createElement('a');
-			link.download = `maestro-achievement-level-${badge.level}.png`;
+			link.download = `cldex-achievement-level-${badge.level}.png`;
 			link.href = canvas.toDataURL('image/png');
 			link.click();
 		} catch (error) {
@@ -439,7 +439,7 @@ export function StandingOvationOverlay({
 							</p>
 						</div>
 
-						{/* Maestro silhouette */}
+						{/* Cldex silhouette */}
 						<div className="flex justify-center py-2">
 							<div
 								className="relative"
@@ -447,7 +447,7 @@ export function StandingOvationOverlay({
 									filter: `drop-shadow(0 0 20px ${purpleAccent}60)`,
 								}}
 							>
-								<AnimatedMaestro variant={maestroVariant} size={MAESTRO_SIZE} />
+								<AnimatedCldex variant={cldexVariant} size={CLDEX_SIZE} />
 							</div>
 						</div>
 
@@ -487,7 +487,7 @@ export function StandingOvationOverlay({
 								}}
 							>
 								<p className="text-xs mb-1" style={{ color: theme.colors.textDim }}>
-									Example Maestro
+									Example Cldex
 								</p>
 								<p className="font-medium" style={{ color: theme.colors.textMain }}>
 									{badge.exampleConductor.name}
@@ -661,11 +661,11 @@ export function StandingOvationOverlay({
 								</button>
 							)}
 
-							{/* Swag shop: icon only, same link, icon and hover text as the About modal */}
-							<HoverTooltip label={SWAG_LINK.description} theme={theme}>
+							{/* Project repository: icon only, same link, icon and hover text as the About modal */}
+							<HoverTooltip label={PROJECT_LINK.description} theme={theme}>
 								<button
-									onClick={() => openUrl(buildMaestroUrl(SWAG_LINK.url))}
-									aria-label={SWAG_LINK.title}
+									onClick={() => openUrl(buildCldexUrl(PROJECT_LINK.url))}
+									aria-label={PROJECT_LINK.title}
 									className="h-full px-3 py-2 rounded-lg transition-all flex items-center justify-center hover:opacity-90"
 									style={{
 										backgroundColor: theme.colors.bgActivity,
@@ -673,7 +673,7 @@ export function StandingOvationOverlay({
 										border: `1px solid ${theme.colors.border}`,
 									}}
 								>
-									<SWAG_LINK.Icon className="w-4 h-4" />
+									<PROJECT_LINK.Icon className="w-4 h-4" />
 								</button>
 							</HoverTooltip>
 						</div>

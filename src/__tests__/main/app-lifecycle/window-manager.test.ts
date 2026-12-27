@@ -251,8 +251,8 @@ vi.mock('../../../main/auto-updater', () => ({
 	initAutoUpdater: (...args: unknown[]) => mockInitAutoUpdater(...args),
 }));
 
-vi.mock('../../../main/maestro-cli-manager', () => ({
-	resolveBundledCliPathSync: vi.fn(() => '/resolved/maestro-cli.js'),
+vi.mock('../../../main/cldex-cli-manager', () => ({
+	resolveBundledCliPathSync: vi.fn(() => '/resolved/cldex-cli.js'),
 }));
 
 // Linux window icon resolution (fs + platform) is covered by app-icon.test.ts.
@@ -397,7 +397,7 @@ describe('app-lifecycle/window-manager', () => {
 			windowManager.createWindow();
 
 			expect(lastBrowserWindowOptions?.webPreferences).toMatchObject({
-				additionalArguments: ['--maestro-cli-path=/resolved/maestro-cli.js'],
+				additionalArguments: ['--cldex-cli-path=/resolved/cldex-cli.js'],
 				contextIsolation: true,
 				nodeIntegration: false,
 				sandbox: true,
@@ -739,22 +739,22 @@ describe('app-lifecycle/window-manager', () => {
 			const cases: Array<{ name: string; partition: string; allowed: boolean }> = [
 				{
 					name: 'persistent browser-tab partition',
-					partition: 'persist:maestro-browser-session-sess-1',
+					partition: 'persist:cldex-browser-session-sess-1',
 					allowed: true,
 				},
 				{
 					name: 'ephemeral (incognito) partition',
-					partition: 'maestro-ephemeral-sess-1-a1b2c3d4',
+					partition: 'cldex-ephemeral-sess-1-a1b2c3d4',
 					allowed: true,
 				},
 				{ name: 'foreign persist partition', partition: 'persist:evil', allowed: false },
-				{ name: 'ephemeral-lookalike prefix', partition: 'maestro-evil-sess-1', allowed: false },
+				{ name: 'ephemeral-lookalike prefix', partition: 'cldex-evil-sess-1', allowed: false },
 				{
-					// Correct `maestro-ephemeral-` prefix but missing the `-<random8>`
+					// Correct `cldex-ephemeral-` prefix but missing the `-<random8>`
 					// suffix: the old startsWith gate allowed this, the full regex must
 					// now reject it so an attacker cannot attach with a lookalike prefix.
 					name: 'ephemeral prefix without the random-8 suffix',
-					partition: 'maestro-ephemeral-x',
+					partition: 'cldex-ephemeral-x',
 					allowed: false,
 				},
 				{
@@ -840,7 +840,7 @@ describe('app-lifecycle/window-manager', () => {
 			expect(allowedEvent.preventDefault).not.toHaveBeenCalled();
 
 			// `file:` is explicitly allowed so users can open locally-generated HTML
-			// (Plotly dashboards, etc.) inside Maestro instead of the system browser.
+			// (Plotly dashboards, etc.) inside Cldex instead of the system browser.
 			const allowedFileEvent = { preventDefault: vi.fn() };
 			navigateHandler?.(allowedFileEvent as any, 'file:///tmp/dashboard.html');
 			expect(allowedFileEvent.preventDefault).not.toHaveBeenCalled();
@@ -1649,7 +1649,7 @@ describe('app-lifecycle/window-manager', () => {
 		});
 
 		it('should set the window icon when a Linux icon resolves', async () => {
-			mockResolveLinuxWindowIconPath.mockReturnValueOnce('/opt/Maestro/resources/icon.png');
+			mockResolveLinuxWindowIconPath.mockReturnValueOnce('/opt/Cldex/resources/icon.png');
 			const { createWindowManager } = await import('../../../main/app-lifecycle/window-manager');
 
 			const windowManager = createWindowManager({
@@ -1666,7 +1666,7 @@ describe('app-lifecycle/window-manager', () => {
 
 			windowManager.createWindow();
 
-			expect(lastBrowserWindowOptions).toHaveProperty('icon', '/opt/Maestro/resources/icon.png');
+			expect(lastBrowserWindowOptions).toHaveProperty('icon', '/opt/Cldex/resources/icon.png');
 		});
 
 		it('should omit the window icon when no Linux icon resolves', async () => {
@@ -1797,7 +1797,7 @@ describe('app-lifecycle/window-manager', () => {
 				alt: false,
 				shift: false,
 			});
-			consoleHandler?.({}, 1, `__MAESTRO_KEY__${payload}`, 0, '');
+			consoleHandler?.({}, 1, `__CLDEX_KEY__${payload}`, 0, '');
 
 			expect(mockWebContents.send).toHaveBeenCalledWith(
 				'browser-tab:shortcutKey',
@@ -1805,7 +1805,7 @@ describe('app-lifecycle/window-manager', () => {
 			);
 		});
 
-		it('ignores console-message events without the __MAESTRO_KEY__ prefix', async () => {
+		it('ignores console-message events without the __CLDEX_KEY__ prefix', async () => {
 			const { createWindowManager } = await import('../../../main/app-lifecycle/window-manager');
 
 			const windowManager = createWindowManager({
@@ -2132,9 +2132,9 @@ describe('app-lifecycle/window-manager', () => {
 				handler?.({}, { reason, exitCode });
 			}
 
-			// MAESTRO-4X/4Y: intentional terminations (signal-killed / clean exit)
+			// CLDEX-4X/4Y: intentional terminations (signal-killed / clean exit)
 			// must not be reported as fatal crashes - that buries real crashes.
-			it('does not report Sentry for an intentionally killed renderer (MAESTRO-4X)', async () => {
+			it('does not report Sentry for an intentionally killed renderer (CLDEX-4X)', async () => {
 				await fireRenderProcessGone('killed', 15);
 				await Promise.resolve();
 				expect(sentryCaptureMessageMock).not.toHaveBeenCalled();
@@ -2181,12 +2181,12 @@ describe('app-lifecycle/window-manager', () => {
 					);
 				});
 
-				// MAESTRO-18D: an agent-written Concerto page threw in its own frame and
-				// the error was filed as a Maestro renderer bug.
+				// CLDEX-18D: an agent-written Concerto page threw in its own frame and
+				// the error was filed as a Cldex renderer bug.
 				it('does not report an error thrown inside a Concerto document', async () => {
 					await fireConsoleError(
 						'Uncaught TypeError: v is not a function',
-						'maestro-concerto://render/?surface=movement&id=kb-dash&revision=1'
+						'cldex-concerto://render/?surface=movement&id=kb-dash&revision=1'
 					);
 					// An app error after it proves the lazy Sentry import has settled.
 					await fireConsoleError(
@@ -2243,7 +2243,7 @@ describe('app-lifecycle/window-manager', () => {
 					expect(mockWebContents.reload).not.toHaveBeenCalled();
 				});
 
-				// MAESTRO-164/165: a renderer that cannot launch dies on every reload.
+				// CLDEX-164/165: a renderer that cannot launch dies on every reload.
 				// The uncapped reload looped forever, one fatal Sentry event per pass.
 				it('stops the quick reloads of a renderer that keeps failing to launch', async () => {
 					const { MAX_RENDERER_RELOADS } =
@@ -2310,7 +2310,7 @@ describe('app-lifecycle/window-manager', () => {
 				});
 
 				// A headless host never sees the dead window, so giving up for good left
-				// Maestro looking connected while every renderer request timed out.
+				// Cldex looking connected while every renderer request timed out.
 				describe('recovery after the crash-loop give-up', () => {
 					const messagesFor = (text: string) =>
 						(sentryCaptureMessageMock.mock.calls as unknown[][]).filter(([m]) => m === text);
@@ -2349,7 +2349,7 @@ describe('app-lifecycle/window-manager', () => {
 						expect(mockWebContents.reload).toHaveBeenCalledTimes(MAX_RENDERER_RELOADS + 2);
 					});
 
-					// MAESTRO-164/165: the give-up is reported once; retries add no events.
+					// CLDEX-164/165: the give-up is reported once; retries add no events.
 					it('sends no Sentry event for a failed retry', async () => {
 						const { MAX_RENDERER_RELOADS, rendererRecoveryDelayMs } =
 							await import('../../../main/app-lifecycle/window-crash-handlers');
@@ -2427,7 +2427,7 @@ describe('app-lifecycle/window-manager', () => {
 				);
 			});
 
-			// MAESTRO-164/165: report a crash loop once, not once per failed launch.
+			// CLDEX-164/165: report a crash loop once, not once per failed launch.
 			it('reports a crash loop once instead of every failed launch', async () => {
 				const { MAX_RENDERER_RELOADS } =
 					await import('../../../main/app-lifecycle/window-crash-handlers');

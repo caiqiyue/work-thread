@@ -13,8 +13,8 @@
  * discovered on disk. The file belongs to the agent CLI, not to us: it can be
  * unreadable (restrictive umask, a `~/.claude` tree owned by another user),
  * deleted between the directory listing and the read, or briefly locked on
- * Windows. These are environmental, never a Maestro bug, so we keep the local
- * warn but skip Sentry to avoid telemetry noise (MAESTRO-W9, MAESTRO-YG/YH/YJ).
+ * Windows. These are environmental, never a Cldex bug, so we keep the local
+ * warn but skip Sentry to avoid telemetry noise (CLDEX-W9, CLDEX-YG/YH/YJ).
  * Same shape as the `RangeError` carve-out at the call sites: classify the
  * expected boundary, log it locally, and let everything else report.
  */

@@ -1,4 +1,4 @@
-// Type definitions for Maestro renderer
+// Type definitions for Cldex renderer
 
 // Re-export context merge types
 export * from './contextMerge';
@@ -197,11 +197,11 @@ export interface SessionWizardState {
 	totalDocuments?: number;
 	/** Folder path for Auto Run docs (base folder, e.g., "/path/Auto Run Docs") */
 	autoRunFolderPath?: string;
-	/** Full path to the subfolder where documents are saved (e.g., "/path/Auto Run Docs/Maestro-Marketing") */
+	/** Full path to the subfolder where documents are saved (e.g., "/path/Auto Run Docs/Cldex-Marketing") */
 	subfolderPath?: string;
 	/** The Claude agent session ID (from session_id in output) - used to switch tab after wizard completes */
 	agentSessionId?: string;
-	/** Subfolder name where documents were saved (e.g., "Maestro-Marketing") - used for tab naming */
+	/** Subfolder name where documents were saved (e.g., "Cldex-Marketing") - used for tab naming */
 	subfolderName?: string;
 
 	// Thinking display state
@@ -304,7 +304,7 @@ export interface LogEntry {
 	};
 	// How this turn was captured. 'structured' (default) is the normal JSON-stream
 	// pipeline from `claude --print`; 'text-stream' marks entries captured during
-	// maestro-p interactive-mode turns. The renderer uses the same tool-card /
+	// cldex-p interactive-mode turns. The renderer uses the same tool-card /
 	// code-block / diff pipeline for both - the flag's only visible effect is the
 	// "Captured via interactive TUI" footer pill on non-user entries. Exists as
 	// forward-compatible metadata for any future divergence.
@@ -334,7 +334,7 @@ export interface LogEntry {
 	// readout (attempt count, elapsed, next-retry countdown, Retry now / Stop).
 	retryOutageId?: string;
 	// Command mode: anchors the live output card for a `!command` the user ran
-	// from the AI composer. The command never reaches the agent - Maestro runs
+	// from the AI composer. The command never reaches the agent - Cldex runs
 	// it directly and streams stdout/stderr into `text`. See
 	// services/shellCommand.ts and components/ShellCommandCard.tsx.
 	shellCommand?: {
@@ -378,7 +378,7 @@ export interface LogEntry {
 		resolution: 'woke' | 'unsnoozed';
 	};
 	// Marks a hand-off this agent made to ANOTHER agent from its own shell
-	// (`maestro-cli dispatch` / `ask`), the counterpart of the attribution header
+	// (`cldex-cli dispatch` / `ask`), the counterpart of the attribution header
 	// a typed @mention's reply carries. Written by services/agentDelegation.ts; a
 	// dispatch never changes afterwards, an ask is settled once when the answer
 	// lands. See components/AgentDelegationCard.tsx.
@@ -534,7 +534,7 @@ export interface QueuedItem {
 	// queue slot, because its POSITION is what the user is expressing ("finish
 	// that, then ask them"). Always paired with `crossAgentMention`.
 	crossAgentOnly?: boolean;
-	// Maestro-generated continuation of a turn that @mentioned other agents
+	// Cldex-generated continuation of a turn that @mentioned other agents
 	// mid-message. The local agent answers in parallel with the consult but must
 	// not FINISH before the reply arrives, so this item sits at the head of the
 	// queue as a barrier for its tab: while set, it is not runnable and no later
@@ -617,7 +617,7 @@ export interface BatchRunConfig {
 	// override dies with the run. Absent means "use the agent default".
 	model?: string;
 	effort?: string; // Per-run reasoning effort override, same run-scoped rules as `model`
-	// Skip the documents' MAESTRO:MODEL markers so every task runs at the
+	// Skip the documents' CLDEX:MODEL markers so every task runs at the
 	// override above, then the agent's settings. Run-scoped like `model`;
 	// absent means the markers apply as usual.
 	ignoreModelHints?: boolean;
@@ -654,7 +654,7 @@ export interface BatchRunState {
 
 	/**
 	 * True when this entry is a read-only MIRROR of a run owned by a different
-	 * Maestro client (see `useAutoRunStateMirror`). The run loop, its cursors,
+	 * Cldex client (see `useAutoRunStateMirror`). The run loop, its cursors,
 	 * and the refs the control actions poke all live in the owning client, so a
 	 * mirroring client can render the run but cannot steer it. Every mutator in
 	 * `useBatchControlActions` / `useBatchKillAction` bails on a mirrored entry,
@@ -739,7 +739,7 @@ export interface BatchRunState {
 	goalLoops?: import('../../shared/goalDriven/types').GoalLoopStats; // Per-loop momentum readout, refreshed after each loop
 	goalExitReason?: import('../../shared/goalDriven/types').GoalExitReason; // Why the goal run stopped
 
-	// Live playbook status parsed from .maestro/STATUS.json (feature, phase,
+	// Live playbook status parsed from .cldex/STATUS.json (feature, phase,
 	// tests, summary). Populated by the STATUS.json watcher while the run is
 	// active; cleared when the file is deleted or the run completes.
 	playbookStatus?: PlaybookStatus;
@@ -762,7 +762,7 @@ export type AchievementTimeSource = 'autoRun' | 'cue';
 export interface AutoRunStats {
 	cumulativeTimeMs: number; // Total cumulative AutoRun time across all sessions
 	/**
-	 * Subset of `cumulativeTimeMs` credited by autonomous Maestro Cue runs
+	 * Subset of `cumulativeTimeMs` credited by autonomous Cldex Cue runs
 	 * (the remainder came from Auto Run). Optional because it was added after
 	 * Cue credit already existed: stats persisted before this field report
 	 * `undefined`, which reads as 0 and attributes all prior time to Auto Run.
@@ -777,9 +777,9 @@ export interface AutoRunStats {
 	badgeHistory: BadgeUnlockRecord[]; // History of badge unlocks with timestamps
 }
 
-// Maestro usage peak statistics (survives app restarts)
+// Cldex usage peak statistics (survives app restarts)
 // These track maximum usage peaks for achievement display
-export interface MaestroUsageStats {
+export interface CldexUsageStats {
 	maxAgents: number; // Maximum number of agents active at once
 	maxDefinedAgents: number; // Maximum number of defined agents (ever configured)
 	maxSimultaneousAutoRuns: number; // Maximum concurrent Auto Run sessions
@@ -855,11 +855,11 @@ export interface StagedDesignPick {
 	url: string;
 	note: string; // editable from the chip
 	text: string; // full block from buildDesignModePrompt (note excluded; appended at send)
-	screenshot: string | null; // data URL or maestro-image ref; owned by the chip, NOT in stagedImages
+	screenshot: string | null; // data URL or cldex-image ref; owned by the chip, NOT in stagedImages
 	createdAt: number;
 }
 
-// AI Tab for multi-tab support within a Maestro session
+// AI Tab for multi-tab support within a Cldex session
 // Each tab represents a separate AI agent conversation (Claude Code, OpenCode, etc.)
 export interface AITab {
 	id: string; // Unique tab ID (generated UUID)
@@ -1057,7 +1057,7 @@ export interface FilePreviewTab {
 	// Toggled via the Globe icon in the FilePreview header.
 	htmlRenderMode?: boolean;
 	// Transient request to scroll the file editor to a specific 1-based line on
-	// next render. Set when a maestro://file/...#L<n> deep link opens this tab;
+	// next render. Set when a cldex://file/...#L<n> deep link opens this tab;
 	// FilePreview consumes it (flips to edit mode if needed, scrolls + places
 	// the caret) and then clears it.
 	pendingScrollToLine?: number;
@@ -1403,7 +1403,7 @@ export interface Session {
 	fullPath: string;
 	projectRoot: string; // The agent's working directory root (used for provider session storage). Moves only through withWorkingDirectory()
 	// Extra directories the agent may read from and/or write to beyond its
-	// working directory. Prompt-level grants: rendered into the Maestro system
+	// working directory. Prompt-level grants: rendered into the Cldex system
 	// prompt as {{ADDITIONAL_DIRECTORIES}}, not enforced by a sandbox.
 	additionalDirectories?: AdditionalDirectory[];
 	/**
@@ -1663,8 +1663,8 @@ export interface Session {
 		enabled: boolean; // Whether SSH is enabled for this session
 		remoteId: string | null; // SSH remote config ID to use
 		workingDirOverride?: string; // Override remote working directory
-		syncHistory?: boolean; // When SSH is enabled: push entries to the remote's .maestro/history/
-		shareHistoryToProjectDir?: boolean; // Mirror entries to the local project's .maestro/history/ (independent of SSH; for remote-controlled agents)
+		syncHistory?: boolean; // When SSH is enabled: push entries to the remote's .cldex/history/
+		shareHistoryToProjectDir?: boolean; // Mirror entries to the local project's .cldex/history/ (independent of SSH; for remote-controlled agents)
 	};
 
 	// SSH connection status - runtime only, not persisted
@@ -1675,19 +1675,19 @@ export interface Session {
 	symphonyMetadata?: SymphonySessionMetadata;
 
 	// Per-session token-source opt-in (Claude Code only). When true, the spawner
-	// runs through maestro-p (Time Limits / Max plan) instead of `claude --print`
-	// (API Limits / per-token). The exact behavior is refined by `maestroPMode`.
-	enableMaestroP?: boolean;
-	// Refines `enableMaestroP`: 'interactive' always drives the maestro-p TUI,
-	// 'dynamic' (default when absent) auto-switches between maestro-p and `claude
+	// runs through cldex-p (Time Limits / Max plan) instead of `claude --print`
+	// (API Limits / per-token). The exact behavior is refined by `cldexPMode`.
+	enableCldexP?: boolean;
+	// Refines `enableCldexP`: 'interactive' always drives the cldex-p TUI,
+	// 'dynamic' (default when absent) auto-switches between cldex-p and `claude
 	// --print` based on the latest usage snapshot. Together the pair encodes the
-	// three user-facing modes: API (enableMaestroP off), TUI (on + interactive),
+	// three user-facing modes: API (enableCldexP off), TUI (on + interactive),
 	// Dynamic (on + dynamic). See `getClaudeTokenMode` in shared/claudeTokenMode.
-	maestroPMode?: 'interactive' | 'dynamic';
-	// Optional override for the maestro-p binary path. When empty/undefined,
-	// the spawner uses the bundled script (`process.resourcesPath/maestro-p.js`
-	// in packaged builds, `dist/cli/maestro-p.js` in dev).
-	maestroPPath?: string;
+	cldexPMode?: 'interactive' | 'dynamic';
+	// Optional override for the cldex-p binary path. When empty/undefined,
+	// the spawner uses the bundled script (`process.resourcesPath/cldex-p.js`
+	// in packaged builds, `dist/cli/cldex-p.js` in dev).
+	cldexPPath?: string;
 
 	// Agent Resilience (auto-retry). Both default ON - `undefined` reads as
 	// enabled via `resilienceEnabled` in shared/agentConstants, so existing
@@ -1715,7 +1715,7 @@ export interface Session {
 	cyberAccessProgram?: CodexCyberAccessProgram;
 
 	// Last resolved Claude headless-mode state (only meaningful for Claude Code
-	// sessions with `enableMaestroP === true`). The spawner writes this after
+	// sessions with `enableCldexP === true`). The spawner writes this after
 	// each `selectMode()` call so the context-window popover, sticky-limit
 	// logic, and reactive replay all read from a single source of truth.
 	claudeInteractive?: {
@@ -1768,7 +1768,7 @@ export interface ProcessConfig {
 	// handleProcessSpawn - it depends on the HOST platform and the agent's CLI,
 	// neither of which a renderer (possibly a browser on another OS) can know.
 	/** Who asked for this turn: a human ('user') or Auto Run ('auto'). Stamped into
-	 *  the spawned process env as MAESTRO_QUERY_SOURCE. Cue runs never come through
+	 *  the spawned process env as CLDEX_QUERY_SOURCE. Cue runs never come through
 	 *  this IPC path - they spawn in the main process and mark themselves 'cue'. */
 	querySource?: 'user' | 'auto';
 }
@@ -1790,7 +1790,7 @@ export interface SpecKitCommand {
 	command: string; // e.g., '/speckit.constitution'
 	description: string;
 	prompt: string;
-	isCustom: boolean; // true only for 'implement' (our Maestro-specific version)
+	isCustom: boolean; // true only for 'implement' (our Cldex-specific version)
 	isModified: boolean; // true if user has edited
 }
 
@@ -1808,7 +1808,7 @@ export interface OpenSpecCommand {
 	command: string; // e.g., '/openspec.proposal'
 	description: string;
 	prompt: string;
-	isCustom: boolean; // true for 'help' and 'implement' (Maestro-specific)
+	isCustom: boolean; // true for 'help' and 'implement' (Cldex-specific)
 	isModified: boolean; // true if user has edited
 }
 
@@ -1838,7 +1838,7 @@ export interface BmadMetadata {
 	sourceUrl: string; // GitHub repo URL
 }
 
-// Leaderboard registration data for runmaestro.ai integration
+// Leaderboard registration data for cldex.invalid integration
 export interface LeaderboardRegistration {
 	// Required fields
 	email: string; // User's email (will be confirmed)
@@ -1857,7 +1857,7 @@ export interface LeaderboardRegistration {
 	clientToken?: string; // Client-generated token for polling auth status
 	authToken?: string; // 64-character token received after email confirmation
 	// Keyboard mastery data
-	keyboardMasteryLevel?: number; // 0-4 (Beginner to Maestro)
+	keyboardMasteryLevel?: number; // 0-4 (Beginner to Cldex)
 	keyboardMasteryLevelName?: string; // Level name
 	keyboardMasteryPercentage?: number; // 0-100
 }
@@ -1871,11 +1871,11 @@ export interface LeaderboardRankingInfo {
 }
 
 // Keyboard Mastery gamification types
-export type KeyboardMasteryLevel = 'beginner' | 'student' | 'performer' | 'virtuoso' | 'maestro';
+export type KeyboardMasteryLevel = 'beginner' | 'student' | 'performer' | 'virtuoso' | 'cldex';
 
 export interface KeyboardMasteryStats {
 	usedShortcuts: string[]; // Array of shortcut IDs that have been used
-	currentLevel: number; // 0-4 (Beginner to Keyboard Maestro)
+	currentLevel: number; // 0-4 (Beginner to Keyboard Cldex)
 	lastLevelUpTimestamp: number; // When user last leveled up
 	lastAcknowledgedLevel: number; // Last level user dismissed celebration for
 }
@@ -1901,7 +1901,7 @@ export interface EncoreFeatureFlags {
 	directorNotes: boolean;
 	usageStats: boolean;
 	symphony: boolean;
-	maestroCue: boolean;
+	cldexCue: boolean;
 	pianola: boolean;
 	plugins: boolean;
 	// Coworking - agents can read terminal scrollback via per-agent MCP server.
@@ -1924,7 +1924,7 @@ export interface EncoreFeatureFlags {
 	// per-account attribution on History and stats. Off by default. Optional so
 	// older fixtures and persisted settings remain valid.
 	webLogin?: boolean;
-	// Prompt Links - maestro://run/<token> URLs that open a new tab in an agent
+	// Prompt Links - cldex://run/<token> URLs that open a new tab in an agent
 	// and send a stored prompt. Off by default. Optional so older fixtures and
 	// persisted settings remain valid.
 	promptLinks?: boolean;

@@ -32,7 +32,7 @@ export function useCodexModelAccess(
 
 	useEffect(() => {
 		if (!enabled) return;
-		const getCodexModelAccess = window.maestro?.agents?.getCodexModelAccess;
+		const getCodexModelAccess = window.cldex?.agents?.getCodexModelAccess;
 		if (!getCodexModelAccess) return;
 		let cancelled = false;
 		void getCodexModelAccess({ customEnvVars: varsForRequest })

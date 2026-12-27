@@ -88,9 +88,9 @@ export interface SessionLifecycleReturn {
 			syncHistory?: boolean;
 			shareHistoryToProjectDir?: boolean;
 		},
-		enableMaestroP?: boolean,
-		maestroPPath?: string,
-		maestroPMode?: 'interactive' | 'dynamic',
+		enableCldexP?: boolean,
+		cldexPPath?: string,
+		cldexPMode?: 'interactive' | 'dynamic',
 		retryOnAvailabilityErrors?: boolean,
 		retryOnTokenExhaustion?: boolean,
 		additionalDirectories?: AdditionalDirectory[],
@@ -181,9 +181,9 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 				syncHistory?: boolean;
 				shareHistoryToProjectDir?: boolean;
 			},
-			enableMaestroP?: boolean,
-			maestroPPath?: string,
-			maestroPMode?: 'interactive' | 'dynamic',
+			enableCldexP?: boolean,
+			cldexPPath?: string,
+			cldexPMode?: 'interactive' | 'dynamic',
 			retryOnAvailabilityErrors?: boolean,
 			retryOnTokenExhaustion?: boolean,
 			additionalDirectories?: AdditionalDirectory[],
@@ -231,11 +231,11 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 					customContextWindow,
 					contextWindowSource,
 					sessionSshRemoteConfig,
-					enableMaestroP,
-					maestroPPath,
-					maestroPMode,
+					enableCldexP,
+					cldexPPath,
+					cldexPMode,
 					// Agent Resilience: resilience is provider-agnostic, so it is NOT
-					// cleared on a provider switch below (unlike maestroP fields).
+					// cleared on a provider switch below (unlike cldexP fields).
 					retryOnAvailabilityErrors,
 					retryOnTokenExhaustion,
 					// Codex automatic usage resets. Like resilience above, this is left
@@ -274,9 +274,9 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 						// outlive it: a stale 'user-edited' would make the new
 						// provider's window look deliberate (finding AD1).
 						contextWindowSource: undefined,
-						enableMaestroP: undefined,
-						maestroPPath: undefined,
-						maestroPMode: undefined,
+						enableCldexP: undefined,
+						cldexPPath: undefined,
+						cldexPMode: undefined,
 					});
 
 					// Any turn already in flight keeps running under the provider it was
@@ -357,7 +357,7 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 				const tab = s.aiTabs.find((t) => t.id === renameTabId);
 				const oldName = tab?.name;
 
-				window.maestro.logger.log(
+				window.cldex.logger.log(
 					'info',
 					`Tab renamed: "${oldName || '(auto)'}" → "${newName || '(cleared)'}"`,
 					'TabNaming',
@@ -375,7 +375,7 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 					// Use projectRoot (not cwd) for consistent session storage access
 					const agentId = s.toolType || 'claude-code';
 					if (agentId === 'claude-code') {
-						window.maestro.claude
+						window.cldex.claude
 							.updateSessionName(s.projectRoot, tab.agentSessionId, newName || '')
 							.catch((err) => {
 								captureException(err, {
@@ -387,7 +387,7 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 								});
 							});
 					} else {
-						window.maestro.agentSessions
+						window.cldex.agentSessions
 							.setSessionName(agentId, s.projectRoot, tab.agentSessionId, newName || null)
 							.catch((err) => {
 								captureException(err, {
@@ -401,18 +401,16 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 							});
 					}
 					// Also update past history entries with this agentSessionId
-					window.maestro.history
-						.updateSessionName(tab.agentSessionId, newName || '')
-						.catch((err) => {
-							captureException(err, {
-								extra: {
-									agentSessionId: tab.agentSessionId,
-									operation: 'update-history-session-name',
-								},
-							});
+					window.cldex.history.updateSessionName(tab.agentSessionId, newName || '').catch((err) => {
+						captureException(err, {
+							extra: {
+								agentSessionId: tab.agentSessionId,
+								operation: 'update-history-session-name',
+							},
 						});
+					});
 				} else {
-					window.maestro.logger.log(
+					window.cldex.logger.log(
 						'info',
 						'Tab renamed (no agentSessionId, skipping persistence)',
 						'TabNaming',
@@ -465,11 +463,11 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 			const id = session.id;
 
 			// Record session closure for Usage Dashboard (before cleanup)
-			window.maestro.stats.recordSessionClosed(id, Date.now());
+			window.cldex.stats.recordSessionClosed(id, Date.now());
 
 			// Kill all processes for this session (AI + legacy terminal + terminal tabs)
 			try {
-				await window.maestro.process.kill(`${id}-ai`);
+				await window.cldex.process.kill(`${id}-ai`);
 			} catch (error) {
 				captureException(error, {
 					extra: { sessionId: id, operation: 'kill-ai' },
@@ -477,7 +475,7 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 			}
 
 			try {
-				await window.maestro.process.kill(`${id}-terminal`);
+				await window.cldex.process.kill(`${id}-terminal`);
 			} catch (error) {
 				captureException(error, {
 					extra: { sessionId: id, operation: 'kill-terminal' },
@@ -487,7 +485,7 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 			// Kill terminal tab PTYs - each tab has its own PTY with ID {sessionId}-terminal-{tabId}
 			for (const tab of session.terminalTabs || []) {
 				try {
-					await window.maestro.process.kill(getTerminalSessionId(id, tab.id));
+					await window.cldex.process.kill(getTerminalSessionId(id, tab.id));
 				} catch (error) {
 					captureException(error, {
 						extra: { sessionId: id, tabId: tab.id, operation: 'kill-terminal-tab' },
@@ -497,7 +495,7 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 
 			// Delete associated playbooks
 			try {
-				await window.maestro.playbooks.deleteAll(id);
+				await window.cldex.playbooks.deleteAll(id);
 			} catch (error) {
 				captureException(error, {
 					extra: { sessionId: id, operation: 'delete-playbooks' },
@@ -512,7 +510,7 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 			// Optionally erase the working directory (move to trash)
 			if (eraseWorkingDirectory && session.cwd) {
 				try {
-					await window.maestro.shell.trashItem(session.cwd);
+					await window.cldex.shell.trashItem(session.cwd);
 				} catch (error) {
 					captureException(error, {
 						extra: { sessionId: id, cwd: session.cwd, operation: 'trash-working-directory' },
@@ -595,7 +593,7 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 	// back, so a registry we never read is never persisted.
 	useEffect(() => {
 		if (initialLoadComplete && groupsLoaded) {
-			window.maestro.groups.setAll(groups);
+			window.cldex.groups.setAll(groups);
 		}
 	}, [groups, initialLoadComplete, groupsLoaded]);
 

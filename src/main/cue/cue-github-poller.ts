@@ -1,5 +1,5 @@
 /**
- * GitHub poller provider for Maestro Cue github.pull_request, github.issue,
+ * GitHub poller provider for Cldex Cue github.pull_request, github.issue,
  * and github.label subscriptions.
  *
  * Polls GitHub CLI (`gh`) for new PRs/issues (and for label-add events), tracks
@@ -140,7 +140,7 @@ export function isGitHubRateLimitError(err: unknown): boolean {
  * A 5xx from api.github.com counts: `HTTP 504: 504 Gateway Timeout` and friends
  * mean GitHub itself is degraded, which is the same "can't reach the API right
  * now" condition as a dropped socket. The poller retries on its own schedule, so
- * paging Sentry on every tick of a GitHub outage is pure noise (MAESTRO-KE).
+ * paging Sentry on every tick of a GitHub outage is pure noise (CLDEX-KE).
  */
 export function isGitHubConnectivityError(err: unknown): boolean {
 	const haystack = ghErrorHaystack(err);
@@ -300,7 +300,7 @@ export function createCueGitHubPoller(config: CueGitHubPollerConfig): () => void
 			// common case is a version-manager shim with no version selected
 			// (asdf: "No version is set for command gh"), which fails identically
 			// on every poll, so reporting it paged Sentry once per tick from a
-			// single machine (MAESTRO-15J). Say what is wrong instead, quoting the
+			// single machine (CLDEX-15J). Say what is wrong instead, quoting the
 			// tool's own explanation so the user can act on it.
 			if (typeof code === 'number') {
 				const detail = err instanceof Error ? err.message.split('\n')[1]?.trim() : '';
@@ -354,7 +354,7 @@ export function createCueGitHubPoller(config: CueGitHubPollerConfig): () => void
 			// condition the doPoll catch below suppresses. Repo auto-detection runs
 			// first, so without this a `gh repo view` 5xx during an outage would
 			// still page Sentry once per tick for every auto-detect trigger
-			// (MAESTRO-KE). Skipping the poll and returning null is unchanged.
+			// (CLDEX-KE). Skipping the poll and returning null is unchanged.
 			// A stale `gh` token is the same story with a different cause.
 			if (!isGitHubConnectivityError(err) && !isGitHubAuthError(err)) {
 				void captureException(err, { operation: 'cue:github:resolveRepo', triggerName });
@@ -821,7 +821,7 @@ export function createCueGitHubPoller(config: CueGitHubPollerConfig): () => void
 				);
 			} else if (isGitHubAuthError(err)) {
 				// Actionable by the user and only by the user, so say what to do
-				// instead of filing a crash report on every tick (MAESTRO-KE).
+				// instead of filing a crash report on every tick (CLDEX-KE).
 				onLog(
 					'warn',
 					`[CUE] GitHub poll skipped for "${triggerName}" - the GitHub CLI is not authenticated. Run \`gh auth login\` to reconnect: ${message}`

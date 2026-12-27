@@ -1,6 +1,6 @@
 /**
  * @file goalRunVisible.test.ts
- * @description Tests for `maestro-cli goal-run --visible` (issue #1286).
+ * @description Tests for `cldex-cli goal-run --visible` (issue #1286).
  *
  * The visible path hands the run to the desktop app rather than executing it in
  * the CLI process. What is worth pinning down here is the CONTRACT rather than
@@ -26,12 +26,12 @@ vi.mock('../../../cli/services/goal-runner', () => ({
 	runGoal: vi.fn(),
 }));
 
-vi.mock('../../../cli/services/maestro-client', async () => {
-	const actual = await vi.importActual<typeof import('../../../cli/services/maestro-client')>(
-		'../../../cli/services/maestro-client'
+vi.mock('../../../cli/services/cldex-client', async () => {
+	const actual = await vi.importActual<typeof import('../../../cli/services/cldex-client')>(
+		'../../../cli/services/cldex-client'
 	);
 	return {
-		withMaestroClient: vi.fn(),
+		withCldexClient: vi.fn(),
 		UnsupportedCommandError: actual.UnsupportedCommandError,
 		CommandTimeoutError: actual.CommandTimeoutError,
 	};
@@ -42,10 +42,10 @@ import { getSessionById } from '../../../cli/services/storage';
 import { checkAgentBusy, waitForAgentAvailable } from '../../../cli/services/agent-busy';
 import { runGoal } from '../../../cli/services/goal-runner';
 import {
-	withMaestroClient,
+	withCldexClient,
 	UnsupportedCommandError,
 	CommandTimeoutError,
-} from '../../../cli/services/maestro-client';
+} from '../../../cli/services/cldex-client';
 
 /** Stands in for a real `process.exit`, which never returns to its caller. */
 class ProcessExit extends Error {
@@ -71,15 +71,13 @@ const AGENT = { id: 'agent-123', name: 'Worker', toolType: 'claude-code', cwd: '
 /** Stub the desktop round-trip and capture the message the CLI sent. */
 function mockDesktop(response: Record<string, unknown>) {
 	const sendCommand = vi.fn().mockResolvedValue(response);
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
-		action({ sendCommand } as never)
-	);
+	vi.mocked(withCldexClient).mockImplementation(async (action) => action({ sendCommand } as never));
 	return sendCommand;
 }
 
 /** Make the desktop round-trip blow up the way an unreachable app would. */
 function mockDesktopFailure(error: Error) {
-	vi.mocked(withMaestroClient).mockRejectedValue(error);
+	vi.mocked(withCldexClient).mockRejectedValue(error);
 }
 
 /** Parse the JSONL lines written to stdout. */
@@ -161,7 +159,7 @@ describe('goal-run --visible', () => {
 			sessionId: 'agent-123',
 			tabId: 'tab-9',
 			status: 'running',
-			uri: 'maestro://session/agent-123/tab/tab-9',
+			uri: 'cldex://session/agent-123/tab/tab-9',
 		});
 	});
 
@@ -171,7 +169,7 @@ describe('goal-run --visible', () => {
 		await goalRun('agent-123', 'ship it', { visible: true, json: true });
 
 		const launch = jsonLines(consoleSpy).find((e) => e.type === 'visible_launch');
-		expect(launch).toMatchObject({ tabId: null, uri: 'maestro://session/agent-123' });
+		expect(launch).toMatchObject({ tabId: null, uri: 'cldex://session/agent-123' });
 	});
 
 	it('prints the deep link and the stop hint in human mode', async () => {
@@ -180,19 +178,19 @@ describe('goal-run --visible', () => {
 		await goalRun('agent-123', 'ship it', { visible: true });
 
 		const output = consoleSpy.mock.calls.map((c) => String(c[0])).join('\n');
-		expect(output).toContain('maestro://session/agent-123/tab/tab-9');
+		expect(output).toContain('cldex://session/agent-123/tab/tab-9');
 		expect(output).toContain('stop-auto-run -a agent-123');
 	});
 
 	// --- fail closed -------------------------------------------------------
 
-	it('fails with MAESTRO_NOT_RUNNING instead of falling back to headless', async () => {
-		mockDesktopFailure(new Error('Maestro desktop app is not running'));
+	it('fails with CLDEX_NOT_RUNNING instead of falling back to headless', async () => {
+		mockDesktopFailure(new Error('Cldex desktop app is not running'));
 
 		await expectExit(goalRun('agent-123', 'ship it', { visible: true, json: true }));
 
 		const err = jsonLines(consoleSpy).find((e) => e.type === 'error');
-		expect(err).toMatchObject({ code: 'MAESTRO_NOT_RUNNING' });
+		expect(err).toMatchObject({ code: 'CLDEX_NOT_RUNNING' });
 		expect(runGoal).not.toHaveBeenCalled();
 	});
 

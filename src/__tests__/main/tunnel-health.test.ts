@@ -3,7 +3,7 @@
  * @description Reachability probes and the health monitor for the Remote
  * Control Cloudflare tunnel. The failure these guard: cloudflared alive with
  * zero edge connections while its quick-tunnel hostname returns NXDOMAIN, and
- * Maestro still advertising the dead URL.
+ * Cldex still advertising the dead URL.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -26,7 +26,7 @@ import {
 import { TUNNEL_HEALTH_GRACE_MS } from '../../shared/liveMode';
 
 const QUICK_URL = 'https://abc-def.trycloudflare.com';
-const NAMED_URL = 'https://maestro.example.com';
+const NAMED_URL = 'https://cldex.example.com';
 
 function jsonResponse(status: number, body: unknown): Response {
 	return new Response(JSON.stringify(body), {
@@ -122,7 +122,7 @@ describe('probePublicUrl', () => {
 		await expect(probePublicUrl(NAMED_URL, makeDeps({ lookup }), { named: true })).resolves.toEqual(
 			{
 				verdict: 'unknown',
-				detail: 'maestro.example.com does not resolve; check its DNS route in Cloudflare',
+				detail: 'cldex.example.com does not resolve; check its DNS route in Cloudflare',
 			}
 		);
 	});
@@ -225,7 +225,7 @@ describe('probeTunnelHealth', () => {
 			verdict: 'up',
 			connections: 4,
 			detail:
-				'4 edge connections; maestro.example.com does not resolve; check its DNS route in Cloudflare',
+				'4 edge connections; cldex.example.com does not resolve; check its DNS route in Cloudflare',
 			unconfirmed: true,
 		});
 	});

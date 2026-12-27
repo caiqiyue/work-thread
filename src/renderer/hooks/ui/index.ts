@@ -182,7 +182,7 @@ export { useViewportBreakpoint } from './useViewportBreakpoint';
 export type { Breakpoint } from './useViewportBreakpoint';
 
 // Per-window panel-collapse state (reads/persists left/right panel collapse
-// through window.maestro.windows.*, keyed per-window not as a global setting)
+// through window.cldex.windows.*, keyed per-window not as a global setting)
 export { useWindowState } from './useWindowState';
 
 // Folds the Left Bar and Right Bar while Design Mode is up in a browser tab,

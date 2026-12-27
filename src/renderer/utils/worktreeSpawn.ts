@@ -97,7 +97,7 @@ export async function spawnWorktreeAgentAndDispatch(
 		// dropdown only affected PR target.
 		let result;
 		try {
-			result = await window.maestro.git.worktreeSetup(
+			result = await window.cldex.git.worktreeSetup(
 				parentSession.cwd,
 				worktreePath,
 				branchName,

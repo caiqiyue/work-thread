@@ -23,10 +23,7 @@ import { runWorktreeSetupScript } from '../../../utils/worktree-setup-script';
 import type { SshRemoteConfig } from '../../../../shared/types';
 import { branchSwitchBlocker } from '../../../utils/branch-switch-guard';
 import { LOG_CONTEXT, handlerOpts, type GitHandlerDependencies } from './shared';
-import {
-	clearWorktreeCreatedByMaestro,
-	markWorktreeCreatedByMaestro,
-} from './worktreeCreationMarks';
+import { clearWorktreeCreatedByCldex, markWorktreeCreatedByCldex } from './worktreeCreationMarks';
 
 /**
  * Look up the worktree path currently checked out on the given branch
@@ -70,13 +67,13 @@ async function findLocalWorktreeForBranch(
  */
 async function markWorktreeCreationAliases(worktreePath: string): Promise<string[]> {
 	const markedPaths = [worktreePath];
-	markWorktreeCreatedByMaestro(worktreePath);
+	markWorktreeCreatedByCldex(worktreePath);
 
 	try {
 		const physicalParent = await fs.realpath(path.dirname(worktreePath));
 		const physicalAlias = path.join(physicalParent, path.basename(worktreePath));
 		markedPaths.push(physicalAlias);
-		markWorktreeCreatedByMaestro(physicalAlias);
+		markWorktreeCreatedByCldex(physicalAlias);
 	} catch {
 		// The lexical mark is still useful when the parent cannot be resolved.
 	}
@@ -222,7 +219,7 @@ export function registerWorktreeHandlers(deps: GitHandlerDependencies): void {
 				);
 
 				// Resolve relative worktree paths from the same cwd Git uses. Resolving
-				// from the Maestro process cwd would mark a different directory and let
+				// from the Cldex process cwd would mark a different directory and let
 				// the watcher broadcast the real one to every renderer (issue #1506).
 				const resolvedMainRepo = path.resolve(mainRepoCwd);
 				const resolvedWorktree = path.resolve(resolvedMainRepo, worktreePath);
@@ -409,7 +406,7 @@ export function registerWorktreeHandlers(deps: GitHandlerDependencies): void {
 					if (!keepRequestedMark) {
 						for (const markedPath of requestedMarks) {
 							if (!retainedMarks.has(normalizeWorktreePath(markedPath))) {
-								clearWorktreeCreatedByMaestro(markedPath);
+								clearWorktreeCreatedByCldex(markedPath);
 							}
 						}
 					}

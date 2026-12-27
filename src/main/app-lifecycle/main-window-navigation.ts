@@ -17,7 +17,7 @@ const ALLOWED_APP_PERMISSIONS = new Set([
 
 // Link schemes a main-window subframe (the HTML file preview) may hand off.
 // The frame never navigates: the guards below cancel the navigation and route
-// the URL. `maestro:` goes to the in-app deep-link handler, never the OS (in
+// the URL. `cldex:` goes to the in-app deep-link handler, never the OS (in
 // dev the OS would bounce it to the installed production app). http(s) is
 // deliberately absent: opening a URL the previewed page built is the
 // exfiltration path the subframe egress guard exists to stop.
@@ -37,7 +37,7 @@ export function subframeLinkRoute(url: string | undefined): SubframeLinkRoute | 
 	} catch {
 		return null;
 	}
-	if (protocol === 'maestro:') return 'deep-link';
+	if (protocol === 'cldex:') return 'deep-link';
 	return SUBFRAME_EXTERNAL_PROTOCOLS.has(protocol) ? 'external' : null;
 }
 
@@ -97,7 +97,7 @@ export function attachMainWindowNavigationGuards(
 
 	// Subframe egress guard (backstop). File-preview srcDoc frames have no
 	// business navigating anywhere. Concerto mockups are the one explicit
-	// exception: their initial valid maestro-concerto document is allowed, then
+	// exception: their initial valid cldex-concerto document is allowed, then
 	// the document CSP and this same guard block every external target. Plugin
 	// panels are NOT subframes anymore - they are <webview>
 	// guests with their own webContents, locked down separately in

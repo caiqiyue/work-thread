@@ -1,5 +1,5 @@
 /**
- * crossAgentAsk - the CLI's face of the cross-agent consult (`maestro-cli ask`).
+ * crossAgentAsk - the CLI's face of the cross-agent consult (`cldex-cli ask`).
  *
  * An agent that wants another agent's opinion had exactly one verb before this:
  * `dispatch`, which writes into the target's ACTIVE tab. That drops a question

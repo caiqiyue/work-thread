@@ -2,7 +2,7 @@
  * Model discovery over the WebSocket bridge: `list_agent_models`.
  *
  * The CLI half of the model pickers' list and their Refresh button
- * (`maestro-cli list models <provider> [--refresh]`). It runs the same
+ * (`cldex-cli list models <provider> [--refresh]`). It runs the same
  * `discoverAgentModels()` the `agents:getModels` IPC handler does, so a
  * `--refresh` here also pushes the new list to every picker on screen.
  */

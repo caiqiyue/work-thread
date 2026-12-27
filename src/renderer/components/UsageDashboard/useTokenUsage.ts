@@ -19,9 +19,9 @@ function tokenUsageKey(timeRange: StatsTimeRange): string {
 
 function fetchTokenUsage(timeRange: StatsTimeRange, force: boolean): Promise<TokenUsageAggregate> {
 	// Guard the bridge call: a renderer running against an older preload (or a
-	// test harness with a partial `window.maestro` mock) would otherwise throw
+	// test harness with a partial `window.cldex` mock) would otherwise throw
 	// synchronously and unmount the whole dashboard.
-	const getTokenUsage = window.maestro?.stats?.getTokenUsage;
+	const getTokenUsage = window.cldex?.stats?.getTokenUsage;
 	if (typeof getTokenUsage !== 'function') {
 		return Promise.reject(new Error('Token usage is unavailable in this build.'));
 	}

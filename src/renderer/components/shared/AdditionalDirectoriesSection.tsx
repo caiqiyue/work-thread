@@ -13,7 +13,7 @@ import { useTranslate } from '../../i18n/translate';
  * the path the user typed.
  *
  * Grants always reach the agent through the {{ADDITIONAL_DIRECTORIES}} block in
- * the Maestro system prompt. Providers that declare `supportsAdditionalDirectories`
+ * the Cldex system prompt. Providers that declare `supportsAdditionalDirectories`
  * ALSO get them as native CLI flags (`--add-dir`), which the provider actually
  * enforces. `nativelyEnforced` picks which of those two promises we make to the
  * user - do not let the copy claim enforcement the selected provider can't deliver.
@@ -118,7 +118,7 @@ export function AdditionalDirectoriesSection({
 				setBrowsingIndex(index);
 				return;
 			}
-			const folder = await window.maestro.dialog.selectFolder();
+			const folder = await window.cldex.dialog.selectFolder();
 			if (folder) updateAt(index, { path: folder });
 		},
 		[updateAt, sshRemoteId]

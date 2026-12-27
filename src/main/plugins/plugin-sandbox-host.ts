@@ -216,8 +216,8 @@ export class PluginSandboxHost {
 
 		const sandboxModule = path.join(__dirname, 'plugin-sandbox-entry.js');
 		const proc = utilityProcess.fork(sandboxModule, [], {
-			serviceName: `maestro-plugin-${pluginId}`,
-			// No extra env: the child should not inherit Maestro secrets.
+			serviceName: `cldex-plugin-${pluginId}`,
+			// No extra env: the child should not inherit Cldex secrets.
 			env: {},
 		});
 

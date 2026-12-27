@@ -3,7 +3,7 @@
  *
  * The store-file watch the supervisor sets up on start(): a native fs.watch on
  * the store's directory, a stat-poll fallback when the OS file-watch limit is
- * used up (EMFILE / ENOSPC, MAESTRO-151), and a Sentry report for any other
+ * used up (EMFILE / ENOSPC, CLDEX-151), and a Sentry report for any other
  * watch failure.
  */
 
@@ -24,10 +24,10 @@ vi.mock('fs', async (importOriginal) => {
 vi.mock('../../../main/pianola/pianola-store-main', () => ({
 	readSupervisorTargets: vi.fn(() => []),
 	removeSupervisorTarget: vi.fn(() => []),
-	supervisorFilePath: vi.fn(() => '/fake/maestro-pianola-supervisor.json'),
+	supervisorFilePath: vi.fn(() => '/fake/cldex-pianola-supervisor.json'),
 }));
 vi.mock('../../../main/cue/cue-cli-executor', () => ({
-	resolveMaestroCliScriptPath: () => '/fake/maestro-cli.js',
+	resolveCldexCliScriptPath: () => '/fake/cldex-cli.js',
 }));
 vi.mock('../../../main/utils/sentry', () => ({ captureException: vi.fn() }));
 vi.mock('../../../main/utils/logger', () => ({
@@ -80,7 +80,7 @@ describe('PianolaSupervisor store watch', () => {
 			expect(captureException).not.toHaveBeenCalled();
 			expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining(code), expect.any(String));
 			expect(fs.watchFile).toHaveBeenCalledWith(
-				'/fake/maestro-pianola-supervisor.json',
+				'/fake/cldex-pianola-supervisor.json',
 				expect.objectContaining({ persistent: false }),
 				expect.any(Function)
 			);
@@ -88,10 +88,7 @@ describe('PianolaSupervisor store watch', () => {
 			// watchFile's last overload has no options argument, so index the call loosely.
 			const listener = (vi.mocked(fs.watchFile).mock.calls[0] as unknown[])[2];
 			sup.stopAll();
-			expect(fs.unwatchFile).toHaveBeenCalledWith(
-				'/fake/maestro-pianola-supervisor.json',
-				listener
-			);
+			expect(fs.unwatchFile).toHaveBeenCalledWith('/fake/cldex-pianola-supervisor.json', listener);
 		}
 	);
 

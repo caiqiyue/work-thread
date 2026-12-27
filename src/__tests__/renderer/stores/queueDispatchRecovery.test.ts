@@ -50,7 +50,7 @@ import type { AgentConfig, QueuedItem, Session } from '../../../renderer/types';
 const mockSpawn = vi.fn().mockResolvedValue({ pid: 1, success: true });
 const mockGetAgent = vi.fn();
 
-(window as any).maestro = {
+(window as any).cldex = {
 	process: { spawn: mockSpawn, kill: vi.fn(), interrupt: vi.fn() },
 	agents: { detect: vi.fn().mockResolvedValue([]), get: mockGetAgent },
 	agentError: { clearError: vi.fn() },
@@ -156,7 +156,7 @@ describe('a queue drain that races a dying process', () => {
 	it('delivers the prompt exactly once and cards it exactly once', async () => {
 		setSession({
 			...session(),
-			executionQueue: [queued('q1', 'back-merge main into rc'), queued('q2', 'build maestro')],
+			executionQueue: [queued('q1', 'back-merge main into rc'), queued('q2', 'build cldex')],
 		});
 
 		// Stop was pressed. The child still owns its process key, so the first
@@ -348,9 +348,9 @@ describe('recovery on a multi-tab agent', () => {
 	it('leaves an identical message the user really sent earlier alone', async () => {
 		const tab = createMockAITab({
 			id: TAB,
-			logs: [{ id: 'earlier', timestamp: 1, source: 'user', text: 'build maestro' }],
+			logs: [{ id: 'earlier', timestamp: 1, source: 'user', text: 'build cldex' }],
 		});
-		setSession({ ...session(), aiTabs: [tab], executionQueue: [queued('q1', 'build maestro')] });
+		setSession({ ...session(), aiTabs: [tab], executionQueue: [queued('q1', 'build cldex')] });
 		mockSpawn.mockRejectedValueOnce(new Error(agentAlreadyRunningMessage(`${SESSION}-ai-${TAB}`)));
 
 		await drainOnce();
@@ -367,7 +367,7 @@ describe('recovery on a multi-tab agent', () => {
 describe('a slash command that fails to dispatch', () => {
 	it('takes its own card back too', async () => {
 		// The command path writes the card inside processQueuedItem rather than in
-		// the caller's dequeue updater, so it needs the same stamp - `/maestro-build`
+		// the caller's dequeue updater, so it needs the same stamp - `/cldex-build`
 		// appearing twice in the incident transcript is exactly this.
 		const item: QueuedItem = {
 			id: 'q1',

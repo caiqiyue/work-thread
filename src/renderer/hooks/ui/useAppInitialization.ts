@@ -134,7 +134,7 @@ export function useAppInitialization(): AppInitializationReturn {
 			// then a short delay lets the file tree and heavy components settle.
 			requestAnimationFrame(() => {
 				requestAnimationFrame(() => {
-					window.__updateSplash?.(95, 'Maestro takes the podium...');
+					window.__updateSplash?.(95, 'Cldex takes the podium...');
 					setTimeout(() => {
 						window.__hideSplash?.();
 					}, 150);
@@ -145,7 +145,7 @@ export function useAppInitialization(): AppInitializationReturn {
 
 	// --- GitHub CLI availability check ---
 	useEffect(() => {
-		window.maestro.git
+		window.cldex.git
 			.checkGhCli()
 			.then((status) => {
 				setGhCliAvailable(status.installed && status.authenticated);
@@ -165,7 +165,7 @@ export function useAppInitialization(): AppInitializationReturn {
 		if (suppressWindowsWarning) return;
 		if (windowsWarningShownRef.current) return;
 
-		window.maestro.power
+		window.cldex.power
 			.getStatus()
 			.then((status) => {
 				if (status.platform === 'win32') {
@@ -221,7 +221,7 @@ export function useAppInitialization(): AppInitializationReturn {
 
 	// --- Load file gist URLs from settings ---
 	useEffect(() => {
-		window.maestro.settings
+		window.cldex.settings
 			.get('fileGistUrls')
 			.then((savedUrls) => {
 				if (savedUrls && typeof savedUrls === 'object') {
@@ -238,13 +238,13 @@ export function useAppInitialization(): AppInitializationReturn {
 		const { fileGistUrls: current } = useTabStore.getState();
 		const updated = { ...current, [filePath]: gistInfo };
 		useTabStore.getState().setFileGistUrls(updated);
-		window.maestro.settings.set('fileGistUrls', updated);
+		window.cldex.settings.set('fileGistUrls', updated);
 	}, []);
 
 	// --- Sync beta updates setting to electron-updater ---
 	useEffect(() => {
 		if (settingsLoaded) {
-			window.maestro.updates.setAllowPrerelease(enableBetaUpdates);
+			window.cldex.updates.setAllowPrerelease(enableBetaUpdates);
 		}
 	}, [settingsLoaded, enableBetaUpdates]);
 
@@ -257,10 +257,10 @@ export function useAppInitialization(): AppInitializationReturn {
 			// Gated by the same checkForUpdatesOnStartup preference as this effect,
 			// so opting out of update checks also opts out of the ping. Fire-and-
 			// forget: it never blocks the update check and swallows its own errors.
-			void window.maestro.updates.checkin();
+			void window.cldex.updates.checkin();
 
 			try {
-				const result = await window.maestro.updates.check(enableBetaUpdates);
+				const result = await window.cldex.updates.check(enableBetaUpdates);
 				if (result.updateAvailable && !result.error) {
 					// Automatic updates download without asking (one window only, so two
 					// never download at once); `useAutoInstallUpdates` restarts into it.
@@ -317,7 +317,7 @@ export function useAppInitialization(): AppInitializationReturn {
 				await recoverUncommittedAutoRunCredit();
 				await flushLeaderboardOutbox();
 
-				const result = await window.maestro.leaderboard.sync({ email, authToken });
+				const result = await window.cldex.leaderboard.sync({ email, authToken });
 
 				if (result.success && result.found && result.data) {
 					// Read fresh autoRunStats at call time
@@ -418,7 +418,7 @@ export function useAppInitialization(): AppInitializationReturn {
 	// Non-critical: SSH may not be configured. Failures are logged but not
 	// reported to Sentry since the app functions fully without SSH remotes.
 	useEffect(() => {
-		window.maestro?.sshRemote
+		window.cldex?.sshRemote
 			?.getConfigs()
 			.then((result) => {
 				if (result.success && result.configs) {
@@ -441,7 +441,7 @@ export function useAppInitialization(): AppInitializationReturn {
 	// clears it, so a secondary window or a reload does not repeat the notice.
 	useEffect(() => {
 		if (!isLifecycleOwner) return;
-		window.maestro?.stats
+		window.cldex?.stats
 			?.getInitializationResult()
 			.then((result) => {
 				if (!result?.userMessage) return;
@@ -453,7 +453,7 @@ export function useAppInitialization(): AppInitializationReturn {
 					// vanish before it is read.
 					dismissible: true,
 				});
-				return window.maestro?.stats?.clearInitializationResult();
+				return window.cldex?.stats?.clearInitializationResult();
 			})
 			.catch((error) => {
 				captureException(error, { extra: { operation: 'stats:initializationResult' } });

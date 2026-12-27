@@ -1,7 +1,7 @@
 /** Shared URL contract for isolated Concerto HTML documents. */
 
-export const CONCERTO_HTML_SCHEME = 'maestro-concerto';
-export const CONCERTO_DESIGNER_CHANNEL = 'maestro-concerto-designer-v1';
+export const CONCERTO_HTML_SCHEME = 'cldex-concerto';
+export const CONCERTO_DESIGNER_CHANNEL = 'cldex-concerto-designer-v1';
 
 /**
  * `visualization` is a Codex `visualize` content reference: an HTML fragment
@@ -96,7 +96,7 @@ export function buildConcertoHtmlUrl(
  * frame may still navigate ITSELF, so an agent-authored mockup can read its own
  * URL and carry whatever is in it off the machine. Leaking a read-only key to
  * Concerto documents is survivable; leaking the token that grants full remote
- * control of Maestro is not.
+ * control of Cldex is not.
  */
 export function buildConcertoHtmlHttpPath(
 	concertoToken: string,

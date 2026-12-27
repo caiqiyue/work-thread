@@ -1,5 +1,5 @@
 /**
- * Emoji utilities for Maestro
+ * Emoji utilities for Cldex
  *
  * Shared functions for handling emojis in session/group names,
  * particularly for alphabetical sorting that ignores leading emojis.
@@ -49,8 +49,8 @@ const ANY_EMOJI_OR_SPACE = new RegExp(`(?:[${EMOJI_CLUSTER_CHARS}]|${EMOJI_JOINE
 
 /**
  * The key two agent names are compared by when "the agent called X" is meant:
- * emoji and whitespace removed wherever they sit, case folded. "🎼 Maestro" and
- * "maestro" match; "Maestro Cue" does not.
+ * emoji and whitespace removed wherever they sit, case folded. "🎼 Cldex" and
+ * "cldex" match; "Cldex Cue" does not.
  */
 export const agentNameMatchKey = (str: string): string =>
 	str.replace(ANY_EMOJI_OR_SPACE, '').toLowerCase();

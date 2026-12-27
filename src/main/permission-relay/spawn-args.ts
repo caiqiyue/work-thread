@@ -1,6 +1,6 @@
 /**
  * Builds the Claude Code CLI arguments that route tool-permission decisions
- * through the Maestro relay, and resolves the bundled bridge script path.
+ * through the Cldex relay, and resolves the bundled bridge script path.
  *
  * These args are injected only for claude-code, only on the API/print path,
  * only when `permissionMode === 'standard'`, and never over SSH (see
@@ -27,7 +27,7 @@ const LOG_CONTEXT = '[PermissionRelay]';
  * launched via `process.execPath` + ELECTRON_RUN_AS_NODE=1, and that plain-Node
  * process cannot read inside app.asar - so it ships OUTSIDE the asar as a
  * single bundled file at `<resources>/permission-relay-bridge.js` (via
- * extraResources, same as maestro-p.js). The main process's own `fs` IS
+ * extraResources, same as cldex-p.js). The main process's own `fs` IS
  * asar-aware, so if we checked the in-asar `__dirname/bridge.js` first,
  * accessSync would happily succeed and hand the spawned Node an unreadable
  * path. Checking resourcesPath first avoids that trap; in dev `resourcesPath`

@@ -1,5 +1,5 @@
 /**
- * Bridge plugin-contributed themes into Maestro's Theme shape.
+ * Bridge plugin-contributed themes into Cldex's Theme shape.
  *
  * A plugin declares a theme as a loose `{ mode, colors: Record<string,string> }`.
  * The host's renderer needs a full `Theme` with a complete `ThemeColors` palette

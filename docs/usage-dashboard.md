@@ -4,12 +4,10 @@ description: Track and analyze your AI agent usage patterns with comprehensive a
 icon: chart-line
 ---
 
-The Usage Dashboard shows analytics for the work your agents do in Maestro. It reports totals for a time range, compares providers and agents, and shows when the work happened.
-
-![Usage Dashboard](./screenshots/usage-dashboard.png)
+The Usage Dashboard shows analytics for the work your agents do in Cldex. It reports totals for a time range, compares providers and agents, and shows when the work happened.
 
 <Note>
-The dashboard records only activity that runs through Maestro. It has no data from before you started to use Maestro, and it does not see agents you run outside Maestro (for example, directly from a terminal). The one exception is the **Tokens** tab, which reads the transcripts that providers keep on disk. See [Tokens](#tokens).
+The dashboard records only activity that runs through Cldex. It has no data from before you started to use Cldex, and it does not see agents you run outside Cldex (for example, directly from a terminal). The one exception is the **Tokens** tab, which reads the transcripts that providers keep on disk. See [Tokens](#tokens).
 </Note>
 
 ## Opening the Dashboard
@@ -32,7 +30,7 @@ The dashboard is part of the **Usage & Stats** [Encore Feature](./encore-feature
 
 **From the command line:**
 
-- `maestro-cli open usage-dashboard` opens it in the running app. Add `--tab <tab>` to open a specific tab. `maestro-cli open --list` shows the tab ids.
+- `cldex-cli open usage-dashboard` opens it in the running app. Add `--tab <tab>` to open a specific tab. `cldex-cli open --list` shows the tab ids.
 
 The dashboard opens on the tab you last viewed, and on your default time range. See [Time Range](#time-range).
 
@@ -40,11 +38,11 @@ The dashboard opens on the tab you last viewed, and on your default time range. 
 
 **Overview**, **Agent Overview**, **Agents**, **Groups**, **Tokens**, **Activity**, **Auto Run**, and **Shortcuts** are always present. Three more tabs appear only when they have something to show:
 
-| Tab                 | Appears when                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| **Cue**             | [Maestro Cue](./maestro-cue) is enabled alongside Usage & Stats |
-| **Anthropic Usage** | at least one Claude account has reported plan quota details     |
-| **OpenAI Usage**    | at least one Codex account has reported plan quota details      |
+| Tab                 | Appears when                                                |
+| ------------------- | ----------------------------------------------------------- |
+| **Cue**             | [Cldex Cue](./cldex-cue) is enabled alongside Usage & Stats |
+| **Anthropic Usage** | at least one Claude account has reported plan quota details |
+| **OpenAI Usage**    | at least one Codex account has reported plan quota details  |
 
 The quota tabs read what the provider reports about your plan window. An account that uses an API key instead of a plan login never produces one.
 
@@ -79,19 +77,19 @@ The Overview tab summarizes the selected range. It shows these sections, from to
 When the range starts before the first day that has Cue statistics, the **Interactive vs Delegated** card shows that day, for example "Cue stats start Dec 10, 2026".
 </Note>
 
-**Tokens per Second:** Average and peak token speed for input, output, and the two combined. This row reads the same data as the [Token speed](#token-speed) section on the Tokens tab. Reading that data parses every agent transcript, which can be slow the first time. So the row shows a cached result, or a button that loads it. After you load it once, Maestro remembers the choice.
+**Tokens per Second:** Average and peak token speed for input, output, and the two combined. This row reads the same data as the [Token speed](#token-speed) section on the Tokens tab. Reading that data parses every agent transcript, which can be slow the first time. So the row shows a cached result, or a button that loads it. After you load it once, Cldex remembers the choice.
 
-**Delegation Score (all time):** One number for how much of your AI work runs without you. Auto Run and Maestro Cue count as delegated. A turn you typed and waited on does not. It is a share of **time**, not of turns, because an Auto Run batch is a few long turns while an afternoon of chat is hundreds of short ones.
+**Delegation Score (all time):** One number for how much of your AI work runs without you. Auto Run and Cldex Cue count as delegated. A turn you typed and waited on does not. It is a share of **time**, not of turns, because an Auto Run batch is a few long turns while an afternoon of chat is hundreds of short ones.
 
 The track has milestones at 25%, 50%, 75%, and 100%:
 
 - The **fill** goes to the highest milestone you have unlocked, and stays there. A period of hands-on work cannot take back a milestone you earned.
 - The **marker** is your live score, which moves in both directions.
 
-Under the track, Maestro names the next milestone and how much more delegated time it needs. The score covers all recorded history, so the range dropdown does not change it.
+Under the track, Cldex names the next milestone and how much more delegated time it needs. The score covers all recorded history, so the range dropdown does not change it.
 
 <Note>
-Interactive and Auto Run records are never deleted, so they go back to your install. Cue statistics can start later, because older versions of Maestro deleted them with the run history. So the score takes its Cue time from a lifetime Cue time counter that this deletion did not touch.
+Interactive and Auto Run records are never deleted, so they go back to your install. Cue statistics can start later, because older versions of Cldex deleted them with the run history. So the score takes its Cue time from a lifetime Cue time counter that this deletion did not touch.
 </Note>
 
 **Query Duration Percentiles:** p50, p75, p90, p95, p99, and maximum query time, with the same figures for each provider. These show the long tail that an average hides.
@@ -104,7 +102,7 @@ Interactive and Auto Run records are never deleted, so they go back to your inst
 
 - **Interactive** - prompts you typed
 - **Auto Run** - Auto Run document work
-- **Cue** - Maestro Cue runs (only when Maestro Cue is enabled)
+- **Cue** - Cldex Cue runs (only when Cldex Cue is enabled)
 
 Toggle between **Queries**, **Time**, and **Tokens**. Queries and Time use the same split as the **Interactive vs Delegated** card and the Delegation Score, so the three always agree. When the range starts before the first day that has Cue statistics, the chart says that the Cue slice covers only part of the range.
 
@@ -144,7 +142,7 @@ When a filter is set and the sort is Name, the best match goes first. Other sort
 
 The **N agents** chip on each row of the Anthropic Usage and OpenAI Usage tabs opens this tab, filtered to that account. That chip counts only local agents.
 
-**Tile size:** `+` and `-` change the size of the cards, and `0` sets the default size. The buttons beside the **Sort by** control do the same. A wider card shows more of a long agent name. A narrower card fits more agents on the screen. Maestro remembers the size. The Groups tab has its own separate size.
+**Tile size:** `+` and `-` change the size of the cards, and `0` sets the default size. The buttons beside the **Sort by** control do the same. A wider card shows more of a long agent name. A narrower card fits more agents on the screen. Cldex remembers the size. The Groups tab has its own separate size.
 
 **Per-agent details:** Click a card to open a detail view for that agent. Every figure covers the selected range:
 
@@ -163,7 +161,7 @@ Two buttons in the header take you to the agent:
 - **Jump to Agent** closes the dashboard, selects the agent, and shows its AI transcript, even if you last left it on a terminal, file, or browser tab. It also expands the Left Bar section that contains the agent. If the agent no longer exists, a notification tells you so.
 - **Agent Settings** opens the Edit Agent dialog on top of the dashboard. When you close it, you return to the stats you were reading.
 
-The detail view can be resized: drag an edge or a corner, and double-click a resize handle to return to the default size. Maestro remembers the size.
+The detail view can be resized: drag an edge or a corner, and double-click a resize handle to return to the default size. Cldex remembers the size.
 
 #### Tab breakdown
 
@@ -172,14 +170,12 @@ The detail view also breaks the agent's activity down by AI tab, as a sortable t
 **Show** selects which tabs to list: **Open** (the default, tabs open on that agent now), **Last 10**, **Last 25**, or **All**. **All** can hold thousands of tabs on an agent with a long history, so it shows 32 rows per page with page controls. The other choices always fit on one page. When you change the filter or the sort, the table returns to the first page.
 
 <Note>
-Maestro records which tab sent each query, but tab _names_ are kept with the tab itself. A tab that is open, snoozed, or was closed since Maestro started shows its name. An older closed tab shows only a short ID (for example, `DEADBEEF`). This is why **Open** is the default: an agent that runs for a long time collects many old tabs that no longer have a name.
+Cldex records which tab sent each query, but tab _names_ are kept with the tab itself. A tab that is open, snoozed, or was closed since Cldex started shows its name. An older closed tab shows only a short ID (for example, `DEADBEEF`). This is why **Open** is the default: an agent that runs for a long time collects many old tabs that no longer have a name.
 </Note>
 
 ### Groups
 
 One tile for each Left Bar group, which adds up the activity of every agent in the group. Put a client's agents into a group, and this tab shows what that client cost.
-
-![The Groups tab, with one tile per Left Bar group](./screenshots/usage-dashboard-groups.png)
 
 Each tile shows the group's emoji and name, the providers its agents use, the number of agents, an **auto** badge for the Auto Run share, and four values: **Queries**, **Time**, **Tokens**, and **Cost**. Below them is a sparkline of the last 14 calendar days.
 
@@ -203,16 +199,16 @@ Tokens and cost exist only for turns recorded after the stats database started t
 
 Token use and cost, by agent, account, model, project, and time.
 
-This tab has a different data source from the rest of the dashboard. The other tabs read Maestro's own records of what it ran. The Tokens tab reads the transcripts that each provider writes to disk, for the project folders your agents use. A conversation you ran outside Maestro in one of those folders is therefore counted too.
+This tab has a different data source from the rest of the dashboard. The other tabs read Cldex's own records of what it ran. The Tokens tab reads the transcripts that each provider writes to disk, for the project folders your agents use. A conversation you ran outside Cldex in one of those folders is therefore counted too.
 
 **Cards:**
 
-- **API-equivalent Cost** - What these tokens would cost at API rates. Most plan accounts (for example, Claude Max or ChatGPT) are billed by subscription, so this is an estimate of value, not what you paid. Only some providers report a real cost. Maestro prices all other tokens from a built-in rate table, and marks those costs with `~`.
+- **API-equivalent Cost** - What these tokens would cost at API rates. Most plan accounts (for example, Claude Max or ChatGPT) are billed by subscription, so this is an estimate of value, not what you paid. Only some providers report a real cost. Cldex prices all other tokens from a built-in rate table, and marks those costs with `~`.
 - **Input Tokens** - Fresh input only. Cache reads are not included, for every provider (Codex too), so no cached token counts twice.
 - **Output Tokens**
 - **Cache Reads** - With the share of input that came from the cache.
 
-**Timeline:** Stacked bars of **Input**, **Output**, **Cache read**, and **Cache write** for each period. Cache reads are often much larger than the other values, so you can click a legend entry to hide that series and rescale the chart. Maestro remembers which series you hid. At least one series stays visible.
+**Timeline:** Stacked bars of **Input**, **Output**, **Cache read**, and **Cache write** for each period. Cache reads are often much larger than the other values, so you can click a legend entry to hide that series and rescale the chart. Cldex remembers which series you hid. At least one series stays visible.
 
 **By Agent**, **By Account**, **By Model**, and **By Project:** Ranked bars sized by cost, with the token count beside each bar.
 
@@ -237,7 +233,7 @@ Which providers can split by account depends on whether the provider's CLI has a
 | OpenCode      | none                | `~/.local/share/opencode` |
 | Factory Droid | none                | `~/.factory`              |
 
-OpenCode and Factory Droid have no account variable, so each shows as one row. Maestro finds an account from the variable set on an agent (or on the provider, in Settings), from your shell environment, and from `~/.<provider>-*` directories on disk. Accounts that share one transcript directory through a symlink are counted once.
+OpenCode and Factory Droid have no account variable, so each shows as one row. Cldex finds an account from the variable set on an agent (or on the provider, in Settings), from your shell environment, and from `~/.<provider>-*` directories on disk. Accounts that share one transcript directory through a symlink are counted once.
 
 A home is not always a login. `COPILOT_HOME` moves Copilot CLI's transcripts but does not move its login, so two Copilot homes show as two rows that bill one GitHub account. [Multiple Accounts](/multi-provider) explains what each provider's variable does and does not move.
 
@@ -266,7 +262,7 @@ Speed is measured from Claude Code and Codex transcripts. Other providers do not
 
 #### Resilience
 
-How often a provider refused work (a quota limit or an overload) and [Agent Resilience](./agent-resilience) completed the turn anyway. The cards show **Outages Survived**, **Downtime Bridged** (the wait time of recovered outages), **Recovery Rate**, and **Auto-Retries Sent**. The **Outages Over Time** chart splits each day's outages into **Recovered** and **Stopped**. Maestro records an outage only when it ends.
+How often a provider refused work (a quota limit or an overload) and [Agent Resilience](./agent-resilience) completed the turn anyway. The cards show **Outages Survived**, **Downtime Bridged** (the wait time of recovered outages), **Recovery Rate**, and **Auto-Retries Sent**. The **Outages Over Time** chart splits each day's outages into **Recovered** and **Stopped**. Cldex records an outage only when it ends.
 
 ### Activity
 
@@ -282,7 +278,7 @@ The Activity tab shows when and how you work over time.
 - **Time Between Prompts** (the median, while you work).
 - **Working Stretches**. A break longer than 30 minutes starts a new stretch.
 
-Below the cards are charts of prompts per day (with the range average and a 7-day rolling average), prompts by hour of day, the average for each weekday, and the full percentiles for prompts per day and time between prompts. Days are calendar days, and quiet days count as zero. Today is left out of the per-day figures because it is not complete. `maestro-cli stats` prints the same numbers, and `--json` puts them under `prompts`.
+Below the cards are charts of prompts per day (with the range average and a 7-day rolling average), prompts by hour of day, the average for each weekday, and the full percentiles for prompts per day and time between prompts. Days are calendar days, and quiet days count as zero. Today is left out of the per-day figures because it is not complete. `cldex-cli stats` prints the same numbers, and `--json` puts them under `prompts`.
 
 **Interactive vs Delegated:** Stacked bars, one per day, that split each day into interactive work and delegated work (Auto Run and Cue). Toggle between **Time** and **Queries**. Hover over a bar to see the day's Interactive, Auto Run, and Cue values, and its delegated share. On a long range, days are grouped into equal blocks, and quiet days show as gaps. Days before the first day that has Cue statistics have no Cue data, and the chart says so.
 
@@ -311,7 +307,7 @@ The Auto Run tab shows Auto Run work in the range.
 | **Avg Run**           | Average run time of finished runs.                                                             |
 | **Avg Time per Task** | Run time for each ticked checkbox.                                                             |
 
-Goal runs have no checkboxes, so they are counted separately and never added to the task totals. Runs that did not finish (still running, or Maestro quit before the run ended) count as runs, but are left out of the averages and the success rate.
+Goal runs have no checkboxes, so they are counted separately and never added to the task totals. Runs that did not finish (still running, or Cldex quit before the run ended) count as runs, but are left out of the averages and the success rate.
 
 **Tasks Completed Over Time** shows tasks done per day for the whole range. Hover over a bar to see the day's counts.
 
@@ -327,13 +323,13 @@ An **agent turn** is one run of an agent on a document, whether or not it ticked
 
 **Longest Auto Runs:** Every Auto Run in the range, longest first. The columns are **Duration**, **Started**, **Provider**, **Document**, **Tasks**, and **Project**. Click a column header to sort. A goal run shows its goal text with a **Goal** tag and a single percent. The table shows 25 rows. Click **Show more** to see the next 25.
 
-**How a run's duration is measured:** the time from start to finish, minus any time the computer was asleep. It does not matter whether the Maestro window was visible. The agent runs in its own process and continues while you do other work, so a run you left alone is timed the same as one you watched.
+**How a run's duration is measured:** the time from start to finish, minus any time the computer was asleep. It does not matter whether the Cldex window was visible. The agent runs in its own process and continues while you do other work, so a run you left alone is timed the same as one you watched.
 
 Older builds also subtracted the time the window was hidden, which on macOS includes when it was minimized or fully covered by another app. That recorded the long overnight runs as too short, and some as zero. If your history is older than the fix, `scripts/repair-autorun-durations.mjs` rebuilds each affected run's duration from its task timestamps (a dry run by default; `--apply` writes the changes, after a backup). Runs with no recorded tasks cannot be rebuilt and stay as they are.
 
 ### Cue
 
-The Cue tab shows [Maestro Cue](./maestro-cue) runs in the range. It appears only when Maestro Cue and Usage & Stats are both enabled.
+The Cue tab shows [Cldex Cue](./cldex-cue) runs in the range. It appears only when Cldex Cue and Usage & Stats are both enabled.
 
 Cue deletes the details of runs older than its **history retention** setting (14 days by default), which you change in the Cue Activity Log. The statistics stay: before Cue deletes a day of runs, it saves the totals of that day. For those older days, the duration percentiles are accurate to about 5%, and **Slowest Runs** lists only the 10 slowest runs of each trigger type per day.
 
@@ -347,7 +343,7 @@ When the selected range starts before the first day that has Cue statistics, the
 - **By Trigger Type** - Runs for each trigger type.
 - **By Pipeline** - A sortable table with **Runs**, **Success Rate**, **Avg Run Time**, **Run Time**, **Total Tokens**, and **Total Cost** for each pipeline. Run time and its average count completed runs only.
 - **Tokens by Provider** - Shown when any run used tokens.
-- **Slowest Runs** - The slowest finished runs, with **Subscription**, **Provider**, **Status**, **Started**, **Duration**, and **Tokens**. A run that Maestro closed after a crash is not listed, because its time was downtime, not run time.
+- **Slowest Runs** - The slowest finished runs, with **Subscription**, **Provider**, **Status**, **Started**, **Duration**, and **Tokens**. A run that Cldex closed after a crash is not listed, because its time was downtime, not run time.
 
 ### Shortcuts
 
@@ -356,7 +352,7 @@ How much of the keyboard you use. The tab labels which figures follow the range 
 - **Keyboard Mastery (all time)** - Your mastery level and how many of the bound shortcuts you have used at least once. The range does not change it.
 - **Shortcut Firings** and **Peak Day** - Shortcut presses in the selected range, and the day with the most presses.
 - **Daily Firings** - Presses per day for every day of the range.
-- **Most Used Shortcuts** - Presses per shortcut in the selected range. Maestro started to record presses per shortcut in stats schema v14, so older presses count in Daily Firings but not here.
+- **Most Used Shortcuts** - Presses per shortcut in the selected range. Cldex started to record presses per shortcut in stats schema v14, so older presses count in Daily Firings but not here.
 - **Unused Shortcuts (all time)** - Bound shortcuts you have never pressed. This is the shortest path to working faster.
 
 The mastery figure counts only shortcuts that have a key bound to them. An action with no key assigned cannot be pressed, so it is not in the total and not in the unused list. The same numbers drive the mastery bar in the keyboard shortcuts help, so the two always agree.
@@ -365,7 +361,7 @@ The mastery figure counts only shortcuts that have a key bound to them. An actio
 
 One row for each Claude account (`CLAUDE_CONFIG_DIR`), with a bar for each quota window: **Session window** (when Claude reports one), **Week (all models)**, and the weekly window for the model tier that Claude meters separately (for example, **Week (Opus)**). Each bar shows when the window resets. Accounts that log in to the same Anthropic account share one quota, and a chip says so.
 
-Maestro reads these numbers from Anthropic with the sign-in that Claude Code stored for the account, which takes less than a second. When it cannot (the account uses an API key or an environment token, or its sign-in has expired), it starts Claude Code in the background and reads its `/usage` screen instead. Maestro never renews a sign-in itself: that would sign Claude Code out of the account.
+Cldex reads these numbers from Anthropic with the sign-in that Claude Code stored for the account, which takes less than a second. When it cannot (the account uses an API key or an environment token, or its sign-in has expired), it starts Claude Code in the background and reads its `/usage` screen instead. Cldex never renews a sign-in itself: that would sign Claude Code out of the account.
 
 ### OpenAI Usage
 
@@ -382,21 +378,21 @@ The two quota tabs work the same way:
 - A logged-out account shows a **Log in** button instead of bars.
 - You can hide an account. **Show all** brings hidden accounts back.
 
-An account keeps its row after you move every agent off it, which is what you usually do when that plan reaches its limit. The row keeps the last reading, marked **stale**, so you can watch for the reset without an agent on that account. Maestro remembers an account because it sampled it for a real agent, and it removes the row only when the account directory is gone from disk.
+An account keeps its row after you move every agent off it, which is what you usually do when that plan reaches its limit. The row keeps the last reading, marked **stale**, so you can watch for the reset without an agent on that account. Cldex remembers an account because it sampled it for a real agent, and it removes the row only when the account directory is gone from disk.
 
 #### Usage resets
 
-OpenAI sometimes gives Codex accounts **reset credits**. When you redeem a credit, the account's used windows open again at once, instead of at their reset time. Codex shows this only in its own terminal UI, so Maestro shows it here: an account with credits has a **Usage resets** block under its bars, which lists each credit with its expiry date and a **Reset now** button.
+OpenAI sometimes gives Codex accounts **reset credits**. When you redeem a credit, the account's used windows open again at once, instead of at their reset time. Codex shows this only in its own terminal UI, so Cldex shows it here: an account with credits has a **Usage resets** block under its bars, which lists each credit with its expiry date and a **Reset now** button.
 
-Maestro always asks before it redeems a credit, because credits are limited, expire (usually about a month after they are given), and cannot be refunded. Maestro spends the credit that expires first, so no credit expires while others wait. Then it reads your usage again, so the bars show the open windows.
+Cldex always asks before it redeems a credit, because credits are limited, expire (usually about a month after they are given), and cannot be refunded. Cldex spends the credit that expires first, so no credit expires while others wait. Then it reads your usage again, so the bars show the open windows.
 
 <Warning>
-A reset credit opens again only the windows that are used now. If you redeem one while your windows are almost empty, the credit is spent and resets nothing. Maestro reads this from the account (the header says `2 available · 0 would take effect now`) and says so in the confirmation, but it does not stop you: they are your credits.
+A reset credit opens again only the windows that are used now. If you redeem one while your windows are almost empty, the credit is spent and resets nothing. Cldex reads this from the account (the header says `2 available · 0 would take effect now`) and says so in the confirmation, but it does not stop you: they are your credits.
 </Warning>
 
 An account with no credits shows no block.
 
-Anthropic also gives some Claude plans **limit resets** (for example, one full reset a month). When Anthropic reports them for an account, the Anthropic Usage tab shows the same **Usage resets** block: each reset with what it clears (the session limit, the weekly limit, or all limits), when it lapses, and a **Reset now** button. A reset that Anthropic accepts only while the account is at a limit has its button turned off until then, and its tooltip says why. The same rules apply: Maestro asks first, warns when the reset would clear nothing, and reads your usage again after the reset.
+Anthropic also gives some Claude plans **limit resets** (for example, one full reset a month). When Anthropic reports them for an account, the Anthropic Usage tab shows the same **Usage resets** block: each reset with what it clears (the session limit, the weekly limit, or all limits), when it lapses, and a **Reset now** button. A reset that Anthropic accepts only while the account is at a limit has its button turned off until then, and its tooltip says why. The same rules apply: Cldex asks first, warns when the reset would clear nothing, and reads your usage again after the reset.
 
 #### Automatic resets
 
@@ -431,7 +427,7 @@ Use the time range dropdown at the top of the dashboard to select the period tha
 | **Last 365 Days** | The last 365 whole local days, today included                 |
 | **All Time**      | Everything since the stats database was created or last reset |
 
-The ranges follow calendar days, not calendar weeks or months. **Last 7 Days** always starts at midnight six days before today. When Maestro knows the date of the first recorded query, **All Time** shows it, for example "All Time (since Jul 10, 2026)".
+The ranges follow calendar days, not calendar weeks or months. **Last 7 Days** always starts at midnight six days before today. When Cldex knows the date of the first recorded query, **All Time** shows it, for example "All Time (since Jul 10, 2026)".
 
 Some figures do not follow the range. Their labels say so: **now** for live values (Agents, Open Tabs, Agent Statistics), and **all time** for the streak, the Delegation Score, keyboard mastery, and unused shortcuts. The plan quota tabs show the current quota windows.
 
@@ -470,26 +466,26 @@ The export contains:
 - Auto Run runs and tasks, agent lifecycle (created and deleted), Agent Resilience outages, wizard runs, daily shortcut presses, and multi-window use.
 - The delegation totals and the split for each day.
 - Token use by agent, model, project, account, and over time, and token speed by provider, model, hour of day, and over time.
-- When Maestro Cue is on: Cue runs, and the Cue tab's totals by pipeline, agent, subscription, trigger type, hour of day, and over time.
+- When Cldex Cue is on: Cue runs, and the Cue tab's totals by pipeline, agent, subscription, trigger type, hour of day, and over time.
 
 Cue keeps only its retained days of run history, so a longer range includes only those Cue runs. If the token or Cue data cannot be read, the export still completes, and a note says what is missing. A notification confirms where the file was saved and how many rows it contains.
 
 ## From the Command Line
 
-Every figure on the dashboard is also available from `maestro-cli`, which reads the same data as the running app. The commands that take `-r, --range` accept `day`, `week`, `month`, `quarter`, `year`, or `all` (`week` by default). Add `--json` for machine-readable output.
+Every figure on the dashboard is also available from `cldex-cli`, which reads the same data as the running app. The commands that take `-r, --range` accept `day`, `week`, `month`, `quarter`, `year`, or `all` (`week` by default). Add `--json` for machine-readable output.
 
-| Command                        | What it shows                                                                                   |
-| ------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `maestro-cli stats`            | The dashboard totals for a range, including the Prompts figures                                 |
-| `maestro-cli stats-tokens`     | Token use, cost, and token speed by provider and model. `--refresh` reads changed transcripts   |
-| `maestro-cli stats-delegation` | The interactive, Auto Run, and Cue split for a range and for each day                           |
-| `maestro-cli stats-cue`        | The Cue tab. `--exclude-trigger <type>` works like the trigger type chips                       |
-| `maestro-cli stats-plan-usage` | The last plan quota reading for each Claude and Codex account. `--provider claude` or `codex`   |
-| `maestro-cli stats-agents`     | Agents Over Time: agents for each day, with created and deleted counts                          |
-| `maestro-cli stats-activity`   | Auto Runs, wizard runs, resilience outages, and shortcut presses for a range and each day       |
-| `maestro-cli stats-export`     | The Export button. `-o <path>` is required, and `-f csv` (default) or `-f json` sets the format |
-| `maestro-cli stats-indexing`   | The progress of a usage data scan. See [Upgrading Usage Data](#upgrading-usage-data)            |
-| `maestro-cli stats-query`      | A read-only SQL query against the stats database                                                |
+| Command                      | What it shows                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| `cldex-cli stats`            | The dashboard totals for a range, including the Prompts figures                                 |
+| `cldex-cli stats-tokens`     | Token use, cost, and token speed by provider and model. `--refresh` reads changed transcripts   |
+| `cldex-cli stats-delegation` | The interactive, Auto Run, and Cue split for a range and for each day                           |
+| `cldex-cli stats-cue`        | The Cue tab. `--exclude-trigger <type>` works like the trigger type chips                       |
+| `cldex-cli stats-plan-usage` | The last plan quota reading for each Claude and Codex account. `--provider claude` or `codex`   |
+| `cldex-cli stats-agents`     | Agents Over Time: agents for each day, with created and deleted counts                          |
+| `cldex-cli stats-activity`   | Auto Runs, wizard runs, resilience outages, and shortcut presses for a range and each day       |
+| `cldex-cli stats-export`     | The Export button. `-o <path>` is required, and `-f csv` (default) or `-f json` sets the format |
+| `cldex-cli stats-indexing`   | The progress of a usage data scan. See [Upgrading Usage Data](#upgrading-usage-data)            |
+| `cldex-cli stats-query`      | A read-only SQL query against the stats database                                                |
 
 ## Reopening the Dashboard
 
@@ -497,13 +493,13 @@ The dashboard keeps the last result for each time range. When you close it and o
 
 ## Upgrading Usage Data
 
-When an update changes how Maestro counts tokens or cost, Maestro reads your provider transcripts again, one time. This starts the first time you open the dashboard, About, or the Agent Sessions browser. With a lot of history, this can take a few minutes. A window shows the progress: how many transcripts are done, how much data is left, and the time remaining.
+When an update changes how Cldex counts tokens or cost, Cldex reads your provider transcripts again, one time. This starts the first time you open the dashboard, About, or the Agent Sessions browser. With a lot of history, this can take a few minutes. A window shows the progress: how many transcripts are done, how much data is left, and the time remaining.
 
 - Click **Continue in background** (or press `Esc`) to make it a card in the bottom-right corner. Click the card to see the details again, or **X** to hide it until the next scan.
 - The app stays responsive while the scan runs, because the reading happens in the background.
 - Progress is saved as it goes. If you quit during a scan, the next launch continues from where it stopped.
 - Run **Show Usage Data Scan Progress** from the command palette to show the window again.
-- From a terminal, `maestro-cli stats-indexing` shows the same progress. Add `--wait` to wait until it finishes.
+- From a terminal, `cldex-cli stats-indexing` shows the same progress. Add `--wait` to wait until it finishes.
 
 ## Data Collection
 
@@ -523,20 +519,20 @@ Usage & Stats records this data in a local stats database:
 
 Two more sources feed the dashboard but are not in the stats database:
 
-- **Cue runs** are kept in Maestro Cue's own database. The run details are deleted after the Cue history retention period, and the daily totals are kept.
+- **Cue runs** are kept in Cldex Cue's own database. The run details are deleted after the Cue history retention period, and the daily totals are kept.
 - **Token totals on the Tokens tab** are read from the provider transcripts on disk.
 
 ### What's NOT Tracked
 
 - The text of your prompts and the agent responses
 - The contents of files
-- Activity outside Maestro (except that the Tokens tab reads provider transcripts, as described above)
+- Activity outside Cldex (except that the Tokens tab reads provider transcripts, as described above)
 
 ### Data Retention
 
-Maestro never deletes stats automatically. There is no retention period for the stats database, so **All Time** goes back to when the database was created. Only the details of Cue runs have a retention period. Their daily totals are kept (see [Cue](#cue)).
+Cldex never deletes stats automatically. There is no retention period for the stats database, so **All Time** goes back to when the database was created. Only the details of Cue runs have a retention period. Their daily totals are kept (see [Cue](#cue)).
 
-If Maestro finds that the stats database is damaged when it starts, it replaces it with a backup copy or with a new, empty database. It then shows a **Usage Statistics Reset** notification one time. The notification stays until you dismiss it, because it explains why history is missing from the dashboard.
+If Cldex finds that the stats database is damaged when it starts, it replaces it with a backup copy or with a new, empty database. It then shows a **Usage Statistics Reset** notification one time. The notification stays until you dismiss it, because it explains why history is missing from the dashboard.
 
 ### Enabling and Disabling Collection
 
@@ -547,17 +543,17 @@ Usage & Stats is an [Encore Feature](./encore-features) that is on by default. T
 3. Open **Usage & Stats**
 4. Click **Disable**
 
-When it is off, Maestro stops recording new data, and the dashboard is not available. Your existing data is kept. Maestro does not fill in the activity from the time recording was off.
+When it is off, Cldex stops recording new data, and the dashboard is not available. Your existing data is kept. Cldex does not fill in the activity from the time recording was off.
 
 ## Accessibility
 
-The Usage Dashboard uses Maestro's colorblind-friendly chart palette (Wong, _Nature Methods_ 2011) when **Color Blind Mode** is enabled in **Settings → Display → Accessibility**. Agent and source colors change to a high-contrast set tested against protanopia, deuteranopia, and tritanopia.
+The Usage Dashboard uses Cldex's colorblind-friendly chart palette (Wong, _Nature Methods_ 2011) when **Color Blind Mode** is enabled in **Settings → Display → Accessibility**. Agent and source colors change to a high-contrast set tested against protanopia, deuteranopia, and tritanopia.
 
 See [Configuration → Accessibility](./configuration#accessibility) for everything the toggle changes in the rest of the app.
 
 ## Additional Features
 
-**Real-time updates:** The dashboard refreshes when Maestro records new data. Each panel refreshes only when a table it reads changes, so a shortcut press does not reload the Overview charts. A burst of changes causes one refresh, about a second after the changes stop. An **Updated** indicator shows briefly beside the title when new data arrives. The Tokens tab is an exception: it reads transcripts, so it refreshes when you open it or click **Refresh**.
+**Real-time updates:** The dashboard refreshes when Cldex records new data. Each panel refreshes only when a table it reads changes, so a shortcut press does not reload the Overview charts. A burst of changes causes one refresh, about a second after the changes stop. An **Updated** indicator shows briefly beside the title when new data arrives. The Tokens tab is an exception: it reads transcripts, so it refreshes when you open it or click **Refresh**.
 
 **Footer:** The footer has three parts:
 

@@ -4,16 +4,16 @@ import path from 'path';
 import { test, expect } from './fixtures/electron-app';
 
 function runCli(testDataDir: string, ...args: string[]): string {
-	const cliPath = path.join(__dirname, '../dist/cli/maestro-cli.js');
+	const cliPath = path.join(__dirname, '../dist/cli/cldex-cli.js');
 	return execFileSync(process.execPath, [cliPath, ...args], {
 		cwd: path.join(__dirname, '..'),
 		encoding: 'utf8',
 		timeout: 30_000,
 		env: {
 			...process.env,
-			MAESTRO_DATA_DIR: testDataDir,
-			MAESTRO_DEMO_DIR: testDataDir,
-			MAESTRO_USER_DATA: testDataDir,
+			CLDEX_DATA_DIR: testDataDir,
+			CLDEX_DEMO_DIR: testDataDir,
+			CLDEX_USER_DATA: testDataDir,
 		},
 	});
 }
@@ -61,7 +61,7 @@ test('renders an interactive HTML Movement inside the main window', async ({
 
 	const iframe = window.getByTestId('concerto-html-iframe');
 	await expect(iframe).toBeVisible();
-	await expect(iframe).toHaveAttribute('src', /^maestro-concerto:\/\/render\//);
+	await expect(iframe).toHaveAttribute('src', /^cldex-concerto:\/\/render\//);
 
 	const mockup = window.frameLocator('[data-testid="concerto-html-iframe"]');
 	await expect(mockup.locator('#increment')).toBeVisible();
@@ -89,7 +89,7 @@ test('renders an interactive HTML Movement inside the main window', async ({
 	expect(png.readUInt32BE(20)).toBe(inspection.image.height);
 	expect(inspection.image.scaleFactor).toBeGreaterThanOrEqual(1);
 
-	// Movements belong inside the existing Maestro window. Only Cadenza is
+	// Movements belong inside the existing Cldex window. Only Cadenza is
 	// allowed to create a separate HUD window.
 	expect(electronApp.windows()).toHaveLength(1);
 });

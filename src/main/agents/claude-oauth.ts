@@ -14,7 +14,7 @@
  *
  * Both hold `{ claudeAiOauth: { accessToken, refreshToken, expiresAt, scopes } }`.
  *
- * THE RULE THIS MODULE EXISTS TO KEEP: Maestro never refreshes a token. A
+ * THE RULE THIS MODULE EXISTS TO KEEP: Cldex never refreshes a token. A
  * refresh rotates the refresh token, and Claude Code, holding the old one,
  * would be signed out of the account on its next refresh. An expired or
  * missing token is reported as such and the caller falls back to a path that
@@ -118,7 +118,7 @@ export function claudeOAuthHeaders(
 	return {
 		Authorization: `Bearer ${accessToken}`,
 		'anthropic-beta': CLAUDE_OAUTH_BETA,
-		'User-Agent': 'Maestro',
+		'User-Agent': 'Cldex',
 		...extra,
 	};
 }

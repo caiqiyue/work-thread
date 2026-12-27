@@ -114,7 +114,7 @@ describe('useAppMenuBridge', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		(window as unknown as { maestro: unknown }).maestro = {
+		(window as unknown as { cldex: unknown }).cldex = {
 			app: { setMenuShortcutKeys, onMenuCommand, onMenuOpenSurface },
 		};
 		useSettingsStore.setState({
@@ -173,7 +173,7 @@ describe('useAppMenuBridge', () => {
 		expect(dispatched).toHaveLength(0);
 	});
 
-	it('opens a UI surface for a menu item with no keystroke (About Maestro)', () => {
+	it('opens a UI surface for a menu item with no keystroke (About Cldex)', () => {
 		renderHook(() => useAppMenuBridge());
 		const emit = onMenuOpenSurface.mock.calls.at(-1)?.[0] as unknown as (id: string) => void;
 		emit('about');
@@ -182,7 +182,7 @@ describe('useAppMenuBridge', () => {
 	});
 
 	it('no-ops when the app menu bridge is unavailable (web-desktop build)', () => {
-		(window as unknown as { maestro: unknown }).maestro = { app: {} };
+		(window as unknown as { cldex: unknown }).cldex = { app: {} };
 		expect(() => renderHook(() => useAppMenuBridge())).not.toThrow();
 	});
 });

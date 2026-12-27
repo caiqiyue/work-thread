@@ -25,7 +25,7 @@ export interface UseAtMentionCompletionReturn {
  * There is deliberately NO cap on how much of the file tree is searched. The
  * tree is already bounded by the File Indexing setting, and anything the Files
  * panel shows must be mentionable. A former 50k flatten cap (which also counted
- * folders, and was walked depth-first with the unlimited `.maestro` subtree
+ * folders, and was walked depth-first with the unlimited `.cldex` subtree
  * first) silently hid most of a large repo. An early exit on "50 substring
  * hits" was dropped for the same reason: a basename prefix hit found later
  * outscores every path-substring hit found earlier.
@@ -96,7 +96,7 @@ export function useAtMentionCompletion(session?: Session | null): UseAtMentionCo
 
 		const fetchAutoRunFiles = async () => {
 			try {
-				const result = await window.maestro.autorun.listDocs(autoRunFolderPath);
+				const result = await window.cldex.autorun.listDocs(autoRunFolderPath);
 				if (cancelled) return;
 
 				if (result.success && result.tree) {

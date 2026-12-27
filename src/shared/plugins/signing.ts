@@ -11,7 +11,7 @@
  *
  * Trust is layered on top of integrity:
  * - integrity = "the files match what was signed" (signature verifies).
- * - trust = "the signing key is one Maestro recognizes" (key in trusted set).
+ * - trust = "the signing key is one Cldex recognizes" (key in trusted set).
  * A plugin can be integral but untrusted (valid signature, unknown publisher).
  */
 

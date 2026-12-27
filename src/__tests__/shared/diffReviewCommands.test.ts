@@ -111,7 +111,7 @@ describe('normalizeDiffReviewCommandResult', () => {
 	});
 });
 
-describe('parseDiffReviewCommandRequest with a file (maestro-cli file-review)', () => {
+describe('parseDiffReviewCommandRequest with a file (cldex-cli file-review)', () => {
 	it('carries the file on every verb and drops the diff-only fields from add', () => {
 		expect(
 			parseDiffReviewCommandRequest({ action: 'list', sessionId: 'a', file: ' /p/x.md ' })

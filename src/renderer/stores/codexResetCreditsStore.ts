@@ -103,7 +103,7 @@ export const useCodexResetCreditsStore = create<CodexResetCreditsState>((set, ge
 		if (get().loading[codexHomeKey]) return;
 		set((s) => ({ loading: { ...s.loading, [codexHomeKey]: true } }));
 		try {
-			const result = await window.maestro.agents.getCodexResetCredits(codexHomeKey);
+			const result = await window.cldex.agents.getCodexResetCredits(codexHomeKey);
 			set((s) => ({
 				entries: {
 					...s.entries,
@@ -161,7 +161,7 @@ export const useCodexResetCreditsStore = create<CodexResetCreditsState>((set, ge
 		// connection cannot cost a second credit.
 		const idempotencyKey = generateId();
 		try {
-			const result = await window.maestro.agents.consumeCodexResetCredit(
+			const result = await window.cldex.agents.consumeCodexResetCredit(
 				codexHomeKey,
 				target,
 				idempotencyKey

@@ -1,5 +1,5 @@
 /**
- * useAgentSlashCommandsListener - registers `window.maestro.process.onSlashCommands`
+ * useAgentSlashCommandsListener - registers `window.cldex.process.onSlashCommands`
  *
  * Routes the discovered slash commands to the matching session via
  * `parseSessionId` then writes them on `session.agentCommands` with
@@ -21,7 +21,7 @@ export function useAgentSlashCommandsListener(): void {
 		const setSessions = useSessionStore.getState().setSessions;
 		const getSessions = () => useSessionStore.getState().sessions;
 
-		const unsubscribe = window.maestro.process.onSlashCommands(
+		const unsubscribe = window.cldex.process.onSlashCommands(
 			(sessionId: string, slashCommands: string[]) => {
 				// Window scoping: ignore agents this window doesn't own (broadcast events).
 				if (!ownedGate.current?.(sessionId)) return;

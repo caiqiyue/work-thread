@@ -11,8 +11,8 @@
  * cap the number of requests in flight at once and answer the overflow with an
  * empty `429` (`cf-int-tunnel-request-limit-hit: tunnel`). The bridge reloads
  * the page whenever its WebSocket reconnects, and iOS drops sockets on every
- * wake, so two or three Maestro tabs on a phone reload together, overflow the
- * tunnel, and one of them boots into "Maestro web-desktop failed to load" until
+ * wake, so two or three Cldex tabs on a phone reload together, overflow the
+ * tunnel, and one of them boots into "Cldex web-desktop failed to load" until
  * the user refreshes by hand. Marking hashed files immutable takes those
  * revalidations off the wire entirely: a reload serves them from cache.
  *

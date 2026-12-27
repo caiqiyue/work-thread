@@ -26,8 +26,8 @@ export interface ActiveProcess {
 	cueSubscriptionName?: string;
 	cueEventType?: string;
 	childProcesses?: Array<{ pid: number; command: string }>;
-	/** Env vars Maestro is explicitly setting on this process (global + agent + session overrides). */
-	maestroEnvVars?: Record<string, string>;
+	/** Env vars Cldex is explicitly setting on this process (global + agent + session overrides). */
+	cldexEnvVars?: Record<string, string>;
 	/** For SSH spawns: the agent invocation running on the remote host. */
 	sshRemoteCommand?: string;
 	/** CPU of the process and its descendants; 100 is one core. Absent for SSH and on the first sample. */
@@ -113,7 +113,7 @@ export interface ProcessDetailData {
 	cueSessionName?: string;
 	tabName?: string;
 	childProcesses?: Array<{ pid: number; command: string }>;
-	maestroEnvVars?: Record<string, string>;
+	cldexEnvVars?: Record<string, string>;
 	/** For SSH spawns: the agent invocation running on the remote host. */
 	sshRemoteCommand?: string;
 }

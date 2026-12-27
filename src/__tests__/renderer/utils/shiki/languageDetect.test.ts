@@ -59,7 +59,7 @@ describe('detectLanguage', () => {
 	});
 
 	it('detects JSON by parsing it, even where hljs ties it with JavaScript', async () => {
-		const result = await detectLanguage('{\n  "name": "maestro",\n  "version": "1.0.0"\n}');
+		const result = await detectLanguage('{\n  "name": "cldex",\n  "version": "1.0.0"\n}');
 		expect(result?.language).toBe('json');
 	});
 

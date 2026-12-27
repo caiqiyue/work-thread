@@ -1,9 +1,9 @@
-// View command - open / update / close cadenza views in the Maestro desktop
+// View command - open / update / close cadenza views in the Cldex desktop
 // app. Cadenzas are small agent-opened panels that display or track what the
 // user is working on (a "Poke" primitive). Rides the same bridge as notify/toast.
 
 import { readFileSync } from 'fs';
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { resolveAgentId } from '../services/storage';
 import {
 	CADENZA_COLORS,
@@ -112,7 +112,7 @@ async function sendCadenza(
 	successMessage: string
 ): Promise<void> {
 	try {
-		const result = await withMaestroClient(async (client) =>
+		const result = await withCldexClient(async (client) =>
 			client.sendCommand<{ type: string; success: boolean; error?: string }>(
 				{ type: 'cadenza', ...payload },
 				'cadenza_result'

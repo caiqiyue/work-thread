@@ -10,7 +10,7 @@ import { useTranslate } from '../../i18n/translate';
  * - Custom path input
  * - Custom arguments input
  * - Environment variables (key-value pairs)
- * - Built-in environment variables (MAESTRO_SESSION_RESUMED)
+ * - Built-in environment variables (CLDEX_SESSION_RESUMED)
  * - Agent-specific config options (contextWindow, model, etc.)
  */
 
@@ -26,7 +26,7 @@ import {
 	type ClaudeTokenMode,
 } from '../../../shared/claudeTokenMode';
 import { readOpenCodeAgentArg, writeOpenCodeAgentArg } from '../../../shared/opencodeAgentArg';
-import { useRemoteMaestroPAvailable } from '../../hooks/agent/useRemoteMaestroPAvailable';
+import { useRemoteCldexPAvailable } from '../../hooks/agent/useRemoteCldexPAvailable';
 import { openUrl } from '../../utils/openUrl';
 import { logger } from '../../utils/logger';
 import { useKnownAuthDirs } from '../../hooks/agent/useKnownAuthDirs';
@@ -57,7 +57,7 @@ import {
 	type CodexDaybreakControl,
 } from '../../../shared/codexCyberAccess';
 
-const MAESTRO_P_INSTALL_URL = 'https://runmaestro.ai/maestro-p/';
+const CLDEX_P_INSTALL_URL = 'https://github.com/caiqiyue/work-thread/tree/main/src/cldex-p';
 
 // Sentinel value for the installation chooser's "Custom" entry, used when the
 // active path was typed by hand and isn't one of the auto-detected locations.
@@ -77,15 +77,15 @@ const CLAUDE_TOKEN_MODE_OPTIONS: { value: ClaudeTokenMode; label: string }[] = [
 const CLAUDE_TOKEN_MODE_HINTS: Record<ClaudeTokenMode, string> = {
 	api: 'Run every turn through claude --print. Signed in with a Claude plan, it draws from your plan limits; with an API key set, it bills that key.',
 	interactive:
-		'Run every turn through the Claude TUI via maestro-p. Signed in with a Claude plan, it draws from your plan limits.',
+		'Run every turn through the Claude TUI via cldex-p. Signed in with a Claude plan, it draws from your plan limits.',
 	dynamic:
 		'Start on the TUI, switch to claude --print near a plan limit. The switch only helps with an API key set: signed in with a plan alone, both draw from the same limits.',
 };
 
-// Built-in environment variables that Maestro sets automatically
+// Built-in environment variables that Cldex sets automatically
 const BUILT_IN_ENV_VARS: { key: string; description: string; value: string }[] = [
 	{
-		key: 'MAESTRO_SESSION_RESUMED',
+		key: 'CLDEX_SESSION_RESUMED',
 		description:
 			'Set to "1" when resuming an existing session. Not set for new sessions. Use this in your agent hooks to skip initialization on resumed sessions.',
 		value: '1 (when resuming)',
@@ -411,23 +411,23 @@ export interface AgentConfigPanelProps {
 	isSshEnabled?: boolean;
 	/**
 	 * SSH remote id for this session. When set (and SSH enabled), the panel
-	 * probes the remote for `maestro-p` and disables the TUI token-source option
+	 * probes the remote for `cldex-p` and disables the TUI token-source option
 	 * when it's absent there. Omit for local agents.
 	 */
 	sshRemoteId?: string;
 	// === Claude Code Batch Mode (claude-code agent only) ===
-	// When true, the spawner auto-switches between maestro-p (Time Limits) and
+	// When true, the spawner auto-switches between cldex-p (Time Limits) and
 	// `claude --print` (API Limits) based on the latest usage snapshot. Off by default.
-	enableMaestroP?: boolean;
-	onEnableMaestroPChange?: (value: boolean) => void;
-	/** Refinement of the maestro-p opt-in: always-TUI ('interactive') vs auto-switch ('dynamic'). */
-	maestroPMode?: 'interactive' | 'dynamic';
-	onMaestroPModeChange?: (mode: 'interactive' | 'dynamic') => void;
-	maestroPPath?: string;
-	onMaestroPPathChange?: (value: string) => void;
-	onMaestroPPathBlur?: () => void;
-	/** Auto-detected maestro-p path shown as helper text when `maestroPPath` is empty. */
-	detectedMaestroPPath?: string;
+	enableCldexP?: boolean;
+	onEnableCldexPChange?: (value: boolean) => void;
+	/** Refinement of the cldex-p opt-in: always-TUI ('interactive') vs auto-switch ('dynamic'). */
+	cldexPMode?: 'interactive' | 'dynamic';
+	onCldexPModeChange?: (mode: 'interactive' | 'dynamic') => void;
+	cldexPPath?: string;
+	onCldexPPathChange?: (value: string) => void;
+	onCldexPPathBlur?: () => void;
+	/** Auto-detected cldex-p path shown as helper text when `cldexPPath` is empty. */
+	detectedCldexPPath?: string;
 	// === Codex usage resets (codex agent only) ===
 	/**
 	 * Spend a rate-limit reset credit automatically when this agent hits a
@@ -492,14 +492,14 @@ export function AgentConfigPanel({
 	// Left undefined when never configured (NOT coerced to false): getClaudeTokenMode
 	// reads that "unset" state to default an SSH agent to the TUI. An explicit
 	// false (user picked API) collapses to api as usual.
-	enableMaestroP,
-	onEnableMaestroPChange,
-	maestroPMode,
-	onMaestroPModeChange,
-	maestroPPath = '',
-	onMaestroPPathChange,
-	onMaestroPPathBlur,
-	detectedMaestroPPath,
+	enableCldexP,
+	onEnableCldexPChange,
+	cldexPMode,
+	onCldexPModeChange,
+	cldexPPath = '',
+	onCldexPPathChange,
+	onCldexPPathBlur,
+	detectedCldexPPath,
 	codexAutoResetOnExhaustion = false,
 	onCodexAutoResetChange,
 	cyberAccessProgram = '',
@@ -524,7 +524,7 @@ export function AgentConfigPanel({
 	const currentModel = typeof agentConfig.model === 'string' ? agentConfig.model : '';
 	const codexCatalog = codexModelAccess?.models ?? null;
 	// The agent's own account list when we have it: `availableModels` is read
-	// from Maestro's default CODEX_HOME, which may be a different account.
+	// from Cldex's default CODEX_HOME, which may be a different account.
 	const modelOptions = useMemo(
 		() => (isCodex && codexCatalog ? codexListedModels(codexCatalog) : availableModels),
 		[isCodex, availableModels, codexCatalog]
@@ -542,45 +542,45 @@ export function AgentConfigPanel({
 		? describeCodexModelIssue(codexModelAccess, currentModel, program)
 		: null;
 	const spacing = compact ? 'space-y-2' : 'space-y-3';
-	// Probe the SSH remote for maestro-p. When it's known-absent the remote can't
+	// Probe the SSH remote for cldex-p. When it's known-absent the remote can't
 	// run the TUI, so the TUI option is disabled and the agent defaults to API
 	// (mirrors resolveClaudeSpawnMode, which falls a remote TUI spawn back to api).
 	// undefined = unknown (not SSH, still probing, or unreachable): stay optimistic.
 	const {
-		available: remoteMaestroPAvailable,
-		isProbing: remoteMaestroPProbing,
-		refresh: refreshRemoteMaestroP,
-	} = useRemoteMaestroPAvailable(isSshEnabled ? sshRemoteId : undefined);
-	const remoteMaestroPMissing = isSshEnabled && remoteMaestroPAvailable === false;
+		available: remoteCldexPAvailable,
+		isProbing: remoteCldexPProbing,
+		refresh: refreshRemoteCldexP,
+	} = useRemoteCldexPAvailable(isSshEnabled ? sshRemoteId : undefined);
+	const remoteCldexPMissing = isSshEnabled && remoteCldexPAvailable === false;
 	const knownAuthDirs = useKnownAuthDirs(!isSshEnabled);
-	// Collapse the stored (enableMaestroP, maestroPMode) pair into the tri-state the
+	// Collapse the stored (enableCldexP, cldexPMode) pair into the tri-state the
 	// segmented "Claude Token Source" selector renders. Source not API => show the
-	// maestro-p path input and the live Time/API-limits pill.
+	// cldex-p path input and the live Time/API-limits pill.
 	// Over SSH an unconfigured agent defaults to the TUI (Max plan), so pass the
 	// SSH flag through - getClaudeTokenMode flips the unset default from api to
-	// interactive for remote, except when the remote has no maestro-p.
+	// interactive for remote, except when the remote has no cldex-p.
 	const claudeTokenMode = getClaudeTokenMode(
-		{ enableMaestroP, maestroPMode },
-		{ sshEnabled: isSshEnabled, sshMaestroPAvailable: remoteMaestroPAvailable }
+		{ enableCldexP, cldexPMode },
+		{ sshEnabled: isSshEnabled, sshCldexPAvailable: remoteCldexPAvailable }
 	);
 	// SSH-remote agents only offer TUI / API, never Dynamic: the auto-switch
 	// reads a LOCAL usage snapshot that says nothing about the remote account's
 	// quota, so there's no honest signal to switch on. Drop the Dynamic segment
 	// and, when a stored Dynamic value meets SSH, display (and behave) as API -
 	// mirroring resolveClaudeSpawnMode, which falls a dynamic+SSH spawn back to
-	// api. Also drop TUI when the remote has no maestro-p to run it. The stored
+	// api. Also drop TUI when the remote has no cldex-p to run it. The stored
 	// preference is left untouched so disabling SSH restores it.
 	const claudeTokenModeOptions = isSshEnabled
 		? CLAUDE_TOKEN_MODE_OPTIONS.filter(
-				(o) => o.value !== 'dynamic' && !(remoteMaestroPMissing && o.value === 'interactive')
+				(o) => o.value !== 'dynamic' && !(remoteCldexPMissing && o.value === 'interactive')
 			)
 		: CLAUDE_TOKEN_MODE_OPTIONS;
 	const displayClaudeTokenMode: ClaudeTokenMode =
 		isSshEnabled &&
-		(claudeTokenMode === 'dynamic' || (remoteMaestroPMissing && claudeTokenMode === 'interactive'))
+		(claudeTokenMode === 'dynamic' || (remoteCldexPMissing && claudeTokenMode === 'interactive'))
 			? 'api'
 			: claudeTokenMode;
-	const showMaestroPDetails = displayClaudeTokenMode !== 'api';
+	const showCldexPDetails = displayClaudeTokenMode !== 'api';
 	// Track which built-in env var tooltip is showing
 	const knownEnvVarKeys = useKnownEnvVarKeys();
 	// Set when the user presses "Add Variable", cleared once the new unnamed row
@@ -790,15 +790,15 @@ export function AgentConfigPanel({
 			</div>
 
 			{/* Claude Token Source selector - Claude Code only. Picks how this agent
-			    runs a turn: claude --print, the Claude TUI via maestro-p, or Dynamic
+			    runs a turn: claude --print, the Claude TUI via cldex-p, or Dynamic
 			    (start on the TUI, switch to claude --print when the 5-hour or weekly
 			    window is near its limit, then snap back once both windows reset).
 			    The mode does not pick the bill: signed in with a plan, both draw
 			    from the same plan limits; an API key in the env bills that key. Over SSH only
 			    API / TUI are offered (Dynamic needs a local quota snapshot that
-			    doesn't reflect the remote account) and maestro-p runs on the remote
-			    host's PATH, so the local Maestro-P Path override is hidden. */}
-			{agent.id === 'claude-code' && onEnableMaestroPChange && (
+			    doesn't reflect the remote account) and cldex-p runs on the remote
+			    host's PATH, so the local Cldex-P Path override is hidden. */}
+			{agent.id === 'claude-code' && onEnableCldexPChange && (
 				<div
 					className={`${padding} rounded border`}
 					style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.bgMain }}
@@ -812,14 +812,14 @@ export function AgentConfigPanel({
 								type="button"
 								onClick={(e) => {
 									e.stopPropagation();
-									refreshRemoteMaestroP();
+									refreshRemoteCldexP();
 								}}
-								disabled={remoteMaestroPProbing}
-								title={t('Re-check whether maestro-p is installed on the remote host')}
+								disabled={remoteCldexPProbing}
+								title={t('Re-check whether cldex-p is installed on the remote host')}
 								className="flex items-center gap-1 text-2xs px-1.5 py-0.5 rounded border disabled:opacity-50"
 								style={{ borderColor: theme.colors.border, color: theme.colors.textDim }}
 							>
-								<RefreshCw className={`w-3 h-3 ${remoteMaestroPProbing ? 'animate-spin' : ''}`} />
+								<RefreshCw className={`w-3 h-3 ${remoteCldexPProbing ? 'animate-spin' : ''}`} />
 								{t('Re-check')}
 							</button>
 						)}
@@ -829,63 +829,61 @@ export function AgentConfigPanel({
 						value={displayClaudeTokenMode}
 						onChange={(mode) => {
 							const src = toClaudeTokenModeSource(mode);
-							onEnableMaestroPChange(src.enableMaestroP);
-							onMaestroPModeChange?.(src.maestroPMode);
+							onEnableCldexPChange(src.enableCldexP);
+							onCldexPModeChange?.(src.cldexPMode);
 						}}
 						theme={theme}
 					/>
 					<p className="text-xs opacity-50 mt-2">
 						{CLAUDE_TOKEN_MODE_HINTS[displayClaudeTokenMode]}
 						{isSshEnabled && displayClaudeTokenMode === 'interactive'
-							? ' Runs maestro-p on the remote host (must be on its PATH).'
+							? ' Runs cldex-p on the remote host (must be on its PATH).'
 							: ''}
 					</p>
-					{remoteMaestroPMissing && (
+					{remoteCldexPMissing && (
 						<p
 							className="text-xs mt-2"
 							style={{ color: theme.colors.warning ?? theme.colors.accent }}
 						>
-							{t(
-								"TUI (Max plan) is unavailable: maestro-p was not found on the remote host's PATH."
-							)}{' '}
+							{t("TUI (Max plan) is unavailable: cldex-p was not found on the remote host's PATH.")}{' '}
 							<button
 								type="button"
 								onClick={(e) => {
 									e.stopPropagation();
-									openUrl(MAESTRO_P_INSTALL_URL, { ctrlKey: e.ctrlKey || e.metaKey });
+									openUrl(CLDEX_P_INSTALL_URL, { ctrlKey: e.ctrlKey || e.metaKey });
 								}}
 								className="underline hover:no-underline"
 								style={{ color: 'inherit' }}
 							>
-								{t('Install maestro-p')}
+								{t('Install cldex-p')}
 							</button>{' '}
 							{t('there to drive the Claude TUI, or use API.')}
 						</p>
 					)}
-					{/* Local Maestro-P Path override is local-only: over SSH maestro-p
+					{/* Local Cldex-P Path override is local-only: over SSH cldex-p
 					    is resolved as a bare command on the remote PATH, so hide it. */}
-					{showMaestroPDetails && !isSshEnabled && (
+					{showCldexPDetails && !isSshEnabled && (
 						<div className="mt-3">
 							<label
 								className="block text-xs font-medium mb-2"
 								style={{ color: theme.colors.textDim }}
 							>
-								{t('Maestro-P Path (optional)')}
+								{t('Cldex-P Path (optional)')}
 							</label>
 							<input
 								type="text"
-								value={maestroPPath}
-								onChange={(e) => onMaestroPPathChange?.(e.target.value)}
-								onBlur={() => onMaestroPPathBlur?.()}
+								value={cldexPPath}
+								onChange={(e) => onCldexPPathChange?.(e.target.value)}
+								onBlur={() => onCldexPPathBlur?.()}
 								onClick={(e) => e.stopPropagation()}
-								placeholder={detectedMaestroPPath ?? '/path/to/maestro-p'}
+								placeholder={detectedCldexPPath ?? '/path/to/cldex-p'}
 								className="w-full p-2 rounded border bg-transparent outline-none text-xs font-mono"
 								style={{ borderColor: theme.colors.border, color: theme.colors.textMain }}
 							/>
 							<p className="text-xs opacity-50 mt-2">
-								{detectedMaestroPPath
-									? `Auto-detected: ${detectedMaestroPPath}. Override only if you want a different build.`
-									: 'No bundled maestro-p found. Point this at a built copy or rebuild Maestro.'}
+								{detectedCldexPPath
+									? `Auto-detected: ${detectedCldexPPath}. Override only if you want a different build.`
+									: 'No bundled cldex-p found. Point this at a built copy or rebuild Cldex.'}
 							</p>
 						</div>
 					)}
@@ -923,7 +921,7 @@ export function AgentConfigPanel({
 						{t('Runs as ')}
 						<span className="font-mono">{t('opencode run --agent <name>')}</span>{' '}
 						{t(
-							"so this Maestro agent keeps that OpenCode agent's persona, model, and instructions. Accepts plugin-provided agents (oh-my-opencode and friends), which OpenCode resolves at run time even when "
+							"so this Cldex agent keeps that OpenCode agent's persona, model, and instructions. Accepts plugin-provided agents (oh-my-opencode and friends), which OpenCode resolves at run time even when "
 						)}
 						<span className="font-mono">{t('opencode agent list')}</span>{' '}
 						{t(
@@ -949,7 +947,7 @@ export function AgentConfigPanel({
 						onChange={(e) => onCustomArgsChange(e.target.value)}
 						// Called with no arguments, never handed the FocusEvent: a parent that
 						// shares one persist function across these blur props (Director's Notes)
-						// would store the event and fail the settings IPC write (MAESTRO-11C).
+						// would store the event and fail the settings IPC write (CLDEX-11C).
 						onBlur={() => onCustomArgsBlur()}
 						onClick={(e) => e.stopPropagation()}
 						placeholder={t('--flag value --another-flag')}
@@ -1376,7 +1374,7 @@ export function AgentConfigPanel({
 					</label>
 					<p className="text-xs opacity-50 mt-2">
 						{t(
-							'Off by default. Reset credits are granted by OpenAI, are limited, expire, and cannot be refunded - so Maestro only spends one when the account is actually blocked and the reset would take effect. Manage them under Usage Dashboard - OpenAI Usage.'
+							'Off by default. Reset credits are granted by OpenAI, are limited, expire, and cannot be refunded - so Cldex only spends one when the account is actually blocked and the reset would take effect. Manage them under Usage Dashboard - OpenAI Usage.'
 						)}
 					</p>
 				</div>

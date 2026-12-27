@@ -179,11 +179,11 @@ export interface BrowserTabViewHandle {
 	 *  out at that CSS width and scaled down to fit the tab. 'fit' fills the tab. */
 	setViewportPreset(preset: BrowserViewportPreset): void;
 	/** Describe the first element matching `selector` and crop its screenshot,
-	 *  the same payload a click in Design Mode builds (`maestro-cli browser-pick`). */
+	 *  the same payload a click in Design Mode builds (`cldex-cli browser-pick`). */
 	inspectElement(selector: string): Promise<DesignModeCapture | DesignModeMiss | null>;
 	/** List the elements in `rect` (guest CSS px from the viewport's top-left)
 	 *  and crop its screenshot, the same payload a drag in Design Mode builds
-	 *  (`maestro-cli browser-pick --rect`). Null when none of it is on screen. */
+	 *  (`cldex-cli browser-pick --rect`). Null when none of it is on screen. */
 	inspectRegion(rect: DesignModeRect): Promise<DesignModeRegionCapture | null>;
 }
 
@@ -353,7 +353,7 @@ export const BrowserTabView = React.memo(
 		// refreshed forever. Capturing the initial url in a ref breaks the loop.
 		// Must go through toWebviewSrc: Electron parses the webview's src attribute
 		// with `new URL()` while attaching, and an unparseable value throws
-		// mid-commit and crashes the renderer (MAESTRO-QX/QY/QZ).
+		// mid-commit and crashes the renderer (CLDEX-QX/QY/QZ).
 		const initialSrcRef = useRef(toWebviewSrc(tab.url));
 		const isAddressFocusedRef = useRef(false);
 		// Track whether the user explicitly clicked into the webview host area.
@@ -908,8 +908,8 @@ export const BrowserTabView = React.memo(
 			// cooldown) whenever the viewport height changes, so only post-resize,
 			// same-height deltas can move the bar.
 			const scrollInjection = `(function(){
-			if(window.__maestroScrollListenerInstalled)return;
-			window.__maestroScrollListenerInstalled=true;
+			if(window.__cldexScrollListenerInstalled)return;
+			window.__cldexScrollListenerInstalled=true;
 			var lastY=window.scrollY,lastH=window.innerHeight,hidden=false,ticking=false,settleUntil=0;
 			window.addEventListener('resize',function(){
 				lastH=window.innerHeight;lastY=window.scrollY;settleUntil=Date.now()+400;
@@ -922,9 +922,9 @@ export const BrowserTabView = React.memo(
 					var y=window.scrollY,h=window.innerHeight;
 					if(h!==lastH){lastH=h;lastY=y;settleUntil=Date.now()+400;return;}
 					if(Date.now()<settleUntil){lastY=y;return;}
-					if(y<=0&&hidden){hidden=false;console.log('__MAESTRO_SCROLL__0');}
-					else if(y-lastY>10&&!hidden){hidden=true;console.log('__MAESTRO_SCROLL__1');}
-					else if(lastY-y>10&&hidden){hidden=false;console.log('__MAESTRO_SCROLL__0');}
+					if(y<=0&&hidden){hidden=false;console.log('__CLDEX_SCROLL__0');}
+					else if(y-lastY>10&&!hidden){hidden=true;console.log('__CLDEX_SCROLL__1');}
+					else if(lastY-y>10&&hidden){hidden=false;console.log('__CLDEX_SCROLL__0');}
 					lastY=y;
 				});
 			},{passive:true});
@@ -941,8 +941,8 @@ export const BrowserTabView = React.memo(
 			// letters (a/c/x/z) keep their native text-editing behavior inside
 			// page inputs.
 			const keyboardInjection = `(function(){
-			if(window.__maestroShortcutCaptureInstalled)return;
-			window.__maestroShortcutCaptureInstalled=true;
+			if(window.__cldexShortcutCaptureInstalled)return;
+			window.__cldexShortcutCaptureInstalled=true;
 			document.addEventListener('keydown',function(e){
 				var hasMod=e.metaKey||e.ctrlKey;
 				var hasAlt=e.altKey;
@@ -953,7 +953,7 @@ export const BrowserTabView = React.memo(
 				if(te||re)return;
 				e.preventDefault();
 				e.stopImmediatePropagation();
-				console.log('__MAESTRO_KEY__'+JSON.stringify({
+				console.log('__CLDEX_KEY__'+JSON.stringify({
 					key:e.key,code:e.code,
 					meta:e.metaKey,control:e.ctrlKey,
 					alt:e.altKey,shift:e.shiftKey
@@ -966,9 +966,9 @@ export const BrowserTabView = React.memo(
 			};
 			const handleConsoleMessage = (event: Event) => {
 				const msg = (event as Event & { message?: string }).message;
-				if (msg === '__MAESTRO_SCROLL__1') setAddressBarHidden(true);
-				else if (msg === '__MAESTRO_SCROLL__0') setAddressBarHidden(false);
-				// __MAESTRO_KEY__ shortcuts are forwarded by the main process
+				if (msg === '__CLDEX_SCROLL__1') setAddressBarHidden(true);
+				else if (msg === '__CLDEX_SCROLL__0') setAddressBarHidden(false);
+				// __CLDEX_KEY__ shortcuts are forwarded by the main process
 				// (via before-input-event and console-message → IPC) and handled
 				// by the onBrowserTabShortcutKey listener in useMainKeyboardHandler.
 			};
@@ -1238,7 +1238,7 @@ export const BrowserTabView = React.memo(
 
 		const handleOpenExternal = useCallback(() => {
 			if (tab.url === DEFAULT_BROWSER_TAB_URL) return;
-			void window.maestro.shell.openExternal(tab.url);
+			void window.cldex.shell.openExternal(tab.url);
 		}, [tab.url]);
 
 		const handleToggleHiddenFromAgent = useCallback(() => {
@@ -1266,7 +1266,7 @@ export const BrowserTabView = React.memo(
 					// Optional-chain the namespace: older preload bundles / test mocks may
 					// not expose browserSession, and that must degrade to a visible error
 					// instead of an unhandled rejection.
-					const res = await window.maestro.browserSession?.clearSessionData(partition);
+					const res = await window.cldex.browserSession?.clearSessionData(partition);
 					if (res?.ok) {
 						webviewRef.current?.reload();
 					} else {

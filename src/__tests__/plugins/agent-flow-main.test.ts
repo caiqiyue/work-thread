@@ -3,7 +3,7 @@
  *
  * The file is plain CommonJS with no `require` calls (it runs through
  * `new vm.Script` inside the plugin utilityProcess), so it can be loaded here
- * directly with `createRequire` and driven through a stub `maestro` SDK.
+ * directly with `createRequire` and driven through a stub `cldex` SDK.
  *
  * Covers the Phase 1 overlay wiring: the `overlay` command toggling the plugin's
  * own panel, the panel-posted `jump` message reaching `sessions.focus`, and the

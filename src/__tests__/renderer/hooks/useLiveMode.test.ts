@@ -4,7 +4,7 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { useLiveMode } from '../../../renderer/hooks/remote/useLiveMode';
 
 describe('useLiveMode', () => {
-	const originalMaestro = (window as any).maestro;
+	const originalCldex = (window as any).cldex;
 
 	const mockTunnel = {
 		stop: vi.fn(),
@@ -46,15 +46,15 @@ describe('useLiveMode', () => {
 			return vi.fn();
 		});
 
-		(window as any).maestro = {
-			...originalMaestro,
+		(window as any).cldex = {
+			...originalCldex,
 			tunnel: mockTunnel,
 			live: mockLive,
 		};
 	});
 
 	afterEach(() => {
-		(window as any).maestro = originalMaestro;
+		(window as any).cldex = originalCldex;
 		vi.restoreAllMocks();
 	});
 
@@ -470,13 +470,13 @@ describe('useLiveMode', () => {
 	});
 
 	it('survives a preload without the address-change channel', () => {
-		(window as any).maestro.live = { ...mockLive, onUrlChanged: undefined };
+		(window as any).cldex.live = { ...mockLive, onUrlChanged: undefined };
 
 		expect(() => renderHook(() => useLiveMode())).not.toThrow();
 	});
 
 	// -----------------------------------------------------------------------
-	// live:stateChanged (a toggle made elsewhere, e.g. `maestro-cli live`)
+	// live:stateChanged (a toggle made elsewhere, e.g. `cldex-cli live`)
 	// -----------------------------------------------------------------------
 
 	const TUNNEL_OFF = { isRunning: false, url: null, error: null };

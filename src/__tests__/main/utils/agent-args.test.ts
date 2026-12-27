@@ -569,7 +569,7 @@ describe('buildAgentArgs', () => {
 		]);
 	});
 
-	it('builds Hermes batch args for the documented Maestro launch path', () => {
+	it('builds Hermes batch args for the documented Cldex launch path', () => {
 		const hermes = AGENT_DEFINITIONS.find((agent) => agent.id === 'hermes');
 		expect(hermes).toBeDefined();
 		const prompt = 'Summarize the current branch status';
@@ -592,7 +592,7 @@ describe('buildAgentArgs', () => {
 		]);
 	});
 
-	it('builds Pi batch args for the documented Maestro launch path', () => {
+	it('builds Pi batch args for the documented Cldex launch path', () => {
 		const pi = AGENT_DEFINITIONS.find((agent) => agent.id === 'pi');
 		expect(pi).toBeDefined();
 		const prompt = 'Plan the next implementation step';

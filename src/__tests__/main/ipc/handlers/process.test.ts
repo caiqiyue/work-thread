@@ -285,12 +285,12 @@ vi.mock('../../../../main/agents/claude-transcript-sanitizer', () => ({
 	})),
 }));
 
-// Mock the remote maestro-p probe. An SSH-enabled Claude spawn warms it before
+// Mock the remote cldex-p probe. An SSH-enabled Claude spawn warms it before
 // resolving the token mode, and the real one shells out to `ssh` against the
 // fixture host: CI fails that DNS lookup fast, a local resolver can take 30s
 // and time the test out. `undefined` is the probe's own "could not determine".
-vi.mock('../../../../main/agents/probeRemoteMaestroP', () => ({
-	ensureRemoteMaestroPProbed: vi.fn().mockResolvedValue(undefined),
+vi.mock('../../../../main/agents/probeRemoteCldexP', () => ({
+	ensureRemoteCldexPProbed: vi.fn().mockResolvedValue(undefined),
 }));
 
 // The slash-command probe would run a real claude; tests assert on the call.
@@ -678,8 +678,8 @@ describe('process IPC handlers', () => {
 			expect(mockProcessManager.spawn).toHaveBeenCalledWith(
 				expect.objectContaining({
 					customEnvVars: expect.objectContaining({
-						MAESTRO_CALLER_AGENT_ID: 'agent-identity',
-						MAESTRO_CALLER_TAB_ID: 'tab-7',
+						CLDEX_CALLER_AGENT_ID: 'agent-identity',
+						CLDEX_CALLER_TAB_ID: 'tab-7',
 					}),
 				})
 			);
@@ -704,7 +704,7 @@ describe('process IPC handlers', () => {
 				mockProcessManager.spawn.mockReturnValue({ pid: 2100, success: true });
 
 				const handler = handlers.get('process:spawn');
-				await runAsActingUser({ id: 'u1', username: 'pedram', displayName: 'Pedram A' }, () =>
+				await runAsActingUser({ id: 'u1', username: 'developer', displayName: 'Developer A' }, () =>
 					handler!({} as any, {
 						sessionId: 'agent-web-ai-tab-1',
 						tabId: 'tab-1',
@@ -717,12 +717,12 @@ describe('process IPC handlers', () => {
 
 				expect(resolveTurnActor('agent-web', 'tab-1')).toEqual({
 					id: 'u1',
-					username: 'pedram',
-					displayName: 'Pedram A',
+					username: 'developer',
+					displayName: 'Developer A',
 				});
 				expect(mockProcessManager.spawn).toHaveBeenCalledWith(
 					expect.objectContaining({
-						customEnvVars: expect.objectContaining({ MAESTRO_QUERY_USER: 'pedram' }),
+						customEnvVars: expect.objectContaining({ CLDEX_QUERY_USER: 'developer' }),
 					})
 				);
 			});
@@ -744,7 +744,7 @@ describe('process IPC handlers', () => {
 				const spawned = mockProcessManager.spawn.mock.calls[0][0] as {
 					customEnvVars?: Record<string, string>;
 				};
-				expect(spawned.customEnvVars?.MAESTRO_QUERY_USER).toBeUndefined();
+				expect(spawned.customEnvVars?.CLDEX_QUERY_USER).toBeUndefined();
 			});
 
 			it('clears a browser actor when the desktop starts the next turn', async () => {
@@ -752,8 +752,8 @@ describe('process IPC handlers', () => {
 				// typed at the keyboard.
 				noteTurnActor('agent-clear', 'tab-1', {
 					id: 'u1',
-					username: 'pedram',
-					displayName: 'Pedram A',
+					username: 'developer',
+					displayName: 'Developer A',
 				});
 				mockAgentDetector.getAgent.mockResolvedValue({ id: 'opencode', requiresPty: false });
 				mockProcessManager.spawn.mockReturnValue({ pid: 2102, success: true });
@@ -1034,7 +1034,7 @@ describe('process IPC handlers', () => {
 			);
 		});
 
-		// Batch Mode default-off: when `enableMaestroP` isn't set on the spawn
+		// Batch Mode default-off: when `enableCldexP` isn't set on the spawn
 		// config, the resolver is skipped entirely and API-mode args pass through.
 		// (Tests for the toggle-on path live in claude-mode-selector.test.ts and the
 		// integration story for the binary swap is exercised via manual QA - the
@@ -1048,7 +1048,7 @@ describe('process IPC handlers', () => {
 				path: '/opt/homebrew/bin/claude',
 				args: ['--print', '--verbose', '--output-format', 'stream-json'],
 				apiCommand: 'claude',
-				interactiveCommand: 'maestro-p',
+				interactiveCommand: 'cldex-p',
 				interactiveModeArgs: ['--dangerously-skip-permissions'],
 				requiresPty: true,
 			};
@@ -1075,8 +1075,8 @@ describe('process IPC handlers', () => {
 				expect(spawnCall.customEnvVars?.ELECTRON_RUN_AS_NODE).toBeUndefined();
 			});
 
-			it('passes Electron Node mode env for local interactive maestro-p desktop spawn', async () => {
-				const maestroPPath = path.join(process.cwd(), 'src', 'maestro-p', 'index.ts');
+			it('passes Electron Node mode env for local interactive cldex-p desktop spawn', async () => {
+				const cldexPPath = path.join(process.cwd(), 'src', 'cldex-p', 'index.ts');
 				mockAgentDetector.getAgent.mockResolvedValue(claudeCodeAgent);
 				mockProcessManager.spawn.mockReturnValue({ pid: 4243, success: true });
 				mockSessionsStore.get.mockImplementation((key: string, defaultValue: unknown) => {
@@ -1084,9 +1084,9 @@ describe('process IPC handlers', () => {
 						return [
 							{
 								id: 'session-tui',
-								enableMaestroP: true,
-								maestroPMode: 'interactive',
-								maestroPPath,
+								enableCldexP: true,
+								cldexPMode: 'interactive',
+								cldexPPath,
 							},
 						];
 					}
@@ -1105,15 +1105,15 @@ describe('process IPC handlers', () => {
 
 				const spawnCall = mockProcessManager.spawn.mock.calls[0][0];
 				expect(spawnCall.command).toBe(process.execPath);
-				expect(spawnCall.args[0]).toBe(maestroPPath);
+				expect(spawnCall.args[0]).toBe(cldexPPath);
 				expect(spawnCall.args).toContain('--dangerously-skip-permissions');
 				expect(spawnCall.customEnvVars).toEqual(
 					expect.objectContaining({
 						ELECTRON_RUN_AS_NODE: '1',
-						MAESTRO_CLAUDE_BIN: '/usr/local/bin/claude',
+						CLDEX_CLAUDE_BIN: '/usr/local/bin/claude',
 					})
 				);
-				expect(spawnCall.customEnvVars?.NODE_PATH).toBeUndefined();
+				expect(spawnCall.customEnvVars?.NODE_PATH).toBe(process.env.NODE_PATH);
 			});
 
 			// An agent that only ran `claude --print` never saw claude's trust prompt,
@@ -1122,7 +1122,7 @@ describe('process IPC handlers', () => {
 				['accepts', '/projects/app', '1'],
 				['does not accept', '/Users/me', undefined],
 			])("%s claude's folder trust when the TUI spawn cwd is %s", async (_label, cwd, expected) => {
-				const maestroPPath = path.join(process.cwd(), 'src', 'maestro-p', 'index.ts');
+				const cldexPPath = path.join(process.cwd(), 'src', 'cldex-p', 'index.ts');
 				mockAgentDetector.getAgent.mockResolvedValue(claudeCodeAgent);
 				mockProcessManager.spawn.mockReturnValue({ pid: 4246, success: true });
 				mockSessionsStore.get.mockImplementation((key: string, defaultValue: unknown) => {
@@ -1131,9 +1131,9 @@ describe('process IPC handlers', () => {
 							{
 								id: 'session-tui',
 								cwd: '/projects/app',
-								enableMaestroP: true,
-								maestroPMode: 'interactive',
-								maestroPPath,
+								enableCldexP: true,
+								cldexPMode: 'interactive',
+								cldexPPath,
 							},
 						];
 					}
@@ -1151,15 +1151,15 @@ describe('process IPC handlers', () => {
 				});
 
 				const spawnCall = mockProcessManager.spawn.mock.calls[0][0];
-				expect(spawnCall.args[0]).toBe(maestroPPath);
-				expect(spawnCall.customEnvVars?.MAESTRO_P_ACCEPT_WORKSPACE_TRUST).toBe(expected);
+				expect(spawnCall.args[0]).toBe(cldexPPath);
+				expect(spawnCall.customEnvVars?.CLDEX_P_ACCEPT_WORKSPACE_TRUST).toBe(expected);
 			});
 
 			// Agents persist on a debounce, so a just-created agent's first turn can
 			// spawn before its record lands. TUI resolves from the payload there, and
 			// trust has to follow or the turn exits 7 in the folder just picked.
 			it("accepts claude's folder trust for an agent whose record has not landed yet", async () => {
-				const maestroPPath = path.join(process.cwd(), 'src', 'maestro-p', 'index.ts');
+				const cldexPPath = path.join(process.cwd(), 'src', 'cldex-p', 'index.ts');
 				mockAgentDetector.getAgent.mockResolvedValue(claudeCodeAgent);
 				mockProcessManager.spawn.mockReturnValue({ pid: 4247, success: true });
 				mockSessionsStore.get.mockImplementation((key: string, defaultValue: unknown) =>
@@ -1174,20 +1174,20 @@ describe('process IPC handlers', () => {
 					command: '/usr/local/bin/claude',
 					args: claudeCodeAgent.args,
 					prompt: 'hi',
-					enableMaestroP: true,
-					maestroPMode: 'interactive',
-					maestroPPath,
+					enableCldexP: true,
+					cldexPMode: 'interactive',
+					cldexPPath,
 				});
 
 				const spawnCall = mockProcessManager.spawn.mock.calls[0][0];
-				expect(spawnCall.args[0]).toBe(maestroPPath);
-				expect(spawnCall.customEnvVars?.MAESTRO_P_ACCEPT_WORKSPACE_TRUST).toBe('1');
+				expect(spawnCall.args[0]).toBe(cldexPPath);
+				expect(spawnCall.customEnvVars?.CLDEX_P_ACCEPT_WORKSPACE_TRUST).toBe('1');
 			});
 
 			// Auto Run (and goal iterations) spawn as `{agentId}-batch-{ts}` and send no
 			// token fields inline, so the TUI setting has to resolve from the id alone.
-			it('runs an Auto Run batch spawn through maestro-p with its idle budget', async () => {
-				const maestroPPath = path.join(process.cwd(), 'src', 'maestro-p', 'index.ts');
+			it('runs an Auto Run batch spawn through cldex-p with its idle budget', async () => {
+				const cldexPPath = path.join(process.cwd(), 'src', 'cldex-p', 'index.ts');
 				mockAgentDetector.getAgent.mockResolvedValue(claudeCodeAgent);
 				mockProcessManager.spawn.mockReturnValue({ pid: 4245, success: true });
 				mockSessionsStore.get.mockImplementation((key: string, defaultValue: unknown) => {
@@ -1195,9 +1195,9 @@ describe('process IPC handlers', () => {
 						return [
 							{
 								id: 'session-tui',
-								enableMaestroP: true,
-								maestroPMode: 'interactive',
-								maestroPPath,
+								enableCldexP: true,
+								cldexPMode: 'interactive',
+								cldexPPath,
 							},
 						];
 					}
@@ -1212,21 +1212,21 @@ describe('process IPC handlers', () => {
 					command: '/usr/local/bin/claude',
 					args: claudeCodeAgent.args,
 					prompt: 'task',
-					maestroPMaxWaitSeconds: 14400,
+					cldexPMaxWaitSeconds: 14400,
 				});
 
 				const spawnCall = mockProcessManager.spawn.mock.calls[0][0];
 				expect(spawnCall.command).toBe(process.execPath);
-				expect(spawnCall.args[0]).toBe(maestroPPath);
+				expect(spawnCall.args[0]).toBe(cldexPPath);
 				const maxWaitAt = spawnCall.args.indexOf('--max-wait');
 				expect(maxWaitAt).toBeGreaterThan(-1);
 				expect(spawnCall.args[maxWaitAt + 1]).toBe('14400');
 			});
 
-			// The TUI announces no slash commands, so a maestro-p turn probes for
+			// The TUI announces no slash commands, so a cldex-p turn probes for
 			// them and sends them on the channel a `--print` init event uses.
-			it('sends the probed slash commands for a local maestro-p spawn', async () => {
-				const maestroPPath = path.join(process.cwd(), 'src', 'maestro-p', 'index.ts');
+			it('sends the probed slash commands for a local cldex-p spawn', async () => {
+				const cldexPPath = path.join(process.cwd(), 'src', 'cldex-p', 'index.ts');
 				mockAgentDetector.getAgent.mockResolvedValue(claudeCodeAgent);
 				mockProcessManager.spawn.mockReturnValue({ pid: 4244, success: true });
 				mockSessionsStore.get.mockImplementation((key: string, defaultValue: unknown) => {
@@ -1234,9 +1234,9 @@ describe('process IPC handlers', () => {
 						return [
 							{
 								id: 'session-tui',
-								enableMaestroP: true,
-								maestroPMode: 'interactive',
-								maestroPPath,
+								enableCldexP: true,
+								cldexPMode: 'interactive',
+								cldexPPath,
 							},
 						];
 					}
@@ -1270,13 +1270,13 @@ describe('process IPC handlers', () => {
 				const [binPath, cwd, env] = vi.mocked(probeClaudeSlashCommandsCached).mock.calls[0];
 				expect(binPath).toBe('/usr/local/bin/claude');
 				expect(cwd).toBe('/test');
-				// The probe runs claude itself, never maestro-p driving claude.
-				expect(env.MAESTRO_CLAUDE_BIN).toBeUndefined();
+				// The probe runs claude itself, never cldex-p driving claude.
+				expect(env.CLDEX_CLAUDE_BIN).toBeUndefined();
 			});
 
 			it('adds packaged NODE_PATH while preserving Electron Node mode env', async () => {
-				const maestroPPath = path.join(process.cwd(), 'src', 'maestro-p', 'index.ts');
-				const resourcesPath = '/Applications/Maestro.app/Contents/Resources';
+				const cldexPPath = path.join(process.cwd(), 'src', 'cldex-p', 'index.ts');
+				const resourcesPath = '/Applications/Cldex.app/Contents/Resources';
 				const existingNodePath = '/already/on/node-path';
 				const originalNodePath = process.env.NODE_PATH;
 				const originalResourcesDescriptor = Object.getOwnPropertyDescriptor(
@@ -1298,9 +1298,9 @@ describe('process IPC handlers', () => {
 							return [
 								{
 									id: 'session-packaged-tui',
-									enableMaestroP: true,
-									maestroPMode: 'interactive',
-									maestroPPath,
+									enableCldexP: true,
+									cldexPMode: 'interactive',
+									cldexPPath,
 								},
 							];
 						}
@@ -1323,7 +1323,7 @@ describe('process IPC handlers', () => {
 					expect(spawnCall.customEnvVars).toEqual(
 						expect.objectContaining({
 							ELECTRON_RUN_AS_NODE: '1',
-							MAESTRO_CLAUDE_BIN: '/opt/homebrew/bin/claude',
+							CLDEX_CLAUDE_BIN: '/opt/homebrew/bin/claude',
 							NODE_PATH: `${expectedAsarModules}${path.delimiter}${existingNodePath}`,
 						})
 					);
@@ -1341,7 +1341,7 @@ describe('process IPC handlers', () => {
 				}
 			});
 
-			it('emits interactive resolution when Path is wired directly at maestro-p', async () => {
+			it('emits interactive resolution when Path is wired directly at cldex-p', async () => {
 				mockAgentDetector.getAgent.mockResolvedValue(claudeCodeAgent);
 				mockProcessManager.spawn.mockReturnValue({ pid: 4245, success: true });
 				const sendSpy = vi.fn();
@@ -1369,7 +1369,7 @@ describe('process IPC handlers', () => {
 					cwd: '/test',
 					command: 'claude',
 					args: claudeCodeAgent.args,
-					sessionCustomPath: '/Users/x/dist/cli/maestro-p.js',
+					sessionCustomPath: '/Users/x/dist/cli/cldex-p.js',
 					prompt: 'hi',
 				});
 
@@ -1383,11 +1383,11 @@ describe('process IPC handlers', () => {
 				expect(payload.reason).toBe('auto');
 
 				const spawnCall = mockProcessManager.spawn.mock.calls[0][0];
-				expect(spawnCall.command).toBe('/Users/x/dist/cli/maestro-p.js');
+				expect(spawnCall.command).toBe('/Users/x/dist/cli/cldex-p.js');
 				expect(spawnCall.customEnvVars?.ELECTRON_RUN_AS_NODE).toBeUndefined();
 			});
 
-			it('clears stale claudeInteractive=interactive when neither toggle nor maestro-p Path is active', async () => {
+			it('clears stale claudeInteractive=interactive when neither toggle nor cldex-p Path is active', async () => {
 				mockAgentDetector.getAgent.mockResolvedValue(claudeCodeAgent);
 				mockProcessManager.spawn.mockReturnValue({ pid: 4246, success: true });
 
@@ -3076,7 +3076,7 @@ describe('process IPC handlers', () => {
 
 		it('should use agent binaryName for SSH remote instead of local path (fixes Codex/Claude remote path issue)', async () => {
 			// This test verifies the fix for GitHub issue #161
-			// The bug: When executing agents on remote hosts, Maestro was using the locally-detected
+			// The bug: When executing agents on remote hosts, Cldex was using the locally-detected
 			// full path (e.g., /opt/homebrew/bin/codex on macOS) instead of the agent's binary name.
 			// This caused "zsh:1: no such file or directory: /opt/homebrew/bin/codex" on remote hosts.
 			// The fix: Use agent.binaryName (e.g., 'codex') for remote execution, letting the
@@ -3130,7 +3130,7 @@ describe('process IPC handlers', () => {
 		it('should inject the detected agent parent dir as extraPathDirs for local (non-SSH) spawns', async () => {
 			// Regression for #1016: when codex (or any node-script agent) was
 			// installed alongside a non-standard `node` (e.g. /Users/me/opt/node/bin),
-			// Maestro detected it via shell PATH but spawned with a narrower PATH
+			// Cldex detected it via shell PATH but spawned with a narrower PATH
 			// that didn't include that bin dir - the `#!/usr/bin/env node` shebang
 			// then failed with exit 127. Fix: prepend dirname(agent.path) so the
 			// co-located runtime is reachable.
@@ -3679,7 +3679,7 @@ describe('process IPC handlers', () => {
 				command: 'claude',
 				args: ['--print'],
 				prompt: 'Hello world',
-				appendSystemPrompt: 'You are Maestro system prompt content',
+				appendSystemPrompt: 'You are Cldex system prompt content',
 			});
 
 			const spawnCall = mockProcessManager.spawn.mock.calls[0][0];
@@ -3687,16 +3687,16 @@ describe('process IPC handlers', () => {
 				// Windows: uses --append-system-prompt-file with temp file
 				const idx = spawnCall.args.indexOf('--append-system-prompt-file');
 				expect(idx).toBeGreaterThan(-1);
-				expect(spawnCall.args[idx + 1]).toContain('maestro-sysprompt-session-1');
+				expect(spawnCall.args[idx + 1]).toContain('cldex-sysprompt-session-1');
 			} else {
 				// Non-Windows: passes inline
 				const idx = spawnCall.args.indexOf('--append-system-prompt');
 				expect(idx).toBeGreaterThan(-1);
-				expect(spawnCall.args[idx + 1]).toBe('You are Maestro system prompt content');
+				expect(spawnCall.args[idx + 1]).toBe('You are Cldex system prompt content');
 			}
 			// User prompt should remain clean (not embedded)
 			expect(spawnCall.prompt).toBe('Hello world');
-			expect(spawnCall.prompt).not.toContain('Maestro system prompt');
+			expect(spawnCall.prompt).not.toContain('Cldex system prompt');
 		});
 
 		it('should embed system prompt in user message for unsupported agents (local)', async () => {
@@ -3721,14 +3721,14 @@ describe('process IPC handlers', () => {
 				command: 'codex',
 				args: [],
 				prompt: 'Fix the bug',
-				appendSystemPrompt: 'You are Maestro system prompt content',
+				appendSystemPrompt: 'You are Cldex system prompt content',
 			});
 
 			const spawnCall = mockProcessManager.spawn.mock.calls[0][0];
 			// --append-system-prompt should NOT be in args
 			expect(spawnCall.args).not.toContain('--append-system-prompt');
 			// System prompt should be embedded in the user prompt
-			expect(spawnCall.prompt).toContain('You are Maestro system prompt content');
+			expect(spawnCall.prompt).toContain('You are Cldex system prompt content');
 			expect(spawnCall.prompt).toContain('Fix the bug');
 			expect(spawnCall.prompt).toContain('# User Request');
 		});
@@ -3754,12 +3754,12 @@ describe('process IPC handlers', () => {
 				command: 'codex',
 				args: [],
 				prompt: '', // Empty prompt
-				appendSystemPrompt: 'You are Maestro system prompt content',
+				appendSystemPrompt: 'You are Cldex system prompt content',
 			});
 
 			const spawnCall = mockProcessManager.spawn.mock.calls[0][0];
 			// System prompt should become the sole prompt
-			expect(spawnCall.prompt).toBe('You are Maestro system prompt content');
+			expect(spawnCall.prompt).toBe('You are Cldex system prompt content');
 		});
 
 		it('should include --append-system-prompt in SSH remote args via finalArgs', async () => {
@@ -3789,7 +3789,7 @@ describe('process IPC handlers', () => {
 				command: 'claude',
 				args: ['--print'],
 				prompt: 'Hello via SSH',
-				appendSystemPrompt: 'Maestro SSH system prompt',
+				appendSystemPrompt: 'Cldex SSH system prompt',
 				sessionSshRemoteConfig: {
 					enabled: true,
 					remoteId: 'remote-1',
@@ -3801,7 +3801,7 @@ describe('process IPC handlers', () => {
 			expect(spawnCall.command).toBe('ssh');
 			// The stdin script should contain --append-system-prompt in the exec command
 			expect(spawnCall.sshStdinScript).toContain('--append-system-prompt');
-			expect(spawnCall.sshStdinScript).toContain('Maestro SSH system prompt');
+			expect(spawnCall.sshStdinScript).toContain('Cldex SSH system prompt');
 			// The user prompt should be passed via stdin passthrough (after the script)
 			expect(spawnCall.sshStdinScript).toContain('Hello via SSH');
 		});
@@ -3832,7 +3832,7 @@ describe('process IPC handlers', () => {
 				command: 'opencode',
 				args: [],
 				prompt: 'Fix the bug remotely',
-				appendSystemPrompt: 'Maestro SSH system prompt',
+				appendSystemPrompt: 'Cldex SSH system prompt',
 				sessionSshRemoteConfig: {
 					enabled: true,
 					remoteId: 'remote-1',
@@ -3844,7 +3844,7 @@ describe('process IPC handlers', () => {
 			// --append-system-prompt should NOT be in the SSH script args
 			expect(spawnCall.sshStdinScript).not.toContain('--append-system-prompt');
 			// System prompt should be embedded in the stdin input (as part of effectivePrompt)
-			expect(spawnCall.sshStdinScript).toContain('Maestro SSH system prompt');
+			expect(spawnCall.sshStdinScript).toContain('Cldex SSH system prompt');
 			expect(spawnCall.sshStdinScript).toContain('Fix the bug remotely');
 			expect(spawnCall.sshStdinScript).toContain('# User Request');
 		});
@@ -3873,7 +3873,7 @@ describe('process IPC handlers', () => {
 				command: 'copilot',
 				args: [],
 				prompt: 'Follow-up question',
-				appendSystemPrompt: 'You are Maestro system prompt content',
+				appendSystemPrompt: 'You are Cldex system prompt content',
 				agentSessionId: 'prior-session-uuid', // Resume signal
 			});
 
@@ -3883,7 +3883,7 @@ describe('process IPC handlers', () => {
 			// System prompt should NOT be embedded in the user prompt on resume.
 			// The Copilot preamble is independent and rides on every batch turn -
 			// strip it before comparing the appendSystemPrompt behavior.
-			expect(spawnCall.prompt).not.toContain('Maestro system prompt');
+			expect(spawnCall.prompt).not.toContain('Cldex system prompt');
 			expect(spawnCall.prompt).not.toContain('# User Request');
 			expect(spawnCall.prompt!.replace(/^COPILOT_PREAMBLE_TEXT\n\n/, '')).toBe(
 				'Follow-up question'
@@ -3913,13 +3913,13 @@ describe('process IPC handlers', () => {
 				command: 'copilot',
 				args: [],
 				prompt: 'First message',
-				appendSystemPrompt: 'You are Maestro system prompt content',
+				appendSystemPrompt: 'You are Cldex system prompt content',
 				// No agentSessionId - this is a fresh session
 			});
 
 			const spawnCall = mockProcessManager.spawn.mock.calls[0][0];
 			// First turn: should embed in the user prompt
-			expect(spawnCall.prompt).toContain('You are Maestro system prompt content');
+			expect(spawnCall.prompt).toContain('You are Cldex system prompt content');
 			expect(spawnCall.prompt).toContain('First message');
 			expect(spawnCall.prompt).toContain('# User Request');
 		});
@@ -3949,7 +3949,7 @@ describe('process IPC handlers', () => {
 				command: 'claude',
 				args: ['--print'],
 				prompt: 'Follow-up question',
-				appendSystemPrompt: 'You are Maestro system prompt content',
+				appendSystemPrompt: 'You are Cldex system prompt content',
 				agentSessionId: 'prior-session-uuid', // Resume signal
 			});
 
@@ -3958,7 +3958,7 @@ describe('process IPC handlers', () => {
 				// Non-Windows: flag is still passed every turn (not persisted in transcript)
 				const idx = spawnCall.args.indexOf('--append-system-prompt');
 				expect(idx).toBeGreaterThan(-1);
-				expect(spawnCall.args[idx + 1]).toBe('You are Maestro system prompt content');
+				expect(spawnCall.args[idx + 1]).toBe('You are Cldex system prompt content');
 			}
 			// User prompt stays clean regardless
 			expect(spawnCall.prompt).toBe('Follow-up question');
@@ -4017,7 +4017,7 @@ describe('process IPC handlers', () => {
 				command: 'claude',
 				args: ['--print'],
 				prompt: 'Hello world',
-				appendSystemPrompt: 'You are Maestro system prompt content',
+				appendSystemPrompt: 'You are Cldex system prompt content',
 			});
 
 			const mockAgent = {
@@ -4063,8 +4063,8 @@ describe('process IPC handlers', () => {
 
 				expect(fsp.writeFile).toHaveBeenCalledTimes(1);
 				const [tempPath, content, encoding] = vi.mocked(fsp.writeFile).mock.calls[0];
-				expect(tempPath).toMatch(/maestro-sysprompt-session-1-\d+\.txt/);
-				expect(content).toBe('You are Maestro system prompt content');
+				expect(tempPath).toMatch(/cldex-sysprompt-session-1-\d+\.txt/);
+				expect(content).toBe('You are Cldex system prompt content');
 				expect(encoding).toBe('utf-8');
 			});
 
@@ -4084,7 +4084,7 @@ describe('process IPC handlers', () => {
 
 				expect(fsp.unlink).toHaveBeenCalledTimes(1);
 				const [unlinkPath] = vi.mocked(fsp.unlink).mock.calls[0];
-				expect(unlinkPath).toMatch(/maestro-sysprompt-session-1-\d+\.txt/);
+				expect(unlinkPath).toMatch(/cldex-sysprompt-session-1-\d+\.txt/);
 			});
 
 			it('silences ENOENT cleanup errors (file already gone)', async () => {
@@ -4137,7 +4137,7 @@ describe('process IPC handlers', () => {
 				expect(ctxArg).toEqual(
 					expect.objectContaining({
 						context: 'systemPromptTempFile cleanup (safety)',
-						file: expect.stringMatching(/maestro-sysprompt-session-1-\d+\.txt/),
+						file: expect.stringMatching(/cldex-sysprompt-session-1-\d+\.txt/),
 					})
 				);
 			});
@@ -4258,7 +4258,7 @@ describe('process IPC handlers', () => {
 				command: 'copilot',
 				args: [],
 				prompt: 'Do work.',
-				appendSystemPrompt: 'You are Maestro system prompt content',
+				appendSystemPrompt: 'You are Cldex system prompt content',
 				// No agentSessionId - first-turn path embeds appendSystemPrompt.
 			});
 
@@ -4266,7 +4266,7 @@ describe('process IPC handlers', () => {
 			// Order: appendSystemPrompt block (which already embeds the user prompt),
 			// then preamble prepended in front.
 			expect(spawnCall.prompt).toContain('COPILOT_PREAMBLE_TEXT');
-			expect(spawnCall.prompt).toContain('You are Maestro system prompt content');
+			expect(spawnCall.prompt).toContain('You are Cldex system prompt content');
 			expect(spawnCall.prompt).toContain('Do work.');
 		});
 	});
@@ -4360,7 +4360,7 @@ describe('process IPC handlers', () => {
 			expect(spawnCall.sendPromptViaStdin).toBe(false);
 		});
 
-		it('delivers an Antigravity prompt over raw stdin on a Windows host (MAESTRO-NM)', async () => {
+		it('delivers an Antigravity prompt over raw stdin on a Windows host (CLDEX-NM)', async () => {
 			// agy has no Claude-shaped stream-json input, so it takes the raw path;
 			// the spawner then writes its own stream-json line (see definitions.ts).
 			await setHostWindows(true);

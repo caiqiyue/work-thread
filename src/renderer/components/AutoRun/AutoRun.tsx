@@ -10,7 +10,7 @@ import {
 	type CSSProperties,
 } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { urlTransformAllowingMaestro } from '../../utils/markdownUrlTransform';
+import { urlTransformAllowingCldex } from '../../utils/markdownUrlTransform';
 import rehypeSlug from 'rehype-slug';
 import { rehypeSourceLine } from '../Markdown/rehypeSourceLine';
 import { AutoRunnerHelpModal } from './AutoRunnerHelpModal';
@@ -35,7 +35,7 @@ const MemoizedMarkdownPreview = memo(function MemoizedMarkdownPreview(props: {
 		<ReactMarkdown
 			remarkPlugins={props.remarkPlugins}
 			rehypePlugins={REHYPE_PLUGINS}
-			urlTransform={urlTransformAllowingMaestro}
+			urlTransform={urlTransformAllowingCldex}
 			components={props.components}
 		>
 			{props.content}
@@ -141,7 +141,7 @@ const AutoRunInner = forwardRef<AutoRunHandle, AutoRunProps>(function AutoRunInn
 ) {
 	const isAgentBusy = sessionState === 'busy' || sessionState === 'connecting';
 	const isAutoRunActive = batchRunState?.isRunning || false;
-	// Mirrored from another Maestro window - visible, but not steerable here.
+	// Mirrored from another Cldex window - visible, but not steerable here.
 	const isMirroredRun = useIsMirroredBatchRun(sessionId);
 	const isRunningRef = useRef(isAutoRunActive);
 	useEffect(() => {
@@ -169,7 +169,7 @@ const AutoRunInner = forwardRef<AutoRunHandle, AutoRunProps>(function AutoRunInn
 	const isErrorPaused = useAutoRunErrorPaused(sessionId);
 	const isRunDocument = isAutoRunRunDocument(batchRunState, selectedFile);
 	// Editing is blocked only while the run is actually DRIVING that document.
-	// A paused run hands it back: an agent error and a MAESTRO:HITL review gate
+	// A paused run hands it back: an agent error and a CLDEX:HITL review gate
 	// both park the engine on `errorPaused` until the user clicks Resume, and in
 	// both cases editing is the point - the user is there to tick a box or fix
 	// the step that stalled. Locking them out makes the gate unanswerable here.
@@ -358,7 +358,7 @@ const AutoRunInner = forwardRef<AutoRunHandle, AutoRunProps>(function AutoRunInn
 		// and leave Revert nothing to discard.
 		const resetSaved = uncheckAll(savedContent);
 		try {
-			await window.maestro.autorun.writeDoc(
+			await window.cldex.autorun.writeDoc(
 				folderPath,
 				selectedFile + '.md',
 				resetSaved,
@@ -419,7 +419,7 @@ const AutoRunInner = forwardRef<AutoRunHandle, AutoRunProps>(function AutoRunInn
 			if (hasUnsavedEdits) return true;
 
 			try {
-				await window.maestro.autorun.writeDoc(
+				await window.cldex.autorun.writeDoc(
 					folderPath,
 					selectedFile + '.md',
 					result.content,

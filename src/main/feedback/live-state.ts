@@ -10,7 +10,7 @@
  *
  * Never throws. A window that does not answer within the budget is skipped,
  * and no answer at all is reported as `rendererAvailable: false` so the agent
- * knows to fall back on `maestro-cli` instead of concluding nothing is wrong.
+ * knows to fall back on `cldex-cli` instead of concluding nothing is wrong.
  */
 
 import { BrowserWindow } from 'electron';

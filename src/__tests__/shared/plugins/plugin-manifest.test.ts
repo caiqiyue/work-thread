@@ -11,7 +11,7 @@ function validManifest(overrides: Record<string, unknown> = {}): Record<string, 
 		name: 'Hello',
 		version: '1.0.0',
 		tier: 0,
-		maestro: { minHostApi: '1.0.0' },
+		cldex: { minHostApi: '1.0.0' },
 		...overrides,
 	};
 }
@@ -24,7 +24,7 @@ describe('validatePluginManifest', () => {
 		expect(manifest?.id).toBe('com.acme.hello');
 		expect(manifest?.name).toBe('Hello');
 		expect(manifest?.tier).toBe(0);
-		expect(manifest?.maestro.minHostApi).toBe('1.0.0');
+		expect(manifest?.cldex.minHostApi).toBe('1.0.0');
 	});
 
 	it('rejects non-object input', () => {
@@ -33,14 +33,14 @@ describe('validatePluginManifest', () => {
 		expect(validatePluginManifest([]).manifest).toBeNull();
 	});
 
-	it('requires id, name, version, tier, and maestro block', () => {
+	it('requires id, name, version, tier, and cldex block', () => {
 		const { manifest, errors } = validatePluginManifest({});
 		expect(manifest).toBeNull();
 		expect(errors.some((e) => e.includes('id'))).toBe(true);
 		expect(errors.some((e) => e.includes('name'))).toBe(true);
 		expect(errors.some((e) => e.includes('version'))).toBe(true);
 		expect(errors.some((e) => e.includes('tier'))).toBe(true);
-		expect(errors.some((e) => e.includes('maestro'))).toBe(true);
+		expect(errors.some((e) => e.includes('cldex'))).toBe(true);
 	});
 
 	it('rejects an invalid id shape', () => {
@@ -52,7 +52,7 @@ describe('validatePluginManifest', () => {
 	it('rejects an invalid version and minHostApi', () => {
 		expect(validatePluginManifest(validManifest({ version: 'v1' })).manifest).toBeNull();
 		expect(
-			validatePluginManifest(validManifest({ maestro: { minHostApi: 'latest' } })).manifest
+			validatePluginManifest(validManifest({ cldex: { minHostApi: 'latest' } })).manifest
 		).toBeNull();
 	});
 
@@ -136,7 +136,7 @@ describe('validatePluginManifest', () => {
 
 	it('does not treat host incompatibility as a validation error', () => {
 		const { manifest, errors } = validatePluginManifest(
-			validManifest({ maestro: { minHostApi: '2.0.0' } })
+			validManifest({ cldex: { minHostApi: '2.0.0' } })
 		);
 		expect(errors).toEqual([]);
 		expect(manifest).not.toBeNull();

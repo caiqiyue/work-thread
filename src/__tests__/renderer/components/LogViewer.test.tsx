@@ -1,7 +1,7 @@
 /**
  * LogViewer.tsx Test Suite
  *
- * Tests for the LogViewer component which displays Maestro system logs with:
+ * Tests for the LogViewer component which displays Cldex system logs with:
  * - Log level filtering (debug, info, warn, error, toast, autorun, cue)
  * - Search functionality
  * - Expand/collapse log details
@@ -101,17 +101,15 @@ vi.mock('../../../renderer/stores/sessionStore', () => ({
 	},
 }));
 
-// Add getLogs, clearLogs, and onNewLog to the existing window.maestro.logger mock
+// Add getLogs, clearLogs, and onNewLog to the existing window.cldex.logger mock
 beforeEach(() => {
 	vi.clearAllMocks();
 
-	// Extend window.maestro.logger with getLogs, clearLogs, and onNewLog methods
-	(window.maestro.logger as Record<string, unknown>).getLogs = vi.fn().mockResolvedValue([]);
-	(window.maestro.logger as Record<string, unknown>).clearLogs = vi
-		.fn()
-		.mockResolvedValue(undefined);
-	(window.maestro.logger as Record<string, unknown>).onNewLog = vi.fn().mockReturnValue(() => {});
-	(window.maestro.logger as Record<string, unknown>).getMaxLogBuffer = vi.fn(() => ({
+	// Extend window.cldex.logger with getLogs, clearLogs, and onNewLog methods
+	(window.cldex.logger as Record<string, unknown>).getLogs = vi.fn().mockResolvedValue([]);
+	(window.cldex.logger as Record<string, unknown>).clearLogs = vi.fn().mockResolvedValue(undefined);
+	(window.cldex.logger as Record<string, unknown>).onNewLog = vi.fn().mockReturnValue(() => {});
+	(window.cldex.logger as Record<string, unknown>).getMaxLogBuffer = vi.fn(() => ({
 		then: (cb: (value: number) => void) => {
 			cb(1000);
 			return Promise.resolve(1000);
@@ -124,8 +122,8 @@ afterEach(() => {
 });
 
 // Helper to get the mock functions
-const getMockGetLogs = () => window.maestro.logger.getLogs as ReturnType<typeof vi.fn>;
-const getMockClearLogs = () => window.maestro.logger.clearLogs as ReturnType<typeof vi.fn>;
+const getMockGetLogs = () => window.cldex.logger.getLogs as ReturnType<typeof vi.fn>;
+const getMockClearLogs = () => window.cldex.logger.clearLogs as ReturnType<typeof vi.fn>;
 
 describe('LogViewer', () => {
 	describe('Initial render', () => {
@@ -141,7 +139,7 @@ describe('LogViewer', () => {
 		it('should render header with title', async () => {
 			render(<LogViewer theme={mockTheme} onClose={vi.fn()} />);
 
-			expect(screen.getByText('Maestro System Logs')).toBeInTheDocument();
+			expect(screen.getByText('Cldex System Logs')).toBeInTheDocument();
 		});
 
 		it('should display entry count', async () => {
@@ -1759,14 +1757,14 @@ describe('LogViewer on a phone', () => {
 		await waitFor(() => {
 			expect(screen.getByText('System Logs')).toBeInTheDocument();
 		});
-		expect(screen.queryByText('Maestro System Logs')).not.toBeInTheDocument();
+		expect(screen.queryByText('Cldex System Logs')).not.toBeInTheDocument();
 		expect(screen.queryByText(/entr(y|ies)$/)).not.toBeInTheDocument();
 	});
 
 	it('opens search from a button, not only from Cmd+F', async () => {
 		render(<LogViewer theme={mockTheme} onClose={vi.fn()} />);
 		await waitFor(() => {
-			expect(screen.getByText('Maestro System Logs')).toBeInTheDocument();
+			expect(screen.getByText('Cldex System Logs')).toBeInTheDocument();
 		});
 		fireEvent.click(screen.getByRole('button', { name: 'Search logs' }));
 		expect(screen.getByPlaceholderText('Search logs...')).toBeInTheDocument();

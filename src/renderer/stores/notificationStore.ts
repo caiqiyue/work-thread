@@ -51,7 +51,7 @@ const TOAST_TYPE_TO_COLOR: Record<ToastType, ToastColor> = {
 
 /**
  * What happens when the toast body is clicked, as data rather than a callback,
- * so externally-fired toasts (`maestro-cli notify toast`, Cue, the web bridge)
+ * so externally-fired toasts (`cldex-cli notify toast`, Cue, the web bridge)
  * can carry one across the IPC boundary. The canonical shape and its validator
  * live in `shared/toastClickAction.ts`; the renderer dispatches it through
  * `services/toastClickActions.ts`.
@@ -328,7 +328,7 @@ function applyHistorySnapshot(snapshot: NotificationHistorySnapshot): void {
 
 /** Serialize this renderer's mutations; main serializes mutations across all clients. */
 function persistNotificationHistoryChange(change: NotificationHistoryChange): void {
-	const api = window.maestro?.notification?.changeHistory;
+	const api = window.cldex?.notification?.changeHistory;
 	if (!api) return; // Legacy/test hosts retain the guarded localStorage fallback.
 	pendingHistoryChanges.push(change);
 	historyWrites = historyWrites.then(async () => {
@@ -364,7 +364,7 @@ export async function flushNotificationHistoryWrites(): Promise<void> {
 
 /** Subscribe before migrating so notifications from another window cannot be missed. */
 export function startNotificationHistorySync(): () => void {
-	const api = window.maestro?.notification;
+	const api = window.cldex?.notification;
 	if (!api?.changeHistory || !api.onHistoryChanged) return () => {};
 	const unsubscribe = api.onHistoryChanged(applyHistorySnapshot);
 	const records = loadNotificationHistory();
@@ -373,7 +373,7 @@ export function startNotificationHistorySync(): () => void {
 }
 
 useNotificationStore.subscribe((state, prev) => {
-	if (state.history !== prev.history && !window.maestro?.notification?.changeHistory) {
+	if (state.history !== prev.history && !window.cldex?.notification?.changeHistory) {
 		const historyPersistenceFailed = !saveNotificationHistory(state.history);
 		if (historyPersistenceFailed !== state.historyPersistenceFailed) {
 			useNotificationStore.setState({ historyPersistenceFailed });
@@ -425,9 +425,9 @@ export const TOAST_FALLBACK_FLASH_MS = 4000;
  * 4. Adding to visible queue (unless toasts disabled) and to the notification
  *    history (always, unless `skipHistory` - with toasts disabled the history is
  *    the only place the notification shows up)
- * 5. Logging via window.maestro.logger.toast
- * 6. Audio feedback via window.maestro.notification.speak
- * 7. OS notifications via window.maestro.notification.show
+ * 5. Logging via window.cldex.logger.toast
+ * 6. Audio feedback via window.cldex.notification.speak
+ * 7. OS notifications via window.cldex.notification.show
  * 8. Auto-dismiss timer (skipped when dismissible or duration=0)
  *
  * `historyOnly` records without delivering a popup, audio command, OS notification,
@@ -508,8 +508,8 @@ export function notifyToast(input: NotifyToastInput): string {
 		hasContent;
 
 	// Log to system logs
-	if (typeof window !== 'undefined' && window.maestro?.logger?.toast) {
-		window.maestro.logger.toast(toast.title, {
+	if (typeof window !== 'undefined' && window.cldex?.logger?.toast) {
+		window.cldex.logger.toast(toast.title, {
 			type: toast.type,
 			message: toast.message,
 			group: toast.group,
@@ -543,7 +543,7 @@ export function notifyToast(input: NotifyToastInput): string {
 	// gate lives in triggerCustomNotification so it can be reused by callers that
 	// fire audio without a visual toast (e.g. completion while viewing the tab).
 	// Forward the agent/tab/group/task context so commands can reference it via
-	// MAESTRO_NOTIFY_* env vars (e.g. to name which agent finished). `project` is
+	// CLDEX_NOTIFY_* env vars (e.g. to name which agent finished). `project` is
 	// the Left Bar agent name.
 	if (!toast.skipCustomNotification) {
 		triggerCustomNotification(toast.message, {
@@ -606,8 +606,8 @@ export function notifyToast(input: NotifyToastInput): string {
  * both from notifyToast (visual + audio together) and from completion handlers
  * that need the audio cue even when no visual toast is shown.
  *
- * `vars` (optional) carries Maestro context (agent/tab/group/task) that the
- * command receives as MAESTRO_NOTIFY_* env vars.
+ * `vars` (optional) carries Cldex context (agent/tab/group/task) that the
+ * command receives as CLDEX_NOTIFY_* env vars.
  *
  * @returns true if a command was dispatched, false if gated out.
  */
@@ -620,13 +620,13 @@ export function triggerCustomNotification(
 	const shouldFire = config.audioFeedbackEnabled && !!config.audioFeedbackCommand && hasContent;
 	if (!shouldFire) return false;
 
-	if (typeof window !== 'undefined' && window.maestro?.notification?.speak) {
+	if (typeof window !== 'undefined' && window.cldex?.notification?.speak) {
 		// Stay 2-arg when no context is provided so callers (and their tests) that
 		// don't pass vars are unaffected.
 		const dispatched =
 			vars === undefined
-				? window.maestro.notification.speak(message!, config.audioFeedbackCommand)
-				: window.maestro.notification.speak(message!, config.audioFeedbackCommand, vars);
+				? window.cldex.notification.speak(message!, config.audioFeedbackCommand)
+				: window.cldex.notification.speak(message!, config.audioFeedbackCommand, vars);
 		dispatched.catch((err) => {
 			logger.error('[notificationStore] Custom notification failed:', undefined, err);
 		});
@@ -650,7 +650,7 @@ export interface ShowOsNotificationOptions {
  * Raise an OS/device notification.
  *
  * Desktop (Electron): forwards to the main process via
- * `window.maestro.notification.show`, which raises a native notification on the
+ * `window.cldex.notification.show`, which raises a native notification on the
  * host machine. Behavior is unchanged from before this helper existed.
  *
  * Web-desktop (browser build): the same bridge call would raise the
@@ -669,8 +669,8 @@ export function showOsNotification(
 ): void {
 	if (!isWebDesktop()) {
 		// Desktop: unchanged host-notification bridge.
-		if (typeof window !== 'undefined' && window.maestro?.notification?.show) {
-			window.maestro.notification.show(title, body, sessionId, tabId).catch((err) => {
+		if (typeof window !== 'undefined' && window.cldex?.notification?.show) {
+			window.cldex.notification.show(title, body, sessionId, tabId).catch((err) => {
 				logger.error('[notificationStore] Failed to show OS notification:', undefined, err);
 			});
 		}

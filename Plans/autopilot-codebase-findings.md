@@ -21,7 +21,7 @@ Method: six parallel read-only crawlers over `src/`, plus direct source verifica
 
 ## 0. The one finding that reframes everything
 
-**There is no structured "agent is asking a question / awaiting input" signal in Maestro.**
+**There is no structured "agent is asking a question / awaiting input" signal in Cldex.**
 
 - `SessionState` in `src/renderer/types/index.ts:61` lists `'waiting_input'`, but it is a **dead enum value**: a repo-wide search for any assignment of `'waiting_input'` returns zero hits. Nothing ever sets it.
 - The desktop renderer only ever distinguishes `busy` vs not. The web/CLI contract collapses further: `src/main/web-server/web-server-factory.ts:275` maps `tab.state === 'busy' ? 'busy' : 'idle'`, and both `DesktopSessionEntry.state` and `SessionHistoryResult` expose only `'idle' | 'busy'` (`src/main/web-server/types.ts:52,520`).
@@ -48,7 +48,7 @@ All verified in `src/cli/` and `src/main/web-server/handlers/messageHandlers.ts`
 | New tab + prompt     | `dispatch <agent> <msg> --new-tab`            | same                                              | WS `new_ai_tab_with_prompt` -> returns `tabId` (escalation surface).                                                                                                               |
 | Read/write settings  | `encore list \| set`, `settings get \| set`   | `src/cli/commands/encore.ts`, `storage.ts`        | See section 4.                                                                                                                                                                     |
 
-**Transport:** `MaestroClient` (`src/cli/services/maestro-client.ts`), `withMaestroClient()` wrapper, request/response matched by `requestId`, 10s default timeout. Discovery via `cli-server.json` in the config dir (`src/shared/cli-server-discovery.ts`); throws if app not running / PID stale.
+**Transport:** `CldexClient` (`src/cli/services/cldex-client.ts`), `withCldexClient()` wrapper, request/response matched by `requestId`, 10s default timeout. Discovery via `cli-server.json` in the config dir (`src/shared/cli-server-discovery.ts`); throws if app not running / PID stale.
 
 **`runDispatch()` is importable and returns a structured `DispatchResponse`** - the Autopilot service can call it directly rather than shelling out. This is the reusable action primitive; we do **not** need to build dispatch.
 
@@ -60,7 +60,7 @@ All verified in `src/cli/` and `src/main/web-server/handlers/messageHandlers.ts`
 
 The Cue crawler recommended building Autopilot as a new Cue trigger type (reuse 70% of Cue). **I disagree for v1, and recommend a standalone `src/main/autopilot/` service that mirrors Cue's structure without depending on its engine.** Reasoning, grounded in what Cue actually is:
 
-- **Cue is project-root + YAML-config + external-event oriented.** Triggers are file/schedule/GitHub/task/completion sources defined per project in `.maestro/cue.yaml`. Autopilot is **per-tab/per-session, state-reactive, and policy+memory driven**. Forcing it into a YAML subscription model fights the grain.
+- **Cue is project-root + YAML-config + external-event oriented.** Triggers are file/schedule/GitHub/task/completion sources defined per project in `.cldex/cue.yaml`. Autopilot is **per-tab/per-session, state-reactive, and policy+memory driven**. Forcing it into a YAML subscription model fights the grain.
 - **Autopilot's "action" is a one-shot dispatch**, not a managed long-running spawned run. Cue's heavy machinery (CueRunManager concurrency gating, queue persistence, fan-in tracker, chain-depth guard, two-phase output runs) is mostly irrelevant to "answer this question in this tab". Inheriting it means inheriting its constraints and its 10 gotchas (CLAUDE-CUE.md) for little gain.
 - **Coupling risk:** a Cue trigger means Autopilot can't evolve its dispatch/queue semantics without touching shared Cue code, and vice versa. The user explicitly asked for additive + maintainable + extendable. A decoupled sibling is more additive than a graft.
 
@@ -115,9 +115,9 @@ Autopilot MUST be Encore-gated, default `false`, inert when off. Trace of an exi
    - `SETTINGS_METADATA.encoreFeatures.default`, `src/shared/settingsMetadata.ts:1014` -> add `autopilot: false`.
    - (Confirm whether `src/main/stores/defaults.ts` also mirrors this; main reads persisted settings, so only needed if a main default is referenced before first persist.)
 3. **Store plumbing:** already generic - `setEncoreFeatures` persists the whole object (`settingsStore.ts:1398`). No per-flag code. Flows through `useSettings()` automatically (`src/renderer/hooks/settings/useSettings.ts:368`).
-4. **Settings UI toggle:** add a section in `src/renderer/components/Settings/tabs/EncoreTab.tsx` (copy the maestroCue block). Description must state it can auto-send messages.
+4. **Settings UI toggle:** add a section in `src/renderer/components/Settings/tabs/EncoreTab.tsx` (copy the cldexCue block). Description must state it can auto-send messages.
 5. **CLI:** add `autopilot` to `FEATURES` and aliases in `src/cli/commands/encore.ts:11-31` (`autopilot`, `auto-pilot`, maybe `pilot`).
-6. **CLI hard gate:** every `autopilot` CLI command checks `readSettingValue('encoreFeatures.autopilot')` first; if off, error: enable with `maestro-cli encore set autopilot on`.
+6. **CLI hard gate:** every `autopilot` CLI command checks `readSettingValue('encoreFeatures.autopilot')` first; if off, error: enable with `cldex-cli encore set autopilot on`.
 7. **Main service gate:** in `src/main/index.ts` startup (pattern near the Cue start, ~line 2415), only `autopilotEngine.start()` when the flag is on; pass an `isEncoreEnabled()` predicate the engine re-reads on every poll/dispatch so toggles apply live.
 8. **Renderer UI gate + cleanup:** in `App.tsx` add a cleanup effect closing any Autopilot surface when the flag flips off (mirror the Cue/Symphony effects ~line 477-490); gate menu items (`HamburgerMenuContent.tsx`), modal render (`AppStandaloneModals.tsx`), shortcuts.
 9. **No background work when off:** no poll, no classify, no DB writes, no IPC work unless enabled (gate at handler entry, throw an `AutopilotDisabled` sentinel like `cue-stats.ts:110`).
@@ -132,7 +132,7 @@ What the classifier can read per message (`LogEntry`, `src/renderer/types/index.
 Reusable prior art for the decision loop (do not reinvent):
 
 - **Error pattern matching:** `src/main/parsers/error-patterns.ts` - regex infra with `recoverable` flags and typed `AgentErrorType` (`auth_expired`, `rate_limited`, `token_exhaustion`, ...). Reuse for risk classification.
-- **Goal-driven exit logic:** `src/shared/goalDriven/goalExitEvaluator.ts` `evaluateGoalExit()` + markers (`<!-- maestro:progress|goal-complete|deadlock -->`) in `goalMarkers.ts`. This is a working autonomous continue/stop decision engine - the closest existing analog to Autopilot's policy core. Study `STALL_THRESHOLD` and the priority-ordered decision.
+- **Goal-driven exit logic:** `src/shared/goalDriven/goalExitEvaluator.ts` `evaluateGoalExit()` + markers (`<!-- cldex:progress|goal-complete|deadlock -->`) in `goalMarkers.ts`. This is a working autonomous continue/stop decision engine - the closest existing analog to Autopilot's policy core. Study `STALL_THRESHOLD` and the priority-ordered decision.
 - **Halt marker:** `detectHaltMarker()` `src/cli/services/batch-processor.ts:42`.
 
 Risk policy (from original doc, still sound): low+matching-rule -> auto-answer; medium -> escalate unless a rule allows; high (destructive/secrets/auth/deploy) -> always escalate.

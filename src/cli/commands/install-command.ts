@@ -2,7 +2,7 @@
 //
 // The CLI half of the agent error dialog's "Install <provider>" action. The
 // desktop runs the same command in an embedded terminal; an agent driving
-// Maestro already has a shell, so what it needs is the command itself, for the
+// Cldex already has a shell, so what it needs is the command itself, for the
 // platform it is on. Reads the same table as the dialog (`shared/agentInstall`),
 // so the two cannot offer different installs.
 

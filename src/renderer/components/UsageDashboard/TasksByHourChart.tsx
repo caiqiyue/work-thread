@@ -41,7 +41,7 @@ export const TasksByHourChart = memo(function TasksByHourChart({
 }: TasksByHourChartProps) {
 	const { data, loading, error, refresh } = useDashboardResource(
 		`autorun-turns-by-hour:${timeRange}`,
-		() => window.maestro.stats.getAutoRunTurnsByHour(timeRange),
+		() => window.cldex.stats.getAutoRunTurnsByHour(timeRange),
 		'fetchTasksByHour',
 		{ tables: ['auto_run'] }
 	);

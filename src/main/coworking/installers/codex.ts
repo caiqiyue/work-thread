@@ -1,5 +1,5 @@
 /**
- * Codex installer - writes the `maestro-coworking` MCP entry into
+ * Codex installer - writes the `cldex-coworking` MCP entry into
  * `~/.codex/config.toml` using a sentinel-delimited block so we can
  * locate it on uninstall without parsing TOML (which would lose
  * user comments and key ordering).
@@ -13,8 +13,8 @@ import { COWORKING_MCP_SERVER_NAME } from '../coworking-types';
 import type { CoworkingMcpServerSpec } from '../coworking-types';
 import type { AgentMcpInstaller } from './types';
 
-const SENTINEL_BEGIN = '# >>> maestro-coworking BEGIN - managed by Maestro, do not edit';
-const SENTINEL_END = '# <<< maestro-coworking END';
+const SENTINEL_BEGIN = '# >>> cldex-coworking BEGIN - managed by Cldex, do not edit';
+const SENTINEL_END = '# <<< cldex-coworking END';
 
 function configPath(): string {
 	return path.join(os.homedir(), '.codex', 'config.toml');

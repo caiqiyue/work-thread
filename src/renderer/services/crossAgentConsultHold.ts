@@ -10,7 +10,7 @@
  * hand), and the reply streamed into the transcript after the fact where the
  * local agent never saw it.
  *
- * The contract now has two halves, both enforced by Maestro rather than left to
+ * The contract now has two halves, both enforced by Cldex rather than left to
  * the agent's good behaviour:
  *
  * 1. The local turn starts at once, in parallel with the consult, carrying an
@@ -63,7 +63,7 @@ let handoffNoteTemplate = '';
 let consultPromptsLoaded = false;
 
 /**
- * Load every cross-agent turn prompt (editable in Settings -> Maestro Prompts):
+ * Load every cross-agent turn prompt (editable in Settings -> Cldex Prompts):
  * the parallel consult's pending note and reply, the consult-first turn, and
  * the hand-off note.
  */
@@ -75,7 +75,7 @@ export async function loadCrossAgentConsultPrompts(force = false): Promise<void>
 		'cross-agent-consult-first',
 		'cross-agent-handoff-pending',
 	] as const;
-	const results = await Promise.all(ids.map((id) => window.maestro.prompts.get(id)));
+	const results = await Promise.all(ids.map((id) => window.cldex.prompts.get(id)));
 	results.forEach((result, i) => {
 		if (!result.success) {
 			throw new Error(`Failed to load ${ids[i]} prompt: ${result.error}`);
@@ -241,7 +241,7 @@ export interface ConsultSettlement {
  * Record one settled consult on the matching hold in `queue`. Returns the queue
  * unchanged (same reference) when no hold is waiting on this target, which makes
  * settling idempotent - a consult that settles twice, or one that was never
- * held (a `maestro-cli ask`, a leading mention), changes nothing.
+ * held (a `cldex-cli ask`, a leading mention), changes nothing.
  *
  * - canceled: the hold is removed. The user pressed Stop.
  * - otherwise: the reply moves from `pending` to `replies`; once nothing is
@@ -302,7 +302,7 @@ export function settleConsultInQueue(
 
 /** Why a consult that was still running at shutdown never answered. */
 export const CONSULT_INTERRUPTED_BY_RESTART =
-	'The consult was interrupted: Maestro restarted before this agent replied.';
+	'The consult was interrupted: Cldex restarted before this agent replied.';
 
 /**
  * Settle every still-pending consult in `queue` as interrupted. For a cold

@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Claude Code resume on macOS: where the transcript lives, and what happens to
- * it when a conversation moves from interactive (maestro-p driving the TUI on
+ * it when a conversation moves from interactive (cldex-p driving the TUI on
  * the Max plan) to API mode (`claude --print --resume`).
  *
  * Runs on any host. The macOS parts are the ones that differ from the Linux
@@ -48,7 +48,7 @@ import { buildChildProcessEnv } from '../../../main/process-manager/utils/envBui
 import { AGENT_DEFINITIONS } from '../../../main/agents/definitions';
 import { applyAgentConfigOverrides, buildAgentArgs } from '../../../main/utils/agent-args';
 import { encodeClaudeProjectPath } from '../../../shared/pathUtils';
-import { cwdSlug } from '../../../maestro-p/session-watcher';
+import { cwdSlug } from '../../../cldex-p/session-watcher';
 import type { AgentConfig } from '../../../main/agents';
 
 const claudeCode = AGENT_DEFINITIONS.find((a) => a.id === 'claude-code') as unknown as AgentConfig;
@@ -73,8 +73,8 @@ interface OtherLayers {
 /**
  * The directory the spawned process will actually use: whatever
  * CLAUDE_CONFIG_DIR its REAL environment carries, else `~/.claude`. That is
- * claude's own rule, and maestro-p's `resolveConfigDir()` (which treats an
- * empty value as unset) - both read the child env, not Maestro's settings.
+ * claude's own rule, and cldex-p's `resolveConfigDir()` (which treats an
+ * empty value as unset) - both read the child env, not Cldex's settings.
  *
  * Built through the spawn's own code, not a restatement of it:
  * `applyAgentConfigOverrides()` picks the user env set and lays it over the
@@ -131,7 +131,7 @@ function readRows(file: string): Array<Record<string, any>> {
 }
 
 /**
- * What maestro-p leaves behind for one interactive turn: a user prompt, then
+ * What cldex-p leaves behind for one interactive turn: a user prompt, then
  * an assistant row whose only content is a signature-only thinking shell
  * (bound to the subscription account), then the visible answer as a separate
  * assistant row threaded off the shell, then a tool result threaded off that.
@@ -177,7 +177,7 @@ describe('Claude Code resume on macOS', () => {
 
 	beforeEach(() => {
 		const realTmp = fs.realpathSync(require('os').tmpdir());
-		root = fs.mkdtempSync(path.join(realTmp, 'maestro-claude-resume-'));
+		root = fs.mkdtempSync(path.join(realTmp, 'cldex-claude-resume-'));
 		homeRef.current = path.join(root, 'Users', 'jane');
 		fs.mkdirSync(homeRef.current, { recursive: true });
 		delete process.env.CLAUDE_CONFIG_DIR;
@@ -196,11 +196,11 @@ describe('Claude Code resume on macOS', () => {
 			expect(encodeClaudeProjectPath(`${ICLOUD_PROJECT}/`)).toBe(ICLOUD_SLUG);
 		});
 
-		it('agrees with maestro-p on the slug, so both modes read one transcript', () => {
+		it('agrees with cldex-p on the slug, so both modes read one transcript', () => {
 			for (const cwd of [
 				ICLOUD_PROJECT,
 				`${ICLOUD_PROJECT}/`,
-				'/Users/jane/Code/maestro',
+				'/Users/jane/Code/cldex',
 				'/Volumes/External SSD/work/app',
 				'/Users/jane/Projects/café-ü',
 			]) {
@@ -402,7 +402,7 @@ describe('Claude Code resume on macOS', () => {
 			const original = fs.readFileSync(file, 'utf8');
 
 			const first = await stripThinkingFromTranscript(file);
-			expect(first.backupPath).toBe(`${file}.maestro-presanitize.bak`);
+			expect(first.backupPath).toBe(`${file}.cldex-presanitize.bak`);
 			expect(fs.readFileSync(first.backupPath!, 'utf8')).toBe(original);
 
 			const sanitized = fs.readFileSync(file, 'utf8');
@@ -411,7 +411,7 @@ describe('Claude Code resume on macOS', () => {
 			expect(fs.readFileSync(file, 'utf8')).toBe(sanitized);
 			// No temp file left in the project folder.
 			expect(fs.readdirSync(path.dirname(file)).sort()).toEqual(
-				[`${SESSION_ID}.jsonl`, `${SESSION_ID}.jsonl.maestro-presanitize.bak`].sort()
+				[`${SESSION_ID}.jsonl`, `${SESSION_ID}.jsonl.cldex-presanitize.bak`].sort()
 			);
 		});
 
@@ -421,7 +421,7 @@ describe('Claude Code resume on macOS', () => {
 			const original = fs.readFileSync(file, 'utf8');
 			await stripThinkingFromTranscript(file);
 
-			// Quota resets; the next turn runs interactive again and maestro-p
+			// Quota resets; the next turn runs interactive again and cldex-p
 			// appends a fresh shell-bearing turn to the same transcript.
 			fs.appendFileSync(file, jsonl(interactiveTurn('t2', 't1-answer')));
 
@@ -434,7 +434,7 @@ describe('Claude Code resume on macOS', () => {
 				't2-answer',
 			]);
 			// The one-time backup still holds the ORIGINAL, not an intermediate state.
-			expect(fs.readFileSync(`${file}.maestro-presanitize.bak`, 'utf8')).toBe(original);
+			expect(fs.readFileSync(`${file}.cldex-presanitize.bak`, 'utf8')).toBe(original);
 		});
 
 		it('is a harmless no-op when the resumed session has no transcript on this Mac', async () => {
@@ -464,16 +464,16 @@ describe('Claude Code resume on macOS', () => {
 			]);
 		});
 
-		it('hands maestro-p the same --resume <id>, so it tails the existing transcript', () => {
-			const maestroP = '/Applications/Maestro.app/Contents/Resources/maestro-p/maestro-p.js';
+		it('hands cldex-p the same --resume <id>, so it tails the existing transcript', () => {
+			const cldexP = '/Applications/Cldex.app/Contents/Resources/cldex-p/cldex-p.js';
 			const args = buildAgentArgs(claudeCode, {
-				baseArgs: [maestroP, ...(claudeCode.interactiveModeArgs ?? [])],
+				baseArgs: [cldexP, ...(claudeCode.interactiveModeArgs ?? [])],
 				prompt: 'continue',
 				cwd: ICLOUD_PROJECT,
 				permissionMode: 'full',
 				agentSessionId: SESSION_ID,
 			});
-			expect(args).toEqual([maestroP, '--dangerously-skip-permissions', '--resume', SESSION_ID]);
+			expect(args).toEqual([cldexP, '--dangerously-skip-permissions', '--resume', SESSION_ID]);
 		});
 
 		it('starts a fresh conversation (no --resume) when there is no session id yet', () => {
@@ -488,7 +488,7 @@ describe('Claude Code resume on macOS', () => {
 		it('keeps read-only (plan) mode on a resumed turn in both modes', () => {
 			for (const baseArgs of [
 				claudeCode.apiModeArgs ?? claudeCode.args,
-				['/path/maestro-p.js', ...(claudeCode.interactiveModeArgs ?? [])],
+				['/path/cldex-p.js', ...(claudeCode.interactiveModeArgs ?? [])],
 			]) {
 				const args = buildAgentArgs(claudeCode, {
 					baseArgs,

@@ -1,6 +1,6 @@
 /**
  * Wire shape for the `design_pick_command` message - the CLI half of the
- * Design Mode chip strip (`maestro-cli browser-picks`).
+ * Design Mode chip strip (`cldex-cli browser-picks`).
  *
  * A Design Mode pick waits in the composer as a chip until the message is
  * sent. In the strip a person reads each chip (its popover shows the whole

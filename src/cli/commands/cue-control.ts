@@ -1,5 +1,5 @@
 /**
- * `maestro-cli cue enable|disable|activity` - the Cue dashboard's per-
+ * `cldex-cli cue enable|disable|activity` - the Cue dashboard's per-
  * subscription toggle and its activity log, for an agent.
  *
  * `cue schedule --pause/--resume` only reaches clock-driven subscriptions;
@@ -8,7 +8,7 @@
  * switch does.
  */
 
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import { errorFrameMessage, failCommand, resolveAgentOrFail } from '../services/session-command';
 import { exitCodeForError, exitWith } from '../exit-codes';
 
@@ -81,7 +81,7 @@ async function setEnabled(target: string, enabled: boolean, options: ToggleOptio
 	let sub: CueSubscriptionSummary;
 	let reply: Record<string, unknown>;
 	try {
-		reply = await withMaestroClient(async (client) => {
+		reply = await withCldexClient(async (client) => {
 			const list = await client.sendCommand<{ subscriptions?: CueSubscriptionSummary[] }>(
 				{ type: 'get_cue_subscriptions' },
 				'cue_subscriptions'
@@ -127,7 +127,7 @@ export async function cueActivity(options: ActivityOptions): Promise<void> {
 
 	let reply: { entries?: CueActivityEntry[] } & Record<string, unknown>;
 	try {
-		reply = await withMaestroClient((client) =>
+		reply = await withCldexClient((client) =>
 			client.sendCommand({ type: 'get_cue_activity', sessionId, limit }, 'cue_activity')
 		);
 	} catch (error) {

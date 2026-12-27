@@ -129,9 +129,9 @@ export const CORE_PROMPTS: PromptDefinition[] = [
 	},
 	// System
 	{
-		id: 'maestro-system-prompt',
-		filename: 'maestro-system-prompt.md',
-		description: 'Maestro system context prompt',
+		id: 'cldex-system-prompt',
+		filename: 'cldex-system-prompt.md',
+		description: 'Cldex system context prompt',
 		category: 'system',
 	},
 	// Pianola (autonomous manager agent)
@@ -203,14 +203,14 @@ export const CORE_PROMPTS: PromptDefinition[] = [
 		id: 'cross-agent-consult-reply',
 		filename: 'cross-agent-consult-reply.md',
 		description:
-			'The continuation Maestro sends once every consult has replied: the replies verbatim, then finish the answer',
+			'The continuation Cldex sends once every consult has replied: the replies verbatim, then finish the answer',
 		category: 'context',
 	},
 	{
 		id: 'cross-agent-consult-first',
 		filename: 'cross-agent-consult-first.md',
 		description:
-			'The turn Maestro sends after a consult the user asked to run FIRST: the replies verbatim, then the message to answer',
+			'The turn Cldex sends after a consult the user asked to run FIRST: the replies verbatim, then the message to answer',
 		category: 'context',
 	},
 	{
@@ -282,7 +282,7 @@ export const CORE_PROMPTS: PromptDefinition[] = [
 	{
 		id: '_documentation-index',
 		filename: '_documentation-index.md',
-		description: 'Curated table of external Maestro documentation URLs',
+		description: 'Curated table of external Cldex documentation URLs',
 		category: 'includes',
 	},
 	{
@@ -299,16 +299,16 @@ export const CORE_PROMPTS: PromptDefinition[] = [
 		category: 'includes',
 	},
 	{
-		id: '_maestro-cli',
-		filename: '_maestro-cli.md',
-		description: 'Full `maestro-cli` reference covering settings, agents, playbooks, cue, and more',
+		id: '_cldex-cli',
+		filename: '_cldex-cli.md',
+		description: 'Full `cldex-cli` reference covering settings, agents, playbooks, cue, and more',
 		category: 'includes',
 	},
 	{
-		id: '_maestro-cue',
-		filename: '_maestro-cue.md',
+		id: '_cldex-cue',
+		filename: '_cldex-cue.md',
 		description:
-			'Maestro Cue reference: event types, `maestro-cue.yaml` schema, pipeline topologies, and template variables',
+			'Cldex Cue reference: event types, `cldex-cue.yaml` schema, pipeline topologies, and template variables',
 		category: 'includes',
 	},
 	{
@@ -371,7 +371,7 @@ export const PROMPT_IDS = {
 	// Per-agent prompt preambles
 	COPILOT_PREAMBLE: 'copilot-preamble',
 	// System
-	MAESTRO_SYSTEM_PROMPT: 'maestro-system-prompt',
+	CLDEX_SYSTEM_PROMPT: 'cldex-system-prompt',
 	// Pianola
 	PIANOLA_SYSTEM: 'pianola-system',
 	// Group Chat
@@ -402,7 +402,7 @@ export type PromptId = (typeof PROMPT_IDS)[keyof typeof PROMPT_IDS];
  * Edit this list to add or remove prompts from the command palette.
  */
 export const QUICK_ACTION_PROMPTS: { id: PromptId; label: string }[] = [
-	{ id: 'maestro-system-prompt', label: 'Maestro System Prompt' },
+	{ id: 'cldex-system-prompt', label: 'Cldex System Prompt' },
 	{ id: 'pianola-system', label: 'Pianola Manager System Prompt' },
 	{ id: 'autorun-default', label: 'Auto Run Default' },
 	{ id: 'commit-command', label: 'Commit Command' },

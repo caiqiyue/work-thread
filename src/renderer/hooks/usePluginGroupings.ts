@@ -8,7 +8,7 @@ export function usePluginGroupings(): VirtualGrouping[] {
 	const [published, setPublished] = useState<VirtualGrouping[]>([]);
 
 	useEffect(() => {
-		const plugins = window.maestro?.plugins;
+		const plugins = window.cldex?.plugins;
 		if (!plugins) return;
 		let cancelled = false;
 		const load = async (): Promise<void> => {

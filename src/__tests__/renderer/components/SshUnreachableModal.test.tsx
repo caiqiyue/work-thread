@@ -56,8 +56,8 @@ beforeEach(() => {
 	useSshOutageStore.setState({ outages: {} });
 	lookAt(undefined);
 	checkReachability = vi.fn();
-	(window as any).maestro = {
-		...((window as any).maestro || {}),
+	(window as any).cldex = {
+		...((window as any).cldex || {}),
 		sshRemote: { checkReachability },
 	};
 });

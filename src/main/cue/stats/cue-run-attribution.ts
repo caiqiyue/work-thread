@@ -2,7 +2,7 @@
  * Which tokens and which provider a set of Cue runs belongs to.
  *
  * `cue_events` records neither: tokens live in the provider's own session
- * files, and the provider is a property of the Maestro agent. The dashboard
+ * files, and the provider is a property of the Cldex agent. The dashboard
  * resolves both on every read. The engine-start prune resolves them once more,
  * just before the rows are deleted, because the provider may delete those
  * session files later and the daily rollup has to outlive them.
@@ -16,7 +16,7 @@ import {
 
 /** The two ids a run is attributed by. */
 export interface CueRunIdentity {
-	/** Maestro agent id (`cue_events.session_id`). */
+	/** Cldex agent id (`cue_events.session_id`). */
 	sessionId: string;
 	/** Provider session the run produced, when one was recorded. */
 	providerSessionId?: string | null;
@@ -25,7 +25,7 @@ export interface CueRunIdentity {
 export interface CueRunAttribution {
 	/** Keyed by provider session id. */
 	tokensByProvider: Map<string, SessionTokenSummary>;
-	/** Provider id (`claude-code`, ...) by Maestro agent id; unknown agents are absent. */
+	/** Provider id (`claude-code`, ...) by Cldex agent id; unknown agents are absent. */
 	agentTypeBySession: Map<string, string>;
 }
 
@@ -36,10 +36,10 @@ export function resolveCueRunTokens(
 	runs: CueRunIdentity[],
 	options?: { sinceMs?: number }
 ): Promise<Map<string, SessionTokenSummary>> {
-	const lookups: Array<{ maestroSessionId: string; providerSessionId: string }> = [];
+	const lookups: Array<{ cldexSessionId: string; providerSessionId: string }> = [];
 	for (const run of runs) {
 		if (!run.providerSessionId) continue;
-		lookups.push({ maestroSessionId: run.sessionId, providerSessionId: run.providerSessionId });
+		lookups.push({ cldexSessionId: run.sessionId, providerSessionId: run.providerSessionId });
 	}
 	return getSessionTokenSummaries(lookups, options);
 }

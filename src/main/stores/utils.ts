@@ -106,7 +106,7 @@ export function getEarlySettings(syncPath: string): {
 		useNativeTitleBar: boolean;
 		autoHideMenuBar: boolean;
 	}>({
-		name: 'maestro-settings',
+		name: 'cldex-settings',
 		cwd: syncPath,
 		deserialize: parseJsonWithBom,
 	});

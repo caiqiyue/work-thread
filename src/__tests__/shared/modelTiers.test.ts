@@ -33,7 +33,7 @@ describe('tier vocabulary', () => {
 });
 
 describe('effort ladders', () => {
-	it('maps Maestro levels to ladder POSITIONS, not to same-named strings', () => {
+	it('maps Cldex levels to ladder POSITIONS, not to same-named strings', () => {
 		// Claude's ladder is low, medium, high, xhigh, max. "high" means the
 		// ceiling of that ladder, so it resolves to `max`, and "medium" means the
 		// middle rung, which is Claude's `high`. Identity mapping here would mean
@@ -156,7 +156,7 @@ describe('isLadderEffortValue', () => {
 	it('is true only for a value a ladder hands out for that provider', () => {
 		expect(isLadderEffortValue('codex', 'low')).toBe(true);
 		expect(isLadderEffortValue('codex', 'xhigh')).toBe(true);
-		// Offered in the Codex dropdown, never chosen by Maestro.
+		// Offered in the Codex dropdown, never chosen by Cldex.
 		expect(isLadderEffortValue('codex', 'ultra')).toBe(false);
 		expect(isLadderEffortValue('codex', 'minimal')).toBe(false);
 		expect(isLadderEffortValue('claude-code', 'max')).toBe(true);

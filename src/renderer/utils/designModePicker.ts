@@ -41,7 +41,7 @@
  *  5. {@link expandDesignPicks}: the message and images a send builds from the
  *     staged chips and the typed text.
  *  6. {@link captureDesignPick} / {@link captureDesignRegion}: ask, parse, and
- *     crop the screenshot, for a click or a drag and for `maestro-cli`.
+ *     crop the screenshot, for a click or a drag and for `cldex-cli`.
  */
 
 import { markdownFenceFor } from './quoteSelection';
@@ -281,7 +281,7 @@ export interface DesignModeRegion {
  * The overlay's size in its own pixels. Points and wheel deltas are sent in
  * overlay pixels with this frame, and the guest scales them by its viewport /
  * frame ratio. That ratio is measured, not derived from a zoom factor: the
- * host window and the page can both be zoomed (Maestro's own UI zoom is
+ * host window and the page can both be zoomed (Cldex's own UI zoom is
  * inherited by the webview), and only the measured ratio is right in every
  * combination.
  */
@@ -587,7 +587,7 @@ const GUEST_HELPER = `function(req){
 	// the page loses focus, or on endPassthrough, so it swallows one keyup at
 	// most. isTrusted is not checked: the page shares this world and could end
 	// the watch anyway, and an end can only resume picking.
-	var WATCH='__maestroDesignPassthrough';
+	var WATCH='__cldexDesignPassthrough';
 	if(req.type==='endPassthrough'){
 		var open=window[WATCH];
 		return open&&typeof open.end==='function'?open.end():null;
@@ -674,7 +674,7 @@ const MAX_SHORT_FIELD = 2048;
  * A page-supplied value that lands OUTSIDE the fenced HTML (url, tag, selector,
  * style values) on one line. The page can lie about its DOM, so without this a
  * value carrying newlines could start a fresh line in the draft that reads
- * like Maestro's own text rather than page content.
+ * like Cldex's own text rather than page content.
  */
 function oneLine(value: string, max: number): string {
 	return value
@@ -1287,7 +1287,7 @@ async function captureCrop(
 
 /**
  * Describe the element a request names and crop its screenshot. Shared by a
- * click in the overlay and by `maestro-cli browser-pick`, so both hand the
+ * click in the overlay and by `cldex-cli browser-pick`, so both hand the
  * agent the same thing. A failed capture still returns the pick (the HTML and
  * styles are the bulk of it) and rethrows nothing; the caller decides whether
  * to report it.
@@ -1305,7 +1305,7 @@ export async function captureDesignPick(
 /**
  * List the elements in a region and crop its screenshot: the region
  * counterpart of {@link captureDesignPick}, shared by a drag in the overlay
- * and by `maestro-cli browser-pick --rect`. Null when the guest reports no
+ * and by `cldex-cli browser-pick --rect`. Null when the guest reports no
  * region (none of the box was on screen) or a malformed one. A failed capture
  * still returns the region, as a pick's does.
  */

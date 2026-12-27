@@ -34,7 +34,7 @@ import { buildCuePersistedOutput, sliceHeadByChars } from './cue-text-utils';
 import { captureException } from '../utils/sentry';
 import { substituteTemplateVariables, type TemplateContext } from '../../shared/templateVariables';
 import { buildCueTemplateContext } from './cue-template-context-builder';
-import { runMaestroCliSend } from './cue-cli-executor';
+import { runCldexCliSend } from './cue-cli-executor';
 import type { CueTurnSettings } from '../../shared/cue/turn-settings';
 
 /** Cap on persisted error_message length - enough to carry an agent error
@@ -46,7 +46,7 @@ const MAX_CUE_ERROR_MESSAGE_CHARS = 2000;
  *
  * `errorMessage` is the trimmed/capped stderr, set only for non-completed runs
  * (a success has nothing to explain); `exitCode` is always carried so the
- * activity log can distinguish failure modes - e.g. a maestro-p idle timeout
+ * activity log can distinguish failure modes - e.g. a cldex-p idle timeout
  * (3) from a first_byte_timeout (5) from a plain non-zero agent exit.
  *
  * `outputExcerpt` / `fullOutput` come from the same derivation the JSONL
@@ -222,7 +222,7 @@ export interface CueRunManager {
 		 * `pipeline_name` from the dispatching subscription, propagated onto
 		 * the resulting CueRunResult so list views (history, activity log)
 		 * can label the run with the user-facing pipeline name instead of
-		 * the legacy `Maestro-chain-2` plumbing name. Optional - undefined
+		 * the legacy `Cldex-chain-2` plumbing name. Optional - undefined
 		 * for restored persisted-queue rows, legacy YAML, and ad-hoc tests.
 		 * Trailing-positional rather than wedged into the middle so existing
 		 * 4-arg `execute(...)` call sites keep working without churn.
@@ -763,7 +763,7 @@ export function createCueRunManager(deps: CueRunManagerDeps): CueRunManager {
 				}
 			}
 
-			// Phase 3: legacy cli_output delivery - shell out to maestro-cli send --live.
+			// Phase 3: legacy cli_output delivery - shell out to cldex-cli send --live.
 			// New code should use a downstream `action: command` subscription with
 			// `command.mode: 'cli'` instead; this path remains for YAML files that
 			// haven't been re-saved through the editor yet. Skipped for command actions
@@ -798,7 +798,7 @@ export function createCueRunManager(deps: CueRunManagerDeps): CueRunManager {
 							`[CUE] "${subscriptionName}" CLI output target resolved to empty string (raw="${cliOutput.target}") - skipping delivery`
 						);
 					} else {
-						const sendResult = await runMaestroCliSend(resolvedTarget, result.stdout);
+						const sendResult = await runCldexCliSend(resolvedTarget, result.stdout);
 						if (!sendResult.ok) {
 							throw new Error(`CLI exited with code ${sendResult.exitCode}: ${sendResult.stderr}`);
 						}

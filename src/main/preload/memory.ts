@@ -1,7 +1,7 @@
 /**
  * Preload API for agent memory (Claude Code per project, Codex per account).
  *
- * Exposes the window.maestro.memory namespace. Backed by IPC handlers
+ * Exposes the window.cldex.memory namespace. Backed by IPC handlers
  * registered in src/main/ipc/handlers/memory.ts.
  */
 

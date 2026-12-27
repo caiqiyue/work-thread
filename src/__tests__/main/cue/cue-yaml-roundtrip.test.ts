@@ -47,14 +47,14 @@ describe('cue YAML roundtrip', () => {
 		expect(result!.raw).toBe(content);
 	});
 
-	it('write creates .maestro/ directory if missing', () => {
-		const maestroDir = path.join(projectRoot, '.maestro');
-		expect(fs.existsSync(maestroDir)).toBe(false);
+	it('write creates .cldex/ directory if missing', () => {
+		const cldexDir = path.join(projectRoot, '.cldex');
+		expect(fs.existsSync(cldexDir)).toBe(false);
 
 		writeCueConfigFile(projectRoot, 'subscriptions: []');
 
-		expect(fs.existsSync(maestroDir)).toBe(true);
-		expect(fs.existsSync(path.join(maestroDir, 'cue.yaml'))).toBe(true);
+		expect(fs.existsSync(cldexDir)).toBe(true);
+		expect(fs.existsSync(path.join(cldexDir, 'cue.yaml'))).toBe(true);
 	});
 
 	it('roundtrip preserves UTF-8 characters including emoji and CJK', () => {
@@ -69,8 +69,8 @@ describe('cue YAML roundtrip', () => {
 	});
 
 	it('resolveCueConfigPath prefers canonical over legacy when both exist', () => {
-		const legacyPath = path.join(projectRoot, 'maestro-cue.yaml');
-		const canonicalDir = path.join(projectRoot, '.maestro');
+		const legacyPath = path.join(projectRoot, 'cldex-cue.yaml');
+		const canonicalDir = path.join(projectRoot, '.cldex');
 		fs.mkdirSync(canonicalDir, { recursive: true });
 		fs.writeFileSync(legacyPath, 'legacy', 'utf-8');
 		fs.writeFileSync(path.join(canonicalDir, 'cue.yaml'), 'canonical', 'utf-8');
@@ -80,7 +80,7 @@ describe('cue YAML roundtrip', () => {
 	});
 
 	it('falls back to legacy path when canonical is missing', () => {
-		const legacyPath = path.join(projectRoot, 'maestro-cue.yaml');
+		const legacyPath = path.join(projectRoot, 'cldex-cue.yaml');
 		fs.writeFileSync(legacyPath, 'legacy: true', 'utf-8');
 
 		const result = readCueConfigFile(projectRoot);
@@ -101,15 +101,15 @@ describe('cue YAML roundtrip', () => {
 
 describe('cue prompt-file roundtrip', () => {
 	it('writes a .md prompt file and reads it back', () => {
-		const rel = '.maestro/prompts/sub-1.md';
+		const rel = '.cldex/prompts/sub-1.md';
 		writeCuePromptFile(projectRoot, rel, 'body content');
 		const full = path.join(projectRoot, rel);
 		expect(fs.readFileSync(full, 'utf-8')).toBe('body content');
 	});
 
-	it('creates nested subdirectories under .maestro/prompts/', () => {
-		writeCuePromptFile(projectRoot, '.maestro/prompts/nested/deep/sub.md', 'body');
-		expect(fs.existsSync(path.join(projectRoot, '.maestro/prompts/nested/deep/sub.md'))).toBe(true);
+	it('creates nested subdirectories under .cldex/prompts/', () => {
+		writeCuePromptFile(projectRoot, '.cldex/prompts/nested/deep/sub.md', 'body');
+		expect(fs.existsSync(path.join(projectRoot, '.cldex/prompts/nested/deep/sub.md'))).toBe(true);
 	});
 
 	it('rejects absolute paths', () => {
@@ -119,13 +119,13 @@ describe('cue prompt-file roundtrip', () => {
 	});
 
 	it('rejects paths that escape the prompts directory', () => {
-		expect(() =>
-			writeCuePromptFile(projectRoot, '.maestro/prompts/../../escape.md', 'evil')
-		).toThrow(/resolves outside the prompts directory/);
+		expect(() => writeCuePromptFile(projectRoot, '.cldex/prompts/../../escape.md', 'evil')).toThrow(
+			/resolves outside the prompts directory/
+		);
 	});
 
 	it('rejects non-.md files', () => {
-		expect(() => writeCuePromptFile(projectRoot, '.maestro/prompts/payload.sh', 'evil')).toThrow(
+		expect(() => writeCuePromptFile(projectRoot, '.cldex/prompts/payload.sh', 'evil')).toThrow(
 			/must end with .md/
 		);
 	});
@@ -133,26 +133,26 @@ describe('cue prompt-file roundtrip', () => {
 
 describe('orphan prompt file pruning', () => {
 	it('removes .md files not in the keep-set', () => {
-		writeCuePromptFile(projectRoot, '.maestro/prompts/keep.md', 'keep');
-		writeCuePromptFile(projectRoot, '.maestro/prompts/drop.md', 'drop');
+		writeCuePromptFile(projectRoot, '.cldex/prompts/keep.md', 'keep');
+		writeCuePromptFile(projectRoot, '.cldex/prompts/drop.md', 'drop');
 
-		const removed = pruneOrphanedPromptFiles(projectRoot, ['.maestro/prompts/keep.md']);
+		const removed = pruneOrphanedPromptFiles(projectRoot, ['.cldex/prompts/keep.md']);
 
 		expect(removed).toHaveLength(1);
 		expect(removed[0]).toContain('drop.md');
-		expect(fs.existsSync(path.join(projectRoot, '.maestro/prompts/keep.md'))).toBe(true);
-		expect(fs.existsSync(path.join(projectRoot, '.maestro/prompts/drop.md'))).toBe(false);
+		expect(fs.existsSync(path.join(projectRoot, '.cldex/prompts/keep.md'))).toBe(true);
+		expect(fs.existsSync(path.join(projectRoot, '.cldex/prompts/drop.md'))).toBe(false);
 	});
 
 	it('preserves non-.md files (only markdown is managed)', () => {
 		// Someone may have dropped a README.txt or similar next to prompts -
 		// pruning should not touch anything that isn't a .md file, since only
 		// .md files are produced by the prompt-file writer.
-		writeCuePromptFile(projectRoot, '.maestro/prompts/referenced.md', 'x');
-		const extraPath = path.join(projectRoot, '.maestro/prompts/other.txt');
+		writeCuePromptFile(projectRoot, '.cldex/prompts/referenced.md', 'x');
+		const extraPath = path.join(projectRoot, '.cldex/prompts/other.txt');
 		fs.writeFileSync(extraPath, 'keep me', 'utf-8');
 
-		const removed = pruneOrphanedPromptFiles(projectRoot, ['.maestro/prompts/referenced.md']);
+		const removed = pruneOrphanedPromptFiles(projectRoot, ['.cldex/prompts/referenced.md']);
 
 		expect(removed).toHaveLength(0);
 		expect(fs.existsSync(extraPath)).toBe(true);
@@ -163,10 +163,10 @@ describe('orphan prompt file pruning', () => {
 	});
 
 	it('handles nested subdirectories under prompts/', () => {
-		writeCuePromptFile(projectRoot, '.maestro/prompts/a/keep.md', 'keep');
-		writeCuePromptFile(projectRoot, '.maestro/prompts/b/drop.md', 'drop');
+		writeCuePromptFile(projectRoot, '.cldex/prompts/a/keep.md', 'keep');
+		writeCuePromptFile(projectRoot, '.cldex/prompts/b/drop.md', 'drop');
 
-		const removed = pruneOrphanedPromptFiles(projectRoot, ['.maestro/prompts/a/keep.md']);
+		const removed = pruneOrphanedPromptFiles(projectRoot, ['.cldex/prompts/a/keep.md']);
 		expect(removed).toHaveLength(1);
 		expect(removed[0]).toContain(path.join('b', 'drop.md'));
 	});
@@ -175,7 +175,7 @@ describe('orphan prompt file pruning', () => {
 		// Ensures the keep-set filter matches the writer contract (reject
 		// absolute paths) and doesn't accidentally protect a file via a weird
 		// absolute entry that wouldn't hit the path.resolve check.
-		writeCuePromptFile(projectRoot, '.maestro/prompts/one.md', 'x');
+		writeCuePromptFile(projectRoot, '.cldex/prompts/one.md', 'x');
 		const removed = pruneOrphanedPromptFiles(projectRoot, ['/absolute/ignored.md']);
 		expect(removed).toHaveLength(1);
 		expect(removed[0]).toContain('one.md');
@@ -188,53 +188,53 @@ describe('yaml + prompt-file full roundtrip', () => {
 			'subscriptions:',
 			'  - name: morning',
 			'    event: time.scheduled',
-			'    prompt_file: .maestro/prompts/morning.md',
+			'    prompt_file: .cldex/prompts/morning.md',
 			'  - name: output-prompt',
 			'    event: agent.completed',
-			'    prompt_file: .maestro/prompts/output.md',
-			'    output_prompt_file: .maestro/prompts/output-phase2.md',
+			'    prompt_file: .cldex/prompts/output.md',
+			'    output_prompt_file: .cldex/prompts/output-phase2.md',
 			'',
 		].join('\n');
 
 		writeCueConfigFile(projectRoot, yaml);
-		writeCuePromptFile(projectRoot, '.maestro/prompts/morning.md', 'morning body');
-		writeCuePromptFile(projectRoot, '.maestro/prompts/output.md', 'output body');
-		writeCuePromptFile(projectRoot, '.maestro/prompts/output-phase2.md', 'phase-2 body');
+		writeCuePromptFile(projectRoot, '.cldex/prompts/morning.md', 'morning body');
+		writeCuePromptFile(projectRoot, '.cldex/prompts/output.md', 'output body');
+		writeCuePromptFile(projectRoot, '.cldex/prompts/output-phase2.md', 'phase-2 body');
 
 		// Roundtrip YAML
 		expect(readCueConfigFile(projectRoot)!.raw).toBe(yaml);
 
 		// All prompts on disk
-		expect(fs.readFileSync(path.join(projectRoot, '.maestro/prompts/morning.md'), 'utf-8')).toBe(
+		expect(fs.readFileSync(path.join(projectRoot, '.cldex/prompts/morning.md'), 'utf-8')).toBe(
 			'morning body'
 		);
-		expect(fs.readFileSync(path.join(projectRoot, '.maestro/prompts/output.md'), 'utf-8')).toBe(
+		expect(fs.readFileSync(path.join(projectRoot, '.cldex/prompts/output.md'), 'utf-8')).toBe(
 			'output body'
 		);
 		expect(
-			fs.readFileSync(path.join(projectRoot, '.maestro/prompts/output-phase2.md'), 'utf-8')
+			fs.readFileSync(path.join(projectRoot, '.cldex/prompts/output-phase2.md'), 'utf-8')
 		).toBe('phase-2 body');
 
 		// Simulate deleting one subscription and pruning - only referenced files remain
 		const removed = pruneOrphanedPromptFiles(projectRoot, [
-			'.maestro/prompts/morning.md',
-			'.maestro/prompts/output.md',
+			'.cldex/prompts/morning.md',
+			'.cldex/prompts/output.md',
 		]);
 		expect(removed).toHaveLength(1);
 		expect(removed[0]).toContain('output-phase2.md');
-		expect(fs.existsSync(path.join(projectRoot, '.maestro/prompts/output-phase2.md'))).toBe(false);
+		expect(fs.existsSync(path.join(projectRoot, '.cldex/prompts/output-phase2.md'))).toBe(false);
 	});
 
-	it('overwriting YAML+prompts preserves the rest of .maestro/', () => {
+	it('overwriting YAML+prompts preserves the rest of .cldex/', () => {
 		// User may have unrelated files (e.g. director-notes, other tooling)
-		// in .maestro/ - we must not blow them away.
-		const maestroDir = path.join(projectRoot, '.maestro');
-		fs.mkdirSync(maestroDir, { recursive: true });
-		fs.writeFileSync(path.join(maestroDir, 'director-notes.md'), 'notes', 'utf-8');
+		// in .cldex/ - we must not blow them away.
+		const cldexDir = path.join(projectRoot, '.cldex');
+		fs.mkdirSync(cldexDir, { recursive: true });
+		fs.writeFileSync(path.join(cldexDir, 'director-notes.md'), 'notes', 'utf-8');
 
 		writeCueConfigFile(projectRoot, 'subscriptions: []');
-		writeCuePromptFile(projectRoot, '.maestro/prompts/x.md', 'body');
+		writeCuePromptFile(projectRoot, '.cldex/prompts/x.md', 'body');
 
-		expect(fs.readFileSync(path.join(maestroDir, 'director-notes.md'), 'utf-8')).toBe('notes');
+		expect(fs.readFileSync(path.join(cldexDir, 'director-notes.md'), 'utf-8')).toBe('notes');
 	});
 });

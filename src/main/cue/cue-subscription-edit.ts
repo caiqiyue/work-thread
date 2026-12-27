@@ -6,7 +6,7 @@
  * comment header, writes atomically, and never triggers a reload (the engine's
  * YAML watcher picks the change up). The Scheduled Tasks editor rides it, and
  * so does {@link setSubscriptionTurnSettings}, which is what
- * `maestro-cli cue model` and the Scheduled Tasks form both call to change a
+ * `cldex-cli cue model` and the Scheduled Tasks form both call to change a
  * subscription's model tier, exact model, or effort.
  *
  * No Electron imports: the CLI bundles this module and runs it with the desktop

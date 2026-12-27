@@ -48,13 +48,13 @@ describe('web-desktop bootstrap process shim', () => {
 				env: {},
 				versions: {},
 				platform: 'linux',
-				argv: ['--maestro-cli-path=/tmp/maestro-cli'],
+				argv: ['--cldex-cli-path=/tmp/cldex-cli'],
 			},
 		} as Window;
 
 		ensureWebProcess(browserWindow);
 
-		expect(browserWindow.process?.argv).toEqual(['--maestro-cli-path=/tmp/maestro-cli']);
+		expect(browserWindow.process?.argv).toEqual(['--cldex-cli-path=/tmp/cldex-cli']);
 	});
 });
 
@@ -68,8 +68,8 @@ describe('web-desktop boot failure reporting', () => {
 		const handle = vi.fn();
 		const showBootError = vi.fn();
 		const target = {
-			__maestroHandleLoadFailure: handle,
-			__maestroShowBootError: showBootError,
+			__cldexHandleLoadFailure: handle,
+			__cldexShowBootError: showBootError,
 		} as unknown as Window;
 		const err = new TypeError('Importing a module script failed.');
 
@@ -82,12 +82,12 @@ describe('web-desktop boot failure reporting', () => {
 	it('falls back to the inline error surface when the policy never installed', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		const showBootError = vi.fn();
-		const target = { __maestroShowBootError: showBootError } as unknown as Window;
+		const target = { __cldexShowBootError: showBootError } as unknown as Window;
 
 		reportBootFailure(target, new Error('boom'));
 
 		expect(showBootError).toHaveBeenCalledWith(
-			'Maestro web-desktop failed to load',
+			'Cldex web-desktop failed to load',
 			expect.stringContaining('boom')
 		);
 	});

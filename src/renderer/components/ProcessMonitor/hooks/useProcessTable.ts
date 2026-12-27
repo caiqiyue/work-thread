@@ -11,7 +11,7 @@ import {
 } from '../processRows';
 import type { ProcessRow, ProcessTableEntry } from '../types';
 
-const GROUPING_KEY = 'maestro.processMonitor.groupBy';
+const GROUPING_KEY = 'cldex.processMonitor.groupBy';
 
 /** Columns where the biggest value is the one worth seeing first. */
 const DESCENDING_COLUMNS: ReadonlySet<ProcessSortKey> = new Set(['cpu', 'memory', 'uptime']);

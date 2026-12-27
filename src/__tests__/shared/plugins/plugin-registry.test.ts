@@ -16,7 +16,7 @@ function rawManifest(overrides: Record<string, unknown> = {}): Record<string, un
 		name: 'Hello',
 		version: '1.0.0',
 		tier: 0,
-		maestro: { minHostApi: '1.0.0' },
+		cldex: { minHostApi: '1.0.0' },
 		...overrides,
 	};
 }
@@ -54,7 +54,7 @@ describe('buildRecord', () => {
 		const r = buildRecord({
 			source: '/p/future',
 			folderName: 'future',
-			rawManifest: rawManifest({ maestro: { minHostApi: '2.0.0' } }),
+			rawManifest: rawManifest({ cldex: { minHostApi: '2.0.0' } }),
 			enabled: true,
 			hostVersion: '1.0.0',
 		});

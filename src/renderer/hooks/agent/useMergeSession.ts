@@ -672,7 +672,7 @@ export function useMergeSessionWithSessions(
 						setSessions((prev) => [...prev, newSession]);
 						// A new agent in the Left Bar: record it like every other creation path,
 						// so the Usage Dashboard's agent count includes it after it is deleted.
-						void window.maestro.stats.recordSessionCreated({
+						void window.cldex.stats.recordSessionCreated({
 							sessionId: newSession.id,
 							agentType: newSession.toolType,
 							projectPath: newSession.projectRoot,
@@ -688,7 +688,7 @@ export function useMergeSessionWithSessions(
 						].filter((name, i, arr) => arr.indexOf(name) === i); // Dedupe if same session
 
 						try {
-							await window.maestro.history.add({
+							await window.cldex.history.add({
 								id: generateId(),
 								type: 'AUTO',
 								timestamp: Date.now(),
@@ -781,7 +781,7 @@ export function useMergeSessionWithSessions(
 
 					// Log merge operation to history
 					try {
-						await window.maestro.history.add({
+						await window.cldex.history.add({
 							id: generateId(),
 							type: 'AUTO',
 							timestamp: Date.now(),

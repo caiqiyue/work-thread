@@ -1,5 +1,5 @@
 /**
- * PipelineListTab - the reading view of Maestro Cue's pipelines.
+ * PipelineListTab - the reading view of Cldex Cue's pipelines.
  *
  * The Pipeline Graph tab answers "how is this wired?" by drawing it. This tab
  * answers the two questions the canvas is bad at: what does each pipeline
@@ -15,7 +15,7 @@
  * with that pipeline pre-selected. The list only renames a pipeline and
  * suspends or resumes it: one at a time, or every pipeline under an agent or a
  * Left Bar group when the rows are grouped. Suspension is the same disk write
- * as `maestro-cli cue suspend|resume`, and the grouping uses the same owner
+ * as `cldex-cli cue suspend|resume`, and the grouping uses the same owner
  * rule (`src/shared/cue/pipeline-suspension.ts`), so "the pipelines of agent X"
  * is one set in both places.
  */
@@ -433,7 +433,7 @@ export function PipelineListTab({
 	}, [graphSessions]);
 
 	// Owner, owner's group, and on/off state per pipeline name - the same
-	// summary `maestro-cli cue pipelines` prints.
+	// summary `cldex-cli cue pipelines` prints.
 	const suspensionByName = useMemo(
 		() =>
 			new Map(

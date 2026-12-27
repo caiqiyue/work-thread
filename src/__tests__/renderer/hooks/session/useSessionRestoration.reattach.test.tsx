@@ -20,19 +20,19 @@ const RUNNING_AGENT = createMockSession({
 	activeTabId: 'tab-1',
 });
 
-function mockMaestro(activeProcesses: unknown[]) {
-	const maestro = (window as any).maestro;
-	maestro.sessions = {
-		...maestro.sessions,
+function mockCldex(activeProcesses: unknown[]) {
+	const cldex = (window as any).cldex;
+	cldex.sessions = {
+		...cldex.sessions,
 		getAll: vi.fn().mockResolvedValue([RUNNING_AGENT]),
 		getActiveSessionId: vi.fn().mockResolvedValue('agent-1'),
 		setActiveSessionId: vi.fn().mockResolvedValue(undefined),
 	};
-	maestro.groups = { ...maestro.groups, getAll: vi.fn().mockResolvedValue([]) };
-	maestro.groupChat = { ...maestro.groupChat, list: vi.fn().mockResolvedValue([]) };
-	maestro.agents = { ...maestro.agents, get: vi.fn().mockResolvedValue({ id: 'claude-code' }) };
-	maestro.process = {
-		...maestro.process,
+	cldex.groups = { ...cldex.groups, getAll: vi.fn().mockResolvedValue([]) };
+	cldex.groupChat = { ...cldex.groupChat, list: vi.fn().mockResolvedValue([]) };
+	cldex.agents = { ...cldex.agents, get: vi.fn().mockResolvedValue({ id: 'claude-code' }) };
+	cldex.process = {
+		...cldex.process,
 		getActiveProcesses: vi.fn().mockResolvedValue(activeProcesses),
 	};
 }
@@ -49,7 +49,7 @@ afterEach(() => {
 
 describe('useSessionRestoration - live turn reattach (#1464)', () => {
 	it('restores busy state for an agent main is still running', async () => {
-		mockMaestro([
+		mockCldex([
 			{
 				sessionId: 'agent-1-ai-tab-1',
 				toolType: 'claude-code',
@@ -68,7 +68,7 @@ describe('useSessionRestoration - live turn reattach (#1464)', () => {
 	});
 
 	it('leaves the agent idle when main is running nothing for it', async () => {
-		mockMaestro([]);
+		mockCldex([]);
 
 		renderHook(() => useSessionRestoration());
 
@@ -78,8 +78,8 @@ describe('useSessionRestoration - live turn reattach (#1464)', () => {
 	});
 
 	it('leaves the agent idle when the probe itself fails', async () => {
-		mockMaestro([]);
-		(window as any).maestro.process.getActiveProcesses = vi
+		mockCldex([]);
+		(window as any).cldex.process.getActiveProcesses = vi
 			.fn()
 			.mockRejectedValue(new Error('bridge down'));
 
@@ -90,9 +90,9 @@ describe('useSessionRestoration - live turn reattach (#1464)', () => {
 	});
 
 	it('releases connection-held prompts after bridge reconciliation succeeds', async () => {
-		mockMaestro([]);
+		mockCldex([]);
 		const getActiveProcesses = vi
-			.mocked((window as any).maestro.process.getActiveProcesses)
+			.mocked((window as any).cldex.process.getActiveProcesses)
 			.mockRejectedValue(new Error('bridge down'));
 
 		renderHook(() => useSessionRestoration());
@@ -126,8 +126,8 @@ describe('useSessionRestoration - live turn reattach (#1464)', () => {
 	});
 
 	it('retries a failed reconcile while a connection-held prompt remains', async () => {
-		mockMaestro([]);
-		const getActiveProcesses = vi.mocked((window as any).maestro.process.getActiveProcesses);
+		mockCldex([]);
+		const getActiveProcesses = vi.mocked((window as any).cldex.process.getActiveProcesses);
 
 		renderHook(() => useSessionRestoration());
 
@@ -170,8 +170,8 @@ describe('useSessionRestoration - live turn reattach (#1464)', () => {
 	});
 
 	it('preserves the sessions array when a reconcile has no work', async () => {
-		mockMaestro([]);
-		const getActiveProcesses = vi.mocked((window as any).maestro.process.getActiveProcesses);
+		mockCldex([]);
+		const getActiveProcesses = vi.mocked((window as any).cldex.process.getActiveProcesses);
 
 		renderHook(() => useSessionRestoration());
 

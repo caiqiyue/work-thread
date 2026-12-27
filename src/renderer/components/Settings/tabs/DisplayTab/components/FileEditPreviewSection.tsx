@@ -44,7 +44,7 @@ export function FileEditPreviewSection({
 				<ToggleSettingRow
 					theme={theme}
 					title="Show line numbers in the editor"
-					description="Render a line-number gutter on the left edge of the file editor. Right-clicking a line copies a maestro:// deep link to that line."
+					description="Render a line-number gutter on the left edge of the file editor. Right-clicking a line copies a cldex:// deep link to that line."
 					checked={fileEditShowLineNumbers}
 					onChange={setFileEditShowLineNumbers}
 					ariaLabel="Show line numbers in the editor"
@@ -80,7 +80,7 @@ export function FileEditPreviewSection({
 						{FILE_PREVIEW_TOOLBAR_BUTTON_KEYS.map((key) => {
 							const label =
 								key === 'revealInFolder'
-									? getRevealLabel(window.maestro?.platform ?? '')
+									? getRevealLabel(window.cldex?.platform ?? '')
 									: TOOLBAR_BUTTON_LABELS[key];
 							const enabled = filePreviewToolbarVisibility[key];
 							return (

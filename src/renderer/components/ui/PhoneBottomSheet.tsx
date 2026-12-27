@@ -53,7 +53,7 @@ export interface PhoneBottomSheetProps {
 	 * menu, leaving the sheet to own its own dismissal.
 	 */
 	scrimRef?: (el: HTMLDivElement | null) => void;
-	/** Extra class on the scrim (its `maestro-tab-sheet` styling hook). */
+	/** Extra class on the scrim (its `cldex-tab-sheet` styling hook). */
 	scrimClassName?: string;
 	/** Extra class on the scrolling body (a caller's own styling hook). */
 	bodyClassName?: string;
@@ -101,7 +101,7 @@ export function PhoneBottomSheet({
 	return createPortal(
 		<div
 			ref={scrimRef}
-			className={`maestro-phone-sheet fixed inset-0 z-[100] flex flex-col justify-end ${scrimClassName}`}
+			className={`cldex-phone-sheet fixed inset-0 z-[100] flex flex-col justify-end ${scrimClassName}`}
 			onClick={closeFromScrim}
 			data-testid={testId}
 		>
@@ -109,7 +109,7 @@ export function PhoneBottomSheet({
 				role="dialog"
 				aria-modal="true"
 				aria-label={ariaLabel}
-				className="maestro-phone-sheet__panel flex flex-col rounded-t-2xl shadow-2xl border-t min-h-0"
+				className="cldex-phone-sheet__panel flex flex-col rounded-t-2xl shadow-2xl border-t min-h-0"
 				style={{
 					backgroundColor: theme.colors.bgSidebar,
 					borderColor: theme.colors.border,
@@ -118,7 +118,7 @@ export function PhoneBottomSheet({
 				onClick={(e) => e.stopPropagation()}
 			>
 				<div
-					className="maestro-phone-sheet__grip flex items-center justify-between px-3 pt-2 pb-1 shrink-0"
+					className="cldex-phone-sheet__grip flex items-center justify-between px-3 pt-2 pb-1 shrink-0"
 					data-testid={testId ? `${testId}-grip` : undefined}
 					{...gripSwipe.handlers}
 				>

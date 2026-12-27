@@ -22,7 +22,7 @@ import { hasRequiredFirstPartyGrants } from '../../../main/plugins/first-party-b
 describe('Usage & Stats first-party plugin definition', () => {
 	it('declares Usage & Stats as a first-party plugin-backed insights extension', () => {
 		expect(USAGE_STATS_FIRST_PARTY_PLUGIN).toMatchObject({
-			id: 'com.maestro.usage-stats',
+			id: 'com.cldex.usage-stats',
 			name: 'Usage & Stats',
 			firstParty: true,
 			category: 'insights',
@@ -43,8 +43,7 @@ describe('Usage & Stats first-party plugin definition', () => {
 			// download redirected to the githubusercontent.com CDN.
 			['net:fetch', 'github.com'],
 			['net:fetch', 'githubusercontent.com'],
-			// Cue telemetry batches (dual-gated on usageStats AND maestroCue).
-			['net:fetch', 'runmaestro.ai'],
+			// Cue telemetry batches (dual-gated on usageStats AND cldexCue).
 			['background:service', null],
 		]);
 		expect(parsed.requests.every((p) => typeof p.reason === 'string' && p.reason.length > 0)).toBe(

@@ -32,8 +32,8 @@ export const GENERAL_SETTINGS: SearchableSetting[] = [
 		id: 'general-global-show-hotkey',
 		tab: 'general',
 		tabLabel: 'General',
-		label: 'Global Hotkey to Show Maestro',
-		description: 'System-wide shortcut that summons the Maestro window from any app',
+		label: 'Global Hotkey to Show Cldex',
+		description: 'System-wide shortcut that summons the Cldex window from any app',
 		keywords: [
 			'hotkey',
 			'global',
@@ -90,12 +90,12 @@ export const GENERAL_SETTINGS: SearchableSetting[] = [
 		keywords: ['github', 'gh', 'cli', 'git', 'path', 'worktree', 'binary'],
 	},
 	{
-		id: 'general-maestro-cli',
+		id: 'general-cldex-cli',
 		tab: 'general',
 		tabLabel: 'General',
-		label: 'Maestro CLI',
-		description: 'Check PATH/version and install or update maestro-cli for the current user',
-		keywords: ['maestro-cli', 'cli', 'path', 'version', 'install', 'update'],
+		label: 'Cldex CLI',
+		description: 'Check PATH/version and install or update cldex-cli for the current user',
+		keywords: ['cldex-cli', 'cli', 'path', 'version', 'install', 'update'],
 	},
 	{
 		id: 'general-web-interface-auto-start',
@@ -103,7 +103,7 @@ export const GENERAL_SETTINGS: SearchableSetting[] = [
 		tabLabel: 'General',
 		label: 'Web Interface',
 		toggle: 'webInterfaceAutoStart',
-		description: 'Turn on the full browser interface automatically when Maestro opens',
+		description: 'Turn on the full browser interface automatically when Cldex opens',
 		keywords: [
 			'web ui',
 			'web interface',
@@ -418,7 +418,7 @@ export const GENERAL_SETTINGS: SearchableSetting[] = [
 		label: 'Confirm before quitting while agents are working',
 		toggle: 'confirmQuitWhileBusy',
 		description:
-			'Ask before quitting Maestro or closing its main window while an agent is thinking, an Auto Run is going, or a terminal task, Cue run, or group chat is active. Enabled by default.',
+			'Ask before quitting Cldex or closing its main window while an agent is thinking, an Auto Run is going, or a terminal task, Cue run, or group chat is active. Enabled by default.',
 		keywords: [
 			'quit',
 			'quit confirmation',
@@ -535,7 +535,7 @@ export const GENERAL_SETTINGS: SearchableSetting[] = [
 		tabLabel: 'General',
 		label: 'Check for Updates on Startup',
 		toggle: 'checkForUpdatesOnStartup',
-		description: 'Automatically check for new Maestro versions when the app starts',
+		description: 'Automatically check for new Cldex versions when the app starts',
 		keywords: ['update', 'check', 'startup', 'version', 'auto update'],
 	},
 	{
@@ -573,7 +573,7 @@ export const GENERAL_SETTINGS: SearchableSetting[] = [
 		tabLabel: 'General',
 		label: 'Send Anonymous Crash Reports',
 		toggle: 'crashReportingEnabled',
-		description: 'Help improve Maestro by automatically sending crash reports',
+		description: 'Help improve Cldex by automatically sending crash reports',
 		keywords: ['crash', 'reporting', 'privacy', 'telemetry', 'sentry', 'anonymous'],
 	},
 	{
@@ -581,7 +581,7 @@ export const GENERAL_SETTINGS: SearchableSetting[] = [
 		tab: 'general',
 		tabLabel: 'General',
 		label: 'Default Browser',
-		description: `Choose whether links open in the Maestro built-in browser tab or the system browser. ${META_KEY_NAME}+click (or right-click context menu) inverts the behavior. Set the default URL for new browser tabs.`,
+		description: `Choose whether links open in the Cldex built-in browser tab or the system browser. ${META_KEY_NAME}+click (or right-click context menu) inverts the behavior. Set the default URL for new browser tabs.`,
 		keywords: [
 			'browser',
 			'links',
@@ -609,10 +609,10 @@ export const GENERAL_SETTINGS: SearchableSetting[] = [
 		id: 'general-html-double-click',
 		tab: 'general',
 		tabLabel: 'General',
-		label: 'Open HTML files in Maestro Browser on double-click',
+		label: 'Open HTML files in Cldex Browser on double-click',
 		toggle: 'htmlDoubleClickOpensInBrowser',
 		description:
-			'When enabled, double-clicking an HTML file in the file explorer opens it in the Maestro browser tab instead of the file preview.',
+			'When enabled, double-clicking an HTML file in the file explorer opens it in the Cldex browser tab instead of the file preview.',
 		keywords: [
 			'html',
 			'double click',
@@ -691,7 +691,7 @@ export const GENERAL_SETTINGS: SearchableSetting[] = [
 		tabLabel: 'General',
 		label: 'Storage Location',
 		description:
-			'Choose where Maestro stores settings, sessions, groups, agents, global environment variables, and configuration. Use a synced folder (iCloud Drive, Dropbox, OneDrive) to share across devices. Migrating may require a restart.',
+			'Choose where Cldex stores settings, sessions, groups, agents, global environment variables, and configuration. Use a synced folder (iCloud Drive, Dropbox, OneDrive) to share across devices. Migrating may require a restart.',
 		keywords: [
 			'storage',
 			'sync',

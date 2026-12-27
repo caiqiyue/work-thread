@@ -31,8 +31,8 @@ export async function loadContextGroomerPrompts(force = false): Promise<void> {
 	if (contextGroomerPromptsLoaded && !force) return;
 
 	const [groomingResult, transferResult] = await Promise.all([
-		window.maestro.prompts.get('context-grooming'),
-		window.maestro.prompts.get('context-transfer'),
+		window.cldex.prompts.get('context-grooming'),
+		window.cldex.prompts.get('context-transfer'),
 	]);
 
 	if (!groomingResult.success) {
@@ -324,7 +324,7 @@ export class ContextGroomingService {
 			this.groomingInFlight++;
 			let groomedText: string;
 			try {
-				groomedText = await window.maestro.context.groomContext(
+				groomedText = await window.cldex.context.groomContext(
 					targetProjectRoot,
 					request.targetAgent,
 					prompt
@@ -446,7 +446,7 @@ Please consolidate the above contexts into a single, coherent summary following 
 	async cancelGrooming(): Promise<void> {
 		if (this.groomingInFlight === 0) return;
 		try {
-			await window.maestro.context.cancelGrooming();
+			await window.cldex.context.cancelGrooming();
 		} catch (error) {
 			logger.error('[ContextGroomer] Failed to cancel grooming:', undefined, error);
 		}

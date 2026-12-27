@@ -250,7 +250,7 @@ describe('SymphonyModal', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		checkGhCliMock = vi.fn();
-		window.maestro.git.checkGhCli = checkGhCliMock;
+		window.cldex.git.checkGhCli = checkGhCliMock;
 		mockSelectRepository.mockResolvedValue(undefined);
 	});
 

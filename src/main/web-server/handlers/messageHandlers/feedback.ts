@@ -215,7 +215,7 @@ export function handleFeedbackAccounts(
 			const { accounts } = await listFeedbackAccounts(getAgentDetector);
 			if (!accounts.some((account) => account.key === message.use)) {
 				throw new Error(
-					`No feedback account with key "${message.use}". Run "maestro-cli feedback accounts" to list them.`
+					`No feedback account with key "${message.use}". Run "cldex-cli feedback accounts" to list them.`
 				);
 			}
 			rememberFeedbackAccount(message.use);

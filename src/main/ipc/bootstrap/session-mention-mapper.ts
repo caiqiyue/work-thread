@@ -36,10 +36,10 @@ export function mapSessionsForMentions(
 			// Codex Daybreak, so a participant turn requests what its tab requests.
 			cyberAccessProgram: s.cyberAccessProgram,
 			// Claude token-source selection, so group chat participants honor
-			// the same maestro-p TUI / API / dynamic choice as their agent.
-			enableMaestroP: s.enableMaestroP,
-			maestroPMode: s.maestroPMode,
-			maestroPPath: s.maestroPPath,
+			// the same cldex-p TUI / API / dynamic choice as their agent.
+			enableCldexP: s.enableCldexP,
+			cldexPMode: s.cldexPMode,
+			cldexPPath: s.cldexPPath,
 			sshRemoteName,
 			// Pass full SSH config for remote execution support
 			sshRemoteConfig: s.sessionSshRemoteConfig,

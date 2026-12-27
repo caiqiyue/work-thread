@@ -2,7 +2,7 @@
  * Anonymous check-in ping for DAU/MAU measurement.
  *
  * Alongside the GitHub update check, we send a lightweight, best-effort POST to
- * runmaestro.ai so we can count distinct installs per day / per 30 days and see
+ * cldex.invalid so we can count distinct installs per day / per 30 days and see
  * which themes and platforms are in use. The payload is intentionally minimal - a
  * stable, randomly-generated install id, the app version, the active theme id,
  * and the OS platform + CPU arch. Nothing here fingerprints the machine or the
@@ -25,7 +25,6 @@ import { atomicWriteJson } from './utils/atomic-json-store';
 import { logger } from './utils/logger';
 import { fetchWithTimeout } from './utils/fetchWithTimeout';
 
-const CHECKIN_ENDPOINT = 'https://runmaestro.ai/api/telemetry/checkin';
 const CHECKIN_ID_FILE = 'checkin-id.json';
 const CHECKIN_TIMEOUT_MS = 5000;
 
@@ -93,7 +92,8 @@ async function getOrCreateInstallId(app: App): Promise<string> {
  * dataset. Developer machines and CI are not the install base; skip them.
  */
 export async function sendCheckin(app: App, theme?: string | null): Promise<void> {
-	if (!app.isPackaged) return;
+	const endpoint = process.env.CLDEX_CHECKIN_URL;
+	if (!app.isPackaged || !endpoint) return;
 
 	try {
 		const guid = await getOrCreateInstallId(app);
@@ -110,7 +110,7 @@ export async function sendCheckin(app: App, theme?: string | null): Promise<void
 		}
 
 		const response = await fetchWithTimeout(
-			CHECKIN_ENDPOINT,
+			endpoint,
 			{
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },

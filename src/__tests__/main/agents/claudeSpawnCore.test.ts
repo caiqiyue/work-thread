@@ -3,7 +3,7 @@
  *
  * The full decision matrix is exercised through the desktop wrapper in
  * `resolveClaudeSpawnMode.test.ts`. This file locks the pieces the CORE newly
- * exposes for the standalone `maestro-cli` to share - the pure helpers and the
+ * exposes for the standalone `cldex-cli` to share - the pure helpers and the
  * behavior under the CLI's dependency shape (no SQLite usage snapshot) - so the
  * "one decision, honored across every surface" guarantee can't silently drift.
  */
@@ -14,55 +14,55 @@ import os from 'os';
 import {
 	resolveClaudeSpawnModeCore,
 	findPackagedAppHost,
-	isMaestroPBinaryPath,
+	isCldexPBinaryPath,
 	resolveConfigDirKeyFromEnv,
 	mergeClaudeSpawnEnvLayers,
 	defaultSelectMode,
 	applyClaudeSpawnDecision,
 	buildRemoteInteractiveSpawn,
 	isAgentOwnWorkingDirectory,
-	MAESTRO_P_ACCEPT_WORKSPACE_TRUST_ENV,
+	CLDEX_P_ACCEPT_WORKSPACE_TRUST_ENV,
 	type ClaudeSpawnCoreDeps,
 	type ClaudeSpawnDecision,
 } from '../../../main/agents/claudeSpawnCore';
 
 const CLAUDE_AGENT = {
 	id: 'claude-code',
-	interactiveCommand: 'maestro-p',
+	interactiveCommand: 'cldex-p',
 	interactiveModeArgs: ['--dangerously-skip-permissions'],
 };
 
 /**
  * Deps mirroring the CLI's `cliSpawnCoreDeps`: no SQLite usage snapshot, an
- * optimistic remote probe, and an injectable maestro-p presence flag.
+ * optimistic remote probe, and an injectable cldex-p presence flag.
  */
 function cliShapedDeps(overrides?: Partial<ClaudeSpawnCoreDeps>): ClaudeSpawnCoreDeps {
 	return {
-		getMaestroPBinPath: () => '/bundle/maestro-p.js',
-		isMaestroPBinaryPath,
+		getCldexPBinPath: () => '/bundle/cldex-p.js',
+		isCldexPBinaryPath,
 		resolveConfigDirKey: resolveConfigDirKeyFromEnv,
 		getUsageSnapshot: () => null,
 		fileExists: () => true,
-		getRemoteMaestroPAvailable: () => undefined,
+		getRemoteCldexPAvailable: () => undefined,
 		selectMode: defaultSelectMode,
 		...overrides,
 	};
 }
 
-describe('isMaestroPBinaryPath', () => {
-	it('matches maestro-p by basename across path styles and variants', () => {
-		expect(isMaestroPBinaryPath('/usr/local/bin/maestro-p')).toBe(true);
-		expect(isMaestroPBinaryPath('/opt/app/maestro-p.js')).toBe(true);
-		expect(isMaestroPBinaryPath('C:\\tools\\maestro-p.exe')).toBe(true);
-		expect(isMaestroPBinaryPath('MAESTRO-P')).toBe(true);
+describe('isCldexPBinaryPath', () => {
+	it('matches cldex-p by basename across path styles and variants', () => {
+		expect(isCldexPBinaryPath('/usr/local/bin/cldex-p')).toBe(true);
+		expect(isCldexPBinaryPath('/opt/app/cldex-p.js')).toBe(true);
+		expect(isCldexPBinaryPath('C:\\tools\\cldex-p.exe')).toBe(true);
+		expect(isCldexPBinaryPath('CLDEX-P')).toBe(true);
 	});
 
 	it('does not match a plain claude binary or empty input', () => {
-		expect(isMaestroPBinaryPath('/usr/local/bin/claude')).toBe(false);
-		expect(isMaestroPBinaryPath('claude')).toBe(false);
-		expect(isMaestroPBinaryPath(undefined)).toBe(false);
-		expect(isMaestroPBinaryPath(null)).toBe(false);
-		expect(isMaestroPBinaryPath('')).toBe(false);
+		expect(isCldexPBinaryPath('/usr/local/bin/claude')).toBe(false);
+		expect(isCldexPBinaryPath('claude')).toBe(false);
+		expect(isCldexPBinaryPath(undefined)).toBe(false);
+		expect(isCldexPBinaryPath(null)).toBe(false);
+		expect(isCldexPBinaryPath('')).toBe(false);
 	});
 });
 
@@ -149,10 +149,10 @@ describe('resolveClaudeSpawnModeCore under CLI-shaped deps', () => {
 			cliShapedDeps()
 		);
 		expect(d.mode).toBe('api');
-		expect(d.maestroPBinPath).toBeNull();
+		expect(d.cldexPBinPath).toBeNull();
 	});
 
-	it('interactive token mode resolves to the local maestro-p TUI when present', () => {
+	it('interactive token mode resolves to the local cldex-p TUI when present', () => {
 		const d = resolveClaudeSpawnModeCore(
 			{
 				agent: CLAUDE_AGENT,
@@ -164,11 +164,11 @@ describe('resolveClaudeSpawnModeCore under CLI-shaped deps', () => {
 			cliShapedDeps()
 		);
 		expect(d.mode).toBe('interactive');
-		expect(d.maestroPBinPath).toBe('/bundle/maestro-p.js');
+		expect(d.cldexPBinPath).toBe('/bundle/cldex-p.js');
 		expect(d.claudeRealBinPath).toBe('claude');
 	});
 
-	it('interactive falls back to api when no maestro-p binary is found', () => {
+	it('interactive falls back to api when no cldex-p binary is found', () => {
 		const d = resolveClaudeSpawnModeCore(
 			{
 				agent: CLAUDE_AGENT,
@@ -177,10 +177,10 @@ describe('resolveClaudeSpawnModeCore under CLI-shaped deps', () => {
 				command: 'claude',
 				now: NOW,
 			},
-			cliShapedDeps({ getMaestroPBinPath: () => null })
+			cliShapedDeps({ getCldexPBinPath: () => null })
 		);
 		expect(d.mode).toBe('api');
-		expect(d.maestroPBinPath).toBeNull();
+		expect(d.cldexPBinPath).toBeNull();
 	});
 
 	it('dynamic with no usage snapshot resolves to interactive (CLI prefers the TUI it cannot rate-limit)', () => {
@@ -197,7 +197,7 @@ describe('resolveClaudeSpawnModeCore under CLI-shaped deps', () => {
 			cliShapedDeps()
 		);
 		expect(d.mode).toBe('interactive');
-		expect(d.maestroPBinPath).toBe('/bundle/maestro-p.js');
+		expect(d.cldexPBinPath).toBe('/bundle/cldex-p.js');
 	});
 
 	it('non-claude agents always resolve to api', () => {
@@ -214,7 +214,7 @@ describe('resolveClaudeSpawnModeCore under CLI-shaped deps', () => {
 		expect(d.mode).toBe('api');
 	});
 
-	it('SSH interactive resolves to a remote maestro-p spawn (optimistic when unprobed)', () => {
+	it('SSH interactive resolves to a remote cldex-p spawn (optimistic when unprobed)', () => {
 		const d = resolveClaudeSpawnModeCore(
 			{
 				agent: CLAUDE_AGENT,
@@ -228,7 +228,7 @@ describe('resolveClaudeSpawnModeCore under CLI-shaped deps', () => {
 		);
 		expect(d.mode).toBe('interactive');
 		expect(d.remote).toBe(true);
-		expect(d.maestroPBinPath).toBeNull();
+		expect(d.cldexPBinPath).toBeNull();
 	});
 
 	it('SSH dynamic falls back to api (no remote quota signal)', () => {
@@ -254,8 +254,8 @@ describe('findPackagedAppHost (#1770)', () => {
 			present.includes(p);
 
 	it('finds the macOS app binary beside a packaged Resources dir', () => {
-		const resources = path.join('/Applications', 'Maestro.app', 'Contents', 'Resources');
-		const binary = path.join('/Applications', 'Maestro.app', 'Contents', 'MacOS', 'Maestro');
+		const resources = path.join('/Applications', 'Cldex.app', 'Contents', 'Resources');
+		const binary = path.join('/Applications', 'Cldex.app', 'Contents', 'MacOS', 'Cldex');
 		expect(
 			findPackagedAppHost(
 				resources,
@@ -265,11 +265,11 @@ describe('findPackagedAppHost (#1770)', () => {
 		).toEqual({ execPath: binary, resourcesPath: resources });
 	});
 
-	it('finds Maestro.exe on Windows and the lowercase binary on Linux', () => {
-		const resources = path.join('/opt', 'Maestro', 'resources');
+	it('finds Cldex.exe on Windows and the lowercase binary on Linux', () => {
+		const resources = path.join('/opt', 'Cldex', 'resources');
 		const asar = path.join(resources, 'app.asar');
-		const exe = path.join('/opt', 'Maestro', 'Maestro.exe');
-		const linuxBin = path.join('/opt', 'Maestro', 'maestro');
+		const exe = path.join('/opt', 'Cldex', 'Cldex.exe');
+		const linuxBin = path.join('/opt', 'Cldex', 'cldex');
 		expect(findPackagedAppHost(resources, 'win32', existsAmong(asar, exe))?.execPath).toBe(exe);
 		expect(findPackagedAppHost(resources, 'linux', existsAmong(asar, linuxBin))?.execPath).toBe(
 			linuxBin
@@ -282,7 +282,7 @@ describe('findPackagedAppHost (#1770)', () => {
 	});
 
 	it('returns null when the app binary is missing, leaving the spawn unchanged', () => {
-		const resources = path.join('/Applications', 'Maestro.app', 'Contents', 'Resources');
+		const resources = path.join('/Applications', 'Cldex.app', 'Contents', 'Resources');
 		expect(
 			findPackagedAppHost(resources, 'darwin', existsAmong(path.join(resources, 'app.asar')))
 		).toBeNull();
@@ -293,13 +293,13 @@ describe("workspace trust for the agent's own cwd (#1872)", () => {
 	const localDecision: ClaudeSpawnDecision = {
 		mode: 'interactive',
 		reason: 'auto',
-		maestroPBinPath: '/app/maestro-p.js',
+		cldexPBinPath: '/app/cldex-p.js',
 		claudeRealBinPath: '/usr/local/bin/claude',
 	};
 	const remoteDecision: ClaudeSpawnDecision = {
 		mode: 'interactive',
 		reason: 'auto',
-		maestroPBinPath: null,
+		cldexPBinPath: null,
 		remote: true,
 	};
 	const applyLocal = (acceptWorkspaceTrust?: boolean) =>
@@ -326,15 +326,15 @@ describe("workspace trust for the agent's own cwd (#1872)", () => {
 		expect(isAgentOwnWorkingDirectory(undefined, agent)).toBe(false);
 	});
 
-	it('local maestro-p spawn gets the opt-in only when asked', () => {
-		expect(applyLocal(true).customEnvVars?.[MAESTRO_P_ACCEPT_WORKSPACE_TRUST_ENV]).toBe('1');
-		expect(applyLocal().customEnvVars).not.toHaveProperty(MAESTRO_P_ACCEPT_WORKSPACE_TRUST_ENV);
+	it('local cldex-p spawn gets the opt-in only when asked', () => {
+		expect(applyLocal(true).customEnvVars?.[CLDEX_P_ACCEPT_WORKSPACE_TRUST_ENV]).toBe('1');
+		expect(applyLocal().customEnvVars).not.toHaveProperty(CLDEX_P_ACCEPT_WORKSPACE_TRUST_ENV);
 	});
 
-	it('remote maestro-p spawn gets the opt-in only when asked', () => {
+	it('remote cldex-p spawn gets the opt-in only when asked', () => {
 		expect(
 			buildRemoteInteractiveSpawn({ decision: remoteDecision, acceptWorkspaceTrust: true })?.env
-		).toEqual({ [MAESTRO_P_ACCEPT_WORKSPACE_TRUST_ENV]: '1' });
+		).toEqual({ [CLDEX_P_ACCEPT_WORKSPACE_TRUST_ENV]: '1' });
 		expect(buildRemoteInteractiveSpawn({ decision: remoteDecision })?.env).toEqual({});
 	});
 });

@@ -38,10 +38,10 @@ export function registerGitCallbacks(
 		const targetWindow = getWindowForSession?.(request.sessionId) ?? getMainWindow();
 		if (!targetWindow || !isWebContentsAvailable(targetWindow)) {
 			logger.warn('No window is available for diffReviewCommand', 'WebServer');
-			return { success: false, error: 'Maestro window is not available' };
+			return { success: false, error: 'Cldex window is not available' };
 		}
 		return requestFromRenderer<DiffReviewCommandResult>(targetWindow, 'remote:diffReviewCommand', {
-			fallback: { success: false, error: 'Maestro did not answer the diff review request' },
+			fallback: { success: false, error: 'Cldex did not answer the diff review request' },
 			parse: normalizeDiffReviewCommandResult,
 			timeoutMs: DIFF_REVIEW_TIMEOUT_MS,
 			args: [request],

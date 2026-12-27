@@ -16,13 +16,13 @@ const EXPECTED_COUNTS = {
 const test = electronTest.extend({
 	// eslint-disable-next-line no-empty-pattern
 	electronLaunchEnv: async ({}, use) => {
-		await use({ MAESTRO_DISABLE_GROUP_CHAT_PROVIDERS: '1' });
+		await use({ CLDEX_DISABLE_GROUP_CHAT_PROVIDERS: '1' });
 	},
 	// eslint-disable-next-line no-empty-pattern
 	testDataDir: async ({}, use) => {
 		const runtimeDir = path.join(__dirname, '../artifacts/runtime');
 		fs.mkdirSync(runtimeDir, { recursive: true });
-		const demoDir = fs.mkdtempSync(path.join(runtimeDir, 'maestro-group-chat-load-e2e-'));
+		const demoDir = fs.mkdtempSync(path.join(runtimeDir, 'cldex-group-chat-load-e2e-'));
 		fs.rmSync(demoDir, { recursive: true, force: true });
 		execFileSync(
 			process.execPath,
@@ -44,10 +44,10 @@ test('loads the synthetic cardinalities through real stores in an isolated demo'
 
 	const snapshot = await window.evaluate(async (groupChatId) => {
 		const [groups, sessions, chats, messages] = await Promise.all([
-			window.maestro.groups.getAll(),
-			window.maestro.sessions.getAll(),
-			window.maestro.groupChat.list(),
-			window.maestro.groupChat.getMessages(groupChatId),
+			window.cldex.groups.getAll(),
+			window.cldex.sessions.getAll(),
+			window.cldex.groupChat.list(),
+			window.cldex.groupChat.getMessages(groupChatId),
 		]);
 		const sessionsPerGroup = new Map(groups.map((group) => [group.id, 0]));
 		for (const session of sessions) {
@@ -75,7 +75,7 @@ test('loads the synthetic cardinalities through real stores in an isolated demo'
 	await expect(input).toBeVisible();
 	await window.waitForTimeout(300);
 	const groupChatProviderProcesses = await window.evaluate(async (groupChatId) => {
-		const processes = await window.maestro.process.getActiveProcesses();
+		const processes = await window.cldex.process.getActiveProcesses();
 		return processes.filter(
 			(process) => process.toolType === 'e2e-null-agent' || process.sessionId.includes(groupChatId)
 		);
@@ -87,7 +87,7 @@ test('loads the synthetic cardinalities through real stores in an isolated demo'
 	await expect(input).toHaveValue(draft);
 	const disabledSendError = await window.evaluate(async (groupChatId) => {
 		try {
-			await window.maestro.groupChat.sendToModerator(groupChatId, 'Synthetic blocked send');
+			await window.cldex.groupChat.sendToModerator(groupChatId, 'Synthetic blocked send');
 			return null;
 		} catch (error) {
 			return String(error);
@@ -95,7 +95,7 @@ test('loads the synthetic cardinalities through real stores in an isolated demo'
 	}, GROUP_CHAT_ID);
 	expect(disabledSendError).toContain('provider processes are disabled');
 	const groupChatProviderProcessesAfterBlockedSend = await window.evaluate(async (groupChatId) => {
-		const processes = await window.maestro.process.getActiveProcesses();
+		const processes = await window.cldex.process.getActiveProcesses();
 		return processes.filter(
 			(process) => process.toolType === 'e2e-null-agent' || process.sessionId.includes(groupChatId)
 		);
@@ -111,7 +111,7 @@ test('loads the synthetic cardinalities through real stores in an isolated demo'
 	await expect(input).toHaveValue(draft);
 
 	const messageCountAfterTyping = await window.evaluate(
-		async (groupChatId) => (await window.maestro.groupChat.getMessages(groupChatId)).length,
+		async (groupChatId) => (await window.cldex.groupChat.getMessages(groupChatId)).length,
 		GROUP_CHAT_ID
 	);
 	expect(messageCountAfterTyping).toBe(EXPECTED_COUNTS.messages);

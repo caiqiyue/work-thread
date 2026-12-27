@@ -200,7 +200,7 @@ export interface DocumentReadResult {
 }
 
 /**
- * Per-task model/effort resolved from the document's `MAESTRO:MODEL` hint.
+ * Per-task model/effort resolved from the document's `CLDEX:MODEL` hint.
  * Undefined on either axis means the agent's configured value stands.
  */
 export interface AutoRunTurnOverrides {
@@ -210,7 +210,7 @@ export interface AutoRunTurnOverrides {
 
 /**
  * The run-scoped settings a BatchRunConfig hands the document processor: the
- * spawn overrides, plus whether this run ignores the document's MAESTRO:MODEL
+ * spawn overrides, plus whether this run ignores the document's CLDEX:MODEL
  * markers. That flag never reaches a spawn - it decides which settings the spawn
  * is given - so it lives here rather than on SpawnAgentOptions.
  */
@@ -318,11 +318,7 @@ export function useDocumentProcessor(): UseDocumentProcessorReturn {
 			filename: string,
 			sshRemoteId?: string
 		): Promise<DocumentReadResult> => {
-			const result = await window.maestro.autorun.readDoc(
-				folderPath,
-				filename + '.md',
-				sshRemoteId
-			);
+			const result = await window.cldex.autorun.readDoc(folderPath, filename + '.md', sshRemoteId);
 
 			if (!result.success || !result.content) {
 				return { content: '', taskCount: 0, checkedCount: 0 };
@@ -367,7 +363,7 @@ export function useDocumentProcessor(): UseDocumentProcessorReturn {
 			const docFilePath = `${folderPath}/${filename}.md`;
 
 			// Read document content (passes sshRemoteId for remote file operations)
-			const docReadResult = await window.maestro.autorun.readDoc(
+			const docReadResult = await window.cldex.autorun.readDoc(
 				folderPath,
 				filename + '.md',
 				sshRemoteId
@@ -397,7 +393,7 @@ export function useDocumentProcessor(): UseDocumentProcessorReturn {
 				// Write the expanded content back to the document temporarily
 				// (Agent will read this file, so it needs the expanded variables)
 				if (expandedDocContent !== docReadResult.content) {
-					await window.maestro.autorun.writeDoc(
+					await window.cldex.autorun.writeDoc(
 						folderPath,
 						filename + '.md',
 						expandedDocContent,
@@ -416,7 +412,7 @@ export function useDocumentProcessor(): UseDocumentProcessorReturn {
 			// whatever baseline it is handed, so the run-scoped override goes in as that
 			// baseline. Passing the hint alone (or the run override alone) would make
 			// starting a run with an explicit model silently do nothing on any document
-			// that carries a MAESTRO:MODEL marker, or vice versa.
+			// that carries a CLDEX:MODEL marker, or vice versa.
 			// With hints ignored the document is not consulted at all: the run's own
 			// pickers, then the agent's settings, decide every task.
 			const ignoreModelHints = runOverrides?.ignoreModelHints === true;
@@ -466,7 +462,7 @@ export function useDocumentProcessor(): UseDocumentProcessorReturn {
 
 			// Steering notes ride in FRONT of the prompt, and are prepended AFTER
 			// substitution on purpose: a `{{...}}` the operator typed into a note is
-			// their literal text, not a variable for Maestro to expand.
+			// their literal text, not a variable for Cldex to expand.
 			const steeringBlock = formatSteeringNotesBlock(steeringNotes ?? []);
 			const steeredPrompt = steeringBlock
 				? `${steeringBlock}\n\n---\n\n${substitutedPrompt}`
@@ -504,7 +500,7 @@ export function useDocumentProcessor(): UseDocumentProcessorReturn {
 			// Register agent session origin for Auto Run tracking
 			if (result.agentSessionId) {
 				// Use effectiveCwd (worktree path when active) so session can be found later
-				window.maestro.agentSessions
+				window.cldex.agentSessions
 					.registerSessionOrigin(effectiveCwd, result.agentSessionId, 'auto')
 					.catch((err) =>
 						logger.error('[DocumentProcessor] Failed to register session origin:', undefined, err)

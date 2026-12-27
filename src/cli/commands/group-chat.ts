@@ -1,4 +1,4 @@
-// Group chat commands - start, drive, and inspect Maestro group chats from the CLI.
+// Group chat commands - start, drive, and inspect Cldex group chats from the CLI.
 //
 // Group chats live in the desktop's renderer state, so every verb asks the
 // running app over the WebSocket bridge. `start` is the one that matters most:
@@ -7,7 +7,7 @@
 // a started chat appears in the Left Bar and stays closed.
 
 import * as fs from 'fs';
-import { withMaestroClient, type MaestroClient } from '../services/maestro-client';
+import { withCldexClient, type CldexClient } from '../services/cldex-client';
 import { resolveAgentId, resolveSshRemoteId } from '../services/storage';
 import type { RemoteGroupChatState } from '../../shared/groupChatRemote';
 
@@ -68,7 +68,7 @@ function readMessage(inline: string | undefined, file: string | undefined, json?
 	}
 }
 
-async function listChats(client: MaestroClient): Promise<RemoteGroupChatState[]> {
+async function listChats(client: CldexClient): Promise<RemoteGroupChatState[]> {
 	const reply = await client.sendCommand<BridgeReply & { chats?: RemoteGroupChatState[] }>(
 		{ type: 'get_group_chats' },
 		'group_chats_list'
@@ -119,7 +119,7 @@ export async function groupChatStart(name: string, options: StartOptions): Promi
 	}
 
 	try {
-		const reply = await withMaestroClient((client) =>
+		const reply = await withCldexClient((client) =>
 			client.sendCommand<BridgeReply & { chatId?: string }>(
 				{
 					type: 'start_group_chat',
@@ -164,7 +164,7 @@ export async function groupChatSend(
 	if (!message || !message.trim()) fail('Message must not be empty', options.json);
 
 	try {
-		const { chatId, reply } = await withMaestroClient(async (client) => {
+		const { chatId, reply } = await withCldexClient(async (client) => {
 			const id = resolveChatRef(chatRef, await listChats(client));
 			const res = await client.sendCommand<BridgeReply>(
 				{ type: 'send_group_chat_message', chatId: id, message },
@@ -207,7 +207,7 @@ export async function groupChatAdd(
 	}
 
 	try {
-		const { chatId, reply } = await withMaestroClient(async (client) => {
+		const { chatId, reply } = await withCldexClient(async (client) => {
 			const id = resolveChatRef(chatRef, await listChats(client));
 			const res = await client.sendCommand<
 				BridgeReply & { participantName?: string; alreadyMember?: boolean }
@@ -246,7 +246,7 @@ export async function groupChatStatus(chatRef: string, options: StatusOptions): 
 	if (!Number.isInteger(tail) || tail < 0) fail('--tail must be a whole number', options.json);
 
 	try {
-		const chat = await withMaestroClient(async (client) => {
+		const chat = await withCldexClient(async (client) => {
 			const id = resolveChatRef(chatRef, await listChats(client));
 			const reply = await client.sendCommand<BridgeReply & { state?: RemoteGroupChatState | null }>(
 				{ type: 'get_group_chat_state', chatId: id },
@@ -279,7 +279,7 @@ export async function groupChatStatus(chatRef: string, options: StatusOptions): 
 
 export async function groupChatList(options: ListOptions): Promise<void> {
 	try {
-		const chats = (await withMaestroClient(listChats)).filter((c) => options.all || !c.archived);
+		const chats = (await withCldexClient(listChats)).filter((c) => options.all || !c.archived);
 		if (options.json) {
 			console.log(JSON.stringify({ success: true, chats }, null, 2));
 			return;
@@ -305,7 +305,7 @@ export async function groupChatList(options: ListOptions): Promise<void> {
 
 export async function groupChatStop(chatRef: string, options: JsonOption): Promise<void> {
 	try {
-		const { chatId, reply } = await withMaestroClient(async (client) => {
+		const { chatId, reply } = await withCldexClient(async (client) => {
 			const id = resolveChatRef(chatRef, await listChats(client));
 			const res = await client.sendCommand<BridgeReply>(
 				{ type: 'stop_group_chat', chatId: id },
@@ -329,7 +329,7 @@ export async function groupChatStop(chatRef: string, options: JsonOption): Promi
 export async function groupChatArchive(chatRef: string, options: ArchiveOptions): Promise<void> {
 	const archived = !options.restore;
 	try {
-		const { chatId, reply } = await withMaestroClient(async (client) => {
+		const { chatId, reply } = await withCldexClient(async (client) => {
 			const id = resolveChatRef(chatRef, await listChats(client));
 			const res = await client.sendCommand<BridgeReply>(
 				{ type: 'archive_group_chat', chatId: id, archived },
@@ -363,7 +363,7 @@ export async function groupChatUnread(
 	options: JsonOption
 ): Promise<void> {
 	try {
-		const { chatId, reply } = await withMaestroClient(async (client) => {
+		const { chatId, reply } = await withCldexClient(async (client) => {
 			const id = resolveChatRef(chatRef, await listChats(client));
 			const res = await client.sendCommand<BridgeReply>(
 				{ type: 'set_group_chat_unread', chatId: id, unread },

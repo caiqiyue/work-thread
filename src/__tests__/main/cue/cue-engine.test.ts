@@ -29,7 +29,7 @@ type DetailedResult =
 	| { ok: false; reason: 'invalid'; errors: string[] };
 const mockLoadCueConfigDetailed = vi.fn<(projectRoot: string) => DetailedResult>();
 const mockWatchCueYaml = vi.fn<(projectRoot: string, onChange: () => void) => () => void>();
-// Fake project roots: the cross-process cue.yaml lock under `<root>/.maestro/`
+// Fake project roots: the cross-process cue.yaml lock under `<root>/.cldex/`
 // cannot be created, so run the guarded section without it. The lock is
 // covered on a real filesystem in cue-yaml-coordination.test.ts.
 vi.mock('../../../shared/crossProcessLock', async (importOriginal) => ({
@@ -261,13 +261,13 @@ describe('CueEngine', () => {
 
 		it('reports why it is idle when the database would not open', () => {
 			mockInitCueDb.mockImplementation(() => {
-				throw new Error('no such function: maestro_cue_receipt_reader');
+				throw new Error('no such function: cldex_cue_receipt_reader');
 			});
 			const deps = createMockDeps();
 			const engine = new CueEngine(deps);
 			engine.start();
 			const reason = engine.getLeaseBlockedReason();
-			expect(reason).toContain('upgraded by a newer Maestro build');
+			expect(reason).toContain('upgraded by a newer Cldex build');
 			expect(isCueStartFailureReason(reason ?? '')).toBe(true);
 
 			// Switching Cue off clears it, so nothing stale is shown afterwards.
@@ -1079,7 +1079,7 @@ describe('CueEngine', () => {
 
 		it('returns false when the named subscription is absent from the YAML', async () => {
 			mockReadCueConfigFile.mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: [
 					'subscriptions:',
 					'  - name: Other Script',
@@ -1104,7 +1104,7 @@ describe('CueEngine', () => {
 			// could silently toggle the wrong row. Now the engine requires
 			// BOTH pipeline AND name to match.
 			mockReadCueConfigFile.mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: [
 					'subscriptions:',
 					'  - name: Foo',
@@ -1124,7 +1124,7 @@ describe('CueEngine', () => {
 
 		it('toggles the correct row when two pipelines in one session share a sub name', async () => {
 			mockReadCueConfigFile.mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: [
 					'subscriptions:',
 					'  - name: Foo',
@@ -1141,7 +1141,7 @@ describe('CueEngine', () => {
 					'    pipeline_name: Pipeline B',
 				].join('\n'),
 			});
-			mockWriteCueConfigFile.mockReturnValue('/projects/test/.maestro/cue.yaml');
+			mockWriteCueConfigFile.mockReturnValue('/projects/test/.cldex/cue.yaml');
 			mockLoadCueConfig.mockReturnValue(createMockConfig({ subscriptions: [] }));
 
 			const engine = new CueEngine(createMockDeps());
@@ -1163,7 +1163,7 @@ describe('CueEngine', () => {
 
 		it('flips the enabled flag, serialises back, and refreshes the session', async () => {
 			mockReadCueConfigFile.mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: [
 					'subscriptions:',
 					'  - name: Digest Script',
@@ -1174,7 +1174,7 @@ describe('CueEngine', () => {
 					'    pipeline_name: My Pipeline',
 				].join('\n'),
 			});
-			mockWriteCueConfigFile.mockReturnValue('/projects/test/.maestro/cue.yaml');
+			mockWriteCueConfigFile.mockReturnValue('/projects/test/.cldex/cue.yaml');
 			mockLoadCueConfig.mockReturnValue(
 				createMockConfig({
 					subscriptions: [
@@ -1194,7 +1194,7 @@ describe('CueEngine', () => {
 			mockReadCueConfigFile.mockClear();
 			mockWriteCueConfigFile.mockClear();
 			mockReadCueConfigFile.mockReturnValue({
-				filePath: '/projects/test/.maestro/cue.yaml',
+				filePath: '/projects/test/.cldex/cue.yaml',
 				raw: [
 					'subscriptions:',
 					'  - name: Digest Script',
@@ -1231,7 +1231,7 @@ describe('CueEngine', () => {
 			mockReadCueConfigFile.mockImplementation(() => {
 				callLog.push('read');
 				return {
-					filePath: '/projects/test/.maestro/cue.yaml',
+					filePath: '/projects/test/.cldex/cue.yaml',
 					raw: [
 						'subscriptions:',
 						'  - name: First',
@@ -1251,7 +1251,7 @@ describe('CueEngine', () => {
 			});
 			mockWriteCueConfigFile.mockImplementation((_root: string) => {
 				callLog.push('write');
-				return '/projects/test/.maestro/cue.yaml';
+				return '/projects/test/.cldex/cue.yaml';
 			});
 			mockLoadCueConfig.mockReturnValue(createMockConfig({ subscriptions: [] }));
 
@@ -3710,7 +3710,7 @@ describe('CueEngine', () => {
 		});
 
 		it('fires only the anchor (not the group) when promptOverride is provided', () => {
-			// CLI-shaped call: `maestro cue trigger <sub> --prompt "..."` wants
+			// CLI-shaped call: `cldex cue trigger <sub> --prompt "..."` wants
 			// exactly that sub to run with the override. Applying the override
 			// to sibling branches would surprise the caller.
 			const config = createMockConfig({
@@ -4171,7 +4171,7 @@ describe('CueEngine', () => {
 		});
 	});
 
-	// Cross-process exclusion: the lease is what keeps a second Maestro process
+	// Cross-process exclusion: the lease is what keeps a second Cldex process
 	// on the same data directory from running a second engine (and firing every
 	// subscription twice). The lease module itself is covered in
 	// cue-engine-lease.test.ts; these pin how the engine reacts to it.
@@ -4210,7 +4210,7 @@ describe('CueEngine', () => {
 				acquire: vi.fn(() => ({
 					ok: false as const,
 					holder: null,
-					reason: 'Cue engine lease is held by another Maestro process (pid 4242)',
+					reason: 'Cue engine lease is held by another Cldex process (pid 4242)',
 				})),
 			});
 			const deps = createMockDeps({ engineLease: lease });
@@ -4232,7 +4232,7 @@ describe('CueEngine', () => {
 				.mockReturnValueOnce({
 					ok: false as const,
 					holder: null,
-					reason: 'Cue engine lease is held by another Maestro process (pid 4242)',
+					reason: 'Cue engine lease is held by another Cldex process (pid 4242)',
 				})
 				.mockReturnValue({ ok: true });
 			const engine = new CueEngine(createMockDeps({ engineLease: createLease({ acquire }) }));
@@ -4369,7 +4369,7 @@ describe('CueEngine', () => {
 				.mockImplementation(() => ({
 					ok: false as const,
 					holder: null,
-					reason: 'Cue engine lease is held by another Maestro process (pid 4242)',
+					reason: 'Cue engine lease is held by another Cldex process (pid 4242)',
 				}));
 			const lease = createLease({ acquire });
 			const deps = createMockDeps({ engineLease: lease });

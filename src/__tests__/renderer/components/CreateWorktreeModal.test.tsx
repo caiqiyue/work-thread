@@ -15,26 +15,24 @@ vi.mock('../../../renderer/services/git', () => ({
 }));
 
 describe('CreateWorktreeModal', () => {
-	// These tests reassign window.maestro.git methods directly (not via vi.spyOn),
+	// These tests reassign window.cldex.git methods directly (not via vi.spyOn),
 	// so vi.restoreAllMocks() cannot revert them. Capture the originals and restore
 	// them in afterEach so the mocks do not leak into other tests in this file.
-	const originalCheckGhCli = window.maestro.git.checkGhCli;
-	const originalBranch = window.maestro.git.branch;
+	const originalCheckGhCli = window.cldex.git.checkGhCli;
+	const originalBranch = window.cldex.git.branch;
 
 	afterEach(() => {
-		window.maestro.git.checkGhCli = originalCheckGhCli;
-		window.maestro.git.branch = originalBranch;
+		window.cldex.git.checkGhCli = originalCheckGhCli;
+		window.cldex.git.branch = originalBranch;
 	});
 
 	// Bespoke header (own <h2>, not <Modal>), so this goes through the shared
 	// <ModalSubtitle> rather than <Modal subtitle>.
 	it('names the agent the worktree is branched from', () => {
-		window.maestro.git.checkGhCli = vi
+		window.cldex.git.checkGhCli = vi
 			.fn()
 			.mockResolvedValue({ installed: true, authenticated: true });
-		window.maestro.git.branch = vi
-			.fn()
-			.mockResolvedValue({ stdout: 'rc', stderr: '', exitCode: 0 });
+		window.cldex.git.branch = vi.fn().mockResolvedValue({ stdout: 'rc', stderr: '', exitCode: 0 });
 
 		render(
 			<CreateWorktreeModal
@@ -55,12 +53,10 @@ describe('CreateWorktreeModal', () => {
 
 	it('wraps a long spaceless creation error without overflowing the modal', async () => {
 		const longError = 'failedtoaddworktreeoversshaborting'.repeat(20);
-		window.maestro.git.checkGhCli = vi
+		window.cldex.git.checkGhCli = vi
 			.fn()
 			.mockResolvedValue({ installed: true, authenticated: true });
-		window.maestro.git.branch = vi
-			.fn()
-			.mockResolvedValue({ stdout: 'rc', stderr: '', exitCode: 0 });
+		window.cldex.git.branch = vi.fn().mockResolvedValue({ stdout: 'rc', stderr: '', exitCode: 0 });
 
 		render(
 			<CreateWorktreeModal

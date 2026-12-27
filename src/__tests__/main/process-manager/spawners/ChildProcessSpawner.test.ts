@@ -74,7 +74,7 @@ vi.mock('../../../../main/agents', () => ({
 
 vi.mock('../../../../main/process-manager/utils/envBuilder', () => ({
 	buildChildProcessEnv: vi.fn(() => ({ PATH: '/usr/bin' })),
-	collectMaestroEnvVars: vi.fn(() => ({})),
+	collectCldexEnvVars: vi.fn(() => ({})),
 }));
 
 vi.mock('../../../../main/process-manager/utils/imageUtils', () => ({
@@ -362,7 +362,7 @@ describe('ChildProcessSpawner', () => {
 		});
 	});
 
-	// MAESTRO-153: a wizard prompt carrying a NUL byte made Node refuse the spawn
+	// CLDEX-153: a wizard prompt carrying a NUL byte made Node refuse the spawn
 	// ("The argument 'args[4]' must be a string without null bytes").
 	describe('NUL bytes in arguments', () => {
 		it('drops them from the prompt and every other argument before spawning', () => {
@@ -391,7 +391,7 @@ describe('ChildProcessSpawner', () => {
 		});
 	});
 
-	describe('prompt too long for argv on Linux/macOS (MAESTRO-VR)', () => {
+	describe('prompt too long for argv on Linux/macOS (CLDEX-VR)', () => {
 		const longPrompt = 'x'.repeat(POSIX_PROMPT_ARGV_MAX_BYTES + 1);
 		const stdinCapable = { supportsStreamJsonInput: false, supportsPromptViaStdin: true } as any;
 
@@ -534,7 +534,7 @@ describe('ChildProcessSpawner', () => {
 			);
 
 			const pidFile = processes.get('test-session')?.sshRemotePidFile;
-			expect(pidFile).toMatch(/^\/tmp\/maestro-agent-[0-9a-f-]+\.pid$/);
+			expect(pidFile).toMatch(/^\/tmp\/cldex-agent-[0-9a-f-]+\.pid$/);
 			const written = mockChildProcess.stdin.write.mock.calls[0][0] as string;
 			expect(written).toContain(`printf '%s %s\\n' "$$"`);
 			expect(written).toContain(pidFile);
@@ -927,7 +927,7 @@ describe('ChildProcessSpawner', () => {
 			vi.mocked(getAgentCapabilities).mockReturnValueOnce({
 				supportsStreamJsonInput: false,
 			} as any);
-			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/maestro-image-0.png');
+			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/cldex-image-0.png');
 
 			const { spawner } = createTestContext();
 
@@ -944,7 +944,7 @@ describe('ChildProcessSpawner', () => {
 
 			const spawnArgs = mockSpawn.mock.calls[0][1] as string[];
 			expect(spawnArgs).toContain('-i');
-			expect(spawnArgs).toContain('/tmp/maestro-image-0.png');
+			expect(spawnArgs).toContain('/tmp/cldex-image-0.png');
 			// Should NOT have --input-format since this agent doesn't support it
 			expect(spawnArgs).not.toContain('--input-format');
 		});
@@ -953,7 +953,7 @@ describe('ChildProcessSpawner', () => {
 			vi.mocked(getAgentCapabilities).mockReturnValueOnce({
 				supportsStreamJsonInput: false,
 			} as any);
-			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/maestro-image-0.png');
+			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/cldex-image-0.png');
 
 			const { spawner } = createTestContext();
 
@@ -973,7 +973,7 @@ describe('ChildProcessSpawner', () => {
 			const spawnArgs = mockSpawn.mock.calls[0][1] as string[];
 			expect(spawnArgs).toContain('-p');
 			const promptArg = spawnArgs[spawnArgs.indexOf('-p') + 1];
-			expect(promptArg).toContain('@/tmp/maestro-image-0.png');
+			expect(promptArg).toContain('@/tmp/cldex-image-0.png');
 			expect(promptArg).toContain('describe this image');
 		});
 	});
@@ -984,7 +984,7 @@ describe('ChildProcessSpawner', () => {
 				supportsStreamJsonInput: false,
 				imageResumeMode: 'prompt-embed',
 			} as any);
-			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/maestro-image-0.png');
+			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/cldex-image-0.png');
 
 			const { spawner } = createTestContext();
 
@@ -1006,7 +1006,7 @@ describe('ChildProcessSpawner', () => {
 			expect(spawnArgs).toContain('--');
 			const promptArg = spawnArgs[spawnArgs.indexOf('--') + 1];
 			expect(promptArg).toContain('[Attached images:');
-			expect(promptArg).toContain('/tmp/maestro-image-0.png');
+			expect(promptArg).toContain('/tmp/cldex-image-0.png');
 			expect(promptArg).toContain('describe this image');
 		});
 
@@ -1015,7 +1015,7 @@ describe('ChildProcessSpawner', () => {
 				supportsStreamJsonInput: false,
 				imageResumeMode: 'prompt-embed',
 			} as any);
-			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/maestro-image-0.png');
+			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/cldex-image-0.png');
 
 			const { spawner } = createTestContext();
 
@@ -1034,7 +1034,7 @@ describe('ChildProcessSpawner', () => {
 			const spawnArgs = mockSpawn.mock.calls[0][1] as string[];
 			// Should have -i flag (initial spawn uses it)
 			expect(spawnArgs).toContain('-i');
-			expect(spawnArgs).toContain('/tmp/maestro-image-0.png');
+			expect(spawnArgs).toContain('/tmp/cldex-image-0.png');
 		});
 
 		it('should send modified prompt via stdin in resume mode when promptViaStdin is true', () => {
@@ -1042,7 +1042,7 @@ describe('ChildProcessSpawner', () => {
 				supportsStreamJsonInput: false,
 				imageResumeMode: 'prompt-embed',
 			} as any);
-			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/maestro-image-0.png');
+			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/cldex-image-0.png');
 
 			const { spawner } = createTestContext();
 
@@ -1067,7 +1067,7 @@ describe('ChildProcessSpawner', () => {
 			// The modified prompt with image prefix should be sent via stdin
 			const writtenData = mockChildProcess.stdin.write.mock.calls[0][0];
 			expect(writtenData).toContain('[Attached images:');
-			expect(writtenData).toContain('/tmp/maestro-image-0.png');
+			expect(writtenData).toContain('/tmp/cldex-image-0.png');
 			expect(writtenData).toContain('describe this image');
 		});
 
@@ -1077,8 +1077,8 @@ describe('ChildProcessSpawner', () => {
 				imageResumeMode: 'prompt-embed',
 			} as any);
 			vi.mocked(saveImageToTempFile)
-				.mockReturnValueOnce('/tmp/maestro-image-0.png')
-				.mockReturnValueOnce('/tmp/maestro-image-1.jpg');
+				.mockReturnValueOnce('/tmp/cldex-image-0.png')
+				.mockReturnValueOnce('/tmp/cldex-image-1.jpg');
 
 			const { spawner } = createTestContext();
 
@@ -1096,8 +1096,8 @@ describe('ChildProcessSpawner', () => {
 			const spawnArgs = mockSpawn.mock.calls[0][1] as string[];
 			expect(spawnArgs).not.toContain('-i');
 			const promptArg = spawnArgs[spawnArgs.indexOf('--') + 1];
-			expect(promptArg).toContain('/tmp/maestro-image-0.png');
-			expect(promptArg).toContain('/tmp/maestro-image-1.jpg');
+			expect(promptArg).toContain('/tmp/cldex-image-0.png');
+			expect(promptArg).toContain('/tmp/cldex-image-1.jpg');
 			expect(promptArg).toContain('compare these images');
 		});
 
@@ -1106,7 +1106,7 @@ describe('ChildProcessSpawner', () => {
 				supportsStreamJsonInput: false,
 				imageResumeMode: undefined,
 			} as any);
-			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/maestro-image-0.png');
+			vi.mocked(saveImageToTempFile).mockReturnValueOnce('/tmp/cldex-image-0.png');
 
 			const { spawner } = createTestContext();
 
@@ -1125,18 +1125,18 @@ describe('ChildProcessSpawner', () => {
 			const spawnArgs = mockSpawn.mock.calls[0][1] as string[];
 			// Should have -f flag (uses default file-based args)
 			expect(spawnArgs).toContain('-f');
-			expect(spawnArgs).toContain('/tmp/maestro-image-0.png');
+			expect(spawnArgs).toContain('/tmp/cldex-image-0.png');
 		});
 	});
 
 	// ----------------------------------------------------------------
-	// Windows batch-file spawning (MAESTRO-Q8)
+	// Windows batch-file spawning (CLDEX-Q8)
 	//
 	// Node.js throws "spawn EINVAL" when asked to spawn a .cmd/.bat file
 	// without a shell. npm-installed agent CLIs resolve to such shims on
 	// Windows, so the spawner must auto-enable shell for them.
 	// ----------------------------------------------------------------
-	describe('Windows batch-file handling (MAESTRO-Q8)', () => {
+	describe('Windows batch-file handling (CLDEX-Q8)', () => {
 		beforeEach(() => {
 			vi.mocked(isWindows).mockReturnValue(true);
 		});
@@ -1166,10 +1166,10 @@ describe('ChildProcessSpawner', () => {
 			expect(mockChildProcess.stdin.end).toHaveBeenCalledOnce();
 		});
 
-		// MAESTRO-NM / MAESTRO-16E: `agy -p <prompt>` overran the Windows command
+		// CLDEX-NM / CLDEX-16E: `agy -p <prompt>` overran the Windows command
 		// line limit (spawn ENAMETOOLONG). Antigravity reads the prompt as one
 		// stream-json line on stdin instead, and drops any prompt given by flag.
-		it('delivers a long Antigravity prompt as one stream-json line on stdin (MAESTRO-NM)', () => {
+		it('delivers a long Antigravity prompt as one stream-json line on stdin (CLDEX-NM)', () => {
 			const { spawner } = createTestContext();
 			const agy = getAgentDefinition('antigravity')!;
 			const capabilities = getRealAgentCapabilities('antigravity');

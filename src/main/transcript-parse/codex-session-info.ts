@@ -97,10 +97,10 @@ export function isSystemContextMessage(text: string): boolean {
 	) {
 		return true;
 	}
-	// Skip markdown-formatted system context (e.g., "# Context Your name is **Maestro Codex**...")
+	// Skip markdown-formatted system context (e.g., "# Context Your name is **Cldex Codex**...")
 	if (
 		trimmed.startsWith('# Context') ||
-		trimmed.startsWith('# Maestro System Context') ||
+		trimmed.startsWith('# Cldex System Context') ||
 		trimmed.startsWith('# System Context')
 	) {
 		return true;

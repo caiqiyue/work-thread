@@ -413,13 +413,13 @@ export function TabSwitcherModal({
 			await Promise.all(
 				namedTabs.map((tab) => {
 					if (effectiveAgentId === 'claude-code') {
-						return window.maestro.claude
+						return window.cldex.claude
 							.updateSessionName(projectRoot, tab.agentSessionId!, tab.name!)
 							.catch((err) =>
 								logger.warn('[TabSwitcher] Failed to sync tab name:', undefined, err)
 							);
 					} else {
-						return window.maestro.agentSessions
+						return window.cldex.agentSessions
 							.setSessionName(effectiveAgentId, projectRoot, tab.agentSessionId!, tab.name!)
 							.catch((err) =>
 								logger.warn('[TabSwitcher] Failed to sync tab name:', undefined, err)
@@ -428,7 +428,7 @@ export function TabSwitcherModal({
 				})
 			);
 			// Then load all named sessions (including the ones we just synced)
-			const sessions = await window.maestro.agentSessions.getAllNamedSessions();
+			const sessions = await window.cldex.agentSessions.getAllNamedSessions();
 			setNamedSessions(sessions.filter((session) => session.agentId === effectiveAgentId));
 			setNamedSessionsLoaded(true);
 		};
@@ -773,19 +773,19 @@ export function TabSwitcherModal({
 					phone
 						? {
 								backgroundColor: theme.colors.bgActivity,
-								// `--maestro-top-inset`, not raw `env()`: an iOS home-screen
+								// `--cldex-top-inset`, not raw `env()`: an iOS home-screen
 								// web app can report that inset as 0 and shorten the viewport
 								// instead, which puts this header inside the system status bar
 								// layer where it is dimmed and swallows taps. The variable is
 								// the max() of `env()` and the measured shortfall.
-								paddingTop: 'var(--maestro-top-inset, 0px)',
+								paddingTop: 'var(--cldex-top-inset, 0px)',
 								paddingBottom: 'env(safe-area-inset-bottom)',
 								// Sized to the VISIBLE viewport rather than inheriting the
 								// overlay's full height: this surface autofocuses nothing on a
 								// phone now, but the user can still tap the filter field, and
 								// the keyboard slides OVER a layout-viewport-sized sheet
 								// instead of shrinking it - which buries the tab list.
-								height: 'var(--maestro-viewport-height, 100dvh)',
+								height: 'var(--cldex-viewport-height, 100dvh)',
 							}
 						: {
 								...resizableModal.style,

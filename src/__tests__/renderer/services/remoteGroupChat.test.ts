@@ -1,6 +1,6 @@
 /**
  * Tests for the renderer service that answers group chat requests from the
- * WebSocket bridge (maestro-cli `group-chat`, web/mobile).
+ * WebSocket bridge (cldex-cli `group-chat`, web/mobile).
  *
  * Pinned behaviors:
  *  - a remotely started chat joins the Left Bar list but is never opened
@@ -32,7 +32,7 @@ import { createMockSession } from '../../helpers/mockSession';
 
 const createdChat = {
 	id: 'gc-new',
-	name: 'Maestro Release',
+	name: 'Cldex Release',
 	createdAt: 0,
 	moderatorAgentId: 'claude-code',
 	moderatorSessionId: 'group-chat-gc-new-moderator',
@@ -72,7 +72,7 @@ beforeEach(() => {
 		...createdChat,
 		archived,
 	}));
-	(window.maestro as any).groupChat = { ...(window.maestro as any).groupChat, ...mockGroupChat };
+	(window.cldex as any).groupChat = { ...(window.cldex as any).groupChat, ...mockGroupChat };
 
 	useGroupChatStore.setState({
 		groupChats: [],
@@ -82,24 +82,24 @@ beforeEach(() => {
 		unreadGroupChatIds: new Set(),
 	} as never);
 	seedAgents([
-		['id-maestro', 'Maestro'],
+		['id-cldex', 'Cldex'],
 		['id-rc', 'rc'],
-		['id-web', 'RunMaestro.ai', 'codex'],
+		['id-web', 'cldex.invalid', 'codex'],
 	]);
 });
 
 describe('startRemoteGroupChat', () => {
 	it('creates the chat, lists it without opening it, and mentions every participant', async () => {
-		const result = await startRemoteGroupChat('Maestro Release', ['id-rc', 'id-web'], {
+		const result = await startRemoteGroupChat('Cldex Release', ['id-rc', 'id-web'], {
 			message: 'Cut the RC.',
 		});
 
 		expect(result).toEqual({ chatId: 'gc-new' });
 		// Moderator defaults to the first participant's agent type.
-		expect(mockGroupChat.create).toHaveBeenCalledWith('Maestro Release', 'claude-code', undefined);
+		expect(mockGroupChat.create).toHaveBeenCalledWith('Cldex Release', 'claude-code', undefined);
 		expect(mockGroupChat.sendToModerator).toHaveBeenCalledWith(
 			'gc-new',
-			'@rc @RunMaestro.ai\n\nCut the RC.'
+			'@rc @cldex.invalid\n\nCut the RC.'
 		);
 		const store = useGroupChatStore.getState();
 		expect(store.groupChats.map((c) => c.id)).toEqual(['gc-new']);
@@ -114,7 +114,7 @@ describe('startRemoteGroupChat', () => {
 		expect(mockGroupChat.create).toHaveBeenCalledWith('Ship it', 'claude-code', undefined);
 		expect(mockGroupChat.sendToModerator).toHaveBeenCalledWith(
 			'gc-new',
-			'@RunMaestro.ai\n\nShip it'
+			'@cldex.invalid\n\nShip it'
 		);
 	});
 
@@ -195,7 +195,7 @@ describe('list and state', () => {
 		} as never);
 		const chats = await listRemoteGroupChats();
 		expect(chats).toHaveLength(1);
-		expect(chats[0]).toMatchObject({ id: 'gc-new', topic: 'Maestro Release', isActive: true });
+		expect(chats[0]).toMatchObject({ id: 'gc-new', topic: 'Cldex Release', isActive: true });
 	});
 
 	it("reports each chat's unread dot", async () => {

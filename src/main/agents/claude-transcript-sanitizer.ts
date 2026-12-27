@@ -6,7 +6,7 @@
  *
  * Why this exists
  * ---------------
- * maestro-p's interactive turns persist thinking blocks as signature-only
+ * cldex-p's interactive turns persist thinking blocks as signature-only
  * shells: the `thinking` text is empty but a `signature` (bound to the
  * subscription account that produced it) is retained. When the wrapper exits
  * with code 2 mid-turn (Max-plan quota), the controller respawns the same
@@ -27,7 +27,7 @@
  * thinking blocks always carry non-empty reasoning text alongside their
  * signature, and Anthropic's API requires them to be re-sent verbatim when
  * extended thinking is enabled on the next turn - removing them would itself
- * trip the same 400. The signature-only shell pattern is unique to maestro-p,
+ * trip the same 400. The signature-only shell pattern is unique to cldex-p,
  * so the narrow predicate is the only safe target.
  *
  * Transform
@@ -69,7 +69,7 @@ export interface SanitizeResult {
 
 /**
  * Empty-thinking shell: a `thinking` / `redacted_thinking` block whose `thinking`
- * text is the empty string. This is what maestro-p persists for subscription-
+ * text is the empty string. This is what cldex-p persists for subscription-
  * account turns and the only shape we strip. API-account thinking blocks always
  * have non-empty reasoning text and are preserved verbatim.
  *
@@ -238,7 +238,7 @@ async function sanitizeTranscript(transcriptPath: string): Promise<SanitizeResul
 
 	// Pass 2: stream the rewritten transcript to a temp file. Joining the kept
 	// segments with `\n` reproduces every untouched line byte for byte.
-	const tmpPath = `${transcriptPath}.maestro-sanitize.tmp`;
+	const tmpPath = `${transcriptPath}.cldex-sanitize.tmp`;
 	const out = await fsp.open(tmpPath, 'w');
 	try {
 		let block: string[] = [];
@@ -268,7 +268,7 @@ async function sanitizeTranscript(transcriptPath: string): Promise<SanitizeResul
 
 		// Back up the original once (a native copy, never through the heap),
 		// then swap the rewrite in atomically.
-		const backupPath = `${transcriptPath}.maestro-presanitize.bak`;
+		const backupPath = `${transcriptPath}.cldex-presanitize.bak`;
 		await fsp.copyFile(transcriptPath, backupPath, fs.constants.COPYFILE_EXCL).catch((err) => {
 			if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
 		});

@@ -55,32 +55,32 @@ describe('parseAgentMentions', () => {
 		expect(parseAgentMentions('open @notes.md now')).toEqual([]);
 	});
 
-	it('parses a dotted agent name when it is in the roster (the @RunMaestro.ai regression)', () => {
-		const roster = new Set(['runmaestro.ai']);
-		const result = parseAgentMentions('ping @RunMaestro.ai now', roster);
-		expect(result.map((m) => m.mentionName)).toEqual(['RunMaestro.ai']);
+	it('parses a dotted agent name when it is in the roster (the @cldex.invalid regression)', () => {
+		const roster = new Set(['cldex.invalid']);
+		const result = parseAgentMentions('ping @cldex.invalid now', roster);
+		expect(result.map((m) => m.mentionName)).toEqual(['cldex.invalid']);
 		// Slice bounds still map back to the exact token.
 		const [mention] = result;
-		expect('ping @RunMaestro.ai now'.slice(mention.startIndex, mention.endIndex)).toBe(
-			'@RunMaestro.ai'
+		expect('ping @cldex.invalid now'.slice(mention.startIndex, mention.endIndex)).toBe(
+			'@cldex.invalid'
 		);
 	});
 
 	it('parses all three mentions when the middle agent name carries a dot', () => {
-		const roster = new Set(['maestro-marketing', 'runmaestro.ai', 'pedtome-pedsidian']);
+		const roster = new Set(['cldex-marketing', 'cldex.invalid', 'pedtome-pedsidian']);
 		const result = parseAgentMentions(
-			'next? @Maestro-Marketing @RunMaestro.ai @PedTome-Pedsidian',
+			'next? @Cldex-Marketing @cldex.invalid @PedTome-Pedsidian',
 			roster
 		);
 		expect(result.map((m) => m.mentionName)).toEqual([
-			'Maestro-Marketing',
-			'RunMaestro.ai',
+			'Cldex-Marketing',
+			'cldex.invalid',
 			'PedTome-Pedsidian',
 		]);
 	});
 
 	it('still skips a dotted body that is NOT in the roster', () => {
-		expect(parseAgentMentions('open @notes.md now', new Set(['runmaestro.ai']))).toEqual([]);
+		expect(parseAgentMentions('open @notes.md now', new Set(['cldex.invalid']))).toEqual([]);
 	});
 
 	it('skips mid-word mentions like "foo@bar"', () => {
@@ -134,10 +134,10 @@ describe('messageStartsWithAgentMention', () => {
 	});
 
 	it('is true when the leading agent name carries a dot and is in the roster', () => {
-		const roster = new Set(['runmaestro.ai']);
-		expect(messageStartsWithAgentMention('@RunMaestro.ai fix this', roster)).toBe(true);
+		const roster = new Set(['cldex.invalid']);
+		expect(messageStartsWithAgentMention('@cldex.invalid fix this', roster)).toBe(true);
 		// Without the roster the dotted name reads as a file, so the local send stands.
-		expect(messageStartsWithAgentMention('@RunMaestro.ai fix this')).toBe(false);
+		expect(messageStartsWithAgentMention('@cldex.invalid fix this')).toBe(false);
 	});
 
 	it('is false for plain text and empty input', () => {

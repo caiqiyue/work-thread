@@ -8,7 +8,7 @@ import {
 import type { BrowserTab } from '../../../renderer/types';
 import { mockTheme } from '../../helpers/mockTheme';
 
-// lucide-react icons, ResizeObserver, and window.maestro are all mocked globally
+// lucide-react icons, ResizeObserver, and window.cldex are all mocked globally
 // in src/__tests__/setup.ts, so BrowserTabView mounts under jsdom without extra
 // stubbing. The guest <webview> renders as an unknown custom element; its
 // methods (getURL/canGoBack/...) are only touched inside webview event handlers,
@@ -23,7 +23,7 @@ function createBrowserTab(overrides: Partial<BrowserTab> = {}): BrowserTab {
 		canGoBack: false,
 		canGoForward: false,
 		isLoading: false,
-		partition: 'persist:maestro-browser-profile-default',
+		partition: 'persist:cldex-browser-profile-default',
 		...overrides,
 	};
 }

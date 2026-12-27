@@ -19,20 +19,20 @@ import { RULE_SCOPES, ACTION_KINDS, RISKS, SIGNAL_KINDS } from './types';
 import { validatePlan, type PianolaPlan, type PianolaTask } from './pianola-tasks';
 import { matchHasNarrowingPredicate } from './pianola-policy';
 
-/** Editable rules file (JSON array of PianolaRule), in the Maestro config dir. */
-export const PIANOLA_RULES_FILENAME = 'maestro-pianola-rules.json';
+/** Editable rules file (JSON array of PianolaRule), in the Cldex config dir. */
+export const PIANOLA_RULES_FILENAME = 'cldex-pianola-rules.json';
 
-/** Persisted orchestrator plans (JSON), in the Maestro config dir. */
-export const PIANOLA_PLANS_FILENAME = 'maestro-pianola-plans.json';
+/** Persisted orchestrator plans (JSON), in the Cldex config dir. */
+export const PIANOLA_PLANS_FILENAME = 'cldex-pianola-plans.json';
 
-/** Append-only decision audit log (JSON Lines), in the Maestro config dir. */
+/** Append-only decision audit log (JSON Lines), in the Cldex config dir. */
 export const PIANOLA_DECISIONS_FILENAME = 'pianola-decisions.jsonl';
 
-/** Learned decision profiles (JSON), in the Maestro config dir. */
-export const PIANOLA_PROFILES_FILENAME = 'maestro-pianola-profiles.json';
+/** Learned decision profiles (JSON), in the Cldex config dir. */
+export const PIANOLA_PROFILES_FILENAME = 'cldex-pianola-profiles.json';
 
-/** Staged learning suggestions (JSON), in the Maestro config dir. */
-export const PIANOLA_SUGGESTIONS_FILENAME = 'maestro-pianola-suggestions.json';
+/** Staged learning suggestions (JSON), in the Cldex config dir. */
+export const PIANOLA_SUGGESTIONS_FILENAME = 'cldex-pianola-suggestions.json';
 
 /** Max characters stored for a single profile (guards against runaway writes). */
 export const PIANOLA_PROFILE_MAX_CHARS = 100_000;
@@ -355,8 +355,8 @@ export function validatePianolaPlansFile(raw: unknown): PianolaPlansFile {
 	return result;
 }
 
-/** Filename for the persisted supervised-target registry, in the Maestro config dir. */
-export const PIANOLA_SUPERVISOR_FILENAME = 'maestro-pianola-supervisor.json';
+/** Filename for the persisted supervised-target registry, in the Cldex config dir. */
+export const PIANOLA_SUPERVISOR_FILENAME = 'cldex-pianola-supervisor.json';
 
 /** The two kinds of background process the desktop supervisor keeps alive. */
 export type PianolaSupervisedKind = 'watch' | 'orchestrate';

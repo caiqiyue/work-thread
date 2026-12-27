@@ -8,7 +8,7 @@ import { ToggleSettingRow } from './ToggleSettingRow';
 
 interface LeftSidePanelSectionProps {
 	theme: Theme;
-	maestroCueEnabled: boolean;
+	cldexCueEnabled: boolean;
 	showStarredSessionsSection: boolean;
 	setShowStarredSessionsSection: (enabled: boolean) => void;
 	showLeftPanelGroupMemberCount: boolean;
@@ -41,7 +41,7 @@ function MonoExample({ children }: { children: ReactNode }) {
 
 export function LeftSidePanelSection({
 	theme,
-	maestroCueEnabled,
+	cldexCueEnabled,
 	showStarredSessionsSection,
 	setShowStarredSessionsSection,
 	showLeftPanelGroupMemberCount,
@@ -104,7 +104,7 @@ export function LeftSidePanelSection({
 						description={
 							<>
 								When the left side bar is collapsed, label each agent with two letters from its name
-								(e.g. <MonoExample>MR</MonoExample> for Maestro RC), tinted with its status color.
+								(e.g. <MonoExample>MR</MonoExample> for Cldex RC), tinted with its status color.
 								Letters are picked so no two agents share a label. Turn off to show a plain status
 								dot.
 							</>
@@ -166,11 +166,11 @@ export function LeftSidePanelSection({
 					ariaLabel="Show git change indicator in left side bar"
 					borderTop
 				/>
-				{maestroCueEnabled && (
+				{cldexCueEnabled && (
 					<ToggleSettingRow
 						theme={theme}
 						title="Show Cue indicator"
-						description="Display the lightning-bolt indicator next to agents with active Maestro Cue subscriptions."
+						description="Display the lightning-bolt indicator next to agents with active Cldex Cue subscriptions."
 						checked={showLeftPanelCueIndicator}
 						onChange={setShowLeftPanelCueIndicator}
 						ariaLabel="Show Cue indicator in left side bar"

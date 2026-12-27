@@ -13,7 +13,7 @@ import { currentWebLoginUser, signOutWebLogin } from '../../../renderer/services
 const originalLocation = window.location;
 
 function setConfig(config: unknown): void {
-	(window as unknown as { __MAESTRO_CONFIG__?: unknown }).__MAESTRO_CONFIG__ = config;
+	(window as unknown as { __CLDEX_CONFIG__?: unknown }).__CLDEX_CONFIG__ = config;
 }
 
 function href(): string {
@@ -31,7 +31,7 @@ describe('webLoginSession', () => {
 	});
 
 	afterEach(() => {
-		delete (window as unknown as { __MAESTRO_CONFIG__?: unknown }).__MAESTRO_CONFIG__;
+		delete (window as unknown as { __CLDEX_CONFIG__?: unknown }).__CLDEX_CONFIG__;
 		Object.defineProperty(window, 'location', {
 			configurable: true,
 			writable: true,

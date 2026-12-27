@@ -1,5 +1,5 @@
 /**
- * useAgentUsageListener - registers `window.maestro.process.onUsage`
+ * useAgentUsageListener - registers `window.cldex.process.onUsage`
  *
  * Updates per-tab and per-session usage stats via the batched updater.
  * Estimates context-window % using `estimateContextUsage`; falls back to
@@ -40,7 +40,7 @@ export function useAgentUsageListener(deps: UseAgentUsageListenerDeps): void {
 	useEffect(() => {
 		const getSessions = () => useSessionStore.getState().sessions;
 
-		const unsubscribe = window.maestro.process.onUsage((sessionId: string, usageStats) => {
+		const unsubscribe = window.cldex.process.onUsage((sessionId: string, usageStats) => {
 			// Window scoping: ignore agents this window doesn't own (broadcast events).
 			if (!ownedGate.current?.(sessionId)) return;
 			const parsed = parseSessionId(sessionId);

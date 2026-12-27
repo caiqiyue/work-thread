@@ -6,7 +6,7 @@ import { ProviderAvailabilityBar } from '../ui/ProviderAvailabilityBar';
 import { AgentConfigPanel } from '../shared/AgentConfigPanel';
 import { isBetaAgent } from '../../../shared/agentMetadata';
 import { isAdaptiveModeDefaultOn } from '../../../shared/agentConstants';
-import { buildMaestroUrl } from '../../utils/buildMaestroUrl';
+import { buildCldexUrl } from '../../utils/buildCldexUrl';
 import { SUPPORTED_AGENTS } from './types';
 import type { AgentPickerGridProps } from './types';
 import { openUrl } from '../../utils/openUrl';
@@ -28,10 +28,10 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 	customAgentPaths,
 	customAgentArgs,
 	customAgentEnvVars,
-	enableMaestroPByAgent,
-	maestroPModeByAgent,
-	maestroPPathByAgent,
-	detectedMaestroPPath,
+	enableCldexPByAgent,
+	cldexPModeByAgent,
+	cldexPPathByAgent,
+	detectedCldexPPath,
 	agentConfigs,
 	availableModels,
 	loadingModels,
@@ -41,9 +41,9 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 	onDismissDebug,
 	onCustomPathChange,
 	onCustomArgsChange,
-	onEnableMaestroPChange,
-	onMaestroPModeChange,
-	onMaestroPPathChange,
+	onEnableCldexPChange,
+	onCldexPModeChange,
+	onCldexPPathChange,
 	onEnvVarKeyChange,
 	onEnvVarValueChange,
 	onEnvVarRemove,
@@ -294,12 +294,12 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 											onRefreshAgent={() => onRefreshAgent(agent.id)}
 											refreshingAgent={refreshingAgent === agent.id}
 											showBuiltInEnvVars
-											enableMaestroP={
-												enableMaestroPByAgent?.[agent.id] ?? isAdaptiveModeDefaultOn(agent.id)
+											enableCldexP={
+												enableCldexPByAgent?.[agent.id] ?? isAdaptiveModeDefaultOn(agent.id)
 											}
-											onEnableMaestroPChange={
-												onEnableMaestroPChange
-													? (value) => onEnableMaestroPChange(agent.id, value)
+											onEnableCldexPChange={
+												onEnableCldexPChange
+													? (value) => onEnableCldexPChange(agent.id, value)
 													: undefined
 											}
 											codexAutoResetOnExhaustion={codexAutoResetByAgent?.[agent.id] ?? false}
@@ -315,22 +315,22 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 													? (value) => onCodexAutoResetChange(agent.id, value)
 													: undefined
 											}
-											maestroPMode={maestroPModeByAgent?.[agent.id] ?? 'dynamic'}
-											onMaestroPModeChange={
-												onMaestroPModeChange
-													? (mode) => onMaestroPModeChange(agent.id, mode)
+											cldexPMode={cldexPModeByAgent?.[agent.id] ?? 'dynamic'}
+											onCldexPModeChange={
+												onCldexPModeChange
+													? (mode) => onCldexPModeChange(agent.id, mode)
 													: undefined
 											}
-											maestroPPath={maestroPPathByAgent?.[agent.id] ?? ''}
-											onMaestroPPathChange={
-												onMaestroPPathChange
-													? (value) => onMaestroPPathChange(agent.id, value)
+											cldexPPath={cldexPPathByAgent?.[agent.id] ?? ''}
+											onCldexPPathChange={
+												onCldexPPathChange
+													? (value) => onCldexPPathChange(agent.id, value)
 													: undefined
 											}
-											onMaestroPPathBlur={() => {
+											onCldexPPathBlur={() => {
 												/* Saved on agent create */
 											}}
-											detectedMaestroPPath={detectedMaestroPPath}
+											detectedCldexPPath={detectedCldexPPath}
 										/>
 									</div>
 								)}
@@ -349,11 +349,13 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 					style={{ color: theme.colors.accent }}
 					onClick={() =>
 						openUrl(
-							buildMaestroUrl('https://docs.runmaestro.ai/autorun-playbooks#environment-variables')
+							buildCldexUrl(
+								'https://github.com/caiqiyue/work-thread/blob/main/docs/autorun-playbooks.md#environment-variables'
+							)
 						)
 					}
 				>
-					{t('MAESTRO_SESSION_RESUMED')}
+					{t('CLDEX_SESSION_RESUMED')}
 				</button>{' '}
 				{t('to skip on resumed sessions.')}
 			</p>

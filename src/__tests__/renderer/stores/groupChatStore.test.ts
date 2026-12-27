@@ -106,8 +106,8 @@ describe('groupChatStore', () => {
 	// ==========================================================================
 
 	describe('per-chat view preferences', () => {
-		const VIEW_PREFS_KEY = 'maestro.groupChat.viewPrefs';
-		const LEGACY_KEY = 'maestro.groupChat.moderatorOnlyView';
+		const VIEW_PREFS_KEY = 'cldex.groupChat.viewPrefs';
+		const LEGACY_KEY = 'cldex.groupChat.moderatorOnlyView';
 
 		beforeEach(() => {
 			installLocalStorageMock();

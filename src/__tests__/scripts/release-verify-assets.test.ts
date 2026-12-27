@@ -20,7 +20,7 @@ const VERSION = '1.1.3-RC';
 const entry = (file: string, status = 'Valid') => ({
 	file,
 	status,
-	subject: 'CN=Pedram Amini, O=Pedram Amini, L=Austin, S=tx, C=US',
+	subject: 'CN=cldex contributors, O=cldex contributors, L=Workflow, S=tx, C=US',
 });
 const validReport = () => signedWindowsExecutables(VERSION).map((file) => entry(file));
 
@@ -33,7 +33,7 @@ describe('release verify: truncated assets', () => {
 		expect(
 			truncatedAssetNames([
 				{ name: WINDOWS_SIGNATURE_ASSET, size: 451 },
-				{ name: `Maestro-Setup-${VERSION}-x64.exe`, size: 451_403_408 },
+				{ name: `Cldex-Setup-${VERSION}-x64.exe`, size: 451_403_408 },
 				{ name: 'latest.yml', size: 360 },
 			])
 		).toEqual([]);
@@ -44,13 +44,13 @@ describe('release verify: truncated assets', () => {
 			truncatedAssetNames([
 				{ name: 'notes.json', size: 451 },
 				{ name: `x-${WINDOWS_SIGNATURE_ASSET}`, size: 451 },
-				{ name: `maestro-${VERSION}-amd64.deb`, size: 999_999 },
+				{ name: `cldex-${VERSION}-amd64.deb`, size: 999_999 },
 				{ name: 'latest-mac.yml', size: 0 },
 			])
 		).toEqual([
 			'notes.json',
 			`x-${WINDOWS_SIGNATURE_ASSET}`,
-			`maestro-${VERSION}-amd64.deb`,
+			`cldex-${VERSION}-amd64.deb`,
 			'latest-mac.yml',
 		]);
 	});
@@ -61,13 +61,13 @@ describe('release verify: macOS update manifest', () => {
 		[
 			`version: ${version}`,
 			'files:',
-			`  - url: maestro-${version}-${arch}-mac.zip`,
+			`  - url: cldex-${version}-${arch}-mac.zip`,
 			'    sha512: zip-sha',
 			'    size: 1000000',
-			`  - url: maestro-${version}-${arch}-mac.dmg`,
+			`  - url: cldex-${version}-${arch}-mac.dmg`,
 			'    sha512: dmg-sha',
 			'    size: 2000000',
-			`path: maestro-${version}-${arch}-mac.zip`,
+			`path: cldex-${version}-${arch}-mac.zip`,
 			'sha512: zip-sha',
 			`releaseDate: '2026-12-23T17:00:00.000Z'`,
 		].join('\n');
@@ -75,17 +75,17 @@ describe('release verify: macOS update manifest', () => {
 	it('merges x64 and arm64 manifests without losing either architecture', () => {
 		const merged = mergeMacUpdaterManifests(manifest('x64'), manifest('arm64'));
 		expect(macUpdaterManifestProblem(merged, VERSION)).toBeNull();
-		expect(merged).toContain(`maestro-${VERSION}-x64-mac.zip`);
-		expect(merged).toContain(`maestro-${VERSION}-arm64-mac.dmg`);
+		expect(merged).toContain(`cldex-${VERSION}-x64-mac.zip`);
+		expect(merged).toContain(`cldex-${VERSION}-arm64-mac.dmg`);
 	});
 
 	it('does not duplicate a file both manifests already list', () => {
 		const withDuplicate = manifest('arm64').replace(
 			'files:\n',
-			`files:\n  - url: maestro-${VERSION}-x64-mac.zip\n    sha512: zip-sha\n    size: 1000000\n`
+			`files:\n  - url: cldex-${VERSION}-x64-mac.zip\n    sha512: zip-sha\n    size: 1000000\n`
 		);
 		const merged = mergeMacUpdaterManifests(manifest('x64'), withDuplicate);
-		const occurrences = merged.split(`maestro-${VERSION}-x64-mac.zip`).length - 1;
+		const occurrences = merged.split(`cldex-${VERSION}-x64-mac.zip`).length - 1;
 		expect(occurrences).toBe(1);
 	});
 
@@ -116,7 +116,7 @@ describe('release verify: macOS update manifest', () => {
 });
 
 describe('release verify: Windows signature report', () => {
-	it('accepts a report that covers Setup, Portable and Maestro.exe, all Valid', () => {
+	it('accepts a report that covers Setup, Portable and Cldex.exe, all Valid', () => {
 		expect(windowsSignatureProblem(JSON.stringify(validReport()), VERSION)).toBeNull();
 	});
 
@@ -129,20 +129,20 @@ describe('release verify: Windows signature report', () => {
 	});
 
 	it('fails bad JSON', () => {
-		expect(windowsSignatureProblem('[{"file": "Maestro.exe",', VERSION)).toBe('is not valid JSON');
+		expect(windowsSignatureProblem('[{"file": "Cldex.exe",', VERSION)).toBe('is not valid JSON');
 	});
 
 	it('fails an empty array and a value that is not an array', () => {
 		expect(windowsSignatureProblem('[]', VERSION)).toBe('is not a non-empty JSON array');
-		expect(windowsSignatureProblem(JSON.stringify(entry('Maestro.exe')), VERSION)).toBe(
+		expect(windowsSignatureProblem(JSON.stringify(entry('Cldex.exe')), VERSION)).toBe(
 			'is not a non-empty JSON array'
 		);
 	});
 
 	it('fails a report missing an executable', () => {
-		const report = validReport().filter((e) => e.file !== `Maestro-Portable-${VERSION}-x64.exe`);
+		const report = validReport().filter((e) => e.file !== `Cldex-Portable-${VERSION}-x64.exe`);
 		expect(windowsSignatureProblem(JSON.stringify(report), VERSION)).toBe(
-			`does not cover Maestro-Portable-${VERSION}-x64.exe`
+			`does not cover Cldex-Portable-${VERSION}-x64.exe`
 		);
 	});
 

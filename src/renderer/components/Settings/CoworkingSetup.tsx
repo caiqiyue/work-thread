@@ -4,7 +4,7 @@
  * Lists every supported agent with its current install status and per-agent
  * Install / Uninstall buttons, plus an "Install for all" convenience button.
  *
- * Install writes the `maestro-coworking` MCP entry into the agent's user-level
+ * Install writes the `cldex-coworking` MCP entry into the agent's user-level
  * config file (e.g. `~/.claude.json`, `~/.codex/config.toml`). After install,
  * the user must restart any open agent tabs of that type for the change to be
  * picked up - we surface that explicitly via toast.
@@ -91,7 +91,7 @@ export function CoworkingSetup({ theme }: CoworkingSetupProps) {
 	const refresh = useCallback(async () => {
 		// Defensive: in test harnesses (or older preload bundles) the namespace
 		// may not exist. Treat as "no agents detected" rather than crashing.
-		const bridge = window.maestro?.coworking;
+		const bridge = window.cldex?.coworking;
 		if (!bridge) {
 			setStatuses([]);
 			setLoading(false);
@@ -121,7 +121,7 @@ export function CoworkingSetup({ theme }: CoworkingSetupProps) {
 			if (busyAll || busyAgentId) return;
 			setBusyAgentId(agentId);
 			try {
-				await window.maestro.coworking.install(agentId);
+				await window.cldex.coworking.install(agentId);
 				notifyToast({
 					color: 'green',
 					title: 'Coworking installed',
@@ -146,7 +146,7 @@ export function CoworkingSetup({ theme }: CoworkingSetupProps) {
 			if (busyAll || busyAgentId) return;
 			setBusyAgentId(agentId);
 			try {
-				await window.maestro.coworking.uninstall(agentId);
+				await window.cldex.coworking.uninstall(agentId);
 				notifyToast({
 					color: 'theme',
 					title: 'Coworking uninstalled',
@@ -171,7 +171,7 @@ export function CoworkingSetup({ theme }: CoworkingSetupProps) {
 		if (busyAll || busyAgentId) return;
 		setBusyAll(true);
 		try {
-			const results = await window.maestro.coworking.installAll();
+			const results = await window.cldex.coworking.installAll();
 			const failures = results.filter((r) => !r.ok);
 			if (failures.length === 0) {
 				notifyToast({
@@ -213,9 +213,9 @@ export function CoworkingSetup({ theme }: CoworkingSetupProps) {
 						Coworking Setup
 					</div>
 					<div className="text-xs mt-0.5" style={{ color: theme.colors.textDim }}>
-						Install the Maestro coworking MCP server into each agent's user-level config so the
-						agent can read terminal scrollback and browser tabs on demand. Enable "Interaction" per
-						agent to also let it drive browser tabs (navigate, click, type, eval, screenshot).
+						Install the Cldex coworking MCP server into each agent's user-level config so the agent
+						can read terminal scrollback and browser tabs on demand. Enable "Interaction" per agent
+						to also let it drive browser tabs (navigate, click, type, eval, screenshot).
 					</div>
 				</div>
 				<button

@@ -1,5 +1,5 @@
 /**
- * Maestro Plugin Host API contract version.
+ * Cldex Plugin Host API contract version.
  *
  * This is the SINGLE source of truth for the version of the host surface that
  * plugins are written against. It becomes a permanent, semver-managed public
@@ -13,7 +13,7 @@
  * - Bump the MAJOR when REMOVING or changing the meaning of any existing
  *   contribution point, manifest field, or host capability.
  *
- * A plugin declares the minimum host API it needs via `maestro.minHostApi` in
+ * A plugin declares the minimum host API it needs via `cldex.minHostApi` in
  * its plugin.json. The host loads the plugin only when its own version
  * satisfies that minimum (same-major, host >= min). See isHostApiCompatible.
  */
@@ -21,7 +21,7 @@
 import semver from 'semver';
 
 /**
- * The host API version this Maestro build implements. Bumped to 1.16.0 for three
+ * The host API version this Cldex build implements. Bumped to 1.16.0 for three
  * backward-compatible additions: the metadata-only `session.activated` event
  * topic (`{ sessionId, tabId? }`, opaque ids only, fired when the focused agent
  * changes), the `sessions.focus` method plus its narrow `sessions:focus`

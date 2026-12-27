@@ -1,13 +1,13 @@
 /**
- * Tests for `maestro-cli dispatch --shell` and `maestro-cli shell read / stop`.
+ * Tests for `cldex-cli dispatch --shell` and `cldex-cli shell read / stop`.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
-import type * as MaestroClientModule from '../../../cli/services/maestro-client';
+import type * as CldexClientModule from '../../../cli/services/cldex-client';
 
-vi.mock('../../../cli/services/maestro-client', async (importOriginal) => ({
-	...(await importOriginal<typeof MaestroClientModule>()),
-	withMaestroClient: vi.fn(),
+vi.mock('../../../cli/services/cldex-client', async (importOriginal) => ({
+	...(await importOriginal<typeof CldexClientModule>()),
+	withCldexClient: vi.fn(),
 }));
 vi.mock('../../../cli/services/storage', () => ({
 	resolveAgentId: vi.fn((id: string) => `${id}-full`),
@@ -17,7 +17,7 @@ vi.mock('../../../cli/services/storage', () => ({
 
 import { runDispatch, type DispatchOptions } from '../../../cli/commands/dispatch';
 import { shellRead, shellStop } from '../../../cli/commands/shell';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 
 const sendCommand = vi.fn();
 const run = (fields: Record<string, unknown> = {}) => ({
@@ -40,9 +40,7 @@ let err: MockInstance;
 beforeEach(() => {
 	vi.clearAllMocks();
 	sendCommand.mockReset();
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
-		action({ sendCommand } as never)
-	);
+	vi.mocked(withCldexClient).mockImplementation(async (action) => action({ sendCommand } as never));
 	log = vi.spyOn(console, 'log').mockImplementation(() => {});
 	err = vi.spyOn(console, 'error').mockImplementation(() => {});
 	vi.spyOn(process, 'exit').mockImplementation((code) => {

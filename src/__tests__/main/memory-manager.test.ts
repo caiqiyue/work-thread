@@ -33,7 +33,7 @@ const codex = () =>
 
 describe('memory-manager', () => {
 	beforeEach(() => {
-		tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'maestro-memory-test-'));
+		tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-memory-test-'));
 	});
 
 	afterEach(() => {

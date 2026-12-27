@@ -35,18 +35,16 @@ function makeSession(id: string, overrides: Partial<Session> = {}): Session {
 describe('AgentCountTrendChart', () => {
 	beforeEach(() => {
 		clearCachedResources();
-		vi.mocked(window.maestro.stats.getSessionLifecycle).mockResolvedValue([]);
+		vi.mocked(window.cldex.stats.getSessionLifecycle).mockResolvedValue([]);
 	});
 
 	it('fetches lifecycle rows for all time, whatever the selected range', async () => {
 		render(<AgentCountTrendChart sessions={[]} timeRange="week" theme={theme} />);
-		await waitFor(() =>
-			expect(window.maestro.stats.getSessionLifecycle).toHaveBeenCalledWith('all')
-		);
+		await waitFor(() => expect(window.cldex.stats.getSessionLifecycle).toHaveBeenCalledWith('all'));
 	});
 
 	it('reports the live count, created, and deleted agents, ignoring terminals', async () => {
-		vi.mocked(window.maestro.stats.getSessionLifecycle).mockResolvedValue([
+		vi.mocked(window.cldex.stats.getSessionLifecycle).mockResolvedValue([
 			{
 				id: 'row-1',
 				sessionId: 'deleted-agent',
@@ -77,7 +75,7 @@ describe('AgentCountTrendChart', () => {
 	});
 
 	it('shows a failed lifecycle fetch as an error with a retry, not as a chart', async () => {
-		vi.mocked(window.maestro.stats.getSessionLifecycle).mockRejectedValue(
+		vi.mocked(window.cldex.stats.getSessionLifecycle).mockRejectedValue(
 			new Error('stats db unavailable')
 		);
 
@@ -94,28 +92,26 @@ describe('AgentCountTrendChart', () => {
 
 	it('refetches only when the lifecycle table changes', async () => {
 		let notify: ((table?: string) => void) | undefined;
-		vi.mocked(window.maestro.stats.onStatsUpdate).mockImplementation((cb) => {
+		vi.mocked(window.cldex.stats.onStatsUpdate).mockImplementation((cb) => {
 			notify = cb as (table?: string) => void;
 			return () => {};
 		});
-		vi.mocked(window.maestro.stats.getSessionLifecycle).mockClear();
+		vi.mocked(window.cldex.stats.getSessionLifecycle).mockClear();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		try {
 			render(<AgentCountTrendChart sessions={[]} timeRange="week" theme={theme} />);
-			await waitFor(() =>
-				expect(window.maestro.stats.getSessionLifecycle).toHaveBeenCalledTimes(1)
-			);
+			await waitFor(() => expect(window.cldex.stats.getSessionLifecycle).toHaveBeenCalledTimes(1));
 
 			notify?.('query_events');
 			await vi.advanceTimersByTimeAsync(2000);
-			expect(window.maestro.stats.getSessionLifecycle).toHaveBeenCalledTimes(1);
+			expect(window.cldex.stats.getSessionLifecycle).toHaveBeenCalledTimes(1);
 
 			notify?.('session_lifecycle');
 			await vi.advanceTimersByTimeAsync(2000);
-			expect(window.maestro.stats.getSessionLifecycle).toHaveBeenCalledTimes(2);
+			expect(window.cldex.stats.getSessionLifecycle).toHaveBeenCalledTimes(2);
 		} finally {
 			vi.useRealTimers();
-			vi.mocked(window.maestro.stats.onStatsUpdate).mockReturnValue(() => {});
+			vi.mocked(window.cldex.stats.onStatsUpdate).mockReturnValue(() => {});
 		}
 	});
 });

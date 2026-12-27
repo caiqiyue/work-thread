@@ -117,7 +117,7 @@ vi.mock('../../../renderer/services/git', () => ({
 }));
 
 vi.mock('../../../prompts', () => ({
-	maestroSystemPrompt: 'Mock system prompt',
+	cldexSystemPrompt: 'Mock system prompt',
 	commitCommandPrompt: 'Mock commit prompt',
 	autorunSynopsisPrompt: 'Mock synopsis prompt',
 }));
@@ -207,8 +207,8 @@ beforeEach(() => {
 	stableDeps.activeSessionIdRef.current = 'session-1';
 	(stableDeps.setActiveSessionId as ReturnType<typeof vi.fn>).mockReset();
 
-	// Mock window.maestro APIs
-	(window as any).maestro = {
+	// Mock window.cldex APIs
+	(window as any).cldex = {
 		notification: { show: vi.fn() },
 		agents: {
 			get: vi.fn().mockResolvedValue({
@@ -534,7 +534,7 @@ describe('useMergeTransferHandlers', () => {
 				if (sendResult.success) {
 					// Allow the async IIFE to execute
 					await new Promise((r) => setTimeout(r, 50));
-					expect((window as any).maestro.process.spawn).toHaveBeenCalled();
+					expect((window as any).cldex.process.spawn).toHaveBeenCalled();
 				}
 			});
 		});
@@ -987,7 +987,7 @@ describe('useMergeTransferHandlers', () => {
 				if (sendResult.success) {
 					// Allow async IIFE to run
 					await new Promise((r) => setTimeout(r, 50));
-					expect((window as any).maestro.process.spawn).toHaveBeenCalledWith(
+					expect((window as any).cldex.process.spawn).toHaveBeenCalledWith(
 						expect.objectContaining({
 							sessionSshRemoteConfig: expect.objectContaining({
 								enabled: true,
@@ -1012,7 +1012,7 @@ describe('useMergeTransferHandlers', () => {
 			});
 
 			// Make agents.get reject
-			(window as any).maestro.agents.get = vi.fn().mockRejectedValue(new Error('Agent not found'));
+			(window as any).cldex.agents.get = vi.fn().mockRejectedValue(new Error('Agent not found'));
 
 			const deps = createMockDeps();
 			const { result } = renderHook(() => useMergeTransferHandlers(deps));
@@ -1185,7 +1185,7 @@ describe('useMergeTransferHandlers', () => {
 			});
 
 			expect(sendResult.success).toBe(true);
-			expect((window as any).maestro.process.spawn).not.toHaveBeenCalled();
+			expect((window as any).cldex.process.spawn).not.toHaveBeenCalled();
 
 			const target = useSessionStore.getState().sessions.find((s) => s.id === 'busy-target')!;
 			const newTab = target.aiTabs.find((t) => t.id === sendResult.newTabId)!;
@@ -1214,7 +1214,7 @@ describe('useMergeTransferHandlers', () => {
 				});
 			});
 
-			expect((window as any).maestro.process.spawn).not.toHaveBeenCalled();
+			expect((window as any).cldex.process.spawn).not.toHaveBeenCalled();
 			const target = useSessionStore.getState().sessions.find((s) => s.id === 'busy-target')!;
 			expect(target.executionQueue).toHaveLength(1);
 		});
@@ -1233,7 +1233,7 @@ describe('useMergeTransferHandlers', () => {
 			});
 
 			await vi.waitFor(() => {
-				expect((window as any).maestro.process.spawn).toHaveBeenCalledTimes(1);
+				expect((window as any).cldex.process.spawn).toHaveBeenCalledTimes(1);
 			});
 			const target = useSessionStore.getState().sessions.find((s) => s.id === 'busy-target')!;
 			expect(target.executionQueue).toHaveLength(0);

@@ -44,7 +44,7 @@ export interface PianolaModalProps {
 /**
  * Pianola dashboard. Two tabs: the decision audit log (what Pianola did and what
  * it escalated) and the editable auto-answer rules. Reads and writes the same
- * files the CLI watcher uses, via the gated `window.maestro.pianola` bridge.
+ * files the CLI watcher uses, via the gated `window.cldex.pianola` bridge.
  */
 export function PianolaModal({ theme, onClose }: PianolaModalProps) {
 	useModalLayer(MODAL_PRIORITIES.PIANOLA_MODAL, 'Pianola', onClose);
@@ -72,9 +72,9 @@ export function PianolaModal({ theme, onClose }: PianolaModalProps) {
 		setLoading(true);
 		try {
 			const [rulesResult, loadedDecisions, loadedSuggestions] = await Promise.all([
-				window.maestro.pianola.getRules(),
-				window.maestro.pianola.getDecisions(500),
-				window.maestro.pianola.getSuggestions(),
+				window.cldex.pianola.getRules(),
+				window.cldex.pianola.getDecisions(500),
+				window.cldex.pianola.getSuggestions(),
 			]);
 			setRules(rulesResult.rules);
 			setRulesMalformed(rulesResult.malformed);
@@ -117,7 +117,7 @@ export function PianolaModal({ theme, onClose }: PianolaModalProps) {
 				return false;
 			}
 			try {
-				const saved = await window.maestro.pianola.saveRules(next);
+				const saved = await window.cldex.pianola.saveRules(next);
 				setRules(saved);
 				return true;
 			} catch (error) {
@@ -163,7 +163,7 @@ export function PianolaModal({ theme, onClose }: PianolaModalProps) {
 
 	const handleApproveRule = useCallback(async (rule: PianolaRule) => {
 		try {
-			const res = await window.maestro.pianola.applySuggestion({ rule });
+			const res = await window.cldex.pianola.applySuggestion({ rule });
 			setRules(res.rules);
 			setSuggestions((prev) =>
 				prev ? { ...prev, proposals: prev.proposals.filter((p) => p.id !== rule.id) } : prev
@@ -178,7 +178,7 @@ export function PianolaModal({ theme, onClose }: PianolaModalProps) {
 
 	const handleApplyProfile = useCallback(async (text: string) => {
 		try {
-			await window.maestro.pianola.applySuggestion({ profile: { text } });
+			await window.cldex.pianola.applySuggestion({ profile: { text } });
 			setSuggestions((prev) => (prev ? { ...prev, previousProfile: text } : prev));
 			notifyToast({
 				color: 'green',
@@ -341,7 +341,7 @@ export function PianolaModal({ theme, onClose }: PianolaModalProps) {
 						className="px-1 rounded"
 						style={{ backgroundColor: theme.colors.bgActivity, color: theme.colors.textMain }}
 					>
-						maestro pianola watch &lt;tab-id&gt;
+						cldex pianola watch &lt;tab-id&gt;
 					</code>
 					. Every decision it makes, here or from the CLI, is recorded above.
 				</div>

@@ -28,7 +28,7 @@ import path from 'node:path';
 
 const REPO_ROOT = path.join(__dirname, '../../..');
 const SEED_DIR = path.join(REPO_ROOT, 'scripts/showcase/seed/data');
-const SESSIONS_SEED = path.join(SEED_DIR, 'maestro-sessions.json');
+const SESSIONS_SEED = path.join(SEED_DIR, 'cldex-sessions.json');
 
 interface SeedQueueItem {
 	id: string;

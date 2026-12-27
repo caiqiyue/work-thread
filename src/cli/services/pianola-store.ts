@@ -2,7 +2,7 @@
  * Pianola CLI storage.
  *
  * Thin wrapper over the shared `createPianolaFsStore` factory: the CLI store
- * reads/writes the Maestro config dir with 2-space-indented JSON. All read /
+ * reads/writes the Cldex config dir with 2-space-indented JSON. All read /
  * validate / atomic-write / compaction logic is shared with the desktop store so
  * the two can never drift; only the data dir and JSON formatting differ here.
  */

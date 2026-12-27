@@ -238,7 +238,7 @@
  * renderEditorBody. Lives here so the shared editor chrome owns its own look
  * rather than depending on an unrelated stylesheet being loaded.
  *
- * Both current consumers (Memory Viewer, Maestro Prompts) edit through the
+ * Both current consumers (Memory Viewer, Cldex Prompts) edit through the
  * CodeMirror `MarkdownEditor` instead - reach for that first, and use these
  * only for a surface where syntax colouring would be noise. The highlight
  * backdrop below is still live: `TextareaHighlightOverlay` paints into it. */
@@ -252,7 +252,7 @@
 	   File Editor font setting like every other editing surface. The literals
 	   are the fallback for the first paint, before the renderer publishes the
 	   variable. */
-	font-family: var(--maestro-font-file-editor, Monaco, Menlo, Consolas, monospace);
+	font-family: var(--cldex-font-file-editor, Monaco, Menlo, Consolas, monospace);
 	font-size: 0.875rem;
 	line-height: 1.5;
 	resize: none;

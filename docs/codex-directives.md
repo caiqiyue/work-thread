@@ -1,6 +1,6 @@
 ---
 title: Codex Assistant Directives
-description: Understanding Codex's structured annotations and Maestro's rendering of them
+description: Understanding Codex's structured annotations and Cldex's rendering of them
 ---
 
 ## What are Codex Assistant Directives?
@@ -11,7 +11,7 @@ Codex can embed structured annotations directly into its assistant responses. Th
 :codex-followup[Design the schema]{prompt="Design the canonical schema for this data model."}
 ```
 
-These directives come from OpenAI's bundled Codex plugin skills, defined in the skill files under `~/.codex/plugins/cache/openai-primary-runtime/`. The grammar is specified in Codex's own source code (`codex-rs/tui/src/assistant_directives.rs`), and Maestro reads and renders them.
+These directives come from OpenAI's bundled Codex plugin skills, defined in the skill files under `~/.codex/plugins/cache/openai-primary-runtime/`. The grammar is specified in Codex's own source code (`codex-rs/tui/src/assistant_directives.rs`), and Cldex reads and renders them.
 
 ## Directive Format
 
@@ -23,7 +23,7 @@ All directives follow this pattern:
 
 - `:`, `::`, or `:::` - One to three colons mark the start. Codex uses one for
   inline directives (`:codex-followup`) and two for block ones (`::git-push`);
-  Maestro accepts either. Four or more is ordinary prose, not a directive.
+  Cldex accepts either. Four or more is ordinary prose, not a directive.
 - `<name>` - The directive type (e.g., `codex-followup`, `code-comment`)
 - `[Label]` - Optional human-readable label. Whether it is shown depends on the
   directive: a followup chip uses it as its caption, a file citation ignores it
@@ -31,9 +31,9 @@ All directives follow this pattern:
 - `{...}` - Attributes. Values may be quoted or bare, and `\"` inside a quoted
   value is a literal quote.
 
-## Which Directives Maestro Renders
+## Which Directives Cldex Renders
 
-Maestro currently renders these known directives:
+Cldex currently renders these known directives:
 
 | Directive              | Rendered As             | User Interaction                              |
 | ---------------------- | ----------------------- | --------------------------------------------- |
@@ -47,7 +47,7 @@ Maestro currently renders these known directives:
 | `::code-comment`       | Review card             | Shows inline feedback                         |
 
 Every git card shows the command before anything runs, and it only offers a
-button when pressing it runs exactly that command. Maestro's git surfaces take
+button when pressing it runs exactly that command. Cldex's git surfaces take
 no target of their own - the runner pushes the checked-out branch, and the
 branch switcher switches without creating - so a directive naming a different
 remote or branch renders as the command plus the reason there is nothing to
@@ -55,13 +55,13 @@ press. A `::git-create-pr` opens the same form the branch pill opens, which
 owns the title, so a suggested title is shown on the control rather than passed
 as a flag.
 
-Maestro deliberately strips these directives (they're not rendered):
+Cldex deliberately strips these directives (they're not rendered):
 
 - `:codex-inline-vis` - Inline visualization syntax (not yet supported)
 
 ## Understanding Followup Chips
 
-When Codex suggests a followup action using `:codex-followup`, Maestro renders it as a clickable chip in the response. The chip shows:
+When Codex suggests a followup action using `:codex-followup`, Cldex renders it as a clickable chip in the response. The chip shows:
 
 - **Label** - What the user sees (e.g., "Design the schema")
 - **Prompt** - The full prompt on hover and accessible via keyboard
@@ -75,11 +75,11 @@ Here's my analysis. You might want to:
 - :codex-followup[Add error handling]{prompt="Add comprehensive error handling"}
 ```
 
-Maestro renders each suggestion as a clickable pill. Hovering shows the full prompt. Clicking sends it as a turn; Alt+clicking fills it into the composer so you can edit first.
+Cldex renders each suggestion as a clickable pill. Hovering shows the full prompt. Clicking sends it as a turn; Alt+clicking fills it into the composer so you can edit first.
 
 ## About File Citations
 
-When Codex references a file using `:codex-file-citation`, Maestro renders it as a clickable link:
+When Codex references a file using `:codex-file-citation`, Cldex renders it as a clickable link:
 
 ```
 :codex-file-citation{path="/src/services/auth.ts" purpose="source"}
@@ -90,7 +90,7 @@ directive's label - a cited path is routinely sixty characters of directory
 nobody is reading, and it lands mid-sentence. The full path is on hover and on
 the accessible name, so a keyboard or screen-reader user gets it too.
 
-Clicking the link opens the file in Maestro's file preview, by the same path as
+Clicking the link opens the file in Cldex's file preview, by the same path as
 any other file link in a message (so it also works for a file on an SSH remote,
 and right-clicking offers the usual Copy / Save menu).
 
@@ -102,7 +102,7 @@ may need to act on.
 ## About Code Comments
 
 `::code-comment` is by far the most common directive: it is how Codex attaches
-review feedback to specific lines. Maestro draws it as a card rather than a chip,
+review feedback to specific lines. Cldex draws it as a card rather than a chip,
 because the body is a paragraph rather than an inline token:
 
 ```
@@ -116,7 +116,7 @@ comment itself does nothing.
 Severity follows P-numbering, where **P0 is the most severe**: `0` and `1` take
 the error color, `2` the warning color, and `3` goes dim. A value outside that
 range keeps the neutral accent, since inventing a severity for an attribute
-Maestro does not recognize is how a cosmetic note gets painted as a bug. A
+Cldex does not recognize is how a cosmetic note gets painted as a bug. A
 comment with no `body` renders as its label instead, because a title with no
 explanation says less than the plain text did.
 
@@ -169,11 +169,11 @@ same renderer - so chips and cards work on a phone or tablet too.
 - Directives render in the live conversation only. The History panel, the Agent
   Sessions browser, and HTML exports still show the raw directive text.
 - The Codex CLI itself does not yet render `:codex-followup` directives, so
-  Maestro ships this feature first
+  Cldex ships this feature first
 - Inline visualization syntax (`:codex-inline-vis`) is recognized but not
   rendered. It carries a whole HTML document, including `<script>` tags pointing
-  at third-party CDNs, so Maestro leaves a short "Inline visualization not
+  at third-party CDNs, so Cldex leaves a short "Inline visualization not
   shown" note in its place rather than running someone else's markup and
   fetching scripts while you read.
 - A directive inside a heading or a table cell stays plain text. Codex emits
-  them in paragraphs and list items, which is what Maestro rewrites.
+  them in paragraphs and list items, which is what Cldex rewrites.

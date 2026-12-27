@@ -116,8 +116,8 @@ describe('ProjectsTab', () => {
 		const onSearchChange = vi.fn();
 		const { container } = render(<ProjectsTab {...baseProps({ onSearchChange })} />);
 		const input = container.querySelector('input')!;
-		fireEvent.change(input, { target: { value: 'maestro' } });
-		expect(onSearchChange).toHaveBeenCalledWith('maestro');
+		fireEvent.change(input, { target: { value: 'cldex' } });
+		expect(onSearchChange).toHaveBeenCalledWith('cldex');
 	});
 
 	it('fires onSelectRepo when a tile is clicked', () => {

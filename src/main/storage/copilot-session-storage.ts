@@ -39,7 +39,7 @@ const MAX_REMOTE_EVENTS_FILE_SIZE = 100 * 1024 * 1024;
  *
  * `accountDir` is the Copilot home an agent was pointed at (`COPILOT_HOME`),
  * not the `session-state` subdir; leaving it undefined reads the default
- * account. The env fallback reads Maestro's OWN environment, which only helps
+ * account. The env fallback reads Cldex's OWN environment, which only helps
  * a user who exported the var in their shell profile: a per-agent
  * `COPILOT_HOME` never lands in this process, and reaches here as `accountDir`.
  *

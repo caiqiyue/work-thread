@@ -2,7 +2,7 @@
  * Git Diff review WebSocket message handler.
  *
  * Handles `diff_review_command` - the CLI half of the Git Diff viewer's review
- * comments (`maestro-cli diff-review`). Nothing is decided here: the pending
+ * comments (`cldex-cli diff-review`). Nothing is decided here: the pending
  * comments live in the renderer's `diffReviewStore`, so this validates the
  * request and forwards it.
  */

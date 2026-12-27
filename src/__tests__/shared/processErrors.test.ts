@@ -21,7 +21,7 @@ describe('isAgentAlreadyRunningError', () => {
 	});
 
 	it('matches it after Electron re-wraps it as an IPC rejection', () => {
-		// Verbatim shape from the MAESTRO-ZS event.
+		// Verbatim shape from the CLDEX-ZS event.
 		const wrapped = new Error(
 			"Error invoking remote method 'process:spawn': Error: Agent process already running for " +
 				'session d9f165e2-4254-4ec8-a614-8735878ee831-ai-f192f4eb-bc4f-4122-8f69-8b9e0c122691'

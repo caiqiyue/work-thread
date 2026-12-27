@@ -156,7 +156,7 @@ export function startProfilingCapture(): void {
 
 	unsubscribeProgress?.();
 	unsubscribeProgress =
-		window.maestro?.debug?.onProfilingProgress?.((event) => {
+		window.cldex?.debug?.onProfilingProgress?.((event) => {
 			// Terminal states come from the awaited result below, which carries the
 			// whole payload; reacting to them here would flash "saved" without a path.
 			if (
@@ -177,7 +177,7 @@ export function startProfilingCapture(): void {
 
 	void (async () => {
 		try {
-			const res = await window.maestro.debug.stopProfiling();
+			const res = await window.cldex.debug.stopProfiling();
 			if (!res?.success) {
 				settle({ phase: 'error', errorMessage: res?.error || 'Failed to save profile' });
 			} else if (res.cancelled) {
@@ -214,7 +214,7 @@ export function runProfilingCaptureInBackground(): void {
 	useProfilingCaptureStore.setState({ backgrounded: true });
 	// Best-effort: if this loses the race with the save dialog, the dialog simply
 	// appears as it always did.
-	void window.maestro?.debug?.profilingRunInBackground?.();
+	void window.cldex?.debug?.profilingRunInBackground?.();
 	progressToastId = notifyToast({
 		color: 'theme',
 		title: 'Performance profiling',
@@ -240,7 +240,7 @@ export function resetProfilingCapture(): void {
 export async function startProfilingRecording(options: ProfilingStartOptions): Promise<boolean> {
 	const ui = useUIStore.getState();
 	try {
-		const res = await window.maestro.debug.startProfiling(options);
+		const res = await window.cldex.debug.startProfiling(options);
 		if (res?.success && res.active) {
 			// A finished earlier run (its result toast dismissed) is still parked in
 			// the store; a new recording starts its stop flow clean.

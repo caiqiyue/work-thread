@@ -121,7 +121,7 @@ export function UpdateRollbackPanel({
 
 			<button
 				onClick={() =>
-					openUrl(result?.releasesUrl ?? 'https://github.com/RunMaestro/Maestro/releases')
+					openUrl(result?.releasesUrl ?? 'https://github.com/caiqiyue/work-thread/releases')
 				}
 				className="w-full flex items-center justify-center gap-2 p-2 rounded text-xs transition-colors hover:bg-white/5"
 				style={{ color: theme.colors.textDim }}

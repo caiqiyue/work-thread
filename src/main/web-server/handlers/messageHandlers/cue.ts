@@ -152,7 +152,7 @@ export function handleGetCueActivity(
 
 /**
  * Handle get_cue_fleet message - the Cue Dashboard's fleet summary, and the runs
- * of one hour when `hourStartMs` is set (`maestro-cli cue fleet`)
+ * of one hour when `hourStartMs` is set (`cldex-cli cue fleet`)
  */
 export function handleGetCueFleet(
 	ctx: MessageHandlerContext,

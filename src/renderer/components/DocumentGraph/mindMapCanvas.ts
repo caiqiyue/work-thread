@@ -501,7 +501,7 @@ const MIN_GRAPH_FONT_PX = 8;
  * Graph size, so the "Document Graph" row in Settings actually changes what
  * paints instead of only the family. Canvas text has no cascade to inherit a
  * size from, so every `ctx.font` call runs its literal through this - the CSS
- * surfaces pick the size up for free via `--maestro-size-document-graph`.
+ * surfaces pick the size up for free via `--cldex-size-document-graph`.
  */
 export function graphFontPx(basePx: number, resolvedFontSize: number): number {
 	return Math.max(

@@ -1,4 +1,4 @@
-// Movement command - compose the agent-driven "living view" in the Maestro desktop
+// Movement command - compose the agent-driven "living view" in the Cldex desktop
 // app. The movement is a roomy main-window surface where the agent free-places
 // items (add/update/move/remove/clear), each rendering a BlockView spec (the
 // same JSON block vocabulary as `view --type view`). Rides the same bridge as
@@ -6,7 +6,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import path from 'path';
-import { withMaestroClient } from '../services/maestro-client';
+import { withCldexClient } from '../services/cldex-client';
 import {
 	CONCERTO_CREATION_PHASES,
 	CONCERTO_PROGRESS_MAX_STEPS,
@@ -188,7 +188,7 @@ async function sendMovement(
 		process.exit(1);
 	}
 	try {
-		const result = await withMaestroClient(async (client) =>
+		const result = await withCldexClient(async (client) =>
 			client.sendCommand<{ type: string; success: boolean; error?: string }>(
 				{ type: 'movement', ...payload },
 				'movement_result'
@@ -361,7 +361,7 @@ export async function movementProgress(
 /** Read the current movement layout (items + size) so you can place around it. */
 export async function movementState(options: { json?: boolean }): Promise<void> {
 	try {
-		const result = await withMaestroClient(async (client) =>
+		const result = await withCldexClient(async (client) =>
 			client.sendCommand<{
 				success: boolean;
 				snapshot?: MovementStateSnapshot | null;
@@ -402,7 +402,7 @@ export async function movementInspect(id: string, options: MovementInspectOption
 		error?: string;
 	};
 	try {
-		result = await withMaestroClient(async (client) =>
+		result = await withCldexClient(async (client) =>
 			client.sendCommand<{
 				success: boolean;
 				inspection?: MovementDesignerInspection | null;
@@ -417,7 +417,7 @@ export async function movementInspect(id: string, options: MovementInspectOption
 	}
 	const parsed = parseBase64DataUrl(result.inspection.imageDataUrl);
 	if (!parsed || parsed.mediaType !== 'image/png') {
-		failMovementCommand('Maestro returned an invalid designer screenshot', options.json);
+		failMovementCommand('Cldex returned an invalid designer screenshot', options.json);
 	}
 	const screenshot = Buffer.from(parsed.base64, 'base64');
 	const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -425,7 +425,7 @@ export async function movementInspect(id: string, options: MovementInspectOption
 		screenshot.length < pngSignature.length ||
 		!screenshot.subarray(0, pngSignature.length).equals(pngSignature)
 	) {
-		failMovementCommand('Maestro returned an invalid designer screenshot', options.json);
+		failMovementCommand('Cldex returned an invalid designer screenshot', options.json);
 	}
 	const output = path.resolve(options.output);
 	try {
@@ -481,7 +481,7 @@ export async function movementInteract(
 			? { kind: 'click', selector: options.click }
 			: { kind: 'type', selector: options.type ?? '', value: options.value ?? '' };
 	try {
-		const response = await withMaestroClient(async (client) =>
+		const response = await withCldexClient(async (client) =>
 			client.sendCommand<{
 				success: boolean;
 				result?: ConcertoDesignerActionResult;

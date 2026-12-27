@@ -1,6 +1,6 @@
 /**
  * Cue Telemetry - captures `trigger_fired` and `run_completed` events to a
- * local outbox and submits them in batches to runmaestro.ai.
+ * local outbox and submits them in batches to cldex.invalid.
  *
  * Wire contract is documented in CLAUDE-CUE.md (§Telemetry). Two event types
  * cover all server-side rollups:
@@ -24,9 +24,9 @@
  *   names ever land on disk in the telemetry table.
  *
  * Gating:
- * - `MAESTRO_DISABLE_CUE_TELEMETRY=1` env var → hard disable (collection
+ * - `CLDEX_DISABLE_CUE_TELEMETRY=1` env var → hard disable (collection
  *   AND submission no-op). Read on every call so test harnesses can flip it.
- * - `encoreFeatures.usageStats === true && encoreFeatures.maestroCue === true`
+ * - `encoreFeatures.usageStats === true && encoreFeatures.cldexCue === true`
  *   → required to record OR submit. Mirrors `isCueStatsEnabled` in
  *   `cue-stats.ts` so the renderer's Cue stats tab and the telemetry channel
  *   share a single opt-out.
@@ -56,7 +56,7 @@ const LOG_CONTEXT = '[CueTelemetry]';
 const SCHEMA_VERSION = 1;
 
 /** Endpoint for telemetry submission. Module-level so tests can override. */
-const DEFAULT_TELEMETRY_ENDPOINT = 'https://runmaestro.ai/api/v1/cue/stats';
+const DEFAULT_TELEMETRY_ENDPOINT = 'https://cldex.invalid/api/v1/cue/stats';
 
 /**
  * Submission caps (server-side enforced, mirrored here so we don't even try
@@ -177,7 +177,7 @@ export function resetCueTelemetryForTests(): void {
 // ============================================================================
 
 function isKillSwitchOn(): boolean {
-	return process.env.MAESTRO_DISABLE_CUE_TELEMETRY === '1';
+	return process.env.CLDEX_DISABLE_CUE_TELEMETRY === '1';
 }
 
 function isTelemetryActive(): boolean {
@@ -393,7 +393,7 @@ export async function flushTelemetry(
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
-					'User-Agent': `Maestro/${config.getAppVersion()}`,
+					'User-Agent': `Cldex/${config.getAppVersion()}`,
 				},
 				body,
 			},

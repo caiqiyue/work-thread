@@ -10,8 +10,8 @@ import { ipcMain } from 'electron';
 import { registerGitHandlers } from '../../../../main/ipc/handlers/git';
 import * as execFile from '../../../../main/utils/execFile';
 import {
-	markWorktreeCreatedByMaestro,
-	isWorktreeCreatedByMaestro,
+	markWorktreeCreatedByCldex,
+	isWorktreeCreatedByCldex,
 	clearWorktreeCreationMarks,
 } from '../../../../main/ipc/handlers/git/worktreeCreationMarks';
 import { captureException } from '../../../../main/utils/sentry';
@@ -189,7 +189,7 @@ describe('Git IPC handlers', () => {
 		// Clear mocks
 		vi.clearAllMocks();
 		currentMockWindow = null;
-		// The "Maestro created this worktree" registry is module-level process
+		// The "Cldex created this worktree" registry is module-level process
 		// state; a mark left by one test would suppress another's discovery event.
 		clearWorktreeCreationMarks();
 
@@ -1432,7 +1432,7 @@ COMMIT_STARTdef987654321|Jane Smith|2024-01-14T09:00:00+00:00||Add feature
 			});
 		});
 
-		// MAESTRO-14Y: a pull or push started from a web-desktop browser reaches
+		// CLDEX-14Y: a pull or push started from a web-desktop browser reaches
 		// this handler through the bridge, whose synthetic event has no `sender`.
 		it('streams chunks to bridge clients when the invoker has no WebContents', async () => {
 			mockStreaming([['Fetching origin\n', 'stderr']], { exitCode: 0 });
@@ -3190,7 +3190,7 @@ export function Component() {
 		// answers it by building a child agent with a fresh id. Only the renderer
 		// that asked for the worktree knows it is already creating that child, so
 		// the claim has to be recorded here, in the one process they all share.
-		it('marks the requested worktree path as created by Maestro', async () => {
+		it('marks the requested worktree path as created by Cldex', async () => {
 			const fsPromises = await import('fs/promises');
 			vi.mocked(fsPromises.default.access).mockRejectedValue(new Error('ENOENT'));
 
@@ -3206,14 +3206,12 @@ export function Component() {
 					exitCode: 0,
 				});
 
-			expect(isWorktreeCreatedByMaestro('/worktrees/feature')).toBe(false);
+			expect(isWorktreeCreatedByCldex('/worktrees/feature')).toBe(false);
 
 			const handler = handlers.get('git:worktreeSetup');
 			await handler!({} as any, '/main/repo', '/worktrees/feature', 'feature-branch');
 
-			expect(isWorktreeCreatedByMaestro(path.resolve('/main/repo', '/worktrees/feature'))).toBe(
-				true
-			);
+			expect(isWorktreeCreatedByCldex(path.resolve('/main/repo', '/worktrees/feature'))).toBe(true);
 		});
 
 		it('resolves a relative worktree path from the main repository before marking it', async () => {
@@ -3228,8 +3226,8 @@ export function Component() {
 			await handler!({} as any, '/main/repo', '../worktrees/feature', 'feature-branch');
 
 			const expectedPath = path.resolve('/main/repo', '../worktrees/feature');
-			expect(isWorktreeCreatedByMaestro(expectedPath)).toBe(true);
-			expect(isWorktreeCreatedByMaestro('../worktrees/feature')).toBe(false);
+			expect(isWorktreeCreatedByCldex(expectedPath)).toBe(true);
+			expect(isWorktreeCreatedByCldex('../worktrees/feature')).toBe(false);
 		});
 
 		it('releases the requested path mark when setup fails', async () => {
@@ -3249,8 +3247,8 @@ export function Component() {
 			);
 
 			expect(result.success).toBe(false);
-			expect(isWorktreeCreatedByMaestro('/worktrees/feature')).toBe(false);
-			expect(isWorktreeCreatedByMaestro('/physical/worktrees/feature')).toBe(false);
+			expect(isWorktreeCreatedByCldex('/worktrees/feature')).toBe(false);
+			expect(isWorktreeCreatedByCldex('/physical/worktrees/feature')).toBe(false);
 		});
 
 		it('marks the recovered existing path when the branch is already checked out', async () => {
@@ -3298,14 +3296,14 @@ export function Component() {
 			// The caller opens the recovered path, so that is the one the watcher
 			// must stay quiet about.
 			expect(result.existingPath).toBe('/elsewhere/feature');
-			expect(isWorktreeCreatedByMaestro('/elsewhere/feature')).toBe(true);
-			expect(isWorktreeCreatedByMaestro('/physical/elsewhere/feature')).toBe(true);
+			expect(isWorktreeCreatedByCldex('/elsewhere/feature')).toBe(true);
+			expect(isWorktreeCreatedByCldex('/physical/elsewhere/feature')).toBe(true);
 		});
 	});
 
 	describe('git:worktreeCheckout', () => {
 		it('refuses without running git while the guard reports a blocker', async () => {
-			mockBranchSwitchBlocker.mockResolvedValue('Maestro has a turn running in this working tree.');
+			mockBranchSwitchBlocker.mockResolvedValue('Cldex has a turn running in this working tree.');
 
 			const handler = handlers.get('git:worktreeCheckout');
 			const result = await handler!({} as any, '/worktree/path', 'feature/x', false);
@@ -3313,7 +3311,7 @@ export function Component() {
 			expect(result).toEqual({
 				success: false,
 				hasUncommittedChanges: false,
-				error: 'Maestro has a turn running in this working tree.',
+				error: 'Cldex has a turn running in this working tree.',
 			});
 			expect(execFile.execFileNoThrow).not.toHaveBeenCalled();
 		});
@@ -5570,7 +5568,7 @@ branch refs/heads/bugfix-123
 			});
 		});
 
-		// Regression (MAESTRO-VQ): the parent path is user-supplied and can sit
+		// Regression (CLDEX-VQ): the parent path is user-supplied and can sit
 		// behind macOS TCC (Documents, Desktop) or simply carry permissions we
 		// don't hold, so readdir rejects with EPERM/EACCES. The renderer still
 		// needs scanFailed, but there is no bug of ours to report.
@@ -6396,12 +6394,12 @@ branch refs/heads/bugfix-123
 			vi.useRealTimers();
 		});
 
-		// Issue #1506: a worktree Maestro created itself must not be announced. The
+		// Issue #1506: a worktree Cldex created itself must not be announced. The
 		// renderer that asked for it is already building the child agent, and the
 		// event reaches every OTHER renderer too - each Electron window and each
 		// connected web-desktop client - so letting it through has each of them mint
 		// a rival child at the same path under the same parent.
-		it('does not emit worktree:discovered for a worktree Maestro just created', async () => {
+		it('does not emit worktree:discovered for a worktree Cldex just created', async () => {
 			vi.useFakeTimers();
 
 			vi.mocked(mockFs.access).mockResolvedValue(undefined);
@@ -6440,7 +6438,7 @@ branch refs/heads/bugfix-123
 				return { stdout: '', stderr: '', exitCode: 0 };
 			});
 
-			markWorktreeCreatedByMaestro('/parent/worktrees/new-worktree');
+			markWorktreeCreatedByCldex('/parent/worktrees/new-worktree');
 
 			const handler = handlers.get('git:watchWorktreeDirectory');
 			await handler!({} as any, 'session-marked', '/parent/worktrees');
@@ -6478,7 +6476,7 @@ branch refs/heads/bugfix-123
 				if (args?.[0] === 'worktree' && args?.[1] === 'add') {
 					// The physical spelling must be claimed before Git creates the
 					// directory and gives chokidar a chance to report it.
-					expect(isWorktreeCreatedByMaestro(physicalPath)).toBe(true);
+					expect(isWorktreeCreatedByCldex(physicalPath)).toBe(true);
 					return { stdout: 'Preparing worktree', stderr: '', exitCode: 0 };
 				}
 				return { stdout: '', stderr: '', exitCode: 0 };
@@ -6487,7 +6485,7 @@ branch refs/heads/bugfix-123
 			const setupHandler = handlers.get('git:worktreeSetup');
 			const setupResult = await setupHandler!({} as any, mainRepo, requestedPath, 'feature-branch');
 			expect(setupResult.success).toBe(true);
-			expect(isWorktreeCreatedByMaestro(physicalPath)).toBe(true);
+			expect(isWorktreeCreatedByCldex(physicalPath)).toBe(true);
 
 			let addDirCallback: Function | undefined;
 			const mockWatcher = {
@@ -6567,7 +6565,7 @@ branch refs/heads/bugfix-123
 				return { stdout: '', stderr: '', exitCode: 0 };
 			});
 
-			markWorktreeCreatedByMaestro('/parent/worktrees/new-worktree', 100);
+			markWorktreeCreatedByCldex('/parent/worktrees/new-worktree', 100);
 
 			const handler = handlers.get('git:watchWorktreeDirectory');
 			await handler!({} as any, 'session-expired', '/parent/worktrees');

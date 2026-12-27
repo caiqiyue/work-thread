@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Mechanical steps of a Maestro release, one subcommand per step.
+ * Mechanical steps of a Cldex release, one subcommand per step.
  *
  * The judgment work (release notes, deciding what is rc-only, announcement copy)
  * belongs to the agents in the release group chat. Everything that can be
@@ -72,9 +72,9 @@ import {
 } from './lib/release-versions.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPO = process.env.MAESTRO_RELEASE_REPO || 'RunMaestro/Maestro';
-const DEFAULT_CLI = '/Applications/Maestro.app/Contents/Resources/maestro-cli.js';
-const CLI = process.env.MAESTRO_CLI || DEFAULT_CLI;
+const REPO = process.env.CLDEX_RELEASE_REPO || 'caiqiyue/work-thread';
+const DEFAULT_CLI = '/Applications/Cldex.app/Contents/Resources/cldex-cli.js';
+const CLI = process.env.CLDEX_CLI || DEFAULT_CLI;
 const RUNBOOK = path.join(ROOT, 'docs', 'agent-guides', 'RELEASE-RUNBOOK.md');
 const BAD_CONCLUSIONS = new Set([
 	'failure',
@@ -297,21 +297,21 @@ function summarizeChecks(runs) {
 /** The 16 files every release carries (4 platforms, plus the 4 updater manifests). */
 function expectedAssets(version) {
 	return [
-		`maestro-${version}-arm64-mac.dmg`,
-		`maestro-${version}-arm64-mac.zip`,
-		`maestro-${version}-x64-mac.dmg`,
-		`maestro-${version}-x64-mac.zip`,
+		`cldex-${version}-arm64-mac.dmg`,
+		`cldex-${version}-arm64-mac.zip`,
+		`cldex-${version}-x64-mac.dmg`,
+		`cldex-${version}-x64-mac.zip`,
 		'latest-mac.yml',
-		`Maestro-Setup-${version}-x64.exe`,
-		`Maestro-Portable-${version}-x64.exe`,
+		`Cldex-Setup-${version}-x64.exe`,
+		`Cldex-Portable-${version}-x64.exe`,
 		'latest.yml',
-		`maestro-${version}-x86_64.AppImage`,
-		`maestro-${version}-amd64.deb`,
-		`maestro-${version}-x86_64.rpm`,
+		`cldex-${version}-x86_64.AppImage`,
+		`cldex-${version}-amd64.deb`,
+		`cldex-${version}-x86_64.rpm`,
 		'latest-linux.yml',
-		`maestro-${version}-arm64.AppImage`,
-		`maestro-${version}-arm64.deb`,
-		`maestro-${version}-aarch64.rpm`,
+		`cldex-${version}-arm64.AppImage`,
+		`cldex-${version}-arm64.deb`,
+		`cldex-${version}-aarch64.rpm`,
 		'latest-linux-arm64.yml',
 	];
 }
@@ -536,7 +536,7 @@ function resolveAgents(opts, branches) {
 		? byId(opts.siteAgent)
 		: one(
 				'announcement',
-				agents.filter((a) => path.basename(a.cwd) === 'RunMaestro.ai'),
+				agents.filter((a) => path.basename(a.cwd) === 'cldex.invalid'),
 				'--site-agent'
 			);
 
@@ -560,9 +560,9 @@ function buildBrief(scope, roles, results) {
 		`- ${mention('site')} owns the announcement: Discord #announcements, the subscriber email with its blog spotlight (one post no earlier email featured), then the release art and the X post as the last step.`,
 	].filter(Boolean);
 	return [
-		`# Maestro Release (${scope}), ${today}`,
+		`# Cldex Release (${scope}), ${today}`,
 		'',
-		'You are moderating a fully delegated Maestro release. The conductor handed releases to this',
+		'You are moderating a fully delegated Cldex release. The conductor handed releases to this',
 		'group permanently. **There is no human approval gate**: draft, dedup, tag, verify, announce,',
 		'and only stop to ask the conductor on a failure you cannot resolve or a decision nobody has',
 		'made before.',
@@ -611,7 +611,7 @@ async function kickoff(opts) {
 	// The tags ride in the name so `finish` can tell what "shipped" means for this
 	// chat without any state file.
 	const name = `${RELEASE_CHAT_PREFIX} ${results.map((r) => r.tag).join(' + ')} ${localDate()}`;
-	const briefFile = path.join(os.tmpdir(), `maestro-release-${opts.scope}-${Date.now()}.md`);
+	const briefFile = path.join(os.tmpdir(), `cldex-release-${opts.scope}-${Date.now()}.md`);
 	const participants = Object.values(roles);
 	const startArgs = [
 		'group-chat',
@@ -628,7 +628,7 @@ async function kickoff(opts) {
 	if (opts.dryRun) {
 		console.log(brief);
 		console.log(
-			`\n---\nWould run: maestro-cli ${startArgs.map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')}`
+			`\n---\nWould run: cldex-cli ${startArgs.map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')}`
 		);
 		return;
 	}
@@ -637,7 +637,7 @@ async function kickoff(opts) {
 	const running = activeReleaseChat();
 	if (running) misuse(`A release chat is already running: "${running.topic}" (${running.id})`);
 	if (running === undefined) {
-		console.log(`This Maestro build cannot start group chats from the CLI yet.`);
+		console.log(`This Cldex build cannot start group chats from the CLI yet.`);
 		console.log(`Brief written to ${briefFile}.`);
 		console.log(
 			`Start a group chat by hand (moderator: claude-code) and paste the brief; participants: ${participants
@@ -658,24 +658,24 @@ async function kickoff(opts) {
 	if (opts.supervise !== false) scheduleSupervisor(result.chatId, opts);
 }
 
-const RELEASE_CHAT_PREFIX = 'Maestro Release';
+const RELEASE_CHAT_PREFIX = 'Cldex Release';
 const SUPERVISE_EVERY = '20m';
 const superviseTaskName = (chatId) => `release-finish-${chatId.slice(0, 8)}`;
 
 /**
  * A Cue interval task that runs `finish` until it reports the release done.
- * It goes to the agent that ran kickoff (Maestro stamps MAESTRO_CALLER_AGENT_ID
+ * It goes to the agent that ran kickoff (Cldex stamps CLDEX_CALLER_AGENT_ID
  * on every agent it spawns), or to --supervisor.
  */
 function scheduleSupervisor(chatId, opts) {
-	const agent = opts.supervisor || process.env.MAESTRO_CALLER_AGENT_ID;
+	const agent = opts.supervisor || process.env.CLDEX_CALLER_AGENT_ID;
 	const command = `node ${path.join(ROOT, 'scripts/release.mjs')} finish --chat ${chatId}`;
 	if (!agent) {
 		console.log(`No supervisor agent; run \`${command}\` until it exits 0.`);
 		return;
 	}
 	const prompt = [
-		`Supervise the Maestro release in group chat ${chatId}. Run exactly:`,
+		`Supervise the Cldex release in group chat ${chatId}. Run exactly:`,
 		'',
 		`    ${command}`,
 		'',
@@ -728,7 +728,7 @@ function resolveReleaseChat(ref) {
 	return live[0];
 }
 
-const TWEET_URL = /https:\/\/(?:x|twitter)\.com\/RunMaestroAI\/status\/(\d+)/gi;
+const TWEET_URL = /https:\/\/(?:x|twitter)\.com\/RunCldexAI\/status\/(\d+)/gi;
 
 /** The newest tweet URL the moderator reported, if fxtwitter shows it is live. */
 async function liveTweet(messages) {
@@ -736,10 +736,10 @@ async function liveTweet(messages) {
 	for (const m of moderator.reverse()) {
 		const ids = [...m.content.matchAll(TWEET_URL)].map((x) => x[1]);
 		for (const id of ids.reverse()) {
-			const res = await fetch(`https://api.fxtwitter.com/RunMaestroAI/status/${id}`).catch(
+			const res = await fetch(`https://api.fxtwitter.com/RunCldexAI/status/${id}`).catch(
 				() => null
 			);
-			if (res?.ok) return `https://x.com/RunMaestroAI/status/${id}`;
+			if (res?.ok) return `https://x.com/RunCldexAI/status/${id}`;
 		}
 	}
 	return null;
@@ -768,7 +768,7 @@ async function releaseGaps(tags, messages) {
 	}
 	const tweet = await liveTweet(messages);
 	if (!tweet)
-		gaps.push('no live @RunMaestroAI tweet URL in a moderator message (Phase 3 step 7 / Phase 4)');
+		gaps.push('no live @RunCldexAI tweet URL in a moderator message (Phase 3 step 7 / Phase 4)');
 	return { gaps, tweet };
 }
 
@@ -1220,7 +1220,7 @@ function pushVersionCommit({ branch, base, current, next, message, dryRun }) {
 	}
 
 	// Build the commit without a working tree: temp index -> tree -> commit.
-	const indexFile = path.join(os.tmpdir(), `maestro-bump-${process.pid}.index`);
+	const indexFile = path.join(os.tmpdir(), `cldex-bump-${process.pid}.index`);
 	const env = { GIT_INDEX_FILE: indexFile };
 	try {
 		run('git', ['read-tree', base], { env });

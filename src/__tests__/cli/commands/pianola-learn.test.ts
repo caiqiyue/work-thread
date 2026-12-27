@@ -31,8 +31,8 @@ vi.mock('../../../cli/services/pianola-store', () => ({
 	readPianolaDecisions: vi.fn(() => []),
 	getPianolaProfile: vi.fn(() => ({ source: 'none', entry: null })),
 }));
-vi.mock('../../../cli/services/maestro-client', () => ({
-	MaestroClient: class {
+vi.mock('../../../cli/services/cldex-client', () => ({
+	CldexClient: class {
 		connect = vi.fn();
 		sendCommand = vi.fn();
 		disconnect = vi.fn();

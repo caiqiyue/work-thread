@@ -2,10 +2,10 @@
  * Ask Claude Code which slash commands it offers in a folder.
  *
  * `claude --print` names them in its `init` event, so a `--print` turn fills
- * the composer's slash-command list as a side effect. A maestro-p turn drives
+ * the composer's slash-command list as a side effect. A cldex-p turn drives
  * the interactive TUI, which announces nothing, so that list stayed empty for
  * every agent on the TUI token source. Both the New Agent wizard and the
- * maestro-p tab spawn get the list from here instead.
+ * cldex-p tab spawn get the list from here instead.
  *
  * The probe runs `/help`, a local command: it costs no tokens and returns in
  * under two seconds. `--no-session-persistence` keeps it from leaving a

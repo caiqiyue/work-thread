@@ -1,5 +1,5 @@
 {
-	"name": "maestro",
+	"name": "cldex",
 	"version": "1.0.7",
 	"description": "cldex AI agent orchestration workspace.",
 	"main": "dist/main/index.js",
@@ -13,8 +13,8 @@
 		"url": "https://github.com/caiqiyue/work-thread.git"
 	},
 	"bin": {
-		"maestro-cli": "./dist/cli/maestro-cli.js",
-		"maestro-p": "./dist/cli/maestro-p.js"
+		"cldex-cli": "./dist/cli/cldex-cli.js",
+		"cldex-p": "./dist/cli/cldex-p.js"
 	},
 	"scripts": {
 		"dev": "node scripts/dev.mjs",
@@ -29,7 +29,7 @@
 		"dev:web-desktop": "vite --config vite.config.web-desktop.mts",
 		"build:web-desktop": "vite build --config vite.config.web-desktop.mts",
 		"dev:win": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-dev.ps1",
-		"build": "npm run refresh-model-pricing && npm run build:main && npm run build:provenance && npm run build:renderer && npm run build:web-desktop && npm run build:cli && npm run build:maestro-p && npm run build:permission-relay-bridge",
+		"build": "npm run refresh-model-pricing && npm run build:main && npm run build:provenance && npm run build:renderer && npm run build:web-desktop && npm run build:cli && npm run build:cldex-p && npm run build:permission-relay-bridge",
 		"build:provenance": "node scripts/write-build-provenance.mjs",
 		"verify:provenance": "node scripts/write-build-provenance.mjs --verify",
 		"smoke:packaged": "node scripts/smoke-launch-packaged.mjs",
@@ -38,7 +38,7 @@
 		"build:cli": "node scripts/build-cli.mjs",
 		"gen:cli-reference": "node scripts/gen-cli-reference.mjs",
 		"gen:og-image": "node scripts/generate-og-image.mjs",
-		"build:maestro-p": "node scripts/build-maestro-p.mjs",
+		"build:cldex-p": "node scripts/build-cldex-p.mjs",
 		"build:permission-relay-bridge": "node scripts/build-permission-relay-bridge.mjs",
 		"build:renderer": "vite build",
 		"package": "node scripts/set-version.mjs npm run build && node scripts/set-version.mjs electron-builder --mac --win --linux",
@@ -70,7 +70,7 @@
 		"test:integration": "node scripts/ensure-native-runtime.mjs node && vitest run --config vitest.integration.config.ts",
 		"test:integration:watch": "node scripts/ensure-native-runtime.mjs node && vitest --config vitest.integration.config.ts",
 		"test:performance": "node scripts/ensure-native-runtime.mjs node && vitest run --config vitest.performance.config.mts",
-		"test:maestro-p:live": "node scripts/maestro-p-suite.mjs",
+		"test:cldex-p:live": "node scripts/cldex-p-suite.mjs",
 		"refresh-speckit": "node scripts/refresh-speckit.mjs",
 		"refresh-openspec": "node scripts/refresh-openspec.mjs",
 		"refresh-bmad": "node scripts/refresh-bmad.mjs",
@@ -122,24 +122,24 @@
 			"entitlements": "build/entitlements.mac.plist",
 			"entitlementsInherit": "build/entitlements.mac.plist",
 			"extendInfo": {
-				"NSCalendarsUsageDescription": "A program running inside Maestro wants to access your calendars.",
-				"NSCalendarsFullAccessUsageDescription": "A program running inside Maestro wants to read and change your calendars.",
-				"NSCalendarsWriteOnlyAccessUsageDescription": "A program running inside Maestro wants to add events to your calendars.",
-				"NSRemindersUsageDescription": "A program running inside Maestro wants to access your reminders.",
-				"NSRemindersFullAccessUsageDescription": "A program running inside Maestro wants to read and change your reminders.",
-				"NSContactsUsageDescription": "A program running inside Maestro wants to access your contacts.",
-				"NSPhotoLibraryUsageDescription": "A program running inside Maestro wants to access your photo library.",
-				"NSPhotoLibraryAddUsageDescription": "A program running inside Maestro wants to add photos to your photo library.",
-				"NSAppleMusicUsageDescription": "A program running inside Maestro wants to access your media library.",
-				"NSAppleEventsUsageDescription": "A program running inside Maestro wants to control another app on your Mac.",
-				"NSSpeechRecognitionUsageDescription": "A program running inside Maestro wants to send speech to Apple for recognition.",
-				"NSLocalNetworkUsageDescription": "A program running inside Maestro wants to reach devices on your local network.",
-				"NSLocationWhenInUseUsageDescription": "A program running inside Maestro wants to use your location.",
-				"NSDesktopFolderUsageDescription": "A program running inside Maestro wants to read and change files on your Desktop.",
-				"NSDocumentsFolderUsageDescription": "A program running inside Maestro wants to read and change files in your Documents folder.",
-				"NSDownloadsFolderUsageDescription": "A program running inside Maestro wants to read and change files in your Downloads folder.",
-				"NSRemovableVolumesUsageDescription": "A program running inside Maestro wants to read and change files on a removable volume.",
-				"NSNetworkVolumesUsageDescription": "A program running inside Maestro wants to read and change files on a network volume."
+				"NSCalendarsUsageDescription": "A program running inside Cldex wants to access your calendars.",
+				"NSCalendarsFullAccessUsageDescription": "A program running inside Cldex wants to read and change your calendars.",
+				"NSCalendarsWriteOnlyAccessUsageDescription": "A program running inside Cldex wants to add events to your calendars.",
+				"NSRemindersUsageDescription": "A program running inside Cldex wants to access your reminders.",
+				"NSRemindersFullAccessUsageDescription": "A program running inside Cldex wants to read and change your reminders.",
+				"NSContactsUsageDescription": "A program running inside Cldex wants to access your contacts.",
+				"NSPhotoLibraryUsageDescription": "A program running inside Cldex wants to access your photo library.",
+				"NSPhotoLibraryAddUsageDescription": "A program running inside Cldex wants to add photos to your photo library.",
+				"NSAppleMusicUsageDescription": "A program running inside Cldex wants to access your media library.",
+				"NSAppleEventsUsageDescription": "A program running inside Cldex wants to control another app on your Mac.",
+				"NSSpeechRecognitionUsageDescription": "A program running inside Cldex wants to send speech to Apple for recognition.",
+				"NSLocalNetworkUsageDescription": "A program running inside Cldex wants to reach devices on your local network.",
+				"NSLocationWhenInUseUsageDescription": "A program running inside Cldex wants to use your location.",
+				"NSDesktopFolderUsageDescription": "A program running inside Cldex wants to read and change files on your Desktop.",
+				"NSDocumentsFolderUsageDescription": "A program running inside Cldex wants to read and change files in your Documents folder.",
+				"NSDownloadsFolderUsageDescription": "A program running inside Cldex wants to read and change files in your Downloads folder.",
+				"NSRemovableVolumesUsageDescription": "A program running inside Cldex wants to read and change files on a removable volume.",
+				"NSNetworkVolumesUsageDescription": "A program running inside Cldex wants to read and change files on a network volume."
 			},
 			"target": [
 				"dmg",
@@ -149,12 +149,12 @@
 			"icon": "build/icon.icns",
 			"extraResources": [
 				{
-					"from": "dist/cli/maestro-cli.js",
-					"to": "maestro-cli.js"
+					"from": "dist/cli/cldex-cli.js",
+					"to": "cldex-cli.js"
 				},
 				{
-					"from": "dist/cli/maestro-p.js",
-					"to": "maestro-p.js"
+					"from": "dist/cli/cldex-p.js",
+					"to": "cldex-p.js"
 				},
 				{
 					"from": "dist/cli/permission-relay-bridge.js",
@@ -221,12 +221,12 @@
 			"icon": "build/icon.ico",
 			"extraResources": [
 				{
-					"from": "dist/cli/maestro-cli.js",
-					"to": "maestro-cli.js"
+					"from": "dist/cli/cldex-cli.js",
+					"to": "cldex-cli.js"
 				},
 				{
-					"from": "dist/cli/maestro-p.js",
-					"to": "maestro-p.js"
+					"from": "dist/cli/cldex-p.js",
+					"to": "cldex-p.js"
 				},
 				{
 					"from": "dist/cli/permission-relay-bridge.js",
@@ -273,12 +273,12 @@
 					"to": "icon.png"
 				},
 				{
-					"from": "dist/cli/maestro-cli.js",
-					"to": "maestro-cli.js"
+					"from": "dist/cli/cldex-cli.js",
+					"to": "cldex-cli.js"
 				},
 				{
-					"from": "dist/cli/maestro-p.js",
-					"to": "maestro-p.js"
+					"from": "dist/cli/cldex-p.js",
+					"to": "cldex-p.js"
 				},
 				{
 					"from": "dist/cli/permission-relay-bridge.js",

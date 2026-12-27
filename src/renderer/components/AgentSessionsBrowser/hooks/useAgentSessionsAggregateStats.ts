@@ -57,7 +57,7 @@ export function useAgentSessionsAggregateStats({
 		if (!projectRoot) return;
 		if (agentId !== 'claude-code') return;
 
-		const unsubscribe = window.maestro.claude.onProjectStatsUpdate((stats) => {
+		const unsubscribe = window.cldex.claude.onProjectStatsUpdate((stats) => {
 			if (stats.projectPath === projectRoot) {
 				setAggregateStats({
 					totalSessions: stats.totalSessions,

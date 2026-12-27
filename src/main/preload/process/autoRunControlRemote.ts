@@ -8,7 +8,7 @@ import type {
 export function createAutoRunControlRemoteApi() {
 	return {
 		/**
-		 * Subscribe to Auto Run state belonging to a DIFFERENT Maestro client.
+		 * Subscribe to Auto Run state belonging to a DIFFERENT Cldex client.
 		 *
 		 * Two producers feed this one channel. In the web-desktop (browser) build
 		 * the WebSocket shim maps the server's `autorun_state` packet onto it. In
@@ -144,7 +144,7 @@ export function createAutoRunControlRemoteApi() {
 		},
 
 		/**
-		 * Subscribe to a remote Auto Run steering verb (`maestro-cli steer-auto-run`).
+		 * Subscribe to a remote Auto Run steering verb (`cldex-cli steer-auto-run`).
 		 *
 		 * A round trip rather than a fire-and-forget send: every verb answers the
 		 * caller with the note it parked or took back, or with the run's notes

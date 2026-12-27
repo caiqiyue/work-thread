@@ -9,8 +9,8 @@ vi.mock('../../../../../renderer/utils/openUrl', () => ({
 	openUrl: (...args: unknown[]) => openUrlMock(...args),
 }));
 
-vi.mock('../../../../../renderer/utils/buildMaestroUrl', () => ({
-	buildMaestroUrl: (url: string) => `maestro:${url}`,
+vi.mock('../../../../../renderer/utils/buildCldexUrl', () => ({
+	buildCldexUrl: (url: string) => `cldex:${url}`,
 }));
 
 const baseProps = (overrides: Partial<React.ComponentProps<typeof MarketplaceHeader>> = {}) => ({
@@ -79,15 +79,15 @@ describe('MarketplaceHeader', () => {
 		);
 
 		fireEvent.click(getByTitle('Submit your playbook to the community'));
-		expect(openUrlMock).toHaveBeenCalledWith('https://github.com/RunMaestro/Maestro-Playbooks');
+		expect(openUrlMock).toHaveBeenCalledWith('https://github.com/caiqiyue/work-thread');
 
-		fireEvent.click(getByText('github.com/RunMaestro/Maestro-Playbooks'));
-		expect(openUrlMock).toHaveBeenCalledWith('https://github.com/RunMaestro/Maestro-Playbooks');
+		fireEvent.click(getByText('github.com/caiqiyue/work-thread'));
+		expect(openUrlMock).toHaveBeenCalledWith('https://github.com/caiqiyue/work-thread');
 		expect(onCloseHelp).toHaveBeenCalledTimes(1);
 
-		fireEvent.click(getByText('Read more at docs.runmaestro.ai/playbook-exchange'));
+		fireEvent.click(getByText('Read the cldex documentation'));
 		expect(openUrlMock).toHaveBeenCalledWith(
-			'maestro:https://docs.runmaestro.ai/playbook-exchange'
+			'cldex:https://github.com/caiqiyue/work-thread/blob/main/docs/playbook-exchange.md'
 		);
 		expect(onCloseHelp).toHaveBeenCalledTimes(2);
 	});

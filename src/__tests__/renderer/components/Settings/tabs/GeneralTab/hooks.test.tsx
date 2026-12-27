@@ -2,29 +2,29 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	useForcedParallelWarningState,
-	useMaestroCliState,
+	useCldexCliState,
 	useShellSettingsState,
 	useSyncStorageState,
 } from '../../../../../../renderer/components/Settings/tabs/GeneralTab/hooks';
 import { captureException } from '../../../../../../renderer/utils/sentry';
 import type { ShellInfo } from '../../../../../../renderer/types';
-import type { MaestroCliStatus } from '../../../../../../shared/maestro-cli';
+import type { CldexCliStatus } from '../../../../../../shared/cldex-cli';
 
 vi.mock('../../../../../../renderer/utils/sentry', () => ({
 	captureException: vi.fn(),
 }));
 
-const cliStatus: MaestroCliStatus = {
+const cliStatus: CldexCliStatus = {
 	expectedVersion: '0.18.2',
 	installed: true,
 	inPath: true,
 	inShellPath: false,
-	commandPath: '/Users/test/.local/bin/maestro-cli',
+	commandPath: '/Users/test/.local/bin/cldex-cli',
 	installedVersion: '0.18.2',
 	versionMatch: true,
 	needsInstallOrUpdate: false,
 	installDir: '/Users/test/.local/bin',
-	bundledCliPath: '/Applications/Maestro.app/Contents/Resources/maestro-cli',
+	bundledCliPath: '/Applications/Cldex.app/Contents/Resources/cldex-cli',
 };
 
 const detectedShells: ShellInfo[] = [
@@ -32,8 +32,8 @@ const detectedShells: ShellInfo[] = [
 	{ id: 'fish', name: 'Fish', path: '/opt/homebrew/bin/fish', available: false },
 ];
 
-function installMaestroCliMock(overrides: Partial<typeof window.maestro.maestroCli> = {}) {
-	window.maestro.maestroCli = {
+function installCldexCliMock(overrides: Partial<typeof window.cldex.cldexCli> = {}) {
+	window.cldex.cldexCli = {
 		checkStatus: vi.fn().mockResolvedValue(cliStatus),
 		installOrUpdate: vi.fn().mockResolvedValue({
 			success: true,
@@ -49,15 +49,15 @@ function installMaestroCliMock(overrides: Partial<typeof window.maestro.maestroC
 describe('GeneralTab hooks', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		installMaestroCliMock();
-		vi.mocked(window.maestro.shells.detect).mockResolvedValue(detectedShells);
-		vi.mocked(window.maestro.sync.getDefaultPath).mockResolvedValue('/default/path');
-		vi.mocked(window.maestro.sync.getSettings).mockResolvedValue({
+		installCldexCliMock();
+		vi.mocked(window.cldex.shells.detect).mockResolvedValue(detectedShells);
+		vi.mocked(window.cldex.sync.getDefaultPath).mockResolvedValue('/default/path');
+		vi.mocked(window.cldex.sync.getSettings).mockResolvedValue({
 			customSyncPath: undefined,
 		} as any);
-		vi.mocked(window.maestro.sync.getCurrentStoragePath).mockResolvedValue('/current/path');
-		vi.mocked(window.maestro.sync.selectSyncFolder).mockResolvedValue(null);
-		vi.mocked(window.maestro.sync.setCustomPath).mockResolvedValue({
+		vi.mocked(window.cldex.sync.getCurrentStoragePath).mockResolvedValue('/current/path');
+		vi.mocked(window.cldex.sync.selectSyncFolder).mockResolvedValue(null);
+		vi.mocked(window.cldex.sync.setCustomPath).mockResolvedValue({
 			success: true,
 			migrated: 0,
 		} as any);
@@ -78,17 +78,17 @@ describe('GeneralTab hooks', () => {
 
 			await waitFor(() => expect(result.current.shellsLoaded).toBe(true));
 			expect(result.current.shells).toEqual(detectedShells);
-			expect(window.maestro.shells.detect).toHaveBeenCalledTimes(1);
+			expect(window.cldex.shells.detect).toHaveBeenCalledTimes(1);
 
 			act(() => {
 				result.current.handleShellInteraction();
 			});
-			expect(window.maestro.shells.detect).toHaveBeenCalledTimes(1);
+			expect(window.cldex.shells.detect).toHaveBeenCalledTimes(1);
 		});
 
 		it('keeps the fallback shell view after detection failure', async () => {
 			const error = new Error('no shells');
-			vi.mocked(window.maestro.shells.detect).mockRejectedValue(error);
+			vi.mocked(window.cldex.shells.detect).mockRejectedValue(error);
 			const { result } = renderHook(() => useShellSettingsState({ setDefaultShell: vi.fn() }));
 
 			act(() => {
@@ -99,7 +99,7 @@ describe('GeneralTab hooks', () => {
 			expect(result.current.shellsLoaded).toBe(false);
 			expect(result.current.shells).toEqual([]);
 			expect(captureException).toHaveBeenCalledWith(error, {
-				extra: { action: 'maestro.shells.detect' },
+				extra: { action: 'cldex.shells.detect' },
 			});
 		});
 
@@ -116,38 +116,38 @@ describe('GeneralTab hooks', () => {
 		});
 	});
 
-	describe('useMaestroCliState', () => {
+	describe('useCldexCliState', () => {
 		it('checks CLI status when the tab opens', async () => {
-			const { result } = renderHook(() => useMaestroCliState({ isOpen: true }));
+			const { result } = renderHook(() => useCldexCliState({ isOpen: true }));
 
 			await waitFor(() => expect(result.current.status).toEqual(cliStatus));
-			expect(window.maestro.maestroCli.checkStatus).toHaveBeenCalledTimes(1);
+			expect(window.cldex.cldexCli.checkStatus).toHaveBeenCalledTimes(1);
 			expect(result.current.statusError).toBeNull();
 		});
 
 		it('does not check CLI status while the tab is closed', () => {
-			renderHook(() => useMaestroCliState({ isOpen: false }));
+			renderHook(() => useCldexCliState({ isOpen: false }));
 
-			expect(window.maestro.maestroCli.checkStatus).not.toHaveBeenCalled();
+			expect(window.cldex.cldexCli.checkStatus).not.toHaveBeenCalled();
 		});
 
 		it('reports status check failures and captures them', async () => {
 			const error = new Error('bad path');
-			installMaestroCliMock({
+			installCldexCliMock({
 				checkStatus: vi.fn().mockRejectedValue(error),
 			});
-			const { result } = renderHook(() => useMaestroCliState({ isOpen: true }));
+			const { result } = renderHook(() => useCldexCliState({ isOpen: true }));
 
 			await waitFor(() =>
-				expect(result.current.statusError).toBe('Failed to check Maestro CLI status')
+				expect(result.current.statusError).toBe('Failed to check Cldex CLI status')
 			);
 			expect(captureException).toHaveBeenCalledWith(error, {
-				extra: { context: 'GeneralTab: Maestro CLI status check' },
+				extra: { context: 'GeneralTab: Cldex CLI status check' },
 			});
 		});
 
 		it('installs the CLI and reports restart-required PATH guidance', async () => {
-			installMaestroCliMock({
+			installCldexCliMock({
 				installOrUpdate: vi.fn().mockResolvedValue({
 					success: true,
 					status: cliStatus,
@@ -157,7 +157,7 @@ describe('GeneralTab hooks', () => {
 					shellFilesUpdated: [],
 				}),
 			});
-			const { result } = renderHook(() => useMaestroCliState({ isOpen: false }));
+			const { result } = renderHook(() => useCldexCliState({ isOpen: false }));
 
 			await act(async () => {
 				await result.current.installOrUpdate();
@@ -173,31 +173,31 @@ describe('GeneralTab hooks', () => {
 
 		it('reports install failures and captures them', async () => {
 			const error = new Error('install failed');
-			installMaestroCliMock({
+			installCldexCliMock({
 				installOrUpdate: vi.fn().mockRejectedValue(error),
 			});
-			const { result } = renderHook(() => useMaestroCliState({ isOpen: false }));
+			const { result } = renderHook(() => useCldexCliState({ isOpen: false }));
 
 			await act(async () => {
 				await result.current.installOrUpdate();
 			});
 
-			expect(result.current.statusError).toBe('Failed to install/update Maestro CLI');
+			expect(result.current.statusError).toBe('Failed to install/update Cldex CLI');
 			expect(captureException).toHaveBeenCalledWith(error, {
-				extra: { context: 'GeneralTab: Maestro CLI install/update' },
+				extra: { context: 'GeneralTab: Cldex CLI install/update' },
 			});
 		});
-		it('tells the user which path is not writable and keeps it out of Sentry (MAESTRO-15R)', async () => {
-			installMaestroCliMock({
+		it('tells the user which path is not writable and keeps it out of Sentry (CLDEX-15R)', async () => {
+			installCldexCliMock({
 				installOrUpdate: vi
 					.fn()
 					.mockRejectedValue(
 						new Error(
-							"Error invoking remote method 'maestroCli:installOrUpdate': Error: EACCES: permission denied, mkdir '/Users/someone/.local/bin'"
+							"Error invoking remote method 'cldexCli:installOrUpdate': Error: EACCES: permission denied, mkdir '/Users/someone/.local/bin'"
 						)
 					),
 			});
-			const { result } = renderHook(() => useMaestroCliState({ isOpen: false }));
+			const { result } = renderHook(() => useCldexCliState({ isOpen: false }));
 
 			await act(async () => {
 				await result.current.installOrUpdate();
@@ -214,20 +214,20 @@ describe('GeneralTab hooks', () => {
 			const { result } = renderHook(() => useSyncStorageState({ isOpen: true }));
 
 			await waitFor(() => expect(result.current.defaultStoragePath).toBe('/default/path'));
-			expect(window.maestro.sync.getDefaultPath).toHaveBeenCalledTimes(1);
-			expect(window.maestro.sync.getSettings).toHaveBeenCalledTimes(1);
-			expect(window.maestro.sync.getCurrentStoragePath).toHaveBeenCalledTimes(1);
+			expect(window.cldex.sync.getDefaultPath).toHaveBeenCalledTimes(1);
+			expect(window.cldex.sync.getSettings).toHaveBeenCalledTimes(1);
+			expect(window.cldex.sync.getCurrentStoragePath).toHaveBeenCalledTimes(1);
 		});
 
 		it('does not load storage paths while the tab is closed', () => {
 			renderHook(() => useSyncStorageState({ isOpen: false }));
 
-			expect(window.maestro.sync.getDefaultPath).not.toHaveBeenCalled();
+			expect(window.cldex.sync.getDefaultPath).not.toHaveBeenCalled();
 		});
 
 		it('chooses a custom folder, records migration count, and requires restart', async () => {
-			vi.mocked(window.maestro.sync.selectSyncFolder).mockResolvedValue('/sync/path');
-			vi.mocked(window.maestro.sync.setCustomPath).mockResolvedValue({
+			vi.mocked(window.cldex.sync.selectSyncFolder).mockResolvedValue('/sync/path');
+			vi.mocked(window.cldex.sync.setCustomPath).mockResolvedValue({
 				success: true,
 				migrated: 3,
 			} as any);
@@ -238,26 +238,26 @@ describe('GeneralTab hooks', () => {
 				await result.current.chooseSyncFolder();
 			});
 
-			expect(window.maestro.sync.setCustomPath).toHaveBeenCalledWith('/sync/path');
+			expect(window.cldex.sync.setCustomPath).toHaveBeenCalledWith('/sync/path');
 			expect(result.current.customSyncPath).toBe('/sync/path');
 			expect(result.current.syncMigratedCount).toBe(3);
 			expect(result.current.syncRestartRequired).toBe(true);
 		});
 
 		it('does not migrate when folder selection is cancelled', async () => {
-			vi.mocked(window.maestro.sync.selectSyncFolder).mockResolvedValue(null);
+			vi.mocked(window.cldex.sync.selectSyncFolder).mockResolvedValue(null);
 			const { result } = renderHook(() => useSyncStorageState({ isOpen: true }));
 
 			await act(async () => {
 				await result.current.chooseSyncFolder();
 			});
 
-			expect(window.maestro.sync.setCustomPath).not.toHaveBeenCalled();
+			expect(window.cldex.sync.setCustomPath).not.toHaveBeenCalled();
 		});
 
 		it('surfaces sync migration errors', async () => {
-			vi.mocked(window.maestro.sync.selectSyncFolder).mockResolvedValue('/sync/path');
-			vi.mocked(window.maestro.sync.setCustomPath).mockResolvedValue({
+			vi.mocked(window.cldex.sync.selectSyncFolder).mockResolvedValue('/sync/path');
+			vi.mocked(window.cldex.sync.setCustomPath).mockResolvedValue({
 				success: false,
 				errors: ['copy failed', 'permission denied'],
 			} as any);
@@ -272,10 +272,10 @@ describe('GeneralTab hooks', () => {
 		});
 
 		it('resets to the default storage path', async () => {
-			vi.mocked(window.maestro.sync.getSettings).mockResolvedValue({
+			vi.mocked(window.cldex.sync.getSettings).mockResolvedValue({
 				customSyncPath: '/sync/path',
 			} as any);
-			vi.mocked(window.maestro.sync.setCustomPath).mockResolvedValue({
+			vi.mocked(window.cldex.sync.setCustomPath).mockResolvedValue({
 				success: true,
 				migrated: 2,
 			} as any);
@@ -286,14 +286,14 @@ describe('GeneralTab hooks', () => {
 				await result.current.resetToDefault();
 			});
 
-			expect(window.maestro.sync.setCustomPath).toHaveBeenCalledWith(null);
+			expect(window.cldex.sync.setCustomPath).toHaveBeenCalledWith(null);
 			expect(result.current.customSyncPath).toBeUndefined();
 			expect(result.current.syncMigratedCount).toBe(2);
 			expect(result.current.syncRestartRequired).toBe(true);
 		});
 
 		it('opens the active storage folder', async () => {
-			vi.mocked(window.maestro.sync.getSettings).mockResolvedValue({
+			vi.mocked(window.cldex.sync.getSettings).mockResolvedValue({
 				customSyncPath: '/sync/path',
 			} as any);
 			const { result } = renderHook(() => useSyncStorageState({ isOpen: true }));
@@ -303,7 +303,7 @@ describe('GeneralTab hooks', () => {
 				result.current.openStorageFolder();
 			});
 
-			expect(window.maestro.shell.openPath).toHaveBeenCalledWith('/sync/path');
+			expect(window.cldex.shell.openPath).toHaveBeenCalledWith('/sync/path');
 		});
 	});
 

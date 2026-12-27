@@ -1,19 +1,19 @@
 /**
  * @file rollback.test.ts
- * @description Tests for `maestro-cli rollback` - the CLI half of Check for
+ * @description Tests for `cldex-cli rollback` - the CLI half of Check for
  * Updates -> Roll Back: list earlier releases, or download one.
  */
 
 import { describe, it, expect, vi, beforeEach, type MockInstance } from 'vitest';
 
-vi.mock('../../../cli/services/maestro-client', () => ({ withMaestroClient: vi.fn() }));
+vi.mock('../../../cli/services/cldex-client', () => ({ withCldexClient: vi.fn() }));
 vi.mock('../../../cli/output/formatter', () => ({
 	formatError: vi.fn((msg) => `Error: ${msg}`),
 	formatSuccess: vi.fn((msg) => `Success: ${msg}`),
 }));
 
 import { rollback } from '../../../cli/commands/rollback';
-import { withMaestroClient } from '../../../cli/services/maestro-client';
+import { withCldexClient } from '../../../cli/services/cldex-client';
 
 interface Captured {
 	payload?: Record<string, unknown>;
@@ -23,7 +23,7 @@ interface Captured {
 
 function mockSend(result: Record<string, unknown>) {
 	let captured: Captured = {};
-	vi.mocked(withMaestroClient).mockImplementation(async (action) =>
+	vi.mocked(withCldexClient).mockImplementation(async (action) =>
 		action({
 			sendCommand: vi
 				.fn()
@@ -42,7 +42,7 @@ const release = (tag: string, name: string) => ({
 	tag_name: tag,
 	name,
 	body: '',
-	html_url: `https://github.com/RunMaestro/Maestro/releases/tag/${tag}`,
+	html_url: `https://github.com/caiqiyue/work-thread/releases/tag/${tag}`,
 	published_at: '2026-11-12T03:31:08Z',
 	prerelease: false,
 });
@@ -97,7 +97,7 @@ describe('rollback command', () => {
 					name: 'Right on Cue',
 					publishedAt: '2026-11-12T03:31:08Z',
 					prerelease: false,
-					url: 'https://github.com/RunMaestro/Maestro/releases/tag/v1.0.3',
+					url: 'https://github.com/caiqiyue/work-thread/releases/tag/v1.0.3',
 				},
 			],
 		});
