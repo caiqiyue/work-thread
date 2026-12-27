@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { AgentSession, SessionMessage } from '../../../hooks/agent/useSessionViewer';
 import type { LogEntry, UsageStats } from '../../../types';
 import { buildUsageStats } from '../utils/buildUsageStats';
@@ -14,7 +14,7 @@ interface UseAgentSessionsResumeArgs {
 		sessionName?: string,
 		starred?: boolean,
 		usageStats?: UsageStats
-	) => void;
+	) => void | boolean | Promise<void | boolean>;
 	onClose: () => void;
 }
 
@@ -24,37 +24,45 @@ export function useAgentSessionsResume({
 	starredSessions,
 	onResumeSession,
 	onClose,
-}: UseAgentSessionsResumeArgs): {
-	handleResume: () => void;
-	handleQuickResume: (session: AgentSession, e: React.MouseEvent) => void;
-} {
-	const handleResume = useCallback(() => {
-		if (!viewingSession) return;
-
-		const logEntries = messagesToLogEntries(messages, viewingSession.sessionId);
-		const isStarred = starredSessions.has(viewingSession.sessionId);
-		const usageStats = buildUsageStats(viewingSession);
-		onResumeSession(
-			viewingSession.sessionId,
-			logEntries,
-			viewingSession.sessionName,
-			isStarred,
-			usageStats
-		);
-		onClose();
-	}, [viewingSession, messages, onResumeSession, onClose, starredSessions]);
-
-	const handleQuickResume = useCallback(
-		(session: AgentSession, e: React.MouseEvent) => {
-			e.stopPropagation();
-			const isStarred = starredSessions.has(session.sessionId);
-			const usageStats = buildUsageStats(session);
-			// Empty messages array - history loads lazily when the live tab opens
-			onResumeSession(session.sessionId, [], session.sessionName, isStarred, usageStats);
-			onClose();
+}: UseAgentSessionsResumeArgs) {
+	const pending = useRef(false);
+	const [resuming, setResuming] = useState(false);
+	const [resumeError, setResumeError] = useState(false);
+	const resume = useCallback(
+		async (session: AgentSession, entries: LogEntry[]) => {
+			if (pending.current) return;
+			pending.current = true;
+			setResuming(true);
+			setResumeError(false);
+			try {
+				const result = await onResumeSession(
+					session.sessionId,
+					entries,
+					session.sessionName,
+					starredSessions.has(session.sessionId),
+					buildUsageStats(session)
+				);
+				if (result === false) setResumeError(true);
+				else onClose();
+			} catch {
+				setResumeError(true);
+			} finally {
+				pending.current = false;
+				setResuming(false);
+			}
 		},
-		[starredSessions, onResumeSession, onClose]
+		[onResumeSession, onClose, starredSessions]
 	);
-
-	return { handleResume, handleQuickResume };
+	const handleResume = useCallback(async () => {
+		if (viewingSession)
+			await resume(viewingSession, messagesToLogEntries(messages, viewingSession.sessionId));
+	}, [viewingSession, messages, resume]);
+	const handleQuickResume = useCallback(
+		async (session: AgentSession, e: React.MouseEvent) => {
+			e.stopPropagation();
+			await resume(session, []);
+		},
+		[resume]
+	);
+	return { handleResume, handleQuickResume, resuming, resumeError };
 }

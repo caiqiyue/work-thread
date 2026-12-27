@@ -12,7 +12,7 @@
 
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render as testingRender, screen, fireEvent, act } from '@testing-library/react';
 import { ThemeTab } from '../../../../../renderer/components/Settings/tabs/ThemeTab';
 import type { Theme } from '../../../../../renderer/types';
 
@@ -124,7 +124,29 @@ const mockThemes: Record<string, Theme> = {
 	pedurple: mockVibeTheme,
 };
 
+function render(ui: React.ReactElement) {
+	const result = testingRender(ui);
+	fireEvent.click(screen.getByRole('button', { name: 'More themes' }));
+	return result;
+}
+
 describe('ThemeTab', () => {
+	it('offers neutral appearance without opening the advanced picker', () => {
+		testingRender(
+			<ThemeTab
+				theme={mockTheme}
+				themes={{
+					...mockThemes,
+					'github-dark': { ...mockTheme, id: 'github-dark', name: 'GitHub Dark' },
+				}}
+			/>
+		);
+		expect(screen.queryByRole('group', { name: 'Theme picker' })).not.toBeInTheDocument();
+		fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
+		expect(mockSetThemeFollowSystem).toHaveBeenCalledWith(false);
+		expect(mockSetActiveThemeId).toHaveBeenCalledWith('github-dark');
+	});
+
 	beforeEach(() => {
 		vi.useFakeTimers();
 	});
@@ -187,9 +209,9 @@ describe('ThemeTab', () => {
 			await vi.advanceTimersByTimeAsync(100);
 		});
 
-		expect(screen.getByText('dark Mode')).toBeInTheDocument();
-		expect(screen.getByText('light Mode')).toBeInTheDocument();
-		expect(screen.getByText('vibe Mode')).toBeInTheDocument();
+		expect(screen.getByText('Dark Mode')).toBeInTheDocument();
+		expect(screen.getByText('Light Mode')).toBeInTheDocument();
+		expect(screen.getByText('Vibe Mode')).toBeInTheDocument();
 	});
 
 	it('should display theme buttons', async () => {
@@ -251,7 +273,7 @@ describe('ThemeTab', () => {
 
 		// Find the theme picker container
 		const themePickerContainer = screen
-			.getByText('dark Mode')
+			.getByText('Dark Mode')
 			.closest('[data-setting-id="theme-picker"]');
 
 		// Fire Tab keydown on the theme picker container
@@ -269,7 +291,7 @@ describe('ThemeTab', () => {
 		});
 
 		const themePickerContainer = screen
-			.getByText('dark Mode')
+			.getByText('Dark Mode')
 			.closest('[data-setting-id="theme-picker"]');
 
 		// Fire Shift+Tab keydown
@@ -301,7 +323,7 @@ describe('ThemeTab', () => {
 		});
 
 		// Custom theme should only appear in CustomThemeBuilder, not in the regular grid
-		const darkSection = screen.getByText('dark Mode').closest('div');
+		const darkSection = screen.getByText('Dark Mode').closest('div');
 		const darkButtons = darkSection?.querySelectorAll('button[data-theme-id]') || [];
 		const darkThemeIds = Array.from(darkButtons).map((b) => b.getAttribute('data-theme-id'));
 		expect(darkThemeIds).not.toContain('custom');
@@ -378,9 +400,9 @@ describe('ThemeTab', () => {
 		});
 
 		// Mode sections should still render, just with no theme buttons
-		expect(screen.getByText('dark Mode')).toBeInTheDocument();
-		expect(screen.getByText('light Mode')).toBeInTheDocument();
-		expect(screen.getByText('vibe Mode')).toBeInTheDocument();
+		expect(screen.getByText('Dark Mode')).toBeInTheDocument();
+		expect(screen.getByText('Light Mode')).toBeInTheDocument();
+		expect(screen.getByText('Vibe Mode')).toBeInTheDocument();
 	});
 
 	it('should pass import callbacks to CustomThemeBuilder', async () => {

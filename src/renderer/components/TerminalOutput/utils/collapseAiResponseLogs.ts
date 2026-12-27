@@ -86,7 +86,7 @@ export function collapseAiResponseLogs(logs: LogEntry[]): LogEntry[] {
 			// construction.
 			flushResponseGroup();
 			result.push(log);
-		} else if (log.metadata?.crossAgent) {
+		} else if (log.metadata?.crossAgent || log.metadata?.historicalMessage) {
 			// Standalone, individually-attributed bubble (see fn doc).
 			flushResponseGroup();
 			result.push(log);

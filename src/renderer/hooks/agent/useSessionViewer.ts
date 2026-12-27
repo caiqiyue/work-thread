@@ -142,7 +142,7 @@ export function useSessionViewer({
 					agentId,
 					cwd,
 					session.sessionId,
-					{ offset, limit: 20 },
+					{ offset, limit: 20, ...(agentId === 'codex' ? { excludeToolMessages: true } : {}) },
 					sshRemoteId
 				);
 

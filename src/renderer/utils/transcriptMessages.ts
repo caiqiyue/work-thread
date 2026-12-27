@@ -35,6 +35,7 @@ export interface TranscriptMessage {
 	timestamp: string;
 	uuid: string;
 	images?: string[];
+	toolUse?: unknown[];
 }
 
 /**
@@ -92,6 +93,7 @@ export function stripSynopsisTurns<T extends { type: string; role?: string; cont
  */
 export function transcriptMessagesToLogEntries(messages: TranscriptMessage[]): LogEntry[] {
 	return messages
+		.filter((msg) => !msg.toolUse?.length)
 		.map((msg) => {
 			const source = msg.type === 'user' ? ('user' as const) : ('stdout' as const);
 			return {
@@ -101,6 +103,7 @@ export function transcriptMessagesToLogEntries(messages: TranscriptMessage[]): L
 				id: msg.uuid || generateId(),
 				timestamp: new Date(msg.timestamp).getTime(),
 				source,
+				metadata: { historicalMessage: true },
 				text: source === 'user' ? stripEmbeddedSystemPrompt(msg.content) : msg.content,
 				...(msg.images && msg.images.length > 0 && { images: msg.images }),
 			};

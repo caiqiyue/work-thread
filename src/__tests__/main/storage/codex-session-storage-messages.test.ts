@@ -27,8 +27,19 @@ vi.mock('../../../main/utils/sentry', () => ({
 // Mock remote-fs
 vi.mock('../../../main/utils/remote-fs', () => ({
 	readFileRemote: vi.fn(),
-	readDirRemote: vi.fn(),
+	listAllFilesRemote: vi.fn(),
+	readBinaryFileBlockRemoteAsBase64: vi.fn(),
 	statRemote: vi.fn(),
+}));
+
+vi.mock('../../../main/utils/remote-git', () => ({
+	resolveWorktreeAliasesRemote: vi.fn(),
+}));
+
+vi.mock('../../../main/storage/codex-remote-summary', () => ({
+	readCodexSummaryRemote: vi.fn(),
+	readCodexTranscriptRemote: vi.fn(),
+	readCodexPageRemote: vi.fn().mockResolvedValue(null),
 }));
 
 // Mock fs
@@ -50,10 +61,20 @@ vi.mock('../../../main/utils/jsonl-stream', async () =>
 
 import fs from 'fs/promises';
 import {
+	readCodexSummaryRemote,
+	readCodexTranscriptRemote,
+} from '../../../main/storage/codex-remote-summary';
+import { resolveWorktreeAliasesRemote } from '../../../main/utils/remote-git';
+import {
 	CodexSessionStorage,
 	CODEX_SESSION_CACHE_VERSION,
 } from '../../../main/storage/codex-session-storage';
-import { readDirRemote, readFileRemote, statRemote } from '../../../main/utils/remote-fs';
+import {
+	listAllFilesRemote,
+	readFileRemote,
+	readBinaryFileBlockRemoteAsBase64,
+	statRemote,
+} from '../../../main/utils/remote-fs';
 import { readFirstJsonlLine } from '../../../main/utils/jsonl-stream';
 import type { SshRemoteConfig } from '../../../shared/types';
 
@@ -161,6 +182,7 @@ describe('CodexSessionStorage - readSessionMessages', () => {
 	beforeEach(() => {
 		storage = new CodexSessionStorage();
 		vi.clearAllMocks();
+		vi.mocked(resolveWorktreeAliasesRemote).mockResolvedValue({ success: true, data: {} });
 	});
 
 	it.each([
@@ -181,25 +203,91 @@ describe('CodexSessionStorage - readSessionMessages', () => {
 		};
 		const sessionId = '019ccb6c-c0fd-7b70-92b7-558f514099c6';
 		const filename = `rollout-2026-03-08T03-10-28-${sessionId}.jsonl`;
-		vi.mocked(readDirRemote)
-			.mockResolvedValueOnce({ success: true, data: [{ name: '2026', isDirectory: true }] })
-			.mockResolvedValueOnce({ success: true, data: [{ name: '03', isDirectory: true }] })
-			.mockResolvedValueOnce({ success: true, data: [{ name: '08', isDirectory: true }] })
-			.mockResolvedValueOnce({ success: true, data: [{ name: filename, isDirectory: false }] });
+		vi.mocked(listAllFilesRemote).mockResolvedValue({
+			success: true,
+			data: [`2026/03/08/${filename}`, 'notes.jsonl', '2026/03/08/notes.txt', 'misc/notes.jsonl'],
+		});
 		vi.mocked(statRemote).mockResolvedValue({
 			success: true,
 			data: { size: 200, mtime: Date.now(), isDirectory: false },
 		});
-		vi.mocked(readFileRemote).mockResolvedValue({ success: true, data: createSessionContent() });
+		vi.mocked(readCodexSummaryRemote).mockResolvedValue({
+			success: true,
+			data: createSessionContent(),
+		});
 
 		const [listed] = await storage.listSessions('C:\\Users\\test\\project', sshConfig, accountDir);
 		expect(listed?.sessionId).toBe(sessionId);
-		expect(readDirRemote).toHaveBeenCalledWith(sessionsDir, sshConfig);
-		expect(readDirRemote).toHaveBeenCalledWith(`${sessionsDir}/2026/03/08`, sshConfig);
-		expect(readFileRemote).toHaveBeenCalledWith(`${sessionsDir}/2026/03/08/${filename}`, sshConfig);
+		const again = await storage.listSessions('C:\\Users\\test\\project', sshConfig, accountDir);
+		expect(again[0]?.sessionId).toBe(sessionId);
+		expect(listAllFilesRemote).toHaveBeenCalledExactlyOnceWith(sessionsDir, sshConfig, 4);
+		expect(statRemote).toHaveBeenCalledTimes(1);
+		expect(readCodexSummaryRemote).toHaveBeenCalledWith(
+			`${sessionsDir}/2026/03/08/${filename}`,
+			sshConfig
+		);
 		expect(fs.readdir).not.toHaveBeenCalled();
 	});
 
+	it.each([
+		['/home/test/project', 1],
+		['/home/test', 1],
+		['/home/test/project-other', 0],
+		['/home/test/Project', 0],
+		['~/project', 1],
+		['project', 1],
+	])(
+		'matches POSIX remote project %s without local path conversion',
+		async (projectPath, count) => {
+			const sshConfig = { id: 'remote', enabled: true } as SshRemoteConfig;
+			const remotePath = '/home/test/project';
+			vi.mocked(resolveWorktreeAliasesRemote).mockResolvedValue({
+				success: true,
+				data: { resolvedSessionPaths: { [projectPath]: remotePath } },
+			});
+			vi.mocked(listAllFilesRemote).mockResolvedValue({
+				success: true,
+				data: ['/home/test/.codex/sessions/2026/03/08/rollout-test.jsonl'],
+			});
+			vi.mocked(statRemote).mockResolvedValue({
+				success: true,
+				data: { size: 200, mtime: Date.now(), isDirectory: false },
+			});
+			const lines = createSessionContent().split('\n');
+			const meta = JSON.parse(lines[0]);
+			meta.payload.cwd = remotePath;
+			lines[0] = JSON.stringify(meta);
+			vi.mocked(readCodexSummaryRemote).mockResolvedValue({
+				success: true,
+				data: lines.join('\n'),
+			});
+			const sessions = await storage.listSessions(projectPath, sshConfig);
+			expect(sessions).toHaveLength(count);
+			if (count) expect(sessions[0].projectPath).toBe(remotePath);
+			expect(resolveWorktreeAliasesRemote).toHaveBeenCalledTimes(
+				projectPath.startsWith('/') ? 0 : 1
+			);
+		}
+	);
+
+	it('finds current remote UUID filenames without reading unrelated rollouts', async () => {
+		const id = '019ccb6c-c0fd-7b70-92b7-558f514099c6';
+		const file = `/home/test/.codex/sessions/2026/03/08/rollout-2026-03-08T03-10-28-${id}.jsonl`;
+		vi.mocked(listAllFilesRemote).mockResolvedValue({
+			success: true,
+			data: ['2026/03/08/legacy.jsonl', file],
+		});
+		vi.mocked(readCodexTranscriptRemote).mockResolvedValue({
+			success: true,
+			data: createSessionContent(),
+		});
+		const remote = { id: 'remote', enabled: true } as SshRemoteConfig;
+		const result = await storage.readSessionMessages('/project', id, { limit: 50 }, remote);
+		expect(result.messages.length).toBeGreaterThan(0);
+		expect(readCodexTranscriptRemote).toHaveBeenCalledWith(file, remote);
+		expect(readBinaryFileBlockRemoteAsBase64).not.toHaveBeenCalled();
+		expect(readFileRemote).not.toHaveBeenCalled();
+	});
 	it('should parse function_call entries with toolUse', async () => {
 		const content = createSessionContent();
 

@@ -1,3 +1,4 @@
+import { useTranslate } from '../../../../../i18n/translate';
 import type { ReactNode } from 'react';
 import type { Theme } from '../../../../../types';
 import { ToggleSwitch } from '../../../../ui/ToggleSwitch';
@@ -27,6 +28,7 @@ export function ToggleSettingRow({
 	disabled = false,
 	className = '',
 }: ToggleSettingRowProps) {
+	const t = useTranslate();
 	const toggle = () => {
 		if (!disabled) onChange(!checked);
 	};
@@ -53,15 +55,19 @@ export function ToggleSettingRow({
 		>
 			<div className="flex-1 pr-3">
 				<div className="text-sm" style={{ color: theme.colors.textMain }}>
-					{title}
+					{typeof title === 'string' ? t(title) : title}
 				</div>
-				{description && <p className="text-xs opacity-70 mt-0.5">{description}</p>}
+				{description && (
+					<p className="text-xs opacity-70 mt-0.5">
+						{typeof description === 'string' ? t(description) : description}
+					</p>
+				)}
 			</div>
 			<ToggleSwitch
 				checked={checked}
 				onChange={onChange}
 				theme={theme}
-				ariaLabel={ariaLabel}
+				ariaLabel={ariaLabel ? t(ariaLabel) : undefined}
 				disabled={disabled}
 			/>
 		</div>

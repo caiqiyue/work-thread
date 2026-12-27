@@ -40,6 +40,7 @@ import { EnvironmentTab } from './tabs/EnvironmentTab';
 import { AboutTab } from './tabs/AboutTab';
 import { useSettingsSearch, SettingsSearchInput, SettingsSearchResults } from './SettingsSearch';
 import type { SearchableSetting } from './searchableSettings';
+import { useTranslate } from '../../i18n/translate';
 
 type SettingsTabId =
 	| 'about'
@@ -95,6 +96,7 @@ function SettingsTabButton({
 	theme: Theme;
 	onClick: () => void;
 }) {
+	const t = useTranslate();
 	const Icon = tab.icon;
 	const activeEdge = `2px solid ${theme.colors.accent}`;
 	const inactiveEdge = '2px solid transparent';
@@ -110,10 +112,10 @@ function SettingsTabButton({
 					? { borderRight: isActive ? activeEdge : inactiveEdge }
 					: { borderBottom: isActive ? activeEdge : inactiveEdge }),
 			}}
-			title={tab.label}
+			title={t(tab.label)}
 		>
 			<Icon className="w-4 h-4 flex-shrink-0" />
-			<span className="whitespace-nowrap">{tab.label}</span>
+			<span className="whitespace-nowrap">{t(tab.label)}</span>
 		</button>
 	);
 }
@@ -161,6 +163,7 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal = memo(function SettingsModal(props: SettingsModalProps) {
+	const t = useTranslate();
 	const {
 		isOpen,
 		onClose,
@@ -379,7 +382,7 @@ export const SettingsModal = memo(function SettingsModal(props: SettingsModalPro
 			className="fixed inset-0 modal-overlay flex items-center justify-center z-[9999] p-4"
 			role="dialog"
 			aria-modal="true"
-			aria-label="Settings"
+			aria-label={t('Settings')}
 		>
 			<div
 				ref={resizableModal.modalRef}
@@ -411,7 +414,7 @@ export const SettingsModal = memo(function SettingsModal(props: SettingsModalPro
 							onClear={search.clear}
 						/>
 					</div>
-					<button onClick={onClose} className="cursor-pointer pl-4 pr-6">
+					<button onClick={onClose} aria-label={t('Close')} className="cursor-pointer pl-4 pr-6">
 						<X className="w-5 h-5 opacity-50 hover:opacity-100" />
 					</button>
 				</div>
@@ -442,7 +445,7 @@ export const SettingsModal = memo(function SettingsModal(props: SettingsModalPro
 							ref={tabNavRef}
 							className="flex-shrink-0 flex border-b overflow-x-auto scrollbar-thin"
 							style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.bgSidebar }}
-							aria-label="Settings tabs"
+							aria-label={t('Settings tabs')}
 						>
 							{TAB_ITEMS.map((tab) => (
 								<SettingsTabButton
@@ -461,7 +464,7 @@ export const SettingsModal = memo(function SettingsModal(props: SettingsModalPro
 							ref={tabNavRef}
 							className="w-[248px] flex-shrink-0 border-r py-2 overflow-y-auto scrollbar-thin"
 							style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.bgSidebar }}
-							aria-label="Settings tabs"
+							aria-label={t('Settings tabs')}
 						>
 							{TAB_ITEMS.map((tab) => (
 								<SettingsTabButton

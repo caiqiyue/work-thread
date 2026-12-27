@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 /**
  * GhostIconButton - Icon-only button with hover background
  *
@@ -102,6 +103,7 @@ export const GhostIconButton = forwardRef<HTMLButtonElement, GhostIconButtonProp
 		},
 		ref
 	) {
+		const t = useTranslate();
 		const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
 			if (stopPropagation) {
 				e.stopPropagation();
@@ -117,8 +119,8 @@ export const GhostIconButton = forwardRef<HTMLButtonElement, GhostIconButtonProp
 				onMouseDown={onMouseDown}
 				onKeyDown={onKeyDown}
 				disabled={disabled}
-				title={title}
-				aria-label={ariaLabel}
+				title={title ? t(title) : undefined}
+				aria-label={ariaLabel ? t(ariaLabel) : undefined}
 				aria-describedby={ariaDescribedBy}
 				aria-pressed={pressed}
 				tabIndex={tabIndex}

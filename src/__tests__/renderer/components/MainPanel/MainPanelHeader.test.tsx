@@ -568,13 +568,13 @@ describe('MainPanelHeader', () => {
 
 	it('renders agent sessions button when capability is supported', () => {
 		render(<MainPanelHeader {...defaultProps} />);
-		expect(screen.getByLabelText(/Agent Sessions/)).toBeInTheDocument();
+		expect(screen.getByLabelText(/Session list/)).toBeInTheDocument();
 	});
 
 	it('opens agent sessions browser on click', () => {
 		const setOpen = vi.fn();
 		render(<MainPanelHeader {...defaultProps} setAgentSessionsOpen={setOpen} />);
-		fireEvent.click(screen.getByLabelText(/Agent Sessions/));
+		fireEvent.click(screen.getByLabelText(/Session list/));
 		expect(setOpen).toHaveBeenCalledWith(true);
 	});
 
@@ -583,7 +583,7 @@ describe('MainPanelHeader', () => {
 		expect(screen.getByLabelText(/Show right panel/)).toBeInTheDocument();
 	});
 
-	it.each(['Agent Sessions', 'Show right panel'])(
+	it.each(['Session list', 'Show right panel'])(
 		'draws the %s shortcut as key caps on hover and drops it on click',
 		(name) => {
 			render(<MainPanelHeader {...defaultProps} />);

@@ -66,7 +66,7 @@ async function build() {
 			// fsevents is an optional native module (.node) pulled in transitively
 			// by chokidar on macOS. esbuild can't bundle .node files, and chokidar
 			// guards its require() in a try/catch, so mark it external.
-			external: ['fsevents'],
+			external: ['fsevents', '@napi-rs/keyring'],
 			plugins: [rawMdPlugin],
 			define: {
 				__MAESTRO_CLI_VERSION__: JSON.stringify(cliVersion),

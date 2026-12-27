@@ -10,6 +10,28 @@ import type { SearchableSetting } from './searchableSettings';
 
 export const ENCORE_SETTINGS: SearchableSetting[] = [
 	{
+		id: 'extensions-feishu',
+		tab: 'encore',
+		tabLabel: 'Plugins',
+		label: '飞书 CLI 扩展',
+		description: '安装飞书 CLI，配置 App ID 和应用密钥，上传和下载知识库文档。',
+		keywords: [
+			'飞书',
+			'feishu',
+			'lark',
+			'cli',
+			'知识库',
+			'文档',
+			'appid',
+			'app id',
+			'app secret',
+			'密钥',
+			'上传',
+			'下载',
+			'扩展',
+		],
+	},
+	{
 		id: 'encore-usage-stats',
 		tab: 'encore',
 		tabLabel: 'Plugins',

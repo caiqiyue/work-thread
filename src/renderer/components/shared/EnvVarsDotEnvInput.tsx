@@ -14,6 +14,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslate } from '../../i18n/translate';
 import type { Theme } from '../../types';
 import { envVarRecordsFingerprint, parseDotEnv, serializeDotEnv } from '../../../shared/dotEnv';
 import { SegmentedControl } from '../ui/SegmentedControl';
@@ -43,11 +44,16 @@ export interface EnvVarsModeToggleProps {
 }
 
 export function EnvVarsModeToggle({ advanced, onChange, theme }: EnvVarsModeToggleProps) {
+	const t = useTranslate();
 	return (
 		<SegmentedControl<EnvVarsEditorMode>
 			value={advanced ? 'advanced' : 'basic'}
 			onChange={(mode) => onChange(mode === 'advanced')}
-			options={MODE_OPTIONS}
+			options={MODE_OPTIONS.map((option) => ({
+				...option,
+				label: t(option.label),
+				title: t(option.title),
+			}))}
 			theme={theme}
 			ariaLabel="Environment variable editor mode"
 			testId="env-vars-mode"

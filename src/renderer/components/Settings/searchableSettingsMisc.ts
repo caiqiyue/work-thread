@@ -24,6 +24,14 @@ export const SHORTCUTS_SETTINGS: SearchableSetting[] = [
 // ---------------------------------------------------------------------------
 export const THEME_SETTINGS: SearchableSetting[] = [
 	{
+		id: 'theme-neutral-appearance',
+		tab: 'theme',
+		tabLabel: 'Themes',
+		label: 'Appearance',
+		description: 'Choose a neutral light or dark appearance, or follow the system.',
+		keywords: ['外观', '黑色', '白色', '深色', '浅色', 'neutral', 'dark', 'light', 'appearance'],
+	},
+	{
 		id: 'theme-surface-gloss',
 		tab: 'theme',
 		tabLabel: 'Themes',

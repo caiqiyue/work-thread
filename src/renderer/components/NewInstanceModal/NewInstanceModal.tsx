@@ -1,3 +1,5 @@
+import { useTranslate } from '../../i18n/translate';
+import { RemoteDirectoryBrowser } from '../shared/RemoteDirectoryBrowser';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Folder, AlertTriangle } from 'lucide-react';
 import type { AdditionalDirectory, AgentConfig, Session, ToolType } from '../../types';
@@ -42,11 +44,13 @@ export function NewInstanceModal({
 	presetGroupId,
 	presetWorkingDir,
 }: NewInstanceModalProps) {
+	const t = useTranslate();
 	const [agents, setAgents] = useState<AgentConfig[]>([]);
 	const [selectedAgent, setSelectedAgent] = useState('');
 	const [expandedAgent, setExpandedAgent] = useState<string | null>(null);
 	const [showAllProviders, setShowAllProviders] = useState(false);
 	const [workingDir, setWorkingDir] = useState('');
+	const [showDirectoryBrowser, setShowDirectoryBrowser] = useState(false);
 	const [additionalDirectories, setAdditionalDirectories] = useState<AdditionalDirectory[]>([]);
 	const [instanceName, setInstanceName] = useState('');
 	const [nudgeMessage, setNudgeMessage] = useState('');
@@ -394,13 +398,6 @@ export function NewInstanceModal({
 		}
 	};
 
-	const handleSelectFolder = React.useCallback(async () => {
-		const folder = await window.maestro.dialog.selectFolder();
-		if (folder) {
-			handleWorkingDirChange(folder);
-		}
-	}, [handleWorkingDirChange]);
-
 	// Resolve the SSH remote ID currently selected (pending or per-agent).
 	const effectiveSshRemoteId = useMemo(() => {
 		if (!isSshEnabled) return undefined;
@@ -409,6 +406,14 @@ export function NewInstanceModal({
 			: agentSshRemoteConfigs['_pending_'];
 		return config?.remoteId || undefined;
 	}, [isSshEnabled, selectedAgent, agentSshRemoteConfigs]);
+	const handleSelectFolder = React.useCallback(async () => {
+		if (effectiveSshRemoteId) {
+			setShowDirectoryBrowser(true);
+			return;
+		}
+		const folder = await window.maestro.dialog.selectFolder();
+		if (folder) handleWorkingDirChange(folder);
+	}, [effectiveSshRemoteId, handleWorkingDirChange]);
 
 	// Debounced git repo detection - checks if the selected working dir is
 	// already a git repo so we can offer to `git init` it if not.
@@ -758,12 +763,10 @@ export function NewInstanceModal({
 	useEffect(() => {
 		if (!isOpen) return;
 		const handler = (e: KeyboardEvent) => {
-			// Handle Cmd+O for folder picker (disabled when SSH remote is active)
+			// Browse the selected local or remote filesystem.
 			if ((e.key === 'o' || e.key === 'O') && (e.metaKey || e.ctrlKey)) {
 				e.preventDefault();
-				if (!isSshEnabled) {
-					handleSelectFolder();
-				}
+				handleSelectFolder();
 				return;
 			}
 			// Handle Cmd+Enter or Cmd+S for creating agent
@@ -924,7 +927,7 @@ export function NewInstanceModal({
 	return (
 		<Modal
 			theme={theme}
-			title="Create New Agent"
+			title={t('Create New Agent')}
 			priority={MODAL_PRIORITIES.NEW_INSTANCE}
 			onClose={onClose}
 			width={600}
@@ -945,7 +948,7 @@ export function NewInstanceModal({
 					ref={nameInputRef}
 					id="agent-name-input"
 					theme={theme}
-					label="Agent Name"
+					label={t('Agent Name')}
 					value={instanceName}
 					onChange={setInstanceName}
 					placeholder=""
@@ -961,14 +964,14 @@ export function NewInstanceModal({
 							className="block text-xs font-bold opacity-70 uppercase mb-2"
 							style={{ color: theme.colors.textMain }}
 						>
-							Agent Group
+							{t('Agent Group')}
 						</label>
 						<ThemedSelect
 							id="agent-group-select"
 							theme={theme}
 							value={selectedGroupId}
 							onChange={setSelectedGroupId}
-							aria-label="Agent Group"
+							aria-label={t('Agent Group')}
 							options={[
 								{ value: '', label: 'No Group (Ungrouped)' },
 								...groups.map((g) => ({
@@ -1140,7 +1143,7 @@ export function NewInstanceModal({
 				{/* Working Directory */}
 				<FormInput
 					theme={theme}
-					label="Working Directory"
+					label={t('Working Directory')}
 					value={workingDir}
 					onChange={handleWorkingDirChange}
 					placeholder={
@@ -1153,21 +1156,34 @@ export function NewInstanceModal({
 					heightClass="p-2"
 					addon={
 						<button
-							onClick={isSshEnabled ? undefined : handleSelectFolder}
-							disabled={isSshEnabled}
-							className={`p-2 rounded border transition-colors ${isSshEnabled ? 'opacity-40 cursor-not-allowed' : 'row-hover'}`}
+							onClick={handleSelectFolder}
+							className="p-2 rounded border transition-colors row-hover"
 							style={{ borderColor: theme.colors.border, color: theme.colors.textMain }}
-							title={
+							title={t(
 								isSshEnabled
-									? `Folder picker unavailable for SSH remote${sshRemoteHost ? ` (${sshRemoteHost})` : ''}. Enter the remote path manually.`
+									? `Browse remote folders${sshRemoteHost ? ` (${sshRemoteHost})` : ''}`
 									: `Browse folders (${formatShortcutKeys(['Meta', 'o'])})`
-							}
+							)}
+							aria-label={t(isSshEnabled ? 'Browse remote folders' : 'Browse folders')}
 						>
 							<Folder className="w-5 h-5" />
 						</button>
 					}
 				/>
 
+				{showDirectoryBrowser && effectiveSshRemoteId && (
+					<RemoteDirectoryBrowser
+						key={effectiveSshRemoteId}
+						theme={theme}
+						remoteId={effectiveSshRemoteId}
+						initialPath={workingDir}
+						onClose={() => setShowDirectoryBrowser(false)}
+						onSelect={(path) => {
+							handleWorkingDirChange(path);
+							setShowDirectoryBrowser(false);
+						}}
+					/>
+				)}
 				{/* Remote path validation status (only shown when SSH is enabled) */}
 				{isSshEnabled && workingDir.trim() && (
 					<RemotePathStatus
@@ -1188,7 +1204,7 @@ export function NewInstanceModal({
 					>
 						<div className="flex-1">
 							<p className="text-sm" style={{ color: theme.colors.textMain }}>
-								Not a Git repository
+								{t('Not a Git repository')}
 							</p>
 							{initRepoError && (
 								<p className="text-xs mt-1" style={{ color: theme.colors.error }}>
@@ -1211,7 +1227,7 @@ export function NewInstanceModal({
 								['--tw-ring-offset-color' as any]: theme.colors.bgMain,
 							}}
 						>
-							{isInitializingRepo ? 'Initializing…' : 'Initialize as Git Repository'}
+							{t(isInitializingRepo ? 'Initializing…' : 'Initialize as Git Repository')}
 						</button>
 					</div>
 				)}
@@ -1235,7 +1251,7 @@ export function NewInstanceModal({
 									{validation.warning}
 								</p>
 								<p className="text-xs mt-2" style={{ color: theme.colors.textDim }}>
-									We recommend using a unique directory for each managed agent.
+									{t('We recommend using a unique directory for each managed agent.')}
 								</p>
 								<label className="flex items-center gap-2 mt-3 cursor-pointer">
 									<input
@@ -1246,7 +1262,7 @@ export function NewInstanceModal({
 										style={{ accentColor: theme.colors.warning }}
 									/>
 									<span className="text-sm" style={{ color: theme.colors.textMain }}>
-										I understand the risk and want to proceed
+										{t('I understand the risk and want to proceed')}
 									</span>
 								</label>
 							</div>
@@ -1259,7 +1275,7 @@ export function NewInstanceModal({
 					theme={theme}
 					directories={additionalDirectories}
 					onChange={setAdditionalDirectories}
-					disableBrowse={isSshEnabled}
+					sshRemoteId={effectiveSshRemoteId}
 					nativelyEnforced={
 						!!agents.find((a) => a.id === selectedAgent)?.capabilities
 							?.supportsAdditionalDirectories
@@ -1299,9 +1315,11 @@ export function NewInstanceModal({
 					value={newSessionMessage}
 					onChange={setNewSessionMessage}
 					maxLength={NEW_SESSION_MESSAGE_MAX_LENGTH}
-					label="New Session Message"
-					description="This text is prefixed to your first message whenever a new session is created (not visible in chat)."
-					placeholder="Instructions sent with the first message of every new session..."
+					label={t('New Session Message')}
+					description={t(
+						'This text is prefixed to your first message whenever a new session is created (not visible in chat).'
+					)}
+					placeholder={t('Instructions sent with the first message of every new session...')}
 					sizeKey="new-session-message"
 				/>
 

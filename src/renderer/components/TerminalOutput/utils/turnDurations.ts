@@ -65,7 +65,7 @@ export function computeTurnDurations(logs: LogEntry[]): Map<string, number> {
 			// without taking the badge.
 			flushGroup();
 			turnEndedAt = Math.max(turnEndedAt, log.timestamp);
-		} else if (log.metadata?.crossAgent) {
+		} else if (log.metadata?.crossAgent || log.metadata?.historicalMessage) {
 			// A cross-agent reply is its own attributed bubble, and it IS an answer
 			// for this turn, so it can take the badge.
 			flushGroup();

@@ -43,6 +43,16 @@ function makeAgent(overrides: Partial<AgentConfig> = {}): AgentConfig {
 // buildAgentArgs
 // ---------------------------------------------------------------------------
 describe('buildAgentArgs', () => {
+	it('uses the current directory for Codex after the SSH wrapper has changed cwd', () => {
+		const agent = makeAgent({ id: 'codex', workingDirArgs: (dir) => ['-C', dir] });
+		const result = buildAgentArgs(agent, {
+			baseArgs: [],
+			cwd: '.codex/worktrees/project',
+			cwdAlreadySet: true,
+		});
+		expect(result.slice(0, 2)).toEqual(['-C', '.']);
+	});
+
 	it('returns baseArgs when agent is null', () => {
 		const result = buildAgentArgs(null, { baseArgs: ['--foo', '--bar'] });
 		expect(result).toEqual(['--foo', '--bar']);

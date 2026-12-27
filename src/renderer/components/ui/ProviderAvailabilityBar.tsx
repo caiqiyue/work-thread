@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 import type { Theme } from '../../types';
 import { ToggleSwitch } from './ToggleSwitch';
 
@@ -46,6 +47,7 @@ export function ProviderAvailabilityBar({
 	onShowAllChange,
 	variant = 'full',
 }: ProviderAvailabilityBarProps): JSX.Element {
+	const t = useTranslate();
 	const isCompact = variant === 'compact';
 	// Nothing detected: `filterToAvailableProviders` already shows every row, so a
 	// toggle drawn OFF beside a full list reads as a filter that does not work.
@@ -63,7 +65,7 @@ export function ProviderAvailabilityBar({
 			className={`flex items-center text-xs ${isCompact ? 'gap-2' : 'justify-center gap-3'}`}
 			style={{ color: theme.colors.textDim }}
 		>
-			<span title={isFallback ? fallbackHint : undefined}>{summary}</span>
+			<span title={isFallback ? fallbackHint : undefined}>{t(summary)}</span>
 
 			<label
 				{...{ [PROVIDER_BAR_NAV_EXEMPT_ATTR]: true }}
@@ -77,7 +79,7 @@ export function ProviderAvailabilityBar({
 					disabled={isFallback}
 					ariaLabel="Show all supported providers"
 				/>
-				{isCompact ? 'Show All' : 'Show All Supported'}
+				{t(isCompact ? 'Show All' : 'Show All Supported')}
 			</label>
 		</div>
 	);

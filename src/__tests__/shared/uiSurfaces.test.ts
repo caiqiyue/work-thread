@@ -60,6 +60,9 @@ describe('resolveUiSurface', () => {
 
 describe('resolveUiSurfaceTab', () => {
 	const cue = resolveUiSurface('cue')!;
+	it('opens the Plugins tab containing Feishu settings from the CLI', () => {
+		expect(resolveUiSurfaceTab(resolveUiSurface('settings')!, 'Plugins')?.id).toBe('encore');
+	});
 
 	it('resolves a tab by id and by its display label', () => {
 		expect(resolveUiSurfaceTab(cue, 'scheduled')?.id).toBe('scheduled');

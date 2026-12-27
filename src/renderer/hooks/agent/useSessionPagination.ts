@@ -2,6 +2,15 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import type { ClaudeSession } from './useSessionViewer';
 import { logger } from '../../utils/logger';
 
+// Retain the last successful remote list while refreshing it after navigation.
+const remoteLists = new Map<
+	string,
+	{ sessions: ClaudeSession[]; hasMore: boolean; totalCount: number; nextCursor: string | null }
+>();
+export function clearRemoteSessionListCache(): void {
+	remoteLists.clear();
+}
+
 /**
  * Dependencies for the useSessionPagination hook.
  */
@@ -82,6 +91,9 @@ export function useSessionPagination({
 	sshRemoteId,
 	ownerAgentId,
 }: UseSessionPaginationDeps): UseSessionPaginationReturn {
+	const cacheKey = sshRemoteId
+		? JSON.stringify([sshRemoteId, agentId, ownerAgentId, projectPath])
+		: undefined;
 	// Session list state
 	const [sessions, setSessions] = useState<ClaudeSession[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -103,11 +115,14 @@ export function useSessionPagination({
 	// Load sessions on mount or when projectPath/agentId changes
 	useEffect(() => {
 		// Reset pagination state
-		setSessions([]);
-		setHasMoreSessions(false);
-		setTotalSessionCount(0);
-		nextCursorRef.current = null;
+		const cached = cacheKey ? remoteLists.get(cacheKey) : undefined;
+		setSessions(cached?.sessions ?? []);
+		setHasMoreSessions(cached?.hasMore ?? false);
+		setTotalSessionCount(cached?.totalCount ?? 0);
+		setLoading(!cached);
+		nextCursorRef.current = cached?.nextCursor ?? null;
 
+		let cancelled = false;
 		const loadSessions = async () => {
 			if (!projectPath) {
 				setLoading(false);
@@ -146,6 +161,7 @@ export function useSessionPagination({
 					}
 				}
 
+				if (cancelled) return;
 				onStarredSessionsLoaded?.(starredFromOrigins);
 
 				// Store for use in loadMoreSessions
@@ -160,6 +176,8 @@ export function useSessionPagination({
 					sshRemoteId
 				);
 
+				if (cancelled) return;
+
 				// Merge origins data (sessionName, starred) into sessions
 				// Type cast to ClaudeSession since the API returns compatible data
 				const sessionsWithOrigins: ClaudeSession[] = result.sessions.map((session) => {
@@ -172,6 +190,10 @@ export function useSessionPagination({
 					};
 				});
 
+				if (cacheKey) {
+					remoteLists.set(cacheKey, { ...result, sessions: sessionsWithOrigins });
+					if (remoteLists.size > 50) remoteLists.delete(remoteLists.keys().next().value!);
+				}
 				setSessions(sessionsWithOrigins);
 				setHasMoreSessions(result.hasMore);
 				setTotalSessionCount(result.totalCount);
@@ -185,12 +207,15 @@ export function useSessionPagination({
 			} catch (error) {
 				logger.error('Failed to load sessions:', undefined, error);
 			} finally {
-				setLoading(false);
+				if (!cancelled) setLoading(false);
 			}
 		};
 
 		loadSessions();
-	}, [projectPath, agentId, onStarredSessionsLoaded, sshRemoteId, ownerAgentId]);
+		return () => {
+			cancelled = true;
+		};
+	}, [projectPath, agentId, onStarredSessionsLoaded, sshRemoteId, ownerAgentId, cacheKey]);
 
 	// Load more sessions when scrolling near bottom
 	const loadMoreSessions = useCallback(async () => {

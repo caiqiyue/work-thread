@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 /**
  * FormInput - Reusable themed form input component
  *
@@ -103,6 +104,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
 		},
 		ref
 	) => {
+		const t = useTranslate();
 		const generatedId = useId();
 		const inputId = providedId || generatedId;
 
@@ -134,7 +136,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
 						className="block text-xs font-bold opacity-70 uppercase mb-2"
 						style={{ color: theme.colors.textMain }}
 					>
-						{label}
+						{t(label)}
 					</label>
 				)}
 
@@ -147,7 +149,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
 						onChange={(e) => onChange(e.target.value)}
 						onKeyDown={handleKeyDown}
 						onFocus={handleFocus}
-						placeholder={placeholder}
+						placeholder={placeholder ? t(placeholder) : undefined}
 						disabled={disabled}
 						autoFocus={autoFocus}
 						className={`
@@ -170,13 +172,13 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
 
 				{error && (
 					<p className="mt-1 text-xs" style={{ color: theme.colors.error }}>
-						{error}
+						{t(error)}
 					</p>
 				)}
 
 				{helperText && !error && (
 					<p className="mt-2 text-xs" style={{ color: theme.colors.textDim }}>
-						{helperText}
+						{t(helperText)}
 					</p>
 				)}
 			</div>

@@ -14,6 +14,7 @@ import { TYPOGRAPHY_PRESETS, type TypographyPresetId } from '../../shared/typogr
 import { MAESTRO_FONT_STACK } from '../../shared/fontStack';
 import type { GlossLevel } from '../../shared/themeGloss';
 import { DEFAULT_GLOSS_LEVEL, asGlossLevel } from '../../shared/themeGloss';
+import { resolveAppLanguage, type AppLanguage } from '../../shared/appLanguage';
 import {
 	BASE_FONT_SIZE_DEFAULT,
 	FONT_ZOOM_DEFAULT,
@@ -40,6 +41,7 @@ import {
 import type { SettingsStore } from './settingsStore';
 
 export interface ThemeState {
+	appLanguage: AppLanguage;
 	fontFamily: string;
 	terminalFontFamily: string;
 	chatFontFamily: string;
@@ -102,6 +104,7 @@ export interface ThemeState {
 }
 
 export interface ThemeActions {
+	setAppLanguage: (value: AppLanguage) => void;
 	setFontFamily: (value: string) => void;
 	setTerminalFontFamily: (value: string) => void;
 	setChatFontFamily: (value: string) => void;
@@ -142,6 +145,7 @@ export interface ThemeActions {
 export type ThemeSlice = ThemeState & ThemeActions;
 
 export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> = (set, get) => ({
+	appLanguage: 'en',
 	fontFamily: MAESTRO_FONT_STACK,
 	terminalFontFamily: '',
 	chatFontFamily: '',
@@ -157,10 +161,10 @@ export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> =
 	headingTypography: {},
 	fontZoom: FONT_ZOOM_DEFAULT,
 	typographySnapshot: null,
-	activeThemeId: 'dracula',
+	activeThemeId: 'github-dark',
 	themeFollowSystem: false,
 	lightThemeId: 'github-light',
-	darkThemeId: 'dracula',
+	darkThemeId: 'github-dark',
 	customThemeColors: DEFAULT_CUSTOM_THEME_COLORS,
 	customThemeBaseId: 'dracula',
 	colorBlindMode: false,
@@ -169,6 +173,11 @@ export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> =
 	themePromptSeen: false,
 	updatesPromptSeen: false,
 	agentPowersPromptSeen: false,
+	setAppLanguage: (value) => {
+		const language = resolveAppLanguage(value);
+		set({ appLanguage: language });
+		window.maestro.settings.set('appLanguage', language);
+	},
 
 	setFontFamily: (value) => {
 		set({ fontFamily: value });
@@ -372,6 +381,7 @@ export function hydrateThemeSettings(
 	allSettings: Record<string, unknown>,
 	patch: Partial<ThemeState>
 ): void {
+	patch.appLanguage = resolveAppLanguage(allSettings['appLanguage']);
 	if (allSettings['fontFamily'] !== undefined)
 		patch.fontFamily = allSettings['fontFamily'] as string;
 
@@ -396,8 +406,10 @@ export function hydrateThemeSettings(
 	// that has since been retired, and the renderer looks the theme up bare
 	// (THEMES[activeThemeId] in App.tsx), so an unresolved id renders the
 	// whole app unstyled instead of falling back.
-	if (allSettings['activeThemeId'] !== undefined)
-		patch.activeThemeId = resolveThemeId(allSettings['activeThemeId']);
+	if (allSettings['activeThemeId'] !== undefined) {
+		const activeThemeId = resolveThemeId(allSettings['activeThemeId']);
+		patch.activeThemeId = activeThemeId === 'dracula' ? 'github-dark' : activeThemeId;
+	}
 
 	if (allSettings['themeFollowSystem'] !== undefined)
 		patch.themeFollowSystem = allSettings['themeFollowSystem'] === true;
@@ -405,8 +417,10 @@ export function hydrateThemeSettings(
 	if (allSettings['lightThemeId'] !== undefined)
 		patch.lightThemeId = resolveThemeId(allSettings['lightThemeId'], 'github-light');
 
-	if (allSettings['darkThemeId'] !== undefined)
-		patch.darkThemeId = resolveThemeId(allSettings['darkThemeId']);
+	if (allSettings['darkThemeId'] !== undefined) {
+		const darkThemeId = resolveThemeId(allSettings['darkThemeId']);
+		patch.darkThemeId = darkThemeId === 'dracula' ? 'github-dark' : darkThemeId;
+	}
 
 	if (allSettings['customThemeColors'] !== undefined)
 		patch.customThemeColors = allSettings['customThemeColors'] as ThemeColors;

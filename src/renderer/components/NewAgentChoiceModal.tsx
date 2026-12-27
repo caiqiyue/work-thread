@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/translate';
 /**
  * NewAgentChoiceModal - Presents two large tiles for creating a new agent:
  * 1. Manual Setup - Opens the standard NewInstanceModal
@@ -27,6 +28,7 @@ export function NewAgentChoiceModal({
 	onWizardSetup,
 	wizardAvailable,
 }: NewAgentChoiceModalProps) {
+	const t = useTranslate();
 	const handleManual = () => {
 		onClose();
 		onManualSetup();
@@ -45,7 +47,7 @@ export function NewAgentChoiceModal({
 	return (
 		<Modal
 			theme={theme}
-			title="New Agent"
+			title={t('New Agent')}
 			priority={MODAL_PRIORITIES.NEW_AGENT_CHOICE}
 			onClose={onClose}
 			width={680}
@@ -81,10 +83,10 @@ export function NewAgentChoiceModal({
 						</div>
 						<div>
 							<h3 className="text-base font-bold mb-1" style={{ color: theme.colors.textMain }}>
-								Manual Setup
+								{t('Manual Setup')}
 							</h3>
 							<p className="text-xs leading-relaxed" style={{ color: theme.colors.textDim }}>
-								Choose your agent, working directory, and configuration options directly.
+								{t('Choose your agent, working directory, and configuration options directly.')}
 							</p>
 						</div>
 					</button>
@@ -118,11 +120,12 @@ export function NewAgentChoiceModal({
 						</div>
 						<div>
 							<h3 className="text-base font-bold mb-1" style={{ color: theme.colors.textMain }}>
-								Guided Setup
+								{t('Guided Setup')}
 							</h3>
 							<p className="text-xs leading-relaxed" style={{ color: theme.colors.textDim }}>
-								Walk through an interactive wizard that analyzes your project and creates a tailored
-								playbook.
+								{t(
+									'Walk through an interactive wizard that analyzes your project and creates a tailored playbook.'
+								)}
 							</p>
 						</div>
 					</button>
@@ -138,21 +141,22 @@ export function NewAgentChoiceModal({
 				>
 					<Info className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: theme.colors.accent }} />
 					<span style={{ color: theme.colors.textDim }}>
-						<strong style={{ color: theme.colors.textMain }}>Note:</strong> The guided wizard
-						captures application inputs until complete. For a lighter touch, create an agent
-						manually then run{' '}
+						<strong style={{ color: theme.colors.textMain }}>{t('Note:')}</strong>{' '}
+						{t(
+							'The guided wizard captures application inputs until complete. For a lighter touch, create an agent manually then run'
+						)}{' '}
 						<code
 							className="px-1 py-0.5 rounded text-xs-plus"
 							style={{ backgroundColor: theme.colors.border }}
 						>
-							/wizard
+							{t('/wizard')}
 						</code>{' '}
-						or click the{' '}
+						{t('or click the')}{' '}
 						<Wand2
 							className="inline w-3.5 h-3.5 align-text-bottom"
 							style={{ color: theme.colors.accent }}
 						/>{' '}
-						button in the Auto Run panel. The in-tab wizard runs alongside your other work.
+						{t('button in the Auto Run panel. The in-tab wizard runs alongside your other work.')}
 					</span>
 				</div>
 			</div>

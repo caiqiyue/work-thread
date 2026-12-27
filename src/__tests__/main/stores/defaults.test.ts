@@ -123,7 +123,7 @@ describe('stores/defaults', () => {
 
 	describe('SETTINGS_DEFAULTS', () => {
 		it('should have correct default theme', () => {
-			expect(SETTINGS_DEFAULTS.activeThemeId).toBe('dracula');
+			expect(SETTINGS_DEFAULTS.activeThemeId).toBe('github-dark');
 		});
 
 		it('should have empty shortcuts by default', () => {

@@ -2140,7 +2140,7 @@ interface MaestroAPI {
 			agentId: string,
 			projectPath: string,
 			sessionId: string,
-			options?: { offset?: number; limit?: number },
+			options?: { offset?: number; limit?: number; excludeToolMessages?: boolean },
 			sshRemoteId?: string
 		) => Promise<{
 			messages: Array<{
@@ -2602,7 +2602,7 @@ interface MaestroAPI {
 		readSessionMessages: (
 			projectPath: string,
 			sessionId: string,
-			options?: { offset?: number; limit?: number }
+			options?: { offset?: number; limit?: number; excludeToolMessages?: boolean }
 		) => Promise<{
 			messages: Array<{
 				type: string;
@@ -4969,6 +4969,7 @@ interface MaestroAPI {
 	};
 
 	// WakaTime API (CLI check, API key validation)
+	feishu: import('../shared/feishu').FeishuApi;
 	wakatime: {
 		checkCli: () => Promise<{ available: boolean; version?: string }>;
 		validateApiKey: (key: string) => Promise<{ valid: boolean }>;

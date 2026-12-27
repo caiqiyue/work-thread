@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 /**
  * Modal - Reusable modal wrapper component
  *
@@ -269,6 +270,7 @@ export function Modal({
 }: ModalProps) {
 	const isFloating = floating !== null;
 	const containerRef = useRef<HTMLDivElement>(null);
+	const t = useTranslate();
 	const cardElementRef = useRef<HTMLDivElement | null>(null);
 	// Resizing requires a caller-supplied resizeKey. A title-derived fallback key
 	// is not stable across unrelated dialogs (e.g. every default-titled ConfirmModal
@@ -360,7 +362,7 @@ export function Modal({
 			style={{ zIndex, ...(hidden ? { display: 'none' } : null) }}
 			role="dialog"
 			aria-modal={isFloating ? undefined : 'true'}
-			aria-label={title}
+			aria-label={t(title)}
 			aria-hidden={hidden || undefined}
 			data-floating={isFloating || undefined}
 			tabIndex={-1}
@@ -416,7 +418,7 @@ export function Modal({
 							<div className="flex items-center gap-2 min-w-0">
 								{headerIcon}
 								<h2 className="text-sm font-bold shrink-0" style={{ color: theme.colors.textMain }}>
-									{title}
+									{t(title)}
 								</h2>
 								<ModalSubtitle theme={theme} subtitle={subtitle} />
 							</div>
@@ -534,6 +536,7 @@ export function ModalFooter({
 	confirmButtonRef,
 	cancelButtonRef,
 }: ModalFooterProps) {
+	const t = useTranslate();
 	// Stop Enter key propagation to prevent parent handlers from triggering after modal closes
 	const handleKeyDown = (e: React.KeyboardEvent, action: () => void) => {
 		if (e.key === 'Enter') {
@@ -556,7 +559,7 @@ export function ModalFooter({
 						color: theme.colors.textMain,
 					}}
 				>
-					{cancelLabel}
+					{t(cancelLabel)}
 				</button>
 			)}
 			<button
@@ -571,7 +574,7 @@ export function ModalFooter({
 					color: destructive ? '#ffffff' : theme.colors.accentForeground,
 				}}
 			>
-				{confirmLabel}
+				{t(confirmLabel)}
 			</button>
 		</>
 	);

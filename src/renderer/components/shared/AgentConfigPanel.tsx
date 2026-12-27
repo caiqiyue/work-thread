@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 /**
  * AgentConfigPanel.tsx
  *
@@ -117,6 +118,7 @@ function ModelTextInput({
 	onRefreshModels,
 	daybreak,
 }: ModelTextInputProps): JSX.Element {
+	const t = useTranslate();
 	const [showDropdown, setShowDropdown] = useState(false);
 	const [filterText, setFilterText] = useState('');
 	// Track whether we're in filter mode (typing to filter dropdown vs direct input)
@@ -289,9 +291,9 @@ function ModelTextInput({
 						}}
 						className="px-2 py-1.5 rounded text-xs whitespace-nowrap"
 						style={{ backgroundColor: theme.colors.bgActivity, color: theme.colors.textDim }}
-						title="Reset to default model"
+						title={t('Reset to default model')}
 					>
-						Clear
+						{t('Clear')}
 					</button>
 				)}
 				{isModelField && onRefreshModels && (
@@ -301,7 +303,7 @@ function ModelTextInput({
 							onRefreshModels();
 						}}
 						className="p-2 rounded border hover:bg-white/10 transition-colors"
-						title="Refresh available models"
+						title={t('Refresh available models')}
 						style={{ borderColor: theme.colors.border, color: theme.colors.textDim }}
 					>
 						<RefreshCw className={`w-3 h-3 ${loadingModels ? 'animate-spin' : ''}`} />
@@ -310,12 +312,12 @@ function ModelTextInput({
 			</div>
 			{isModelField && loadingModels && (
 				<p className="text-xs mt-1" style={{ color: theme.colors.textDim }}>
-					Loading available models...
+					{t('Loading available models...')}
 				</p>
 			)}
 			{isModelField && !loadingModels && hasModels && (
 				<p className="text-xs mt-1" style={{ color: theme.colors.textDim }}>
-					{availableModels.length} model{availableModels.length !== 1 ? 's' : ''} available
+					{t(`${availableModels.length} models available`)}
 				</p>
 			)}
 		</>
@@ -504,6 +506,7 @@ export function AgentConfigPanel({
 	onCyberAccessProgramChange,
 	codexModelAccess = null,
 }: AgentConfigPanelProps): JSX.Element {
+	const t = useTranslate();
 	const callOnConfigBlurSafely = (key: string, committedValue: any) => {
 		const maybePromise = onConfigBlur(key, committedValue);
 		if (maybePromise && typeof (maybePromise as Promise<void>).catch === 'function') {
@@ -693,16 +696,16 @@ export function AgentConfigPanel({
 					className="block text-xs font-medium mb-2 flex items-center justify-between"
 					style={{ color: theme.colors.textDim }}
 				>
-					<span>{isSshEnabled ? 'Remote Command' : 'Path'}</span>
+					<span>{t(isSshEnabled ? 'Remote Command' : 'Path')}</span>
 					{onRefreshAgent && !isSshEnabled && (
 						<button
 							onClick={onRefreshAgent}
 							className="p-1 rounded hover:bg-white/10 transition-colors flex items-center gap-1"
-							title="Re-detect agent path"
+							title={t('Re-detect agent path')}
 							style={{ color: theme.colors.textDim }}
 						>
 							<RefreshCw className={`w-3 h-3 ${refreshingAgent ? 'animate-spin' : ''}`} />
-							<span className="text-xs">Detect</span>
+							<span className="text-xs">{t('Detect')}</span>
 						</button>
 					)}
 				</label>
@@ -735,7 +738,8 @@ export function AgentConfigPanel({
 							className="block text-xs font-medium mb-1"
 							style={{ color: theme.colors.textDim }}
 						>
-							Detected installations ({detectedPaths.length})
+							{t('Detected installations (')}
+							{detectedPaths.length})
 						</label>
 						<select
 							value={activePathIsDetected ? activePath : CUSTOM_PATH_OPTION}
@@ -770,15 +774,18 @@ export function AgentConfigPanel({
 							))}
 						</select>
 						<p className="text-xs opacity-50 mt-1">
-							Multiple {agent.binaryName} binaries were found. Your selection is saved as the
-							default for future agents.
+							{t('Multiple ')}
+							{agent.binaryName}{' '}
+							{t('binaries were found. Your selection is saved as the default for future agents.')}
 						</p>
 					</div>
 				)}
 				<p className="text-xs opacity-50 mt-2">
-					{isSshEnabled
-						? `Remote command/binary for ${agent.binaryName}. Leave empty to use default.`
-						: `Path to the ${agent.binaryName} binary. Edit to override the auto-detected path.`}
+					{t(
+						isSshEnabled
+							? `Remote command/binary for ${agent.binaryName}. Leave empty to use default.`
+							: `Path to the ${agent.binaryName} binary. Edit to override the auto-detected path.`
+					)}
 				</p>
 			</div>
 
@@ -798,7 +805,7 @@ export function AgentConfigPanel({
 				>
 					<div className="flex items-center gap-2 min-w-0 mb-2">
 						<span className="text-xs font-medium" style={{ color: theme.colors.textDim }}>
-							Claude Token Source
+							{t('Claude Token Source')}
 						</span>
 						{isSshEnabled && (
 							<button
@@ -808,12 +815,12 @@ export function AgentConfigPanel({
 									refreshRemoteMaestroP();
 								}}
 								disabled={remoteMaestroPProbing}
-								title="Re-check whether maestro-p is installed on the remote host"
+								title={t('Re-check whether maestro-p is installed on the remote host')}
 								className="flex items-center gap-1 text-2xs px-1.5 py-0.5 rounded border disabled:opacity-50"
 								style={{ borderColor: theme.colors.border, color: theme.colors.textDim }}
 							>
 								<RefreshCw className={`w-3 h-3 ${remoteMaestroPProbing ? 'animate-spin' : ''}`} />
-								Re-check
+								{t('Re-check')}
 							</button>
 						)}
 					</div>
@@ -838,7 +845,9 @@ export function AgentConfigPanel({
 							className="text-xs mt-2"
 							style={{ color: theme.colors.warning ?? theme.colors.accent }}
 						>
-							TUI (Max plan) is unavailable: maestro-p was not found on the remote host&apos;s PATH.{' '}
+							{t(
+								"TUI (Max plan) is unavailable: maestro-p was not found on the remote host's PATH."
+							)}{' '}
 							<button
 								type="button"
 								onClick={(e) => {
@@ -848,9 +857,9 @@ export function AgentConfigPanel({
 								className="underline hover:no-underline"
 								style={{ color: 'inherit' }}
 							>
-								Install maestro-p
+								{t('Install maestro-p')}
 							</button>{' '}
-							there to drive the Claude TUI, or use API.
+							{t('there to drive the Claude TUI, or use API.')}
 						</p>
 					)}
 					{/* Local Maestro-P Path override is local-only: over SSH maestro-p
@@ -861,7 +870,7 @@ export function AgentConfigPanel({
 								className="block text-xs font-medium mb-2"
 								style={{ color: theme.colors.textDim }}
 							>
-								Maestro-P Path (optional)
+								{t('Maestro-P Path (optional)')}
 							</label>
 							<input
 								type="text"
@@ -897,7 +906,7 @@ export function AgentConfigPanel({
 						style={{ color: theme.colors.textDim }}
 						htmlFor="opencode-agent-input"
 					>
-						OpenCode Agent (optional)
+						{t('OpenCode Agent (optional)')}
 					</label>
 					<input
 						id="opencode-agent-input"
@@ -906,17 +915,21 @@ export function AgentConfigPanel({
 						onChange={(e) => onCustomArgsChange(writeOpenCodeAgentArg(customArgs, e.target.value))}
 						onBlur={() => onCustomArgsBlur()}
 						onClick={(e) => e.stopPropagation()}
-						placeholder="build"
+						placeholder={t('build')}
 						className="w-full p-2 rounded border bg-transparent outline-none text-xs font-mono"
 						style={{ borderColor: theme.colors.border, color: theme.colors.textMain }}
 					/>
 					<p className="text-xs opacity-50 mt-2">
-						Runs as <span className="font-mono">opencode run --agent &lt;name&gt;</span> so this
-						Maestro agent keeps that OpenCode agent&apos;s persona, model, and instructions. Accepts
-						plugin-provided agents (oh-my-opencode and friends), which OpenCode resolves at run time
-						even when <span className="font-mono">opencode agent list</span> does not show them. The
-						value is stored in Custom Arguments below. Plan mode still forces{' '}
-						<span className="font-mono">--agent plan</span>.
+						{t('Runs as ')}
+						<span className="font-mono">{t('opencode run --agent <name>')}</span>{' '}
+						{t(
+							"so this Maestro agent keeps that OpenCode agent's persona, model, and instructions. Accepts plugin-provided agents (oh-my-opencode and friends), which OpenCode resolves at run time even when "
+						)}
+						<span className="font-mono">{t('opencode agent list')}</span>{' '}
+						{t(
+							'does not show them. The value is stored in Custom Arguments below. Plan mode still forces'
+						)}{' '}
+						<span className="font-mono">{t('--agent plan')}</span>.
 					</p>
 				</div>
 			)}
@@ -927,7 +940,7 @@ export function AgentConfigPanel({
 				style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.bgMain }}
 			>
 				<label className="block text-xs font-medium mb-2" style={{ color: theme.colors.textDim }}>
-					Custom Arguments (optional)
+					{t('Custom Arguments (optional)')}
 				</label>
 				<div className="flex gap-2">
 					<input
@@ -939,13 +952,13 @@ export function AgentConfigPanel({
 						// would store the event and fail the settings IPC write (MAESTRO-11C).
 						onBlur={() => onCustomArgsBlur()}
 						onClick={(e) => e.stopPropagation()}
-						placeholder="--flag value --another-flag"
+						placeholder={t('--flag value --another-flag')}
 						className="flex-1 p-2 rounded border bg-transparent outline-none text-xs font-mono"
 						style={{ borderColor: theme.colors.border, color: theme.colors.textMain }}
 					/>
 				</div>
 				<p className="text-xs opacity-50 mt-2">
-					Additional CLI arguments appended to all calls to this agent
+					{t('Additional CLI arguments appended to all calls to this agent')}
 				</p>
 			</div>
 
@@ -956,7 +969,7 @@ export function AgentConfigPanel({
 			>
 				<div className="flex items-center justify-between gap-2 mb-2">
 					<label className="block text-xs font-medium" style={{ color: theme.colors.textDim }}>
-						Environment Variables (optional)
+						{t('Environment Variables (optional)')}
 					</label>
 					{onEnvVarsReplace && (
 						<div onClick={(e) => e.stopPropagation()}>
@@ -1083,7 +1096,7 @@ export function AgentConfigPanel({
 											onEnvVarRemove(key, enabled);
 										}}
 										padding="p-2"
-										title="Remove variable"
+										title={t('Remove variable')}
 										color={theme.colors.textDim}
 									>
 										<Trash2 className="w-3 h-3" />
@@ -1103,13 +1116,14 @@ export function AgentConfigPanel({
 							style={{ color: theme.colors.textDim }}
 						>
 							<Plus className="w-3 h-3" />
-							Add Variable
+							{t('Add Variable')}
 						</button>
 					)}
 				</div>
 				<p className="text-xs opacity-50 mt-2">
-					Agent-specific environment variables (overrides global environment variables from
-					Settings). These are passed to all calls to this agent.
+					{t(
+						'Agent-specific environment variables (overrides global environment variables from Settings). These are passed to all calls to this agent.'
+					)}
 				</p>
 			</div>
 
@@ -1126,7 +1140,7 @@ export function AgentConfigPanel({
 							className="block text-xs font-medium mb-2"
 							style={{ color: theme.colors.textDim }}
 						>
-							{option.label}
+							{t(option.label)}
 						</label>
 						{option.type === 'number' && (
 							<input
@@ -1181,7 +1195,7 @@ export function AgentConfigPanel({
 									style={{ accentColor: theme.colors.accent }}
 								/>
 								<span className="text-xs" style={{ color: theme.colors.textMain }}>
-									Enabled
+									{t('Enabled')}
 								</span>
 							</label>
 						)}
@@ -1196,7 +1210,7 @@ export function AgentConfigPanel({
 									if (option.dynamic && loadingDynamicOptions) {
 										return (
 											<p className="text-xs" style={{ color: theme.colors.textDim }}>
-												Loading options...
+												{t('Loading options...')}
 											</p>
 										);
 									}
@@ -1223,7 +1237,7 @@ export function AgentConfigPanel({
 												value={opt}
 												style={{ backgroundColor: theme.colors.bgMain }}
 											>
-												{opt || '(default)'}
+												{t(opt || '(default)')}
 											</option>
 										))}
 									</select>
@@ -1247,7 +1261,9 @@ export function AgentConfigPanel({
 								{codexModelIssue}
 							</p>
 						)}
-						<p className="text-xs opacity-50 mt-2">{option.description}</p>
+						<p className="text-xs opacity-50 mt-2">
+							{option.description ? t(option.description) : null}
+						</p>
 					</div>
 				))}
 
@@ -1265,7 +1281,7 @@ export function AgentConfigPanel({
 						className="block text-xs font-medium mb-2"
 						style={{ color: theme.colors.textDim }}
 					>
-						Cyber Access Program
+						{t('Cyber Access Program')}
 					</label>
 					<select
 						id="codex-cyber-access-program"
@@ -1288,12 +1304,12 @@ export function AgentConfigPanel({
 								value={opt.value}
 								style={{ backgroundColor: theme.colors.bgMain }}
 							>
-								{opt.label}
+								{t(opt.label)}
 							</option>
 						))}
 					</select>
 					<p className="text-xs opacity-50 mt-2" data-testid="codex-cyber-access-description">
-						{CODEX_CYBER_ACCESS_DESCRIPTION}{' '}
+						{t(CODEX_CYBER_ACCESS_DESCRIPTION)}{' '}
 						{!program && codexModelAccess && (
 							<span data-testid="codex-cyber-access-default">
 								{codexModelAccess.daybreakDefault
@@ -1310,7 +1326,7 @@ export function AgentConfigPanel({
 							className="underline hover:no-underline"
 							style={{ color: 'inherit' }}
 						>
-							What is Daybreak?
+							{t('What is Daybreak?')}
 						</button>{' '}
 						<button
 							type="button"
@@ -1321,7 +1337,7 @@ export function AgentConfigPanel({
 							className="underline hover:no-underline"
 							style={{ color: 'inherit' }}
 						>
-							Apply for access
+							{t('Apply for access')}
 						</button>
 					</p>
 				</div>
@@ -1340,7 +1356,7 @@ export function AgentConfigPanel({
 					data-testid="codex-auto-reset-option"
 				>
 					<label className="block text-xs font-medium mb-2" style={{ color: theme.colors.textDim }}>
-						Automatic Usage Resets
+						{t('Automatic Usage Resets')}
 					</label>
 					<label
 						className="flex items-center gap-2 cursor-pointer"
@@ -1352,16 +1368,16 @@ export function AgentConfigPanel({
 							onChange={(e) => onCodexAutoResetChange(e.target.checked)}
 							className="w-4 h-4"
 							style={{ accentColor: theme.colors.accent }}
-							aria-label="Automatically redeem a reset credit when usage limits are hit"
+							aria-label={t('Automatically redeem a reset credit when usage limits are hit')}
 						/>
 						<span className="text-xs" style={{ color: theme.colors.textMain }}>
-							Redeem a reset credit when this agent hits its usage limit
+							{t('Redeem a reset credit when this agent hits its usage limit')}
 						</span>
 					</label>
 					<p className="text-xs opacity-50 mt-2">
-						Off by default. Reset credits are granted by OpenAI, are limited, expire, and cannot be
-						refunded - so Maestro only spends one when the account is actually blocked and the reset
-						would take effect. Manage them under Usage Dashboard - OpenAI Usage.
+						{t(
+							'Off by default. Reset credits are granted by OpenAI, are limited, expire, and cannot be refunded - so Maestro only spends one when the account is actually blocked and the reset would take effect. Manage them under Usage Dashboard - OpenAI Usage.'
+						)}
 					</p>
 				</div>
 			)}

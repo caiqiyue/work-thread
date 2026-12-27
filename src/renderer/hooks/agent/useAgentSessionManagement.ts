@@ -334,7 +334,15 @@ export function useAgentSessionManagement(
 					(tab) => tab.agentSessionId === agentSessionId
 				);
 			const existingTab = findHeldTab(targetSession);
-			if (existingTab && existingTab.logs && existingTab.logs.length > 0) {
+			// Rehydrate older Codex imports once: they predate message-boundary metadata
+			// and may contain tool placeholders flattened into assistant text.
+			const refreshExisting =
+				targetSession.toolType === 'codex' &&
+				targetSession.state === 'idle' &&
+				!!existingTab?.logs.length &&
+				!existingTab.logs.some((log) => log.metadata?.historicalMessage);
+
+			if (existingTab && existingTab.logs && existingTab.logs.length > 0 && !refreshExisting) {
 				// Reveal and focus the existing tab instead of creating a duplicate.
 				setSessions((prev) =>
 					prev.map((s) => (s.id === targetSession.id ? focusAiTabInSession(s, existingTab.id) : s))
@@ -357,7 +365,11 @@ export function useAgentSessionManagement(
 						agentId,
 						resolvedProjectRoot,
 						agentSessionId,
-						{ offset: 0, limit: TRANSCRIPT_RESUME_READ_LIMIT },
+						{
+							offset: 0,
+							limit: sshRemoteId ? 100 : TRANSCRIPT_RESUME_READ_LIMIT,
+							...(agentId === 'codex' ? { excludeToolMessages: true } : {}),
+						},
 						sshRemoteId
 					);
 
@@ -458,7 +470,8 @@ export function useAgentSessionManagement(
 								tab.id === freshExistingTab.id
 									? {
 											...tab,
-											logs: tab.logs && tab.logs.length > 0 ? tab.logs : messages,
+											logs:
+												!refreshExisting && tab.logs && tab.logs.length > 0 ? tab.logs : messages,
 											name: name ?? tab.name,
 											starred: isStarred || tab.starred,
 											usageStats: finalUsageStats ?? tab.usageStats,

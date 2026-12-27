@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { useAgentSessionsResume } from '../../../../../renderer/components/AgentSessionsBrowser/hooks/useAgentSessionsResume';
 import { FALLBACK_CONTEXT_WINDOW } from '../../../../../shared/agentConstants';
 import type {
@@ -36,16 +36,16 @@ function makeMsg(overrides: Partial<SessionMessage> = {}): SessionMessage {
 	};
 }
 
-describe('useAgentSessionsResume', () => {
+describe('useAgentSessionsResume', async () => {
 	const onResumeSession = vi.fn();
 	const onClose = vi.fn();
 
-	beforeEach(() => {
+	beforeEach(async () => {
 		onResumeSession.mockClear();
 		onClose.mockClear();
 	});
 
-	it('handleResume no-op when viewingSession is null', () => {
+	it('handleResume no-op when viewingSession is null', async () => {
 		const { result } = renderHook(() =>
 			useAgentSessionsResume({
 				viewingSession: null,
@@ -55,11 +55,13 @@ describe('useAgentSessionsResume', () => {
 				onClose,
 			})
 		);
-		result.current.handleResume();
+		await act(async () => {
+			await result.current.handleResume();
+		});
 		expect(onResumeSession).not.toHaveBeenCalled();
 	});
 
-	it('handleResume converts messages via messagesToLogEntries', () => {
+	it('handleResume converts messages via messagesToLogEntries', async () => {
 		const messages = [makeMsg({ uuid: 'u1', type: 'user', content: 'ask' })];
 		const { result } = renderHook(() =>
 			useAgentSessionsResume({
@@ -70,14 +72,16 @@ describe('useAgentSessionsResume', () => {
 				onClose,
 			})
 		);
-		result.current.handleResume();
+		await act(async () => {
+			await result.current.handleResume();
+		});
 		const logEntries = onResumeSession.mock.calls[0][1];
 		expect(logEntries).toHaveLength(1);
 		expect(logEntries[0].source).toBe('user');
 		expect(logEntries[0].text).toBe('ask');
 	});
 
-	it('handleResume filters out tool-call messages', () => {
+	it('handleResume filters out tool-call messages', async () => {
 		const messages = [
 			makeMsg({ uuid: 'u1', type: 'user', content: 'ask' }),
 			makeMsg({ uuid: 'u2', type: 'assistant', toolUse: [{ name: 'bash' }] }),
@@ -92,12 +96,14 @@ describe('useAgentSessionsResume', () => {
 				onClose,
 			})
 		);
-		result.current.handleResume();
+		await act(async () => {
+			await result.current.handleResume();
+		});
 		const logEntries = onResumeSession.mock.calls[0][1];
 		expect(logEntries).toHaveLength(2);
 	});
 
-	it('handleResume preserves sessionName from viewingSession', () => {
+	it('handleResume preserves sessionName from viewingSession', async () => {
 		const { result } = renderHook(() =>
 			useAgentSessionsResume({
 				viewingSession: makeSession({ sessionName: 'My Work' }),
@@ -107,11 +113,13 @@ describe('useAgentSessionsResume', () => {
 				onClose,
 			})
 		);
-		result.current.handleResume();
+		await act(async () => {
+			await result.current.handleResume();
+		});
 		expect(onResumeSession).toHaveBeenCalledWith('sess-1', [], 'My Work', false, undefined);
 	});
 
-	it('handleResume preserves starred from starredSessions Set', () => {
+	it('handleResume preserves starred from starredSessions Set', async () => {
 		const { result } = renderHook(() =>
 			useAgentSessionsResume({
 				viewingSession: makeSession(),
@@ -121,11 +129,13 @@ describe('useAgentSessionsResume', () => {
 				onClose,
 			})
 		);
-		result.current.handleResume();
+		await act(async () => {
+			await result.current.handleResume();
+		});
 		expect(onResumeSession.mock.calls[0][3]).toBe(true);
 	});
 
-	it('handleResume builds usageStats from session costUsd', () => {
+	it('handleResume builds usageStats from session costUsd', async () => {
 		const { result } = renderHook(() =>
 			useAgentSessionsResume({
 				viewingSession: makeSession({ costUsd: 2.5 }),
@@ -135,14 +145,16 @@ describe('useAgentSessionsResume', () => {
 				onClose,
 			})
 		);
-		result.current.handleResume();
+		await act(async () => {
+			await result.current.handleResume();
+		});
 		const usageStats = onResumeSession.mock.calls[0][4];
 		expect(usageStats?.totalCostUsd).toBe(2.5);
 		expect(usageStats?.contextWindow).toBe(FALLBACK_CONTEXT_WINDOW);
 		expect(usageStats?.inputTokens).toBe(0);
 	});
 
-	it('handleResume calls onClose after onResumeSession', () => {
+	it('handleResume calls onClose after onResumeSession', async () => {
 		const { result } = renderHook(() =>
 			useAgentSessionsResume({
 				viewingSession: makeSession(),
@@ -152,11 +164,13 @@ describe('useAgentSessionsResume', () => {
 				onClose,
 			})
 		);
-		result.current.handleResume();
+		await act(async () => {
+			await result.current.handleResume();
+		});
 		expect(onClose).toHaveBeenCalled();
 	});
 
-	it('handleResume passes undefined usageStats when no cost', () => {
+	it('handleResume passes undefined usageStats when no cost', async () => {
 		const { result } = renderHook(() =>
 			useAgentSessionsResume({
 				viewingSession: makeSession({ costUsd: undefined }),
@@ -166,11 +180,13 @@ describe('useAgentSessionsResume', () => {
 				onClose,
 			})
 		);
-		result.current.handleResume();
+		await act(async () => {
+			await result.current.handleResume();
+		});
 		expect(onResumeSession.mock.calls[0][4]).toBeUndefined();
 	});
 
-	it('handleQuickResume passes empty messages array', () => {
+	it('handleQuickResume passes empty messages array', async () => {
 		const session = makeSession();
 		const { result } = renderHook(() =>
 			useAgentSessionsResume({
@@ -182,11 +198,13 @@ describe('useAgentSessionsResume', () => {
 			})
 		);
 		const e = { stopPropagation: vi.fn() } as any;
-		result.current.handleQuickResume(session, e);
+		await act(async () => {
+			await result.current.handleQuickResume(session, e);
+		});
 		expect(onResumeSession.mock.calls[0][1]).toEqual([]);
 	});
 
-	it('handleQuickResume stops propagation', () => {
+	it('handleQuickResume stops propagation', async () => {
 		const session = makeSession();
 		const { result } = renderHook(() =>
 			useAgentSessionsResume({
@@ -198,11 +216,13 @@ describe('useAgentSessionsResume', () => {
 			})
 		);
 		const e = { stopPropagation: vi.fn() } as any;
-		result.current.handleQuickResume(session, e);
+		await act(async () => {
+			await result.current.handleQuickResume(session, e);
+		});
 		expect(e.stopPropagation).toHaveBeenCalled();
 	});
 
-	it('handleQuickResume preserves starred from set', () => {
+	it('handleQuickResume preserves starred from set', async () => {
 		const session = makeSession({ sessionId: 'my-sess' });
 		const { result } = renderHook(() =>
 			useAgentSessionsResume({
@@ -214,11 +234,13 @@ describe('useAgentSessionsResume', () => {
 			})
 		);
 		const e = { stopPropagation: vi.fn() } as any;
-		result.current.handleQuickResume(session, e);
+		await act(async () => {
+			await result.current.handleQuickResume(session, e);
+		});
 		expect(onResumeSession.mock.calls[0][3]).toBe(true);
 	});
 
-	it('handleQuickResume calls onResumeSession + onClose', () => {
+	it('handleQuickResume calls onResumeSession + onClose', async () => {
 		const session = makeSession();
 		const { result } = renderHook(() =>
 			useAgentSessionsResume({
@@ -230,8 +252,27 @@ describe('useAgentSessionsResume', () => {
 			})
 		);
 		const e = { stopPropagation: vi.fn() } as any;
-		result.current.handleQuickResume(session, e);
+		await act(async () => {
+			await result.current.handleQuickResume(session, e);
+		});
 		expect(onResumeSession).toHaveBeenCalled();
 		expect(onClose).toHaveBeenCalled();
+	});
+	it('keeps the browser open when asynchronous loading fails', async () => {
+		onResumeSession.mockResolvedValue(false);
+		const { result } = renderHook(() =>
+			useAgentSessionsResume({
+				viewingSession: makeSession(),
+				messages: [],
+				starredSessions: new Set(),
+				onResumeSession,
+				onClose,
+			})
+		);
+		await act(async () => {
+			await result.current.handleResume();
+		});
+		expect(onClose).not.toHaveBeenCalled();
+		expect(result.current.resumeError).toBe(true);
 	});
 });

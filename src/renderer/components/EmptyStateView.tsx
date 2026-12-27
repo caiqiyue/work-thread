@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/translate';
 import { useState, useRef, useEffect } from 'react';
 import { Wordmark } from './ui/Wordmark';
 import {
@@ -46,6 +47,7 @@ export function EmptyStateView({
 	onCheckForUpdates,
 	onStartTour,
 }: EmptyStateViewProps) {
+	const t = useTranslate();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const menuRef = useRef<HTMLDivElement>(null);
 
@@ -85,7 +87,7 @@ export function EmptyStateView({
 					<GhostIconButton
 						onClick={() => setMenuOpen(!menuOpen)}
 						padding="p-2"
-						title="Menu"
+						title={t('Menu')}
 						color={theme.colors.textDim}
 					>
 						<Menu className="w-5 h-5" />
@@ -110,10 +112,10 @@ export function EmptyStateView({
 									<Wand2 className="w-5 h-5" style={{ color: theme.colors.accent }} />
 									<div className="flex-1">
 										<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-											New Agent Wizard
+											{t('New Agent Wizard')}
 										</div>
 										<div className="text-xs" style={{ color: theme.colors.textDim }}>
-											Get started with AI
+											{t('Get started with AI')}
 										</div>
 									</div>
 									<ShortcutHint theme={theme} keys={shortcuts.openWizard?.keys ?? []} size="md" />
@@ -151,7 +153,7 @@ export function EmptyStateView({
 									<Settings className="w-5 h-5" style={{ color: theme.colors.textDim }} />
 									<div className="flex-1">
 										<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-											Settings
+											{t('Settings')}
 										</div>
 									</div>
 									<ShortcutHint theme={theme} keys={shortcuts.settings?.keys ?? []} size="md" />
@@ -167,7 +169,7 @@ export function EmptyStateView({
 									<HelpCircle className="w-5 h-5" style={{ color: theme.colors.textDim }} />
 									<div className="flex-1">
 										<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-											Keyboard Shortcuts
+											{t('Keyboard Shortcuts')}
 										</div>
 									</div>
 									<ShortcutHint theme={theme} keys={shortcuts.help?.keys ?? []} size="md" />
@@ -185,7 +187,7 @@ export function EmptyStateView({
 									<RefreshCw className="w-5 h-5" style={{ color: theme.colors.textDim }} />
 									<div className="flex-1">
 										<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-											Check for Updates
+											{t('Check for Updates')}
 										</div>
 										<div className="text-xs" style={{ color: theme.colors.textDim }}>
 											Get the latest version
@@ -241,7 +243,7 @@ export function EmptyStateView({
 									<Info className="w-5 h-5" style={{ color: theme.colors.textDim }} />
 									<div className="flex-1">
 										<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-											About cldex
+											{t('About cldex')}
 										</div>
 										<div className="text-xs" style={{ color: theme.colors.textDim }}>
 											Version, Credits, Stats
@@ -266,7 +268,7 @@ export function EmptyStateView({
 						style={{ backgroundColor: theme.colors.accent, color: theme.colors.accentForeground }}
 					>
 						<Bot className="w-5 h-5" />
-						Create your first agent
+						{t('Create your first agent')}
 					</button>
 				</div>
 

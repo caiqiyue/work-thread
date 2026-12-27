@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 import React, {
 	useRef,
 	useMemo,
@@ -113,6 +114,7 @@ export const TerminalOutput = memo(
 			isRecoveringSession,
 			sessionRecoveryError,
 		} = props;
+		const t = useTranslate();
 		const globalBionifyReadingMode = useSettingsStore((s) => s.bionifyReadingMode);
 		const globalBionifyIntensity = useSettingsStore((s) => s.bionifyIntensity);
 		const publishedGists = useMessageGistStore((s) => s.published);
@@ -664,6 +666,17 @@ export const TerminalOutput = memo(
 						    actually scrolled up far enough to trigger a read. */}
 						{logStartIndex === 0 && filteredLogs.length > 0 && (
 							<>
+								{!historyBackfill.isLoading &&
+									!historyBackfill.reachedStart &&
+									!historyBackfill.error && (
+										<button
+											onClick={historyBackfill.loadEarlier}
+											className="block mx-auto py-3 text-sm underline"
+											style={{ color: theme.colors.textDim }}
+										>
+											{t('Load earlier messages')}
+										</button>
+									)}
 								{historyBackfill.isLoading && (
 									<div
 										className="flex items-center justify-center gap-2 py-3 text-xs"

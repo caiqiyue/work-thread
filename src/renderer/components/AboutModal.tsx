@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/translate';
 import { useRef, useCallback } from 'react';
 import { Wordmark } from './ui/Wordmark';
 import { X, Wand2, ExternalLink, FileCode, BarChart3, Trophy, Check } from 'lucide-react';
@@ -9,12 +10,8 @@ import { AchievementCard } from './AchievementCard';
 import { formatTokensCompact } from '../utils/formatters';
 import { formatDurationHuman } from '../../shared/formatters';
 import { Modal } from './ui/Modal';
-import { buildMaestroUrl } from '../utils/buildMaestroUrl';
-import { MAESTRO_LINKS } from './ui/MaestroLinks';
-import { HoverTooltip } from './ui/HoverTooltip';
 import { openUrl } from '../utils/openUrl';
 import { useGlobalAgentStats } from '../hooks/stats/useGlobalAgentStats';
-import { MaestroFlags } from './ui/MaestroFlags';
 import { useAppStartedAt } from '../hooks/ui/useAppStartedAt';
 import { describeAppUptime } from '../../shared/appUptime';
 
@@ -40,6 +37,7 @@ export function AboutModal({
 	isLeaderboardRegistered,
 	leaderboardRegistration,
 }: AboutModalProps) {
+	const t = useTranslate();
 	const { globalStats, loading, isComplete: isStatsComplete } = useGlobalAgentStats();
 	const badgeEscapeHandlerRef = useRef<(() => boolean) | null>(null);
 	const appStartedAt = useAppStartedAt();
@@ -65,7 +63,7 @@ export function AboutModal({
 		onCloseRef.current();
 	}, []);
 
-	// Custom header with the shared Maestro link buttons (includes close button)
+	// Custom header with the project title and close button
 	const customHeader = (
 		<div
 			className="p-4 border-b flex items-center justify-between shrink-0"
@@ -73,19 +71,8 @@ export function AboutModal({
 		>
 			<div className="flex items-center gap-2">
 				<h2 className="text-sm font-bold" style={{ color: theme.colors.textMain }}>
-					About cldex
+					{t('About cldex')}
 				</h2>
-				{MAESTRO_LINKS.map(({ id, title, description, url, Icon }) => (
-					<HoverTooltip key={id} label={description} theme={theme}>
-						<GhostIconButton
-							onClick={() => openUrl(buildMaestroUrl(url))}
-							ariaLabel={title}
-							color={theme.colors.accent}
-						>
-							<Icon className="w-4 h-4" />
-						</GhostIconButton>
-					</HoverTooltip>
-				))}
 			</div>
 			<GhostIconButton onClick={onClose} color={theme.colors.textDim} ariaLabel="Close modal">
 				<X className="w-4 h-4" />
@@ -96,7 +83,7 @@ export function AboutModal({
 	return (
 		<Modal
 			theme={theme}
-			title="About cldex"
+			title={t('About cldex')}
 			priority={MODAL_PRIORITIES.ABOUT}
 			onClose={handleEscape}
 			// Sized to fit the whole card without scrolling at the default font
@@ -130,12 +117,13 @@ export function AboutModal({
 									title={`Running since ${uptime.since}`}
 									data-testid="about-uptime"
 								>
-									up {uptime.duration}
+									{t('up ')}
+									{uptime.duration}
 								</span>
 							)}
 						</div>
 						<p className="text-xs opacity-70" style={{ color: theme.colors.textDim }}>
-							Agent Orchestration Command Center
+							{t('Agent Orchestration Command Center')}
 						</p>
 					</div>
 				</div>
@@ -161,7 +149,7 @@ export function AboutModal({
 					<div className="flex items-center gap-2 mb-3">
 						<BarChart3 className="w-4 h-4" style={{ color: theme.colors.accent }} />
 						<span className="text-sm font-bold" style={{ color: theme.colors.textMain }}>
-							Global Statistics
+							{t('Global Statistics')}
 						</span>
 						{!isStatsComplete && <Spinner size={12} color={theme.colors.textDim} />}
 					</div>
@@ -169,7 +157,7 @@ export function AboutModal({
 						<div className="flex items-center justify-center py-4 gap-2">
 							<Spinner size={16} color={theme.colors.textDim} />
 							<span className="text-xs" style={{ color: theme.colors.textDim }}>
-								Loading stats...
+								{t('Loading stats...')}
 							</span>
 						</div>
 					) : globalStats ? (
@@ -178,13 +166,13 @@ export function AboutModal({
 							<div className="grid grid-cols-2 gap-3">
 								{/* Sessions & Messages */}
 								<div className="flex justify-between">
-									<span style={{ color: theme.colors.textDim }}>Sessions</span>
+									<span style={{ color: theme.colors.textDim }}>{t('Sessions')}</span>
 									<span className="font-mono font-bold" style={{ color: theme.colors.textMain }}>
 										{formatTokensCompact(globalStats.totalSessions)}
 									</span>
 								</div>
 								<div className="flex justify-between">
-									<span style={{ color: theme.colors.textDim }}>Messages</span>
+									<span style={{ color: theme.colors.textDim }}>{t('Messages')}</span>
 									<span className="font-mono font-bold" style={{ color: theme.colors.textMain }}>
 										{formatTokensCompact(globalStats.totalMessages)}
 									</span>
@@ -192,13 +180,13 @@ export function AboutModal({
 
 								{/* Tokens */}
 								<div className="flex justify-between">
-									<span style={{ color: theme.colors.textDim }}>Input Tokens</span>
+									<span style={{ color: theme.colors.textDim }}>{t('Input Tokens')}</span>
 									<span className="font-mono font-bold" style={{ color: theme.colors.textMain }}>
 										{formatTokensCompact(globalStats.totalInputTokens)}
 									</span>
 								</div>
 								<div className="flex justify-between">
-									<span style={{ color: theme.colors.textDim }}>Output Tokens</span>
+									<span style={{ color: theme.colors.textDim }}>{t('Output Tokens')}</span>
 									<span className="font-mono font-bold" style={{ color: theme.colors.textMain }}>
 										{formatTokensCompact(globalStats.totalOutputTokens)}
 									</span>
@@ -209,7 +197,7 @@ export function AboutModal({
 									globalStats.totalCacheCreationTokens > 0) && (
 									<>
 										<div className="flex justify-between">
-											<span style={{ color: theme.colors.textDim }}>Cache Read</span>
+											<span style={{ color: theme.colors.textDim }}>{t('Cache Read')}</span>
 											<span
 												className="font-mono font-bold"
 												style={{ color: theme.colors.textMain }}
@@ -218,7 +206,7 @@ export function AboutModal({
 											</span>
 										</div>
 										<div className="flex justify-between">
-											<span style={{ color: theme.colors.textDim }}>Cache Creation</span>
+											<span style={{ color: theme.colors.textDim }}>{t('Cache Creation')}</span>
 											<span
 												className="font-mono font-bold"
 												style={{ color: theme.colors.textMain }}
@@ -237,11 +225,12 @@ export function AboutModal({
 									>
 										{handsOnTimeMs > 0 && (
 											<span style={{ color: theme.colors.textDim }}>
-												Hands-on Time: {formatDuration(handsOnTimeMs)}
+												{t('Hands-on Time: ')}
+												{formatDuration(handsOnTimeMs)}
 											</span>
 										)}
 										{!handsOnTimeMs && globalStats.hasCostData && (
-											<span style={{ color: theme.colors.textDim }}>Total Cost</span>
+											<span style={{ color: theme.colors.textDim }}>{t('Total Cost')}</span>
 										)}
 										{globalStats.hasCostData && (
 											<span
@@ -261,7 +250,7 @@ export function AboutModal({
 						</div>
 					) : (
 						<div className="text-xs text-center py-2" style={{ color: theme.colors.textDim }}>
-							No sessions found
+							{t('No sessions found')}
 						</div>
 					)}
 				</div>
@@ -277,7 +266,7 @@ export function AboutModal({
 						<div className="flex items-center gap-2">
 							<FileCode className="w-4 h-4" style={{ color: theme.colors.accent }} />
 							<span className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-								GitHub
+								{t('GitHub')}
 							</span>
 						</div>
 						<ExternalLink className="w-4 h-4" style={{ color: theme.colors.textDim }} />
@@ -313,14 +302,6 @@ export function AboutModal({
 
 				{/* Divider */}
 				<div className="border-t" style={{ borderColor: theme.colors.border }} />
-
-				{/* Origin Section - centered */}
-				<div className="flex flex-col items-center gap-2 py-1">
-					<span className="text-xs" style={{ color: theme.colors.textMain }}>
-						Born in Austin, TX
-					</span>
-					<MaestroFlags width={40} />
-				</div>
 			</div>
 		</Modal>
 	);

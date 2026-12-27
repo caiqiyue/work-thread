@@ -97,7 +97,7 @@ function resetStore() {
 		ghPath: '',
 		fontFamily: MAESTRO_FONT_STACK,
 		fontSize: 14,
-		activeThemeId: 'dracula',
+		activeThemeId: 'github-dark',
 		customThemeColors: DEFAULT_CUSTOM_THEME_COLORS,
 		customThemeBaseId: 'dracula',
 		enterToSendAI: true,
@@ -254,7 +254,7 @@ describe('settingsStore', () => {
 			// which is what makes one gate serve new and existing users alike.
 			expect(state.typographyPromptSeen).toBe(false);
 			expect(state.fontSize).toBe(14);
-			expect(state.activeThemeId).toBe('dracula');
+			expect(state.activeThemeId).toBe('github-dark');
 			expect(state.customThemeColors).toEqual(DEFAULT_CUSTOM_THEME_COLORS);
 			expect(state.customThemeBaseId).toBe('dracula');
 			expect(state.enterToSendAI).toBe(true);
@@ -2124,7 +2124,7 @@ describe('settingsStore', () => {
 			await loadAllSettings();
 
 			const state = useSettingsStore.getState();
-			expect(state.activeThemeId).toBe('dracula');
+			expect(state.activeThemeId).toBe('github-dark');
 			expect(state.customThemeBaseId).toBe('dracula');
 		});
 
@@ -2135,7 +2135,7 @@ describe('settingsStore', () => {
 
 			await loadAllSettings();
 
-			expect(useSettingsStore.getState().activeThemeId).toBe('dracula');
+			expect(useSettingsStore.getState().activeThemeId).toBe('github-dark');
 		});
 
 		// Opting out has to survive a restart: a user who turned grouping off

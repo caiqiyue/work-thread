@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 // Menu + Command are rc-only: the narrow-viewport sidebar opener and the Quick
 // Actions button, neither of which exists on main's header.
@@ -168,6 +169,7 @@ export const MainPanelHeader = React.memo(function MainPanelHeader({
 	// account whose quota bars render below are the same account by
 	// construction. Null for providers with no account split (OpenCode, Droid)
 	// and while $HOME is still resolving.
+	const t = useTranslate();
 	const profileSessions = useMemo(() => [activeSession], [activeSession]);
 	const activeProfile = useProviderProfiles(profileSessions).profiles[0];
 	// Named only for a provider that splits: a config-dir account, a billed
@@ -978,7 +980,7 @@ export const MainPanelHeader = React.memo(function MainPanelHeader({
 				{hasCapability('supportsSessionStorage') && (
 					<HoverTooltip
 						theme={theme}
-						label="Agent Sessions"
+						label={t('Session list')}
 						shortcut={shortcuts.agentSessions?.keys ?? ['Meta', 'Shift', 'l']}
 						triggerClassName="header-secondary-btn inline-flex"
 						closeOnClick
@@ -989,10 +991,11 @@ export const MainPanelHeader = React.memo(function MainPanelHeader({
 								setAgentSessionsOpen(true);
 							}}
 							className="p-2 rounded hover:bg-white/5"
-							aria-label="Agent Sessions"
+							aria-label={t('Session list')}
 							data-tour="agent-sessions-button"
 						>
 							<List className="w-4 h-4" style={{ color: theme.colors.textDim }} />
+							<span className="text-xs">{t('Session list')}</span>
 						</button>
 					</HoverTooltip>
 				)}

@@ -8,11 +8,18 @@
 import type { SettingMetadata } from './settingsMetadata';
 
 export const APPEARANCE_SETTINGS_METADATA: Record<string, SettingMetadata> = {
+	appLanguage: {
+		description:
+			'Application interface language. Supported languages: English and Simplified Chinese.',
+		type: 'string',
+		default: 'en',
+		category: 'appearance',
+	},
 	activeThemeId: {
 		description:
 			'Color theme for the UI. Built-in themes include dracula, monokai, solarized-dark, nord, and others.',
 		type: 'string',
-		default: 'dracula',
+		default: 'github-dark',
 		category: 'appearance',
 	},
 	themeFollowSystem: {
@@ -31,7 +38,7 @@ export const APPEARANCE_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 	darkThemeId: {
 		description: 'Theme shown when themeFollowSystem is on and the device is in dark appearance.',
 		type: 'string',
-		default: 'dracula',
+		default: 'github-dark',
 		category: 'appearance',
 	},
 	themeGloss: {

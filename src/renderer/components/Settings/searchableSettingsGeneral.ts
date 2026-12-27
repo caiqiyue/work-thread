@@ -13,6 +13,14 @@ const META_KEY_NAME = formatMetaKeyName();
 
 export const GENERAL_SETTINGS: SearchableSetting[] = [
 	{
+		id: 'general-interface-language',
+		tab: 'general',
+		tabLabel: 'General',
+		label: 'Application language',
+		description: 'Switch the application interface between English and Simplified Chinese',
+		keywords: ['language', 'locale', '中文', '简体中文', 'chinese', 'translation'],
+	},
+	{
 		id: 'general-conductor-profile',
 		tab: 'general',
 		tabLabel: 'General',

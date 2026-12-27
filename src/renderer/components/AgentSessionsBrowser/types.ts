@@ -40,7 +40,7 @@ export interface AgentSessionsBrowserProps {
 		sessionName?: string,
 		starred?: boolean,
 		usageStats?: UsageStats
-	) => void;
+	) => void | boolean | Promise<void | boolean>;
 	onNewSession: () => void;
 	onUpdateTab?: (
 		agentSessionId: string,

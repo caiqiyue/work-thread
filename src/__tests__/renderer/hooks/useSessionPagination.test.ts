@@ -1,3 +1,4 @@
+import { clearRemoteSessionListCache } from '../../../renderer/hooks/agent/useSessionPagination';
 /**
  * Tests for useSessionPagination hook
  *
@@ -22,6 +23,7 @@ const mockGetOrigins = vi.fn();
 vi.mock('../../../renderer/types', () => ({}));
 
 beforeEach(() => {
+	clearRemoteSessionListCache();
 	vi.clearAllMocks();
 
 	// Setup window.maestro mock
@@ -308,4 +310,27 @@ describe('useSessionPagination', () => {
 			);
 		});
 	});
+});
+
+it('shows a cached remote list immediately while refreshing after return', async () => {
+	mockListPaginated.mockResolvedValueOnce({
+		sessions: [{ sessionId: 'cached' }],
+		hasMore: false,
+		totalCount: 1,
+		nextCursor: null,
+	});
+	const props = {
+		projectPath: '/remote/project',
+		agentId: 'codex',
+		sshRemoteId: 'remote',
+		ownerAgentId: 'owner',
+	};
+	const first = renderHook(() => useSessionPagination(props));
+	await waitFor(() => expect(first.result.current.sessions).toHaveLength(1));
+	first.unmount();
+	mockListPaginated.mockReturnValue(new Promise(() => {}));
+	const second = renderHook(() => useSessionPagination(props));
+	expect(second.result.current.loading).toBe(false);
+	expect(second.result.current.sessions[0].sessionId).toBe('cached');
+	second.unmount();
 });

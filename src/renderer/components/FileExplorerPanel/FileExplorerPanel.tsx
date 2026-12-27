@@ -1,3 +1,4 @@
+import { FeishuTransfers } from './components/FeishuTransfers';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
@@ -559,6 +560,20 @@ function FileExplorerPanelInner(props: FileExplorerPanelProps) {
 					: undefined
 			}
 		>
+			<FeishuTransfers
+				key={session.id}
+				theme={theme}
+				projectPath={session.cwd}
+				remote={!!sshRemoteId}
+				selectedFile={
+					flattenedTree[selectedFileIndex]?.node.type === 'file'
+						? flattenedTree[selectedFileIndex]?.path
+						: undefined
+				}
+				onDownloaded={() => {
+					void refreshFileTree(session.id);
+				}}
+			/>
 			{/* File Tree Filter */}
 			{fileTreeFilterOpen && (
 				<div className="mb-3 pt-4">

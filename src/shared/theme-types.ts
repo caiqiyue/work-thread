@@ -16,6 +16,7 @@ export type ThemeId =
 	| 'dracula'
 	| 'monokai'
 	| 'github-light'
+	| 'github-dark'
 	| 'solarized-light'
 	| 'solarized-dark'
 	| 'nord'
@@ -167,6 +168,7 @@ export function isValidThemeId(id: string): id is ThemeId {
 		'dracula',
 		'monokai',
 		'github-light',
+		'github-dark',
 		'solarized-light',
 		'solarized-dark',
 		'nord',

@@ -138,6 +138,7 @@ export const UI_SURFACES: UiSurface[] = [
 			{ id: 'shortcuts', label: 'Shortcuts' },
 			{ id: 'theme', label: 'Theme' },
 			{ id: 'notifications', label: 'Notifications' },
+			{ id: 'encore', label: 'Plugins' },
 			{ id: 'aicommands', label: 'AI Commands' },
 			{ id: 'prompts', label: 'Maestro Prompts' },
 		],

@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -32,6 +33,7 @@ export function SettingsSectionHeading({
 	children,
 	description,
 }: SettingsSectionHeadingProps) {
+	const t = useTranslate();
 	return (
 		<>
 			<div
@@ -40,9 +42,13 @@ export function SettingsSectionHeading({
 				}`}
 			>
 				<Icon className="w-3 h-3" />
-				{children}
+				{typeof children === 'string' ? t(children) : children}
 			</div>
-			{description ? <p className="text-xs opacity-70 mb-2">{description}</p> : null}
+			{description ? (
+				<p className="text-xs opacity-70 mb-2">
+					{typeof description === 'string' ? t(description) : description}
+				</p>
+			) : null}
 		</>
 	);
 }

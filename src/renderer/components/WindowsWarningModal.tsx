@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/translate';
 /**
  * WindowsWarningModal - Notifies Windows users about platform-specific considerations
  *
@@ -43,6 +44,7 @@ export function WindowsWarningModal({
 	useBetaChannel,
 	onSetUseBetaChannel,
 }: WindowsWarningModalProps) {
+	const t = useTranslate();
 	const [suppressChecked, setSuppressChecked] = useState(false);
 	const continueButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -69,7 +71,7 @@ export function WindowsWarningModal({
 	return (
 		<Modal
 			theme={theme}
-			title="Windows Support Notice"
+			title={t('Windows Support Notice')}
 			headerIcon={<AlertTriangle className="w-4 h-4" style={{ color: theme.colors.warning }} />}
 			priority={MODAL_PRIORITIES.WINDOWS_WARNING}
 			onClose={handleClose}
@@ -98,8 +100,9 @@ export function WindowsWarningModal({
 					}}
 				>
 					<p className="text-sm leading-relaxed" style={{ color: theme.colors.textMain }}>
-						Windows support in Maestro is actively being improved. You may encounter more bugs
-						compared to Mac and Linux versions. We're working on it!
+						{t(
+							"Windows support in Maestro is actively being improved. You may encounter more bugs compared to Mac and Linux versions. We're working on it!"
+						)}
 					</p>
 				</div>
 
@@ -109,7 +112,7 @@ export function WindowsWarningModal({
 						className="text-xs font-semibold uppercase tracking-wider"
 						style={{ color: theme.colors.textDim }}
 					>
-						Recommendations
+						{t('Recommendations')}
 					</h3>
 
 					{/* Beta channel toggle */}
@@ -125,10 +128,10 @@ export function WindowsWarningModal({
 						<Wrench className="w-4 h-4 mt-0.5 shrink-0" style={{ color: theme.colors.accent }} />
 						<div className="flex-1 min-w-0">
 							<p className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-								Enable Beta Updates
+								{t('Enable Beta Updates')}
 							</p>
 							<p className="text-xs mt-0.5" style={{ color: theme.colors.textDim }}>
-								Get the latest bug fixes sooner by opting into the beta channel.
+								{t('Get the latest bug fixes sooner by opting into the beta channel.')}
 							</p>
 						</div>
 						{/* Toggle indicator */}
@@ -165,10 +168,12 @@ export function WindowsWarningModal({
 						<Bug className="w-4 h-4 mt-0.5 shrink-0" style={{ color: theme.colors.accent }} />
 						<div className="flex-1 min-w-0">
 							<p className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-								Report Issues
+								{t('Report Issues')}
 							</p>
 							<p className="text-xs mt-0.5" style={{ color: theme.colors.textDim }}>
-								Help improve Windows support by reporting bugs on GitHub. Vetted PRs are welcome!
+								{t(
+									'Help improve Windows support by reporting bugs on GitHub. Vetted PRs are welcome!'
+								)}
 							</p>
 						</div>
 						<ExternalLink
@@ -190,10 +195,12 @@ export function WindowsWarningModal({
 						/>
 						<div className="flex-1 min-w-0">
 							<p className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-								Join Discord
+								{t('Join Discord')}
 							</p>
 							<p className="text-xs mt-0.5" style={{ color: theme.colors.textDim }}>
-								Connect with other users in our Windows-specific channel for tips and support.
+								{t(
+									'Connect with other users in our Windows-specific channel for tips and support.'
+								)}
 							</p>
 						</div>
 						<ExternalLink
@@ -212,17 +219,17 @@ export function WindowsWarningModal({
 						<Command className="w-4 h-4 mt-0.5 shrink-0" style={{ color: theme.colors.accent }} />
 						<div className="flex-1 min-w-0">
 							<p className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-								Create Debug Package
+								{t('Create Debug Package')}
 							</p>
 							<p className="text-xs mt-0.5" style={{ color: theme.colors.textDim }}>
-								Accessible anytime via{' '}
+								{t('Accessible anytime via')}{' '}
 								<kbd
 									className="px-1 py-0.5 rounded text-2xs"
 									style={{ backgroundColor: theme.colors.bgMain }}
 								>
-									Ctrl+K
+									{t('Ctrl+K')}
 								</kbd>{' '}
-								→ "Create Debug Package" or from the main menu.
+								{t('→ "Create Debug Package" or from the main menu.')}
 							</p>
 						</div>
 						<ExternalLink
@@ -263,7 +270,7 @@ export function WindowsWarningModal({
 						className="text-xs group-hover:opacity-100 transition-opacity"
 						style={{ color: theme.colors.textDim, opacity: 0.8 }}
 					>
-						Don't show this message again
+						{t("Don't show this message again")}
 					</span>
 				</label>
 			</div>

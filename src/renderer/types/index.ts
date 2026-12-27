@@ -252,6 +252,8 @@ export interface LogEntry {
 	agentError?: AgentError;
 	// For tool execution entries - stores tool state and details
 	metadata?: {
+		/** A complete saved message, not a streaming fragment. */
+		historicalMessage?: boolean;
 		toolState?: {
 			status?: 'running' | 'completed' | 'error' | 'failed';
 			input?: unknown;

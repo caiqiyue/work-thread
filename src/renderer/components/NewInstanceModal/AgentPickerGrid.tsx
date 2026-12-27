@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 import React from 'react';
 import { RefreshCw, ChevronRight, AlertTriangle } from 'lucide-react';
 import { GhostIconButton } from '../ui/GhostIconButton';
@@ -62,6 +63,7 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 	onCyberAccessProgramChange,
 	codexModelAccess,
 }: AgentPickerGridProps) {
+	const t = useTranslate();
 	return (
 		<div>
 			{/*
@@ -75,7 +77,7 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 					className="block text-xs font-bold opacity-70 uppercase"
 					style={{ color: theme.colors.textMain }}
 				>
-					Agent Provider
+					{t('Agent Provider')}
 				</div>
 				{!loading && !sshConnectionError && (
 					<ProviderAvailabilityBar
@@ -90,7 +92,7 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 				)}
 			</div>
 			{loading ? (
-				<div className="text-sm opacity-50">Loading agents...</div>
+				<div className="text-sm opacity-50">{t('Loading agents...')}</div>
 			) : sshConnectionError ? (
 				/* SSH Connection Error State */
 				<div
@@ -102,17 +104,17 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 				>
 					<AlertTriangle className="w-10 h-10 mb-3" style={{ color: theme.colors.error }} />
 					<h4 className="text-base font-semibold mb-2" style={{ color: theme.colors.textMain }}>
-						Unable to Connect
+						{t('Unable to Connect')}
 					</h4>
 					<p className="text-sm mb-3" style={{ color: theme.colors.textDim }}>
 						{sshConnectionError}
 					</p>
 					<p className="text-xs" style={{ color: theme.colors.textDim }}>
-						Select a different remote host or switch to Local Execution.
+						{t('Select a different remote host or switch to Local Execution.')}
 					</p>
 				</div>
 			) : (
-				<div className="space-y-1" role="listbox" aria-label="Agent provider selection">
+				<div className="space-y-1" role="listbox" aria-label={t('Agent provider selection')}>
 					{visibleAgents.map((agent) => {
 						const isSupported = SUPPORTED_AGENTS.includes(agent.id);
 						const isExpanded = expandedAgent === agent.id;
@@ -183,7 +185,7 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 													color: theme.colors.warning,
 												}}
 											>
-												Beta
+												{t('Beta')}
 											</span>
 										)}
 									</div>
@@ -198,7 +200,7 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 															color: theme.colors.success,
 														}}
 													>
-														Available
+														{t('Available')}
 													</span>
 												) : (
 													<span
@@ -208,7 +210,7 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 															color: theme.colors.error,
 														}}
 													>
-														Not Found
+														{t('Not Found')}
 													</span>
 												)}
 												<GhostIconButton
@@ -216,7 +218,7 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 														e.stopPropagation();
 														onRefreshAgent(agent.id);
 													}}
-													title="Refresh detection"
+													title={t('Refresh detection')}
 													color={theme.colors.textDim}
 												>
 													<RefreshCw
@@ -232,7 +234,7 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 													color: theme.colors.warning,
 												}}
 											>
-												Coming Soon
+												{t('Coming Soon')}
 											</span>
 										)}
 									</div>
@@ -340,7 +342,7 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 
 			{/* Hook behavior note */}
 			<p className="text-xs mt-2" style={{ color: theme.colors.textDim }}>
-				Agent hooks run per-message. Use{' '}
+				{t('Agent hooks run per-message. Use')}{' '}
 				<button
 					type="button"
 					className="underline hover:opacity-80"
@@ -351,9 +353,9 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 						)
 					}
 				>
-					MAESTRO_SESSION_RESUMED
+					{t('MAESTRO_SESSION_RESUMED')}
 				</button>{' '}
-				to skip on resumed sessions.
+				{t('to skip on resumed sessions.')}
 			</p>
 
 			{/* Debug Info Display */}
@@ -367,18 +369,19 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 					}}
 				>
 					<div className="font-bold mb-2" style={{ color: theme.colors.error }}>
-						Debug Info: {debugInfo.binaryName} not found
+						{t('Debug Info: ')}
+						{debugInfo.binaryName} {t('not found')}
 					</div>
 					{debugInfo.error && <div className="mb-2 text-red-400">{debugInfo.error}</div>}
 					<div className="space-y-1 opacity-70">
 						<div>
-							<span className="opacity-50">Platform:</span> {debugInfo.platform}
+							<span className="opacity-50">{t('Platform:')}</span> {debugInfo.platform}
 						</div>
 						<div>
-							<span className="opacity-50">Home:</span> {debugInfo.homeDir}
+							<span className="opacity-50">{t('Home:')}</span> {debugInfo.homeDir}
 						</div>
 						<div>
-							<span className="opacity-50">PATH:</span>
+							<span className="opacity-50">{t('PATH:')}</span>
 						</div>
 						<div className="pl-2 break-all text-2xs">
 							{debugInfo.envPath.split(debugInfo.platform === 'win32' ? ';' : ':').map((p, i) => (
@@ -392,7 +395,7 @@ export const AgentPickerGrid = React.memo(function AgentPickerGrid({
 						className="mt-2 text-xs underline"
 						style={{ color: theme.colors.textDim }}
 					>
-						Dismiss
+						{t('Dismiss')}
 					</button>
 				</div>
 			)}

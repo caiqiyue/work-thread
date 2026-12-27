@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useModalLayer } from '../../hooks/ui/useModalLayer';
 import { MODAL_PRIORITIES } from '../../constants/modalPriorities';
@@ -41,6 +42,7 @@ export function AgentSessionsBrowser({
 	onNewSession,
 	onUpdateTab,
 }: AgentSessionsBrowserProps) {
+	const t = useTranslate();
 	const agentId = activeSession?.toolType || 'claude-code';
 	const { projectPathForSessions, sshRemoteId } = resolveSessionProjectPath(activeSession);
 
@@ -183,7 +185,7 @@ export function AgentSessionsBrowser({
 		filteredSessions,
 	});
 
-	const { handleResume, handleQuickResume } = useAgentSessionsResume({
+	const { handleResume, handleQuickResume, resuming, resumeError } = useAgentSessionsResume({
 		viewingSession,
 		messages,
 		starredSessions,
@@ -339,6 +341,20 @@ export function AgentSessionsBrowser({
 
 	return (
 		<div className="flex-1 flex flex-col h-full" style={{ backgroundColor: theme.colors.bgMain }}>
+			{(resuming || resumeError) && (
+				<div
+					role={resumeError ? 'alert' : 'status'}
+					className="px-4 py-2 text-sm"
+					style={{ color: theme.colors.textMain }}
+				>
+					{t(
+						resuming
+							? 'Loading conversation history...'
+							: 'Could not load this conversation. You can select another session.'
+					)}
+				</div>
+			)}
+
 			<div
 				className="h-16 border-b flex items-center justify-between px-6 shrink-0"
 				style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.bgSidebar }}

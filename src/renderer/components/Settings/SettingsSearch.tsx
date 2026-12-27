@@ -33,6 +33,7 @@ import { findSettingsSection, type SettingsSectionDef } from './settingsSections
 import { splitOnMatches } from '../../utils/highlightMatches';
 import { useScrollIntoView } from '../../hooks/ui/useScrollIntoView';
 import { useSettingsStore, type SettingsStore } from '../../stores/settingsStore';
+import { useTranslate } from '../../i18n/translate';
 import { ShortcutKeys } from '../ui/ShortcutKeys';
 
 export interface SettingsSearchProps {
@@ -310,6 +311,7 @@ export function SettingsSearchInput({
 	results: SearchableSetting[];
 	onClear: () => void;
 }) {
+	const t = useTranslate();
 	return (
 		<div className="flex items-center gap-2 px-4 py-2">
 			<Search
@@ -322,10 +324,10 @@ export function SettingsSearchInput({
 					type="text"
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
-					placeholder="Search settings..."
+					placeholder={t('Search settings...')}
 					className="w-full bg-transparent outline-none text-sm"
 					style={{ color: theme.colors.textMain }}
-					aria-label="Search settings"
+					aria-label={t('Search settings')}
 				/>
 				{!isActive && (
 					<span
@@ -333,7 +335,7 @@ export function SettingsSearchInput({
 						aria-hidden="true"
 					>
 						{/* Phantom placeholder text positions the kbd hint right after where the real placeholder ends. */}
-						<span style={{ color: 'transparent' }}>Search settings...</span>
+						<span style={{ color: 'transparent' }}>{t('Search settings...')}</span>
 						<span data-shortcut-hint="">
 							<ShortcutKeys theme={theme} keys={['Meta', 'f']} size="sm" />
 						</span>

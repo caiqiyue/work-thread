@@ -16,6 +16,7 @@ import {
 	GlobalHotkeySection,
 	HistorySection,
 	InputBehaviorSection,
+	InterfaceLanguageSection,
 	LogLevelSection,
 	MaestroCliSection,
 	PowerSection,
@@ -339,7 +340,23 @@ function StorageLocation({ theme, isOpen }: SettingsSectionProps) {
 	return <StorageLocationSection theme={theme} syncStorage={syncStorage} />;
 }
 
+function InterfaceLanguage({ theme }: SettingsSectionProps) {
+	const settings = useSettingsValues();
+	return (
+		<InterfaceLanguageSection
+			theme={theme}
+			language={settings.appLanguage}
+			setLanguage={settings.setAppLanguage}
+		/>
+	);
+}
+
 export const GENERAL_SECTIONS: readonly SettingsSectionDef[] = [
+	{
+		key: 'interfaceLanguage',
+		settingIds: ['general-interface-language'],
+		Component: InterfaceLanguage,
+	},
 	{ key: 'globalHotkey', settingIds: ['general-global-show-hotkey'], Component: GlobalHotkey },
 	{
 		key: 'conductorProfile',

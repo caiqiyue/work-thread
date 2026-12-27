@@ -3,6 +3,8 @@
 // Command-line interface for Maestro
 
 import { Command } from 'commander';
+import { sshDirectories } from './commands/ssh-directories';
+import { registerFeishuCommands } from './commands/feishu';
 import { asThinkingMode, type ThinkingMode } from '../shared/types';
 import { BROWSER_VIEWPORT_PRESETS } from '../shared/browserViewport';
 import { DEFAULT_CHAT_SHELL_TAIL_LINES } from '../shared/chatShellCommands';
@@ -3392,4 +3394,10 @@ mcp
 // only strips argv[0] and treats the script path as the first user command.
 // Force node-style argv parsing so the shim that spawns us via Electron-as-Node
 // (see MaestroCliManager.writeUnixShim / writeWindowsShim) works correctly.
+program
+	.command('ssh-directories <remote> [directory]')
+	.description('Browse directories on a configured SSH remote (read-only)')
+	.option('--all', 'Include hidden directories')
+	.action((remote, directory = '~', options) => sshDirectories(remote, directory, options));
+registerFeishuCommands(program);
 program.parse(process.argv, { from: 'node' });

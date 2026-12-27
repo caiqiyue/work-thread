@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 import React from 'react';
 import { Check, X } from 'lucide-react';
 import type { RemotePathStatusProps } from './types';
@@ -7,6 +8,7 @@ export const RemotePathStatus = React.memo(function RemotePathStatus({
 	validation,
 	remoteHost,
 }: RemotePathStatusProps) {
+	const t = useTranslate();
 	if (validation.checking) {
 		return (
 			<div className="mt-2 text-xs flex items-center gap-1.5">
@@ -15,7 +17,7 @@ export const RemotePathStatus = React.memo(function RemotePathStatus({
 					style={{ borderColor: theme.colors.textDim, borderTopColor: 'transparent' }}
 				/>
 				<span style={{ color: theme.colors.textDim }}>
-					{remoteHost ? `Checking path on ${remoteHost}...` : 'Checking remote path...'}
+					{t(remoteHost ? `Checking path on ${remoteHost}...` : 'Checking remote path...')}
 				</span>
 			</div>
 		);
@@ -26,7 +28,7 @@ export const RemotePathStatus = React.memo(function RemotePathStatus({
 			<div className="mt-2 text-xs flex items-center gap-1.5">
 				<Check className="w-3.5 h-3.5" style={{ color: theme.colors.success }} />
 				<span style={{ color: theme.colors.success }}>
-					{remoteHost ? `Directory found on ${remoteHost}` : 'Remote directory found'}
+					{t(remoteHost ? `Directory found on ${remoteHost}` : 'Remote directory found')}
 				</span>
 			</div>
 		);
@@ -37,7 +39,7 @@ export const RemotePathStatus = React.memo(function RemotePathStatus({
 			<div className="mt-2 text-xs flex items-center gap-1.5">
 				<X className="w-3.5 h-3.5" style={{ color: theme.colors.error }} />
 				<span style={{ color: theme.colors.error }}>
-					{validation.error}
+					{t(validation.error)}
 					{remoteHost ? ` (${remoteHost})` : ''}
 				</span>
 			</div>

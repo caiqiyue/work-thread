@@ -55,6 +55,7 @@ export interface BootstrapSettings {
 // ============================================================================
 
 export interface MaestroSettings {
+	appLanguage: 'en' | 'zh-CN';
 	activeThemeId: string;
 	shortcuts: Record<string, any>;
 	fontSize: number;

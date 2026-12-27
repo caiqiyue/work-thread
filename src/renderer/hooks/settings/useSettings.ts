@@ -58,6 +58,8 @@ import type { TypographySnapshot } from '../../../shared/typographySnapshot';
 import { applyHeadingTypographyVars, applyTypographyVars } from '../../utils/applyTypographyVars';
 
 export interface UseSettingsReturn {
+	appLanguage: 'en' | 'zh-CN';
+	setAppLanguage: (value: 'en' | 'zh-CN') => void;
 	// Loading state
 	settingsLoaded: boolean;
 
@@ -629,6 +631,9 @@ export function useSettingsValues(): SettingsStore {
 export function useSettings(): UseSettingsReturn {
 	const store = useSettingsValues();
 	const isLeaderboardRegistered = useSettingsStore(selectIsLeaderboardRegistered);
+	useEffect(() => {
+		document.documentElement.lang = store.appLanguage;
+	}, [store.appLanguage]);
 
 	// Load settings on mount
 	useEffect(() => {

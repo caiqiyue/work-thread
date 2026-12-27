@@ -53,6 +53,7 @@ import {
 	registerCueHandlers,
 	registerCueBackupHandlers,
 	registerWakatimeHandlers,
+	registerFeishuHandlers,
 	registerFeedbackHandlers,
 	registerMaestroCliHandlers,
 	registerPromptsHandlers,
@@ -562,6 +563,7 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 
 	// Register WakaTime handlers (CLI check, API key validation)
 	registerWakatimeHandlers(deps.wakatimeManager);
+	registerFeishuHandlers();
 
 	// Register Maestro CLI handlers (status check + install/update)
 	registerMaestroCliHandlers(deps.maestroCliManager);

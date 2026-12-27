@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 import React from 'react';
 import type { NudgeMessageFieldProps } from './types';
 import { NUDGE_MESSAGE_MAX_LENGTH } from './types';
@@ -10,18 +11,11 @@ export const NudgeMessageField = React.memo(function NudgeMessageField({
 	maxLength = NUDGE_MESSAGE_MAX_LENGTH,
 	label = 'Nudge Message',
 	labelSuffix = '(optional)',
-	description = (
-		<>
-			This text is added to{' '}
-			<strong>
-				<u>every message</u>
-			</strong>{' '}
-			you send to the agent (not visible in chat).
-		</>
-	),
+	description = 'This text is added to every message you send to the agent (not visible in chat).',
 	placeholder = 'Instructions appended to every message you send...',
 	sizeKey = 'nudge-message',
 }: NudgeMessageFieldProps) {
+	const t = useTranslate();
 	const resize = useResizableTextarea({ sizeKey, minHeight: 80 });
 
 	return (
@@ -30,14 +24,16 @@ export const NudgeMessageField = React.memo(function NudgeMessageField({
 				className="block text-xs font-bold opacity-70 uppercase mb-2"
 				style={{ color: theme.colors.textMain }}
 			>
-				{label} <span className="font-normal opacity-50">{labelSuffix}</span>
+				{t(label)} <span className="font-normal opacity-50">{t(labelSuffix)}</span>
 			</div>
-			<p className="text-xs opacity-50 mb-2">{description}</p>
+			<p className="text-xs opacity-50 mb-2">
+				{typeof description === 'string' ? t(description) : description}
+			</p>
 			<textarea
 				ref={resize.textareaRef}
 				value={value}
 				onChange={(e) => onChange(e.target.value.slice(0, maxLength))}
-				placeholder={placeholder}
+				placeholder={t(placeholder)}
 				className="w-full p-3 rounded border bg-transparent outline-none resize-y text-sm"
 				style={{
 					borderColor: theme.colors.border,

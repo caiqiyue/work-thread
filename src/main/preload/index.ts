@@ -63,6 +63,7 @@ import { createCueBackupApi } from './cueBackup';
 import { createPianolaApi } from './pianola';
 import { createPluginsApi } from './plugins';
 import { createWakatimeApi } from './wakatime';
+import { createFeishuApi } from './feishu';
 import { createMaestroCliApi } from './maestroCli';
 import { createPromptsApi } from './prompts';
 import { createMemoryApi } from './memory';
@@ -268,6 +269,7 @@ contextBridge.exposeInMainWorld('maestro', {
 
 	// WakaTime API (CLI check, API key validation)
 	wakatime: createWakatimeApi(),
+	feishu: createFeishuApi(),
 
 	// Maestro CLI API (status + install/update)
 	maestroCli: createMaestroCliApi(),

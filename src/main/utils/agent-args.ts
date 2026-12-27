@@ -15,6 +15,8 @@ type BuildAgentArgsOptions = {
 	baseArgs: string[];
 	prompt?: string;
 	cwd?: string;
+	/** SSH has already changed into cwd before invoking the provider. */
+	cwdAlreadySet?: boolean;
 	readOnlyMode?: boolean;
 	modelId?: string;
 	yoloMode?: boolean;
@@ -241,7 +243,8 @@ export function buildAgentArgs(
 		// Prepend so the directory flag lands before any subcommand (e.g. Codex
 		// `exec`). Codex treats `-C` as a root-level global flag - placing it
 		// after the subcommand makes it silently ignored (#959).
-		finalArgs = [...agent.workingDirArgs(options.cwd), ...finalArgs];
+		const workingDir = options.cwdAlreadySet && agent.id === 'codex' ? '.' : options.cwd;
+		finalArgs = [...agent.workingDirArgs(workingDir), ...finalArgs];
 	}
 
 	if (isFullAccess) {

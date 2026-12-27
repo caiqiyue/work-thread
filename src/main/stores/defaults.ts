@@ -76,7 +76,8 @@ export function resolveConfiguredShell(store: ShellSettingsReader): string {
 // ============================================================================
 
 export const SETTINGS_DEFAULTS: MaestroSettings = {
-	activeThemeId: 'dracula',
+	appLanguage: 'en',
+	activeThemeId: 'github-dark',
 	shortcuts: {},
 	fontSize: 14,
 	fontFamily: MAESTRO_FONT_STACK,

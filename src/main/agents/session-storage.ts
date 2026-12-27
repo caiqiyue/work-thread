@@ -137,6 +137,8 @@ export interface SessionListOptions {
  * Options for reading session messages
  */
 export interface SessionReadOptions {
+	/** Count and return conversational messages rather than tool events. */
+	excludeToolMessages?: boolean;
 	offset?: number;
 	limit?: number;
 }

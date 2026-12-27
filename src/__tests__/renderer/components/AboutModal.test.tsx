@@ -319,21 +319,6 @@ describe('AboutModal', () => {
 		});
 	});
 
-	describe('Origin section', () => {
-		it('should render Born in Austin text', () => {
-			render(
-				<AboutModal
-					theme={theme}
-					handsOnTimeMs={0}
-					autoRunStats={createAutoRunStats()}
-					onClose={onClose}
-				/>
-			);
-
-			expect(screen.getByText('Born in Austin, TX')).toBeInTheDocument();
-		});
-	});
-
 	describe('External links', () => {
 		it('should open GitHub repo on project GitHub click', async () => {
 			render(
@@ -350,80 +335,6 @@ describe('AboutModal', () => {
 
 			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(
 				'https://github.com/caiqiyue/work-thread'
-			);
-		});
-
-		it('should open the live privacy page on the Privacy header button click', () => {
-			useSettingsStore.setState({ useSystemBrowser: true });
-			render(
-				<AboutModal
-					theme={theme}
-					handsOnTimeMs={0}
-					autoRunStats={createAutoRunStats()}
-					onClose={onClose}
-				/>
-			);
-
-			fireEvent.click(screen.getByLabelText('Privacy'));
-
-			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(
-				expect.stringContaining('https://runmaestro.ai/privacy/')
-			);
-		});
-
-		it('should open the swag shop on the Swag shop header button click', () => {
-			useSettingsStore.setState({ useSystemBrowser: true });
-			render(
-				<AboutModal
-					theme={theme}
-					handsOnTimeMs={0}
-					autoRunStats={createAutoRunStats()}
-					onClose={onClose}
-				/>
-			);
-
-			fireEvent.click(screen.getByLabelText('Swag shop'));
-
-			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(
-				expect.stringContaining('https://runmaestro.ai/swag/')
-			);
-		});
-
-		it('should explain each header link in a hover tooltip', () => {
-			render(
-				<AboutModal
-					theme={theme}
-					handsOnTimeMs={0}
-					autoRunStats={createAutoRunStats()}
-					onClose={onClose}
-				/>
-			);
-
-			expect(screen.queryByText('Swag shop: Maestro gear, sold at cost')).not.toBeInTheDocument();
-			fireEvent.mouseEnter(screen.getByLabelText('Swag shop').parentElement!);
-			expect(screen.getByText('Swag shop: Maestro gear, sold at cost')).toBeInTheDocument();
-			// The native title is gone, so the old slow tooltip cannot appear on top.
-			expect(screen.getByLabelText('Swag shop')).not.toHaveAttribute('title');
-		});
-
-		it('should open San Jac Saloon on Texas flag click', async () => {
-			render(
-				<AboutModal
-					theme={theme}
-					handsOnTimeMs={0}
-					autoRunStats={createAutoRunStats()}
-					onClose={onClose}
-				/>
-			);
-
-			// Find the Texas flag button (it's near "Born in Austin, TX")
-			const austinText = screen.getByText('Born in Austin, TX');
-			const texasButton = austinText.parentElement?.querySelector('button');
-			expect(texasButton).toBeInTheDocument();
-			fireEvent.click(texasButton!);
-
-			expect(window.maestro.shell.openExternal).toHaveBeenCalledWith(
-				'https://www.sanjacsaloon.com'
 			);
 		});
 	});
@@ -1025,21 +936,6 @@ describe('AboutModal', () => {
 			);
 
 			expect(screen.getByTestId('achievement-card')).toBeInTheDocument();
-		});
-	});
-
-	describe('Born in Austin section', () => {
-		it('should render Born in Austin text', () => {
-			render(
-				<AboutModal
-					theme={theme}
-					handsOnTimeMs={0}
-					autoRunStats={createAutoRunStats()}
-					onClose={onClose}
-				/>
-			);
-
-			expect(screen.getByText('Born in Austin, TX')).toBeInTheDocument();
 		});
 	});
 

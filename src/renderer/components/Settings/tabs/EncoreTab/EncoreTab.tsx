@@ -1,3 +1,4 @@
+import { FeishuExtension } from '../../Extensions/FeishuExtension';
 import type { ReactNode } from 'react';
 import type { EncoreFeatureFlags } from '../../../../types';
 import { ExtensionsView } from '../../Extensions/ExtensionsView';
@@ -22,6 +23,7 @@ export function EncoreTab({ theme, isOpen }: EncoreTabProps) {
 
 	return (
 		<div className="space-y-5">
+			<FeishuExtension theme={theme} />
 			<ExtensionsView theme={theme} settingsBodies={settingsBodies} />
 		</div>
 	);

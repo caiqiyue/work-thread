@@ -1,3 +1,4 @@
+import { registerFeishuHandlers } from './feishu';
 /**
  * IPC Handler Registration Module
  *
@@ -164,6 +165,7 @@ export type { PianolaHandlerDependencies };
 export { registerPluginsHandlers };
 export type { PluginsHandlerDependencies };
 export { registerWakatimeHandlers };
+export { registerFeishuHandlers };
 export { registerCoworkingHandlers };
 export { registerBrowserSessionHandlers };
 export { registerFeedbackHandlers };
@@ -238,6 +240,7 @@ export interface HandlerDependencies {
  * in main/index.ts where the webServer variable is defined.
  */
 export function registerAllHandlers(deps: HandlerDependencies): void {
+	registerFeishuHandlers();
 	registerGitHandlers({
 		settingsStore: deps.settingsStore,
 		getMainWindow: deps.getMainWindow,

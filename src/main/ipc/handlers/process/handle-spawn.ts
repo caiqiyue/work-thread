@@ -208,6 +208,7 @@ export async function handleProcessSpawn(
 		baseArgs: config.args,
 		prompt: config.prompt,
 		cwd: config.cwd,
+		cwdAlreadySet: isSshEnabled,
 		readOnlyMode: config.readOnlyMode,
 		modelId: config.modelId,
 		yoloMode: config.yoloMode,

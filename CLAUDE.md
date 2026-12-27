@@ -23,6 +23,8 @@ This guide has been split into focused sub-documents for progressive disclosure:
 
 ---
 
+- **Remote Codex list metadata:** `readCodexSummaryRemote()` in `src/main/storage/codex-remote-summary.ts` projects summary records without downloading tool output.
+
 ## Before Writing New Code - Check Existing Utilities
 
 **MANDATORY:** Before creating any new utility function, helper, hook, component, type, or constant, check the guide docs in `docs/agent-guides/` to see if it already exists. Duplicated code is the #1 source of maintenance burden in this codebase - there are already grep-verified instances of 20+ duplicate format helpers, 60+ ad-hoc mock factories, and 500+ manual modal-layer registrations. Don't add to the pile.

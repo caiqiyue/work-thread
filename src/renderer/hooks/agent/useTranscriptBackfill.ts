@@ -149,7 +149,11 @@ export function useTranscriptBackfill(
 						toolType || 'claude-code',
 						projectRoot,
 						agentSessionId,
-						{ offset: 0, limit: nextWindow },
+						{
+							offset: 0,
+							limit: nextWindow,
+							...(toolType === 'codex' ? { excludeToolMessages: true } : {}),
+						},
 						sshRemoteId
 					);
 					// The tab may have changed while that read was outstanding. Anything

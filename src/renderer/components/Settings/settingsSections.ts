@@ -19,6 +19,7 @@ import type { SettingsStore } from '../../stores/settingsStore';
 import { GENERAL_SECTIONS } from './tabs/GeneralTab/sections';
 import { DISPLAY_SECTIONS } from './tabs/DisplayTab/sections';
 import { ENCORE_SECTIONS } from './tabs/EncoreTab/sections';
+import { FeishuExtension } from './Extensions/FeishuExtension';
 
 export interface SettingsSectionProps {
 	theme: Theme;
@@ -51,6 +52,7 @@ export const ALL_SETTINGS_SECTIONS: readonly SettingsSectionDef[] = [
 	...GENERAL_SECTIONS,
 	...DISPLAY_SECTIONS,
 	...ENCORE_SECTIONS,
+	{ key: 'feishu', settingIds: ['extensions-feishu'], Component: FeishuExtension },
 ];
 
 const SECTION_BY_SETTING_ID = new Map<string, SettingsSectionDef>(

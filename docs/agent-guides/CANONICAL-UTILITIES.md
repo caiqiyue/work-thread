@@ -385,3 +385,7 @@ Grep-verified 2026-11-05 (`npm run docs:verify` checks that every path below sti
 If your use case does NOT match an existing utility, prefer extending the canonical file over creating a new one. If you genuinely need something new, add the full entry HERE and a one-line index entry in CLAUDE.md so the next person can find it.
 
 The tracker at [DEDUP-TRACKER.md](DEDUP-TRACKER.md) lists all known duplication findings.
+
+- **Reading a remote Codex summary:** `readCodexSummaryRemote()` in `src/main/storage/codex-remote-summary.ts` projects the records consumed by the existing summary parser on the host. Tool output is excluded, while all timestamps remain for duration accounting. Paths use `shellEscapeRemotePath`; Python absence retains the full-read fallback, while other failures remain errors. This is for list metadata only; message viewing and search require the original transcript.
+
+- **Parsing Codex transcript pages:** `createCodexMessageCollector()` in `src/main/storage/codex-message-collector.ts` owns message counting, tool-call merging and pagination for both local and remote reads. Its dependencies are explicit so `readCodexPageRemote()` can execute the identical parser on remote Node. Do not add a second parser for SSH.

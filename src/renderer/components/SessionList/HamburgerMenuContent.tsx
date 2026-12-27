@@ -32,6 +32,7 @@ import { currentWebLoginUser, signOutWebLogin } from '../../services/webLoginSes
 import { openPromptLinks, promptLinksAvailable } from '../../services/promptLinks';
 import { usePhoneLayout } from '../../hooks/ui/useViewportBreakpoint';
 import { ShortcutHint } from '../ui/ShortcutHint';
+import { useTranslate } from '../../i18n/translate';
 
 interface HamburgerMenuContentProps {
 	theme: Theme;
@@ -48,6 +49,7 @@ export function HamburgerMenuContent({
 	startTour,
 	setMenuOpen,
 }: HamburgerMenuContentProps) {
+	const t = useTranslate();
 	const shortcuts = useSettingsStore((s) => s.shortcuts);
 	const encoreFeatures = useSettingsStore((s) => s.encoreFeatures);
 	// A phone has no keyboard and no room for a guided tour's anchored
@@ -88,10 +90,10 @@ export function HamburgerMenuContent({
 					<Plus className="w-5 h-5" style={{ color: theme.colors.accent }} />
 					<div className="flex-1">
 						<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-							New Agent
+							{t('New Agent')}
 						</div>
 						<div className="text-xs" style={{ color: theme.colors.textDim }}>
-							Create a new agent session
+							{t('Create a new agent session')}
 						</div>
 					</div>
 					<ShortcutHint theme={theme} keys={shortcuts.newInstance?.keys ?? []} size="md" />
@@ -108,10 +110,10 @@ export function HamburgerMenuContent({
 					<Wand2 className="w-5 h-5" style={{ color: theme.colors.accent }} />
 					<div className="flex-1">
 						<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-							New Agent Wizard
+							{t('New Agent Wizard')}
 						</div>
 						<div className="text-xs" style={{ color: theme.colors.textDim }}>
-							Get started with AI
+							{t('Get started with AI')}
 						</div>
 					</div>
 					<ShortcutHint theme={theme} keys={shortcuts.openWizard?.keys ?? []} size="md" />
@@ -145,7 +147,7 @@ export function HamburgerMenuContent({
 				<Bell className="w-5 h-5" style={{ color: theme.colors.accent }} />
 				<div className="flex-1">
 					<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-						Notification Center
+						{t('Notification Center')}
 					</div>
 					<div className="text-xs" style={{ color: theme.colors.textDim }}>
 						Unread notifications and history
@@ -201,10 +203,10 @@ export function HamburgerMenuContent({
 					<Keyboard className="w-5 h-5" style={{ color: theme.colors.accent }} />
 					<div className="flex-1">
 						<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-							Keyboard Shortcuts
+							{t('Keyboard Shortcuts')}
 						</div>
 						<div className="text-xs" style={{ color: theme.colors.textDim }}>
-							View all available shortcuts
+							{t('View all available shortcuts')}
 						</div>
 					</div>
 					<ShortcutHint theme={theme} keys={shortcuts.help.keys} size="md" />
@@ -220,10 +222,10 @@ export function HamburgerMenuContent({
 				<Settings className="w-5 h-5" style={{ color: theme.colors.accent }} />
 				<div className="flex-1">
 					<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-						Settings
+						{t('Settings')}
 					</div>
 					<div className="text-xs" style={{ color: theme.colors.textDim }}>
-						Configure preferences
+						{t('Configure preferences')}
 					</div>
 				</div>
 				<ShortcutHint theme={theme} keys={shortcuts.settings.keys} size="md" />
@@ -238,10 +240,10 @@ export function HamburgerMenuContent({
 				<ScrollText className="w-5 h-5" style={{ color: theme.colors.accent }} />
 				<div className="flex-1">
 					<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-						System Logs
+						{t('System Logs')}
 					</div>
 					<div className="text-xs" style={{ color: theme.colors.textDim }}>
-						View application logs
+						{t('View application logs')}
 					</div>
 				</div>
 				<ShortcutHint theme={theme} keys={shortcuts.systemLogs.keys} size="md" />
@@ -256,7 +258,7 @@ export function HamburgerMenuContent({
 				<Cpu className="w-5 h-5" style={{ color: theme.colors.accent }} />
 				<div className="flex-1">
 					<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-						Process Monitor
+						{t('Process Monitor')}
 					</div>
 					<div className="text-xs" style={{ color: theme.colors.textDim }}>
 						View running processes
@@ -404,7 +406,7 @@ export function HamburgerMenuContent({
 					<BarChart3 className="w-5 h-5" style={{ color: theme.colors.accent }} />
 					<div className="flex-1">
 						<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-							Usage Dashboard
+							{t('Usage Dashboard')}
 						</div>
 						<div className="text-xs" style={{ color: theme.colors.textDim }}>
 							View usage analytics
@@ -482,7 +484,7 @@ export function HamburgerMenuContent({
 				<Info className="w-5 h-5" style={{ color: theme.colors.accent }} />
 				<div className="flex-1">
 					<div className="text-sm font-medium" style={{ color: theme.colors.textMain }}>
-						About cldex
+						{t('About cldex')}
 					</div>
 					<div className="text-xs" style={{ color: theme.colors.textDim }}>
 						Version, Credits, Stats

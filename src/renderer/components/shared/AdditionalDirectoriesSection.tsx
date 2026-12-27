@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/translate';
 /**
  * AdditionalDirectoriesSection - manage the extra directories an agent may
  * access beyond its working directory.
@@ -18,7 +19,8 @@
  * user - do not let the copy claim enforcement the selected provider can't deliver.
  */
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
+import { RemoteDirectoryBrowser } from './RemoteDirectoryBrowser';
 import { Folder, Plus, Trash2 } from 'lucide-react';
 
 import { FormInput } from '../ui/FormInput';
@@ -34,6 +36,7 @@ interface AdditionalDirectoriesSectionProps {
 	 * meaningless. Hide the Browse buttons and let the user type remote paths.
 	 */
 	disableBrowse?: boolean;
+	sshRemoteId?: string;
 	/**
 	 * Whether the selected provider enforces these grants at the CLI level
 	 * (`capabilities.supportsAdditionalDirectories`). Drives the copy only.
@@ -57,13 +60,14 @@ function PermissionSquare({
 	active,
 	onToggle,
 }: PermissionSquareProps): React.ReactElement {
+	const t = useTranslate();
 	return (
 		<button
 			type="button"
 			role="switch"
 			aria-checked={active}
-			aria-label={title}
-			title={title}
+			aria-label={t(title)}
+			title={t(title)}
 			onClick={onToggle}
 			className="w-9 shrink-0 rounded border text-xs font-bold transition-colors focus:outline-none focus:ring-1"
 			style={{
@@ -83,8 +87,11 @@ export function AdditionalDirectoriesSection({
 	directories,
 	onChange,
 	disableBrowse = false,
+	sshRemoteId,
 	nativelyEnforced = false,
 }: AdditionalDirectoriesSectionProps): React.ReactElement {
+	const t = useTranslate();
+	const [browsingIndex, setBrowsingIndex] = useState<number | null>(null);
 	const updateAt = useCallback(
 		(index: number, patch: Partial<AdditionalDirectory>) => {
 			onChange(directories.map((dir, i) => (i === index ? { ...dir, ...patch } : dir)));
@@ -107,10 +114,14 @@ export function AdditionalDirectoriesSection({
 
 	const browseAt = useCallback(
 		async (index: number) => {
+			if (sshRemoteId) {
+				setBrowsingIndex(index);
+				return;
+			}
 			const folder = await window.maestro.dialog.selectFolder();
 			if (folder) updateAt(index, { path: folder });
 		},
-		[updateAt]
+		[updateAt, sshRemoteId]
 	);
 
 	return (
@@ -119,21 +130,23 @@ export function AdditionalDirectoriesSection({
 				className="block text-xs font-bold opacity-70 uppercase mb-2"
 				style={{ color: theme.colors.textMain }}
 			>
-				Additional Directories
+				{t('Additional Directories')}
 			</div>
 			<p className="text-xs mb-2" style={{ color: theme.colors.textDim }}>
-				Directories the agent may use beyond its working directory. Toggle{' '}
-				<span className="font-bold">R</span> for read and <span className="font-bold">W</span> for
-				write on each.{' '}
+				{t('Directories the agent may use beyond its working directory. Toggle')}{' '}
+				<span className="font-bold">R</span> {t('for read and ')}
+				<span className="font-bold">W</span> {t('for write on each.')}{' '}
 				{nativelyEnforced ? (
 					<>
-						This provider enforces these grants itself. The read/write split is carried by the
-						agent's instructions.
+						{t(
+							"This provider enforces these grants itself. The read/write split is carried by the agent's instructions."
+						)}
 					</>
 				) : (
 					<>
-						This provider has no directory-permission flag, so the grants are instructions in the
-						agent's system prompt, not a sandbox.
+						{t(
+							"This provider has no directory-permission flag, so the grants are instructions in the agent's system prompt, not a sandbox."
+						)}
 					</>
 				)}
 			</p>
@@ -148,7 +161,9 @@ export function AdditionalDirectoriesSection({
 								value={dir.path}
 								onChange={(value) => updateAt(index, { path: value })}
 								placeholder={
-									disableBrowse ? 'Enter remote path...' : '/path/to/directory or ~/path'
+									disableBrowse || sshRemoteId
+										? 'Enter remote path...'
+										: '/path/to/directory or ~/path'
 								}
 								monospace
 								heightClass="p-2"
@@ -160,8 +175,8 @@ export function AdditionalDirectoriesSection({
 												onClick={() => void browseAt(index)}
 												className="p-2 rounded border transition-colors hover:bg-white/5"
 												style={{ borderColor: theme.colors.border, color: theme.colors.textMain }}
-												title="Browse folders"
-												aria-label="Browse folders"
+												title={t('Browse folders')}
+												aria-label={t('Browse folders')}
 											>
 												<Folder className="w-4 h-4" />
 											</button>
@@ -169,14 +184,14 @@ export function AdditionalDirectoriesSection({
 										<PermissionSquare
 											theme={theme}
 											label="R"
-											title="Read access"
+											title={t('Read access')}
 											active={dir.read}
 											onToggle={() => updateAt(index, { read: !dir.read })}
 										/>
 										<PermissionSquare
 											theme={theme}
 											label="W"
-											title="Write access"
+											title={t('Write access')}
 											active={dir.write}
 											onToggle={() => updateAt(index, { write: !dir.write })}
 										/>
@@ -184,7 +199,7 @@ export function AdditionalDirectoriesSection({
 											onClick={() => removeAt(index)}
 											padding="p-2"
 											color={theme.colors.textDim}
-											title="Remove directory"
+											title={t('Remove directory')}
 											ariaLabel="Remove directory"
 										>
 											<Trash2 className="w-4 h-4" />
@@ -197,19 +212,32 @@ export function AdditionalDirectoriesSection({
 									theme={theme}
 									value={dir.description ?? ''}
 									onChange={(value) => updateAt(index, { description: value })}
-									placeholder="Optional: what this directory is for or how to use it"
+									placeholder={t('Optional: what this directory is for or how to use it')}
 									heightClass="p-2"
 								/>
 							</div>
 							{inert && dir.path.trim() && (
 								<p className="mt-1 text-xs" style={{ color: theme.colors.warning }}>
-									No access selected - this directory will not be given to the agent.
+									{t('No access selected - this directory will not be given to the agent.')}
 								</p>
 							)}
 						</div>
 					);
 				})}
 			</div>
+			{browsingIndex !== null && sshRemoteId && directories[browsingIndex] && (
+				<RemoteDirectoryBrowser
+					key={sshRemoteId}
+					theme={theme}
+					remoteId={sshRemoteId}
+					initialPath={directories[browsingIndex].path}
+					onClose={() => setBrowsingIndex(null)}
+					onSelect={(path) => {
+						updateAt(browsingIndex, { path });
+						setBrowsingIndex(null);
+					}}
+				/>
+			)}
 
 			<button
 				type="button"
@@ -218,7 +246,7 @@ export function AdditionalDirectoriesSection({
 				style={{ borderColor: theme.colors.border, color: theme.colors.textMain }}
 			>
 				<Plus className="w-3.5 h-3.5" />
-				Add Directory
+				{t('Add Directory')}
 			</button>
 		</div>
 	);

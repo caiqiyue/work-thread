@@ -1,3 +1,4 @@
+import { collapseAiResponseLogs } from '../../../renderer/components/TerminalOutput/utils/collapseAiResponseLogs';
 /**
  * Tests for the transcript message helpers that back scroll-to-top history
  * loading (issue #1407).
@@ -35,6 +36,21 @@ function message(overrides: Partial<TranscriptMessage> = {}): TranscriptMessage 
 }
 
 describe('transcriptMessagesToLogEntries', () => {
+	it('excludes tool placeholders and keeps complete historical replies separate', () => {
+		const logs = transcriptMessagesToLogEntries([
+			message({
+				uuid: 'tool',
+				type: 'assistant',
+				content: 'Tool: execTool',
+				toolUse: [{ name: 'execTool' }],
+			}),
+			message({ uuid: 'one', type: 'assistant', content: 'Progress update' }),
+			message({ uuid: 'two', type: 'assistant', content: 'Final answer' }),
+		]);
+		expect(logs.map((log) => log.text)).toEqual(['Progress update', 'Final answer']);
+		expect(collapseAiResponseLogs(logs)).toHaveLength(2);
+	});
+
 	it('keeps messages with text and maps user vs assistant to log sources', () => {
 		const entries = transcriptMessagesToLogEntries([
 			message({ uuid: 'a', type: 'user', content: 'question' }),

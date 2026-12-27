@@ -10,6 +10,8 @@ Remote worktree aliases: `resolveWorktreeAliasesRemote(paths, sshRemote)` in `sr
 
 ---
 
+Remote Codex list summaries: `readCodexSummaryRemote()` in `src/main/storage/codex-remote-summary.ts` projects records consumed by the summary parser on the server, preserving timestamps and falling back to full reads when Python is unavailable. Remote transcript pages use `readCodexPageRemote()` with the same `createCodexMessageCollector()` as local reads, executed with remote Node. This returns only the requested page; hosts without Node use the full compressed transcript fallback.
+
 ## IDs & UUIDs
 
 | Function       | File                        | Signature      | Process  | Purpose                                                                                    |

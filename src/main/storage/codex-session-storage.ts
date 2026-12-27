@@ -26,13 +26,20 @@ import os from 'os';
 import fs from 'fs/promises';
 import { logger } from '../utils/logger';
 import { captureException } from '../utils/sentry';
-import { readFileRemote, readDirRemote, statRemote } from '../utils/remote-fs';
-import type {
-	AgentSessionInfo,
-	SessionMessagesResult,
-	SessionReadOptions,
-	SessionMessage,
-} from '../agents';
+import {
+	readBinaryFileBlockRemoteAsBase64,
+	listAllFilesRemote,
+	statRemote,
+} from '../utils/remote-fs';
+import {
+	readCodexSummaryRemote,
+	readCodexTranscriptRemote,
+	readCodexPageRemote,
+} from './codex-remote-summary';
+import { createCodexMessageCollector } from './codex-message-collector';
+import { resolveWorktreeAliasesRemote } from '../utils/remote-git';
+import { isPathAtOrUnderRoot } from '../../shared/worktreePaths';
+import type { AgentSessionInfo, SessionMessagesResult, SessionReadOptions } from '../agents';
 import type { ToolType, SshRemoteConfig } from '../../shared/types';
 import { BaseSessionStorage, MessagePageCollector } from './base-session-storage';
 import type { SearchableMessage } from './base-session-storage';
@@ -91,16 +98,6 @@ const CODEX_SESSION_CACHE_FILENAME = 'codex-sessions-cache.json';
  * Tool use entry shape used when building SessionMessage.toolUse arrays.
  * Provides type safety for the tool call / tool output merge logic.
  */
-interface CodexToolUseEntry {
-	tool?: string;
-	name?: string;
-	args?: unknown;
-	state: {
-		status: string;
-		input?: unknown;
-		output?: string;
-	};
-}
 
 /**
  * Extract the session ID (UUID) from a Codex session filename
@@ -108,7 +105,9 @@ interface CodexToolUseEntry {
  */
 function extractSessionIdFromFilename(filename: string): string | null {
 	// Match pattern: rollout-YYYYMMDD_HHMMSS_MMM-UUID.jsonl or similar
-	const match = filename.match(/rollout-[\d_]+-([a-f0-9-]+)\.jsonl$/i);
+	const match =
+		filename.match(/-([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\.jsonl$/i) ||
+		filename.match(/rollout-[\d_]+-([a-f0-9-]+)\.jsonl$/i);
 	if (match) {
 		return match[1];
 	}
@@ -217,6 +216,11 @@ async function parseSessionFile(
  * Provides access to Codex CLI's local session storage at ~/.codex/sessions/
  */
 export class CodexSessionStorage extends BaseSessionStorage {
+	private remoteSessionLists = new Map<
+		string,
+		{ expires: number; result: Promise<AgentSessionInfo[]> }
+	>();
+
 	readonly agentId: ToolType = 'codex';
 
 	/**
@@ -315,54 +319,18 @@ export class CodexSessionStorage extends BaseSessionStorage {
 		accountDir?: string
 	): Promise<Array<{ filePath: string; filename: string }>> {
 		const sessionsDir = this.getRemoteSessionsDir(accountDir);
-		const sessionFiles: Array<{ filePath: string; filename: string }> = [];
+		// One bounded remote scan avoids an SSH handshake for every empty date directory.
+		const result = await listAllFilesRemote(sessionsDir, sshConfig, 4);
+		if (!result.success || !result.data) return [];
 
-		// List YYYY directories
-		const yearsResult = await readDirRemote(sessionsDir, sshConfig);
-		if (!yearsResult.success || !yearsResult.data) {
-			return [];
-		}
-
-		for (const yearEntry of yearsResult.data) {
-			if (!yearEntry.isDirectory || !/^\d{4}$/.test(yearEntry.name)) continue;
-
-			const yearDir = `${sessionsDir}/${yearEntry.name}`;
-
-			// List MM directories
-			const monthsResult = await readDirRemote(yearDir, sshConfig);
-			if (!monthsResult.success || !monthsResult.data) continue;
-
-			for (const monthEntry of monthsResult.data) {
-				if (!monthEntry.isDirectory || !/^\d{2}$/.test(monthEntry.name)) continue;
-
-				const monthDir = `${yearDir}/${monthEntry.name}`;
-
-				// List DD directories
-				const daysResult = await readDirRemote(monthDir, sshConfig);
-				if (!daysResult.success || !daysResult.data) continue;
-
-				for (const dayEntry of daysResult.data) {
-					if (!dayEntry.isDirectory || !/^\d{2}$/.test(dayEntry.name)) continue;
-
-					const dayDir = `${monthDir}/${dayEntry.name}`;
-
-					// List session files
-					const filesResult = await readDirRemote(dayDir, sshConfig);
-					if (!filesResult.success || !filesResult.data) continue;
-
-					for (const fileEntry of filesResult.data) {
-						if (!fileEntry.isDirectory && fileEntry.name.endsWith('.jsonl')) {
-							sessionFiles.push({
-								filePath: `${dayDir}/${fileEntry.name}`,
-								filename: fileEntry.name,
-							});
-						}
-					}
-				}
-			}
-		}
-
-		return sessionFiles;
+		return result.data
+			.filter((file) => /(?:^|\/)\d{4}\/\d{2}\/\d{2}\/[^/]+\.jsonl$/.test(file))
+			.map((file) => ({
+				// The helper returns relative paths for literal roots, absolute paths
+				// when the shell expanded a home-prefixed root.
+				filePath: /^\d{4}\//.test(file) ? path.posix.join(sessionsDir, file) : file,
+				filename: path.posix.basename(file),
+			}));
 	}
 
 	/**
@@ -383,7 +351,7 @@ export class CodexSessionStorage extends BaseSessionStorage {
 				return null;
 			}
 
-			const result = await readFileRemote(filePath, sshConfig);
+			const result = await readCodexSummaryRemote(filePath, sshConfig);
 			if (!result.success || !result.data) {
 				logger.error(
 					`Failed to read remote Codex session file: ${filePath} - ${result.error}`,
@@ -542,7 +510,8 @@ export class CodexSessionStorage extends BaseSessionStorage {
 
 			return {
 				sessionId: metadataSessionId,
-				projectPath: sessionProjectPath ? normalizeProjectPath(sessionProjectPath) : '',
+				// Remote paths must never be resolved against the Windows client's cwd.
+				projectPath: sessionProjectPath ? path.posix.normalize(sessionProjectPath) : '',
 				timestamp: firstTimestamp,
 				modifiedAt: new Date(stats.mtimeMs).toISOString(),
 				firstMessage: previewMessage.slice(0, CODEX_FIRST_MESSAGE_PREVIEW_LENGTH),
@@ -677,6 +646,41 @@ export class CodexSessionStorage extends BaseSessionStorage {
 		sshConfig: SshRemoteConfig,
 		accountDir?: string
 	): Promise<AgentSessionInfo[]> {
+		const key = JSON.stringify([
+			sshConfig.id,
+			sshConfig.host,
+			sshConfig.port,
+			sshConfig.username,
+			accountDir,
+			projectPath,
+		]);
+		const cached = this.remoteSessionLists.get(key);
+		if (cached && cached.expires > Date.now()) return cached.result;
+		const result = this.scanSessionsRemote(projectPath, sshConfig, accountDir);
+		const entry = { expires: Date.now() + 60000, result };
+		this.remoteSessionLists.set(key, entry);
+		if (this.remoteSessionLists.size > 50)
+			this.remoteSessionLists.delete(this.remoteSessionLists.keys().next().value!);
+		try {
+			return await result;
+		} catch (error) {
+			if (this.remoteSessionLists.get(key) === entry) this.remoteSessionLists.delete(key);
+			throw error;
+		}
+	}
+
+	private async scanSessionsRemote(
+		projectPath: string,
+		sshConfig: SshRemoteConfig,
+		accountDir?: string
+	): Promise<AgentSessionInfo[]> {
+		// A relative or home-prefixed path belongs to the SSH login environment.
+		// Reuse the remote alias resolver instead of expanding it on this machine.
+		let resolvedProjectPath = projectPath;
+		if (!path.posix.isAbsolute(projectPath)) {
+			const result = await resolveWorktreeAliasesRemote([projectPath], sshConfig);
+			resolvedProjectPath = result.data?.resolvedSessionPaths?.[projectPath] || projectPath;
+		}
 		const allSessionFiles = await this.findAllSessionFilesRemote(sshConfig, accountDir);
 
 		if (allSessionFiles.length === 0) {
@@ -701,7 +705,7 @@ export class CodexSessionStorage extends BaseSessionStorage {
 			const session = await this.parseSessionFileRemote(filePath, sessionId, stats, sshConfig);
 
 			if (session) {
-				if (session.projectPath && isSessionForProject(session.projectPath, projectPath)) {
+				if (session.projectPath && isPathAtOrUnderRoot(session.projectPath, resolvedProjectPath)) {
 					sessions.push(session);
 				}
 			}
@@ -724,180 +728,8 @@ export class CodexSessionStorage extends BaseSessionStorage {
 		options?: SessionReadOptions,
 		sshConfig?: SshRemoteConfig
 	): Promise<SessionMessagesResult> {
-		// Only the requested page is held; see MessagePageCollector.
-		const page = new MessagePageCollector(options);
-		// A tool's output is merged into its call, the FIRST message carrying that
-		// uuid and a toolUse. Positions are tracked so the merge still finds the
-		// call when it is in the window, and still knows the call EXISTS (rather
-		// than emitting a standalone output) when it is older than the page.
-		const toolCallPositions = new Map<string, number>();
-		let messageIndex = 0;
-		const push = (message: SessionMessage) => {
-			const position = page.push(message);
-			if (message.toolUse && !toolCallPositions.has(message.uuid)) {
-				toolCallPositions.set(message.uuid, position);
-			}
-			messageIndex++;
-		};
-
-		const collect = (line: string) => {
-			try {
-				const entry = JSON.parse(line);
-
-				// Handle direct message entries
-				if (entry.type === 'message' && (entry.role === 'user' || entry.role === 'assistant')) {
-					const textContent = extractTextFromContent(entry.content);
-
-					if (textContent) {
-						push({
-							type: entry.role,
-							role: entry.role,
-							content: textContent,
-							timestamp: entry.timestamp || '',
-							uuid: `codex-msg-${messageIndex}`,
-						});
-					}
-				}
-
-				// Handle response_item messages (current Codex format)
-				if (entry.type === 'response_item' && entry.payload?.type === 'message') {
-					if (entry.payload.role === 'user' || entry.payload.role === 'assistant') {
-						const textContent = extractTextFromContent(entry.payload.content);
-
-						if (textContent) {
-							push({
-								type: entry.payload.role,
-								role: entry.payload.role,
-								content: textContent,
-								timestamp: entry.timestamp || '',
-								uuid: entry.payload.id || `codex-msg-${messageIndex}`,
-							});
-						}
-					}
-				}
-
-				// Handle response_item function_call / custom_tool_call (current Codex format)
-				if (
-					entry.type === 'response_item' &&
-					(entry.payload?.type === 'function_call' || entry.payload?.type === 'custom_tool_call')
-				) {
-					let parsedInput: unknown;
-					try {
-						parsedInput = JSON.parse(entry.payload.arguments || '{}');
-					} catch {
-						parsedInput = entry.payload.arguments || {};
-					}
-					const toolInfo: CodexToolUseEntry = {
-						tool: entry.payload.name,
-						args: entry.payload.arguments,
-						state: {
-							status: 'running',
-							input: parsedInput,
-						},
-					};
-					push({
-						type: 'assistant',
-						role: 'assistant',
-						content: `Tool: ${entry.payload.name}`,
-						timestamp: entry.timestamp || '',
-						uuid: entry.payload.call_id || `codex-msg-${messageIndex}`,
-						toolUse: [toolInfo],
-					});
-				}
-
-				// Handle response_item function_call_output / custom_tool_call_output (current Codex format)
-				// Merge output into the preceding tool call message instead of creating a new message
-				if (
-					entry.type === 'response_item' &&
-					(entry.payload?.type === 'function_call_output' ||
-						entry.payload?.type === 'custom_tool_call_output')
-				) {
-					const callId = entry.payload.call_id;
-					const outputText = entry.payload.output || '';
-					// Find the matching tool call message by call_id and merge the output
-					const matchingPosition = callId ? toolCallPositions.get(callId) : undefined;
-					if (matchingPosition !== undefined) {
-						page.update(matchingPosition, (matchingMsg) => {
-							const toolEntries = matchingMsg.toolUse as CodexToolUseEntry[] | undefined;
-							const firstEntry = toolEntries?.[0];
-							if (!firstEntry?.state) return matchingMsg;
-							// Replace the message immutably with updated tool state
-							const updatedEntry: CodexToolUseEntry = {
-								...firstEntry,
-								state: {
-									...firstEntry.state,
-									status: 'completed',
-									output: outputText,
-								},
-							};
-							return {
-								...matchingMsg,
-								toolUse: [updatedEntry, ...(toolEntries?.slice(1) || [])],
-							};
-						});
-					} else {
-						// No matching tool call found - create a standalone message
-						push({
-							type: 'assistant',
-							role: 'assistant',
-							content: outputText || '[Tool result]',
-							timestamp: entry.timestamp || '',
-							uuid: callId || `codex-msg-${messageIndex}`,
-						});
-					}
-				}
-
-				// Handle item.completed agent_message events (legacy format)
-				if (entry.type === 'item.completed' && entry.item?.type === 'agent_message') {
-					push({
-						type: 'assistant',
-						role: 'assistant',
-						content: entry.item.text || '',
-						timestamp: entry.timestamp || '',
-						uuid: entry.item.id || `codex-msg-${messageIndex}`,
-					});
-				}
-
-				// Handle item.completed tool_call events (legacy format)
-				if (entry.type === 'item.completed' && entry.item?.type === 'tool_call') {
-					const toolInfo = {
-						tool: entry.item.tool,
-						args: entry.item.args,
-					};
-					push({
-						type: 'assistant',
-						role: 'assistant',
-						content: `Tool: ${entry.item.tool}`,
-						timestamp: entry.timestamp || '',
-						uuid: entry.item.id || `codex-msg-${messageIndex}`,
-						toolUse: [toolInfo],
-					});
-				}
-
-				// Handle item.completed tool_result events (legacy format)
-				if (entry.type === 'item.completed' && entry.item?.type === 'tool_result') {
-					let resultContent = '';
-					if (entry.item.output) {
-						// Output may be a byte array that needs decoding
-						if (Array.isArray(entry.item.output)) {
-							resultContent = Buffer.from(entry.item.output).toString('utf-8');
-						} else {
-							resultContent = String(entry.item.output);
-						}
-					}
-
-					push({
-						type: 'assistant',
-						role: 'assistant',
-						content: resultContent || '[Tool result]',
-						timestamp: entry.timestamp || '',
-						uuid: entry.item.id || `codex-msg-${messageIndex}`,
-					});
-				}
-			} catch {
-				// Skip malformed lines
-			}
-		};
+		const page = createCodexMessageCollector(MessagePageCollector, extractTextFromContent, options);
+		const { collect } = page;
 
 		if (sshConfig) {
 			// For SSH, find the session file remotely
@@ -906,7 +738,9 @@ export class CodexSessionStorage extends BaseSessionStorage {
 				logger.warn(`Codex session file not found on remote: ${sessionId}`, LOG_CONTEXT);
 				return { messages: [], total: 0, hasMore: false };
 			}
-			const result = await readFileRemote(sessionFilePath, sshConfig);
+			const remotePage = await readCodexPageRemote(sessionFilePath, sshConfig, options);
+			if (remotePage) return remotePage;
+			const result = await readCodexTranscriptRemote(sessionFilePath, sshConfig);
 			if (!result.success || !result.data) {
 				logger.error(
 					`Failed to read remote Codex session: ${sessionId} - ${result.error}`,
@@ -944,7 +778,7 @@ export class CodexSessionStorage extends BaseSessionStorage {
 			if (sshConfig) {
 				const sessionFilePath = await this.findSessionFileRemote(sessionId, sshConfig);
 				if (!sessionFilePath) return [];
-				const result = await readFileRemote(sessionFilePath, sshConfig);
+				const result = await readCodexTranscriptRemote(sessionFilePath, sshConfig);
 				if (!result.success || !result.data) return [];
 				content = result.data;
 			} else {
@@ -1047,17 +881,17 @@ export class CodexSessionStorage extends BaseSessionStorage {
 	): Promise<string | null> {
 		const allFiles = await this.findAllSessionFilesRemote(sshConfig);
 
-		for (const { filePath, filename } of allFiles) {
-			const fileSessionId = extractSessionIdFromFilename(filename);
-			if (fileSessionId === sessionId) {
-				return filePath;
-			}
+		const matchingFile = allFiles.find(
+			({ filename }) => extractSessionIdFromFilename(filename) === sessionId
+		);
+		if (matchingFile) return matchingFile.filePath;
 
+		for (const { filePath } of allFiles) {
 			// Also check by reading first line for session ID
 			try {
-				const result = await readFileRemote(filePath, sshConfig);
+				const result = await readBinaryFileBlockRemoteAsBase64(filePath, sshConfig, 0, 65536);
 				if (result.success && result.data) {
-					const firstLine = result.data.split('\n')[0];
+					const firstLine = Buffer.from(result.data, 'base64').toString('utf8').split('\n')[0];
 					if (firstLine) {
 						const metadata = JSON.parse(firstLine) as CodexSessionMetadata;
 						const metadataId = metadata?.payload?.id || metadata.id;

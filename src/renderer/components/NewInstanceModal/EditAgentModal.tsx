@@ -1,3 +1,5 @@
+import { useTranslate } from '../../i18n/translate';
+import { RemoteDirectoryBrowser } from '../shared/RemoteDirectoryBrowser';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Info, Copy, Check, X, Folder } from 'lucide-react';
 import { GhostIconButton } from '../ui/GhostIconButton';
@@ -54,6 +56,7 @@ export function EditAgentModal({
 	session: openedSession,
 	existingSessions,
 }: EditAgentModalProps) {
+	const t = useTranslate();
 	// The opener's copy of the agent can be stale. The Left Bar subscribes with
 	// `sidebarSessionEquality`, which ignores fields it does not draw, so after a
 	// save its copy still holds the old Additional Directories, nudge and New
@@ -446,10 +449,15 @@ export function EditAgentModal({
 		remotePathValidation.error,
 	]);
 
+	const [showDirectoryBrowser, setShowDirectoryBrowser] = useState(false);
 	const handleSelectFolder = useCallback(async () => {
+		if (isSshEnabled && sshRemoteConfig?.remoteId) {
+			setShowDirectoryBrowser(true);
+			return;
+		}
 		const folder = await window.maestro.dialog.selectFolder();
 		if (folder) setWorkingDir(folder);
-	}, []);
+	}, [isSshEnabled, sshRemoteConfig?.remoteId]);
 
 	// The agent's own account's model access list (Daybreak compatibility).
 	const codexModelAccess = useCodexModelAccess(selectedToolType, customEnvVars, !!isSshEnabled);
@@ -692,7 +700,8 @@ export function EditAgentModal({
 					style={{ borderColor: theme.colors.border }}
 				>
 					<h2 className="text-sm font-bold" style={{ color: theme.colors.textMain }}>
-						Edit Agent: {session.name}
+						{t('Edit Agent: ')}
+						{session.name}
 					</h2>
 					<div className="flex items-center gap-2">
 						<button
@@ -733,7 +742,7 @@ export function EditAgentModal({
 					ref={nameInputRef}
 					id="edit-agent-name-input"
 					theme={theme}
-					label="Agent Name"
+					label={t('Agent Name')}
 					value={instanceName}
 					onChange={setInstanceName}
 					placeholder=""
@@ -747,7 +756,7 @@ export function EditAgentModal({
 						className="block text-xs font-bold opacity-70 uppercase mb-2"
 						style={{ color: theme.colors.textMain }}
 					>
-						Agent Provider
+						{t('Agent Provider')}
 					</div>
 					<select
 						value={selectedToolType}
@@ -776,9 +785,9 @@ export function EditAgentModal({
 						>
 							<Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
 							<span>
-								Your tabs and their transcripts are kept. Each provider remembers its own session
-								per tab, so switching back picks up where you left off. Any turn already running
-								finishes on the current provider.
+								{t(
+									'Your tabs and their transcripts are kept. Each provider remembers its own session per tab, so switching back picks up where you left off. Any turn already running finishes on the current provider.'
+								)}
 							</span>
 						</div>
 					)}
@@ -798,7 +807,7 @@ export function EditAgentModal({
 					<FormInput
 						id="edit-agent-working-dir-input"
 						theme={theme}
-						label="Working Directory"
+						label={t('Working Directory')}
 						value={workingDir}
 						onChange={setWorkingDir}
 						placeholder={
@@ -820,20 +829,33 @@ export function EditAgentModal({
 							<button
 								type="button"
 								onClick={handleSelectFolder}
-								disabled={isSshEnabled || !!workingDirBlocker}
-								className={`p-2 rounded border transition-colors ${isSshEnabled || workingDirBlocker ? 'opacity-40 cursor-not-allowed' : 'row-hover'}`}
+								disabled={!!workingDirBlocker}
+								className={`p-2 rounded border transition-colors ${workingDirBlocker ? 'opacity-40 cursor-not-allowed' : 'row-hover'}`}
 								style={{ borderColor: theme.colors.border, color: theme.colors.textMain }}
 								title={
 									isSshEnabled
-										? `Folder picker unavailable for SSH remote${sshRemoteHost ? ` (${sshRemoteHost})` : ''}. Enter the remote path manually.`
+										? `Browse remote folders${sshRemoteHost ? ` (${sshRemoteHost})` : ''}`
 										: 'Browse folders'
 								}
-								aria-label="Browse folders"
+								aria-label={t('Browse folders')}
 							>
 								<Folder className="w-5 h-5" />
 							</button>
 						}
 					/>
+					{showDirectoryBrowser && isSshEnabled && sshRemoteConfig?.remoteId && (
+						<RemoteDirectoryBrowser
+							key={sshRemoteConfig.remoteId}
+							theme={theme}
+							remoteId={sshRemoteConfig.remoteId}
+							initialPath={workingDir}
+							onClose={() => setShowDirectoryBrowser(false)}
+							onSelect={(path) => {
+								setWorkingDir(path);
+								setShowDirectoryBrowser(false);
+							}}
+						/>
+					)}
 					{/* Remote path validation status (only shown when SSH is enabled) */}
 					{isSshEnabled && (
 						<RemotePathStatus
@@ -849,7 +871,7 @@ export function EditAgentModal({
 					theme={theme}
 					directories={additionalDirectories}
 					onChange={setAdditionalDirectories}
-					disableBrowse={!!isSshEnabled}
+					sshRemoteId={isSshEnabled ? (sshRemoteConfig?.remoteId ?? undefined) : undefined}
 					nativelyEnforced={!!agent?.capabilities?.supportsAdditionalDirectories}
 				/>
 
@@ -859,9 +881,11 @@ export function EditAgentModal({
 					value={newSessionMessage}
 					onChange={setNewSessionMessage}
 					maxLength={NEW_SESSION_MESSAGE_MAX_LENGTH}
-					label="New Session Message"
-					description="This text is prefixed to your first message whenever a new session is created (not visible in chat)."
-					placeholder="Instructions sent with the first message of every new session..."
+					label={t('New Session Message')}
+					description={t(
+						'This text is prefixed to your first message whenever a new session is created (not visible in chat).'
+					)}
+					placeholder={t('Instructions sent with the first message of every new session...')}
 					sizeKey="new-session-message"
 				/>
 
@@ -876,7 +900,7 @@ export function EditAgentModal({
 							className="block text-xs font-bold opacity-70 uppercase mb-2"
 							style={{ color: theme.colors.textMain }}
 						>
-							{agentName} Settings
+							{agentName} {t('Settings')}
 						</div>
 						<AgentConfigPanel
 							theme={theme}

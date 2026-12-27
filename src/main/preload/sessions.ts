@@ -134,7 +134,7 @@ export function createClaudeApi() {
 		readSessionMessages: (
 			projectPath: string,
 			sessionId: string,
-			options?: { offset?: number; limit?: number }
+			options?: { offset?: number; limit?: number; excludeToolMessages?: boolean }
 		) => {
 			logDeprecationWarning('readSessionMessages', 'read');
 			return ipcRenderer.invoke('claude:readSessionMessages', projectPath, sessionId, options);
@@ -247,7 +247,7 @@ export function createAgentSessionsApi() {
 			agentId: string,
 			projectPath: string,
 			sessionId: string,
-			options?: { offset?: number; limit?: number },
+			options?: { offset?: number; limit?: number; excludeToolMessages?: boolean },
 			sshRemoteId?: string
 		) =>
 			ipcRenderer.invoke(
