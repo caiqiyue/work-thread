@@ -1,18 +1,6 @@
 name: Mark stale issues and PRs
 
-# Implements the policy requested in issue #574:
-#   - Mark issues/PRs stale after 60 days of inactivity
-#   - Auto-close 14 days after being marked stale (≈74 days total)
-#   - Exempt "security" plus the repo's active triage labels.
-#     ("pinned" is included for forward compatibility; it is a no-op until a
-#     maintainer creates/applies a "pinned" label, and GitHub's pinned-issue UI
-#     state is intentionally NOT covered by exempt-*-labels.)
-#
-# Runs daily. Manual runs (workflow_dispatch) default to a DRY RUN: actions/stale
-# is invoked with debug-only, so it logs what it *would* mark/close without
-# touching anything - maintainers can validate the policy safely, then re-dispatch
-# with dry_run=false (or wait for the schedule) to apply it for real.
-
+# Mark inactive cldex issues and pull requests after 60 days.
 on:
   schedule:
     - cron: '0 0 * * *'

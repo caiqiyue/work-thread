@@ -5,8 +5,7 @@
 	"main": "dist/main/index.js",
 	"desktopName": "cldex.desktop",
 	"author": {
-		"name": "Pedram Amini",
-		"email": "pedram@runmaestro.ai"
+		"name": "cldex contributors"
 	},
 	"license": "AGPL 3.0",
 	"repository": {

@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, rc, '*-RC']
+    branches: [main]
   push:
-    branches: [main, rc]
+    branches: [main]
 
 jobs:
   lint-and-format:
