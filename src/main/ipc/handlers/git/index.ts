@@ -1,4 +1,5 @@
 import { logger } from '../../../utils/logger';
+import { registerRepositoryHandlers } from '../repository';
 import { registerReadHandlers } from './read';
 import { registerBranchHandlers } from './branch';
 import { registerStreamingHandlers } from './streaming';
@@ -24,6 +25,7 @@ export type { GitHandlerDependencies } from './shared';
  * @param deps Dependencies including settingsStore for SSH remote configuration lookup
  */
 export function registerGitHandlers(deps: GitHandlerDependencies): void {
+	registerRepositoryHandlers();
 	registerReadHandlers();
 	registerBranchHandlers(deps);
 	registerStreamingHandlers();

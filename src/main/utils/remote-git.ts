@@ -21,6 +21,8 @@ const LOG_CONTEXT = '[RemoteGit]';
  * Options for remote git execution
  */
 export interface RemoteGitOptions {
+	/** Suppress repository content in diagnostic logs. */
+	redactCommand?: boolean;
 	/** SSH remote configuration */
 	sshRemote: SshRemoteConfig;
 	/** Working directory on the remote host */
@@ -55,7 +57,7 @@ export async function execGitRemote(
 	args: string[],
 	options: RemoteGitOptions
 ): Promise<ExecResult> {
-	const { sshRemote, remoteCwd, timeout, env } = options;
+	const { sshRemote, remoteCwd, timeout, env, redactCommand } = options;
 
 	if (!remoteCwd) {
 		logger.warn('No remote working directory specified for git command', LOG_CONTEXT);
@@ -65,6 +67,7 @@ export async function execGitRemote(
 	const remoteOptions: RemoteCommandOptions = {
 		command: 'git',
 		args,
+		...(redactCommand ? { redactCommand: true } : {}),
 		cwd: remoteCwd,
 		// Pass any remote environment variables from the SSH config
 		env: env ? { ...(sshRemote.remoteEnv ?? {}), ...env } : sshRemote.remoteEnv,
@@ -73,19 +76,27 @@ export async function execGitRemote(
 	// Build the SSH command
 	const sshCommand = await buildSshCommand(sshRemote, remoteOptions);
 
-	logger.debug(`Executing remote git command: ${args.join(' ')}`, LOG_CONTEXT, {
-		host: sshRemote.host,
-		cwd: remoteCwd,
-	});
+	logger.debug(
+		`Executing remote git command: ${redactCommand ? '[redacted]' : args.join(' ')}`,
+		LOG_CONTEXT,
+		{
+			host: sshRemote.host,
+			cwd: remoteCwd,
+		}
+	);
 
 	// Execute the SSH command
 	const result = await execSshCommand(sshRemote, sshCommand, timeout ? { timeout } : undefined);
 
 	if (result.exitCode !== 0) {
-		logger.debug(`Remote git command failed: ${result.stderr}`, LOG_CONTEXT, {
-			exitCode: result.exitCode,
-			args,
-		});
+		logger.debug(
+			`Remote git command failed: ${redactCommand ? '[redacted]' : result.stderr}`,
+			LOG_CONTEXT,
+			{
+				exitCode: result.exitCode,
+				args: redactCommand ? '[redacted]' : args,
+			}
+		);
 	}
 
 	return result;
@@ -107,13 +118,14 @@ export async function execGit(
 	localCwd: string,
 	sshRemote?: SshRemoteConfig | null,
 	remoteCwd?: string,
-	options: { timeout?: number; env?: Record<string, string> } = {}
+	options: { timeout?: number; env?: Record<string, string>; redactCommand?: boolean } = {}
 ): Promise<ExecResult> {
-	const { timeout, env } = options;
+	const { timeout, env, redactCommand } = options;
 	if (sshRemote) {
 		return execGitRemote(args, {
 			sshRemote,
 			remoteCwd,
+			...(redactCommand ? { redactCommand: true } : {}),
 			...(timeout ? { timeout } : {}),
 			...(env ? { env } : {}),
 		});

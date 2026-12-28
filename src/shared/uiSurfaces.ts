@@ -84,6 +84,15 @@ export const CUE_MODAL_TABS: UiSurfaceTab[] = [
 
 export const UI_SURFACES: UiSurface[] = [
 	{
+		id: 'repository',
+		label: 'Repository collaboration',
+		modal: 'repository',
+		description: 'Project hosting, delivery, branch comparison and explanatory code review.',
+		shortcutId: 'repository',
+		commandPalette: 'Git: Repository collaboration',
+		click: 'Repository collaboration in the Left Bar menu',
+	},
+	{
 		id: 'notification-center',
 		shortcutId: 'openNotificationCenter',
 		label: 'Notification Center',

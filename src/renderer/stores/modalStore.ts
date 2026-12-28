@@ -449,6 +449,7 @@ export type ModalId =
 	| 'gitLog'
 	| 'gitCommandRunner'
 	| 'branchSwitcher'
+	| 'repository'
 	// Wizard & Tour
 	| 'wizardResume'
 	| 'tour'
@@ -527,6 +528,7 @@ export const DESTINATION_MODALS: ReadonlySet<ModalId> = new Set<ModalId>([
 	'cueModal',
 	'marketplace',
 	'processMonitor',
+	'repository',
 	// Main-panel destinations - these replace the whole center workspace, so an
 	// overlay left open on top of one hides it completely.
 	'logViewer',
@@ -633,6 +635,7 @@ export interface ModalDataMap {
 	gitLog: GitLogModalData;
 	gitCommandRunner: GitCommandRunnerData;
 	branchSwitcher: BranchSwitcherModalData;
+	repository: { sessionId?: string };
 	tour: TourModalData;
 	standingOvation: StandingOvationData;
 	firstRunCelebration: FirstRunCelebrationData;

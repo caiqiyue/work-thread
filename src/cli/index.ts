@@ -5,6 +5,7 @@
 import { Command } from 'commander';
 import { sshDirectories } from './commands/ssh-directories';
 import { registerFeishuCommands } from './commands/feishu';
+import { registerRepositoryCommands } from './commands/repository';
 import { asThinkingMode, type ThinkingMode } from '../shared/types';
 import { BROWSER_VIEWPORT_PRESETS } from '../shared/browserViewport';
 import { DEFAULT_CHAT_SHELL_TAIL_LINES } from '../shared/chatShellCommands';
@@ -3391,4 +3392,5 @@ program
 	.option('--all', 'Include hidden directories')
 	.action((remote, directory = '~', options) => sshDirectories(remote, directory, options));
 registerFeishuCommands(program);
+registerRepositoryCommands(program);
 program.parse(process.argv, { from: 'node' });

@@ -33,6 +33,7 @@ import { openPromptLinks, promptLinksAvailable } from '../../services/promptLink
 import { usePhoneLayout } from '../../hooks/ui/useViewportBreakpoint';
 import { ShortcutHint } from '../ui/ShortcutHint';
 import { useTranslate } from '../../i18n/translate';
+import { selectActiveSession, useSessionStore } from '../../stores/sessionStore';
 
 interface HamburgerMenuContentProps {
 	theme: Theme;
@@ -50,6 +51,7 @@ export function HamburgerMenuContent({
 	setMenuOpen,
 }: HamburgerMenuContentProps) {
 	const t = useTranslate();
+	const activeSession = useSessionStore(selectActiveSession);
 	const shortcuts = useSettingsStore((s) => s.shortcuts);
 	const encoreFeatures = useSettingsStore((s) => s.encoreFeatures);
 	// A phone has no keyboard and no room for a guided tour's anchored
@@ -79,6 +81,18 @@ export function HamburgerMenuContent({
 
 	return (
 		<div className="p-1">
+			{activeSession?.isGitRepo && (
+				<button
+					type="button"
+					className="w-full text-left px-3 py-2 text-sm rounded hover:bg-white/10"
+					onClick={() => {
+						setMenuOpen(false);
+						openUiSurface('repository');
+					}}
+				>
+					{t('Repository collaboration')}
+				</button>
+			)}
 			{onNewAgentSession && (
 				<button
 					onClick={() => {

@@ -15,6 +15,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { mockTheme } from '../../../helpers/mockTheme';
 import type { FilePreviewToolbarVisibility } from '../../../../renderer/stores/settingsStore';
 import { FILE_PREVIEW_TOOLBAR_BUTTON_KEYS } from '../../../../renderer/stores/settingsStore';
+import { useSettingsStore } from '../../../../renderer/stores/settingsStore';
 
 vi.mock('../../../../renderer/hooks/ui/useViewportBreakpoint', () => ({
 	usePhoneLayout: vi.fn(() => false),
@@ -170,6 +171,27 @@ describe('FilePreviewHeader on a phone', () => {
 });
 
 describe('FilePreviewHeader on a desktop', () => {
+	it.each([undefined, 'remote-1'])(
+		'shows localized labelled edit and preview controls for %s',
+		(sshRemoteId) => {
+			mockedUsePhoneLayout.mockReturnValue(false);
+			useSettingsStore.setState({ appLanguage: 'zh-CN' });
+			try {
+				const toggle = vi.fn();
+				const { unmount } = renderHeader({ sshRemoteId, setMarkdownEditMode: toggle });
+				const edit = screen.getByRole('button', { name: '编辑文件' });
+				expect(edit).toHaveTextContent('编辑');
+				fireEvent.click(edit);
+				expect(toggle).toHaveBeenCalledWith(true);
+				unmount();
+				renderHeader({ sshRemoteId, markdownEditMode: true, onSave: vi.fn() });
+				expect(screen.getByRole('button', { name: '显示预览' })).toHaveTextContent('预览');
+				expect(screen.getByRole('button', { name: '保存' })).toBeDisabled();
+			} finally {
+				useSettingsStore.setState({ appLanguage: 'en' });
+			}
+		}
+	);
 	beforeEach(() => {
 		mockedUsePhoneLayout.mockReturnValue(false);
 	});

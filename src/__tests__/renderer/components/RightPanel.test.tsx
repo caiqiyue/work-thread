@@ -1857,6 +1857,37 @@ describe('RightPanel', () => {
 	});
 
 	describe('Content container click behavior', () => {
+		it.each(['select', 'input', 'textarea', 'button'])('preserves focus on a clicked %s', (tag) => {
+			useUIStore.setState({ activeRightTab: 'files' });
+			const fileTreeContainerRef = createRef<HTMLDivElement>();
+			render(<RightPanel {...createDefaultProps()} fileTreeContainerRef={fileTreeContainerRef} />);
+			const control = document.createElement(tag);
+			screen.getByTestId('file-explorer-panel').appendChild(control);
+			act(() => control.focus());
+			fireEvent.click(control);
+			expect(document.activeElement).toBe(control);
+		});
+
+		it('preserves button focus when its nested icon is clicked', () => {
+			useUIStore.setState({ activeRightTab: 'files' });
+			render(<RightPanel {...createDefaultProps()} />);
+			const control = document.createElement('button');
+			const icon = document.createElement('span');
+			control.appendChild(icon);
+			screen.getByTestId('file-explorer-panel').appendChild(control);
+			act(() => control.focus());
+			fireEvent.click(icon);
+			expect(document.activeElement).toBe(control);
+		});
+
+		it('still focuses file navigation when the background is clicked', () => {
+			useUIStore.setState({ activeRightTab: 'files' });
+			const fileTreeContainerRef = createRef<HTMLDivElement>();
+			render(<RightPanel {...createDefaultProps()} fileTreeContainerRef={fileTreeContainerRef} />);
+			fireEvent.click(screen.getByTestId('file-explorer-panel'));
+			expect(document.activeElement).toBe(fileTreeContainerRef.current);
+		});
+
 		it('should set active focus when content area is clicked', () => {
 			const spy = vi.spyOn(useUIStore.getState(), 'setActiveFocus');
 			const props = createDefaultProps();

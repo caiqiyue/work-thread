@@ -29,6 +29,11 @@ import type { Shortcut } from '../../shared/shortcut-types';
  * is NOT safe - see the `toggleMode` note below.
  */
 export const DEFAULT_SHORTCUTS = {
+	repository: {
+		id: 'repository',
+		label: 'Git: Repository collaboration',
+		keys: ['Meta', 'Alt', 'Shift', 'j'],
+	},
 	toggleSidebar: {
 		id: 'toggleSidebar',
 		label: 'Toggle Left Panel',

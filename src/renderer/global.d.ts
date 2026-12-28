@@ -4970,6 +4970,7 @@ interface CldexAPI {
 
 	// WakaTime API (CLI check, API key validation)
 	feishu: import('../shared/feishu').FeishuApi;
+	repository: import('../shared/repository').RepositoryApi;
 	wakatime: {
 		checkCli: () => Promise<{ available: boolean; version?: string }>;
 		validateApiKey: (key: string) => Promise<{ valid: boolean }>;

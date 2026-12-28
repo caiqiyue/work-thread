@@ -640,9 +640,12 @@ export const RightPanel = memo(
 					tabIndex={-1}
 					onClick={(e) => {
 						setActiveFocus('right');
-						// Only focus the container for file explorer, not for autorun (which has its own focus management)
-						// Skip when the filter input is focused - otherwise the container steals focus from it
-						if (activeRightTab === 'files' && e.target !== fileTreeFilterInputRef.current) {
+						// Keep native selects and other controls focused. Moving focus on
+						// their click closes the select popup as soon as the mouse is released.
+						const interactive = (e.target as Element).closest(
+							'input, textarea, select, button, a[href], label, summary, [contenteditable]:not([contenteditable="false"]), [role="combobox"], [role="listbox"], [role="textbox"]'
+						);
+						if (activeRightTab === 'files' && !interactive) {
 							fileTreeContainerRef.current?.focus();
 						}
 					}}

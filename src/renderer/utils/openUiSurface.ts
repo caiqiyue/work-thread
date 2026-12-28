@@ -9,6 +9,7 @@
  */
 
 import type { CueModalData, ModalId } from '../stores/modalStore';
+import { selectActiveSession, useSessionStore } from '../stores/sessionStore';
 import { getModalActions, useModalStore } from '../stores/modalStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUIStore } from '../stores/uiStore';
@@ -55,6 +56,12 @@ export function openUiSurface(surfaceId: string, tabId?: string): OpenUiSurfaceR
 	const actions = getModalActions();
 
 	switch (surface.id) {
+		case 'repository': {
+			const session = selectActiveSession(useSessionStore.getState());
+			if (!session?.isGitRepo) return { ok: false, error: 'Select a Git project first' };
+			useModalStore.getState().openModal('repository', { sessionId: session.id });
+			return { ok: true };
+		}
 		case 'notification-center':
 			useNotificationStore.getState().setNotificationCenterOpen(true);
 			return { ok: true };

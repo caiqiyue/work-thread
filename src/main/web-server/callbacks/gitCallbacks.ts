@@ -43,7 +43,7 @@ export function registerGitCallbacks(
 		return requestFromRenderer<DiffReviewCommandResult>(targetWindow, 'remote:diffReviewCommand', {
 			fallback: { success: false, error: 'Cldex did not answer the diff review request' },
 			parse: normalizeDiffReviewCommandResult,
-			timeoutMs: DIFF_REVIEW_TIMEOUT_MS,
+			timeoutMs: request.action === 'repository' ? 240000 : DIFF_REVIEW_TIMEOUT_MS,
 			args: [request],
 		});
 	});

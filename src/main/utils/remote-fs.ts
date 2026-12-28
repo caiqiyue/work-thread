@@ -573,21 +573,95 @@ export async function bulkStatFileInSubdirsRemote(
 	return { success: true, data: entries };
 }
 
-/**
- * Read file contents from a remote host via SSH.
- *
- * Executes `cat` on the remote to read the file contents.
- * For binary files or very large files, consider using different approaches.
- *
- * @param filePath Path to the file on the remote host
- * @param sshRemote SSH remote configuration
- * @param deps Optional dependencies for testing
- * @returns File contents as a string
- *
- * @example
- * const content = await readFileRemote('/home/user/project/README.md', sshConfig);
- * // => '# My Project\n...'
- */
+/** Read a bounded UTF-8 document within the remote project's canonical directory. */
+export async function readProjectDocumentRemote(
+	projectPath: string,
+	filePath: string,
+	sshRemote: SshRemoteConfig,
+	maxBytes: number,
+	deps: RemoteFsDeps = defaultDeps
+): Promise<RemoteFsResult<string>> {
+	if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) {
+		return { success: false, error: 'Invalid document size limit' };
+	}
+	if (!projectPath || !filePath || /[\0\r\n]/.test(projectPath + filePath)) {
+		return { success: false, error: '请输入有效的远程项目和文件路径。' };
+	}
+	// Resolve on the server so home-relative paths and symlinks use its filesystem.
+	// Read at most one byte beyond the limit, even if the file grows during transfer.
+	const candidate = /^(\/|~\/|\$HOME\/)/.test(filePath) ? filePath : `./${filePath}`;
+	const command = [
+		`cd -- ${shellEscapeRemotePath(projectPath)} || exit 41`,
+		'root=$(pwd -P) || exit 41',
+		`file=$(realpath ${shellEscapeRemotePath(candidate)}) || exit 42`,
+		'case "$file" in "${root%/}/"*) ;; *) exit 43 ;; esac',
+		'[ -f "$file" ] || exit 44',
+		`head -c ${maxBytes + 1} "$file"`,
+	].join('\n');
+	const result = await execRemoteCommand(sshRemote, command, deps);
+	if (result.exitCode !== 0) {
+		return {
+			success: false,
+			error:
+				result.exitCode === 43
+					? '文件必须位于当前远程项目文件夹内，不能通过符号链接访问项目以外的文件。'
+					: '无法读取远程文档，请检查 SSH 连接、文件路径和读取权限。服务器需提供 realpath 和 head 命令。',
+		};
+	}
+	if (Buffer.byteLength(result.stdout, 'utf8') > maxBytes) {
+		return { success: false, error: '在线文档导入上限为 10 MB。' };
+	}
+	return { success: true, data: result.stdout };
+}
+
+/** Create a project-root document atomically, without replacing files or symlinks. */
+export async function createProjectDocumentRemote(
+	projectPath: string,
+	fileName: string,
+	content: string,
+	sshRemote: SshRemoteConfig,
+	deps: RemoteFsDeps = defaultDeps
+): Promise<RemoteFsResult<string>> {
+	if (
+		!projectPath ||
+		/[\0\r\n]/.test(projectPath) ||
+		!fileName ||
+		/[<>:"/\\|?*\x00-\x1f]/.test(fileName) ||
+		!/\.md$/i.test(fileName) ||
+		Buffer.byteLength(content, 'utf8') > 10 * 1024 * 1024
+	) {
+		return { success: false, error: '请输入有效的 Markdown 文件名，文档不能超过 10 MB。' };
+	}
+	const destination = shellEscape(`./${fileName}`);
+	const command = [
+		`cd -- ${shellEscapeRemotePath(projectPath)} || exit 41`,
+		'root=$(pwd -P) || exit 41',
+		`[ ! -e ${destination} ] && [ ! -L ${destination} ] || exit 45`,
+		'umask 077',
+		'tmp=$(mktemp .cldex-feishu-XXXXXX) || exit 46',
+		'trap \'rm -f -- "$tmp"\' EXIT',
+		'base64 -d > "$tmp" || exit 46',
+		`ln -- "$tmp" ${destination} || exit 45`,
+		`printf '%s/%s' "$root" ${shellEscape(fileName)}`,
+	].join('\n');
+	const result = await execRemoteCommand(
+		sshRemote,
+		command,
+		deps,
+		Buffer.from(content, 'utf8').toString('base64')
+	);
+	if (result.exitCode !== 0)
+		return {
+			success: false,
+			error:
+				result.exitCode === 45
+					? '同名文件已存在或无法创建，请更换文件名并检查目录权限。'
+					: '无法保存到远程项目，请检查 SSH 连接和目录写入权限。',
+		};
+	return { success: true, data: result.stdout };
+}
+
+/** Read file contents as UTF-8 text over SSH. */
 export async function readFileRemote(
 	filePath: string,
 	sshRemote: SshRemoteConfig,

@@ -11,7 +11,7 @@ import { openInSystemBrowser } from '../../../utils/openUrl';
 
 export function FeishuExtension({ theme }: { theme: Theme }) {
 	const t = useTranslate();
-	const { status, busy, message, failed, request } = useFeishu();
+	const { status, busy, message, failed, authorization, request } = useFeishu();
 	const [appId, setAppId] = useState('');
 	const [secret, setSecret] = useState('');
 	const [identity, setIdentity] = useState<'bot' | 'user'>('bot');
@@ -132,6 +132,17 @@ export function FeishuExtension({ theme }: { theme: Theme }) {
 								className={buttonClass}
 								style={buttonStyle}
 								disabled={busy || !status.configured || !status.installed}
+								onClick={() => {
+									void request({ action: 'spaces' });
+								}}
+							>
+								{t('Test knowledge base access')}
+							</button>
+							<button
+								type="button"
+								className={buttonClass}
+								style={buttonStyle}
+								disabled={busy || !status.configured || !status.installed}
 								onClick={async () => {
 									const result = await request({ action: 'login' });
 									if (result.ok && result.url) await openInSystemBrowser(result.url);
@@ -182,6 +193,30 @@ export function FeishuExtension({ theme }: { theme: Theme }) {
 					>
 						{message}
 					</p>
+				)}
+				{authorization && (
+					<div className="space-y-2 text-xs break-words">
+						<p>{t('Required application permissions (one of)')}</p>
+						<ul className="list-disc pl-4">
+							{authorization.missingScopes.map((scope) => (
+								<li key={scope}>
+									<code>{scope}</code>
+								</li>
+							))}
+						</ul>
+						{authorization.permissionsUrl && (
+							<button
+								type="button"
+								className={buttonClass}
+								style={buttonStyle}
+								onClick={() => {
+									void openInSystemBrowser(authorization.permissionsUrl!);
+								}}
+							>
+								{t('Open Feishu permission settings')}
+							</button>
+						)}
+					</div>
 				)}
 			</SectionCard>
 		</div>

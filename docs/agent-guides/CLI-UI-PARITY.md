@@ -1,5 +1,13 @@
 # CLI / UI Parity Audit
 
+## Repository collaboration
+
+The repository modal is registered as `repository`. Menu, command palette, configurable shortcut and `cldex-cli open repository` share its entry. Escape and the visible close button hide the resizable modal while retaining runtime state.
+
+`cldex-cli repository request` reads JSON stdin and uses the same RepositoryService as desktop IPC for inspect, configure, connection test, selected working diff, selected-file commit, checked push, branch comparison, request listing, creation and request diff. Local and SSH execution use the same target fields. Credentials remain managed by gh/glab on the repository host.
+
+`cldex-cli repository ui --agent <agent>` reads JSON stdin and reuses the authenticated review round trip. Verbs state, tab, compare, generate-message, prepare, disarm, explain, ask, mark, send-fix and stop invoke the same panel functions as clicks. Results identify selected revisions, preparation, messages or delivery status. Existing Git/worktree and URL CLI paths cover the reused switch, configure and open-link actions. See [repository usage](../repository.md) for fields and limitations. No automatic merge or force push is exposed.
+
 Rule (constitutional, see CLAUDE.md): anything a person can do by pointing and
 clicking in Cldex, an agent MUST be able to do through `cldex-cli`, through
 the same code path. A UI action ships with its CLI verb. This file records where
@@ -557,10 +565,32 @@ credential save plus automatic validation, identity selection, login/status/logo
 Wiki spaces/nodes with pagination, upload, and download. Secrets are never CLI
 arguments. Settings search opens the existing Plugins tab or the same inline
 section. Transfer controls expand/collapse within the existing Files panel;
-no new modal, global panel, or navigation surface is introduced. SSH transfers
-are not supported. See `docs/feishu.md` for use and local-data boundaries.
+no new modal, global panel, or navigation surface is introduced. Upload requests
+accept `sshRemoteId` for bounded project-contained Markdown/TXT reads, and `title`
+for the created document. Both entry points resolve the saved SSH config and call
+the same service, keeping Feishu credentials on this machine and deleting staged
+copies after success or failure. Markdown downloads accept the same optional
+`sshRemoteId`, fetching through the local CLI and atomically creating a new file
+in the remote project root. Without it, downloads remain local. Both return
+`ok`, a saved path on success and a safe error on failure. The Files panel shows
+compact pending feedback and sends transfer results to the canonical notifyToast
+service and notification center, with the latest result retained above the form.
+Upload and Download tabs show separate forms while preserving entered values.
+Only Download shows document download buttons. Both tabs use the same shared
+requests as the CLI, including retry after errors and duplicate-submit protection.
+Document rows invoke the same download request.
+The existing document edit/preview and save actions now have localized text labels,
+retaining the existing keyboard shortcuts and local/SSH fs.writeFile save path.
+File navigation remains available through `cldex-cli open-file <path> -a <agent>`.
+These are presentation changes to existing actions, with no additional UI surface.
+See `docs/feishu.md`.
 
 ## SSH directory browser and interface language
+
+Feishu settings includes a read-only knowledge base access test using the same
+`spaces` request as the Files browser and `cldex-cli feishu request`. Application
+scope errors return safe structured authorization guidance and an official
+permissions URL. Opening that URL uses the existing system browser action.
 
 `cldex-cli ssh-directories <remote-id> [directory] [--all]` lists folders using
 `readDirRemote`, the same SSH filesystem implementation behind the desktop

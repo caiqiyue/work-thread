@@ -35,6 +35,7 @@ import { PreviewTierChip } from './PreviewTierChip';
 import { FilePreviewActionsSheet } from './FilePreviewActionsSheet';
 import type { FilePreviewHeaderAction, FilePreviewHeaderStat } from './FilePreviewActionsSheet';
 import { elevatedSurfaceStyle } from '../../utils/elevatedSurface';
+import { useTranslate } from '../../i18n/translate';
 
 interface FilePreviewHeaderProps {
 	file: { name: string; content: string; path: string };
@@ -158,6 +159,7 @@ export const FilePreviewHeader = React.memo(function FilePreviewHeader({
 	onDelete,
 	onRevealDetails,
 }: FilePreviewHeaderProps) {
+	const t = useTranslate();
 	const [showBackPopup, setShowBackPopup] = useState(false);
 	const [showForwardPopup, setShowForwardPopup] = useState(false);
 	const backPopupTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -301,7 +303,7 @@ export const FilePreviewHeader = React.memo(function FilePreviewHeader({
 			kind: 'button',
 			key: 'editToggle',
 			icon: markdownEditMode ? Eye : Edit,
-			label: markdownEditMode ? (isMarkdown ? 'Show preview' : 'View file') : 'Edit file',
+			label: t(markdownEditMode ? (isMarkdown ? 'Show preview' : 'View file') : 'Edit file'),
 			onClick: () => setMarkdownEditMode(!markdownEditMode),
 			active: markdownEditMode,
 			shortcut: shortcuts.toggleMarkdownMode?.keys,
@@ -451,11 +453,12 @@ export const FilePreviewHeader = React.memo(function FilePreviewHeader({
 							onSave && (
 								<HoverTooltip
 									theme={theme}
-									label={hasChanges ? 'Save changes' : 'No changes to save'}
+									label={t(hasChanges ? 'Save changes' : 'No changes to save')}
 									shortcut={hasChanges ? ['Meta', 's'] : undefined}
 								>
 									<button
 										onClick={onSave}
+										aria-label={t(isSaving ? 'Saving...' : 'Save')}
 										disabled={!hasChanges || isSaving}
 										className="px-3 py-1.5 rounded text-xs font-medium transition-colors flex items-center gap-1.5"
 										style={{
@@ -466,7 +469,7 @@ export const FilePreviewHeader = React.memo(function FilePreviewHeader({
 										}}
 									>
 										{isSaving ? <Spinner size={14} /> : <Save className="w-3.5 h-3.5" />}
-										{isSaving ? 'Saving...' : 'Save'}
+										{t(isSaving ? 'Saving...' : 'Save')}
 									</button>
 								</HoverTooltip>
 							)}
@@ -509,13 +512,22 @@ export const FilePreviewHeader = React.memo(function FilePreviewHeader({
 										>
 											<button
 												onClick={action.onClick}
-												className={headerBtnClass}
+												aria-label={action.key === 'editToggle' ? action.label : undefined}
+												aria-pressed={action.key === 'editToggle' ? markdownEditMode : undefined}
+												className={
+													action.key === 'editToggle'
+														? `${headerBtnClass} flex items-center gap-1.5 text-xs`
+														: headerBtnClass
+												}
 												style={{
 													color: action.active ? theme.colors.accent : theme.colors.textDim,
 												}}
 												data-testid={action.testId}
 											>
 												<Icon className={headerIconClass} />
+												{action.key === 'editToggle' && (
+													<span>{t(markdownEditMode ? 'Preview' : 'Edit')}</span>
+												)}
 											</button>
 										</HoverTooltip>
 									);

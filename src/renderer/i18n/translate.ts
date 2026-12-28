@@ -10,6 +10,11 @@ const ZH_CN: Record<string, string> = {
 	Appearance: '外观',
 	'Application language': '界面语言',
 	Automatic: '跟随系统',
+	Upload: '上传',
+	Download: '下载',
+	'Feishu transfers': '飞书传输',
+	'Select an upload destination. Use the arrow to browse child pages.':
+		'选择上传目标节点，点击右侧箭头浏览子页面。',
 	Close: '关闭',
 	Dark: '深色',
 	'Dark Mode': '深色模式',

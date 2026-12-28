@@ -16,6 +16,7 @@ import { AgentsLoadingView } from './AgentsLoadingView';
 import { ErrorBoundary } from './ErrorBoundary';
 import { PluginPanelSlot } from './plugins/PluginPanelSlot';
 import { ToastContainer } from './Toast';
+import { RepositoryWorkbenchHost } from './Repository/RepositoryWorkbenchHost';
 import { CenterFlash } from './CenterFlash';
 import { ImageContextMenuHost } from './ImageContextMenuHost';
 import { ZoomViewerHost } from './ZoomViewer';
@@ -292,6 +293,7 @@ export function AppShell({
 			<PluginPanelSlot theme={theme} placement="right" />
 
 			<ToastContainer theme={theme} onSessionClick={onToastSessionClick} />
+			<RepositoryWorkbenchHost theme={theme} />
 			<CenterFlash theme={theme} />
 			{/* --- IMAGE CONTEXT MENU (single, app-wide) ---
 			    One delegated listener gives every image and diagram on screen a

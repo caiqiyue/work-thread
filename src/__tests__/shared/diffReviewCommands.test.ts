@@ -20,6 +20,32 @@ describe('parseLineSpan', () => {
 });
 
 describe('parseDiffReviewCommandRequest', () => {
+	it('validates repository review commands and preserves their verifiable result', () => {
+		expect(
+			parseDiffReviewCommandRequest({
+				action: 'repository',
+				sessionId: 'a',
+				repository: { verb: 'explain', path: 'one.ts', hunk: 0 },
+			}).ok
+		).toBe(true);
+		expect(
+			parseDiffReviewCommandRequest({
+				action: 'repository',
+				sessionId: 'a',
+				repository: { verb: 'execute-shell' },
+			}).ok
+		).toBe(false);
+		expect(
+			parseDiffReviewCommandRequest({
+				action: 'repository',
+				sessionId: 'a',
+				repository: { verb: 'explain', hunk: -1 },
+			}).ok
+		).toBe(false);
+		expect(
+			normalizeDiffReviewCommandResult({ success: true, repository: { status: 'understood' } })
+		).toEqual({ success: true, repository: { status: 'understood' } });
+	});
 	it('requires a known action and an agent', () => {
 		expect(parseDiffReviewCommandRequest({ action: 'nope', sessionId: 'a' }).ok).toBe(false);
 		expect(parseDiffReviewCommandRequest({ action: 'list' }).ok).toBe(false);

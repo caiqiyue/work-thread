@@ -132,6 +132,8 @@ export async function runRemoteFileReviewCommand(
 	};
 
 	switch (request.action) {
+		case 'repository':
+			return { success: false, error: 'Use the repository review handler' };
 		case 'list': {
 			const content = await loadContent();
 			if (content === null) return unreadable;

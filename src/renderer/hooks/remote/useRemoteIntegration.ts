@@ -38,6 +38,7 @@ import { runRemoteDiffReviewCommand } from '../../services/diffReview';
 import { runRemoteFileReviewCommand } from '../../services/fileReview';
 import { runRemoteDesignPickCommand } from '../../services/designModePick';
 import type { DiffReviewCommandResult } from '../../../shared/diffReviewCommands';
+import { runRepositoryUiCommand } from '../../services/repositoryUi';
 import type { SnoozeCommandResult } from '../../../shared/snoozeCommands';
 import type { DraftCommandResult } from '../../../shared/draftCommands';
 import type { AccountCommandResult } from '../../../shared/agentAccountCommands';
@@ -1974,9 +1975,11 @@ export function useRemoteIntegration(deps: UseRemoteIntegrationDeps): UseRemoteI
 				const reply = (result: DiffReviewCommandResult) =>
 					window.cldex.process.sendRemoteDiffReviewCommandResponse(responseChannel, result);
 				const { file } = request;
-				(file
-					? runRemoteFileReviewCommand({ ...request, file })
-					: runRemoteDiffReviewCommand(request)
+				(request.action === 'repository'
+					? runRepositoryUiCommand(request)
+					: file
+						? runRemoteFileReviewCommand({ ...request, file })
+						: runRemoteDiffReviewCommand(request)
 				)
 					.then(reply)
 					.catch((error) => {

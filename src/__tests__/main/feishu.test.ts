@@ -2,7 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-const mocks = vi.hoisted(() => ({ secrets: new Map<string, string>(), exec: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+	secrets: new Map<string, string>(),
+	exec: vi.fn(),
+	readRemote: vi.fn(),
+	createRemote: vi.fn(),
+}));
+vi.mock('../../main/utils/remote-fs', () => ({
+	readProjectDocumentRemote: mocks.readRemote,
+	createProjectDocumentRemote: mocks.createRemote,
+}));
 vi.mock('@napi-rs/keyring', () => ({
 	Entry: class {
 		constructor(
@@ -32,6 +41,8 @@ describe('Feishu local extension', () => {
 		service = new FeishuService(temp);
 		mocks.secrets.clear();
 		mocks.exec.mockReset();
+		mocks.readRemote.mockReset();
+		mocks.createRemote.mockReset();
 		mocks.exec.mockResolvedValue({
 			exitCode: 0,
 			stdout: JSON.stringify({ ok: true, data: {} }),
@@ -162,6 +173,120 @@ describe('Feishu local extension', () => {
 			expect.arrayContaining(['drive', '+upload', '--wiki-token', 'ABC'])
 		);
 	});
+	it('stages a remote Markdown document locally and removes it after upload', async () => {
+		await ready();
+		const remote = { id: 'remote-1' } as import('../../shared/types').SshRemoteConfig;
+		service = new FeishuService(temp, (id) => (id === remote.id ? remote : undefined));
+		mocks.readRemote.mockResolvedValue({ success: true, data: '# Remote notes\n中文' });
+		let staged = '';
+		mocks.exec.mockImplementation(async (_command, args, cwd, options) => {
+			staged = args[args.indexOf('--content') + 1].slice(1);
+			expect(fs.readFileSync(staged, 'utf8')).toBe('# Remote notes\n中文');
+			expect(cwd).toBe(path.dirname(staged));
+			expect(args).toEqual(
+				expect.arrayContaining(['--title', 'My research', '--parent-token', 'ABC123'])
+			);
+			expect(options.env.LARKSUITE_CLI_CONFIG_DIR).toContain('cli_example');
+			return {
+				exitCode: 0,
+				stdout: JSON.stringify({
+					ok: true,
+					data: { document: { url: 'https://example.feishu.cn/docx/DOC' } },
+				}),
+				stderr: '',
+			};
+		});
+		const result = await service.request({
+			action: 'upload',
+			sshRemoteId: 'remote-1',
+			projectPath: '~/project',
+			filePath: 'docs/notes.md',
+			parentToken: 'ABC123',
+			title: 'My research',
+			asDocument: true,
+		});
+		expect(result).toMatchObject({ ok: true, url: 'https://example.feishu.cn/docx/DOC' });
+		expect(mocks.readRemote).toHaveBeenCalledWith(
+			'~/project',
+			'docs/notes.md',
+			remote,
+			10 * 1024 * 1024
+		);
+		expect(fs.existsSync(path.dirname(staged))).toBe(false);
+	});
+	it('removes the staged copy when Feishu rejects the upload', async () => {
+		await ready();
+		service = new FeishuService(
+			temp,
+			() => ({ id: 'remote-1' }) as import('../../shared/types').SshRemoteConfig
+		);
+		mocks.readRemote.mockResolvedValue({ success: true, data: '# Sensitive fixture' });
+		let staged = '';
+		mocks.exec.mockImplementation(async (_command, args) => {
+			staged = args[args.indexOf('--content') + 1].slice(1);
+			return {
+				exitCode: 1,
+				stdout: '',
+				stderr: JSON.stringify({ error: { type: 'permission_denied' } }),
+			};
+		});
+		expect(
+			(
+				await service.request({
+					action: 'upload',
+					sshRemoteId: 'remote-1',
+					projectPath: '/project',
+					filePath: 'notes.md',
+					parentToken: 'ABC',
+					asDocument: true,
+				})
+			).ok
+		).toBe(false);
+		expect(fs.existsSync(path.dirname(staged))).toBe(false);
+	});
+	it('blocks missing SSH remotes and unsupported remote attachments before reading content', async () => {
+		await ready();
+		const request = {
+			action: 'upload' as const,
+			sshRemoteId: 'missing',
+			projectPath: '/project',
+			filePath: 'notes.md',
+			parentToken: 'ABC',
+			asDocument: true,
+		};
+		expect((await service.request(request)).ok).toBe(false);
+		expect(
+			(await service.request({ ...request, filePath: 'data.bin', asDocument: false })).ok
+		).toBe(false);
+		expect(mocks.readRemote).not.toHaveBeenCalled();
+		expect(mocks.exec).not.toHaveBeenCalled();
+	});
+	it('stops on SSH read failure or oversized documents without invoking Feishu', async () => {
+		await ready();
+		service = new FeishuService(
+			temp,
+			() => ({ id: 'remote-1' }) as import('../../shared/types').SshRemoteConfig
+		);
+		const request = {
+			action: 'upload' as const,
+			sshRemoteId: 'remote-1',
+			projectPath: '/project',
+			filePath: 'notes.md',
+			parentToken: 'ABC',
+			asDocument: true,
+		};
+		mocks.readRemote.mockResolvedValueOnce({ success: false, error: 'SSH unavailable' });
+		expect(await service.request(request)).toMatchObject({ ok: false, error: 'SSH unavailable' });
+		mocks.readRemote.mockResolvedValueOnce({
+			success: true,
+			data: 'x'.repeat(10 * 1024 * 1024 + 1),
+		});
+		expect((await service.request(request)).ok).toBe(false);
+		expect(mocks.exec).not.toHaveBeenCalled();
+		expect(
+			fs.readdirSync(path.join(temp, 'feishu')).some((name) => name.startsWith('ssh-upload-'))
+		).toBe(false);
+	});
 	it('downloads actual Markdown content and refuses to overwrite it', async () => {
 		await ready();
 		mocks.exec.mockResolvedValue({
@@ -181,6 +306,81 @@ describe('Feishu local extension', () => {
 		expect((await service.request(request)).ok).toBe(false);
 		expect(mocks.exec).toHaveBeenCalledTimes(1);
 	});
+	it('downloads Markdown into an SSH project through the remote no-overwrite writer', async () => {
+		await ready();
+		const remote = { id: 'remote-1' } as import('../../shared/types').SshRemoteConfig;
+		service = new FeishuService(temp, () => remote);
+		mocks.exec.mockResolvedValue({
+			exitCode: 0,
+			stdout: JSON.stringify({ ok: true, data: { document: { content: '# 中文' } } }),
+			stderr: '',
+		});
+		mocks.createRemote.mockResolvedValue({ success: true, data: '/project/笔记.md' });
+		const request = {
+			action: 'download' as const,
+			sshRemoteId: 'remote-1',
+			projectPath: '~/project',
+			document: 'DOC123',
+			fileName: '笔记.md',
+			asDocument: true,
+		};
+		expect(await service.request(request)).toMatchObject({
+			ok: true,
+			filePath: '/project/笔记.md',
+		});
+		expect(mocks.createRemote).toHaveBeenCalledWith('~/project', '笔记.md', '# 中文', remote);
+		mocks.createRemote.mockResolvedValue({ success: false, error: '同名文件已存在' });
+		expect(await service.request(request)).toMatchObject({ ok: false, error: '同名文件已存在' });
+	});
+	it('rejects invalid remote downloads before fetching or writing', async () => {
+		await ready();
+		const request = {
+			action: 'download' as const,
+			sshRemoteId: 'missing',
+			projectPath: '/project',
+			document: 'DOC123',
+			fileName: 'notes.md',
+			asDocument: true,
+		};
+		for (const input of [
+			request,
+			{ ...request, fileName: '../notes.md' },
+			{ ...request, asDocument: false },
+			{ ...request, fileName: 'notes.txt' },
+		]) {
+			expect((await service.request(input)).ok).toBe(false);
+		}
+		expect(mocks.exec).not.toHaveBeenCalled();
+		expect(mocks.createRemote).not.toHaveBeenCalled();
+	});
+	it.each([undefined, 'x'.repeat(10 * 1024 * 1024 + 1)])(
+		'does not write missing or oversized Markdown to SSH',
+		async (content) => {
+			await ready();
+			service = new FeishuService(
+				temp,
+				() => ({ id: 'remote-1' }) as import('../../shared/types').SshRemoteConfig
+			);
+			mocks.exec.mockResolvedValue({
+				exitCode: 0,
+				stdout: JSON.stringify({ ok: true, data: { document: { content } } }),
+				stderr: '',
+			});
+			expect(
+				(
+					await service.request({
+						action: 'download',
+						sshRemoteId: 'remote-1',
+						projectPath: '/project',
+						document: 'DOC123',
+						fileName: 'notes.md',
+						asDocument: true,
+					})
+				).ok
+			).toBe(false);
+			expect(mocks.createRemote).not.toHaveBeenCalled();
+		}
+	);
 	it('rejects traversal and symlink escapes', () => {
 		expect(() => containedPath(project, '../outside.md')).toThrow();
 		const outside = path.join(temp, 'outside');
@@ -205,6 +405,42 @@ describe('Feishu local extension', () => {
 		expect(result.ok).toBe(false);
 		expect(result.error).toContain('131006');
 		expect(result.error).not.toContain(secret);
+	});
+	it('reports missing application scopes with safe permission guidance', async () => {
+		await ready();
+		mocks.exec.mockResolvedValue({
+			exitCode: 3,
+			stdout: '',
+			stderr: JSON.stringify({
+				ok: false,
+				error: {
+					type: 'authorization',
+					subtype: 'app_scope_not_applied',
+					code: 99991672,
+					missing_scopes: [
+						'wiki:wiki',
+						'wiki:wiki:readonly',
+						'wiki:space:retrieve',
+						secret,
+						'<script>',
+					],
+					message: secret,
+					console_url: 'https://evil.example/?token=secret',
+				},
+			}),
+		});
+		const result = await service.request({ action: 'spaces' });
+		expect(result).toMatchObject({
+			ok: false,
+			authorization: {
+				reason: 'app_scope_not_applied',
+				missingScopes: ['wiki:wiki', 'wiki:wiki:readonly', 'wiki:space:retrieve'],
+				permissionsUrl: 'https://open.feishu.cn/app/cli_example/auth',
+			},
+		});
+		expect(result.error).toContain('99991672');
+		expect(JSON.stringify(result)).not.toContain(secret);
+		expect(JSON.stringify(result)).not.toContain('evil.example');
 	});
 	it('preserves pagination so large knowledge bases remain accessible', async () => {
 		await ready();

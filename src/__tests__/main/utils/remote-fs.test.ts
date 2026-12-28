@@ -1,7 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import {
 	readDirRemote,
 	readFileRemote,
+	readProjectDocumentRemote,
+	createProjectDocumentRemote,
 	readBinaryFileRemoteAsBase64,
 	readBinaryFileBlockRemoteAsBase64,
 	readFileTailRemote,
@@ -51,6 +57,106 @@ describe('remote-fs', () => {
 		};
 	}
 
+	describe('createProjectDocumentRemote', () => {
+		const bash = (
+			process.platform === 'win32'
+				? (process.env.PATH || '')
+						.split(path.delimiter)
+						.filter((directory) => fs.existsSync(path.join(directory, 'git.exe')))
+						.flatMap((directory) => [
+							path.join(directory, 'bash.exe'),
+							path.resolve(directory, '../bin/bash.exe'),
+						])
+				: ['/bin/bash']
+		).find((candidate) => fs.existsSync(candidate));
+		it.skipIf(!bash)(
+			'executes the generated shell script without overwrites or leftover temporary files',
+			async () => {
+				const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cldex-document-'));
+				try {
+					const deps: RemoteFsDeps = {
+						buildSshArgs: () => [],
+						execSsh: async (_command, args, input) => {
+							const result = spawnSync(bash!, ['-c', args.at(-1)!], { input, encoding: 'utf8' });
+							if (result.status !== 0 && result.status !== 45)
+								throw new Error(result.stderr || String(result.error));
+							return { stdout: result.stdout, stderr: result.stderr, exitCode: result.status ?? 1 };
+						},
+					};
+					const fileName = "笔记 '$(touch injected)'.md";
+					const project = root.replace(/\\/g, '/');
+					expect(
+						(await createProjectDocumentRemote(project, fileName, '# 中文\n', baseConfig, deps))
+							.success
+					).toBe(true);
+					expect(fs.readFileSync(path.join(root, fileName), 'utf8')).toBe('# 中文\n');
+					expect(
+						(await createProjectDocumentRemote(project, fileName, 'replacement', baseConfig, deps))
+							.success
+					).toBe(false);
+					expect(fs.readFileSync(path.join(root, fileName), 'utf8')).toBe('# 中文\n');
+					expect(fs.readdirSync(root)).toEqual([fileName]);
+				} finally {
+					fs.rmSync(root, { recursive: true, force: true });
+				}
+			}
+		);
+		it('streams UTF-8 content through stdin and creates without overwriting', async () => {
+			const deps = createMockDeps({ stdout: '/project/笔记.md', stderr: '', exitCode: 0 });
+			expect(
+				await createProjectDocumentRemote('~/project', '笔记.md', '# 中文', baseConfig, deps)
+			).toEqual({ success: true, data: '/project/笔记.md' });
+			const [, args, input] = vi.mocked(deps.execSsh).mock.calls[0];
+			expect(input).toBe(Buffer.from('# 中文').toString('base64'));
+			const script = args.at(-1)!;
+			expect(script).toContain('ln -- "$tmp"');
+			expect(script).toContain('[ ! -L');
+			expect(script).toContain('trap');
+			expect(script).not.toContain('# 中文');
+		});
+		it.each(['../notes.md', '/notes.md', 'a\\b.md', 'notes.txt', 'a\n.md'])(
+			'rejects invalid filename %j without connecting',
+			async (name) => {
+				const deps = createMockDeps({ stdout: '', stderr: '', exitCode: 0 });
+				expect(
+					(await createProjectDocumentRemote('/project', name, 'text', baseConfig, deps)).success
+				).toBe(false);
+				expect(deps.execSsh).not.toHaveBeenCalled();
+			}
+		);
+		it('rejects invalid project paths and oversized UTF-8 content', async () => {
+			const deps = createMockDeps({ stdout: '', stderr: '', exitCode: 0 });
+			for (const project of ['', '/project\nelse'])
+				expect(
+					(await createProjectDocumentRemote(project, 'notes.md', '', baseConfig, deps)).success
+				).toBe(false);
+			expect(
+				(
+					await createProjectDocumentRemote(
+						'/project',
+						'notes.md',
+						'中'.repeat(4 * 1024 * 1024),
+						baseConfig,
+						deps
+					)
+				).success
+			).toBe(false);
+			expect(deps.execSsh).not.toHaveBeenCalled();
+		});
+		it.each([41, 45, 46])('returns safe errors for remote exit %i', async (exitCode) => {
+			const deps = createMockDeps({ stdout: '', stderr: 'private diagnostic', exitCode });
+			const result = await createProjectDocumentRemote(
+				'/project',
+				'notes.md',
+				'',
+				baseConfig,
+				deps
+			);
+			expect(result.success).toBe(false);
+			expect(result.error).not.toContain('private diagnostic');
+			if (exitCode === 45) expect(result.error).toContain('同名文件');
+		});
+	});
 	describe('readDirRemote', () => {
 		it('parses ls output correctly for regular files and directories', async () => {
 			const deps = createMockDeps({
@@ -343,6 +449,51 @@ describe('remote-fs', () => {
 			// Path-bearing patterns are dropped - they cannot work with -name.
 			expect(remoteCommand).not.toContain('dist/cache');
 			expect(remoteCommand).not.toContain('build/**');
+		});
+	});
+
+	describe('readProjectDocumentRemote', () => {
+		it('uses bounded reads and resolves both paths on the remote before reading', async () => {
+			const deps = createMockDeps({ stdout: '# Notes\n中文', stderr: '', exitCode: 0 });
+			expect(
+				await readProjectDocumentRemote('~/project', 'docs/notes.md', baseConfig, 1024, deps)
+			).toEqual({ success: true, data: '# Notes\n中文' });
+			const command = vi.mocked(deps.execSsh).mock.calls[0][1].at(-1)!;
+			expect(command).toContain('cd -- "$HOME/project"');
+			expect(command).toContain("file=$(realpath './docs/notes.md')");
+			expect(command).toContain('case "$file" in "${root%/}/"*)');
+			expect(command).toContain('head -c 1025 "$file"');
+		});
+		it('rejects oversized UTF-8 data without returning partial document contents', async () => {
+			const deps = createMockDeps({ stdout: '中文', stderr: '', exitCode: 0 });
+			const result = await readProjectDocumentRemote('/project', 'notes.md', baseConfig, 5, deps);
+			expect(result.success).toBe(false);
+			expect(result.data).toBeUndefined();
+		});
+		it('handles a symlink or traversal escape without exposing stderr', async () => {
+			const deps = createMockDeps({ stdout: '', stderr: 'private fixture', exitCode: 43 });
+			const result = await readProjectDocumentRemote(
+				'/project',
+				'../outside.md',
+				baseConfig,
+				1024,
+				deps
+			);
+			expect(result.success).toBe(false);
+			expect(result.error).toContain('符号链接');
+			expect(result.error).not.toContain('private fixture');
+		});
+		it('keeps option-like and shell-special file names quoted', async () => {
+			const deps = createMockDeps({ stdout: '', stderr: '', exitCode: 0 });
+			await readProjectDocumentRemote(
+				'/project',
+				'-n;$(touch injected).md',
+				baseConfig,
+				1024,
+				deps
+			);
+			const command = vi.mocked(deps.execSsh).mock.calls[0][1].at(-1)!;
+			expect(command).toContain("realpath './-n;$(touch injected).md'");
 		});
 	});
 

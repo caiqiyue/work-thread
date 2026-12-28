@@ -561,10 +561,10 @@ function FileExplorerPanelInner(props: FileExplorerPanelProps) {
 			}
 		>
 			<FeishuTransfers
-				key={session.id}
+				key={`${session.id}:${sshRemoteId || ''}:${session.cwd}`}
 				theme={theme}
 				projectPath={session.cwd}
-				remote={!!sshRemoteId}
+				sshRemoteId={sshRemoteId}
 				selectedFile={
 					flattenedTree[selectedFileIndex]?.node.type === 'file'
 						? flattenedTree[selectedFileIndex]?.path

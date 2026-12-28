@@ -95,6 +95,7 @@ const mockWebContents = {
 };
 
 const mockWindowInstance = {
+	setAppDetails: vi.fn(),
 	loadURL: vi.fn(),
 	loadFile: vi.fn(),
 	maximize: vi.fn(),
@@ -123,6 +124,7 @@ let lastBrowserWindowOptions: Record<string, unknown> | null = null;
 
 // Create a class-based mock for BrowserWindow
 class MockBrowserWindow {
+	setAppDetails = mockWindowInstance.setAppDetails;
 	loadURL = mockWindowInstance.loadURL;
 	loadFile = mockWindowInstance.loadFile;
 	maximize = mockWindowInstance.maximize;
@@ -207,6 +209,10 @@ const mockShellOpenExternal = vi.fn((..._args: unknown[]) => Promise.resolve());
 const mockClipboardWriteText = vi.fn();
 
 vi.mock('electron', () => ({
+	app: {
+		setAppUserModelId: (...args: unknown[]) => mockSetAppUserModelId(...args),
+		getAppPath: () => 'E:/project with spaces',
+	},
 	BrowserWindow: MockBrowserWindow,
 	ipcMain: {
 		handle: (...args: unknown[]) => mockHandle(...args),
@@ -255,12 +261,18 @@ vi.mock('../../../main/cldex-cli-manager', () => ({
 	resolveBundledCliPathSync: vi.fn(() => '/resolved/cldex-cli.js'),
 }));
 
-// Linux window icon resolution (fs + platform) is covered by app-icon.test.ts.
-const { mockResolveLinuxWindowIconPath } = vi.hoisted(() => ({
-	mockResolveLinuxWindowIconPath: vi.fn((): string | undefined => undefined),
+// Platform window icon resolution (fs + platform) is covered by app-icon.test.ts.
+const { mockResolveWindowIconPath, mockIsWindows, mockSetAppUserModelId } = vi.hoisted(() => ({
+	mockResolveWindowIconPath: vi.fn((): string | undefined => undefined),
+	mockIsWindows: vi.fn(() => false),
+	mockSetAppUserModelId: vi.fn(),
+}));
+vi.mock('../../../shared/platformDetection', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../../../shared/platformDetection')>()),
+	isWindows: mockIsWindows,
 }));
 vi.mock('../../../main/app-lifecycle/app-icon', () => ({
-	resolveLinuxWindowIconPath: mockResolveLinuxWindowIconPath,
+	resolveWindowIconPath: mockResolveWindowIconPath,
 }));
 
 // Mock electron-devtools-installer (for development mode)
@@ -292,6 +304,7 @@ describe('app-lifecycle/window-manager', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
+		mockIsWindows.mockReturnValue(false);
 		vi.resetModules(); // Reset module cache to clear devStubsRegistered flag
 		windowCloseHandler = null;
 		windowMoveHandler = null;
@@ -1648,15 +1661,18 @@ describe('app-lifecycle/window-manager', () => {
 			expect(lastBrowserWindowOptions).toHaveProperty('autoHideMenuBar', true);
 		});
 
-		it('should set the window icon when a Linux icon resolves', async () => {
-			mockResolveLinuxWindowIconPath.mockReturnValueOnce('/opt/Cldex/resources/icon.png');
+		it.each([
+			{ icon: '/opt/Cldex/resources/icon.png', isDevelopment: false },
+			{ icon: 'E:/project/build/icon.ico', isDevelopment: true },
+		])('sets the resolved icon $icon on the window', async ({ icon, isDevelopment }) => {
+			mockResolveWindowIconPath.mockReturnValueOnce(icon);
 			const { createWindowManager } = await import('../../../main/app-lifecycle/window-manager');
 
 			const windowManager = createWindowManager({
 				windowStateStore: mockWindowStateStore as unknown as Parameters<
 					typeof createWindowManager
 				>[0]['windowStateStore'],
-				isDevelopment: false,
+				isDevelopment,
 				preloadPath: '/path/to/preload.js',
 				rendererProductionUrl: 'app://app/index.html',
 				devServerUrl: 'http://localhost:5173',
@@ -1666,10 +1682,47 @@ describe('app-lifecycle/window-manager', () => {
 
 			windowManager.createWindow();
 
-			expect(lastBrowserWindowOptions).toHaveProperty('icon', '/opt/Cldex/resources/icon.png');
+			expect(lastBrowserWindowOptions).toHaveProperty('icon', icon);
 		});
 
-		it('should omit the window icon when no Linux icon resolves', async () => {
+		it.each([true, false])(
+			'sets Windows taskbar identity for development=%s',
+			async (isDevelopment) => {
+				mockIsWindows.mockReturnValue(true);
+				mockResolveWindowIconPath.mockReturnValue('E:/project/build/icon.ico');
+				try {
+					const { createWindowManager } =
+						await import('../../../main/app-lifecycle/window-manager');
+					const manager = createWindowManager({
+						windowStateStore:
+							mockWindowStateStore as unknown as WindowManagerDependencies['windowStateStore'],
+						isDevelopment,
+						preloadPath: '/preload.js',
+						rendererProductionUrl: 'app://app/index.html',
+						devServerUrl: 'http://localhost:5173',
+						useNativeTitleBar: false,
+						autoHideMenuBar: false,
+					});
+					const appId = isDevelopment ? 'com.work-thread.cldex.dev' : 'com.work-thread.cldex';
+					expect(mockSetAppUserModelId).toHaveBeenCalledWith(appId);
+					manager.createWindow();
+					manager.createSecondaryWindow([]);
+					expect(mockWindowInstance.setAppDetails).toHaveBeenCalledTimes(2);
+					expect(mockWindowInstance.setAppDetails).toHaveBeenLastCalledWith({
+						appId,
+						appIconPath: 'E:/project/build/icon.ico',
+						relaunchCommand: isDevelopment
+							? `"${process.execPath}" "E:/project with spaces"`
+							: `"${process.execPath}"`,
+						relaunchDisplayName: 'cldex',
+					});
+				} finally {
+					mockResolveWindowIconPath.mockReturnValue(undefined);
+				}
+			}
+		);
+
+		it('should omit the window icon when no platform icon resolves', async () => {
 			const { createWindowManager } = await import('../../../main/app-lifecycle/window-manager');
 
 			const windowManager = createWindowManager({
@@ -1687,6 +1740,8 @@ describe('app-lifecycle/window-manager', () => {
 			windowManager.createWindow();
 
 			expect(lastBrowserWindowOptions).not.toHaveProperty('icon');
+			expect(mockSetAppUserModelId).not.toHaveBeenCalled();
+			expect(mockWindowInstance.setAppDetails).not.toHaveBeenCalled();
 		});
 
 		it('should allow clipboard permissions and deny all others', async () => {

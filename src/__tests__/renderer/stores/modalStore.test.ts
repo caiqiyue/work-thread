@@ -1341,6 +1341,7 @@ describe('modalStore', () => {
 			expect([...DESTINATION_SHORTCUT_IDS].sort()).toEqual(
 				[
 					'agentSessions',
+					'repository',
 					'directorNotes',
 					'openCue',
 					'openMemoryViewer',

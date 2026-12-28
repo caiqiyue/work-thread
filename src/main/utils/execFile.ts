@@ -64,6 +64,7 @@ export function needsWindowsShell(command: string): boolean {
 	const knownExeCommands = new Set([
 		'git',
 		'gh',
+		'glab',
 		'node',
 		'npm',
 		'npx',

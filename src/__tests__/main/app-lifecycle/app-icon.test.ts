@@ -1,17 +1,19 @@
 /**
- * Tests for the Linux window icon resolver.
+ * Tests for the platform window icon resolver.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as path from 'path';
 
-const { mockIsLinux, mockExistsSync } = vi.hoisted(() => ({
+const { mockIsLinux, mockIsWindows, mockExistsSync } = vi.hoisted(() => ({
 	mockIsLinux: vi.fn(() => true),
+	mockIsWindows: vi.fn(() => false),
 	mockExistsSync: vi.fn((_p: string) => false),
 }));
 
 vi.mock('../../../shared/platformDetection', () => ({
 	isLinux: mockIsLinux,
+	isWindows: mockIsWindows,
 }));
 
 vi.mock('fs', async (importOriginal) => {
@@ -19,7 +21,7 @@ vi.mock('fs', async (importOriginal) => {
 	return { ...actual, existsSync: mockExistsSync };
 });
 
-import { resolveLinuxWindowIconPath } from '../../../main/app-lifecycle/app-icon';
+import { resolveWindowIconPath } from '../../../main/app-lifecycle/app-icon';
 
 const DEV_ICON = path.resolve(__dirname, '..', '..', '..', '..', 'build', 'icon.png');
 
@@ -28,6 +30,7 @@ describe('app-lifecycle/app-icon', () => {
 
 	beforeEach(() => {
 		mockIsLinux.mockReturnValue(true);
+		mockIsWindows.mockReturnValue(false);
 		mockExistsSync.mockReset();
 		mockExistsSync.mockReturnValue(false);
 		Object.defineProperty(process, 'resourcesPath', {
@@ -45,21 +48,21 @@ describe('app-lifecycle/app-icon', () => {
 		});
 	});
 
-	it('returns undefined off Linux without touching the disk', () => {
+	it('uses bundle defaults on macOS without touching the disk', () => {
 		mockIsLinux.mockReturnValue(false);
-		expect(resolveLinuxWindowIconPath()).toBeUndefined();
+		expect(resolveWindowIconPath()).toBeUndefined();
 		expect(mockExistsSync).not.toHaveBeenCalled();
 	});
 
 	it('prefers the packaged icon in resources', () => {
 		const packaged = path.join('/opt/Cldex/resources', 'icon.png');
 		mockExistsSync.mockImplementation((p: string) => p === packaged || p === DEV_ICON);
-		expect(resolveLinuxWindowIconPath()).toBe(packaged);
+		expect(resolveWindowIconPath()).toBe(packaged);
 	});
 
 	it('falls back to the repo build/icon.png in dev', () => {
 		mockExistsSync.mockImplementation((p: string) => p === DEV_ICON);
-		expect(resolveLinuxWindowIconPath()).toBe(DEV_ICON);
+		expect(resolveWindowIconPath()).toBe(DEV_ICON);
 	});
 
 	it('skips the resources candidate when resourcesPath is unset', () => {
@@ -69,11 +72,33 @@ describe('app-lifecycle/app-icon', () => {
 			writable: true,
 		});
 		mockExistsSync.mockImplementation((p: string) => p === DEV_ICON);
-		expect(resolveLinuxWindowIconPath()).toBe(DEV_ICON);
+		expect(resolveWindowIconPath()).toBe(DEV_ICON);
 		expect(mockExistsSync).toHaveBeenCalledTimes(1);
 	});
 
 	it('returns undefined when no icon exists', () => {
-		expect(resolveLinuxWindowIconPath()).toBeUndefined();
+		expect(resolveWindowIconPath()).toBeUndefined();
+	});
+
+	it('loads the project ICO for Windows development', () => {
+		mockIsLinux.mockReturnValue(false);
+		mockIsWindows.mockReturnValue(true);
+		const ico = path.join(path.dirname(DEV_ICON), 'icon.ico');
+		mockExistsSync.mockImplementation((p: string) => p === ico || p === DEV_ICON);
+		expect(resolveWindowIconPath()).toBe(ico);
+	});
+
+	it('prefers a bundled Windows ICO when provided', () => {
+		mockIsLinux.mockReturnValue(false);
+		mockIsWindows.mockReturnValue(true);
+		const ico = path.join('/opt/Cldex/resources', 'icon.ico');
+		mockExistsSync.mockReturnValue(true);
+		expect(resolveWindowIconPath()).toBe(ico);
+	});
+
+	it('leaves the packaged Windows executable icon as fallback', () => {
+		mockIsLinux.mockReturnValue(false);
+		mockIsWindows.mockReturnValue(true);
+		expect(resolveWindowIconPath()).toBeUndefined();
 	});
 });

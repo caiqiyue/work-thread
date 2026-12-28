@@ -977,6 +977,14 @@ export function useMainKeyboardHandler(): UseMainKeyboardHandlerReturn {
 				e.preventDefault();
 				ctx.handleViewGitDiff();
 				trackShortcut('viewGitDiff');
+			} else if (
+				ctx.isShortcut(e, 'repository') &&
+				!ctx.activeGroupChatId &&
+				activeSession?.isGitRepo
+			) {
+				e.preventDefault();
+				useModalStore.getState().openModal('repository', { sessionId: activeSession.id });
+				trackShortcut('repository');
 			} else if (ctx.isShortcut(e, 'viewGitLog') && !ctx.activeGroupChatId) {
 				e.preventDefault();
 				if (activeSession?.isGitRepo) {

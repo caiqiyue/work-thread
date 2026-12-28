@@ -168,6 +168,8 @@ export interface SshCommandResult {
  * Options for building the remote command.
  */
 export interface RemoteCommandOptions {
+	/** Omit command arguments and environment values from diagnostic logs. */
+	redactCommand?: boolean;
 	/** The command to execute on the remote host */
 	command: string;
 	/** Arguments for the command */
@@ -682,12 +684,14 @@ export async function buildSshCommand(
 		// outlive the session that wrote them, so name them in the log rather than
 		// leaving them buried in the argv.
 		sshOptionOverrides: config.sshOptions,
-		remoteCommand,
-		wrappedCommand,
+		remoteCommand: remoteOptions.redactCommand ? '[redacted]' : remoteCommand,
+		wrappedCommand: remoteOptions.redactCommand ? '[redacted]' : wrappedCommand,
 		sshPath,
 		sshArgsCount: args.length,
 		// Full command for debugging - escape quotes for readability
-		fullCommand: `${sshPath} ${args.map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')}`,
+		fullCommand: remoteOptions.redactCommand
+			? '[redacted]'
+			: `${sshPath} ${args.map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')}`,
 	});
 
 	return {

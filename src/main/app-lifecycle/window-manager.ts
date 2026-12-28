@@ -10,7 +10,7 @@
  * `createSecondaryWindow` callers around that factory.
  */
 
-import { BrowserWindow, screen } from 'electron';
+import { app, BrowserWindow, screen } from 'electron';
 import type Store from 'electron-store';
 import type { SettingsStoreInterface, WindowState } from '../stores/types';
 import type { WindowState as SharedWindowState } from '../../shared/window-types';
@@ -28,9 +28,10 @@ import { attachSpellCheckContextMenu } from './spell-check-menu';
 import { attachWindowCrashHandlers } from './window-crash-handlers';
 import { registerDevAutoUpdaterStubs } from './dev-auto-updater-stubs';
 import { resolveVisibleWindowPosition, resolveWindowSizeConstraints } from './window-position';
-import { resolveLinuxWindowIconPath } from './app-icon';
+import { resolveWindowIconPath } from './app-icon';
 import { resolveBundledCliPathSync } from '../cldex-cli-manager';
 import { CLDEX_CLI_PATH_ARG_PREFIX } from '../../shared/cldex-cli';
+import { isWindows } from '../../shared/platformDetection';
 
 /** Bounds/state used to size and position a window at creation time. */
 interface WindowCreationBounds {
@@ -127,6 +128,8 @@ export function createWindowManager(deps: WindowManagerDependencies): WindowMana
 		windowRegistry,
 		getIsQuitting,
 	} = deps;
+	const windowsAppId = isDevelopment ? 'com.work-thread.cldex.dev' : 'com.work-thread.cldex';
+	if (isWindows()) app.setAppUserModelId(windowsAppId);
 	const cldexCliPath = resolveBundledCliPathSync();
 	const preloadAdditionalArguments = cldexCliPath
 		? [`${CLDEX_CLI_PATH_ARG_PREFIX}${cldexCliPath}`]
@@ -175,7 +178,7 @@ export function createWindowManager(deps: WindowManagerDependencies): WindowMana
 			height: rawHeight,
 		});
 		const position = resolveVisibleWindowPosition({ x: bounds?.x, y: bounds?.y, width, height });
-		const linuxWindowIcon = resolveLinuxWindowIconPath();
+		const windowIcon = resolveWindowIconPath();
 
 		const browserWindow = new BrowserWindow({
 			x: position.x,
@@ -185,9 +188,8 @@ export function createWindowManager(deps: WindowManagerDependencies): WindowMana
 			minWidth,
 			minHeight,
 			backgroundColor: '#0b0b0d',
-			// Linux binaries carry no icon; without this the window and taskbar
-			// entry draw the generic Electron icon (always for an AppImage).
-			...(linuxWindowIcon ? { icon: linuxWindowIcon } : {}),
+			// Use product assets for Windows development and Linux window/taskbar icons.
+			...(windowIcon ? { icon: windowIcon } : {}),
 			...(useNativeTitleBar ? {} : { titleBarStyle: 'hiddenInset' as const }),
 			...(autoHideMenuBar ? { autoHideMenuBar: true } : {}),
 			webPreferences: {
@@ -201,6 +203,22 @@ export function createWindowManager(deps: WindowManagerDependencies): WindowMana
 				webviewTag: true,
 			},
 		});
+
+		if (isWindows()) {
+			// Give the taskbar its own identity and relaunch icon when using Electron in development.
+			browserWindow.setAppDetails({
+				appId: windowsAppId,
+				...(windowIcon
+					? {
+							appIconPath: windowIcon,
+							relaunchCommand: isDevelopment
+								? `"${process.execPath}" "${app.getAppPath()}"`
+								: `"${process.execPath}"`,
+							relaunchDisplayName: 'cldex',
+						}
+					: {}),
+			});
+		}
 
 		// Restore maximized/fullscreen state after window is created
 		if (bounds?.isFullScreen) {

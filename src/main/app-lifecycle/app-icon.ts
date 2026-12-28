@@ -1,9 +1,10 @@
 /**
- * Window icon for Linux.
+ * Window icon for Windows and Linux.
  *
- * macOS and Windows read the app icon out of the bundle (`.icns` / the exe's
- * embedded `.ico`), so a BrowserWindow there needs no `icon` option. Linux has
- * no such thing: an ELF binary carries no icon, so unless the window sets one
+ * Windows development runs use Electron's executable, so set the project's
+ * `.ico` explicitly. Packaged Windows builds can use the executable's embedded
+ * icon when no external asset is present. macOS uses the bundle's `.icns`.
+ * Linux ELF binaries carry no icon, so unless the window sets one
  * the desktop can only find it by matching the window to an installed
  * `.desktop` entry. An AppImage has no installed entry at all, and a deb/rpm
  * only matches when `desktopName` lines up with `StartupWMClass` (see
@@ -12,23 +13,22 @@
  *
  * - Packaged: `build/icon.png` ships via `linux.extraResources` as
  *   `<resources>/icon.png`.
- * - Dev: the repo's `build/icon.png` (this file compiles to
+ * - Dev: the repo's `build/icon.png` or `build/icon.ico` (this file compiles to
  *   `dist/main/app-lifecycle/app-icon.js`).
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { isLinux } from '../../shared/platformDetection';
+import { isLinux, isWindows } from '../../shared/platformDetection';
 
-export const LINUX_ICON_FILENAME = 'icon.png';
-
-/** Absolute path to the window icon on Linux, or undefined elsewhere / when absent. */
-export function resolveLinuxWindowIconPath(): string | undefined {
-	if (!isLinux()) return undefined;
+/** Absolute window icon path, or undefined for bundle defaults / missing assets. */
+export function resolveWindowIconPath(): string | undefined {
+	if (!isLinux() && !isWindows()) return undefined;
+	const filename = isWindows() ? 'icon.ico' : 'icon.png';
 	const candidates: string[] = [];
 	if (typeof process.resourcesPath === 'string' && process.resourcesPath.length > 0) {
-		candidates.push(path.join(process.resourcesPath, LINUX_ICON_FILENAME));
+		candidates.push(path.join(process.resourcesPath, filename));
 	}
-	candidates.push(path.resolve(__dirname, '..', '..', '..', 'build', LINUX_ICON_FILENAME));
+	candidates.push(path.resolve(__dirname, '..', '..', '..', 'build', filename));
 	return candidates.find((candidate) => fs.existsSync(candidate));
 }

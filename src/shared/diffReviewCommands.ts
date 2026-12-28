@@ -16,7 +16,10 @@
  */
 
 /** The verbs a diff review command can carry. */
+import { validateRepositoryUiCommand, type RepositoryUiCommand } from './repository';
+
 export const DIFF_REVIEW_COMMAND_ACTIONS = [
+	'repository',
 	'list',
 	'add',
 	'edit',
@@ -32,6 +35,7 @@ export type DiffReviewSide = 'old' | 'new';
 
 /** One diff review command, already validated. */
 export interface DiffReviewCommandRequest {
+	repository?: RepositoryUiCommand;
 	action: DiffReviewCommandAction;
 	/** Agent whose diff (or file) is being reviewed. Every verb names one. */
 	sessionId: string;
@@ -76,6 +80,7 @@ export interface DiffReviewCommentSummary {
 
 /** What the renderer answers a diff review command with. */
 export interface DiffReviewCommandResult {
+	repository?: unknown;
 	success: boolean;
 	error?: string;
 	/** Diff review: the repository it belongs to (the agent's git working directory). */
@@ -142,6 +147,16 @@ export function parseDiffReviewCommandRequest(
 	const sessionId = typeof message.sessionId === 'string' ? message.sessionId.trim() : '';
 	if (!sessionId) return { ok: false, error: `${verb} ${action} requires an agent` };
 	const target = file ? { file } : {};
+	if (action === 'repository') {
+		try {
+			return {
+				ok: true,
+				request: { action, sessionId, repository: validateRepositoryUiCommand(message.repository) },
+			};
+		} catch {
+			return { ok: false, error: 'Invalid repository UI command' };
+		}
+	}
 
 	if (action === 'add') {
 		const path = typeof message.path === 'string' ? message.path.trim() : '';
@@ -218,6 +233,7 @@ export function normalizeDiffReviewCommandResult(raw: unknown): DiffReviewComman
 	}
 	return {
 		success: true,
+		...(candidate.repository !== undefined ? { repository: candidate.repository } : {}),
 		...(typeof candidate.cwd === 'string' ? { cwd: candidate.cwd } : {}),
 		...(typeof candidate.file === 'string' ? { file: candidate.file } : {}),
 		...(Array.isArray(candidate.comments) ? { comments: candidate.comments } : {}),

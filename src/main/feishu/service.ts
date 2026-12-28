@@ -5,11 +5,20 @@ import { Entry } from '@napi-rs/keyring';
 import { execFileNoThrow } from '../utils/execFile';
 import { atomicWriteFileSync, withFileLockSync } from '../../shared/crossProcessLock';
 import type { FeishuRequest, FeishuResult, FeishuStatus } from '../../shared/feishu';
+import type { SshRemoteConfig } from '../../shared/types';
 
 const CLI_VERSION = '1.0.102';
 const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 type Config = { enabled: boolean; appId: string; identity: 'bot' | 'user' };
 type Json = Record<string, any>;
+
+class FeishuPermissionError extends Error {
+	constructor(readonly authorization: NonNullable<FeishuResult['authorization']>) {
+		super(
+			'飞书应用尚未开通当前操作所需的接口权限（99991672）。请在开放平台的“权限管理”中开通下列权限之一，并按平台要求发布版本、完成管理员审批后重试。重新登录或修改 SSH 设置不能补齐应用权限。'
+		);
+	}
+}
 
 export function containedPath(root: string, candidate: string): string {
 	const base = fs.realpathSync(root);
@@ -52,7 +61,10 @@ export class FeishuService {
 	private deviceCode?: string;
 	private loginCompletion?: Promise<void>;
 	private loginError?: string;
-	constructor(userData: string) {
+	constructor(
+		userData: string,
+		private readonly getSshRemote?: (id: string) => SshRemoteConfig | undefined
+	) {
 		this.home = path.join(userData, 'feishu');
 		this.configFile = path.join(this.home, 'extension.json');
 	}
@@ -119,6 +131,28 @@ export class FeishuService {
 		}
 		if (result.exitCode !== 0 || parsed.ok === false) {
 			// Never return raw stderr: upstream errors may contain credentials or document content.
+			if (
+				String(parsed.error?.code) === '99991672' &&
+				parsed.error?.subtype === 'app_scope_not_applied'
+			) {
+				const scopes: unknown = parsed.error.missing_scopes;
+				const appId = this.config().appId;
+				throw new FeishuPermissionError({
+					reason: 'app_scope_not_applied',
+					missingScopes: Array.isArray(scopes)
+						? scopes
+								.filter(
+									(scope): scope is string =>
+										typeof scope === 'string' &&
+										/^(wiki|docs|docx|drive):[a-z_]+(?::[a-z_]+)*$/.test(scope)
+								)
+								.slice(0, 20)
+						: [],
+					...(/^cli_[A-Za-z0-9]+$/.test(appId)
+						? { permissionsUrl: `https://open.feishu.cn/app/${appId}/auth` }
+						: {}),
+				});
+			}
 			const category = String(parsed.error?.type || 'api').replace(/[^a-z_]/gi, '');
 			const code = String(parsed.error?.code || '').replace(/[^0-9-]/g, '');
 			throw new Error(
@@ -187,6 +221,8 @@ export class FeishuService {
 		try {
 			return await this.execute(request);
 		} catch (error) {
+			if (error instanceof FeishuPermissionError)
+				return { ok: false, error: error.message, authorization: error.authorization };
 			return { ok: false, error: error instanceof Error ? error.message : '飞书操作失败。' };
 		}
 	}
@@ -311,38 +347,74 @@ export class FeishuService {
 			};
 		}
 		if (r.action === 'upload') {
-			const file = containedPath(r.projectPath, r.filePath);
-			if (!fs.statSync(file).isFile()) throw new Error('请选择一个本地文件。');
 			const token = wikiToken(r.parentToken);
-			if (r.asDocument && !/\.(md|markdown|txt)$/i.test(file))
+			if (r.asDocument && !/\.(md|markdown|txt)$/i.test(r.filePath))
 				throw new Error('仅 Markdown 和 TXT 可以转为在线文档，其他文件请选择附件上传。');
-			if (r.asDocument && fs.statSync(file).size > MAX_DOCUMENT_BYTES)
-				throw new Error('在线文档导入上限为 10 MB。');
-			const data = await this.run(
-				r.asDocument
-					? [
-							'docs',
-							'+create',
-							'--doc-format',
-							'markdown',
-							'--content',
-							`@${file}`,
-							'--title',
-							path.basename(file, path.extname(file)),
-							'--parent-token',
-							token,
-						]
-					: ['drive', '+upload', '--file', file, '--wiki-token', token],
-				r.projectPath
-			);
-			return {
-				ok: true,
-				url: data.document?.url,
-				message: '上传成功。',
-				...(data.warnings?.length
-					? { message: '上传完成，但部分内容可能降级，请在飞书中核对。' }
-					: {}),
-			};
+			const title =
+				r.title?.trim() ||
+				(r.sshRemoteId ? path.posix : path).basename(
+					r.filePath,
+					(r.sshRemoteId ? path.posix : path).extname(r.filePath)
+				);
+			if (title.length > 256 || /[\0\r\n]/.test(title))
+				throw new Error('文档标题不能超过 256 个字符或包含换行。');
+			let temp: string | undefined;
+			try {
+				let file: string;
+				if (r.sshRemoteId) {
+					if (!r.asDocument || !/\.(md|markdown|txt)$/i.test(r.filePath))
+						throw new Error('SSH 项目目前支持上传 Markdown 和 TXT 在线文档。');
+					const remote = this.getSshRemote?.(r.sshRemoteId);
+					if (!remote) throw new Error('SSH 连接配置不存在，请重新选择服务器。');
+					const { readProjectDocumentRemote } = await import('../utils/remote-fs');
+					const result = await readProjectDocumentRemote(
+						r.projectPath,
+						r.filePath,
+						remote,
+						MAX_DOCUMENT_BYTES
+					);
+					if (!result.success || typeof result.data !== 'string')
+						throw new Error(result.error || '无法读取远程文档。');
+					if (Buffer.byteLength(result.data, 'utf8') > MAX_DOCUMENT_BYTES)
+						throw new Error('在线文档导入上限为 10 MB。');
+					fs.mkdirSync(this.home, { recursive: true });
+					temp = fs.mkdtempSync(path.join(this.home, 'ssh-upload-'));
+					file = path.join(temp, 'document.md');
+					fs.writeFileSync(file, result.data, { encoding: 'utf8', mode: 0o600 });
+				} else {
+					file = containedPath(r.projectPath, r.filePath);
+					if (!fs.statSync(file).isFile()) throw new Error('请选择一个本地文件。');
+					if (r.asDocument && fs.statSync(file).size > MAX_DOCUMENT_BYTES)
+						throw new Error('在线文档导入上限为 10 MB。');
+				}
+				const data = await this.run(
+					r.asDocument
+						? [
+								'docs',
+								'+create',
+								'--doc-format',
+								'markdown',
+								'--content',
+								`@${file}`,
+								'--title',
+								title,
+								'--parent-token',
+								token,
+							]
+						: ['drive', '+upload', '--file', file, '--wiki-token', token],
+					r.sshRemoteId ? temp! : r.projectPath
+				);
+				return {
+					ok: true,
+					url: data.document?.url,
+					message: '上传成功。',
+					...(data.warnings?.length
+						? { message: '上传完成，但部分内容可能降级，请在飞书中核对。' }
+						: {}),
+				};
+			} finally {
+				if (temp) fs.rmSync(temp, { recursive: true, force: true });
+			}
 		}
 		if (r.action === 'download') {
 			if (
@@ -353,6 +425,36 @@ export class FeishuService {
 				throw new Error('请输入有效文件名，不要包含路径。');
 			if (!r.document.trim() || r.document.length > 2048)
 				throw new Error('请填写飞书文档链接或 token。');
+			if (r.sshRemoteId) {
+				if (!r.asDocument || !/\.md$/i.test(r.fileName))
+					throw new Error('SSH 项目目前支持将在线文档下载为 Markdown。');
+				const remote = this.getSshRemote?.(r.sshRemoteId);
+				if (!remote) throw new Error('SSH 连接配置不存在，请重新选择服务器。');
+				const data = await this.run([
+					'docs',
+					'+fetch',
+					'--doc',
+					r.document,
+					'--doc-format',
+					'markdown',
+				]);
+				if (typeof data.document?.content !== 'string') throw new Error('飞书未返回文档正文。');
+				if (Buffer.byteLength(data.document.content, 'utf8') > MAX_DOCUMENT_BYTES)
+					throw new Error('Markdown 下载上限为 10 MB。');
+				const { createProjectDocumentRemote } = await import('../utils/remote-fs');
+				const saved = await createProjectDocumentRemote(
+					r.projectPath,
+					r.fileName,
+					data.document.content,
+					remote
+				);
+				if (!saved.success) throw new Error(saved.error || '无法保存远程文档。');
+				return {
+					ok: true,
+					filePath: saved.data,
+					message: '已下载为 Markdown 并保存到服务器项目文件夹。',
+				};
+			}
 			const output = containedPath(r.projectPath, r.fileName);
 			if (fs.existsSync(output)) throw new Error('同名文件已存在，请更换文件名。');
 			if (r.asDocument) {
@@ -362,6 +464,8 @@ export class FeishuService {
 					r.projectPath
 				);
 				if (typeof data.document?.content !== 'string') throw new Error('飞书未返回文档正文。');
+				if (Buffer.byteLength(data.document.content, 'utf8') > MAX_DOCUMENT_BYTES)
+					throw new Error('Markdown 下载上限为 10 MB。');
 				fs.writeFileSync(output, data.document.content, { flag: 'wx', encoding: 'utf8' });
 			} else {
 				await this.run(

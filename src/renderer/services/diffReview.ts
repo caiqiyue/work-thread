@@ -136,6 +136,8 @@ export async function runRemoteDiffReviewCommand(
 	};
 
 	switch (request.action) {
+		case 'repository':
+			return { success: false, error: 'Use the repository review handler' };
 		case 'list':
 			return { success: true, cwd: repo.cwd, comments: listAgainst(await loadFiles()) };
 

@@ -1,4 +1,4 @@
-/** Local-only Feishu extension contract, shared by desktop and CLI. */
+/** Machine-local Feishu credentials and local/SSH transfer contract, shared by desktop and CLI. */
 export type FeishuRequest =
 	| { action: 'status' | 'install' | 'test' | 'login' | 'finish-login' | 'logout' }
 	| { action: 'enable'; enabled: boolean }
@@ -10,12 +10,15 @@ export type FeishuRequest =
 			action: 'upload';
 			projectPath: string;
 			filePath: string;
+			sshRemoteId?: string;
+			title?: string;
 			parentToken: string;
 			asDocument: boolean;
 	  }
 	| {
 			action: 'download';
 			projectPath: string;
+			sshRemoteId?: string;
 			document: string;
 			fileName: string;
 			asDocument: boolean;
@@ -42,6 +45,11 @@ export interface FeishuNode {
 export interface FeishuResult {
 	ok: boolean;
 	error?: string;
+	authorization?: {
+		reason: 'app_scope_not_applied';
+		missingScopes: string[];
+		permissionsUrl?: string;
+	};
 	status?: FeishuStatus;
 	message?: string;
 	url?: string;

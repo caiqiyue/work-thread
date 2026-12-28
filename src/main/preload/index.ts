@@ -64,6 +64,7 @@ import { createPianolaApi } from './pianola';
 import { createPluginsApi } from './plugins';
 import { createWakatimeApi } from './wakatime';
 import { createFeishuApi } from './feishu';
+import { createRepositoryApi } from './repository';
 import { createCldexCliApi } from './cldexCli';
 import { createPromptsApi } from './prompts';
 import { createMemoryApi } from './memory';
@@ -270,6 +271,7 @@ contextBridge.exposeInMainWorld('cldex', {
 	// WakaTime API (CLI check, API key validation)
 	wakatime: createWakatimeApi(),
 	feishu: createFeishuApi(),
+	repository: createRepositoryApi(),
 
 	// Cldex CLI API (status + install/update)
 	cldexCli: createCldexCliApi(),

@@ -6,6 +6,7 @@ import {
 } from '../../../main/utils/ssh-command-builder';
 import type { SshRemoteConfig } from '../../../shared/types';
 import * as os from 'os';
+import { logger } from '../../../main/utils/logger';
 
 // Mock os.homedir() for consistent path expansion tests
 vi.mock('os', async () => {
@@ -41,6 +42,19 @@ describe('ssh-command-builder', () => {
 		privateKeyPath: '~/.ssh/id_ed25519',
 		enabled: true,
 	};
+	it('redacts private repository context from command logs while preserving execution', async () => {
+		const log = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+		const result = await buildSshCommand(baseConfig, {
+			command: 'git',
+			args: ['config', '--local', 'cldex.repository', 'PRIVATE_FIXTURE_CONTEXT'],
+			env: { FIXTURE_SECRET: 'PRIVATE_FIXTURE_ENV' },
+			redactCommand: true,
+		});
+		expect(result.args.join(' ')).toContain('PRIVATE_FIXTURE_CONTEXT');
+		expect(JSON.stringify(log.mock.calls)).not.toContain('PRIVATE_FIXTURE_CONTEXT');
+		expect(JSON.stringify(log.mock.calls)).not.toContain('PRIVATE_FIXTURE_ENV');
+		log.mockRestore();
+	});
 
 	describe('buildRemoteCommand', () => {
 		// Note: The command itself is NOT escaped - it comes from agent config (trusted).

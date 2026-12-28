@@ -5,6 +5,7 @@ import { resolveGitCwd } from '../../../hooks/git/useGitAgentActions';
 import { formatGitChangeSummary } from '../../../../shared/gitUtils';
 import { captureException } from '../../../utils/sentry';
 import type { QuickAction } from '../types';
+import { openUiSurface } from '../../../utils/openUiSurface';
 
 interface BuildGitWorktreeCommandsArgs {
 	activeSession: Session | undefined;
@@ -56,6 +57,14 @@ export function buildGitWorktreeCommands({
 	const commands: QuickAction[] = [];
 
 	if (activeSession.isGitRepo) {
+		commands.push({
+			id: 'repository',
+			label: 'Git: Repository collaboration',
+			action: () => {
+				setQuickActionOpen(false);
+				openUiSurface('repository');
+			},
+		});
 		// Every entry below carries the `Git:` prefix. The palette filters on the
 		// label alone, so without it `git` found four of these nine and missed
 		// Change Branch, Create Pull Request, and the worktree pair. The palette
