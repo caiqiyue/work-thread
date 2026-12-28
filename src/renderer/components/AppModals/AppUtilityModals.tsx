@@ -40,8 +40,6 @@ import { snoozeTabWithMirror } from '../../services/snoozeActions';
 import { canReceiveReview } from '../../services/reviewDelivery';
 import { PromptComposerModal } from '../PromptComposerModal';
 import { ExecutionQueueBrowser } from '../ExecutionQueueBrowser';
-import { BatchRunnerModal } from '../BatchRunnerModal';
-import { AutoRunSetupModal } from '../AutoRun/AutoRunSetupModal';
 import { LightboxModal } from '../LightboxModal';
 
 // Lazy-loaded heavy modals (rarely used, loaded on-demand)
@@ -468,21 +466,6 @@ export const AppUtilityModals = memo(function AppUtilityModals({
 	gitLogTarget,
 	onCloseGitLog,
 	onOpenGitFile,
-	// AutoRunSetupModal
-	autoRunSetupModalOpen,
-	onCloseAutoRunSetup,
-	onAutoRunFolderSelected,
-	// BatchRunnerModal
-	batchRunnerModalOpen,
-	onCloseBatchRunner,
-	onStartBatchRun,
-	onSaveBatchPrompt,
-	showConfirmation,
-	autoRunDocumentList,
-	autoRunDocumentTree,
-	getDocumentTaskCount,
-	onAutoRunRefresh,
-	onOpenMarketplace,
 	// TabSwitcherModal
 	tabSwitcherOpen,
 	onCloseTabSwitcher,
@@ -542,10 +525,6 @@ export const AppUtilityModals = memo(function AppUtilityModals({
 	onNavForward,
 }: AppUtilityModalsProps) {
 	// Read per-modal data from the modal store for modals that support it.
-	// `presetDocuments` is set by the inline wizard's "Start Auto Run" button so
-	// the BatchRunnerModal opens with all freshly generated docs pre-selected.
-	const batchRunnerData = useModalStore(selectModalData('batchRunner'));
-	const batchRunnerPresetDocuments = batchRunnerData?.presetDocuments;
 
 	// Snooze modals subscribe to the modal store directly rather than taking
 	// open/close props - they need no state from App.tsx beyond the theme.
@@ -701,7 +680,6 @@ export const AppUtilityModals = memo(function AppUtilityModals({
 					isFilePreviewOpen={isFilePreviewOpen}
 					ghCliAvailable={ghCliAvailable}
 					onPublishGist={onPublishGist}
-					onOpenPlaybookExchange={onOpenMarketplace}
 					lastGraphFocusFile={lastGraphFocusFile}
 					onOpenLastDocumentGraph={onOpenLastDocumentGraph}
 					currentGraphFile={currentGraphFile}
@@ -780,46 +758,6 @@ export const AppUtilityModals = memo(function AppUtilityModals({
 						}
 					/>
 				</Suspense>
-			)}
-
-			{/* --- AUTO RUN SETUP MODAL --- */}
-			{autoRunSetupModalOpen && (
-				<AutoRunSetupModal
-					theme={theme}
-					onClose={onCloseAutoRunSetup}
-					onFolderSelected={onAutoRunFolderSelected}
-					currentFolder={activeSession?.autoRunFolderPath}
-					sessionName={activeSession?.name}
-					sshRemoteId={
-						activeSession?.sshRemoteId ||
-						(activeSession?.sessionSshRemoteConfig?.enabled
-							? activeSession.sessionSshRemoteConfig.remoteId
-							: undefined) ||
-						undefined
-					}
-					sshRemoteHost={activeSession?.sshRemote?.host}
-				/>
-			)}
-
-			{/* --- BATCH RUNNER MODAL --- */}
-			{batchRunnerModalOpen && activeSession && activeSession.autoRunFolderPath && (
-				<BatchRunnerModal
-					theme={theme}
-					onClose={onCloseBatchRunner}
-					onGo={onStartBatchRun}
-					onSave={onSaveBatchPrompt}
-					initialPrompt={activeSession.batchRunnerPrompt || ''}
-					lastModifiedAt={activeSession.batchRunnerPromptModifiedAt}
-					showConfirmation={showConfirmation}
-					folderPath={activeSession.autoRunFolderPath}
-					presetDocuments={batchRunnerPresetDocuments}
-					allDocuments={autoRunDocumentList}
-					documentTree={autoRunDocumentTree}
-					getDocumentTaskCount={getDocumentTaskCount}
-					onRefreshDocuments={onAutoRunRefresh}
-					sessionId={activeSession.id}
-					onOpenMarketplace={onOpenMarketplace}
-				/>
 			)}
 
 			{/* --- TAB SWITCHER MODAL --- */}

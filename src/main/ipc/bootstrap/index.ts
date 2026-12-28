@@ -28,7 +28,6 @@ import {
 	registerOpenSpecHandlers,
 	registerBmadHandlers,
 	registerContextHandlers,
-	registerMarketplaceHandlers,
 	registerStatsHandlers,
 	registerCueStatsHandlers,
 	registerDocumentGraphHandlers,
@@ -51,7 +50,6 @@ import {
 	registerDirectorNotesHandlers,
 	registerCrossAgentHandlers,
 	registerCueHandlers,
-	registerCueBackupHandlers,
 	registerWakatimeHandlers,
 	registerFeishuHandlers,
 	registerFeedbackHandlers,
@@ -61,7 +59,6 @@ import {
 	registerTerminalScrollbackHandlers,
 	registerTabsHandlers,
 	registerContextTimelineHandlers,
-	registerPianolaHandlers,
 	registerPluginsHandlers,
 	registerAgentRunHandlers,
 	registerCoworkingHandlers,
@@ -73,7 +70,6 @@ import {
 } from '../handlers';
 import { wireMultiWindowTelemetry } from '../../stats';
 import { saveWindowState } from '../../window-state-persistence';
-import { registerAutoRunRestartResumeHandlers } from '../../autorun-restart-resume';
 import { ensureCoworkingServerScript } from '../../coworking/coworking-server-paths';
 import { startCoworkingBridge } from '../../coworking/coworking-bridge';
 import { resolveSessionFromPidWalk } from '../../coworking/pid-resolution';
@@ -140,9 +136,6 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 		app: deps.app,
 	});
 
-	// Auto Runs saved across an update restart - src/main/autorun-restart-resume.ts
-	registerAutoRunRestartResumeHandlers(deps.app.getPath('userData'));
-
 	// Playbook operations - extracted to src/main/ipc/handlers/playbooks.ts
 	registerPlaybooksHandlers({
 		mainWindow: deps.getMainWindow(),
@@ -190,11 +183,6 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 	// Cue - event-driven automation engine
 	registerCueHandlers({
 		getCueEngine: deps.getCueEngine,
-	});
-
-	// Cue Backup - snapshot / restore .cldex/cue.yaml + prompts (Cue modal Backup tab)
-	registerCueBackupHandlers({
-		sessionsStore: deps.sessionsStore,
 	});
 
 	// Agent management operations - extracted to src/main/ipc/handlers/agents.ts
@@ -325,17 +313,6 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 	// (CLDEX-YV) and the panel silently starts empty after a reload.
 	registerContextTimelineHandlers();
 
-	// Register Pianola handlers (autonomous manager: rules, decisions, and the
-	// supervised daemon). The supervisor is constructed during core-service init
-	// above, so it is available here; guard anyway to keep types honest.
-	const pianolaSupervisor = deps.getPianolaSupervisor();
-	if (pianolaSupervisor) {
-		registerPianolaHandlers({
-			settingsStore: deps.settingsStore,
-			supervisor: pianolaSupervisor,
-		});
-	}
-
 	// Register Plugins handlers (community plugin subsystem, list-only in Phase 0).
 	// The manager is constructed during core-service init above; guard for types.
 	const pluginManager = deps.getPluginManager();
@@ -430,12 +407,6 @@ export function setupIpcHandlers(deps: IpcBootstrapDependencies): void {
 		agentConfigsStore: deps.agentConfigsStore,
 		// Grooming reads the utility-agent selection at spawn time.
 		settingsStore: deps.settingsStore,
-	});
-
-	// Register Marketplace handlers for fetching and importing playbooks
-	registerMarketplaceHandlers({
-		app: deps.app,
-		getMainWindow: deps.getMainWindow,
 	});
 
 	// Register Stats handlers for usage tracking

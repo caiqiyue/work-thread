@@ -837,13 +837,6 @@ export function useMainKeyboardHandler(): UseMainKeyboardHandlerReturn {
 				}
 				ctx.setActiveFocus('right');
 				trackShortcut('goToHistory');
-			} else if (ctx.isShortcut(e, 'goToAutoRun')) {
-				e.preventDefault();
-				if (useSettingsStore.getState().autoRunDisabled) return;
-				ctx.setRightPanelOpen(true);
-				ctx.handleSetActiveRightTab('autorun');
-				ctx.setActiveFocus('right');
-				trackShortcut('goToAutoRun');
 			} else if (ctx.isShortcut(e, 'fuzzyFileSearch')) {
 				e.preventDefault();
 				if (activeSession) {
@@ -1075,10 +1068,6 @@ export function useMainKeyboardHandler(): UseMainKeyboardHandlerReturn {
 				e.preventDefault();
 				ctx.setDirectorNotesOpen?.(true);
 				trackShortcut('directorNotes');
-			} else if (ctx.isShortcut(e, 'openCue') && ctx.encoreFeatures?.cldexCue) {
-				e.preventDefault();
-				ctx.setCueModalOpen?.(true);
-				trackShortcut('openCue');
 			} else if (ctx.isShortcut(e, 'toggleConcerto') && ctx.encoreFeatures?.concerto) {
 				// Toggle, not open: the stage is a window the user parks and brings
 				// back, and its panels keep running either way.
@@ -1170,21 +1159,6 @@ export function useMainKeyboardHandler(): UseMainKeyboardHandlerReturn {
 					toggleChatRawTextMode();
 					trackShortcut('toggleMarkdownMode');
 				}
-			} else if (ctx.isShortcut(e, 'openBatchRunner')) {
-				// Open the Auto Run run modal (BatchRunnerModal) - works from anywhere
-				e.preventDefault();
-				if (useSettingsStore.getState().autoRunDisabled) return;
-				if (activeSession) {
-					ctx.handleOpenBatchRunner();
-					trackShortcut('openBatchRunner');
-				}
-			} else if (ctx.isShortcut(e, 'toggleAutoRunExpanded')) {
-				// Toggle Auto Run expanded/contracted view. Works from anywhere so it
-				// doubles as a quick scratch-pad surface (mirrors the command palette entry).
-				e.preventDefault();
-				if (useSettingsStore.getState().autoRunDisabled) return;
-				ctx.rightPanelRef?.current?.toggleAutoRunExpanded();
-				trackShortcut('toggleAutoRunExpanded');
 			} else if (ctx.isShortcut(e, 'editLastQueuedMessage')) {
 				// Open the edit modal on the newest queued message. The picking rules
 				// and the "nothing to edit" reporting live in the service so this and

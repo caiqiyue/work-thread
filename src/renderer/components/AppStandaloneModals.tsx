@@ -53,9 +53,6 @@ import { getBasename } from '../../shared/formatters';
 const SettingsModal = lazy(() =>
 	import('./Settings/SettingsModal').then((m) => ({ default: m.SettingsModal }))
 );
-const MarketplaceModal = lazy(() =>
-	import('./MarketplaceModal').then((m) => ({ default: m.MarketplaceModal }))
-);
 const SymphonyModal = lazy(() =>
 	import('./SymphonyModal').then((m) => ({ default: m.SymphonyModal }))
 );
@@ -66,13 +63,6 @@ const DocumentGraphView = lazy(() =>
 );
 const DirectorNotesModal = lazy(() =>
 	import('./DirectorNotes').then((m) => ({ default: m.DirectorNotesModal }))
-);
-const CueModal = lazy(() => import('./CueModal').then((m) => ({ default: m.CueModal })));
-const CueYamlEditor = lazy(() =>
-	import('./CueYamlEditor').then((m) => ({ default: m.CueYamlEditor }))
-);
-const PianolaModal = lazy(() =>
-	import('./PianolaModal').then((m) => ({ default: m.PianolaModal }))
 );
 
 /**
@@ -184,8 +174,6 @@ function AppStandaloneModalsInner({
 	isLeaderboardRegistered,
 	onFirstRunCelebrationClose,
 	onKeyboardMasteryCelebrationClose,
-	// Marketplace
-	onMarketplaceImportComplete,
 	// Symphony
 	setActiveSessionId,
 	onStartContribution,
@@ -258,20 +246,10 @@ function AppStandaloneModalsInner({
 		setProfilingStartOpen,
 		playgroundOpen,
 		setPlaygroundOpen,
-		marketplaceModalOpen,
-		setMarketplaceModalOpen,
 		symphonyModalOpen,
 		setSymphonyModalOpen,
 		directorNotesOpen,
 		setDirectorNotesOpen,
-		cueModalOpen,
-		setCueModalOpen,
-		pianolaModalOpen,
-		setPianolaModalOpen,
-		cueYamlEditorOpen,
-		cueYamlEditorSessionId,
-		cueYamlEditorProjectRoot,
-		closeCueYamlEditor,
 		deleteAgentModalOpen,
 		deleteAgentSession,
 		settingsModalOpen,
@@ -394,25 +372,6 @@ function AppStandaloneModalsInner({
 				<ProfilingCaptureModal theme={theme} onClose={() => setProfilingCaptureOpen(false)} />
 			)}
 
-			{/* --- MARKETPLACE MODAL (lazy-loaded) --- */}
-			{activeSession && activeSession.autoRunFolderPath && marketplaceModalOpen && (
-				<Suspense fallback={null}>
-					<MarketplaceModal
-						theme={theme}
-						isOpen={marketplaceModalOpen}
-						onClose={() => setMarketplaceModalOpen(false)}
-						autoRunFolderPath={activeSession.autoRunFolderPath}
-						sessionId={activeSession.id}
-						sshRemoteId={
-							activeSession.sshRemoteId ||
-							activeSession.sessionSshRemoteConfig?.remoteId ||
-							undefined
-						}
-						onImportComplete={onMarketplaceImportComplete}
-					/>
-				</Suspense>
-			)}
-
 			{/* --- SYMPHONY MODAL (lazy-loaded) --- */}
 			{encoreFeatures.symphony && symphonyModalOpen && (
 				<Suspense fallback={null}>
@@ -458,41 +417,6 @@ function AppStandaloneModalsInner({
 					/>
 				</Suspense>
 			)}
-
-			{/* --- CLDEX CUE MODAL (lazy-loaded, Encore Feature) --- */}
-			{encoreFeatures.cldexCue && cueModalOpen && (
-				<Suspense fallback={null}>
-					<CueModal
-						theme={theme}
-						onClose={() => setCueModalOpen(false)}
-						cueShortcutKeys={shortcuts.openCue?.keys}
-					/>
-				</Suspense>
-			)}
-
-			{/* --- PIANOLA MODAL (lazy-loaded, Encore Feature) --- */}
-			{encoreFeatures.pianola && pianolaModalOpen && (
-				<Suspense fallback={null}>
-					<PianolaModal theme={theme} onClose={() => setPianolaModalOpen(false)} />
-				</Suspense>
-			)}
-
-			{/* --- CLDEX CUE YAML EDITOR (standalone, lazy-loaded) --- */}
-			{encoreFeatures.cldexCue &&
-				cueYamlEditorOpen &&
-				cueYamlEditorSessionId &&
-				cueYamlEditorProjectRoot && (
-					<Suspense fallback={null}>
-						<CueYamlEditor
-							key={cueYamlEditorSessionId}
-							isOpen={true}
-							onClose={closeCueYamlEditor}
-							projectRoot={cueYamlEditorProjectRoot}
-							sessionId={cueYamlEditorSessionId}
-							theme={theme}
-						/>
-					</Suspense>
-				)}
 
 			{/* --- GIST PUBLISH MODAL --- */}
 			{/* Supports both file preview tabs and tab context gist publishing */}

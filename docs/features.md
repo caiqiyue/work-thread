@@ -1,6 +1,6 @@
 ---
 title: Features
-description: Explore Cldex's power features including Git Worktrees, Auto Run, Group Chat, and Remote Control.
+description: Explore Git Worktrees, Group Chat, and Remote Control.
 icon: sparkles
 ---
 
@@ -11,8 +11,6 @@ The Settings tab is called **Plugins** in v0.18.x and later. On **v0.17.4** and 
 </Note>
 
 - 🌳 **[Git Worktrees](./git-worktrees)** - Run AI agents in parallel on isolated branches. Create worktree sub-agents from the git branch menu, each operating in their own directory. Work interactively in the main repo while sub-agents process tasks independently - then create PRs with one click. True parallel development without conflicts.
-- 🤖 **[Auto Run & Playbooks](./autorun-playbooks)** - File-system-based task runner that processes markdown checklists through AI agents. Create Playbooks (collections of Auto Run documents) for repeatable workflows, run in loops, and track progress with full history. Each task gets its own AI session for clean conversation context.
-- 🏪 **[Playbook Exchange](./playbook-exchange)** - Browse and import community-contributed playbooks directly into your Auto Run folder. Categories, search, and one-click import get you started with proven workflows for security audits, code reviews, documentation, and more.
 - 🎵 **[Cldex Symphony](./symphony)** - Contribute to open source by donating AI tokens. Browse registered projects, select GitHub issues, and let Cldex clone, process Auto Run docs, and create PRs automatically. Distributed computing for AI-assisted development. _(Encore Feature - on by default; toggle in Settings > Plugins)_
 - 💬 **[Group Chat](./group-chat)** - Delegate the moderating. You appoint one agent as moderator and hand it the question; it routes to the right agents, follows up when an answer is thin, and keeps going for as many rounds as it takes before returning a synthesis. The multi-turn collaboration is the point, and it is what an inline `@mention` cannot do.
 - 📣 **[Cross-Agent Mentions](./cross-agent-mentions)** - Type `@another-agent` in any chat to consult it inline. Cldex forwards the relevant slice of your conversation, runs the other agent in the background without blocking you, and streams its reply back attributed to who answered. Pick a group from the `@` picker to fan out to every member at once. Each mention is a single-turn consult and you stay the moderator, so reach for Group Chat when you want an agent to run the follow-ups instead.
@@ -21,7 +19,7 @@ The Settings tab is called **Plugins** in v0.18.x and later. On **v0.17.4** and 
 - 💻 **[Command Line Interface](./cli)** - Full CLI (`cldex-cli`) for headless operation. List agents/groups, run playbooks, manage settings and agent configs - all from the command line. Settings changes take effect instantly in the running app.
 - 🚀 **Multi-Agent Management** - Run unlimited agents in parallel. Each agent has its own workspace, conversation history, and isolated context.
 - 📬 **[Message Queueing](./general-usage#message-queue)** - Queue messages while AI is busy; they're sent automatically when the agent becomes ready. Edit, copy, hold/resume, reorder, or remove anything still waiting. Never lose a thought.
-- 🛡️ **[Agent Resilience](./agent-resilience)** - Providers fail; your turn does not have to. When a turn dies on `529 Overloaded` or a spent plan quota, Cldex resends the exact prompt on its own - backing off in seconds for a blip, or waiting for the real reset time it reads out of the error. One live status card in the transcript replaces the wall of error dialogs, and Auto Run batches resume themselves.
+- 🛡️ **[Agent Resilience](./agent-resilience)** - Providers fail; your turn does not have to. When a turn dies on `529 Overloaded` or a spent plan quota, Cldex resends the exact prompt on its own - backing off in seconds for a blip, or waiting for the real reset time it reads out of the error. One live status card in the transcript replaces the wall of error dialogs.
 - 🔐 **[Global Environment Variables](./configuration#global-environment-variables)** - Configure environment variables once in Settings and they apply to all agent processes and terminal sessions. Perfect for API keys, proxy settings, and tool paths.
 
 ## Core Features
@@ -32,7 +30,7 @@ The Settings tab is called **Plugins** in v0.18.x and later. On **v0.17.4** and 
 - 📋 **Session Discovery** - Automatically discovers and imports existing sessions from all supported providers, including conversations from before Cldex was installed. Browse, search, star, rename, and resume any session.
 - 🔀 **Git Integration** - Automatic repo detection, branch display, diff viewer, commit logs, and git-aware file completion. Pull, push, switch branches, and open PRs from the header branch pill or by right-clicking an agent, with live command output. Work with git without leaving the app.
 - 📁 **[File Explorer](./general-usage)** - Browse project files with syntax highlighting, markdown preview, image viewing, and CSV/TSV tables. Reference files in prompts with `@` mentions.
-- ✏️ **[Image Annotator](./image-annotator)** - Mark up screenshots before sending them. Freehand strokes, rectangles, ellipses, arrows, and inline text labels with pressure-aware perfect-freehand rendering, plus a crop tool that keeps your annotations editable instead of flattening them. Save in place, copy to clipboard, or annotate Auto Run attachments directly.
+- ✏️ **[Image Annotator](./image-annotator)** - Mark up screenshots before sending them. Freehand strokes, rectangles, ellipses, arrows, and inline text labels with pressure-aware perfect-freehand rendering, plus a crop tool that keeps your annotations editable instead of flattening them. Save in place, copy to clipboard.
 - 🎧 **[Media Player](./media-player)** - Audio and video play in a small floating player you can drag anywhere, not a tab. Queue, playback speed, per-file resume, and a recently-played menu to jump back to anything you heard earlier. Keeps playing while you switch tabs and agents.
 - 🕸️ **[Document Graph](./document-graph)** - Visualize markdown file relationships and wiki-link connections in an interactive graph. Navigate with keyboard shortcuts, adjust depth, and see how your documentation connects.
 - 🗃️ **[File Formats](./file-formats)** - Cldex opens Parquet, JSON/JSONL, CSV/TSV, Markdown, Mermaid, HTML, images, and media each in a viewer built for it, several with their own filtering language. One page maps what opens as what, and what you can type at it.

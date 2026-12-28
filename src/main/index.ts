@@ -12,7 +12,6 @@ import {
 import { isMacOS } from '../shared/platformDetection';
 import { resolveUserDataDir } from '../shared/userDataDir';
 import { resolveLegacyProfileDir } from '../shared/legacyData';
-import { DURATION_MS } from '../shared/duration';
 import { installApplicationMenu } from './app-menu';
 import path from 'path';
 import os from 'os';
@@ -37,15 +36,6 @@ import {
 	setGlobalShowHotkey,
 	disposeGlobalHotkey,
 } from './global-hotkey-manager';
-import { CueEngine } from './cue/cue-engine';
-import { createCueEngineLease } from './cue/cue-engine-lease';
-import { getCueSubscriptionTriggerStats } from './cue/cue-db';
-import { resolveCueRunAttribution } from './cue/stats/cue-run-attribution';
-import { HOUR_MS } from '../shared/cue/fleet-summary';
-import { createCueSupervisorHooks } from './cue/cue-first-party';
-import { PianolaSupervisor } from './pianola/pianola-supervisor';
-import { PianolaRelearnScheduler } from './pianola/pianola-relearn-scheduler';
-import { createPianolaLifecycle } from './pianola/pianola-lifecycle';
 import { execFile } from 'child_process';
 import { PluginManager } from './plugins/plugin-manager';
 import { resolveTrustedKeys } from '../shared/plugins/publisher-keys';
@@ -105,20 +95,6 @@ import {
 	type ConsentOffer,
 	type OpenedConsentWindow,
 } from './plugins/consent-window';
-import { configureCueTelemetry } from './cue/cue-telemetry';
-import { executeCuePrompt, stopCueRun } from './cue/cue-executor';
-import { executeCueShell } from './cue/cue-shell-executor';
-import { executeCueCli } from './cue/cue-cli-executor';
-import { executeCueNotify } from './cue/cue-notify-executor';
-import { reportCueAuthFailure } from './cue/cue-auth-detector';
-import { setSusFactorNotifier } from './cue/cue-susfactor';
-import { emitCueNotifyToast } from './cue/cue-notify-bridge';
-import {
-	createPowerMonitorPresenceProvider,
-	installCuePresenceProvider,
-} from './cue/cue-presence-monitor';
-import { failureStreakToast } from './cue/cue-failure-streak';
-import { getAgentDisplayName } from '../shared/agentMetadata';
 import { logger } from './utils/logger';
 import { tunnelManager } from './tunnel-manager';
 import { powerManager } from './power-manager';
@@ -128,10 +104,6 @@ import { initAutoRunLaunchQueue } from './autorun/autorun-launch-queue';
 import { getAutoRunStateTracker } from './autorun/autorun-state-tracker';
 import { createConfigureAutoRunBridge } from './web-server/callbacks/autoRunConfigCallbacks';
 import { MAX_ENTRIES_PER_SESSION } from '../shared/history';
-import { DEFAULT_CUE_HISTORY_RETENTION_DAYS } from '../shared/cue/retention';
-import { resolveCueTurnSettings } from '../shared/cue/turn-settings';
-import { describeTurnSettings } from '../shared/autorunTurnSettings';
-import { resolveEncoreFeatures } from '../shared/encoreFeatureDefaults';
 import {
 	initializeStores,
 	getEarlySettings,
@@ -153,9 +125,8 @@ import {
 } from './ipc/handlers';
 import { setupIpcHandlers } from './ipc/bootstrap';
 import { stopCoworkingBridge } from './coworking/coworking-bridge';
-import { initializeStatsDB, closeStatsDB, getStatsDB } from './stats';
+import { initializeStatsDB, closeStatsDB } from './stats';
 import { wireActivityCounters } from './stats/activity-counter-sink';
-import { createSshRemoteStoreAdapter } from './utils/ssh-remote-resolver';
 import { stopSessionCleanup } from './group-chat/group-chat-moderator';
 import { addParticipantByAgentId } from './group-chat/group-chat-router';
 import { initializePrompts, getPrompt, savePrompt } from './prompt-manager';
@@ -233,7 +204,6 @@ import { rememberQuotaAccounts } from './stores/quotaAccountsStore';
 import { getCldexPBinPath, runStartupUsageSampling } from './agents/claude-usage-startup';
 import { UsageRefreshScheduler } from './agents/usage-refresh-scheduler';
 import type { ProcessConfig as ProcessSpawnConfig } from './process-manager/types';
-import type { TemplateContext } from '../shared/templateVariables';
 
 // ============================================================================
 // Data Directory Configuration (MUST happen before any Store initialization)
@@ -546,9 +516,6 @@ let mainWindow: BrowserWindow | null = null;
 let processManager: ProcessManager | null = null;
 let webServer: WebServer | null = null;
 let agentDetector: AgentDetector | null = null;
-let cueEngine: CueEngine | null = null;
-let pianolaSupervisor: PianolaSupervisor | null = null;
-let pianolaRelearnScheduler: PianolaRelearnScheduler | null = null;
 let pluginManager: PluginManager | null = null;
 let pluginScheduler: PluginSchedulerHost | null = null;
 let pluginSandboxHost: PluginSandboxHost | null = null;
@@ -592,18 +559,8 @@ const cliWatcher = createCliWatcher({
 
 // Watch for the laptop crossing timezones. Chromium refreshes its renderers on
 // an OS timezone change but leaves the main process's V8 date cache stale, so
-// without this every local-time Cue schedule would keep firing on the old wall
-// clock until the app restarted.
+// refresh it when the system time zone changes.
 const timeZoneWatcher = createTimeZoneWatcher({
-	onChange: ({ previousZone, zone }) => {
-		if (!cueEngine?.isEnabled()) return;
-		try {
-			cueEngine.handleTimeZoneChange(previousZone, zone);
-		} catch (err) {
-			logger.error(`Cue handleTimeZoneChange failed: ${err}`, 'TimeZone');
-			void captureException(err, { operation: 'cue.handleTimeZoneChange' });
-		}
-	},
 	onLog: (level, message) => {
 		if (level === 'warn') logger.warn(message, 'TimeZone');
 		else logger.info(message, 'TimeZone');
@@ -751,44 +708,6 @@ const createWebServer = createWebServerFactory({
 	},
 	deliverCadenza,
 	getProcessManager: () => processManager,
-	triggerCueSubscription: (subscriptionName, prompt, sourceAgentId) => {
-		if (!cueEngine) return false;
-		return cueEngine.triggerSubscription(subscriptionName, prompt, sourceAgentId);
-	},
-	getCueStatus: () => ({
-		enabled: cueEngine?.isEnabled() ?? false,
-		leaseBlockedReason: cueEngine?.getLeaseBlockedReason() ?? null,
-	}),
-	getCueGraphData: () => {
-		if (!cueEngine) return [];
-		return cueEngine.getGraphData();
-	},
-	setCueSubscriptionEnabled: async (subscriptionId, enabled) => {
-		if (!cueEngine) return false;
-		return cueEngine.setSubscriptionEnabled(subscriptionId, enabled);
-	},
-	getCueActivityLog: () => {
-		if (!cueEngine) return [];
-		return cueEngine.getActivityLog();
-	},
-	getCueSubscriptionTriggerStats,
-	getCueFailureStreaks: () => {
-		if (!cueEngine) return [];
-		return cueEngine.getFailureStreaks();
-	},
-	getCueFleet: (request) => {
-		if (!cueEngine) return null;
-		const summary = cueEngine.getFleetSummary();
-		if (request.hourStartMs === undefined) return { summary };
-		return {
-			summary,
-			hourRuns: cueEngine.getFleetHourRuns({
-				startMs: request.hourStartMs,
-				endMs: request.hourStartMs + HOUR_MS,
-				includeHeartbeats: request.includeHeartbeats === true,
-			}),
-		};
-	},
 	addGroupChatParticipant: async (chatId, agentId) => {
 		if (!processManager) return { success: false, error: 'Process manager not initialized' };
 		try {
@@ -1385,415 +1304,6 @@ app
 				});
 			});
 
-		// SusFactor blocks are raised deep in the GitHub poll path, which has no
-		// BrowserWindow in scope. Register the emitter here (the one place that
-		// holds `mainWindow`) so the block notice reuses the existing Cue toast
-		// channel instead of inventing a second notification surface.
-		setSusFactorNotifier((notice) => {
-			emitCueNotifyToast(mainWindow, {
-				agentId: notice.sessionId,
-				title: 'Cue blocked a suspicious item',
-				message: `${notice.itemRef} scored ${notice.score.toFixed(2)} on the 0DIN SusFactor check and was NOT sent to the agent. Subscription "${notice.subscriptionName}". Review it before overriding.`,
-				// Sticky: this is a security decision the user has to acknowledge,
-				// not a status ping they can miss while looking elsewhere.
-				sticky: true,
-				color: 'red',
-				clickAction: notice.url
-					? { kind: 'open-url', url: notice.url }
-					: { kind: 'jump-session', sessionId: notice.sessionId },
-			});
-		});
-
-		// Presence signals (lock/unlock, suspend/resume, idle time) for the
-		// presence.return / presence.leave triggers. Installed before the engine
-		// so its first session init can subscribe. The monitor stays inert -
-		// no listeners, no idle polling - until a presence subscription exists.
-		installCuePresenceProvider(createPowerMonitorPresenceProvider(powerMonitor));
-
-		// Initialize Cue Engine for event-driven automation
-		const cueHealthToastAt = new Map<string, number>();
-		cueEngine = new CueEngine({
-			getSessions: () => {
-				const stored = sessionsStore.get('sessions', []);
-				return stored.map((s: any) => ({
-					id: s.id,
-					name: s.name,
-					toolType: s.toolType,
-					cwd: s.cwd || s.projectRoot || s.fullPath || os.homedir(),
-					projectRoot: s.projectRoot || s.cwd || s.fullPath || os.homedir(),
-				}));
-			},
-			onCueRun: async ({
-				runId,
-				sessionId,
-				prompt,
-				subscriptionName,
-				event,
-				timeoutMs,
-				action,
-				command,
-				notify,
-				turnSettings,
-			}) => {
-				const storedSessions = sessionsStore.get('sessions', []) as Array<Record<string, any>>;
-				const storedSession = storedSessions.find((s) => s.id === sessionId);
-				if (!storedSession) {
-					throw new Error(`Cue target session not found: ${sessionId}`);
-				}
-
-				const projectRoot =
-					storedSession.projectRoot || storedSession.cwd || storedSession.fullPath || os.homedir();
-				const templateContext: TemplateContext = {
-					session: {
-						id: storedSession.id,
-						name: storedSession.name,
-						toolType: storedSession.toolType,
-						cwd: projectRoot,
-						projectRoot,
-						fullPath: storedSession.fullPath,
-						autoRunFolderPath: storedSession.autoRunFolderPath,
-					},
-					conductorProfile: (store.get('conductorProfile', '') as string) || undefined,
-				};
-
-				// `action: notify` surfaces a toast through the owning agent instead of
-				// spawning anything - handled before command/prompt so the spawn config,
-				// SSH wrap, and history-recording paths below stay agent-only. The
-				// notify message is pre-resolved by the dispatch service via the
-				// fallback chain (notify.message → label → prompt → name); falling
-				// back here to `prompt` (which the dispatcher uses as the carrier)
-				// covers the queue-restored corner where the in-memory `notify` was
-				// lost but the message survived in the persisted `prompt` slot.
-				if (action === 'notify') {
-					const sessionInfo = {
-						id: storedSession.id,
-						name: storedSession.name,
-						toolType: storedSession.toolType,
-						cwd: projectRoot,
-						projectRoot,
-						autoRunFolderPath: storedSession.autoRunFolderPath,
-					};
-					const subscription = {
-						name: subscriptionName,
-						event: event.type,
-						enabled: true,
-						prompt,
-						action,
-						notify,
-						agent_id: storedSession.id,
-					};
-					const notifyLog = (level: string, message: string) => {
-						if (level === 'error') logger.error(message, 'Cue');
-						else if (level === 'warn') logger.warn(message, 'Cue');
-						else if (level === 'debug') logger.debug(message, 'Cue');
-						else logger.cue(message, 'Cue');
-					};
-					const message = notify?.message?.trim() || prompt;
-					const notifyResult = await executeCueNotify({
-						runId,
-						session: sessionInfo,
-						subscription,
-						event,
-						agentId: storedSession.id,
-						message,
-						sticky: notify?.sticky === true,
-						title: storedSession.name || getAgentDisplayName(storedSession.toolType),
-						mainWindow,
-						onLog: notifyLog,
-					});
-					// No History write here: Cue runs are served to History from
-					// `cue_events` (see `getCueHistoryEntries`), so the agent's JSONL
-					// file keeps only USER/AUTO entries and CUE rows can no longer
-					// evict them.
-					return notifyResult;
-				}
-
-				// `action: command` runs a shell command or cldex-cli call instead of an
-				// AI prompt - skip agent path resolution and SSH wrapping.
-				if (action === 'command') {
-					if (!command) {
-						// Should be unreachable post-validator, but guard anyway so a
-						// misconfigured subscription fails loudly instead of silently
-						// executing `prompt` (a shell/cli sentinel) as an AI prompt.
-						throw new Error(
-							`Cue subscription "${subscriptionName}" has action='command' but no command payload`
-						);
-					}
-					const sessionInfo = {
-						id: storedSession.id,
-						name: storedSession.name,
-						toolType: storedSession.toolType,
-						cwd: projectRoot,
-						projectRoot,
-						autoRunFolderPath: storedSession.autoRunFolderPath,
-					};
-					const subscription = {
-						name: subscriptionName,
-						event: event.type,
-						enabled: true,
-						prompt,
-						action,
-						command,
-					};
-					const cmdLog = (level: string, message: string) => {
-						if (level === 'error') logger.error(message, 'Cue');
-						else if (level === 'warn') logger.warn(message, 'Cue');
-						else if (level === 'debug') logger.debug(message, 'Cue');
-						else logger.cue(message, 'Cue');
-					};
-					const cmdResult =
-						command.mode === 'shell'
-							? await executeCueShell({
-									runId,
-									session: sessionInfo,
-									subscription,
-									event,
-									shellCommand: command.shell,
-									projectRoot,
-									templateContext,
-									timeoutMs,
-									onLog: cmdLog,
-									// Forward SSH config so shell commands run on the remote
-									// host when the owning session is SSH-remote-enabled.
-									sshRemoteConfig: storedSession.sessionSshRemoteConfig,
-									sshStore: createSshRemoteStoreAdapter(store),
-								})
-							: await executeCueCli({
-									runId,
-									session: sessionInfo,
-									subscription,
-									event,
-									cli: command.cli,
-									templateContext,
-									timeoutMs,
-									onLog: cmdLog,
-									// The tab this message was scheduled into is gone, so it
-									// went to a new tab. Say where, so the move is not silent.
-									onTabFallback: ({ agentId, newTabId }) => {
-										emitCueNotifyToast(mainWindow, {
-											agentId,
-											title: subscriptionName,
-											color: newTabId ? 'yellow' : 'red',
-											message: newTabId
-												? 'The tab this task was scheduled into was closed, so it ran in a new tab.'
-												: 'The tab this task was scheduled into was closed, and a new tab could not be opened.',
-											clickAction: {
-												kind: 'jump-session',
-												sessionId: agentId,
-												...(newTabId ? { tabId: newTabId } : {}),
-											},
-										});
-									},
-									// CLI mode intentionally stays local: `cldex-cli send`
-									// targets the local Cldex daemon (routing messages to
-									// sessions managed by this app), so SSH wrapping would
-									// point at the wrong daemon and `cldex-cli.js` may not
-									// exist on the remote host.
-								});
-					// History reads Cue runs from `cue_events`, not the JSONL file -
-					// see the note on the notify path above.
-					return cmdResult;
-				}
-
-				const agentConfigValues = getAgentConfigForAgent(storedSession.toolType);
-
-				// Resolve the agent's binary the way a tab spawn does: the agent's
-				// own custom path, then the provider's, then the detector's. Without
-				// the last rung Cue falls back to the bare command name (e.g.
-				// 'claude'), which fails with ENOENT when spawn() can't find it on PATH.
-				const { resolveCueAgentBinary } = await import('./cue/cue-agent-binary');
-				const resolvedAgentPath = await resolveCueAgentBinary({
-					sessionCustomPath: storedSession.customPath,
-					providerCustomPath: agentConfigValues.customPath as string | undefined,
-					sshEnabled: !!storedSession.sessionSshRemoteConfig?.enabled,
-					getDetectedPath: async () => {
-						const detectedAgent = await agentDetector?.getAgent(storedSession.toolType);
-						return detectedAgent?.available ? detectedAgent.path : undefined;
-					},
-					onWarn: (message) => logger.warn(message, 'Cue', { sessionId: storedSession.id }),
-				});
-
-				// The subscription's tier / model / effort outranks the agent's own
-				// config for this run only. A tier or effort the provider cannot
-				// honor falls back to the agent's value and is logged as a warning,
-				// so a run never silently lands on a different model than asked.
-				const turn = resolveCueTurnSettings(
-					storedSession.toolType,
-					turnSettings,
-					storedSession.customModel,
-					storedSession.customEffort
-				);
-				const turnNote = describeTurnSettings(turn);
-				if (turnNote) {
-					const line = `[CUE] "${subscriptionName}" model: ${turnNote}`;
-					if (turn.warnings.length > 0) logger.warn(line, 'Cue');
-					else logger.cue(line, 'Cue');
-				}
-
-				const result = await executeCuePrompt({
-					runId,
-					session: {
-						id: storedSession.id,
-						name: storedSession.name,
-						toolType: storedSession.toolType,
-						cwd: projectRoot,
-						projectRoot,
-						autoRunFolderPath: storedSession.autoRunFolderPath,
-						newSessionMessage: storedSession.newSessionMessage,
-					},
-					subscription: {
-						name: subscriptionName,
-						event: event.type,
-						enabled: true,
-						prompt,
-					},
-					event,
-					promptPath: prompt,
-					toolType: storedSession.toolType,
-					projectRoot,
-					templateContext,
-					timeoutMs,
-					sshRemoteConfig: storedSession.sessionSshRemoteConfig,
-					customPath: resolvedAgentPath,
-					customArgs: storedSession.customArgs,
-					customEnvVars: storedSession.customEnvVars,
-					customModel: turn.model,
-					customEffort: turn.effort,
-					cyberAccessProgram: storedSession.cyberAccessProgram,
-					// Claude token-source selection (TUI / API / dynamic), read from
-					// the same persisted session record the model fallback above
-					// reads, so Cue runs honor the triggering agent's choice.
-					enableCldexP: storedSession.enableCldexP,
-					cldexPMode: storedSession.cldexPMode,
-					cldexPPath: storedSession.cldexPPath,
-					onLog: (level, message) => {
-						if (level === 'error') {
-							logger.error(message, 'Cue');
-						} else if (level === 'warn') {
-							logger.warn(message, 'Cue');
-						} else if (level === 'debug') {
-							logger.debug(message, 'Cue');
-						} else {
-							logger.cue(message, 'Cue');
-						}
-					},
-					sshStore: createSshRemoteStoreAdapter(store),
-					agentConfigValues,
-				});
-
-				// Cue spawns agents outside the ProcessManager, so a failed run is the
-				// only place an expired token can surface for a pipeline. Without this
-				// the whole board goes quietly red until someone types a message.
-				reportCueAuthFailure(
-					mainWindow,
-					result,
-					storedSession.toolType,
-					storedSession.sessionSshRemoteConfig?.enabled
-						? (storedSession.sessionSshRemoteConfig.remoteId ?? undefined)
-						: undefined
-				);
-
-				// History reads Cue runs from `cue_events`, not the JSONL file -
-				// see the note on the notify path above.
-				return result;
-			},
-			onStopCueRun: (runId) => stopCueRun(runId),
-			onLog: (_level, message, data) => {
-				logger.cue(message, 'Cue', data);
-				const payload = data as import('../shared/cue-log-types').CueLogPayload | undefined;
-				if (payload?.type === 'triggerHealthWarning') {
-					const now = Date.now();
-					for (const [id, at] of cueHealthToastAt) {
-						if (now - at >= 5 * DURATION_MS.minute) cueHealthToastAt.delete(id);
-					}
-					// Reach the always-mounted toast channel, even with Cue closed.
-					// Log every warning, but coalesce sticky notices per agent for 5m.
-					if (!cueHealthToastAt.has(payload.sessionId)) {
-						const delivered = emitCueNotifyToast(mainWindow, {
-							agentId: payload.sessionId,
-							title: 'Cue trigger health',
-							message: payload.message,
-							sticky: true,
-							color: 'orange',
-						});
-						if (delivered) cueHealthToastAt.set(payload.sessionId, now);
-					}
-				}
-				// A subscription failing N runs in a row. The engine emits this at
-				// most twice per streak, so no coalescing is needed here. Same
-				// always-mounted channel, so it lands with the Cue modal closed.
-				const streakToast = failureStreakToast(payload);
-				if (streakToast) emitCueNotifyToast(mainWindow, streakToast);
-				// Push activity updates to renderer (and web-desktop bridge clients)
-				if (data) {
-					safeSend('cue:activityUpdate', data);
-				}
-			},
-			onPreventSleep: (reason) => powerManager.addBlockReason(reason),
-			onAllowSleep: (reason) => powerManager.removeBlockReason(reason),
-			// Phase 01 - gate cue_events stats lineage writes on the
-			// `encoreFeatures.usageStats` flag. Read on every record so toggling
-			// the Encore flag at runtime takes effect without an app restart.
-			// Surface `cue.fired` to subscribed plugins (events:subscribe). Type
-			// only - NEVER prompt text. Null-safe; no-op when plugins are disabled.
-			onTriggerFired: (cueType) =>
-				pluginEventBus?.emit({
-					topic: 'cue.fired',
-					at: new Date().toISOString(),
-					payload: { cueType },
-				}),
-			// Surface Cue run lifecycle (`cue.runStarted` / `cue.runFinished`) to
-			// subscribed plugins (events:subscribe). Metadata-only; null-safe.
-			emitPluginEvent: (event) => pluginEventBus?.emit(event),
-			getUsageStatsEnabled: () => resolveEncoreFeatures(store.get('encoreFeatures')).usageStats,
-			// How far back the engine-start prune keeps cue_events. Read on every
-			// start (not captured once) so changing the setting takes effect the
-			// next time Cue is enabled, without an app restart.
-			getCueHistoryRetentionDays: () =>
-				store.get('cueHistoryRetentionDays', DEFAULT_CUE_HISTORY_RETENTION_DAYS),
-			// Runs find their provider through the stats DB. Without it every token
-			// figure would be rolled up as zero for good, so refuse instead: the
-			// prune then waits for the next engine start.
-			resolveRunAttribution: async (runs) => {
-				if (!getStatsDB().isReady()) throw new Error('Stats database is not ready');
-				return resolveCueRunAttribution(runs);
-			},
-			// One engine per data directory. The lease lives beside cue.db;
-			// `ownsDataDirectory` is only consulted when `probeProcess` is
-			// inconclusive (`'unknown'`), since `dev:prod-data` shares the
-			// directory without holding Electron's single-instance lock.
-			engineLease: createCueEngineLease({
-				lockPath: path.join(app.getPath('userData'), 'cue-engine.lock'),
-				version: app.getVersion(),
-				ownsDataDirectory: () => app.hasSingleInstanceLock(),
-			}),
-		});
-
-		// Configure Cue telemetry submitter. Reads installationId / encore flags
-		// on every event so toggling Cue or usageStats at runtime takes effect
-		// without an app restart. Same predicate as cue-stats.ts:isCueStatsEnabled
-		// - both flags required.
-		configureCueTelemetry({
-			endpoint: process.env.CLDEX_CUE_TELEMETRY_URL,
-			getInstallationId: () => store.get('installationId') as string | null,
-			getAppVersion: () => app.getVersion(),
-			getPlatform: () => process.platform,
-			isEncoreEnabled: () => {
-				const ef = resolveEncoreFeatures(store.get('encoreFeatures'));
-				return Boolean(process.env.CLDEX_CUE_TELEMETRY_URL) && ef.cldexCue && ef.usageStats;
-			},
-		});
-
-		// Initialize the Pianola supervised daemon and its scheduled re-learn job.
-		// See src/main/pianola/pianola-lifecycle.ts for what each one does.
-		const pianolaLifecycle = createPianolaLifecycle({
-			settingsStore: store,
-			sessionsStore,
-			logger,
-		});
-		pianolaSupervisor = pianolaLifecycle.supervisor;
-		pianolaRelearnScheduler = pianolaLifecycle.relearnScheduler;
-
 		// Plugin manager: discovers installed community plugins, tracks their
 		// enable state, verifies signatures, and (tier 1) runs their sandboxed
 		// code. Self-gates on encoreFeatures.plugins. The permission broker is the
@@ -1841,13 +1351,6 @@ app
 		const mintFirstPartyGrants = createFirstPartyGrantMinter(authStore);
 		const firstPartySupervisors: Partial<Record<FirstPartyEncoreFlag, FirstPartySupervisorHooks>> =
 			{
-				pianola: {
-					reconcile: () => pianolaSupervisor?.reconcile(),
-					stopAll: () => pianolaSupervisor?.stopAll(),
-				},
-				// [L3CldexCue] cue engine lifecycle: reconcile (re)starts when the
-				// flag+grants hold; stopAll halts every watcher/poller/heartbeat.
-				cldexCue: createCueSupervisorHooks(() => cueEngine),
 				// L5 usage-stats: `stats.sampler` - the background provider-quota
 				// sampling loop (UsageRefreshScheduler). Marketplace disable/revoke
 				// stops the timers; enable re-arms from the persisted intervals
@@ -3136,8 +2639,8 @@ app
 				webServer = server;
 			},
 			getAgentDetector: () => agentDetector,
-			getCueEngine: () => cueEngine,
-			getPianolaSupervisor: () => pianolaSupervisor,
+			getCueEngine: () => null,
+			getPianolaSupervisor: () => null,
 			getPluginManager: () => pluginManager,
 			getPluginSandboxHost: () => pluginSandboxHost,
 			getPluginGroupingRegistry: () => pluginGroupingRegistry,
@@ -3172,7 +2675,7 @@ app
 			getProcessManager: () => processManager,
 			getWebServer: () => webServer,
 			getAgentDetector: () => agentDetector,
-			getCueEngine: () => cueEngine,
+			getCueEngine: () => null,
 			getPluginEventBus: () => pluginEventBus,
 			safeSend,
 			settingsStore: store,
@@ -3209,41 +2712,6 @@ app
 				logger.warn('Failed to wire agent-run capture', 'Startup', { error: String(err) });
 			}
 		}
-
-		// Start Cue engine if the Encore Feature flag is enabled
-		const encoreFeatures = store.get('encoreFeatures', {}) as Record<string, boolean>;
-		if (encoreFeatures.cldexCue && cueEngine) {
-			logger.info('Cldex Cue Encore Feature enabled - starting Cue engine', 'Startup');
-			try {
-				cueEngine.start('system-boot');
-			} catch (err) {
-				void captureException(err);
-				logger.error(
-					`Cue engine failed to start at boot - will remain available for retry via Settings: ${err}`,
-					'Startup'
-				);
-			}
-		}
-
-		// Start the Pianola supervisor unconditionally: it self-gates on the
-		// pianola Encore flag (reconcile kills everything and spawns nothing when
-		// off), and starting it always means its file-watch reconcile picks up
-		// CLI/renderer changes the moment the feature is enabled, plus enabled
-		// targets are relaunched on every app start.
-		if (pianolaSupervisor) {
-			try {
-				pianolaSupervisor.start();
-			} catch (err) {
-				void captureException(err);
-				logger.error(`Pianola supervisor failed to start at boot: ${err}`, 'Startup');
-			}
-		}
-
-		// Start the Pianola re-learn scheduler unconditionally: it self-gates per
-		// tick on the pianola Encore flag, so enabling the feature later begins the
-		// cadence without a restart. Each run only PROPOSES (stages suggestions) and
-		// relaunches stale supervised targets; it never overwrites live state.
-		pianolaRelearnScheduler?.start();
 
 		// Prime the plugin registry from disk, then watch the plugin directory so
 		// manual/plugin-fixture edits hot-reload through the same refresh() path.
@@ -3379,22 +2847,7 @@ app
 			// interval later.
 			void webServer?.recheckLocalAddress();
 
-			// Apply any timezone change BEFORE reconciling: a laptop that flew
-			// across zones while asleep must measure the sleep gap and its missed
-			// local-time slots in the zone it woke up in, not the one it left.
 			timeZoneWatcher.check();
-			// Replay missed time-based Cue triggers and kick GitHub pollers so a
-			// laptop that's been asleep doesn't sit on stale subscriptions until
-			// the next scheduled tick. Idempotent against multiple resume events
-			// from the same wake (lid + display + monitor).
-			if (cueEngine?.isEnabled()) {
-				try {
-					cueEngine.reconcileAfterWake();
-				} catch (err) {
-					logger.error(`Cue reconcileAfterWake failed: ${err}`, 'PowerMonitor');
-					void captureException(err, { operation: 'cue.reconcileAfterWake' });
-				}
-			}
 		});
 	})
 	.catch(async (err) => {
@@ -3437,15 +2890,6 @@ quitHandler = createQuitHandler({
 		// Tear down the discovery-file watchdog so it doesn't try to rewrite
 		// the file after the quit handler has just deleted it.
 		stopCliDiscoveryWatchdog();
-		// Stop Cue engine on app quit
-		if (cueEngine?.isEnabled()) {
-			cueEngine.stop();
-		}
-		// Kill all Pianola supervised children (watchers/orchestrations) and tear
-		// down the store-file watcher so nothing is orphaned on quit. Idempotent.
-		pianolaSupervisor?.stopAll();
-		// Stop the Pianola re-learn cadence.
-		pianolaRelearnScheduler?.stop();
 		// Tear down plugin hot-reload watching and running sandboxes.
 		pluginManager?.stopWatching();
 		pluginManager?.stopAllSandboxes();

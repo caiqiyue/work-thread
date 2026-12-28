@@ -98,12 +98,8 @@ export function buildFeatureCommands({
 	onOpenMergeSession,
 	onOpenSendToAgent,
 	onOpenQueueBrowser,
-	onOpenPlaybookExchange,
 	onOpenSymphony,
 	onOpenDirectorNotes,
-	onOpenCldexCue,
-	onOpenPianola,
-	onConfigureCue,
 	onOpenLastDocumentGraph,
 	onOpenCurrentFileInGraph,
 	onPublishGist,
@@ -338,18 +334,6 @@ export function buildFeatureCommands({
 		});
 	}
 
-	if (onOpenPlaybookExchange) {
-		commands.push({
-			id: 'openPlaybookExchange',
-			label: 'Playbook Exchange',
-			subtext: 'Browse and import community playbooks',
-			action: () => {
-				onOpenPlaybookExchange();
-				setQuickActionOpen(false);
-			},
-		});
-	}
-
 	if (onOpenSymphony) {
 		commands.push({
 			id: 'openSymphony',
@@ -376,50 +360,13 @@ export function buildFeatureCommands({
 		});
 	}
 
-	if (onOpenCldexCue) {
-		commands.push({
-			id: 'cldex-cue',
-			label: 'Cldex Cue',
-			shortcut: shortcuts.openCue,
-			subtext: 'Event-driven automation dashboard',
-			action: () => {
-				onOpenCldexCue();
-				setQuickActionOpen(false);
-			},
-		});
-	}
-
 	if (setAgentRunDashboardOpen) {
 		commands.push({
 			id: 'agent-run-dashboard',
 			label: 'AgentRun Dashboard',
-			subtext: 'Inspect agent runs, campaigns, events, reviews, and Pianola-linked work',
+			subtext: 'Inspect agent runs, campaigns, events and reviews',
 			action: () => {
 				setAgentRunDashboardOpen(true);
-				setQuickActionOpen(false);
-			},
-		});
-	}
-
-	if (onOpenPianola) {
-		commands.push({
-			id: 'pianola',
-			label: 'Pianola',
-			subtext: 'Autonomous manager: rules and decision log',
-			action: () => {
-				onOpenPianola();
-				setQuickActionOpen(false);
-			},
-		});
-	}
-
-	if (onConfigureCue && activeSession) {
-		commands.push({
-			id: 'configure-cue',
-			label: `Configure Cldex Cue: ${activeSession.name}`,
-			subtext: 'Open YAML editor for event-driven automation',
-			action: () => {
-				onConfigureCue(activeSession);
 				setQuickActionOpen(false);
 			},
 		});

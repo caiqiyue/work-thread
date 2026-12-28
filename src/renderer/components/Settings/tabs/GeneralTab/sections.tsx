@@ -7,7 +7,6 @@
 import { useSettingsValues } from '../../../../hooks';
 import type { SettingsSectionDef, SettingsSectionProps } from '../../settingsSections';
 import {
-	AutoRunInactivitySection,
 	AutoResumeSection,
 	BrowserSection,
 	ConductorProfileSection,
@@ -143,19 +142,6 @@ function CrossAgentMentions({ theme }: SettingsSectionProps) {
 			setCrossAgentMentionsWritable={settings.setCrossAgentMentionsWritable}
 			crossAgentHandoffsWritable={settings.crossAgentHandoffsWritable}
 			setCrossAgentHandoffsWritable={settings.setCrossAgentHandoffsWritable}
-		/>
-	);
-}
-
-function AutoRunInactivity({ theme }: SettingsSectionProps) {
-	const settings = useSettingsValues();
-	return (
-		<AutoRunInactivitySection
-			theme={theme}
-			autoRunInactivityTimeoutMin={settings.autoRunInactivityTimeoutMin}
-			setAutoRunInactivityTimeoutMin={settings.setAutoRunInactivityTimeoutMin}
-			autoRunMaxTaskDurationMin={settings.autoRunMaxTaskDurationMin}
-			setAutoRunMaxTaskDurationMin={settings.setAutoRunMaxTaskDurationMin}
 		/>
 	);
 }
@@ -381,11 +367,6 @@ export const GENERAL_SECTIONS: readonly SettingsSectionDef[] = [
 		key: 'crossAgentMentions',
 		settingIds: ['general-cross-agent-mentions'],
 		Component: CrossAgentMentions,
-	},
-	{
-		key: 'autoRunInactivity',
-		settingIds: ['general-autorun-inactivity-timeout', 'general-autorun-max-task-duration'],
-		Component: AutoRunInactivity,
 	},
 	{
 		key: 'autoResume',

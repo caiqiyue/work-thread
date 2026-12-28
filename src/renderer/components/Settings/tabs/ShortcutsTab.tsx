@@ -142,7 +142,12 @@ export function ShortcutsTab({ theme, hasNoAgents, onRecordingChange }: Shortcut
 	};
 
 	const allShortcuts = [
-		...Object.values(shortcuts).map((sc) => ({ ...sc, isTabShortcut: false })),
+		...Object.values(shortcuts)
+			.filter(
+				(sc) =>
+					!['openCue', 'goToAutoRun', 'toggleAutoRunExpanded', 'openBatchRunner'].includes(sc.id)
+			)
+			.map((sc) => ({ ...sc, isTabShortcut: false })),
 		...Object.values(tabShortcuts).map((sc) => ({ ...sc, isTabShortcut: true })),
 	];
 	const totalShortcuts = allShortcuts.length;

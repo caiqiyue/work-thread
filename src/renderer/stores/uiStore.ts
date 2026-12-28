@@ -474,7 +474,11 @@ export const useUIStore = create<UIStore>()((set) => ({
 		set((s) => (s.rightPanelOpen && isNarrowViewportNow() ? { rightPanelOpen: false } : s)),
 
 	setActiveFocus: (v) => set((s) => ({ activeFocus: resolve(v, s.activeFocus) })),
-	setActiveRightTab: (v) => set((s) => ({ activeRightTab: resolve(v, s.activeRightTab) })),
+	setActiveRightTab: (v) =>
+		set((s) => {
+			const tab = resolve(v, s.activeRightTab);
+			return { activeRightTab: tab === 'autorun' ? 'files' : tab };
+		}),
 
 	setZoomedPaneId: (id) => set({ zoomedPaneId: id }),
 	setPaneDrag: (drag) => set({ paneDrag: drag }),

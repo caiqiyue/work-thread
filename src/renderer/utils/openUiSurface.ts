@@ -8,7 +8,7 @@
  * produce - including the modal layer stack and Escape handling.
  */
 
-import type { CueModalData, ModalId } from '../stores/modalStore';
+import type { ModalId } from '../stores/modalStore';
 import { selectActiveSession, useSessionStore } from '../stores/sessionStore';
 import { getModalActions, useModalStore } from '../stores/modalStore';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -67,10 +67,6 @@ export function openUiSurface(surfaceId: string, tabId?: string): OpenUiSurfaceR
 			return { ok: true };
 		case 'settings':
 			actions.openSettings(tab ? (tab.id as SettingsTab) : undefined);
-			return { ok: true };
-		case 'cue':
-			if (tab) actions.openCueModalWithTab(tab.id as NonNullable<CueModalData['initialTab']>);
-			else actions.setCueModalOpen(true);
 			return { ok: true };
 		case 'usage-dashboard':
 			// The dashboard reads its initial tab from the UI store on mount, so

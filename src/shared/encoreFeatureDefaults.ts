@@ -15,7 +15,7 @@ export const ENCORE_FEATURE_DEFAULTS = {
 	directorNotes: true,
 	usageStats: true,
 	symphony: true,
-	cldexCue: true,
+	cldexCue: false,
 	pianola: false,
 	plugins: false,
 	coworking: false,
@@ -55,5 +55,8 @@ export function resolveEncoreFeatures(raw: unknown): EncoreFeatureDefaults {
 			resolved[key] = stored[key as keyof EncoreFeatureDefaults] as boolean;
 		}
 	}
+	// Older installations may have persisted these retired services as enabled.
+	resolved.cldexCue = false;
+	resolved.pianola = false;
 	return resolved as EncoreFeatureDefaults;
 }

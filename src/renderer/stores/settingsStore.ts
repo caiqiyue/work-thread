@@ -847,7 +847,7 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 		fileEditVimMode: false,
 		filePreviewToolbarVisibility: { ...DEFAULT_FILE_PREVIEW_TOOLBAR_VISIBILITY },
 		moderatorStandingInstructions: '',
-		autoRunDisabled: false,
+		autoRunDisabled: true,
 		dotfilesToggleHidden: false,
 		autoRunInactivityTimeoutMin: 240,
 		autoRunMaxTaskDurationMin: DEFAULT_AUTORUN_MAX_TASK_DURATION_MIN,
@@ -1360,8 +1360,9 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 		},
 
 		setEncoreFeatures: (value) => {
-			set({ encoreFeatures: value });
-			window.cldex.settings.set('encoreFeatures', value);
+			const encoreFeatures = resolveEncoreFeatures(value);
+			set({ encoreFeatures });
+			window.cldex.settings.set('encoreFeatures', encoreFeatures);
 		},
 
 		setSymphonyRegistryUrls: (value) => {
@@ -1444,10 +1445,8 @@ export const useSettingsStore = create<SettingsStore>()((set, get, api) => {
 			window.cldex.settings.set('moderatorStandingInstructions', trimmed);
 		},
 
-		setAutoRunDisabled: (value) => {
-			set({ autoRunDisabled: value });
-			window.cldex.settings.set('autoRunDisabled', value);
-		},
+		// Compatibility with older settings clients. Batch execution is retired.
+		setAutoRunDisabled: () => {},
 
 		setDotfilesToggleHidden: (value) => {
 			set({ dotfilesToggleHidden: value });
@@ -2656,8 +2655,7 @@ export async function loadAllSettings(): Promise<void> {
 		if (allSettings['moderatorStandingInstructions'] !== undefined)
 			patch.moderatorStandingInstructions = allSettings['moderatorStandingInstructions'] as string;
 
-		if (allSettings['autoRunDisabled'] !== undefined)
-			patch.autoRunDisabled = allSettings['autoRunDisabled'] as boolean;
+		patch.autoRunDisabled = true;
 
 		if (allSettings['dotfilesToggleHidden'] !== undefined)
 			patch.dotfilesToggleHidden = allSettings['dotfilesToggleHidden'] as boolean;

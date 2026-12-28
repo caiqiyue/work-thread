@@ -13,10 +13,7 @@ import { parseCliBool, isInheritValue } from './utils/parse';
 import { parseCodexCyberAccessInput } from '../shared/codexCyberAccess';
 import { listGroups } from './commands/list-groups';
 import { listAgents } from './commands/list-agents';
-import { listPlaybooks } from './commands/list-playbooks';
-import { showPlaybook } from './commands/show-playbook';
 import { showAgent } from './commands/show-agent';
-import { cleanPlaybooks } from './commands/clean-playbooks';
 import { send } from './commands/send';
 import { dispatch } from './commands/dispatch';
 import { shellRead, shellStop, DEFAULT_SHELL_WAIT_SECONDS } from './commands/shell';
@@ -50,7 +47,6 @@ import { openModal } from './commands/open-modal';
 import { openTerminal } from './commands/open-terminal';
 import { refreshFiles } from './commands/refresh-files';
 import { filesRoot } from './commands/files-root';
-import { refreshAutoRun } from './commands/refresh-auto-run';
 import { status } from './commands/status';
 import { version } from './commands/version';
 import { installCommand } from './commands/install-command';
@@ -67,25 +63,6 @@ import {
 import { doctor } from './commands/doctor';
 import { completions } from './commands/completions';
 import { reference } from './commands/reference';
-import { autoRun } from './commands/auto-run';
-import { autoRunQueue } from './commands/auto-run-queue';
-import { cueTrigger } from './commands/cue-trigger';
-import { cueList } from './commands/cue-list';
-import { cueStatus } from './commands/cue-status';
-import { cueFleet } from './commands/cue-fleet';
-import { cueEnable, cueDisable, cueActivity } from './commands/cue-control';
-import { cuePipelines, cueSuspend, cueResume } from './commands/cue-suspend';
-import { marketplaceList, marketplaceShow, marketplaceImport } from './commands/marketplace';
-import { cueSchedule } from './commands/cue-schedule';
-import { cueModel } from './commands/cue-model';
-import {
-	cuePipelineAdd,
-	cuePipelineExport,
-	cuePipelineGet,
-	cuePipelineList,
-	cuePipelineRemove,
-	cuePipelineReplace,
-} from './commands/cue-pipeline';
 import { createAgent } from './commands/create-agent';
 import { createGroup } from './commands/create-group';
 import { removeGroup } from './commands/remove-group';
@@ -157,7 +134,6 @@ import {
 	stats,
 	statsActivity,
 	statsAgents,
-	statsCue,
 	statsDelegation,
 	statsExport,
 	statsIndexing,
@@ -168,16 +144,6 @@ import {
 import { renameAgent } from './commands/rename-agent';
 import { renameGroup } from './commands/rename-group';
 import { updateGroup } from './commands/update-group';
-import {
-	stopAutoRun,
-	resumeAutoRun,
-	skipAutoRun,
-	abortAutoRun,
-	resetAutoRunTasks,
-	autoRunStatus,
-	autoRunFolder,
-} from './commands/auto-run-control';
-import { steerAutoRunCancel, steerAutoRunList, steerAutoRunSend } from './commands/steer-auto-run';
 import {
 	diffReviewAdd,
 	diffReviewClear,
@@ -193,7 +159,6 @@ import {
 	fileReviewSend,
 } from './commands/diff-review';
 import { promptLinkCreate, promptLinkList, promptLinkRevoke } from './commands/prompt-link';
-import { removePlaybook } from './commands/remove-playbook';
 import { focusAgent, switchMode } from './commands/agent-control';
 import {
 	tabNew,
@@ -226,22 +191,6 @@ import {
 	liveStableLink,
 } from './commands/live';
 import { setVerbosity } from './output/verbosity';
-import { pianolaWatch, pianolaRules, pianolaAddRule, pianolaLog } from './commands/pianola';
-import { pianolaLearn } from './commands/pianola-learn';
-import { pianolaProfile, pianolaSetProfile } from './commands/pianola-profile';
-import {
-	pianolaPlanSet,
-	pianolaPlanList,
-	pianolaPlanShow,
-	pianolaOrchestrate,
-} from './commands/pianola-orchestrate';
-import {
-	pianolaSuperviseWatch,
-	pianolaSuperviseOrchestrate,
-	pianolaSuperviseList,
-	pianolaSuperviseRemove,
-	pianolaSuperviseSetEnabled,
-} from './commands/pianola-supervise';
 import { pluginInit, pluginValidate, pluginSign, pluginPack } from './commands/plugin';
 import {
 	agentRunAppendEvent,
@@ -359,13 +308,6 @@ list
 	.action(listAgents);
 
 list
-	.command('playbooks')
-	.description('List playbooks (optionally filter by agent)')
-	.option('-a, --agent <id>', 'Agent ID (shows all if not specified)')
-	.option('--json', 'Output as JSON lines (for scripting)')
-	.action(listPlaybooks);
-
-list
 	.command('sessions <agent-id>')
 	.description('List agent sessions (most recent first)')
 	.option('-l, --limit <count>', 'Maximum number of sessions to show (default: 25)')
@@ -405,113 +347,6 @@ show
 	.description('Show agent details including history and usage stats')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(showAgent);
-
-show
-	.command('playbook <id>')
-	.description('Show detailed information about a playbook')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(showPlaybook);
-
-// Playbook command (lazy-loaded to keep CLI startup lean)
-program
-	.command('playbook <playbook-id>')
-	.description('Run a playbook')
-	.option('--dry-run', 'Show what would be executed without running')
-	.option('--no-history', 'Do not write history entries')
-	.option('--json', 'Output as JSON lines (for scripting)')
-	.option('--debug', 'Show detailed debug output for troubleshooting')
-	.option('--verbose', 'Show full prompt sent to agent on each iteration')
-	.option('--no-synopsis', 'Skip synopsis generation after each task (reduces overhead)')
-	.option('--wait', 'Wait for agent to become available if busy')
-	.option(
-		'--model <model>',
-		"Model to use for this run only, overriding the agent's configured default"
-	)
-	.option(
-		'--effort <effort>',
-		"Reasoning effort for this run only, overriding the agent's configured default"
-	)
-	.option(
-		'--ignore-model-hints',
-		'Ignore CLDEX:MODEL markers in the documents and run every task at --model/--effort (or the agent default)'
-	)
-	.action(async (playbookId: string, options: Record<string, unknown>) => {
-		const { runPlaybook } = await import('./commands/run-playbook');
-		return runPlaybook(playbookId, options);
-	});
-
-// Goal-Driven Auto Run command (lazy-loaded)
-program
-	.command('goal-run <agent-id> <goal>')
-	.description('Launch a Goal-Driven Auto Run: pursue a free-text goal until done')
-	.option('--exit-criteria <text>', 'What "done" looks like and when to declare a deadlock')
-	.option('--max-iterations <n>', 'Cap iterations (default: infinite)')
-	.option('--no-history', 'Do not write history entries')
-	.option('--json', 'Output as JSON lines (for scripting)')
-	.option('--verbose', 'Show full prompt sent to agent on each iteration')
-	.option('--visible', 'Run inside the Cldex desktop app (visible Auto Run) instead of headlessly')
-	.option('--wait', 'With --visible, wait for the agent to become available if busy')
-	.option(
-		'--model <model>',
-		"Model to use for this run only, overriding the agent's configured default"
-	)
-	.option(
-		'--effort <effort>',
-		"Reasoning effort for this run only, overriding the agent's configured default"
-	)
-	.action(async (agentId: string, goal: string, options: Record<string, unknown>) => {
-		const { goalRun } = await import('./commands/goal-run');
-		return goalRun(agentId, goal, options);
-	});
-
-// Run-doc command - run raw Auto Run documents headlessly without saving a
-// playbook first. Self-contained (spawns the agent itself); unlike
-// `auto-run --launch` it does not route through the desktop renderer, so it
-// works whether or not the Cldex window is open.
-program
-	.command('run-doc <docs...>')
-	.description('Run one or more Auto Run documents headlessly (no saved playbook required)')
-	.requiredOption(
-		'-a, --agent <id>',
-		'Target agent by ID or name (use "cldex-cli list agents" to find agents)'
-	)
-	.option('-p, --prompt <text>', 'Custom prompt for the run (defaults to the Auto Run prompt)')
-	.option('--loop', 'Enable looping')
-	.option('--max-loops <n>', 'Maximum loop count (implies --loop)')
-	.option('--reset-on-completion', 'Enable reset-on-completion for all documents')
-	.option('--dry-run', 'Show what would be executed without running')
-	.option('--no-history', 'Do not write history entries')
-	.option('--json', 'Output as JSON lines (for scripting)')
-	.option('--debug', 'Show detailed debug output for troubleshooting')
-	.option('--verbose', 'Show full prompt sent to agent on each iteration')
-	.option('--no-synopsis', 'Skip synopsis generation after each task (reduces overhead)')
-	.option('--wait', 'Wait for agent to become available if busy')
-	.option(
-		'--model <model>',
-		"Model to use for this run only, overriding the agent's configured default"
-	)
-	.option(
-		'--effort <effort>',
-		"Reasoning effort for this run only, overriding the agent's configured default"
-	)
-	.option(
-		'--ignore-model-hints',
-		'Ignore CLDEX:MODEL markers in the documents and run every task at --model/--effort (or the agent default)'
-	)
-	.action(async (docs: string[], options: Record<string, unknown>) => {
-		const { runDoc } = await import('./commands/run-doc');
-		return runDoc(docs, options as never);
-	});
-
-// Clean command
-const clean = program.command('clean').description('Clean up orphaned resources');
-
-clean
-	.command('playbooks')
-	.description('Remove playbooks for deleted sessions')
-	.option('--dry-run', 'Show what would be removed without actually removing')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cleanPlaybooks);
 
 // Send command - run an agent locally and return its response synchronously.
 // For desktop-handoff workflows, use `cldex-cli dispatch` instead.
@@ -1198,167 +1033,6 @@ program
 	.option('--json', 'Output as JSON (for scripting)')
 	.action(filesRoot);
 
-// Refresh auto-run command - refresh Auto Run documents in the Cldex desktop app
-program
-	.command('refresh-auto-run')
-	.description('Refresh Auto Run documents in the Cldex desktop app')
-	.option('-a, --agent <id>', 'Target agent by ID (defaults to active)')
-	.option('--background', 'Refresh without switching to the target agent (default)')
-	.option('--focus', 'Switch to the target agent while refreshing')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(refreshAutoRun);
-
-// Auto-run command - configure and optionally launch an auto-run session
-program
-	.command('auto-run <docs...>')
-	.description('Configure and optionally launch an auto-run with documents')
-	.option('-a, --agent <id>', 'Target agent by ID (use "cldex-cli list agents" to find IDs)')
-	.option('-p, --prompt <text>', 'Custom prompt for the auto-run')
-	.option('--loop', 'Enable looping')
-	.option('--max-loops <n>', 'Maximum loop count (implies --loop)')
-	.option('--save-as <name>', "Save as a playbook with this name (don't launch)")
-	.option('--launch', 'Start the auto-run immediately (default: just configure)')
-	.option('--reset-on-completion', 'Enable reset-on-completion for all documents')
-	.option(
-		'--worktree',
-		'Run the auto-run inside a git worktree (requires --launch, --branch, --worktree-path)'
-	)
-	.option('--branch <name>', 'Branch name for the worktree (created if it does not exist)')
-	.option(
-		'--base-branch <name>',
-		'Ref the new branch should be based on when it does not yet exist (e.g. "rc" or "main"). Defaults to the main repo HEAD.'
-	)
-	.option(
-		'--worktree-path <path>',
-		'Filesystem path for the worktree (must be a sibling of the repo)'
-	)
-	.option('--create-pr', 'Open a GitHub PR when the auto-run completes successfully')
-	.option(
-		'--pr-target-branch <branch>',
-		'Target branch for the PR (defaults to the repo default branch)'
-	)
-	.option(
-		'--model <model>',
-		"Model to use for this run only, overriding the agent's configured default"
-	)
-	.option(
-		'--effort <effort>',
-		"Reasoning effort for this run only, overriding the agent's configured default"
-	)
-	.option(
-		'--ignore-model-hints',
-		'Ignore CLDEX:MODEL markers in the documents and run every task at --model/--effort (or the agent default)'
-	)
-	.option(
-		'--queue',
-		'Launch now if the agent is idle, otherwise queue behind its current Auto Run (implies --launch; list with auto-run-queue)'
-	)
-	.action(autoRun);
-
-// Auto Run queue - the runs `auto-run --queue` stacked behind an agent's current run.
-program
-	.command('auto-run-queue')
-	.description(
-		"List the Auto Runs queued behind an agent's current run, or remove, clear, or resume them"
-	)
-	.option('-a, --agent <id>', 'Target agent ID (list: omit to show every agent with a queue)')
-	.option('--remove <queueId>', 'Remove one queued run by its queue ID (or a unique prefix)')
-	.option('--clear', 'Remove every queued run for the agent')
-	.option(
-		'--resume',
-		'Release a held queue (after a Stop or a failed launch) and start the next run if the agent is idle'
-	)
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(autoRunQueue);
-
-// Auto Run control commands - stop a run and recover from an error pause. These
-// complement `auto-run` (which launches) for full lifecycle control.
-program
-	.command('stop-auto-run')
-	.description('Stop the active Auto Run for an agent')
-	.requiredOption('-a, --agent <id>', 'Target agent ID')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => stopAutoRun(options.agent, options));
-
-program
-	.command('resume-auto-run')
-	.description('Resume an Auto Run that paused on an error')
-	.requiredOption('-a, --agent <id>', 'Target agent ID')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => resumeAutoRun(options.agent, options));
-
-program
-	.command('skip-auto-run')
-	.description('Skip the current document of an error-paused Auto Run and continue')
-	.requiredOption('-a, --agent <id>', 'Target agent ID')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => skipAutoRun(options.agent, options));
-
-program
-	.command('abort-auto-run')
-	.description('Abort an error-paused Auto Run')
-	.requiredOption('-a, --agent <id>', 'Target agent ID')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => abortAutoRun(options.agent, options));
-
-program
-	.command('reset-auto-run-tasks <filename>')
-	.description('Reset all completed [x] tasks back to [ ] in an Auto Run document')
-	.requiredOption('-a, --agent <id>', 'Target agent ID')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((filename, options) => resetAutoRunTasks(options.agent, filename, options));
-
-program
-	.command('auto-run-status')
-	.description('Show whether an Auto Run is active and its document/task progress')
-	.requiredOption('-a, --agent <id>', 'Target agent ID')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => autoRunStatus(options.agent, options));
-
-program
-	.command('auto-run-folder <path>')
-	.description(
-		"Point an agent at a different Auto Run folder (relative paths resolve against this shell's cwd)"
-	)
-	.requiredOption('-a, --agent <id>', 'Target agent ID')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((folder, options) => autoRunFolder(options.agent, folder, options));
-
-// Steering commands - the CLI half of the Thought Stream's Steer Auto Run bar.
-// A note parks until the run dispatches its next task, then opens that task's
-// prompt. Named for Auto Run because "steering" also means typing into a live
-// chat turn, which is a different mechanism with no CLI verb here.
-const steerAutoRun = program
-	.command('steer-auto-run')
-	.description('Course-correct a running Auto Run without stopping it');
-
-steerAutoRun
-	.command('send <note>')
-	.description('Send a steering note; it is delivered at the start of the next task')
-	.requiredOption('-a, --agent <id>', 'Agent whose Auto Run to steer')
-	.option('--background', 'Queue it without flashing the "Steering note queued" confirmation')
-	.option('--focus', 'Show the confirmation flash (the default)')
-	.option('--json', 'Output the stored note as JSON')
-	.action(steerAutoRunSend);
-
-steerAutoRun
-	.command('list')
-	.description('Show the notes still waiting, and each delivered note with its task reply')
-	.requiredOption('-a, --agent <id>', 'Agent whose steering notes to read')
-	.option('--background', 'Accepted and ignored: reading the notes changes nothing on screen')
-	.option('--focus', 'Accepted and ignored: reading the notes changes nothing on screen')
-	.option('--json', 'Output as JSON, including each full reply')
-	.action(steerAutoRunList);
-
-steerAutoRun
-	.command('cancel <note-id>')
-	.description('Take back a note no task has read yet (accepts a unique id prefix)')
-	.requiredOption('-a, --agent <id>', 'Agent that holds the note')
-	.option('--background', 'Accepted and ignored: cancelling a note raises no notice')
-	.option('--focus', 'Accepted and ignored: cancelling a note raises no notice')
-	.option('--json', 'Output the cancelled note as JSON')
-	.action(steerAutoRunCancel);
-
 // Git Diff review comments - the CLI half of the Git Diff viewer's Review tray.
 // Comments are pinned to lines of the agent's current diff and sent to it as
 // one prompt, each with its path:lines and hunk.
@@ -1527,249 +1201,6 @@ promptLink
 	.option('--focus', 'Accepted and ignored: revoking changes nothing on screen')
 	.option('--json', 'Output the revoked link as JSON')
 	.action(promptLinkRevoke);
-
-// Playbook Exchange - browse and install community playbooks
-const marketplace = program
-	.command('marketplace')
-	.description('Browse and import Playbook Exchange playbooks (the modal: `open marketplace`)');
-
-marketplace
-	.command('list')
-	.description('List playbooks in the official + local catalog')
-	.option('-c, --category <name>', 'Only this category')
-	.option('-s, --search <text>', 'Match id, title, description, or tags')
-	.option('--refresh', 'Bypass the catalog cache')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(marketplaceList);
-
-marketplace
-	.command('show <playbook-id>')
-	.description("Show a playbook's details, documents, and README")
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(marketplaceShow);
-
-marketplace
-	.command('import <playbook-id>')
-	.description("Install a playbook into an agent's Auto Run folder")
-	.requiredOption('-a, --agent <id>', 'Target agent ID')
-	.option('-f, --folder <name>', 'Folder name under the Auto Run folder (default: from the title)')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(marketplaceImport);
-
-// Remove playbook command - delete a saved playbook from an agent
-program
-	.command('remove-playbook <agent-id> <playbook-id>')
-	.description('Remove a saved playbook from an agent (find IDs via "list playbooks -a <agent>")')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((agentId, playbookId, options) => removePlaybook(agentId, playbookId, options));
-
-// Cue commands - interact with Cldex Cue automation
-const cue = program.command('cue').description('Interact with Cldex Cue automation');
-
-cue
-	.command('trigger <subscription-name>')
-	.description('Manually trigger a Cue subscription by name')
-	.option('-p, --prompt <text>', 'Override the subscription prompt with custom text')
-	.option('--json', 'Output as JSON (for scripting)')
-	.option('--source-agent-id <id>', 'Agent ID to pass as source context for write-back')
-	.action(cueTrigger);
-
-cue
-	.command('list')
-	.description('List all Cue subscriptions across agents')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cueList);
-
-cue
-	.command('status')
-	.description('Show whether the Cue engine is running, stopped, or blocked by a lease')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cueStatus);
-
-// Read or change the model one subscription runs on. No setting flag = read.
-// Works with the desktop app closed; the engine's YAML watcher picks it up.
-cue
-	.command('model <subscription-name>')
-	.description(
-		'Show or set the model tier, exact model, and effort a Cue subscription runs at (no setting flag = show)'
-	)
-	.option('-a, --agent <id-or-name>', 'Scope to one agent (required when the name exists on two)')
-	.option('--tier <level>', 'Model tier: low, medium, high (mapped per provider)')
-	.option('--model <id>', 'Exact model id (instead of --tier)')
-	.option('--effort <level>', 'Effort: low, medium, high (mapped per provider)')
-	.option('--clear-model', "Remove the tier / model and use the agent's own model")
-	.option('--clear-effort', "Remove the effort and use the agent's own effort")
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cueModel);
-
-cue
-	.command('enable <subscription>')
-	.description('Turn a Cue subscription on (name, or the full id from `cue list --json`)')
-	.option('-a, --agent <id>', 'Disambiguate a name several agents share')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cueEnable);
-
-cue
-	.command('disable <subscription>')
-	.description('Turn a Cue subscription off without deleting it')
-	.option('-a, --agent <id>', 'Disambiguate a name several agents share')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cueDisable);
-
-// Suspend / resume whole pipelines - the Pipeline List's Suspend and Resume
-// buttons. Writes the agents' cue.yaml directly, so it works with the app closed.
-cue
-	.command('pipelines')
-	.description('List Cue pipelines with their owning agent, group, and suspended state')
-	.option('-a, --agent <id-or-name>', 'Only pipelines this agent owns')
-	.option('-g, --group <id-or-name>', 'Only pipelines owned by an agent in this Left Bar group')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cuePipelines);
-
-cue
-	.command('suspend [pipelines...]')
-	.description(
-		'Switch off every subscription of the named pipelines, or of every pipeline an agent or group owns'
-	)
-	.option('-a, --agent <id-or-name>', 'Suspend every pipeline this agent owns')
-	.option(
-		'-g, --group <id-or-name>',
-		'Suspend every pipeline owned by an agent in this Left Bar group'
-	)
-	.option('--dry-run', 'Show which pipelines would change without writing anything')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cueSuspend);
-
-cue
-	.command('resume [pipelines...]')
-	.description(
-		'Switch every subscription of the named pipelines back on, or of every pipeline an agent or group owns'
-	)
-	.option('-a, --agent <id-or-name>', 'Resume every pipeline this agent owns')
-	.option(
-		'-g, --group <id-or-name>',
-		'Resume every pipeline owned by an agent in this Left Bar group'
-	)
-	.option('--dry-run', 'Show which pipelines would change without writing anything')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cueResume);
-
-cue
-	.command('fleet')
-	.description(
-		'The Cue Dashboard: runs per hour over the last day, the next fires, what triggers what, and what needs attention'
-	)
-	.option('--hour <hour>', 'List what ran in one local hour (0-23, or a timestamp)')
-	.option('--heartbeats', 'Count time.heartbeat runs too (hidden by default, like the Dashboard)')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cueFleet);
-
-cue
-	.command('activity')
-	.description('Show recent Cue runs, newest first')
-	.option('-a, --agent <id>', 'Only runs for this agent')
-	.option('-n, --limit <n>', 'How many runs to show (default 20)')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cueActivity);
-
-// Cue schedule - author / inspect / edit / cancel Scheduled Tasks (the
-// clock-driven subscriptions: time.once, time.scheduled, time.heartbeat).
-// Primary agent surface for "in 20 minutes do X", "remind me at 4pm…", and
-// "every weekday at 9am…" - writes directly to the agent's `.cldex/cue.yaml`
-// so it works without the desktop app running. The same tasks are listed and
-// editable in the app under Cldex Cue → Scheduled Tasks. See
-// `cue-schedule.ts` for the full flag matrix.
-cue
-	.command('schedule')
-	.description('Create a scheduled task (or --list / --cancel / --reschedule / --pause)')
-	.option('--in <duration>', 'One-shot: fire after a relative delay (e.g. 30s, 20m, 2h, 1d)')
-	.option('--at <timestamp>', 'One-shot: fire at ISO-8601 timestamp or "YYYY-MM-DD HH:MM" (local)')
-	.option('--daily-at <times>', 'Repeating: comma-separated HH:MM times (e.g. 09:00,17:30)')
-	.option('--days <days>', 'Limit --daily-at to these days (e.g. mon,tue,wed,thu,fri)')
-	.option('--every <duration>', 'Repeating: fire on an interval (e.g. 30m, 2h, 1d)')
-	.option('--list', 'List scheduled tasks across agents')
-	.option('--kind <kind>', 'Filter --list by kind: once, daily, interval, all (default: all)')
-	.option('--cancel <name>', 'Cancel a scheduled task by name')
-	.option('--reschedule <name>', 'Change when an existing task fires (pass the timing flag too)')
-	.option('--pause <name>', 'Disable a task without deleting it')
-	.option('--resume <name>', 'Re-enable a paused task')
-	.option('-a, --agent <id-or-name>', 'Target agent (required when creating; scopes other modes)')
-	.option('-p, --prompt <text>', 'Prompt to send when the task fires')
-	.option(
-		'--tab <tab-id>',
-		'Deliver the prompt into this existing AI tab of --agent (waits behind a busy turn, marks the tab unread, never moves the view; a closed tab falls back to a new tab + toast)'
-	)
-	.option(
-		'--here',
-		'Like --tab, for the AI tab this command runs from (an agent scheduling its own follow-up); --agent defaults to that agent'
-	)
-	.option('--notify', 'Show a toast notification when the task fires')
-	.option('--sticky', 'Make the notify toast sticky (requires --notify)')
-	.option('-m, --message <text>', 'Body for the notify toast (defaults to label/prompt)')
-	.option('-n, --name <name>', 'Custom subscription name (auto-generated when omitted)')
-	.option('-l, --label <text>', 'Human-readable label (defaults to truncated prompt)')
-	.option('--pipeline <name>', 'Pipeline name (default: Tasks)')
-	.option('--grace-minutes <n>', 'Override the default 360-minute grace window')
-	.option(
-		'--tier <level>',
-		'Model tier for the prompt run: low, medium, high (mapped per provider)'
-	)
-	.option('--model <id>', 'Exact model id for the prompt run (instead of --tier)')
-	.option('--effort <level>', 'Effort for the prompt run: low, medium, high (mapped per provider)')
-	.option(
-		'--keep-on-failure',
-		'Keep the subscription on a failed/timed-out run (default: self-destructs on both success and failure)'
-	)
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cueSchedule);
-
-// Cue pipeline subcommands - manage entries in cue-pipeline-layout.json.
-// Designed for batch scaffolding (e.g. PowerShell scripts that bootstrap
-// a fleet of project agents with a templated pipeline). All mutations go
-// through the daemon so they don't race with the desktop app's own writes.
-const cuePipeline = cue
-	.command('pipeline')
-	.description('Manage Cue pipeline layout entries (cue-pipeline-layout.json)');
-
-cuePipeline
-	.command('list')
-	.description('List all pipelines in the layout file')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cuePipelineList);
-
-cuePipeline
-	.command('get <name>')
-	.description('Print one pipeline entry as JSON to stdout')
-	.option('--json', 'Output as JSON (default; flag kept for parity)')
-	.action(cuePipelineGet);
-
-cuePipeline
-	.command('export <name>')
-	.description('Alias for `get`: print one pipeline entry as JSON to stdout')
-	.option('--json', 'Output as JSON (default; flag kept for parity)')
-	.action(cuePipelineExport);
-
-cuePipeline
-	.command('add <name>')
-	.description('Add a new pipeline entry from a JSON file')
-	.requiredOption('--from <file>', 'JSON file with one pipeline entry (matches `get` output)')
-	.option('--force', 'Replace any existing pipeline with the same name/id')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cuePipelineAdd);
-
-cuePipeline
-	.command('replace <name>')
-	.description('Replace an existing pipeline entry from a JSON file')
-	.requiredOption('--from <file>', 'JSON file with one pipeline entry (matches `get` output)')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cuePipelineReplace);
-
-cuePipeline
-	.command('remove <name>')
-	.description('Remove a pipeline entry by name or id')
-	.option('--force', 'Suppress the no-op error when the pipeline is already absent')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action(cuePipelineRemove);
 
 // Director's Notes commands
 const directorNotes = program
@@ -2595,7 +2026,7 @@ encore
 
 encore
 	.command('enable <feature>')
-	.description('Enable an Encore feature (directorNotes, usageStats, symphony, cldexCue, pianola)')
+	.description('Enable an available extension')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((feature, options) => encoreSet(feature, true, options));
 
@@ -2604,179 +2035,6 @@ encore
 	.description('Disable an Encore feature')
 	.option('--json', 'Output as JSON (for scripting)')
 	.action((feature, options) => encoreSet(feature, false, options));
-
-// Pianola - the autonomous manager agent (Encore-gated, off by default).
-const pianola = program
-	.command('pianola')
-	.description('Pianola manager agent: watch tabs, auto-answer or escalate per your rules');
-
-pianola
-	.command('watch <tab-id>')
-	.description('Watch a desktop tab and act on awaiting-input prompts per your rules')
-	.option('--agent <agent-id>', 'Agent id to dispatch answers to (defaults to the tab owner)')
-	.option('--interval <seconds>', 'Polling interval in seconds (default 5)')
-	.option(
-		'--idle-hours <hours>',
-		'Stop watching after this many hours with no tab activity (default 6, 0 = never)'
-	)
-	.option('--dry-run', 'Classify and record decisions but never send a message')
-	.option('--once', 'Run a single iteration instead of looping')
-	.option('--json', 'Reserved for scripting; affects the disabled-feature error only')
-	.action((tabId, options) => pianolaWatch(tabId, options));
-
-pianola
-	.command('rules')
-	.description('List the configured Pianola rules')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => pianolaRules(options));
-
-pianola
-	.command('add-rule')
-	.description(
-		'Add a Pianola rule (how the manager agent turns a conversation into a durable rule)'
-	)
-	.option('--scope <scope>', 'global | project | tab (default global)')
-	.option('--scope-id <id>', 'Project path (scope project) or tab id (scope tab)')
-	.option('--action <action>', 'auto_answer | escalate | ignore (required)')
-	.option('--answer <text>', 'Reply text (required for auto_answer)')
-	.option('--max-risk <risk>', 'Only fire when risk is at most: low | medium | high')
-	.option('--kinds <list>', 'Comma list of signal kinds: question,blocked,none')
-	.option('--topic-includes <list>', 'Comma list of case-insensitive topic substrings')
-	.option('--priority <n>', 'Lower runs first (default 100)')
-	.option('--description <text>', 'Human-readable description')
-	.option('--disabled', 'Create the rule disabled')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => pianolaAddRule(options));
-
-pianola
-	.command('learn')
-	.description(
-		'Crawl installed CLI transcripts into a labeled decision corpus (Claude Code + Codex)'
-	)
-	.option('--agent <list>', 'Comma list of agents to crawl: claude-code,codex (default both)')
-	.option('--limit <n>', 'Max sessions per agent, newest first (default 300)')
-	.option('--since <date>', 'Only crawl transcripts modified on/after this date (e.g. 2026-06-01)')
-	.option(
-		'--project <substr>',
-		'Only keep decisions from sessions whose path contains this substring'
-	)
-	.option('--exclude <substr>', 'Drop decisions from sessions whose path contains this substring')
-	.option(
-		'--max-pairs <n>',
-		'Max decision pairs to print inline when --out is not used (default 200)'
-	)
-	.option('--out <file>', 'Write the full corpus JSON to a file instead of stdout')
-	.option('--json', 'Compact JSON output (for scripting)')
-	.action((options) => pianolaLearn(options));
-
-pianola
-	.command('profile')
-	.description('Read a learned decision profile (per-project with --project, else global)')
-	.option('--project <path>', 'Project path to read the profile for (falls back to global)')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => pianolaProfile(options));
-
-pianola
-	.command('set-profile')
-	.description('Save a learned decision profile from --file or stdin (per-project or global)')
-	.option('--project <path>', 'Project path this profile is for (omit for the global profile)')
-	.option('--file <path>', 'Read the profile markdown from this file (else reads stdin)')
-	.option('--pair-count <n>', 'How many decision pairs this profile was synthesized from')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => pianolaSetProfile(options));
-
-pianola
-	.command('log')
-	.description('Show recent Pianola decisions from the audit log')
-	.option('--limit <n>', 'Maximum number of records to show (default 20)')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => pianolaLog(options));
-
-// Pianola plan - author and inspect task DAGs the orchestrator runs.
-const pianolaPlan = pianola
-	.command('plan')
-	.description('Author and inspect Pianola task plans (DAGs)');
-
-pianolaPlan
-	.command('set')
-	.description('Save a plan from --file or piped stdin (validated before write)')
-	.option('--file <path>', 'Read the plan JSON from this file (else reads stdin)')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => pianolaPlanSet(options));
-
-pianolaPlan
-	.command('list')
-	.description('List saved plans with a progress summary')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => pianolaPlanList(options));
-
-pianolaPlan
-	.command('show <planId>')
-	.description('Show one plan: its tasks, statuses, and dependencies')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((planId, options) => pianolaPlanShow(planId, options));
-
-pianola
-	.command('orchestrate <planId>')
-	.description('Run a saved plan to completion, dispatching tasks as their dependencies finish')
-	.option('--interval <seconds>', 'Polling interval in seconds (default 5)')
-	.option('--concurrency <n>', 'Max tasks running at once (default 3)')
-	.option('--once', 'Run a single iteration instead of looping')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((planId, options) => pianolaOrchestrate(planId, options));
-
-// Pianola supervise - register background targets the desktop keeps alive
-// (restart on crash, relaunch on app start, visible health). These write the
-// shared supervisor store; the running app reconciles within ~1s.
-const pianolaSupervise = pianola
-	.command('supervise')
-	.description(
-		'Register desktop-supervised watchers and orchestrations (survive crashes/restarts)'
-	);
-
-pianolaSupervise
-	.command('watch <tabId>')
-	.description('Register a supervised tab watcher the desktop keeps alive')
-	.option('--agent <agent-id>', 'Agent id to dispatch answers to (required)')
-	.option('--interval <seconds>', 'Polling interval in seconds (default 5)')
-	.option(
-		'--idle-hours <hours>',
-		'Retire the watcher after this many hours with no tab activity (default 6, 0 = never)'
-	)
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((tabId, options) => pianolaSuperviseWatch(tabId, options));
-
-pianolaSupervise
-	.command('orchestrate <planId>')
-	.description('Register a supervised plan orchestration the desktop keeps alive')
-	.option('--concurrency <n>', 'Max tasks running at once (default 3)')
-	.option('--interval <seconds>', 'Polling interval in seconds (default 5)')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((planId, options) => pianolaSuperviseOrchestrate(planId, options));
-
-pianolaSupervise
-	.command('list')
-	.description('List registered supervised targets')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((options) => pianolaSuperviseList(options));
-
-pianolaSupervise
-	.command('remove <id>')
-	.description('Unregister a supervised target by id (the desktop stops its child)')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((id, options) => pianolaSuperviseRemove(id, options));
-
-pianolaSupervise
-	.command('enable <id>')
-	.description('Enable a supervised target by id')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((id, options) => pianolaSuperviseSetEnabled(id, true, options));
-
-pianolaSupervise
-	.command('disable <id>')
-	.description('Disable a supervised target by id (the desktop stops its child)')
-	.option('--json', 'Output as JSON (for scripting)')
-	.action((id, options) => pianolaSuperviseSetEnabled(id, false, options));
 
 // Prompts command - read Cldex's bundled or user-customized system prompts.
 // Designed for agent self-fetch: parent prompts reference includes via `{{REF:_name}}`
@@ -3272,21 +2530,6 @@ program
 	.option('-r, --range <range>', 'Time range: day, week, month, quarter, year, all (default: week)')
 	.option('--json', 'Output totals, delegated share, and the per-day split as JSON')
 	.action(statsDelegation);
-
-program
-	.command('stats-cue')
-	.description(
-		'Show the Usage Dashboard Cue tab: run totals, durations, and per-pipeline breakdowns'
-	)
-	.option('-r, --range <range>', 'Time range: day, week, month, quarter, year, all (default: week)')
-	.option(
-		'--exclude-trigger <type>',
-		'Leave out a trigger type, like the Cue tab filter chips (repeatable)',
-		(value: string, prev: string[]) => [...prev, value],
-		[] as string[]
-	)
-	.option('--json', 'Output the full Cue statistics object as JSON')
-	.action(statsCue);
 
 program
 	.command('stats-plan-usage')

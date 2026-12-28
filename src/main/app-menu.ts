@@ -108,7 +108,6 @@ const VIEW_MENU_COMMANDS: MenuEntry[] = [
 	'separator',
 	{ label: 'Files', shortcutId: 'goToFiles' },
 	{ label: 'History', shortcutId: 'goToHistory' },
-	{ label: 'Auto Run', shortcutId: 'goToAutoRun' },
 	'separator',
 	{ label: 'Previous Tab', shortcutId: 'prevTab' },
 	{ label: 'Next Tab', shortcutId: 'nextTab' },

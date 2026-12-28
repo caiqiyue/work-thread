@@ -16,8 +16,6 @@ const FEATURES: Record<string, string> = {
 	directorNotes: "Director's Notes",
 	usageStats: 'Usage Dashboard',
 	symphony: 'Cldex Symphony',
-	cldexCue: 'Cldex Cue',
-	pianola: 'Pianola (Manager Agent)',
 	promptLinks: 'Prompt Links',
 };
 
@@ -31,13 +29,6 @@ const ALIASES: Record<string, string> = {
 	stats: 'usageStats',
 	dashboard: 'usageStats',
 	'cldex-symphony': 'symphony',
-	cue: 'cldexCue',
-	cldexcue: 'cldexCue',
-	'auto-pilot': 'pianola',
-	autopilot: 'pianola',
-	pilot: 'pianola',
-	manager: 'pianola',
-	'manager-agent': 'pianola',
 	'prompt-links': 'promptLinks',
 	promptlinks: 'promptLinks',
 	'prompt-link': 'promptLinks',

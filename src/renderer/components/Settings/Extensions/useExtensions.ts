@@ -302,7 +302,9 @@ export function useExtensions(): UseExtensionsResult {
 		[]
 	);
 
-	const extensions = buildExtensions(encoreFeatures, plugins);
+	const extensions = buildExtensions(encoreFeatures, plugins).filter(
+		(extension) => extension.flag !== 'cldexCue' && extension.flag !== 'pianola'
+	);
 
 	return {
 		extensions,

@@ -34,7 +34,7 @@ export const AUTOMATION_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 		description:
 			'Globally disable Auto Run. When true, prevents all Auto Run operations from starting.',
 		type: 'boolean',
-		default: false,
+		default: true,
 		category: 'advanced',
 	},
 	dotfilesToggleHidden: {

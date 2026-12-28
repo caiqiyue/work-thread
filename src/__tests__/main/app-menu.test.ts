@@ -158,7 +158,7 @@ describe('app menu', () => {
 		const view = menuNamed('View');
 		expect(shortcutOf(itemNamed(view, 'Switch AI / Shell Mode'))).toBe('⌘J');
 		expect(shortcutOf(itemNamed(view, 'Toggle Left Panel'))).toBe('⌥⌘←');
-		expect(shortcutOf(itemNamed(view, 'Auto Run'))).toBe('⌘⇧1');
+		expect(view.submenu?.some((item) => nameOf(item) === 'Auto Run')).toBe(false);
 		expect(shortcutOf(itemNamed(menuNamed('File'), 'Remove Agent'))).toBe('⌘⇧⌫');
 	});
 
