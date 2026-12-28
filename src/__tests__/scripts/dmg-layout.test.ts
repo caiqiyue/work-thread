@@ -1,7 +1,7 @@
 /**
  * The macOS DMG window: electron-builder places the icons from `build.dmg` in
- * package.json, and build/dmg/background.svg draws the arrow and the label
- * pills around those positions. The two files must agree.
+ * package.json, and build/dmg/background.svg draws the arrow and title
+ * between those positions. The two files must agree.
  *
  * electron-builder uses the pixel size of the image as the window size and
  * ignores `dmg.window`, so the first TIFF image must be the 1x one.
@@ -10,7 +10,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import path from 'path';
-import { contrastRatio } from '../../shared/colorContrast';
 
 const root = path.join(__dirname, '../../..');
 const { build } = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf-8')) as {
@@ -61,16 +60,10 @@ describe('DMG window layout', () => {
 		]);
 	});
 
-	it('draws a pill centered under each icon that black and white labels can sit on', () => {
-		const pills = [
-			...svg.matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)"[^>]* fill="(#[0-9a-f]{6})"/g),
-		];
-		expect(pills.map(([, x, , width]) => Number(x) + Number(width) / 2)).toEqual(
-			build.dmg.contents.map((item) => item.x)
-		);
-		for (const [, , , , fill] of pills) {
-			expect(contrastRatio('#000000', fill)).toBeGreaterThanOrEqual(4.5);
-			expect(contrastRatio('#ffffff', fill)).toBeGreaterThanOrEqual(4.5);
-		}
+	it('draws the cldex title and an arrow between the app and Applications', () => {
+		expect(svg).toContain('Drag cldex into Applications');
+		const [, start, end] = svg.match(/M(\d+) 168H(\d+)/)!;
+		expect(Number(start)).toBeGreaterThan(build.dmg.contents[0].x);
+		expect(Number(end)).toBeLessThan(build.dmg.contents[1].x);
 	});
 });

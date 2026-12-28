@@ -5,13 +5,13 @@ describe('buildCldexUrl', () => {
 	it('appends theme ID as query parameter for built-in themes', () => {
 		useSettingsStore.setState({ activeThemeId: 'dracula' });
 		const url = buildCldexUrl('https://github.com/caiqiyue/work-thread');
-		expect(url).toBe('https://cldex.invalid/?theme=dracula');
+		expect(url).toBe('https://github.com/caiqiyue/work-thread?theme=dracula');
 	});
 
 	it('preserves existing path segments', () => {
 		useSettingsStore.setState({ activeThemeId: 'nord' });
-		const url = buildCldexUrl('https://cldex.invalid/discord');
-		expect(url).toBe('https://cldex.invalid/discord?theme=nord');
+		const url = buildCldexUrl('https://github.com/caiqiyue/work-thread/issues');
+		expect(url).toBe('https://github.com/caiqiyue/work-thread/issues?theme=nord');
 	});
 
 	it('preserves existing query parameters', () => {
@@ -26,7 +26,7 @@ describe('buildCldexUrl', () => {
 		useSettingsStore.setState({ activeThemeId: 'custom' });
 		// custom theme defaults to dracula which is dark mode
 		const url = buildCldexUrl('https://github.com/caiqiyue/work-thread');
-		expect(url).toBe('https://cldex.invalid/?theme=dark');
+		expect(url).toBe('https://github.com/caiqiyue/work-thread?theme=dark');
 	});
 
 	it('works with all 16 built-in theme IDs', () => {
