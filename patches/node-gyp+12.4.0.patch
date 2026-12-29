@@ -1,0 +1,11 @@
+diff --git a/node_modules/node-gyp/lib/install.js b/node_modules/node-gyp/lib/install.js
+--- a/node_modules/node-gyp/lib/install.js
++++ b/node_modules/node-gyp/lib/install.js
+@@ -232,5 +232,6 @@
+                 log.verbose('content checksum', filename, checksum)
+               }),
+-              tar.extract({
++              async input => tar.extract({
++                input,
+                 strip: 1,
+                 cwd: tarExtractDir,

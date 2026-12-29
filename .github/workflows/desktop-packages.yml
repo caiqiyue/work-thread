@@ -1,0 +1,42 @@
+name: Build desktop packages
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: --mac dmg --arm64
+            files: release/*.dmg
+          - os: windows-latest
+            target: --win --x64
+            files: release/*.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:main && npm run build:renderer && npm run build:web-desktop
+      - run: npm run build:cli && npm run build:cldex-p && npm run build:permission-relay-bridge
+      - run: npx --no-install electron-builder ${{ matrix.target }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Upload packages to the matching draft only
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag="v$(node -p 'require("./package.json").version')"
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+          gh release upload "$tag" ${{ matrix.files }} --clobber

@@ -1,0 +1,36 @@
+name: Desktop compatibility
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit
+      - run: npm run build:main
+      - run: npm run build:renderer
+      - run: >-
+          npx --no-install vitest run
+          src/__tests__/scripts/ensure-native-runtime.test.ts
+          src/__tests__/main/stats/integration.test.ts
+          src/__tests__/main/ipc/handlers/windowsTmux.test.ts
+          src/__tests__/main/feishu.test.ts
+          src/__tests__/main/projectSkills.test.ts
+          src/__tests__/renderer/harness.test.ts
+          src/__tests__/renderer/HarnessController.test.tsx
