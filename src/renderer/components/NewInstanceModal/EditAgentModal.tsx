@@ -19,6 +19,7 @@ import { MODAL_PRIORITIES } from '../../constants/modalPriorities';
 import { validateEditSession } from '../../utils/sessionValidation';
 import { FormInput } from '../ui/FormInput';
 import { Modal, ModalFooter } from '../ui/Modal';
+import { ProjectSkillsSection } from '../shared/ProjectSkillsSection';
 import { AdditionalDirectoriesSection } from '../shared/AdditionalDirectoriesSection';
 import { AgentConfigPanel } from '../shared/AgentConfigPanel';
 import { useHomeDir } from '../../hooks/utils/useHomeDir';
@@ -27,6 +28,7 @@ import { getEffortConfigKey } from '../../utils/agentEffort';
 import { safeClipboardWrite } from '../../utils/clipboard';
 import { getAgentDisplayName } from '../../../shared/agentMetadata';
 import { useRemotePathValidation } from '../../hooks/agent/useRemotePathValidation';
+import { HarnessToggle } from './HarnessToggle';
 import { NudgeMessageField } from './NudgeMessageField';
 import { RemotePathStatus } from './RemotePathStatus';
 import type { EditAgentModalProps } from './types';
@@ -74,6 +76,7 @@ export function EditAgentModal({
 	const [instanceName, setInstanceName] = useState('');
 	const [workingDir, setWorkingDir] = useState('');
 	const [nudgeMessage, setNudgeMessage] = useState('');
+	const [harnessEnabled, setHarnessEnabled] = useState(false);
 	const [newSessionMessage, setNewSessionMessage] = useState('');
 	const [additionalDirectories, setAdditionalDirectories] = useState<AdditionalDirectory[]>([]);
 	const homeDir = useHomeDir();
@@ -368,6 +371,7 @@ export function EditAgentModal({
 			setInstanceName(session.name);
 			setWorkingDir(session.projectRoot);
 			setNudgeMessage(session.nudgeMessage || '');
+			setHarnessEnabled(!!session.harnessEnabled);
 			setNewSessionMessage(session.newSessionMessage || '');
 			// Clone the grants so editing a row doesn't mutate the persisted array
 			// in the session store before the user hits Save.
@@ -594,7 +598,8 @@ export function EditAgentModal({
 			Object.keys(customEnvVarsDisabled).length > 0 ? customEnvVarsDisabled : undefined,
 			workingDirChanged ? trimmedWorkingDir : undefined,
 			codexAutoReset,
-			cyberAccessProgram || undefined
+			cyberAccessProgram || undefined,
+			...(harnessEnabled || session.harnessEnabled ? ([harnessEnabled] as const) : [])
 		);
 		onClose();
 	}, [
@@ -605,6 +610,7 @@ export function EditAgentModal({
 		workingDirError,
 		newWorkingDirUnverified,
 		nudgeMessage,
+		harnessEnabled,
 		newSessionMessage,
 		additionalDirectories,
 		homeDir,
@@ -866,6 +872,21 @@ export function EditAgentModal({
 					)}
 				</div>
 
+				<HarnessToggle enabled={harnessEnabled} onChange={setHarnessEnabled} />
+				<ProjectSkillsSection
+					theme={theme}
+					provider={selectedToolType}
+					project={
+						workingDirChanged
+							? trimmedWorkingDir
+							: sshRemoteConfig?.workingDirOverride || trimmedWorkingDir
+					}
+					remoteId={
+						sshRemoteConfig?.enabled
+							? sshRemoteConfig.remoteId || ''
+							: session?.sshRemoteId || undefined
+					}
+				/>
 				{/* Additional Directories: extra read/write grants beyond the working dir */}
 				<AdditionalDirectoriesSection
 					theme={theme}

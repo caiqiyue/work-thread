@@ -63,6 +63,7 @@ import { createCueBackupApi } from './cueBackup';
 import { createPianolaApi } from './pianola';
 import { createPluginsApi } from './plugins';
 import { createWakatimeApi } from './wakatime';
+import { ipcRenderer as skillIpc } from 'electron';
 import { createFeishuApi } from './feishu';
 import { createRepositoryApi } from './repository';
 import { createCldexCliApi } from './cldexCli';
@@ -270,6 +271,10 @@ contextBridge.exposeInMainWorld('cldex', {
 
 	// WakaTime API (CLI check, API key validation)
 	wakatime: createWakatimeApi(),
+	projectSkills: {
+		inspect: (input: import('../../shared/projectSkills').SkillRequest) =>
+			skillIpc.invoke('projectSkills:inspect', input),
+	},
 	feishu: createFeishuApi(),
 	repository: createRepositoryApi(),
 

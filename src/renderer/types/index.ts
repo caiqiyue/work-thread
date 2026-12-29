@@ -862,6 +862,7 @@ export interface StagedDesignPick {
 // AI Tab for multi-tab support within a Cldex session
 // Each tab represents a separate AI agent conversation (Claude Code, OpenCode, etc.)
 export interface AITab {
+ harnessSkipped?: boolean;
 	id: string; // Unique tab ID (generated UUID)
 	agentSessionId: string | null; // Agent session UUID (null for new tabs)
 	name: string | null; // User-defined name (null = show UUID octet)
@@ -1606,6 +1607,8 @@ export interface Session {
 	// New session message - prefixed to the first message when creating a new session/tab
 	// Not visible in UI, but sent to the agent with the initial message only
 	newSessionMessage?: string;
+ harnessEnabled?: boolean;
+ harnessReady?: boolean;
 
 	// Agent error state - set when an agent error is detected
 	// Cleared when user dismisses the error or takes recovery action

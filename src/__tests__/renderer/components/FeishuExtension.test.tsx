@@ -13,9 +13,13 @@ const state = vi.hoisted(() => ({
 		appId: 'cli_example',
 		identity: 'bot',
 	},
+	openSettings: vi.fn(),
 	request: vi.fn(),
 	notify: vi.fn(),
 	authorization: undefined as FeishuResult['authorization'],
+}));
+vi.mock('../../../renderer/stores/modalStore', () => ({
+	getModalActions: () => ({ openSettings: state.openSettings }),
 }));
 vi.mock('../../../renderer/stores/notificationStore', () => ({ notifyToast: state.notify }));
 vi.mock('../../../renderer/hooks/useFeishu', () => ({
@@ -364,15 +368,25 @@ describe('Feishu extension UI', () => {
 		expect(await screen.findByRole('alert')).toHaveTextContent('上传失败');
 		expect(screen.getByText('上传所选文件到此节点')).toBeEnabled();
 	});
-	it('hides file transfers while the extension is disabled', () => {
-		state.status.enabled = false;
-		const { container } = render(
-			<FeishuTransfers
-				theme={THEMES['github-dark']}
-				projectPath="/project"
-				onDownloaded={vi.fn()}
-			/>
-		);
-		expect(container).toBeEmptyDOMElement();
-	});
+	it.each([
+		[false, true, true, '去启用'],
+		[true, false, false, '去配置'],
+		[true, true, false, '去配置'],
+	] as const)(
+		'opens setup for missing prerequisites %s %s %s',
+		(enabled, installed, configured, label) => {
+			Object.assign(state.status, { enabled, installed, configured });
+			render(
+				<FeishuTransfers
+					theme={THEMES['github-dark']}
+					projectPath="/project"
+					onDownloaded={vi.fn()}
+				/>
+			);
+			expect(screen.getByText('飞书文档 · 上传 / 下载')).toBeInTheDocument();
+			fireEvent.click(screen.getByText(label));
+			expect(state.openSettings).toHaveBeenCalledWith('encore', 'extensions-feishu');
+			expect(state.request).not.toHaveBeenCalled();
+		}
+	);
 });

@@ -27,6 +27,7 @@ export type FeishuRequest =
 export interface FeishuStatus {
 	enabled: boolean;
 	installed: boolean;
+	systemCli?: boolean;
 	appId: string;
 	configured: boolean;
 	identity: 'bot' | 'user';

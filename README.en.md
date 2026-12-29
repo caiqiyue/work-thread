@@ -35,6 +35,21 @@ Review requires a CLI that can enforce read-only access. Selected code and conte
 | Work on two branches at once            | Use separate Git worktrees and inspect changes in each directory.                                |
 | Check a requirement                     | Enable the optional Feishu extension to browse authorized documents and Markdown files.          |
 
+## Continue a project in a new session
+
+Select **Enable project Harness** when creating or editing a desktop agent. It is off by default. On activation, the agent uses the bundled guide to create a workflow and `session-handoff.md` under `.cldex/harness/`. Each new session starts with a read-only review of progress, blockers and known issues. Input pauses during setup. You can retry a failed turn.
+
+Automatic prompts stay out of the chat view but use model quota and may appear in provider records. Disabling Harness leaves the generated files in place. Review them before committing.
+
+## Install a project skill
+
+When creating or editing a Codex or Claude Code agent, choose a Git working directory. Paste a trusted Git URL into **Project skills**, click **Check skills**, then choose a skill by name, description and source path. Inspection reads the default branch without running repository scripts. **Install** writes immediately, even if you later cancel the form. Start a fresh session to use the skill. **View installed** lists skills in the current provider’s project folder.
+
+- [Codex](https://developers.openai.com/codex/skills/) uses `.agents/skills/<name>/SKILL.md` with YAML name and description. cldex blocks Claude-specific behaviors for Codex.
+- [Claude Code](https://code.claude.com/docs/en/skills) uses `.claude/skills/<name>/SKILL.md` and can infer missing metadata from the directory and first line. Both require instructions.
+- Agents using the same provider and working directory share these files. Global skills and existing directories are left alone. Use Git credentials on the project host, never tokens in URLs. SSH projects also need Node.js 18+ on the host.
+- Local Git rules in `info/exclude` keep installed directories out of normal staging without changing the shared `.gitignore`. Forced adds, changed rules and other sync tools can still publish them.
+
 ## Close the tab and come back to a running task
 
 On desktop, **+ → New Terminal** opens the project shell using Ghostty’s terminal parser through ghostty-web. No Ghostty installation is required. Your shell loads its own plugins. Ghostty desktop settings are not imported.
@@ -76,7 +91,7 @@ Open [site/index.html](site/index.html) in a local browser or run `python3 -m ht
 ## Optional integrations and privacy
 
 - SSH requires a working client and a configured host with the relevant CLI installed.
-- Enable Feishu under Settings → Extensions. Install the official CLI, configure the app credentials and test the connection. Grant only the permissions required for your documents. See [Feishu setup in Chinese](README.md#飞书配置).
+- Open Feishu documents in Files to enable the extension. Install the official CLI if none is detected, configure the app credentials and test the connection. Grant only the permissions required for your documents. See [Feishu setup in Chinese](README.md#飞书配置).
 - Agents inherit your user permissions. Review projects and instructions before running them. Keep credentials, session content and remote access links private.
 - This fork does not connect to upstream telemetry, leaderboards or fixed-link relays by default. Existing data is read through compatible paths and migrated without overwriting it.
 

@@ -1,3 +1,4 @@
+import { harnessTask } from '../utils/harness';
 /**
  * agentStore - Zustand store for agent lifecycle orchestration
  *
@@ -425,6 +426,7 @@ export const useAgentStore = create<AgentStore>()((set, get) => ({
 			return false;
 		}
 
+		if (harnessTask(session, targetTab)) return false;
 		const targetSessionId = `${sessionId}-ai-${targetTab.id}`;
 
 		// Name the tab from the message it is about to run. The composer names at

@@ -45,6 +45,13 @@ async function build() {
 	console.log('Building preload scripts with esbuild...');
 
 	try {
+		// Standalone worker for SSH projects. The remote host only needs Node and Git.
+		await esbuild.build({
+			...sharedOptions,
+			entryPoints: [path.join(rootDir, 'src/main/projectSkills/worker.ts')],
+			outfile: path.join(distMainDir, 'project-skills-worker.cjs'),
+			minify: true,
+		});
 		// Main renderer preload (window.cldex).
 		await esbuild.build({
 			entryPoints: [path.join(rootDir, 'src/main/preload/index.ts')],

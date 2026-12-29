@@ -63,7 +63,8 @@ export interface NewInstanceModalProps {
 		/** Codex only: spend a reset credit automatically on quota exhaustion. Defaults off. */
 		codexAutoResetOnExhaustion?: boolean,
 		/** Codex only: the Daybreak program every turn requests. `undefined` is Off. */
-		cyberAccessProgram?: CodexCyberAccessProgram
+		cyberAccessProgram?: CodexCyberAccessProgram,
+		harnessEnabled?: boolean
 	) => void;
 	theme: Theme;
 	existingSessions: Session[];
@@ -103,7 +104,8 @@ export interface EditAgentModalProps {
 		/** Codex only: spend a reset credit automatically on quota exhaustion. Defaults off. */
 		codexAutoResetOnExhaustion?: boolean,
 		/** Codex only: the Daybreak program every turn requests. `undefined` is Off. */
-		cyberAccessProgram?: CodexCyberAccessProgram
+		cyberAccessProgram?: CodexCyberAccessProgram,
+		harnessEnabled?: boolean
 	) => void;
 	theme: Theme;
 	session: Session | null;

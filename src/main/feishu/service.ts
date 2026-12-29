@@ -1,3 +1,4 @@
+import { findSystemCli } from './systemCli';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -86,7 +87,7 @@ export class FeishuService {
 			.digest('hex');
 		return new Entry('cldex-feishu', account);
 	}
-	private binary() {
+	private managedBinary() {
 		return path.join(
 			this.home,
 			'runtime',
@@ -97,11 +98,17 @@ export class FeishuService {
 			process.platform === 'win32' ? 'lark-cli.exe' : 'lark-cli'
 		);
 	}
+	private binary() {
+		const managed = this.managedBinary();
+		return fs.existsSync(managed) ? managed : (findSystemCli() ?? managed);
+	}
 	private status(): FeishuStatus {
+		const binary = this.binary();
 		const c = this.config();
 		return {
 			...c,
-			installed: fs.existsSync(this.binary()),
+			installed: fs.existsSync(binary),
+			systemCli: binary !== this.managedBinary(),
 			configured: Boolean(c.appId && this.credential(c.appId).getPassword()),
 		};
 	}
@@ -200,7 +207,7 @@ export class FeishuService {
 			this.home,
 			{ env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, timeout: 300000 }
 		);
-		if (binaryInstall.exitCode !== 0 || !fs.existsSync(this.binary()))
+		if (binaryInstall.exitCode !== 0 || !fs.existsSync(this.managedBinary()))
 			throw new Error('飞书 CLI 安装失败，请检查 npm 和网络后重试。');
 	}
 	private async testCredentials(appId: string, secret: string) {

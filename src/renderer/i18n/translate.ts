@@ -22,6 +22,10 @@ const ZH_CN: Record<string, string> = {
 	Automatic: '跟随系统',
 	Upload: '上传',
 	Download: '下载',
+	'Set up': '去配置',
+	'Enable in settings': '去启用',
+	'Using the system Feishu CLI': '已识别本机飞书 CLI',
+	'Install a separate CLI': '安装独立 CLI',
 	'Feishu transfers': '飞书传输',
 	'Select an upload destination. Use the arrow to browse child pages.':
 		'选择上传目标节点，点击右侧箭头浏览子页面。',

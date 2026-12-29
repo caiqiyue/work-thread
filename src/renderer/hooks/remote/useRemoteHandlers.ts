@@ -1,3 +1,4 @@
+import { harnessTask } from '../../utils/harness';
 /**
  * useRemoteHandlers - extracted from App.tsx (Phase 2K)
  *
@@ -364,6 +365,10 @@ export function useRemoteHandlers(deps: UseRemoteHandlersDeps): UseRemoteHandler
 				return;
 			}
 			const targetTab = requestedTab ?? getActiveTab(session);
+			if (harnessTask(session, targetTab)) {
+				reportDelivery(false, 'tab-busy');
+				return;
+			}
 			const writeTabId = targetTab?.id;
 
 			// `dispatch --if-last-message`: the prompt answers one message, so it must

@@ -1,3 +1,4 @@
+import { harnessTask } from '../../utils/harness';
 /**
  * useQueueProcessing - extracted from App.tsx
  *
@@ -229,7 +230,15 @@ export function useQueueProcessing(deps: UseQueueProcessingDeps): UseQueueProces
 					// onto whatever tab happens to be active. The user log is appended
 					// atomically with the dequeue here; processQueuedItem does not add it.
 					const target = resolveQueuedItemTarget(s, firstItem);
-					if (!target) return s;
+					if (
+						!target ||
+						(s.harnessEnabled &&
+							harnessTask(
+								s,
+								s.aiTabs.find((t) => t.id === target.tabId)
+							))
+					)
+						return s;
 
 					// A tab runs at most one turn at a time, and the agent process is keyed
 					// per tab (`${sessionId}-ai-${tabId}`), so the session-level `state`

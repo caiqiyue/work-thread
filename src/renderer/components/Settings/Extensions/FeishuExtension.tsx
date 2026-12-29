@@ -50,7 +50,9 @@ export function FeishuExtension({ theme }: { theme: Theme }) {
 				{status?.enabled && (
 					<>
 						<div className="text-xs opacity-70">
-							{status.installed ? '官方 CLI 已安装' : '尚未安装官方 CLI'}
+							{status.systemCli
+								? t('Using the system Feishu CLI')
+								: t(status.installed ? '官方 CLI 已安装' : '尚未安装官方 CLI')}
 						</div>
 						<button
 							type="button"
@@ -61,7 +63,9 @@ export function FeishuExtension({ theme }: { theme: Theme }) {
 								void request({ action: 'install' });
 							}}
 						>
-							{status.installed ? '重新安装 CLI' : '安装飞书 CLI'}
+							{status.systemCli
+								? t('Install a separate CLI')
+								: t(status.installed ? '重新安装 CLI' : '安装飞书 CLI')}
 						</button>
 						<FormInput
 							theme={theme}

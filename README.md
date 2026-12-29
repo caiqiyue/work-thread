@@ -35,6 +35,21 @@ _实机截图使用演示数据。查看[深色界面](site/zh-CN-dark.png)或[�
 | 同时处理两个分支      | 创建 Git 工作树，分别检查每个目录里的改动                          |
 | 对照需求文档          | 可选启用飞书扩展，在文件侧栏查看授权的知识库、文档和 Markdown 文件 |
 
+## 让新会话接上项目进度
+
+在桌面端新建或编辑 Agent 时勾选「启用项目 Harness」。默认关闭。首次启用时，Agent 参考内置手册，在项目的 `.cldex/harness/` 下创建工作流程和 `session-handoff.md`。之后每个新会话都会先只读检查项目进度、阻塞和已知问题。等待期间暂停输入，失败时可以重试。
+
+自动提示不会显示在聊天窗口中，但会发给所选模型，消耗模型额度，也可能保存在提供商的记录中。关闭开关会保留已生成的项目文件。提交代码前请检查这些文件。
+
+## 给项目安装 Skill
+
+在新建或编辑 Agent 时选择 Codex 或 Claude Code，指定 Git 工作目录。在「项目 Skill」粘贴可信的 HTTP、HTTPS 或 SSH Git 仓库地址，点击「检查格式」，按名称、说明和来源路径选择要安装的 Skill。检查只读取默认分支的文件，不执行仓库脚本。点击「安装」立即写入，取消表单不会撤销。重新开始会话后使用，点「查看已安装」可查看项目目录中的 Skill。
+
+- [Codex](https://developers.openai.com/codex/skills/) 使用 `.agents/skills/<name>/SKILL.md`，需要 YAML 中的 `name` 和 `description`。cldex 会拦截依赖 Claude 专有行为的配置。
+- [Claude Code](https://code.claude.com/docs/en/skills) 使用 `.claude/skills/<name>/SKILL.md`，缺少名称或描述时可用目录名和正文首行。两个提供商都需要非空正文。
+- 同一工作目录下使用同一提供商的 Agent 共享这些文件。cldex 不安装全局 Skill，不覆盖同名文件。项目主机需能通过已有 Git 凭据读取源仓库，SSH 项目还需远端 Node.js 18+。不要在地址中粘贴令牌。
+- 本地 Git 排除规则写入 `info/exclude`，不修改共享的 `.gitignore`。普通 `git add -A` 会跳过安装目录。强制添加、手动修改忽略规则或其他同步工具仍可能让内容离开本机。
+
 ## 关掉标签，回来继续跑任务
 
 桌面端点「＋ → 新建终端 · Ghostty」直接进入当前项目的 Shell。cldex 通过 ghostty-web 内嵌 Ghostty 的终端解析核心，无需安装 Ghostty 桌面应用。Shell 插件由所用的 Shell 加载，Ghostty 桌面配置不会自动导入。
@@ -75,7 +90,7 @@ npm run dev
 
 ## 飞书配置
 
-1. 打开设置中的扩展面板，开启飞书扩展并安装 CLI。
+1. 在文件栏点击「飞书文档 · 上传 / 下载」进入设置，启用飞书扩展。已识别本机官方 CLI 时可直接配置，否则点击安装。
 2. 填写自己申请的应用 App ID 和 App Secret，执行连接测试。
 3. 在飞书开放平台申请所需 API 权限，并让应用身份或已授权用户获得目标文档、知识库及节点的访问权限。
 4. 在项目文件侧栏选择目标知识库位置上传，或点击文档旁的下载按钮保存为 Markdown。

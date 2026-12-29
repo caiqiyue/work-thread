@@ -1,3 +1,4 @@
+import { harnessTask } from '../../utils/harness';
 import { useCallback, useRef } from 'react';
 import type {
 	Session,
@@ -323,6 +324,15 @@ export function useInputProcessing(deps: UseInputProcessingDeps): UseInputProces
 					? options.tabId
 					: getActiveTab(activeSession)?.id
 				: undefined;
+			if (
+				activeSession?.harnessEnabled &&
+				activeSession.inputMode === 'ai' &&
+				harnessTask(
+					activeSession,
+					activeSession.aiTabs.find((t) => t.id === targetTabId)
+				)
+			)
+				return;
 			const resolveTargetTab = (session: Session) =>
 				targetTabId ? session.aiTabs.find((tab) => tab.id === targetTabId) : getActiveTab(session);
 

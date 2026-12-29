@@ -27,6 +27,7 @@ vi.mock('@napi-rs/keyring', () => ({
 	},
 }));
 vi.mock('../../main/utils/execFile', () => ({ execFileNoThrow: mocks.exec }));
+import { findSystemCli, systemCliRoots } from '../../main/feishu/systemCli';
 import { FeishuService, containedPath, wikiToken } from '../../main/feishu/service';
 
 describe('Feishu local extension', () => {
@@ -60,6 +61,21 @@ describe('Feishu local extension', () => {
 		vi.unstubAllGlobals();
 		fs.rmSync(temp, { force: true, recursive: true });
 	});
+	it.each(['darwin', 'win32'] as const)(
+		'detects official global npm binaries on %s without running them',
+		(platform) => {
+			const roots = systemCliRoots(platform, { APPDATA: temp }, temp);
+			const root = platform === 'win32' ? roots[0] : roots.at(-1)!;
+			const dir = path.join(root, '@larksuite', 'cli');
+			fs.mkdirSync(path.join(dir, 'bin'), { recursive: true });
+			const bin = path.join(dir, 'bin', platform === 'win32' ? 'lark-cli.exe' : 'lark-cli');
+			fs.writeFileSync(bin, 'fixture', { mode: 0o755 });
+			expect(findSystemCli([root], platform)).toBeUndefined();
+			fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: '@larksuite/cli' }));
+			expect(findSystemCli([root], platform)).toBe(bin);
+			expect(mocks.exec).not.toHaveBeenCalled();
+		}
+	);
 	async function ready() {
 		const bin = path.join(
 			temp,
@@ -155,7 +171,7 @@ describe('Feishu local extension', () => {
 				'--parent-token',
 				'ABC123',
 				'--content',
-				`@${path.join(project, 'work.md')}`,
+				`@${fs.realpathSync(path.join(project, 'work.md'))}`,
 			])
 		);
 	});

@@ -103,7 +103,8 @@ export interface SessionLifecycleReturn {
 		/** Codex only: spend a reset credit automatically on quota exhaustion. Defaults off. */
 		codexAutoResetOnExhaustion?: boolean,
 		/** Codex only: the Daybreak program every turn requests. `undefined` is Off. */
-		cyberAccessProgram?: CodexCyberAccessProgram
+		cyberAccessProgram?: CodexCyberAccessProgram,
+		harnessEnabled?: boolean
 	) => void;
 	/** Rename the currently-selected tab (persists to agent session storage + history) */
 	handleRenameTab: (newName: string) => void;
@@ -196,7 +197,8 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 			/** Codex only: spend a reset credit automatically on quota exhaustion. Defaults off. */
 			codexAutoResetOnExhaustion?: boolean,
 			/** Codex only: the Daybreak program every turn requests. `undefined` is Off. */
-			cyberAccessProgram?: CodexCyberAccessProgram
+			cyberAccessProgram?: CodexCyberAccessProgram,
+			harnessEnabled?: boolean
 		) => {
 			// The dialog disables the field while the agent runs, but the agent can
 			// start between opening the dialog and saving. Say so rather than
@@ -219,6 +221,16 @@ export function useSessionLifecycle(deps: SessionLifecycleDeps): SessionLifecycl
 					name,
 					nudgeMessage,
 					newSessionMessage,
+					harnessEnabled: harnessEnabled ?? s.harnessEnabled,
+					harnessReady:
+						!!(harnessEnabled ?? s.harnessEnabled) &&
+						s.harnessReady &&
+						!(relocateTo && wouldMove) &&
+						(!toolType || toolType === s.toolType) &&
+						(sessionSshRemoteConfig?.remoteId ?? null) ===
+							(s.sessionSshRemoteConfig?.remoteId ?? null) &&
+						sessionSshRemoteConfig?.workingDirOverride ===
+							s.sessionSshRemoteConfig?.workingDirOverride,
 					// Directory grants are provider-agnostic, so (like resilience) they
 					// survive a provider switch below.
 					additionalDirectories,

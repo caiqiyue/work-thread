@@ -1,3 +1,4 @@
+import { HarnessController } from './components/HarnessController';
 import React, {
 	useState,
 	useEffect,
@@ -3268,6 +3269,9 @@ function CldexConsoleInner() {
 			{/* Owns Left Bar sort/nav/starred subscriptions; memoized so App wakes
 			    do not re-run this host. Must sit under WindowProvider (ownsSession). */}
 			<SidebarNavSync />
+			{initialLoadComplete && !isWebDesktop() && (!ownsSession || ownsSession(activeSessionId)) && (
+				<HarnessController theme={theme} />
+			)}
 			{/* The ONE mount for modal-placement plugin panels: serves both the
 			    Settings launch button and a plugin summoning its own overlay. */}
 			<PluginModalPanelMount theme={theme} />

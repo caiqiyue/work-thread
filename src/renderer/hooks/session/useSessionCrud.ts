@@ -87,7 +87,8 @@ export interface UseSessionCrudReturn {
 		/** Codex only: spend a reset credit automatically on quota exhaustion. Defaults off. */
 		codexAutoResetOnExhaustion?: boolean,
 		/** Codex only: the Daybreak program every turn requests. `undefined` is Off. */
-		cyberAccessProgram?: CodexCyberAccessProgram
+		cyberAccessProgram?: CodexCyberAccessProgram,
+		harnessEnabled?: boolean
 	) => Promise<void>;
 	/** Opens the delete agent confirmation modal */
 	deleteSession: (id: string) => void;
@@ -184,7 +185,8 @@ export function useSessionCrud(deps: UseSessionCrudDeps): UseSessionCrudReturn {
 			/** Codex only: spend a reset credit automatically on quota exhaustion. Defaults off. */
 			codexAutoResetOnExhaustion?: boolean,
 			/** Codex only: the Daybreak program every turn requests. `undefined` is Off. */
-			cyberAccessProgram?: CodexCyberAccessProgram
+			cyberAccessProgram?: CodexCyberAccessProgram,
+			harnessEnabled?: boolean
 		) => {
 			try {
 				// Get agent definition to get correct command
@@ -303,6 +305,7 @@ export function useSessionCrud(deps: UseSessionCrudDeps): UseSessionCrudReturn {
 					activeGroupId: null,
 					nudgeMessage,
 					newSessionMessage,
+					harnessEnabled,
 					customPath,
 					customArgs,
 					customEnvVars,

@@ -13,6 +13,7 @@ import { spyOnListeners, expectAllListenersRemoved } from '../../helpers/listene
 import { getElevatedSurfaceColors } from '../../../renderer/utils/elevatedSurface';
 // Mock lucide-react
 vi.mock('lucide-react', () => ({
+	Cloud: () => <span data-testid="cloud" />,
 	ChevronRight: ({ className, style }: { className?: string; style?: React.CSSProperties }) => (
 		<span data-testid="chevron-right" className={className} style={style}>
 			▶

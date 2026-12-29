@@ -1,6 +1,8 @@
 import { useTranslate } from '../../../i18n/translate';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Upload, Download, FolderOpen, ChevronRight, FileText } from 'lucide-react';
+import { getModalActions } from '../../../stores/modalStore';
+import { isWebDesktop } from '../../../utils/runtimeContext';
+import { Cloud, Upload, Download, FolderOpen, ChevronRight, FileText } from 'lucide-react';
 import type { Theme } from '../../../types';
 import type {
 	FeishuNode,
@@ -133,7 +135,23 @@ export function FeishuTransfers({
 			}
 		}
 	};
-	if (!status?.enabled) return null;
+	if (isWebDesktop()) return null;
+	if (!status?.enabled || !status.installed || !status.configured) {
+		return (
+			<button
+				type="button"
+				className="flex items-center gap-2 shrink-0 border-b px-3 py-2 text-xs hover:bg-white/5"
+				style={{ borderColor: theme.colors.border, color: theme.colors.textMain }}
+				onClick={() => getModalActions().openSettings('encore', 'extensions-feishu')}
+			>
+				<Cloud size={14} style={{ color: theme.colors.accent }} />
+				<span>{t('Feishu documents · Upload / Download')}</span>
+				<span className="ml-auto" style={{ color: theme.colors.accent }}>
+					{status && !status.enabled ? t('Enable in settings') : t('Set up')}
+				</span>
+			</button>
+		);
+	}
 	const style = {
 		backgroundColor: theme.colors.bgActivity,
 		borderColor: theme.colors.border,
@@ -212,293 +230,282 @@ export function FeishuTransfers({
 				aria-labelledby={`${tabId}-${mode}`}
 				className="space-y-2 mt-2 max-h-96 overflow-y-auto"
 			>
-				{!status.installed || !status.configured ? (
-					<p>{t('请先在设置的扩展面板中安装飞书 CLI 并配置应用。')}</p>
-				) : (
-					<>
-						<button
-							type="button"
-							className={button}
-							style={style}
-							disabled={busy}
-							onClick={async () => {
-								const result = await request({ action: 'spaces' });
-								if (result.ok) {
-									setSpaces(result.spaces || []);
-									setSpacePage(result.hasMore ? result.pageToken || '' : '');
-								}
-							}}
-						>
-							<FolderOpen className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
-							{t('浏览知识库')}
-						</button>
-						{spacePage && (
+				<button
+					type="button"
+					className={button}
+					style={style}
+					disabled={busy}
+					onClick={async () => {
+						const result = await request({ action: 'spaces' });
+						if (result.ok) {
+							setSpaces(result.spaces || []);
+							setSpacePage(result.hasMore ? result.pageToken || '' : '');
+						}
+					}}
+				>
+					<FolderOpen className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
+					{t('浏览知识库')}
+				</button>
+				{spacePage && (
+					<button
+						type="button"
+						className={button}
+						style={style}
+						disabled={busy}
+						onClick={async () => {
+							const result = await request({ action: 'spaces', pageToken: spacePage });
+							if (result.ok) {
+								setSpaces([...spaces, ...(result.spaces || [])]);
+								setSpacePage(result.hasMore ? result.pageToken || '' : '');
+							}
+						}}
+					>
+						{t('更多知识库')}
+					</button>
+				)}
+				<select
+					aria-label={t('知识库')}
+					className="w-full border rounded p-1"
+					style={style}
+					value={space}
+					disabled={busy}
+					onChange={(event) => {
+						if (event.target.value) void loadNodes(event.target.value, []);
+					}}
+				>
+					<option value="">{t('选择知识库')}</option>
+					{status.identity === 'user' && <option value="my_library">{t('我的文档库')}</option>}
+					{spaces.map((item) => (
+						<option key={item.space_id} value={item.space_id}>
+							{item.name}
+						</option>
+					))}
+				</select>
+				{space && (
+					<div className="space-y-1">
+						<p className="opacity-70">
+							{t(
+								mode === 'upload'
+									? 'Select an upload destination. Use the arrow to browse child pages.'
+									: 'Select a document to download. Use the arrow to browse child pages.'
+							)}
+						</p>
+						<div className="break-words">
+							{t('当前位置：')}
+							{spaces.find((item) => item.space_id === space)?.name}
+							{' / '}
+							{trail.map((item) => item.title).join(' / ') || t('Knowledge space root')}
+						</div>
+						{trail.length > 0 && (
 							<button
 								type="button"
 								className={button}
 								style={style}
 								disabled={busy}
-								onClick={async () => {
-									const result = await request({ action: 'spaces', pageToken: spacePage });
-									if (result.ok) {
-										setSpaces([...spaces, ...(result.spaces || [])]);
-										setSpacePage(result.hasMore ? result.pageToken || '' : '');
-									}
+								onClick={() => {
+									void loadNodes(space, trail.slice(0, -1));
 								}}
 							>
-								{t('更多知识库')}
+								{t('上一级')}
 							</button>
 						)}
-						<select
-							aria-label={t('知识库')}
-							className="w-full border rounded p-1"
-							style={style}
-							value={space}
-							disabled={busy}
-							onChange={(event) => {
-								if (event.target.value) void loadNodes(event.target.value, []);
-							}}
-						>
-							<option value="">{t('选择知识库')}</option>
-							{status.identity === 'user' && <option value="my_library">{t('我的文档库')}</option>}
-							{spaces.map((item) => (
-								<option key={item.space_id} value={item.space_id}>
-									{item.name}
-								</option>
-							))}
-						</select>
-						{space && (
-							<div className="space-y-1">
-								<p className="opacity-70">
-									{t(
-										mode === 'upload'
-											? 'Select an upload destination. Use the arrow to browse child pages.'
-											: 'Select a document to download. Use the arrow to browse child pages.'
-									)}
-								</p>
-								<div className="break-words">
-									{t('当前位置：')}
-									{spaces.find((item) => item.space_id === space)?.name}
-									{' / '}
-									{trail.map((item) => item.title).join(' / ') || t('Knowledge space root')}
-								</div>
-								{trail.length > 0 && (
-									<button
-										type="button"
-										className={button}
-										style={style}
-										disabled={busy}
-										onClick={() => {
-											void loadNodes(space, trail.slice(0, -1));
-										}}
-									>
-										{t('上一级')}
-									</button>
-								)}
-								{nodes.map((node) => (
-									<div key={node.node_token} className="flex gap-1 items-center">
-										<button
-											type="button"
-											className="text-left flex-1 truncate p-1 rounded"
-											style={{
-												...style,
-												backgroundColor: (
-													mode === 'upload'
-														? parent === node.node_token
-														: source === `https://feishu.cn/wiki/${node.node_token}`
-												)
-													? theme.colors.bgSidebar
-													: style.backgroundColor,
-											}}
-											disabled={busy}
-											title={node.title}
-											aria-pressed={
-												mode === 'upload'
-													? parent === node.node_token
-													: source === `https://feishu.cn/wiki/${node.node_token}`
-											}
-											onClick={() => {
-												if (mode === 'upload') {
-													setParent(node.node_token);
-													setParentTitle(
-														[...trail.map((item) => item.title), node.title].join(' / ')
-													);
-												} else {
-													setSource(`https://feishu.cn/wiki/${node.node_token}`);
-													setFileName(
-														`${node.title.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || '文档'}${node.obj_type === 'file' ? '' : '.md'}`
-													);
-													setAsDocument(node.obj_type !== 'file');
-												}
-											}}
-										>
-											{node.obj_type === 'docx' || node.obj_type === 'doc' ? (
-												<FileText className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
-											) : (
-												<FolderOpen className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
-											)}
-											{node.title || node.node_token}
-										</button>
-										{mode === 'download' &&
-											(node.obj_type === 'docx' || node.obj_type === 'doc') && (
-												<button
-													type="button"
-													className={button}
-													style={style}
-													disabled={busy}
-													aria-label={`${t('Download Markdown')}: ${node.title}`}
-													title={t('Download Markdown')}
-													onClick={() => {
-														void transferFile({
-															action: 'download',
-															projectPath,
-															...(sshRemoteId ? { sshRemoteId } : {}),
-															document: `https://feishu.cn/wiki/${node.node_token}`,
-															fileName: `${node.title.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || '文档'}.md`,
-															asDocument: true,
-														});
-													}}
-												>
-													<Download className="h-3.5 w-3.5" aria-hidden="true" />
-												</button>
-											)}
-										<button
-											type="button"
-											className={button}
-											style={style}
-											disabled={busy || node.has_child === false}
-											aria-label={`${t('Enter folder')}: ${node.title}`}
-											title={t('Enter folder')}
-											onClick={() => {
-												void loadNodes(space, [...trail, node]);
-											}}
-										>
-											<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-										</button>
-									</div>
-								))}
-								{pageToken && (
-									<button
-										type="button"
-										className={button}
-										style={style}
-										disabled={busy}
-										onClick={() => {
-											void loadNodes(space, trail, pageToken);
-										}}
-									>
-										{t('加载更多')}
-									</button>
-								)}
-							</div>
-						)}
-						{mode === 'upload' ? (
-							<>
-								<FormInput
-									theme={theme}
-									label={t('上传目标：知识库节点链接或 token')}
-									value={parent}
-									onChange={(value) => {
-										setParent(value);
-										setParentTitle('');
-									}}
-									disabled={busy}
-								/>
-								{parentTitle && <p className="break-words">{parentTitle}</p>}
-								<p className="break-all">
-									{t(sshRemoteId ? 'Remote file:' : 'Local file:')}
-									{selectedFile || t('Select a file in the file list')}
-								</p>
-								{isDocument && (
-									<FormInput
-										theme={theme}
-										label={t('Document title')}
-										value={title}
-										onChange={setTitle}
-										disabled={busy}
-									/>
-								)}
-								{sshRemoteId && selectedFile && !isDocument && (
-									<p>{t('SSH projects support Markdown and TXT uploads.')}</p>
-								)}
+						{nodes.map((node) => (
+							<div key={node.node_token} className="flex gap-1 items-center">
 								<button
 									type="button"
-									className={button}
-									style={style}
-									disabled={
-										busy || !selectedFile || !parent.trim() || (!!sshRemoteId && !isDocument)
+									className="text-left flex-1 truncate p-1 rounded"
+									style={{
+										...style,
+										backgroundColor: (
+											mode === 'upload'
+												? parent === node.node_token
+												: source === `https://feishu.cn/wiki/${node.node_token}`
+										)
+											? theme.colors.bgSidebar
+											: style.backgroundColor,
+									}}
+									disabled={busy}
+									title={node.title}
+									aria-pressed={
+										mode === 'upload'
+											? parent === node.node_token
+											: source === `https://feishu.cn/wiki/${node.node_token}`
 									}
 									onClick={() => {
-										void transferFile({
-											action: 'upload',
-											projectPath,
-											filePath: selectedFile!,
-											...(sshRemoteId ? { sshRemoteId } : {}),
-											...(isDocument && title.trim() ? { title: title.trim() } : {}),
-											parentToken: parent.trim(),
-											asDocument: /\.(md|markdown|txt)$/i.test(selectedFile || ''),
-										});
+										if (mode === 'upload') {
+											setParent(node.node_token);
+											setParentTitle([...trail.map((item) => item.title), node.title].join(' / '));
+										} else {
+											setSource(`https://feishu.cn/wiki/${node.node_token}`);
+											setFileName(
+												`${node.title.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || '文档'}${node.obj_type === 'file' ? '' : '.md'}`
+											);
+											setAsDocument(node.obj_type !== 'file');
+										}
 									}}
 								>
-									<Upload className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
-									{t(transfer === 'upload' ? 'Uploading document…' : '上传所选文件到此节点')}
-								</button>
-								<p className="opacity-70">
-									{t(
-										sshRemoteId
-											? 'Each upload creates a new online document without overwriting existing content.'
-											: 'Markdown / TXT 创建为在线文档；其他文件作为附件上传。每次上传新建，不覆盖已有内容。'
+									{node.obj_type === 'docx' || node.obj_type === 'doc' ? (
+										<FileText className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
+									) : (
+										<FolderOpen className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
 									)}
-								</p>
-							</>
-						) : (
-							<>
-								<FormInput
-									theme={theme}
-									label={t('下载来源：飞书文档链接或 token')}
-									value={source}
-									onChange={setSource}
-									disabled={busy}
-								/>
-								<FormInput
-									theme={theme}
-									label={t('保存到当前项目的文件名')}
-									value={fileName}
-									onChange={setFileName}
-									disabled={busy}
-								/>
-								{!sshRemoteId && (
-									<label className="flex items-center gap-2">
-										<input
-											type="checkbox"
-											checked={asDocument}
-											disabled={busy}
-											onChange={(event) => setAsDocument(event.target.checked)}
-										/>
-										{t('在线文档转为 Markdown（取消则下载原始附件）')}
-									</label>
+									{node.title || node.node_token}
+								</button>
+								{mode === 'download' && (node.obj_type === 'docx' || node.obj_type === 'doc') && (
+									<button
+										type="button"
+										className={button}
+										style={style}
+										disabled={busy}
+										aria-label={`${t('Download Markdown')}: ${node.title}`}
+										title={t('Download Markdown')}
+										onClick={() => {
+											void transferFile({
+												action: 'download',
+												projectPath,
+												...(sshRemoteId ? { sshRemoteId } : {}),
+												document: `https://feishu.cn/wiki/${node.node_token}`,
+												fileName: `${node.title.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || '文档'}.md`,
+												asDocument: true,
+											});
+										}}
+									>
+										<Download className="h-3.5 w-3.5" aria-hidden="true" />
+									</button>
 								)}
 								<button
 									type="button"
 									className={button}
 									style={style}
-									disabled={busy || !source.trim() || !fileName.trim()}
-									onClick={async () => {
-										await transferFile({
-											action: 'download',
-											projectPath,
-											...(sshRemoteId ? { sshRemoteId } : {}),
-											document: source.trim(),
-											fileName: fileName.trim(),
-											asDocument: sshRemoteId ? true : asDocument,
-										});
+									disabled={busy || node.has_child === false}
+									aria-label={`${t('Enter folder')}: ${node.title}`}
+									title={t('Enter folder')}
+									onClick={() => {
+										void loadNodes(space, [...trail, node]);
 									}}
 								>
-									<Download className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
-									{t(transfer === 'download' ? 'Downloading document…' : '下载到当前项目')}
+									<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
 								</button>
-							</>
+							</div>
+						))}
+						{pageToken && (
+							<button
+								type="button"
+								className={button}
+								style={style}
+								disabled={busy}
+								onClick={() => {
+									void loadNodes(space, trail, pageToken);
+								}}
+							>
+								{t('加载更多')}
+							</button>
 						)}
+					</div>
+				)}
+				{mode === 'upload' ? (
+					<>
+						<FormInput
+							theme={theme}
+							label={t('上传目标：知识库节点链接或 token')}
+							value={parent}
+							onChange={(value) => {
+								setParent(value);
+								setParentTitle('');
+							}}
+							disabled={busy}
+						/>
+						{parentTitle && <p className="break-words">{parentTitle}</p>}
+						<p className="break-all">
+							{t(sshRemoteId ? 'Remote file:' : 'Local file:')}
+							{selectedFile || t('Select a file in the file list')}
+						</p>
+						{isDocument && (
+							<FormInput
+								theme={theme}
+								label={t('Document title')}
+								value={title}
+								onChange={setTitle}
+								disabled={busy}
+							/>
+						)}
+						{sshRemoteId && selectedFile && !isDocument && (
+							<p>{t('SSH projects support Markdown and TXT uploads.')}</p>
+						)}
+						<button
+							type="button"
+							className={button}
+							style={style}
+							disabled={busy || !selectedFile || !parent.trim() || (!!sshRemoteId && !isDocument)}
+							onClick={() => {
+								void transferFile({
+									action: 'upload',
+									projectPath,
+									filePath: selectedFile!,
+									...(sshRemoteId ? { sshRemoteId } : {}),
+									...(isDocument && title.trim() ? { title: title.trim() } : {}),
+									parentToken: parent.trim(),
+									asDocument: /\.(md|markdown|txt)$/i.test(selectedFile || ''),
+								});
+							}}
+						>
+							<Upload className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
+							{t(transfer === 'upload' ? 'Uploading document…' : '上传所选文件到此节点')}
+						</button>
+						<p className="opacity-70">
+							{t(
+								sshRemoteId
+									? 'Each upload creates a new online document without overwriting existing content.'
+									: 'Markdown / TXT 创建为在线文档；其他文件作为附件上传。每次上传新建，不覆盖已有内容。'
+							)}
+						</p>
+					</>
+				) : (
+					<>
+						<FormInput
+							theme={theme}
+							label={t('下载来源：飞书文档链接或 token')}
+							value={source}
+							onChange={setSource}
+							disabled={busy}
+						/>
+						<FormInput
+							theme={theme}
+							label={t('保存到当前项目的文件名')}
+							value={fileName}
+							onChange={setFileName}
+							disabled={busy}
+						/>
+						{!sshRemoteId && (
+							<label className="flex items-center gap-2">
+								<input
+									type="checkbox"
+									checked={asDocument}
+									disabled={busy}
+									onChange={(event) => setAsDocument(event.target.checked)}
+								/>
+								{t('在线文档转为 Markdown（取消则下载原始附件）')}
+							</label>
+						)}
+						<button
+							type="button"
+							className={button}
+							style={style}
+							disabled={busy || !source.trim() || !fileName.trim()}
+							onClick={async () => {
+								await transferFile({
+									action: 'download',
+									projectPath,
+									...(sshRemoteId ? { sshRemoteId } : {}),
+									document: source.trim(),
+									fileName: fileName.trim(),
+									asDocument: sshRemoteId ? true : asDocument,
+								});
+							}}
+						>
+							<Download className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
+							{t(transfer === 'download' ? 'Downloading document…' : '下载到当前项目')}
+						</button>
 					</>
 				)}
 				{busy && !transfer && <p role="status">{t('正在处理，请稍候…')}</p>}

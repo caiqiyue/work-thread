@@ -4976,6 +4976,7 @@ interface CldexAPI {
 	};
 
 	// WakaTime API (CLI check, API key validation)
+	projectSkills: import('../shared/projectSkills').ProjectSkillsApi;
 	feishu: import('../shared/feishu').FeishuApi;
 	repository: import('../shared/repository').RepositoryApi;
 	wakatime: {

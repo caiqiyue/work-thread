@@ -10,6 +10,7 @@ import { isAdaptiveModeDefaultOn, resilienceEnabled } from '../../../shared/agen
 import { normalizeAdditionalDirectories } from '../../../shared/additionalDirectories';
 import { getBasename } from '../../../shared/formatters';
 import { FormInput } from '../ui/FormInput';
+import { ProjectSkillsSection } from '../shared/ProjectSkillsSection';
 import { AdditionalDirectoriesSection } from '../shared/AdditionalDirectoriesSection';
 import { AgentResilienceSection } from './AgentResilienceSection';
 import { Modal, ModalFooter } from '../ui/Modal';
@@ -20,6 +21,7 @@ import { formatShortcutKeys } from '../../utils/shortcutFormatter';
 import type { AgentDebugInfo, NewInstanceModalProps } from './types';
 import { SUPPORTED_AGENTS, NEW_SESSION_MESSAGE_MAX_LENGTH } from './types';
 import { useRemotePathValidation } from '../../hooks/agent/useRemotePathValidation';
+import { HarnessToggle } from './HarnessToggle';
 import { NudgeMessageField } from './NudgeMessageField';
 import { RemotePathStatus } from './RemotePathStatus';
 import { AgentPickerGrid } from './AgentPickerGrid';
@@ -54,6 +56,7 @@ export function NewInstanceModal({
 	const [additionalDirectories, setAdditionalDirectories] = useState<AdditionalDirectory[]>([]);
 	const [instanceName, setInstanceName] = useState('');
 	const [nudgeMessage, setNudgeMessage] = useState('');
+	const [harnessEnabled, setHarnessEnabled] = useState(false);
 	const [newSessionMessage, setNewSessionMessage] = useState('');
 	const [loading, setLoading] = useState(true);
 	const [refreshingAgent, setRefreshingAgent] = useState<string | null>(null);
@@ -655,7 +658,8 @@ export function NewInstanceModal({
 			retryTokenByAgent[selectedAgent] ?? true,
 			normalizeAdditionalDirectories(additionalDirectories, homeDir),
 			codexAutoResetByAgent[selectedAgent] ?? false,
-			cyberAccessProgramByAgent[selectedAgent] || undefined
+			cyberAccessProgramByAgent[selectedAgent] || undefined,
+			...(harnessEnabled ? ([true] as const) : [])
 		);
 		onClose();
 
@@ -664,6 +668,7 @@ export function NewInstanceModal({
 		handleWorkingDirChange('');
 		setAdditionalDirectories([]);
 		setNudgeMessage('');
+		setHarnessEnabled(false);
 		setNewSessionMessage('');
 		// Reset per-agent config for selected agent
 		setCustomAgentPaths((prev) => ({ ...prev, [selectedAgent]: '' }));
@@ -711,6 +716,7 @@ export function NewInstanceModal({
 		additionalDirectories,
 		homeDir,
 		nudgeMessage,
+		harnessEnabled,
 		newSessionMessage,
 		customAgentPaths,
 		customAgentArgs,
@@ -825,6 +831,7 @@ export function NewInstanceModal({
 	// user has typed (issue #827).
 	useEffect(() => {
 		if (isOpen) {
+			setHarnessEnabled(false);
 			// Pass sourceSession to loadAgents to handle pre-fill AFTER agents are loaded
 			// This prevents the race condition where loadAgents would overwrite pre-filled values
 			loadAgents(sourceSession);
@@ -1270,6 +1277,13 @@ export function NewInstanceModal({
 					</div>
 				)}
 
+				<HarnessToggle enabled={harnessEnabled} onChange={setHarnessEnabled} />
+				<ProjectSkillsSection
+					theme={theme}
+					provider={selectedAgent}
+					project={workingDir.trim()}
+					remoteId={isSshEnabled ? effectiveSshRemoteId || '' : undefined}
+				/>
 				{/* Additional Directories: extra read/write grants beyond the working dir */}
 				<AdditionalDirectoriesSection
 					theme={theme}

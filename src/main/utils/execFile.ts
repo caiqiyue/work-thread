@@ -429,6 +429,10 @@ async function execFileWithInput(
 
 		// Write input to stdin and close it
 		if (child.stdin) {
+			// A remote command can exit before it consumes a large stdin payload.
+			child.stdin.on('error', () => {
+				/* close/error above provides the process result */
+			});
 			child.stdin.write(input);
 			child.stdin.end();
 		}

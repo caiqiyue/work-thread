@@ -1,3 +1,4 @@
+import { registerProjectSkills } from './projectSkills';
 import { registerFeishuHandlers } from './feishu';
 /**
  * IPC Handler Registration Module
@@ -241,6 +242,7 @@ export interface HandlerDependencies {
  */
 export function registerAllHandlers(deps: HandlerDependencies): void {
 	registerFeishuHandlers();
+	registerProjectSkills();
 	registerGitHandlers({
 		settingsStore: deps.settingsStore,
 		getMainWindow: deps.getMainWindow,
