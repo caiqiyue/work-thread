@@ -1,0 +1,53 @@
+name: Launch desktop release packages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  launch:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            package: Portable
+            pattern: '*Portable*.exe'
+          - os: windows-latest
+            package: Setup
+            pattern: '*Setup*.exe'
+          - os: macos-latest
+            package: DMG
+            pattern: '*arm64-mac.dmg'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Download the matching package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p 'require("./package.json").version')"
+          gh release download "$tag" -p '${{ matrix.pattern }}' -D packages
+      - if: matrix.package == 'DMG'
+        run: |
+          hdiutil attach packages/*.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/disk"
+          ditto "$RUNNER_TEMP/disk/cldex.app" "$RUNNER_TEMP/cldex.app"
+          hdiutil detach "$RUNNER_TEMP/disk"
+          node scripts/smoke-launch-packaged.mjs --app "$RUNNER_TEMP/cldex.app/Contents/MacOS/cldex"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $app = (Get-ChildItem packages/*.exe).FullName
+          if ('${{ matrix.package }}' -eq 'Setup') {
+            $target = Join-Path $env:RUNNER_TEMP 'cldex'
+            $install = Start-Process -FilePath $app -ArgumentList "/S /D=$target" -Wait -PassThru
+            if ($install.ExitCode -ne 0) { throw "Setup failed with exit code $($install.ExitCode)" }
+            $app = Join-Path $target 'cldex.exe'
+          }
+          node scripts/smoke-launch-packaged.mjs --app "$app"
