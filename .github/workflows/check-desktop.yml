@@ -2,7 +2,9 @@ name: Launch desktop release packages
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  # GitHub restricts draft assets to collaborators with push access.
+  # Checkout persists no credentials. Only the download step receives the token.
+  contents: write
 jobs:
   launch:
     strategy:
