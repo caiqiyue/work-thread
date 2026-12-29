@@ -2,11 +2,21 @@
 
 [简体中文](README.md) · **English**　　[Quick start](#quick-start) · [Mac and Windows](#platform-differences) · [Interactive demo](#interactive-demo) · [Docs](docs/index.md)
 
-<img align="right" width="189" src="site/pair.png" alt="">
-
 cldex is a desktop workspace for developers using Codex, Claude Code and other command-line agents. Pick a local or SSH project on the left, work with your agent in the center and browse files or session history on the right.
 
-[Product site](https://caiqiyue.github.io/work-thread/?lang=en) · [Download v0.1.0 for macOS and Windows](https://github.com/caiqiyue/work-thread/releases/tag/v0.1.0)
+<p align="center">
+  <a href="https://caiqiyue.github.io/work-thread/?lang=en">
+    <img src="https://raw.githubusercontent.com/caiqiyue/work-thread/main/site/pair.png" alt="Open the interactive cldex product page" width="680">
+  </a>
+  <br>
+  <a href="https://caiqiyue.github.io/work-thread/?lang=en"><strong>Open the interactive product page ↗</strong></a>
+  ·
+  <a href="https://github.com/caiqiyue/work-thread/releases/latest">Download for macOS and Windows</a>
+  ·
+  <a href="docs/index.md">Read the documentation</a>
+</p>
+
+GitHub displays this repository page as a static README. Use the image or link above to open the interactive [GitHub Pages product site](https://caiqiyue.github.io/work-thread/?lang=en).
 
 New profiles start in Simplified Chinese. Choose English under 设置 → 常规 → 界面语言.
 

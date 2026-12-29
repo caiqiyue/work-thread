@@ -2,11 +2,21 @@
 
 **简体中文** · [English](README.en.md)　　[快速开始](#快速开始) · [Mac 与 Windows](#平台差异) · [交互演示](#试用产品页) · [使用文档](docs/index.md)
 
-<img align="right" width="189" src="site/pair.png" alt="">
-
 cldex 是给同时使用 Codex、Claude Code 等命令行代理的开发者做的桌面工作台。左侧按项目找会话，中间和 Agent 对话，右侧查文件与历史。项目可以在本机，也可以在 SSH 服务器上。
 
-[产品官网](https://caiqiyue.github.io/work-thread/) · [下载 macOS 和 Windows 版 v0.1.0](https://github.com/caiqiyue/work-thread/releases/tag/v0.1.0)
+<p align="center">
+  <a href="https://caiqiyue.github.io/work-thread/">
+    <img src="https://raw.githubusercontent.com/caiqiyue/work-thread/main/site/pair.png" alt="打开 cldex 互动产品页" width="680">
+  </a>
+  <br>
+  <a href="https://caiqiyue.github.io/work-thread/"><strong>打开互动产品页 ↗</strong></a>
+  ·
+  <a href="https://github.com/caiqiyue/work-thread/releases/latest">下载 macOS 和 Windows 版</a>
+  ·
+  <a href="docs/index.md">阅读使用文档</a>
+</p>
+
+GitHub 会将仓库首页显示为静态 README。上方图片和入口会带你前往可交互的 [GitHub Pages 产品页](https://caiqiyue.github.io/work-thread/)。
 
 新配置默认简体中文，可在设置里切换 English。
 
