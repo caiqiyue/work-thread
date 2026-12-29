@@ -8,6 +8,9 @@ import {
 	useState,
 	useMemo,
 } from 'react';
+import { shouldReconnectTmux } from '../../shared/tmux';
+import { useSettingsStore } from '../stores/settingsStore';
+import { GhostTerminal } from './GhostTerminal';
 import { XTerminal, XTerminalHandle } from './XTerminal';
 import { TerminalSearchBar } from './TerminalSearchBar';
 import { TerminalTouchBar } from './TerminalTouchBar';
@@ -144,6 +147,8 @@ export const TerminalView = memo(
 			[]
 		);
 
+		const zh = useSettingsStore((s) => s.appLanguage === 'zh-CN');
+		const tmuxStarts = useRef(new Map<string, number>());
 		const closeTerminalTab = useTabStore((s) => s.closeTerminalTab);
 
 		// Batch spawn-failure toasts: coalesce rapid failures (e.g. session restore
@@ -287,6 +292,7 @@ export const TerminalView = memo(
 					cols: size?.cols,
 					rows: size?.rows,
 					onPid: (id, pid) => {
+						if (tab.tmux?.remoteId) tmuxStarts.current.set(id, Date.now());
 						onTabPidChangeRef.current(id, pid);
 						// Re-assert now that the PTY exists. Two cases need it: a tab spawned
 						// into the background had no rendered terminal to measure above, and a
@@ -402,6 +408,8 @@ export const TerminalView = memo(
 		// duplicate toast/notice.
 		useEffect(() => {
 			const terminalTabs = session.terminalTabs || [];
+			for (const id of tmuxStarts.current.keys())
+				if (!terminalTabs.some((tab) => tab.id === id)) tmuxStarts.current.delete(id);
 			const isRemoteSession = !!(session.sessionSshRemoteConfig?.enabled || session.sshRemoteId);
 			for (const tab of terminalTabs) {
 				const prev = prevTabStatesRef.current.get(tab.id);
@@ -411,7 +419,41 @@ export const TerminalView = memo(
 					const signal = exitSignalsRef.current.get(tabId);
 					exitSignalsRef.current.delete(tabId);
 					const wasKilled = signal != null && signal !== 0;
-					const isPersistent = !!tab.startupCommand || isRemoteSession;
+					const started = tmuxStarts.current.get(tabId);
+					tmuxStarts.current.delete(tabId);
+					const retry =
+						tab.tmux?.remoteId &&
+						started !== undefined &&
+						shouldReconnectTmux(tab.exitCode, Date.now() - started, signal);
+					if (retry) {
+						// Only the exact failed PTY may be retried. Never focus a background tab or create a replacement session.
+						setTimeout(() => {
+							const store = useSessionStore.getState();
+							const tabs = store.sessions.find((item) => item.id === session.id)?.terminalTabs;
+							const current = tabs?.find((item) => item.id === tabId);
+							if (
+								!tabs ||
+								!current?.tmux ||
+								current.pid !== tab.pid ||
+								current.state !== 'exited' ||
+								current.tmux.remoteId !== tab.tmux?.remoteId ||
+								current.tmux.name !== tab.tmux?.name
+							)
+								return;
+							const next: TerminalTab = {
+								...current,
+								tmux: { ...current.tmux, create: false },
+								pid: 0,
+								state: 'idle',
+								exitCode: undefined,
+							};
+							store.updateSession(session.id, {
+								terminalTabs: tabs.map((item) => (item === current ? next : item)),
+							});
+						}, 3000);
+					}
+
+					const isPersistent = !!tab.tmux || !!tab.startupCommand || isRemoteSession;
 					const keepTab = isPersistent || wasKilled;
 					// Diagnostic: every PTY exit logs why the tab was kept or closed. This
 					// is the signal for the "terminal tabs vanish" reports - e.g. an SSH
@@ -427,7 +469,7 @@ export const TerminalView = memo(
 						wasKilled,
 						decision: keepTab ? 'keep-for-restart' : 'close',
 					});
-					if (age < 2000 && !wasKilled) {
+					if (age < 2000 && !wasKilled && !(tab.tmux && tab.exitCode === 0)) {
 						// Exited almost immediately - surface as a startup failure toast.
 						notifySpawnFailure(
 							`Shell exited immediately${tab.exitCode != null ? ` (exit code: ${tab.exitCode})` : ''}.`
@@ -438,9 +480,16 @@ export const TerminalView = memo(
 						const reason = wasKilled
 							? `process killed (signal ${signal})`
 							: `process exited${tab.exitCode != null ? ` (code ${tab.exitCode})` : ''}`;
-						terminalRefs.current
-							.get(tabId)
-							?.write(`\r\n\x1b[2m[${reason}] - restart from the tab menu\x1b[0m\r\n`);
+						const notice = tab.tmux
+							? retry
+								? zh
+									? 'SSH 已断开，3 秒后尝试重新连接'
+									: 'SSH disconnected. Retrying in 3 seconds'
+								: zh
+									? 'tmux 已断开，点击标签上的重连按钮'
+									: 'tmux disconnected. Click reconnect on the tab'
+							: `[${reason}] - restart from the tab menu`;
+						terminalRefs.current.get(tabId)?.write(`\r\n\x1b[2m${notice}\x1b[0m\r\n`);
 					} else {
 						// Close on next tick to avoid mutating state mid-render.
 						setTimeout(() => closeTerminalTab(tabId, 'pty-exit'), 0);
@@ -452,6 +501,8 @@ export const TerminalView = memo(
 			session.terminalTabs,
 			session.sessionSshRemoteConfig,
 			session.sshRemoteId,
+			session.id,
+			zh,
 			closeTerminalTab,
 			notifySpawnFailure,
 		]);
@@ -515,6 +566,7 @@ export const TerminalView = memo(
 						const paneRect = paneRects?.get(tab.id);
 						// Standalone (no paneRects): only the session's active tab layer is shown,
 						// filling the panel - original keep-alive behavior.
+						const Emulator = tab.ghostty && !isWebDesktop() ? GhostTerminal : XTerminal;
 						const isActive = paneRects ? paneRect != null : tab.id === session.activeTerminalTabId;
 						const positioned = paneRect != null;
 
@@ -547,7 +599,7 @@ export const TerminalView = memo(
 										: { pointerEvents: isActive ? 'auto' : 'none' }
 								}
 							>
-								<XTerminal
+								<Emulator
 									onCopySelection={onCopySelection}
 									onSendSelectionToAgent={
 										onSendSelectionToAgent

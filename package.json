@@ -77,7 +77,9 @@
 		"refresh-model-pricing": "node scripts/refresh-model-pricing.mjs",
 		"dmg:background": "node scripts/render-dmg-background.mjs",
 		"fonts:fetch": "node scripts/fetch-webfonts.mjs",
-		"fonts:check": "node scripts/fetch-webfonts.mjs --check"
+		"fonts:check": "node scripts/fetch-webfonts.mjs --check",
+		"prebuild:main": "node scripts/msys2/prepare.cjs",
+		"prepare:msys2": "node scripts/msys2/prepare.cjs --force"
 	},
 	"build": {
 		"npmRebuild": false,
@@ -106,6 +108,7 @@
 			"package.json"
 		],
 		"asarUnpack": [
+			"node_modules/@rynx-ai/tmux-*/**/*",
 			"node_modules/node-pty/**/*",
 			"node_modules/better-sqlite3/**/*",
 			"node_modules/@napi-rs/keyring/**/*",
@@ -220,6 +223,10 @@
 			],
 			"icon": "build/icon.ico",
 			"extraResources": [
+				{
+					"from": ".cldex-msys2/runtime",
+					"to": "msys2"
+				},
 				{
 					"from": "dist/cli/cldex-cli.js",
 					"to": "cldex-cli.js"
@@ -347,7 +354,8 @@
 		"portable": {
 			"artifactName": "${productName}-Portable-${version}-${arch}.${ext}",
 			"unpackDirName": true
-		}
+		},
+		"beforePack": "scripts/msys2/prepare.cjs"
 	},
 	"dependencies": {
 		"@codemirror/autocomplete": "^6.20.4",
@@ -410,6 +418,7 @@
 		"electron-updater": "^6.8.3",
 		"fastify": "^5.12.6",
 		"fflate": "^0.8.2",
+		"ghostty-web": "^0.4.0",
 		"highlight.js": "^11.11.1",
 		"hyparquet": "^1.29.2",
 		"hyparquet-compressors": "^1.1.1",
@@ -497,7 +506,8 @@
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.59.2",
 		"vite": "^8.4.4",
-		"vitest": "^4.1.12"
+		"vitest": "^4.1.12",
+		"tar": "8.1.1"
 	},
 	"overrides": {
 		"archiver-utils": {
@@ -534,5 +544,11 @@
 		"esbuild": true,
 		"lzma-native": true,
 		"node-pty": true
+	},
+	"optionalDependencies": {
+		"@rynx-ai/tmux-darwin-arm64": "0.1.11-beta.16",
+		"@rynx-ai/tmux-darwin-x64": "0.1.11-beta.16",
+		"@rynx-ai/tmux-linux-arm64": "0.1.11-beta.16",
+		"@rynx-ai/tmux-linux-x64": "0.1.11-beta.16"
 	}
 }

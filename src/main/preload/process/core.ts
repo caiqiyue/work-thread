@@ -158,7 +158,17 @@ export function createProcessCoreApi() {
 		/**
 		 * Spawn a terminal tab PTY (convenience wrapper for xterm.js terminal tabs)
 		 */
+		splitTmux: (
+			remoteId: string | null,
+			name: string,
+			direction: import('../../../shared/tmux').TmuxSplit
+		): Promise<boolean> => ipcRenderer.invoke('process:splitTmux', remoteId, name, direction),
+		listTmuxSessions: (
+			remoteId: string | null
+		): Promise<import('../../../shared/tmux').TmuxListing> =>
+			ipcRenderer.invoke('process:listTmuxSessions', remoteId),
 		spawnTerminalTab: (config: {
+			tmux?: import('../../../shared/tmux').TmuxBinding;
 			sessionId: string;
 			cwd: string;
 			shell?: string;

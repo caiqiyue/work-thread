@@ -91,7 +91,9 @@ export async function spawnPtyForTab(options: SpawnPtyForTabOptions): Promise<vo
 	// failure - we keep them as a restartable exited husk instead of closing the
 	// tab and losing its config.
 	const isPersistent =
-		!!tab.startupCommand || !!(session.sessionSshRemoteConfig?.enabled || session.sshRemoteId);
+		!!tab.tmux ||
+		!!tab.startupCommand ||
+		!!(session.sessionSshRemoteConfig?.enabled || session.sshRemoteId);
 
 	// Build effective SSH config: prefer explicit sessionSshRemoteConfig, then fall back
 	// to sshRemoteId which is set after an AI agent connects. Without this fallback,
@@ -138,7 +140,21 @@ export async function spawnPtyForTab(options: SpawnPtyForTabOptions): Promise<vo
 	const { defaultShell, shellArgs, shellEnvVars } = useSettingsStore.getState();
 
 	try {
+		const target = tab.tmux?.remoteId;
+		const ssh = tab.tmux
+			? target
+				? {
+						enabled: true,
+						remoteId: target,
+						workingDirOverride:
+							effectiveSshConfig?.remoteId === target
+								? effectiveSshConfig.workingDirOverride
+								: undefined,
+					}
+				: undefined
+			: effectiveSshConfig;
 		const result = await window.cldex.process.spawnTerminalTab({
+			...(tab.tmux && { tmux: tab.tmux }),
 			sessionId: terminalSessionId,
 			cwd: spawnCwd,
 			shell: defaultShell || undefined,
@@ -150,14 +166,14 @@ export async function spawnPtyForTab(options: SpawnPtyForTabOptions): Promise<vo
 			rows,
 			toolType: session.toolType,
 			sessionCustomEnvVars: session.customEnvVars,
-			sessionSshRemoteConfig: effectiveSshConfig,
+			sessionSshRemoteConfig: ssh,
 		});
 
 		if (result.success) {
 			onPid(tabId, result.pid);
 			// Run the user-configured startup command. The PTY buffers stdin, so the
 			// shell will execute it once initialization (rc files, etc.) finishes.
-			if (tab.startupCommand) {
+			if (tab.startupCommand && !tab.tmux) {
 				window.cldex.process.write(terminalSessionId, tab.startupCommand + '\n').catch(() => {
 					// Write failures are surfaced by the process exit handler
 				});
@@ -166,7 +182,7 @@ export async function spawnPtyForTab(options: SpawnPtyForTabOptions): Promise<vo
 			onSpawnFailure(
 				tabId,
 				isPersistent,
-				effectiveSshConfig?.enabled
+				ssh?.enabled
 					? 'SSH terminal could not be started. Check that the SSH remote is enabled and reachable.'
 					: 'The shell process could not be started. Check system PTY availability.'
 			);

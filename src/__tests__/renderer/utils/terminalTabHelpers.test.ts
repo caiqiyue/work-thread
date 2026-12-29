@@ -614,6 +614,16 @@ describe('selectTerminalTab', () => {
 });
 
 describe('restartTerminalTab', () => {
+	it('only recreates lost tmux sessions on explicit creation', () => {
+		const tmux = { name: 'dev', remoteId: 'host', create: true };
+		const tab = createMockTerminalTab({ id: 'tab-1', state: 'exited', tmux });
+		const session = createMockSession({ terminalTabs: [tab] });
+		expect(restartTerminalTab(session, tab.id).terminalTabs![0].tmux).toEqual({
+			...tmux,
+			create: false,
+		});
+		expect(restartTerminalTab(session, tab.id, true).terminalTabs![0].tmux).toEqual(tmux);
+	});
 	it('resets an exited tab to a spawnable state', () => {
 		const tab = createMockTerminalTab({
 			id: 'tab-1',

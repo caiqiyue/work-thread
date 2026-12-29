@@ -75,3 +75,4 @@ session-handoff.md
 
 # Bundled-plugin signing artifact (release-time build output; dev signs locally)
 examples/plugins/*/signature.json
+/.cldex-msys2/

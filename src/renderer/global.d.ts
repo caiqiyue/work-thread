@@ -342,7 +342,14 @@ interface CldexAPI {
 	};
 	process: {
 		spawn: (config: ProcessConfig) => Promise<{ pid: number; success: boolean }>;
+		splitTmux: (
+			remoteId: string | null,
+			name: string,
+			direction: import('../shared/tmux').TmuxSplit
+		) => Promise<boolean>;
+		listTmuxSessions: (remoteId: string | null) => Promise<import('../shared/tmux').TmuxListing>;
 		spawnTerminalTab: (config: {
+			tmux?: import('../shared/tmux').TmuxBinding;
 			sessionId: string;
 			cwd: string;
 			shell?: string;

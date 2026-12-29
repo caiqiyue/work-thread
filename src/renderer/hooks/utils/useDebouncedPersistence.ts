@@ -189,6 +189,8 @@ export const prepareSessionForPersistence = (session: Session): Session => {
 	// Strip terminal tab runtime state - PTY processes don't survive app restart
 	const cleanedTerminalTabs = (session.terminalTabs || []).map((tab) => ({
 		...tab,
+		// Restoring a tab must never silently replace a lost tmux session.
+		...(tab.tmux && { tmux: { ...tab.tmux, create: false } }),
 		pid: 0,
 		state: 'idle' as const,
 		exitCode: undefined,

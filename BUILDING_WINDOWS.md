@@ -6,7 +6,7 @@ This guide provides instructions for setting up your environment and running the
 
 Before you begin, ensure you have the following installed:
 
-- **Node.js:** Version 22 or later.
+- **Node.js:** Version 22.15+ with Zstandard support (24 recommended).
 - **Python:** Version 3 or later.
 
 Additionally, you will need the Visual Studio Build Tools to compile native Node.js modules used in this project.
@@ -66,3 +66,11 @@ If you encounter issues with the `dev:win` script or prefer to run the steps man
     ```
 
 This will launch the application in development mode with hot-reloading for the renderer.
+
+## Local tmux on Windows x64
+
+The first Windows main-process build downloads pinned [MSYS2 packages](scripts/msys2/packages.json) and verifies SHA-256 before extraction. Run `npm run prepare:msys2` to stage the same files on any build host. The package cache lives under `node_modules/.cache/cldex-msys2`. The Windows packaging hook includes the runtime under `resources/msys2` outside the application archive. End users need neither WSL nor a system MSYS2 installation.
+
+For distribution, keep the bundled license files and provide the matching source archives listed in `resources/msys2/SOURCES.json` alongside the release. Preserve those archives when updating the pins.
+
+For an interactive check on a clean Windows machine, open **New tmux** from a local project with spaces in its path. Run `pwd` and `echo $$`, split the pane, then close the tab. Reattach via **tmux sessions** and verify the original PID and both panes. Repeat with the portable build. An SSH project uses tmux on the remote host.

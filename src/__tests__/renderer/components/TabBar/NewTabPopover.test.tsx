@@ -33,6 +33,8 @@ describe('NewTabPopover', () => {
 		renderPopover();
 		fireEvent.click(screen.getByTitle('New tab…'));
 		expect(screen.getByText('New Terminal')).toBeInTheDocument();
+		expect(screen.getByText('New tmux')).toBeInTheDocument();
+		expect(screen.getByText('tmux sessions…')).toBeInTheDocument();
 		const chords = document.querySelectorAll('kbd:has(> kbd)');
 		expect(chords.length).toBeGreaterThanOrEqual(3);
 		for (const chord of chords) {

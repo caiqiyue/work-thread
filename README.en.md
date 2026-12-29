@@ -35,6 +35,16 @@ Review requires a CLI that can enforce read-only access. Selected code and conte
 | Work on two branches at once            | Use separate Git worktrees and inspect changes in each directory.                                |
 | Check a requirement                     | Enable the optional Feishu extension to browse authorized documents and Markdown files.          |
 
+## Close the tab and come back to a running task
+
+On desktop, **+ → New Terminal** opens the project shell using Ghostty’s terminal parser through ghostty-web. No Ghostty installation is required. Your shell loads its own plugins. Ghostty desktop settings are not imported.
+
+**New tmux** starts a session on the project’s local or SSH host. The macOS and Linux builds for arm64 and x64 include local tmux. Windows x64 installers and portable builds include MSYS2, Bash and tmux. Local tmux panes use Bash without WSL. Regular terminals keep your configured shell. Remote hosts need a working tmux executable.
+
+Open **+ → tmux** and choose your computer or a saved SSH host. Create or attach to a session, then hover over its tab to split the pane horizontally or vertically. With default tmux bindings, press `Ctrl+B` then `D` to detach. Click reconnect on the tab to return.
+
+Manually typed SSH commands stay outside session management. By default, closing a tab detaches the client. Exiting the last shell or rebooting the host ends the session.
+
 ## Quick start
 
 Install Git, Node.js 22+ (24 recommended per `.nvmrc`), npm, Python 3 and at least one authenticated agent CLI. Install the native build tools below, then run these commands in Terminal or PowerShell.

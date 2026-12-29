@@ -24,6 +24,10 @@ export function useTerminalTabHandlers(): TerminalTabHandlersReturn {
 				closeTerminalTab(tabId);
 				return;
 			}
+			if (session.terminalTabs?.find((tab) => tab.id === tabId)?.tmux) {
+				closeTerminalTab(tabId);
+				return;
+			}
 			const ptySessionId = getTerminalSessionId(session.id, tabId);
 			window.cldex.process
 				.isTerminalBusy(ptySessionId)

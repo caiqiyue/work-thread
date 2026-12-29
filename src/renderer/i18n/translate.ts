@@ -5,6 +5,16 @@ import { ZH_CN_INTERFACE } from './zhCN';
 
 const ZH_CN: Record<string, string> = {
 	...ZH_CN_INTERFACE,
+	'New AI Chat': '新建 AI 对话',
+	'New Terminal': '新建终端 · Ghostty',
+	'New tmux': '新建 tmux',
+	'New File': '新建文件',
+	'New Browser': '新建浏览器',
+	'New Incognito Browser': '新建无痕浏览器',
+	'tmux sessions…': 'tmux 会话…',
+	'New tab…': '新建标签页…',
+	'Browsing data is kept in memory only and discarded when the app closes':
+		'浏览数据仅保存在内存中，退出应用后清除',
 	About: '关于',
 	'AI Commands': 'AI 命令',
 	Appearance: '外观',

@@ -1070,6 +1070,8 @@ export interface FilePreviewTab {
  * it survives a restart. The PTY process is identified by pid (0 = not yet spawned / lazy init).
  */
 export interface TerminalTab {
+	ghostty?: boolean;
+	tmux?: import('../../shared/tmux').TmuxBinding;
 	id: string; // Unique tab ID (UUID)
 	name: string | null; // User-defined name; null displays "Terminal N" (auto-numbered)
 	shellType: string; // Shell binary name, e.g. 'zsh', 'bash', 'sh'

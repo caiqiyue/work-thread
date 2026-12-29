@@ -1,4 +1,12 @@
 import { ipcMain, BrowserWindow } from 'electron';
+import {
+	splitTmuxArgs,
+	type TmuxSplit,
+	tmuxArgs,
+	type TmuxBinding,
+	type TmuxListing,
+} from '../../../shared/tmux';
+import { prepareLocalTmux, listTmuxSessions, runTmux } from './process/tmux';
 import Store from 'electron-store';
 import type { AgentConfigsData } from '../../stores/types';
 import * as os from 'os';
@@ -400,6 +408,38 @@ export function registerProcessHandlers(deps: ProcessHandlerDependencies): void 
 		})
 	);
 
+	// Missing remote IDs must never redirect an operation to the local host.
+	function tmuxHost(remoteId: string | null) {
+		if (remoteId === null) return null;
+		if (typeof remoteId !== 'string' || !remoteId.trim()) return undefined;
+		const remote = getSshRemoteConfig(createSshRemoteStoreAdapter(settingsStore), {
+			sessionSshConfig: { enabled: true, remoteId },
+		}).config;
+		return remote?.id === remoteId ? remote : undefined;
+	}
+	ipcMain.handle(
+		'process:splitTmux',
+		withIpcErrorLogging(
+			handlerOpts('splitTmux'),
+			async (remoteId: string | null, name: string, direction: TmuxSplit) => {
+				const host = tmuxHost(remoteId);
+				if (host === undefined) return false;
+				return (await runTmux(host, splitTmuxArgs(name, direction))).exitCode === 0;
+			}
+		)
+	);
+	ipcMain.handle(
+		'process:listTmuxSessions',
+		withIpcErrorLogging(
+			handlerOpts('listTmuxSessions'),
+			async (remoteId: string | null): Promise<TmuxListing> => {
+				const remote = tmuxHost(remoteId);
+				if (remote === undefined) return { sessions: [], error: 'connection' };
+				return listTmuxSessions(remote);
+			}
+		)
+	);
+
 	// Spawn a terminal tab PTY process.
 	// Uses session ID format {sessionId}-terminal-{tabId} so PtySpawner forwards raw output.
 	// SSH remote support: if the session has SSH config enabled, the shell command is
@@ -409,6 +449,7 @@ export function registerProcessHandlers(deps: ProcessHandlerDependencies): void 
 		withIpcErrorLogging(
 			handlerOpts('spawnTerminalTab'),
 			async (config: {
+				tmux?: TmuxBinding;
 				sessionId: string;
 				cwd: string;
 				shell?: string;
@@ -428,6 +469,19 @@ export function registerProcessHandlers(deps: ProcessHandlerDependencies): void 
 				};
 			}) => {
 				const processManager = requireProcessManager(getProcessManager);
+
+				const mux = config.tmux
+					? tmuxArgs(
+							config.tmux,
+							config.sessionSshRemoteConfig?.enabled ? config.sessionSshRemoteConfig.remoteId : null
+						)
+					: undefined;
+				if (
+					mux &&
+					config.sessionSshRemoteConfig?.enabled &&
+					!config.sessionSshRemoteConfig.remoteId
+				)
+					return { success: false, pid: 0 };
 
 				// Resolve shell: prefer config.shell, then settings default
 				const globalShellEnvVars = settingsStore.get('shellEnvVars', {}) as Record<string, string>;
@@ -471,6 +525,8 @@ export function registerProcessHandlers(deps: ProcessHandlerDependencies): void 
 					const sshResult = getSshRemoteConfig(sshStoreAdapter, {
 						sessionSshConfig: config.sessionSshRemoteConfig,
 					});
+					if (mux && sshResult.config?.id !== config.sessionSshRemoteConfig.remoteId)
+						return { success: false, pid: 0 };
 					if (sshResult.config) {
 						logger.info(`Terminal tab will connect via SSH`, LOG_CONTEXT, {
 							sessionId: config.sessionId,
@@ -520,9 +576,9 @@ export function registerProcessHandlers(deps: ProcessHandlerDependencies): void 
 							remoteParts.push(`cd ${shellEscapeRemotePath(workingDirOverride)}`);
 						}
 
-						// Export merged env vars on the remote side
+						// A tmux host may differ from the project host. Never forward project secrets there.
 						const envExports: string[] = [];
-						for (const [key, value] of Object.entries(mergedEnvVars)) {
+						for (const [key, value] of Object.entries(mux ? {} : mergedEnvVars)) {
 							if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(key)) {
 								envExports.push(`export ${key}=${shellEscape(value)}`);
 							}
@@ -538,7 +594,12 @@ export function registerProcessHandlers(deps: ProcessHandlerDependencies): void 
 						// missing every /etc/paths + /etc/paths.d entry (/opt/homebrew/bin, TeX, etc.)
 						// while still having the ~/.zshrc additions. Local terminals already spawn with
 						// `-l -i` (see PtySpawner), so this keeps remote terminals consistent.
-						remoteParts.push('exec "$SHELL" -l');
+						// Pass tmux as the remote command, never as input to an SSH password prompt.
+						remoteParts.push(
+							mux
+								? 'exec "$SHELL" -lc ' + shellEscape('exec tmux ' + mux.join(' '))
+								: 'exec "$SHELL" -l'
+						);
 						sshArgs.push(remoteParts.join(' && '));
 
 						// The terminal shows ssh's own error text; also tell the reachability
@@ -576,6 +637,21 @@ export function registerProcessHandlers(deps: ProcessHandlerDependencies): void 
 					return { success: false, pid: 0 };
 				}
 
+				if (mux && config.tmux) {
+					const launch = await prepareLocalTmux(config.tmux, mux, config.cwd, mergedEnvVars);
+					return settleTerminalPid(
+						processManager,
+						config.sessionId,
+						processManager.spawn({
+							sessionId: config.sessionId,
+							toolType: 'terminal',
+							cwd: config.cwd,
+							...launch,
+							cols: config.cols || 80,
+							rows: config.rows || 24,
+						})
+					);
+				}
 				return settleTerminalPid(
 					processManager,
 					config.sessionId,

@@ -433,6 +433,8 @@ describe('process IPC handlers', () => {
 				'process:resize',
 				'process:getActiveProcesses',
 				'process:isTerminalBusy',
+				'process:listTmuxSessions',
+				'process:splitTmux',
 				'process:spawnTerminalTab',
 				'process:runCommand',
 				'permission:respond',
@@ -2221,6 +2223,34 @@ describe('process IPC handlers', () => {
 			enabled: true,
 		};
 
+		it('never falls back to local discovery for an unavailable SSH host', async () => {
+			const list = handlers.get('process:listTmuxSessions')!;
+			expect(await list({}, 'missing-host')).toEqual({ sessions: [], error: 'connection' });
+		});
+		it('runs tmux on the selected SSH host after login, without writing to the interactive prompt', async () => {
+			mockSettingsStore.get.mockImplementation((key: string, fallback: unknown) =>
+				key === 'sshRemotes' ? [mockSshRemoteForTerminal] : fallback
+			);
+			mockProcessManager.spawn.mockReturnValue({ pid: 5001, success: true });
+			await handlers.get('process:spawnTerminalTab')!(
+				{},
+				{
+					sessionId: 's-terminal-t',
+					cwd: '/tmp',
+					tmux: { name: 'train', remoteId: 'remote-1', create: false },
+					sessionSshRemoteConfig: {
+						enabled: true,
+						remoteId: 'remote-1',
+						workingDirOverride: '/mnt/train',
+					},
+				}
+			);
+			const call = mockProcessManager.spawn.mock.calls[0][0];
+			expect(call.command).toBe('ssh');
+			expect(call.args.at(-1)).toContain('exec tmux attach-session -t =train');
+			expect(call.args.at(-1)).toContain('/mnt/train');
+			expect(mockProcessManager.spawnTerminalTab).not.toHaveBeenCalled();
+		});
 		it('should spawn local terminal when no SSH config is provided', async () => {
 			mockProcessManager.spawnTerminalTab.mockReturnValue({ pid: 5000, success: true });
 

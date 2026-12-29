@@ -1,8 +1,11 @@
 import React, { useCallback, memo, useMemo } from 'react';
+import { notifyToast } from '../../stores/notificationStore';
 import {
 	X,
 	Pencil,
 	Terminal,
+	Ghost,
+	PanelsTopLeft,
 	ChevronsLeft,
 	Clock,
 	ChevronsRight,
@@ -11,6 +14,8 @@ import {
 	Share2,
 	Play,
 	RotateCw,
+	Columns2,
+	Rows2,
 } from 'lucide-react';
 import type { TerminalTab, Theme } from '../../types';
 import { getTerminalTabDisplayName } from '../../utils/terminalTabHelpers';
@@ -118,6 +123,7 @@ export const TerminalTabItem = memo(function TerminalTabItem({
 		isOverOverlayRef,
 	} = useTabHoverOverlay({ registerRef });
 
+	const zh = useSettingsStore((s) => s.appLanguage === 'zh-CN');
 	const tabShortcuts = useSettingsStore((s) => s.tabShortcuts);
 	const coworkingEnabled = useSettingsStore((s) => s.encoreFeatures?.coworking ?? false);
 	const coworkingPillId =
@@ -141,6 +147,7 @@ export const TerminalTabItem = memo(function TerminalTabItem({
 		},
 		[coworkingPillId]
 	);
+	const TabIcon = tab.tmux ? PanelsTopLeft : tab.ghostty ? Ghost : Terminal;
 	const restartTerminalTab = useTabStore((s) => s.restartTerminalTab);
 
 	const handleRestartClick = useCallback(
@@ -387,7 +394,7 @@ export const TerminalTabItem = memo(function TerminalTabItem({
 			)}
 
 			{/* Terminal icon with state color */}
-			<Terminal className="w-3.5 h-3.5 shrink-0" style={{ color: iconColor }} />
+			<TabIcon className="w-3.5 h-3.5 shrink-0" style={{ color: iconColor }} />
 
 			{/* Startup command marker - signals the tab will auto-run a command on
 				 next PTY spawn. Subtle accent-colored Play icon next to the terminal icon. */}
@@ -446,7 +453,15 @@ export const TerminalTabItem = memo(function TerminalTabItem({
 				<button
 					onClick={handleRestartClick}
 					className="p-0.5 rounded hover:bg-white/10 transition-colors shrink-0"
-					title="Restart terminal"
+					title={
+						tab.tmux
+							? zh
+								? '重新连接 tmux'
+								: 'Reconnect tmux'
+							: zh
+								? '重启终端'
+								: 'Restart terminal'
+					}
 				>
 					<RotateCw className="w-3 h-3" style={{ color: theme.colors.accent }} />
 				</button>
@@ -458,7 +473,13 @@ export const TerminalTabItem = memo(function TerminalTabItem({
 					onClick={handleCloseClick}
 					data-tab-close
 					className="p-0.5 rounded hover:bg-white/10 transition-colors shrink-0"
-					title={`Close tab${shortcutSuffix(tabShortcuts.closeTab?.keys)}`}
+					title={
+						tab.tmux
+							? zh
+								? '断开 tmux 并关闭标签页'
+								: 'Detach and close tab'
+							: `Close tab${shortcutSuffix(tabShortcuts.closeTab?.keys)}`
+					}
 				>
 					<X className="w-3 h-3" style={{ color: theme.colors.textDim }} />
 				</button>
@@ -489,6 +510,44 @@ export const TerminalTabItem = memo(function TerminalTabItem({
 					}}
 				>
 					<div className="p-1">
+						{tab.tmux &&
+							tab.state !== 'exited' &&
+							(['left-right', 'top-bottom'] as const).map((direction) => {
+								const horizontal = direction === 'left-right';
+								const Icon = horizontal ? Columns2 : Rows2;
+								const binding = tab.tmux!;
+								return (
+									<button
+										key={direction}
+										className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-white/10"
+										style={{ color: theme.colors.textMain }}
+										onClick={async (e) => {
+											e.stopPropagation();
+											setOverlayOpen(false);
+											const ok = await window.cldex.process
+												.splitTmux(binding.remoteId, binding.name, direction)
+												.catch(() => false);
+											if (!ok)
+												notifyToast({
+													type: 'error',
+													title: zh ? 'tmux 分屏失败' : 'tmux split failed',
+													message: zh
+														? '请检查连接、会话名称和面板大小。'
+														: 'Check the connection, session name and pane size.',
+												});
+										}}
+									>
+										<Icon size={14} />
+										{horizontal
+											? zh
+												? '左右分屏'
+												: 'Split left/right'
+											: zh
+												? '上下分屏'
+												: 'Split top/bottom'}
+									</button>
+								);
+							})}
 						{/* Rename */}
 						{onRename && (
 							<button
@@ -502,7 +561,7 @@ export const TerminalTabItem = memo(function TerminalTabItem({
 						)}
 
 						{/* Startup Command */}
-						{onConfigureStartupCommand && (
+						{!tab.tmux && onConfigureStartupCommand && (
 							<button
 								onClick={handleConfigureStartupCommandClick}
 								className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-white/10 transition-colors"
@@ -610,7 +669,13 @@ export const TerminalTabItem = memo(function TerminalTabItem({
 							style={{ color: theme.colors.textMain }}
 						>
 							<X className="w-3.5 h-3.5" style={{ color: theme.colors.textDim }} />
-							Close Tab
+							{tab.tmux
+								? zh
+									? '断开 tmux 并关闭标签页'
+									: 'Detach and close tab'
+								: zh
+									? '关闭标签页'
+									: 'Close Tab'}
 							{tabShortcuts.closeTab && (
 								<ShortcutHint keys={tabShortcuts.closeTab.keys} theme={theme} />
 							)}

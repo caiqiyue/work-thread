@@ -1,6 +1,19 @@
 import { useState, useRef, useCallback, useLayoutEffect, memo, type Ref } from 'react';
+import { useTranslate } from '../../i18n/translate';
+import { TmuxDialog } from './TmuxDialog';
 import { createPortal } from 'react-dom';
-import { FileText, Globe, MessageSquare, Plus, Terminal, VenetianMask } from 'lucide-react';
+import { selectActiveSession, useSessionStore } from '../../stores/sessionStore';
+import { useTabStore } from '../../stores/tabStore';
+import {
+	FileText,
+	Globe,
+	MessageSquare,
+	Plus,
+	Ghost,
+	PanelsTopLeft,
+	List,
+	VenetianMask,
+} from 'lucide-react';
 import type { Theme } from '../../types';
 import { formatShortcutKeys } from '../../utils/shortcutFormatter';
 import { isWebDesktop } from '../../utils/runtimeContext';
@@ -53,6 +66,20 @@ export const NewTabPopover = memo(function NewTabPopover({
 	isOverflowing,
 	stickyRef,
 }: NewTabPopoverProps) {
+	const t = useTranslate();
+	function newTmux() {
+		const session = selectActiveSession(useSessionStore.getState());
+		if (!session || !window.cldex.process?.listTmuxSessions) return setTmuxOpen(true);
+		const config = session.sessionSshRemoteConfig;
+		const remoteId = config?.enabled ? config.remoteId : session.sshRemoteId;
+		if (!remoteId && config?.enabled) return setTmuxOpen(true);
+		const name = 'cldex-' + crypto.randomUUID().slice(0, 8);
+		useTabStore.getState().createTerminalTab({
+			name: 'tmux · ' + name,
+			tmux: { name, remoteId: remoteId || null, create: true },
+		});
+	}
+	const [tmuxOpen, setTmuxOpen] = useState(false);
 	const [popoverPos, setPopoverPos] = useState<{ top: number; left: number } | null>(null);
 	const btnRef = useRef<HTMLButtonElement>(null);
 	const popoverRef = useRef<HTMLDivElement>(null);
@@ -145,12 +172,13 @@ export const NewTabPopover = memo(function NewTabPopover({
 					{...popover.triggerHandlers}
 					className="flex items-center justify-center w-6 h-6 rounded hover:bg-white/10 transition-colors"
 					style={{ color: theme.colors.textDim }}
-					title={onNewTerminalTab ? 'New tab…' : `New tab (${formatShortcutKeys(newTabKeys)})`}
+					title={onNewTerminalTab ? t('New tab…') : `New tab (${formatShortcutKeys(newTabKeys)})`}
 				>
 					<Plus className="w-4 h-4" />
 				</button>
 			</div>
 
+			{tmuxOpen && <TmuxDialog theme={theme} onClose={() => setTmuxOpen(false)} />}
 			{popoverOpen &&
 				popoverPos &&
 				createPortal(
@@ -181,7 +209,7 @@ export const NewTabPopover = memo(function NewTabPopover({
 								className="w-3.5 h-3.5"
 								style={{ color: getTabKindColor('ai', theme) }}
 							/>
-							New AI Chat
+							{t('New AI Chat')}
 							<ShortcutHint theme={theme} keys={newTabKeys} />
 						</button>
 						{/* Terminal sits second: it is the most-reached-for tab after a chat. */}
@@ -190,13 +218,36 @@ export const NewTabPopover = memo(function NewTabPopover({
 							style={{ color: theme.colors.textMain }}
 							onClick={() => closeAndDo(() => onNewTerminalTab?.())}
 						>
-							<Terminal
+							<Ghost
 								className="w-3.5 h-3.5"
 								style={{ color: getTabKindColor('terminal', theme) }}
 							/>
-							New Terminal
+							{t('New Terminal')}
 							<ShortcutHint theme={theme} keys={terminalKeys} />
 						</button>
+						{onNewTerminalTab && !isWebDesktop() && (
+							<>
+								<button
+									className="flex items-center gap-2 w-full px-3 py-2 text-sm text-left hover:bg-white/10 transition-colors"
+									style={{ color: theme.colors.textMain }}
+									onClick={() => closeAndDo(newTmux)}
+								>
+									<PanelsTopLeft
+										className="w-3.5 h-3.5"
+										style={{ color: getTabKindColor('terminal', theme) }}
+									/>
+									{t('New tmux')}
+								</button>
+								<button
+									className="flex items-center gap-2 w-full px-3 py-2 text-sm text-left hover:bg-white/10"
+									style={{ color: theme.colors.textMain }}
+									onClick={() => closeAndDo(() => setTmuxOpen(true))}
+								>
+									<List className="w-3.5 h-3.5" style={{ color: theme.colors.textDim }} />
+									{t('tmux sessions…')}
+								</button>
+							</>
+						)}
 						{onNewFileTab && (
 							<button
 								className="flex items-center gap-2 w-full px-3 py-2 text-sm text-left hover:bg-white/10 transition-colors"
@@ -207,7 +258,7 @@ export const NewTabPopover = memo(function NewTabPopover({
 									className="w-3.5 h-3.5"
 									style={{ color: getTabKindColor('file', theme) }}
 								/>
-								New File
+								{t('New File')}
 								<ShortcutHint theme={theme} keys={fileTabKeys} />
 							</button>
 						)}
@@ -223,7 +274,7 @@ export const NewTabPopover = memo(function NewTabPopover({
 									className="w-3.5 h-3.5"
 									style={{ color: getTabKindColor('browser', theme) }}
 								/>
-								New Browser
+								{t('New Browser')}
 								<ShortcutHint theme={theme} keys={browserTabKeys} />
 							</button>
 						)}
@@ -232,13 +283,13 @@ export const NewTabPopover = memo(function NewTabPopover({
 								className="flex items-center gap-2 w-full px-3 py-2 text-sm text-left hover:bg-white/10 transition-colors"
 								style={{ color: theme.colors.textMain }}
 								onClick={() => closeAndDo(() => onNewBrowserTab({ ephemeral: true }))}
-								title="Browsing data is kept in memory only and discarded when the app closes"
+								title={t('Browsing data is kept in memory only and discarded when the app closes')}
 							>
 								<VenetianMask
 									className="w-3.5 h-3.5"
 									style={{ color: getTabKindColor('browser', theme) }}
 								/>
-								New Incognito Browser
+								{t('New Incognito Browser')}
 							</button>
 						)}
 					</div>,

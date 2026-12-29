@@ -512,7 +512,7 @@ export function updateTerminalTabPid(session: Session, tabId: string, pid: numbe
  * @param tabId - The ID of the terminal tab to restart
  * @returns New session with the tab reset and selected, or original if not found
  */
-export function restartTerminalTab(session: Session, tabId: string): Session {
+export function restartTerminalTab(session: Session, tabId: string, createTmux = false): Session {
 	const terminalTabs = session.terminalTabs || [];
 	if (!terminalTabs.find((tab) => tab.id === tabId)) {
 		return session;
@@ -520,7 +520,15 @@ export function restartTerminalTab(session: Session, tabId: string): Session {
 	return {
 		...session,
 		terminalTabs: terminalTabs.map((tab) =>
-			tab.id === tabId ? { ...tab, pid: 0, state: 'idle', exitCode: undefined } : tab
+			tab.id === tabId
+				? {
+						...tab,
+						...(tab.tmux && { tmux: { ...tab.tmux, create: createTmux } }),
+						pid: 0,
+						state: 'idle',
+						exitCode: undefined,
+					}
+				: tab
 		),
 		activeTerminalTabId: tabId,
 		activeFileTabId: null,

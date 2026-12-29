@@ -350,7 +350,12 @@ export interface TabStoreActions {
 	 * Create a new terminal tab in the active session.
 	 * Switches inputMode to 'terminal' and sets activeTerminalTabId.
 	 */
-	createTerminalTab: (options?: { shell?: string; cwd?: string; name?: string | null }) => void;
+	createTerminalTab: (options?: {
+		tmux?: import('../../shared/tmux').TmuxBinding;
+		shell?: string;
+		cwd?: string;
+		name?: string | null;
+	}) => void;
 
 	/**
 	 * Close a terminal tab in the active session.
@@ -372,7 +377,7 @@ export interface TabStoreActions {
 	 * Resets the tab to a spawnable state and selects it; the spawn effects in
 	 * TerminalView re-create the PTY (re-running any configured startup command).
 	 */
-	restartTerminalTab: (tabId: string) => void;
+	restartTerminalTab: (tabId: string, createTmux?: boolean) => void;
 
 	/**
 	 * Rename a terminal tab in the active session.
@@ -787,6 +792,8 @@ export const useTabStore = create<TabStore>()((set) => ({
 		const session = getActiveSession();
 		if (!session) return;
 		const tab = createTerminalTabHelper(options?.shell, options?.cwd, options?.name);
+		tab.ghostty = true;
+		if (options?.tmux) tab.tmux = options.tmux;
 		const updatedSession = addTerminalTabHelper(session, tab);
 		updateActiveSession({ ...updatedSession, inputMode: 'terminal' });
 	},
@@ -823,10 +830,10 @@ export const useTabStore = create<TabStore>()((set) => ({
 		updateActiveSession({ ...updatedSession, inputMode: 'terminal' });
 	},
 
-	restartTerminalTab: (tabId) => {
+	restartTerminalTab: (tabId, createTmux) => {
 		const session = getActiveSession();
 		if (!session) return;
-		const updatedSession = restartTerminalTabHelper(session, tabId);
+		const updatedSession = restartTerminalTabHelper(session, tabId, createTmux);
 		if (updatedSession === session) return; // Tab not found
 		// Defensive: kill any lingering PTY for this tab before the spawn effects
 		// re-create it. On a clean exit the process map entry is already gone, so
