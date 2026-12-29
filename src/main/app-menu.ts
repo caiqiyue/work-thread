@@ -40,6 +40,7 @@
  * whenever the user remaps something, and the menu is rebuilt from it.
  */
 
+import { DEFAULT_APP_LANGUAGE, type AppLanguage } from '../shared/appLanguage';
 import { app, BrowserWindow, Menu } from 'electron';
 import { isMacOS } from '../shared/platformDetection';
 import { formatShortcutKeysFor } from '../shared/shortcutKeys';
@@ -59,7 +60,14 @@ export const MENU_COMMAND_CHANNEL = 'menu:command';
  */
 export const MENU_OPEN_SURFACE_CHANNEL = 'menu:openSurface';
 
+let menuLanguage: AppLanguage = DEFAULT_APP_LANGUAGE;
+
+function menuLabel(en: string, zh: string): string {
+	return menuLanguage === 'en' ? en : zh;
+}
+
 interface MenuCommand {
+	zh: string;
 	label: string;
 	/** Id from DEFAULT_SHORTCUTS / TAB_SHORTCUTS / FIXED_SHORTCUTS. */
 	shortcutId: string;
@@ -73,57 +81,57 @@ type MenuEntry = MenuCommand | 'separator';
  * an in-app button.
  */
 const APP_MENU_COMMANDS: MenuEntry[] = [
-	{ label: 'Settings...', shortcutId: 'settings' },
-	{ label: 'Agent Settings...', shortcutId: 'agentSettings' },
-	{ label: 'Keyboard Shortcuts', shortcutId: 'help' },
+	{ label: 'Settings...', zh: '设置…', shortcutId: 'settings' },
+	{ label: 'Agent Settings...', zh: 'Agent 设置…', shortcutId: 'agentSettings' },
+	{ label: 'Keyboard Shortcuts', zh: '键盘快捷键', shortcutId: 'help' },
 ];
 
 const FILE_MENU_COMMANDS: MenuEntry[] = [
-	{ label: 'New Agent', shortcutId: 'newInstance' },
-	{ label: 'New Agent (Wizard)...', shortcutId: 'openWizard' },
-	{ label: 'New Group Chat', shortcutId: 'newGroupChat' },
+	{ label: 'New Agent', zh: '新建 Agent', shortcutId: 'newInstance' },
+	{ label: 'New Agent (Wizard)...', zh: '新建 Agent（向导）…', shortcutId: 'openWizard' },
+	{ label: 'New Group Chat', zh: '新建群聊', shortcutId: 'newGroupChat' },
 	'separator',
-	{ label: 'New Tab', shortcutId: 'newTab' },
-	{ label: 'New File Tab', shortcutId: 'newFileTab' },
-	{ label: 'New Browser Tab', shortcutId: 'newBrowserTab' },
+	{ label: 'New Tab', zh: '新建标签页', shortcutId: 'newTab' },
+	{ label: 'New File Tab', zh: '新建文件标签页', shortcutId: 'newFileTab' },
+	{ label: 'New Browser Tab', zh: '新建浏览器标签页', shortcutId: 'newBrowserTab' },
 	'separator',
-	{ label: 'Find File...', shortcutId: 'fuzzyFileSearch' },
-	{ label: 'Rename Tab', shortcutId: 'renameTab' },
+	{ label: 'Find File...', zh: '查找文件…', shortcutId: 'fuzzyFileSearch' },
+	{ label: 'Rename Tab', zh: '重命名标签页', shortcutId: 'renameTab' },
 	'separator',
-	{ label: 'Close Tab', shortcutId: 'closeTab' },
-	{ label: 'Close Other Tabs', shortcutId: 'closeOtherTabs' },
-	{ label: 'Close All Tabs', shortcutId: 'closeAllTabs' },
-	{ label: 'Reopen Closed Tab', shortcutId: 'reopenClosedTab' },
+	{ label: 'Close Tab', zh: '关闭标签页', shortcutId: 'closeTab' },
+	{ label: 'Close Other Tabs', zh: '关闭其他标签页', shortcutId: 'closeOtherTabs' },
+	{ label: 'Close All Tabs', zh: '关闭所有标签页', shortcutId: 'closeAllTabs' },
+	{ label: 'Reopen Closed Tab', zh: '重新打开已关闭的标签页', shortcutId: 'reopenClosedTab' },
 	'separator',
-	{ label: 'Remove Agent', shortcutId: 'killInstance' },
+	{ label: 'Remove Agent', zh: '移除 Agent', shortcutId: 'killInstance' },
 ];
 
 const VIEW_MENU_COMMANDS: MenuEntry[] = [
-	{ label: 'Toggle Left Panel', shortcutId: 'toggleSidebar' },
-	{ label: 'Toggle Right Panel', shortcutId: 'toggleRightPanel' },
+	{ label: 'Toggle Left Panel', zh: '切换左侧面板', shortcutId: 'toggleSidebar' },
+	{ label: 'Toggle Right Panel', zh: '切换右侧面板', shortcutId: 'toggleRightPanel' },
 	'separator',
-	{ label: 'Switch AI / Shell Mode', shortcutId: 'toggleMode' },
-	{ label: 'Jump to Nearest Terminal', shortcutId: 'jumpToTerminal' },
-	{ label: 'Clear Terminal', shortcutId: 'clearTerminal' },
+	{ label: 'Switch AI / Shell Mode', zh: '切换 AI / Shell 模式', shortcutId: 'toggleMode' },
+	{ label: 'Jump to Nearest Terminal', zh: '跳转到最近的终端', shortcutId: 'jumpToTerminal' },
+	{ label: 'Clear Terminal', zh: '清空终端', shortcutId: 'clearTerminal' },
 	'separator',
-	{ label: 'Files', shortcutId: 'goToFiles' },
-	{ label: 'History', shortcutId: 'goToHistory' },
+	{ label: 'Files', zh: '文件', shortcutId: 'goToFiles' },
+	{ label: 'History', zh: '历史记录', shortcutId: 'goToHistory' },
 	'separator',
-	{ label: 'Previous Tab', shortcutId: 'prevTab' },
-	{ label: 'Next Tab', shortcutId: 'nextTab' },
-	{ label: 'Previous Agent', shortcutId: 'cyclePrev' },
-	{ label: 'Next Agent', shortcutId: 'cycleNext' },
+	{ label: 'Previous Tab', zh: '上一个标签页', shortcutId: 'prevTab' },
+	{ label: 'Next Tab', zh: '下一个标签页', shortcutId: 'nextTab' },
+	{ label: 'Previous Agent', zh: '上一个 Agent', shortcutId: 'cyclePrev' },
+	{ label: 'Next Agent', zh: '下一个 Agent', shortcutId: 'cycleNext' },
 	'separator',
-	{ label: 'Quick Actions...', shortcutId: 'quickAction' },
-	{ label: 'Switch Agent...', shortcutId: 'agentSwitcher' },
+	{ label: 'Quick Actions...', zh: '快捷操作…', shortcutId: 'quickAction' },
+	{ label: 'Switch Agent...', zh: '切换 Agent…', shortcutId: 'agentSwitcher' },
 	'separator',
-	{ label: 'Usage Dashboard', shortcutId: 'usageDashboard' },
-	{ label: 'System Log Viewer', shortcutId: 'systemLogs' },
-	{ label: 'Process Monitor', shortcutId: 'processMonitor' },
+	{ label: 'Usage Dashboard', zh: '用量概览', shortcutId: 'usageDashboard' },
+	{ label: 'System Log Viewer', zh: '系统日志', shortcutId: 'systemLogs' },
+	{ label: 'Process Monitor', zh: '进程监视器', shortcutId: 'processMonitor' },
 	'separator',
-	{ label: 'Increase Font Size', shortcutId: 'fontSizeIncrease' },
-	{ label: 'Decrease Font Size', shortcutId: 'fontSizeDecrease' },
-	{ label: 'Reset Font Size', shortcutId: 'fontSizeReset' },
+	{ label: 'Increase Font Size', zh: '增大字号', shortcutId: 'fontSizeIncrease' },
+	{ label: 'Decrease Font Size', zh: '减小字号', shortcutId: 'fontSizeDecrease' },
+	{ label: 'Reset Font Size', zh: '重置字号', shortcutId: 'fontSizeReset' },
 ];
 
 /** Last shortcut map pushed by the renderer, used on every menu rebuild. */
@@ -185,7 +193,7 @@ function buildSubmenu(entries: MenuEntry[]): Electron.MenuItemConstructorOptions
 					// The keystroke goes in the LABEL, never in `accelerator` -
 					// see rule 1 in the module comment. Registering it would let
 					// NSMenu swallow the keydown before the renderer sees it.
-					label: labelWithShortcut(entry.label, entry.shortcutId),
+					label: labelWithShortcut(menuLabel(entry.label, entry.zh), entry.shortcutId),
 					click: (_item: Electron.MenuItem, window: Electron.BaseWindow | undefined) =>
 						sendMenuCommand(window, entry.shortcutId),
 				}
@@ -207,7 +215,7 @@ function buildTemplate(): Electron.MenuItemConstructorOptions[] {
 					// Not `role: 'about'`: that opens Electron's stock About panel.
 					// Cldex has its own About window (version, build, lifetime
 					// stats), opened as the 'about' UI surface.
-					label: 'About cldex',
+					label: menuLabel('About cldex', '关于 cldex'),
 					click: (_item, window) => sendToMenuTarget(window, MENU_OPEN_SURFACE_CHANNEL, 'about'),
 				},
 				{ type: 'separator' },
@@ -220,7 +228,7 @@ function buildTemplate(): Electron.MenuItemConstructorOptions[] {
 				{ role: 'unhide' },
 				{ type: 'separator' },
 				{
-					label: 'Quit cldex',
+					label: menuLabel('Quit cldex', '退出 cldex'),
 					accelerator: 'Cmd+Q',
 					click: (_item, _window, event) => {
 						if (event?.altKey) {
@@ -236,7 +244,7 @@ function buildTemplate(): Electron.MenuItemConstructorOptions[] {
 			],
 		},
 		{
-			label: 'File',
+			label: menuLabel('File', '文件'),
 			submenu: buildSubmenu(FILE_MENU_COMMANDS),
 		},
 		{
@@ -256,7 +264,7 @@ function buildTemplate(): Electron.MenuItemConstructorOptions[] {
 			// that behavior by calling `document.execCommand('undo')` on
 			// text targets. The annotator's own Cmd+Z listener bails out
 			// for text targets, so the two paths don't conflict.
-			label: 'Edit',
+			label: menuLabel('Edit', '编辑'),
 			submenu: [
 				{ role: 'cut' },
 				{ role: 'copy' },
@@ -268,7 +276,7 @@ function buildTemplate(): Electron.MenuItemConstructorOptions[] {
 			],
 		},
 		{
-			label: 'View',
+			label: menuLabel('View', '显示'),
 			submenu: buildSubmenu(VIEW_MENU_COMMANDS),
 		},
 		{
@@ -277,7 +285,7 @@ function buildTemplate(): Electron.MenuItemConstructorOptions[] {
 			// before it reaches the renderer, breaking Cmd+W tab-close in both AI and
 			// terminal modes. Window closing is handled by the app lifecycle (Cmd+Q
 			// quits, red traffic light hides) so the native Close item is unnecessary.
-			label: 'Window',
+			label: menuLabel('Window', '窗口'),
 			submenu: [{ role: 'minimize' }, { role: 'zoom' }],
 		},
 	];
@@ -293,7 +301,8 @@ function buildTemplate(): Electron.MenuItemConstructorOptions[] {
  *
  * On Windows/Linux the menu bar is removed entirely; Cldex uses its own UI.
  */
-export function installApplicationMenu(): void {
+export function installApplicationMenu(language: AppLanguage = menuLanguage): void {
+	menuLanguage = language;
 	if (!isMacOS()) {
 		Menu.setApplicationMenu(null);
 		return;

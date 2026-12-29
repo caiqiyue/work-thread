@@ -5,6 +5,7 @@
  * Separated for easy modification and testing.
  */
 
+import { DEFAULT_APP_LANGUAGE } from '../../shared/appLanguage';
 import path from 'path';
 import { isWindows } from '../../shared/platformDetection';
 import { CLDEX_FONT_STACK } from '../../shared/fontStack';
@@ -76,7 +77,7 @@ export function resolveConfiguredShell(store: ShellSettingsReader): string {
 // ============================================================================
 
 export const SETTINGS_DEFAULTS: CldexSettings = {
-	appLanguage: 'en',
+	appLanguage: DEFAULT_APP_LANGUAGE,
 	activeThemeId: 'github-dark',
 	shortcuts: {},
 	fontSize: 14,

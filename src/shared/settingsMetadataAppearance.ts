@@ -5,6 +5,7 @@
  * slice decomposition (see settingsAnnotatorSlice.ts for that pattern).
  */
 
+import { DEFAULT_APP_LANGUAGE } from './appLanguage';
 import type { SettingMetadata } from './settingsMetadata';
 
 export const APPEARANCE_SETTINGS_METADATA: Record<string, SettingMetadata> = {
@@ -12,7 +13,7 @@ export const APPEARANCE_SETTINGS_METADATA: Record<string, SettingMetadata> = {
 		description:
 			'Application interface language. Supported languages: English and Simplified Chinese.',
 		type: 'string',
-		default: 'en',
+		default: DEFAULT_APP_LANGUAGE,
 		category: 'appearance',
 	},
 	activeThemeId: {

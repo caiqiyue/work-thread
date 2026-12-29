@@ -452,6 +452,7 @@ describe('SettingsModal', () => {
 		__resetLastOpenSettingsTabForTests();
 		useModalStore.getState().closeAll();
 		useSettingsStore.setState({
+			appLanguage: 'en',
 			encoreFeatures: {
 				directorNotes: false,
 				usageStats: true,

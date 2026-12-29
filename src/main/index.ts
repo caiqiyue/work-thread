@@ -12,6 +12,7 @@ import {
 import { isMacOS } from '../shared/platformDetection';
 import { resolveUserDataDir } from '../shared/userDataDir';
 import { resolveLegacyProfileDir } from '../shared/legacyData';
+import { resolveAppLanguage } from '../shared/appLanguage';
 import { installApplicationMenu } from './app-menu';
 import path from 'path';
 import os from 'os';
@@ -2740,7 +2741,12 @@ app
 		// Install the application menu (File / Edit / View / Window on macOS,
 		// removed entirely on Windows/Linux). See src/main/app-menu.ts for why the
 		// menu is display-only and how clicks are routed back to the renderer.
-		installApplicationMenu();
+		installApplicationMenu(resolveAppLanguage(store.get('appLanguage')));
+		if (isMacOS()) {
+			store.onDidChange('appLanguage', (value) => {
+				installApplicationMenu(resolveAppLanguage(value));
+			});
+		}
 
 		// Restore the saved multi-window layout (or a single primary window when
 		// there is nothing saved - backward compatible).

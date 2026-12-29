@@ -14,7 +14,11 @@ import { TYPOGRAPHY_PRESETS, type TypographyPresetId } from '../../shared/typogr
 import { CLDEX_FONT_STACK } from '../../shared/fontStack';
 import type { GlossLevel } from '../../shared/themeGloss';
 import { DEFAULT_GLOSS_LEVEL, asGlossLevel } from '../../shared/themeGloss';
-import { resolveAppLanguage, type AppLanguage } from '../../shared/appLanguage';
+import {
+	DEFAULT_APP_LANGUAGE,
+	resolveAppLanguage,
+	type AppLanguage,
+} from '../../shared/appLanguage';
 import {
 	BASE_FONT_SIZE_DEFAULT,
 	FONT_ZOOM_DEFAULT,
@@ -145,7 +149,7 @@ export interface ThemeActions {
 export type ThemeSlice = ThemeState & ThemeActions;
 
 export const createThemeSlice: StateCreator<SettingsStore, [], [], ThemeSlice> = (set, get) => ({
-	appLanguage: 'en',
+	appLanguage: DEFAULT_APP_LANGUAGE,
 	fontFamily: CLDEX_FONT_STACK,
 	terminalFontFamily: '',
 	chatFontFamily: '',

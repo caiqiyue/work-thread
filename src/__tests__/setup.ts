@@ -5,6 +5,13 @@ import { clearCachedResources } from '../renderer/hooks/utils/useCachedResource'
 import { emptyTokenSpeedSummary } from '../shared/tokenSpeed';
 import { toLocalYmd } from '../shared/localDay';
 
+// Existing UI fixtures use English accessible names. Language preference tests
+// unmock this module to exercise first-run defaults and saved preferences.
+vi.mock('../shared/appLanguage', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('../shared/appLanguage')>();
+	return { ...actual, DEFAULT_APP_LANGUAGE: 'en' };
+});
+
 // Create a mock icon component factory
 const createMockIcon = (name: string) => {
 	const defaultTestId = `${name

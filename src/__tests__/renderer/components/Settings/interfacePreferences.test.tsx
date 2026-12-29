@@ -10,6 +10,8 @@ import { translateText } from '../../../../renderer/i18n/translate';
 import { THEMES } from '../../../../shared/themes';
 import { resolveAppLanguage } from '../../../../shared/appLanguage';
 
+vi.unmock('../../../../shared/appLanguage');
+
 const initial = useSettingsStore.getState();
 
 afterEach(() => {
@@ -46,7 +48,13 @@ describe('cldex interface preferences', () => {
 		hydrateThemeSettings({ appLanguage: 'zh-CN', activeThemeId: 'github-light' }, patch);
 		expect(patch.appLanguage).toBe('zh-CN');
 		expect(patch.activeThemeId).toBe('github-light');
-		expect(resolveAppLanguage('fr')).toBe('en');
+		expect(initial.appLanguage).toBe('zh-CN');
+		expect(resolveAppLanguage('fr')).toBe('zh-CN');
+		hydrateThemeSettings({}, patch);
+		expect(patch.appLanguage).toBe('zh-CN');
+		hydrateThemeSettings({ appLanguage: 'en', activeThemeId: 'nord' }, patch);
+		expect(patch.appLanguage).toBe('en');
+		expect(patch.activeThemeId).toBe('nord');
 		expect(translateText('User project name', 'zh-CN')).toBe('User project name');
 	});
 	it('migrates the old purple default but preserves a deliberate theme selection', () => {

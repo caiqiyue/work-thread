@@ -90,8 +90,16 @@ describe('app menu', () => {
 		isMac = true;
 	});
 
+	it('keeps Chinese labels when shortcuts change and switches back to English', () => {
+		installApplicationMenu('zh-CN');
+		setMenuShortcutKeys({ newTab: ['Meta', 't'] });
+		expect(itemNamed(menuNamed('文件'), '新建标签页')).toBeDefined();
+		installApplicationMenu('en');
+		expect(itemNamed(menuNamed('File'), 'New Tab')).toBeDefined();
+	});
+
 	it('installs File, Edit, View and Window menus on macOS', () => {
-		installApplicationMenu();
+		installApplicationMenu('en');
 
 		const labels = lastTemplate().map((item) => item.label ?? item.role);
 		expect(labels).toEqual(['appMenu', 'File', 'Edit', 'View', 'Window']);
@@ -99,7 +107,7 @@ describe('app menu', () => {
 
 	it('removes the menu bar entirely off macOS', () => {
 		isMac = false;
-		installApplicationMenu();
+		installApplicationMenu('en');
 
 		expect(setApplicationMenu).toHaveBeenCalledWith(null);
 		expect(buildFromTemplate).not.toHaveBeenCalled();
@@ -137,7 +145,7 @@ describe('app menu', () => {
 	});
 
 	it('keeps Cmd+W and Cmd+Z out of the natively-registered roles', () => {
-		installApplicationMenu();
+		installApplicationMenu('en');
 
 		const windowRoles = menuNamed('Window').submenu?.map((item) => item.role);
 		expect(windowRoles).not.toContain('close');
@@ -186,7 +194,7 @@ describe('app menu', () => {
 	});
 
 	it('sends the clicked item shortcut id to the window it was invoked from', () => {
-		installApplicationMenu();
+		installApplicationMenu('en');
 		const window = new FakeBrowserWindow();
 
 		itemNamed(menuNamed('View'), 'Switch AI / Shell Mode').click?.({}, window);
@@ -196,7 +204,7 @@ describe('app menu', () => {
 	});
 
 	it('falls back to the focused window for app-menu items', () => {
-		installApplicationMenu();
+		installApplicationMenu('en');
 		const focused = new FakeBrowserWindow();
 		getFocusedWindow.mockReturnValue(focused);
 
@@ -210,7 +218,7 @@ describe('app menu', () => {
 	// The menu promises cldex's own About window (uiSurfaces 'about', docs),
 	// so the item must route to that surface instead.
 	it('opens the About cldex surface instead of the stock About panel', () => {
-		installApplicationMenu();
+		installApplicationMenu('en');
 		const focused = new FakeBrowserWindow();
 		getFocusedWindow.mockReturnValue(focused);
 
@@ -223,7 +231,7 @@ describe('app menu', () => {
 	});
 
 	it('does not send to a destroyed window', () => {
-		installApplicationMenu();
+		installApplicationMenu('en');
 		getFocusedWindow.mockReturnValue(null);
 
 		itemNamed(menuNamed('File'), 'New Agent').click?.({}, undefined);
