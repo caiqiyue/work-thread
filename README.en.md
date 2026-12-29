@@ -1,26 +1,39 @@
-# <img src="docs/assets/icon.png" width="44" alt=""> cldex
+# cldex
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · **English**　　[Quick start](#quick-start) · [Mac and Windows](#platform-differences) · [Interactive demo](#interactive-demo) · [Docs](docs/index.md)
 
-## Switch projects. Pick up where you left off.
+<img align="right" width="189" src="site/pair.png" alt="">
 
-cldex is an AI coding workspace for **macOS and Windows**. Keep local projects and SSH workspaces together. Open a terminal, inspect files and review Git changes alongside your coding sessions.
+cldex is a desktop workspace for developers using Codex, Claude Code and other command-line agents. Pick a local or SSH project on the left, work with your agent in the center and browse files or session history on the right.
 
-[Product tour and interactive demo](site/index.html?lang=en) · [Quick start](#quick-start) · [Platform differences](#platform-differences) · [Docs](docs/index.md) · [Report an issue](https://github.com/caiqiyue/work-thread/issues)
+**Run from source on macOS and Windows.** New profiles start in Simplified Chinese. Choose English under 设置 → 常规 → 界面语言.
 
-[![Interactive example with local and SSH projects](docs/assets/workspace-en.png)](site/index.html?lang=en)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/en-dark.png">
+  <img alt="The cldex desktop with a project list, an order timeout investigation and a file browser." src="site/en-light.png">
+</picture>
 
-_The interactive preview uses sample data. This fork currently runs from source. No installer is available for this build._
+_Actual app with sample data. View in [dark mode](site/en-dark.png) or [light mode](site/en-light.png)._
 
-## Try a real workflow
+## Ask a diff “Could this create two orders?”
 
-Imagine you’re fixing a shopping cart badge when a teammate asks about a pagination bug.
+A pull request adds two retries to every HTTP request. That may be fine for a lookup. What if the server saved the order but the response timed out?
 
-1. **Work locally.** Choose Codex and point it at your storefront directory. Ask how the badge counts duplicate items. Review the proposed change in Git Diff.
-2. **Switch to SSH.** Connect to the backend host and open Claude Code in the remote project. Run the pagination tests in the terminal.
-3. **Return to the cart.** Open the original project's Codex history and resume a conversation in a new tab. Browsing history leaves active sessions owned by other processes alone.
+1. **Select a change.** In Repository → Code Review, compare branches or open a PR or MR. Select the retry call and ask how it handles order creation.
+2. **Check the evidence.** A separate read-only agent reviews the change against project guidelines. Ask which tests cover a lost response and mark the hunk for changes. The development conversation stays untouched.
+3. **Hand off a specific fix.** Write “Simulate a timeout after persistence and assert that only one order exists.” The task joins the development queue when you explicitly send it.
+4. **Review the delivery.** Select files, edit the suggested commit message and confirm Commit and Push separately by default.
 
-Use Git worktrees to isolate parallel changes, enable the optional Feishu extension or access your workspace from Web Desktop. See the [repository guide](docs/repository.md) and [provider support](PROVIDER-SUPPORT.md).
+Review requires a CLI that can enforce read-only access. Selected code and context go to the configured model service. A new comparison may invalidate earlier explanations. [Review limits and GitHub / GitLab setup](docs/repository.md)
+
+## Working across projects
+
+| When you need to                        | In cldex                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Continue yesterday’s Codex conversation | Browse project history and resume in a new tab. Browsing leaves other processes’ sessions alone. |
+| Debug on another host                   | Configure SSH, select a remote directory and use the host's agents and terminal.                 |
+| Work on two branches at once            | Use separate Git worktrees and inspect changes in each directory.                                |
+| Check a requirement                     | Enable the optional Feishu extension to browse authorized documents and Markdown files.          |
 
 ## Quick start
 

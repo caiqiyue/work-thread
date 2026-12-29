@@ -1,61 +1,33 @@
 const $ = (id) => document.getElementById(id);
-const projects = [
+let en = new URLSearchParams(location.search).get('lang') === 'en';
+let hunk = 0,
+	light = false,
+	expanded = false,
+	os = /Win/.test(navigator.platform) ? 1 : 0;
+const questions = [
 	[
-		'storefront',
-		'fix/cart-count',
-		'cart.ts',
-		'Codex',
+		['所有请求都能重试两次吗？', 'Can every request be retried twice?'],
 		[
-			'购物车里有两件同款，为什么角标只显示 1？',
-			'Why does the badge say 1 when I added two of the same item?',
+			'这里没有检查请求方法。查询订单可以重试，但创建订单可能已经成功，只是响应丢了。再次提交可能生成第二笔订单。',
+			'The retry count ignores the method. A lookup can be repeated, but a successful order with a lost response could be created twice.',
 		],
 		[
-			'角标统计的是商品种类。我改成了累加每项数量，并补了同款商品的测试。',
-			'The badge counted distinct items. It now adds their quantities. I added a test for duplicate items.',
+			'只为查询请求开启重试。创建订单超时后，先查询原订单状态。',
+			'Limit automatic retries to reads. Check the original order after a creation timeout.',
 		],
-		'const count = items.length;',
-		'const count = items.reduce((n, item) => n + item.qty, 0);',
-		'npm test -- cart',
-		'cart.test.ts · 4 passed',
 	],
 	[
-		'api-server',
-		'fix/pagination',
-		'routes.py',
-		'Claude Code',
-		['第一页结果漏掉了第一条记录。', 'The first page skips the first record.'],
+		['这行会把哪些错误再发一次？', 'Which errors trigger a retry?'],
 		[
-			'前端页码从 1 开始，数据库偏移量从 0 开始。我修正了换算，重新测试了前两页。',
-			'Page numbers start at 1, but database offsets start at 0. I corrected the conversion and tested both pages.',
-		],
-		'offset = page * limit',
-		'offset = (page - 1) * limit',
-		'pytest tests/test_pages.py',
-		'2 passed',
-	],
-	[
-		'docs',
-		'docs/windows',
-		'README.md',
-		'Codex',
-		[
-			'把 Windows 的启动命令改成 PowerShell 能直接运行的形式。',
-			'Make the Windows launch command work in PowerShell.',
+			'这里只传入了次数。还需检查 retry 的实现，确认它能区分临时网络故障和参数错误。原样重发无效参数只会让用户等得更久。',
+			'The call only specifies a count. Check whether retry distinguishes network problems from invalid input. Repeating invalid data just makes the user wait.',
 		],
 		[
-			'删除了 Bash 专用的环境变量赋值。项目的开发脚本会自动设置运行环境。',
-			'I removed the Bash-only assignment. The development script already sets the environment.',
+			'检查 retry 的错误分类，补一个 HTTP 400 只发送一次的测试。',
+			'Check retry classification and add a test that sends an HTTP 400 request only once.',
 		],
-		'NODE_ENV=development npm run dev',
-		'npm run dev',
-		'npx markdownlint README.md',
-		'0 errors',
 	],
 ];
-let en = new URLSearchParams(location.search).get('lang') === 'en';
-let project = 0,
-	tab = 0,
-	os = /Win/.test(navigator.platform) ? 1 : 0;
 const t = (zh, english) => (en ? english : zh);
 const labels = [...document.querySelectorAll('[data-en]')].map((el) => [el, el.innerHTML]);
 function render() {
@@ -65,40 +37,29 @@ function render() {
 	$('guide').href =
 		'https://github.com/caiqiyue/work-thread/blob/main/' + t('README.md', 'README.en.md');
 	for (const [el, zh] of labels) el.innerHTML = t(zh, el.dataset.en);
-	for (const [key, value] of Object.entries({ project, tab, os }))
+	$('shot').src = $('full').href = t('zh-CN', 'en') + '-' + (light ? 'light' : 'dark') + '.png';
+	$('shot').alt = t(
+		'cldex 订单请求排查示例，点击查看原图',
+		'Order review in cldex. Open full size'
+	);
+	$('theme').textContent = light
+		? t('查看深色界面', 'Preview dark mode')
+		: t('查看浅色界面', 'Preview light mode');
+	$('theme').setAttribute('aria-pressed', light);
+	for (const [key, index] of Object.entries({ os, hunk })) {
 		document
 			.querySelectorAll('[data-' + key + ']')
-			.forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset[key]) === value));
-	const [name, branch, file, agent, request, reply, oldLine, newLine, cmd, result] =
-		projects[project];
-	$('path').textContent = name;
-	$('branch').textContent = '⑂  ' + branch;
-	$('place').textContent = project === 1 ? 'SSH · devbox' : t('本地', 'Local') + ' · ~/' + name;
-	const output = $('output');
-	output.replaceChildren();
-	function line(tag, text, cls = '') {
-		const el = document.createElement(tag);
-		el.className = cls;
-		el.textContent = text;
-		output.append(el);
-		return el;
+			.forEach((el) => el.setAttribute('aria-pressed', Number(el.dataset[key]) === index));
 	}
-	if (tab === 0) {
-		line('p', t(...request), 'request');
-		line('b', agent);
-		line('p', t(...reply));
-		line('button', file + '   +1  −1   →').onclick = () => {
-			tab = 2;
-			render();
-		};
-	} else if (tab === 1) {
-		line('pre', (project === 1 ? 'devbox:' : '') + '~/' + name + ' $ ' + cmd);
-		line('pre', '✓ ' + result, 'add');
-	} else {
-		line('pre', file);
-		line('pre', '− ' + oldLine, 'del');
-		line('pre', '+ ' + newLine, 'add');
-	}
+	const [question, explanation, task] = questions[hunk];
+	$('question').textContent = t(...question);
+	$('explain').textContent = t(...explanation);
+	$('task').hidden = !expanded;
+	$('task').textContent = t(...task);
+	$('draft').textContent = expanded
+		? t('收起草稿 ↑', 'Hide draft ↑')
+		: t('预览给开发 Agent 的修改要求 ↓', 'Preview a handoff ↓');
+	$('draft').setAttribute('aria-expanded', expanded);
 	$('shell').textContent = os ? 'PowerShell' : 'Terminal · zsh';
 	$('req').textContent = os
 		? t(
@@ -117,12 +78,21 @@ $('lang').onclick = () => {
 	if (location.protocol !== 'file:') history.replaceState(null, '', url);
 	render();
 };
-document.querySelectorAll('[data-project],[data-tab],[data-os]').forEach(
-	(b) =>
-		(b.onclick = () => {
-			if ('project' in b.dataset) project = Number(b.dataset.project);
-			if ('tab' in b.dataset) tab = Number(b.dataset.tab);
-			if ('os' in b.dataset) os = Number(b.dataset.os);
+$('theme').onclick = () => {
+	light = !light;
+	render();
+};
+$('draft').onclick = () => {
+	expanded = !expanded;
+	render();
+};
+document.querySelectorAll('[data-hunk],[data-os]').forEach(
+	(el) =>
+		(el.onclick = () => {
+			if ('hunk' in el.dataset) {
+				hunk = Number(el.dataset.hunk);
+				expanded = false;
+			} else os = Number(el.dataset.os);
 			render();
 		})
 );

@@ -6,78 +6,126 @@
 		<title>cldex · AI 编程工作台</title>
 		<meta
 			name="description"
-			content="在 macOS 和 Windows 上管理本地项目、SSH 工作区和 AI 编程会话。试用 cldex 交互演示，从源码启动。"
+			content="在 macOS 和 Windows 上管理 Codex 与 Claude Code 会话。打开本地或 SSH 项目，逐段审核 Git 改动。"
 		/>
 		<link rel="icon" href="tiger.png" />
 		<link rel="stylesheet" href="style.css" />
 		<script defer src="demo.js"></script>
 	</head>
 	<body>
+		<div class="sky"></div>
 		<header>
-			<a class="brand" href="#"><img src="tiger.png" alt="" />cldex</a>
+			<a href="#" class="brand"><img src="tiger.png" alt="" />cldex</a>
 			<nav>
-				<a href="#demo" data-en="Demo">交互演示</a
-				><a href="#start" data-en="Quick start">快速开始</a
+				<a href="#review" data-en="Review a diff">试用代码审核</a
+				><a href="#start" data-en="Setup">安装指南</a
 				><a href="https://github.com/caiqiyue/work-thread">GitHub ↗</a
 				><button id="lang">English</button>
 			</nav>
 		</header>
 		<main>
-			<section class="hero">
-				<div class="kicker">macOS <i></i> Windows</div>
-				<h1 data-en="Switch projects.">切换项目，</h1>
-				<strong data-en="Pick up where you left off.">接着上次的思路写。</strong>
-				<p
-					data-en="Keep Codex and Claude Code sessions beside your terminal, files and Git changes, locally or over SSH."
-				>
-					在同一个工作台里，接着跑 Codex 和 Claude Code 会话，<br />查看终端、文件与 Git
-					改动。支持本地项目和 SSH 远程开发。
-				</p>
-				<div class="actions">
-					<a class="primary" href="#start" data-en="Run from source ↓">从源码启动 ↓</a
-					><a href="#demo" data-en="Try the demo →">体验工作台 →</a>
+			<section class="intro">
+				<div>
+					<h1>cldex</h1>
+					<h2 data-en="A desktop workspace for coding agents">多项目 AI 编程工作台</h2>
+					<p
+						data-en="Resume Codex sessions, run Claude Code over SSH and question a change before handing it back for a fix."
+					>
+						找回本地项目的 Codex 会话，连上 SSH 跑 Claude Code。<br />审查改动时，选中一段代码就能追问。
+					</p>
+					<div class="actions">
+						<a class="primary" href="#start" data-en="Run from source ↓">从源码启动 ↓</a
+						><span>macOS &nbsp; / &nbsp; Windows</span>
+					</div>
 				</div>
+				<img class="tiger" src="pair.png" alt="" />
 			</section>
-			<section id="demo">
-				<div class="window">
-					<div class="bar">
-						<span class="lights"></span><span>cldex &nbsp; / &nbsp; <span id="path"></span></span
-						><small data-en="INTERACTIVE DEMO">交互演示</small>
+			<figure>
+				<a id="full" href="zh-CN-dark.png" target="_blank" rel="noopener"
+					><img width="1360" height="736" id="shot" src="zh-CN-dark.png" alt="cldex 工作台"
+				/></a>
+				<figcaption>
+					<span data-en="Actual app · Sample order service">工作台实拍 · 订单服务示例</span
+					><button id="theme" aria-pressed="false">切换浅色预览</button>
+				</figcaption>
+			</figure>
+			<section id="review">
+				<div class="lead">
+					<div>
+						<small data-en="REPOSITORY / CODE REVIEW">仓库协作　/　代码审核</small>
+						<h2 data-en="Would you retry this order?">超时了，再下一单？</h2>
 					</div>
-					<div class="desk">
-						<aside>
-							<small data-en="PROJECTS">项目</small>
-							<button data-project="0">
-								<b>⌂ &nbsp; storefront</b><small>Codex · <span data-en="Local">本地</span></small>
-							</button>
-							<button data-project="1">
-								<b>↗ &nbsp; api-server</b><small>Claude Code · SSH</small>
-							</button>
-							<button data-project="2">
-								<b>⌂ &nbsp; docs</b><small>Codex · <span data-en="Local">本地</span></small>
-							</button>
-						</aside>
-						<article>
-							<div class="tabs">
-								<button data-tab="0" data-en="Session">会话</button
-								><button data-tab="1" data-en="Terminal">终端</button
-								><button data-tab="2">Git Diff</button>
-							</div>
-							<div id="output" aria-live="polite"></div>
-						</article>
+					<p
+						data-en="A teammate added retries to the shared HTTP client. Pick a line below to see how a read-only review handles it. Answers are scripted."
+					>
+						同事给所有请求加了自动重试。选一行改动，看看独立的只读审核会话能帮你查出什么。以下为预设示例。
+					</p>
+				</div>
+				<div class="reviewer">
+					<div class="code">
+						<div class="filename">src / client.ts <span>+2 &nbsp; −1</span></div>
+						<pre>  41   async function send(req) {</pre>
+						<pre class="removed">− 42     return request(req)</pre>
+						<button data-hunk="0" aria-pressed="true">+ 42 const retries = 2</button>
+						<button data-hunk="1" aria-pressed="false">+ 43 return retry(req, retries)</button>
+						<pre>  44   }</pre>
 					</div>
-					<div class="status"><span id="branch"></span><span id="place"></span></div>
+					<div class="answer" aria-live="polite">
+						<small data-en="READ-ONLY REVIEW">只读审核</small>
+						<h3 id="question"></h3>
+						<p id="explain"></p>
+						<button id="draft"></button>
+						<p id="task" hidden></p>
+					</div>
 				</div>
 				<p
-					class="hint"
-					data-en="Select a project, then open Terminal or Git Diff. This simulation uses sample data only."
+					class="note"
+					data-en="In cldex, review runs separately from the development session. Only an explicit handoff adds a request to the agent’s queue. This page never runs code."
 				>
-					试着切换项目，再点开终端或 Git Diff。演示仅使用示例数据。
+					在 cldex 中，审核与开发会话相互独立。只有你选择交给开发
+					Agent，修改要求才会进入队列。本页不会执行代码。
 				</p>
+			</section>
+			<section class="guide">
+				<h2 data-en="Back at your desk">回到项目后</h2>
+				<details open>
+					<summary data-en="Find yesterday’s Codex session">找回昨天的 Codex 会话</summary>
+					<p
+						data-en="Browse history for the current project. Resume the conversation in a new tab without taking over another process’s active session."
+					>
+						在当前项目的历史列表里查看对话，选中需要的会话，在新标签页恢复。浏览历史不会接管其他进程中正在运行的会话。
+					</p>
+				</details>
+				<details>
+					<summary data-en="Work on a remote branch">在远程服务器上开发</summary>
+					<p
+						data-en="Add an SSH connection, select the remote directory and check that your agent CLI is installed there. For repository collaboration, sign in to gh or glab on that host."
+					>
+						添加 SSH 连接，选取远程目录，确认代理 CLI 已在服务器安装。要在仓库协作里处理 GitHub 或
+						GitLab 的合并请求，请在服务器上登录 gh 或 glab。
+					</p>
+				</details>
+				<details>
+					<summary data-en="Choose exactly what to commit">只提交这次想交付的文件</summary>
+					<p
+						data-en="Select changed files and ask the agent to draft a message. Edit it before confirming Commit and Push separately. If the branch or files change, refresh the comparison."
+					>
+						在「提交与推送」里勾选文件，让 Agent 起草说明。你可以编辑草稿，再分别确认 Commit 和
+						Push。如果分支或文件已变化，刷新后重新核对。
+					</p>
+				</details>
+				<details>
+					<summary data-en="Change the language or theme">切换语言与面板配色</summary>
+					<p
+						data-en="New profiles start in Simplified Chinese. Choose English in 设置 → 常规 → 界面语言. Use the theme settings for light, dark or system appearance. Your choices persist."
+					>
+						首次启动默认简体中文。在「设置 → 常规 → 界面语言」切换
+						English，在主题设置中选择浅色、深色或跟随系统。重启后保留你的选择。
+					</p>
+				</details>
 			</section>
 			<section id="start">
 				<div>
-					<small>01 / SETUP</small>
 					<h2 data-en="Run cldex locally">在你的电脑上运行</h2>
 					<p
 						data-en="Install Git, Node.js 22+ with npm, Python 3 and a signed-in agent CLI such as Codex."
@@ -99,37 +147,6 @@ npm ci
 npm run dev</pre
 					>
 				</div>
-			</section>
-			<section class="guide">
-				<small>02 / WORKSPACE</small>
-				<h2 data-en="Your first session">第一次打开工作台</h2>
-				<details open>
-					<summary data-en="Start with a local project">从本地项目开始</summary>
-					<p
-						data-en="Create an agent, choose an installed CLI and pick a project folder. Ask it to explain a file, then review any proposed changes in Git Diff."
-					>
-						新建 Agent，选择已安装的 CLI 和项目目录。可以先让它解释一个文件，再用 Git Diff
-						检查它做的改动。
-					</p>
-				</details>
-				<details>
-					<summary data-en="Connect a remote workspace">连接 SSH 远程工作区</summary>
-					<p
-						data-en="Check that your SSH client can reach the host. Add the connection in cldex and select a remote folder. Verify that the agent CLI is available on that host."
-					>
-						先确认系统 SSH 客户端能连上服务器。在 cldex
-						中添加连接，选取远程目录，并确认服务器上可使用相应的代理 CLI。
-					</p>
-				</details>
-				<details>
-					<summary data-en="Change the language or theme">切换语言与面板配色</summary>
-					<p
-						data-en="New profiles start in Simplified Chinese. Choose English in 设置 → 常规 → 界面语言. Use the theme settings for light, dark or system appearance. Your choices persist."
-					>
-						首次启动默认简体中文。在「设置 → 常规 → 界面语言」切换
-						English，在主题设置中选择浅色、深色或跟随系统。重启后保留你的选择。
-					</p>
-				</details>
 			</section>
 		</main>
 		<footer>
