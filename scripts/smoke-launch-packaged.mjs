@@ -114,6 +114,19 @@ export function assessAppOutput(output) {
 	];
 }
 
+// The NSIS portable launcher may not forward the child application's stdout.
+// Verify the actual schema in this run's fresh profile instead of relying on logs.
+export async function verifyStatsSchema(demoDir) {
+	const { DatabaseSync } = await import('node:sqlite');
+	const db = new DatabaseSync(path.join(demoDir, 'stats.db'), { readOnly: true });
+	try {
+		db.prepare('SELECT 1 FROM query_events LIMIT 1').get();
+		db.prepare('SELECT 1 FROM session_lifecycle LIMIT 1').get();
+	} finally {
+		db.close();
+	}
+}
+
 const PROBE_EXPRESSION = `({
 	rootChildren: document.getElementById('root')?.childElementCount ?? 0,
 	hasBridge: typeof window.cldex === 'object' && window.cldex !== null,
@@ -251,7 +264,15 @@ async function run(options) {
 					check.close();
 				}
 				failures.push(...assessProbe(settled).map((f) => `after settling: ${f}`));
-				failures.push(...assessAppOutput(output));
+				if (process.platform === 'win32' && /portable/i.test(path.basename(app))) {
+					try {
+						await verifyStatsSchema(demoDir);
+					} catch (error) {
+						failures.push('Cannot read the stats database schema: ' + error.message);
+					}
+				} else {
+					failures.push(...assessAppOutput(output));
+				}
 			}
 			for (const exception of session.exceptions) {
 				failures.push(`uncaught renderer exception: ${exception.split('\n')[0]}`);
