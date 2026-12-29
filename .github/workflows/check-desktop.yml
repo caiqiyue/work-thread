@@ -35,26 +35,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="v$(node -p 'require("./package.json").version')"
-          mkdir -p packages
+          mkdir release-check
           gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$tag\") | .assets[] | [.name, .url, .digest] | @tsv" > assets.tsv
           while IFS=$'\t' read -r name url digest; do
             [[ "$name" == ${{ matrix.pattern }} ]] || continue
             [[ "$name" =~ ^cldex-[a-zA-Z0-9.-]+$ ]]
             [[ "$url" == "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/"* ]]
-            gh api -H 'Accept: application/octet-stream' "$url" > "packages/$name"
-            node -e 'const [file,hash]=process.argv.slice(1);if("sha256:"+require("crypto").createHash("sha256").update(require("fs").readFileSync(file)).digest("hex")!==hash)process.exit(1)' "packages/$name" "$digest"
+            gh api -H 'Accept: application/octet-stream' "$url" > "release-check/$name"
+            node -e 'const [file,hash]=process.argv.slice(1);if("sha256:"+require("crypto").createHash("sha256").update(require("fs").readFileSync(file)).digest("hex")!==hash)process.exit(1)' "release-check/$name" "$digest"
           done < assets.tsv
-          test -n "$(ls packages)"
+          test -n "$(ls release-check)"
       - if: matrix.package == 'DMG'
         run: |
-          hdiutil attach packages/*.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/disk"
+          mkdir -p "$RUNNER_TEMP/disk"
+          hdiutil attach release-check/*.dmg -readonly -nobrowse -mountpoint "$RUNNER_TEMP/disk"
           ditto "$RUNNER_TEMP/disk/cldex.app" "$RUNNER_TEMP/cldex.app"
           hdiutil detach "$RUNNER_TEMP/disk"
           node scripts/smoke-launch-packaged.mjs --app "$RUNNER_TEMP/cldex.app/Contents/MacOS/cldex"
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $app = (Get-ChildItem packages/*.exe).FullName
+          $app = (Get-ChildItem release-check/*.exe).FullName
           if ('${{ matrix.package }}' -eq 'Setup') {
             $target = Join-Path $env:RUNNER_TEMP 'cldex'
             $install = Start-Process -FilePath $app -ArgumentList "/S /D=$target" -Wait -PassThru
