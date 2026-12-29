@@ -30,7 +30,48 @@ const questions = [
 ];
 const t = (zh, english) => (en ? english : zh);
 const labels = [...document.querySelectorAll('[data-en]')].map((el) => [el, el.innerHTML]);
+let step = 1;
+const stages = [
+	[
+		'orders-api / src/client.ts',
+		['同一笔订单，收到了两个请求', 'Two requests for one order'],
+		[
+			'第一笔请求在服务端已成功，客户端等了五秒没收到响应，又发了一次。先检查共享客户端的重试逻辑。',
+			'The first request succeeded, but the client timed out after five seconds and retried. Check the shared HTTP client.',
+		],
+	],
+	[
+		'.cldex/harness/session-handoff.md',
+		['已复现，等待确认幂等规则', 'Reproduced · Idempotency rules pending'],
+		[
+			'已确认查询订单可以重试。创建订单的接口尚未确认支持幂等键。下一步，补一个服务端成功但响应超时的测试。',
+			'Reads can be retried. Support for idempotency keys on order creation is unconfirmed. Next, test a successful write whose response times out.',
+		],
+	],
+	[
+		'orders-api / session 02',
+		['从那条失败用例开始', 'Start with the failing test'],
+		[
+			'新会话已读完交接文档和当前改动。现在可以直接问：“如果用户已经付款，怎样保证只生成一笔订单？”',
+			'The new session has checked the handoff and current diff. Ask “How can we guarantee one order if the customer already paid?”',
+		],
+	],
+];
+const steps = document.querySelectorAll('[data-step]');
+steps.forEach(
+	(el, i) =>
+		(el.onclick = () => {
+			step = i;
+			render();
+		})
+);
 function render() {
+	steps.forEach((el, i) => el.setAttribute('aria-pressed', i === step));
+	const [path, finding, next] = stages[step];
+	$('path').textContent = path;
+	$('finding').textContent = t(...finding);
+	$('next').textContent = t(...next);
+
 	document.documentElement.lang = t('zh-CN', 'en');
 	document.title = t('cldex · AI 编程工作台', 'cldex · AI coding workspace');
 	$('lang').textContent = t('English', '简体中文');

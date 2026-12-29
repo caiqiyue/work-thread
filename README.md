@@ -6,7 +6,9 @@
 
 cldex 是给同时使用 Codex、Claude Code 等命令行代理的开发者做的桌面工作台。左侧按项目找会话，中间和 Agent 对话，右侧查文件与历史。项目可以在本机，也可以在 SSH 服务器上。
 
-**macOS 和 Windows 均从源码启动。** 新配置默认简体中文，可在设置里切换 English。
+[产品官网](https://caiqiyue.github.io/work-thread/) · [下载 macOS 和 Windows 版 v0.1.0](https://github.com/caiqiyue/work-thread/releases/tag/v0.1.0)
+
+新配置默认简体中文，可在设置里切换 English。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="site/zh-CN-dark.png">
@@ -61,6 +63,10 @@ _实机截图使用演示数据。查看[深色界面](site/zh-CN-dark.png)或[�
 普通终端中手动输入的 `ssh` 不会自动纳入管理。默认情况下，关闭标签只断开连接，退出最后一个 Shell 或重启目标机器会结束会话。
 
 ## 快速开始
+
+从 [Releases](https://github.com/caiqiyue/work-thread/releases/latest) 选择对应的安装包。Apple 芯片 Mac 使用 DMG，将 cldex 拖入「应用程序」。Windows x64 选择 Setup 安装版或 Portable 便携版。当前版本没有开发者身份签名或 Apple 公证，打开前请核对发布页上的 SHA-256。首次使用前，在项目所在主机上安装并登录 Codex 或 Claude Code。
+
+### 从源码启动
 
 准备 Git、Node.js 22 或更高版本（推荐仓库指定的 24）、npm、Python 3，以及至少一个已安装并登录的代理 CLI。先按下表准备原生编译工具，再在终端或 PowerShell 中运行以下命令。
 

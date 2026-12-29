@@ -8,6 +8,12 @@
 			name="description"
 			content="在 macOS 和 Windows 上管理 Codex 与 Claude Code 会话。打开本地或 SSH 项目，逐段审核 Git 改动。"
 		/>
+		<meta property="og:title" content="cldex · 多项目 AI 编程工作台" />
+		<meta property="og:image" content="https://caiqiyue.github.io/work-thread/zh-CN-dark.png" />
+		<meta
+			property="og:description"
+			content="在 Codex 和 Claude Code 之间切换，接上项目进度，逐行审核改动。"
+		/>
 		<link rel="icon" href="tiger.png" />
 		<link rel="stylesheet" href="style.css" />
 		<script defer src="demo.js"></script>
@@ -18,7 +24,7 @@
 			<a href="#" class="brand"><img src="tiger.png" alt="" />cldex</a>
 			<nav>
 				<a href="#review" data-en="Review a diff">试用代码审核</a
-				><a href="#start" data-en="Setup">安装指南</a
+				><a href="#download" data-en="Download">下载</a
 				><a href="https://github.com/caiqiyue/work-thread">GitHub ↗</a
 				><button id="lang">English</button>
 			</nav>
@@ -27,14 +33,15 @@
 			<section class="intro">
 				<div>
 					<h1>cldex</h1>
-					<h2 data-en="A desktop workspace for coding agents">多项目 AI 编程工作台</h2>
+					<h2 data-en="Pick up where your last session ended.">换个会话，接着上次的进度写。</h2>
 					<p
-						data-en="Resume Codex sessions, run Claude Code over SSH and question a change before handing it back for a fix."
+						data-en="Keep Codex, Claude Code and terminals together by project. Open a new session with the latest blockers and next steps already in context."
 					>
-						找回本地项目的 Codex 会话，连上 SSH 跑 Claude Code。<br />审查改动时，选中一段代码就能追问。
+						按项目管理 Codex、Claude Code 和终端。<br />启用
+						Harness，新会话会先读完进度、阻塞和下一步。
 					</p>
 					<div class="actions">
-						<a class="primary" href="#start" data-en="Run from source ↓">从源码启动 ↓</a
+						<a class="primary" href="#download" data-en="Download v0.1.0 ↓">下载 v0.1.0 ↓</a
 						><span>macOS &nbsp; / &nbsp; Windows</span>
 					</div>
 				</div>
@@ -49,6 +56,38 @@
 					><button id="theme" aria-pressed="false">切换浅色预览</button>
 				</figcaption>
 			</figure>
+			<section id="handoff">
+				<div class="lead">
+					<div>
+						<small data-en="PROJECT / HANDOFF">项目现场　/　会话交接</small>
+						<h2 data-en="What’s still blocking checkout?">昨天的订单超时，查到哪了？</h2>
+					</div>
+					<p
+						data-en="Try the three steps below. With Harness enabled, the agent creates a handoff in the repository. Each new session checks it against the code before you start. This is a scripted preview."
+					>
+						试着切换下面三个步骤。启用 Harness 后，Agent
+						会在项目里建立交接文档。每次新开会话，它都会对照代码读取进度。以下是模拟演示。
+					</p>
+				</div>
+				<div class="timeline">
+					<div class="steps">
+						<button data-step="0">
+							<span>17:42</span><b data-en="Investigate the timeout">排查下单超时</b>
+						</button>
+						<button data-step="1">
+							<span>18:06</span><b data-en="Update the handoff">更新交接文档</b>
+						</button>
+						<button data-step="2">
+							<span>09:12</span><b data-en="Open a new session">次日新建会话</b>
+						</button>
+					</div>
+					<article aria-live="polite">
+						<small id="path"></small>
+						<h3 id="finding"></h3>
+						<p id="next"></p>
+					</article>
+				</div>
+			</section>
 			<section id="review">
 				<div class="lead">
 					<div>
@@ -124,9 +163,39 @@
 					</p>
 				</details>
 			</section>
+			<section id="download">
+				<small>CLDEX　/　V0.1.0</small>
+				<h2 data-en="Download cldex">下载 cldex</h2>
+				<div class="downloads">
+					<a
+						href="https://github.com/caiqiyue/work-thread/releases/download/v0.1.0/cldex-0.1.0-arm64-mac.dmg"
+						><b>macOS</b><span>Apple Silicon · DMG ↓</span></a
+					>
+					<a
+						href="https://github.com/caiqiyue/work-thread/releases/download/v0.1.0/cldex-Setup-0.1.0-x64.exe"
+						><b>Windows x64</b><span data-en="Installer · EXE ↓">安装版 · EXE ↓</span></a
+					>
+					<a
+						href="https://github.com/caiqiyue/work-thread/releases/download/v0.1.0/cldex-Portable-0.1.0-x64.exe"
+						><b>Windows x64</b><span data-en="Portable · EXE ↓">便携版 · EXE ↓</span></a
+					>
+				</div>
+				<p
+					class="note"
+					data-en="No verified publisher signature or Apple notarization. Your OS may show a warning. Verify the SHA-256 digest on GitHub before opening. Install and sign in to your agent CLI separately."
+				>
+					此版本没有经过开发者身份签名或 Apple 公证，系统可能提示风险。请先核对 GitHub 上的 SHA-256
+					校验值。Codex 等代理 CLI 需要单独安装并登录。
+				</p>
+				<a
+					href="https://github.com/caiqiyue/work-thread/releases/tag/v0.1.0"
+					data-en="Release notes and checksums ↗"
+					>版本说明与校验值 ↗</a
+				>　<a href="#start" data-en="Build from source ↓">从源码运行 ↓</a>
+			</section>
 			<section id="start">
 				<div>
-					<h2 data-en="Run cldex locally">在你的电脑上运行</h2>
+					<h2 data-en="Build from source">从源码运行</h2>
 					<p
 						data-en="Install Git, Node.js 22+ with npm, Python 3 and a signed-in agent CLI such as Codex."
 					>
@@ -141,7 +210,7 @@
 				<div class="shell">
 					<div><span id="shell"></span><button id="copy" data-en="Copy">复制命令</button></div>
 					<pre id="cmd">
-git clone https://github.com/caiqiyue/work-thread.git
+git clone --branch v0.1.0 https://github.com/caiqiyue/work-thread.git
 cd work-thread
 npm ci
 npm run dev</pre

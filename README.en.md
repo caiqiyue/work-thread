@@ -6,7 +6,9 @@
 
 cldex is a desktop workspace for developers using Codex, Claude Code and other command-line agents. Pick a local or SSH project on the left, work with your agent in the center and browse files or session history on the right.
 
-**Run from source on macOS and Windows.** New profiles start in Simplified Chinese. Choose English under 设置 → 常规 → 界面语言.
+[Product site](https://caiqiyue.github.io/work-thread/?lang=en) · [Download v0.1.0 for macOS and Windows](https://github.com/caiqiyue/work-thread/releases/tag/v0.1.0)
+
+New profiles start in Simplified Chinese. Choose English under 设置 → 常规 → 界面语言.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="site/en-dark.png">
@@ -61,6 +63,10 @@ Open **+ → tmux** and choose your computer or a saved SSH host. Create or atta
 Manually typed SSH commands stay outside session management. By default, closing a tab detaches the client. Exiting the last shell or rebooting the host ends the session.
 
 ## Quick start
+
+Choose a package from [Releases](https://github.com/caiqiyue/work-thread/releases/latest). On Apple silicon, open the DMG and drag cldex to Applications. On Windows x64, choose Setup or Portable. These builds lack a verified publisher signature and Apple notarization. Check the release SHA-256 before opening. Install and sign in to Codex or Claude Code on the project host.
+
+### Run from source
 
 Install Git, Node.js 22+ (24 recommended per `.nvmrc`), npm, Python 3 and at least one authenticated agent CLI. Install the native build tools below, then run these commands in Terminal or PowerShell.
 
